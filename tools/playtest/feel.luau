@@ -2,7 +2,8 @@
 local dev = RS:WaitForChild("DevClient", 10)
 debug("reset")
 debug("set", "stats", { catches = 5, flees = 0, playtime = 0, sold = 0 })
-debug("gear", "beamer", 5)
+-- the beamer a player has roughly at that point
+local BEAMER = { common = 0, uncommon = 0, rare = 1, epic = 2, legendary = 3, mythic = 5, flee = 0 }
 debug("standAt", "meadow_flowers")
 task.wait(1)
 local byRarity = {}
@@ -24,7 +25,8 @@ local function round(id, mode)
 end
 for _, rarity in ROUNDS do
 	local flee = rarity == "flee"
-	local id = if flee then byRarity.rare else byRarity[rarity]
+	local id = if flee then byRarity.legendary else byRarity[rarity]
+	debug("gear", "beamer", BEAMER[rarity])
 	local before, after, text = round(id, if flee then "flee" else "perfect")
 	local won = #after.backpack == #before.backpack + 1 and after.backpack[#after.backpack].a == id
 	check(`catch {rarity}`, if flee then after.stats.flees == before.stats.flees + 1 else won, id)

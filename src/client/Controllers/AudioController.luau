@@ -9,7 +9,7 @@ local SoundService = game:GetService("SoundService")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Rarities = require(Shared.Config.Rarities)
 
--- id = "" means "not chosen yet". volume 0..1, vary = random pitch spread (0.08 = +-8 %).
+-- id = "" means "not chosen yet". volume 0..3 (quiet recordings need more than 1), vary = random pitch spread (0.08 = +-8 %).
 type Cue = { id: string, volume: number, vary: number, voices: number }
 export type PlayOptions = { volume: number?, speed: number? }
 export type HapticId = "tick" | "warning" | "success"
@@ -20,47 +20,83 @@ end
 
 local CUES: { [string]: Cue } = {
 	["ui.click"] = cue(0.4, 0.06, 2),
-	["ui.open"] = cue(0.4, 0.04),
-	["ui.close"] = cue(0.4, 0.04),
-	["ui.toast"] = cue(0.35, 0.04, 2),
+	["ui.open"] = cue(0.5, 0.04),
+	["ui.close"] = cue(0.9, 0.04),
+	["ui.toast"] = cue(0.7, 0.04, 2),
 	["ui.error"] = cue(0.45, 0.02),
-	["ui.buy"] = cue(0.6, 0.03),
-	["ui.coins"] = cue(0.5, 0.08, 2),
+	["ui.buy"] = cue(0.35, 0.03),
+	["ui.coins"] = cue(0.6, 0.08, 2),
 
 	["catch.throw"] = cue(0.5, 0.08), -- soft whoosh
-	["catch.land"] = cue(0.4, 0.1), -- small plop
-	["catch.rustle"] = cue(0.35, 0.15, 2),
-	["catch.notice"] = cue(0.5, 0.04), -- "!" just before the alien appears
-	["catch.pop"] = cue(0.6, 0.08), -- pop-out
-	["catch.beam"] = cue(0.3, 0), -- loop, pitch follows the trust ring
+	["catch.land"] = cue(0.9, 0.1), -- small plop
+	["catch.rustle"] = cue(1, 0.15, 2),
+	["catch.notice"] = cue(0.45, 0.04), -- "!" just before the alien appears
+	["catch.pop"] = cue(0.7, 0.08), -- pop-out
+	["catch.beam"] = cue(0.5, 0), -- loop, pitch follows the trust ring
 	["catch.beamOn"] = cue(0.35, 0.06),
-	["catch.beamOff"] = cue(0.25, 0.06),
-	["catch.warning"] = cue(0.6, 0.02), -- must be clearly different from every other cue
-	["catch.shy"] = cue(0.45, 0.06),
-	["catch.curious"] = cue(0.35, 0.08),
-	["catch.success"] = cue(0.7, 0.03),
-	["catch.quick"] = cue(0.5, 0.08, 2),
+	["catch.beamOff"] = cue(0.5, 0.06),
+	["catch.warning"] = cue(0.7, 0.02), -- must be clearly different from every other cue
+	["catch.shy"] = cue(0.25, 0.06),
+	["catch.curious"] = cue(1.2, 0.08),
+	["catch.success"] = cue(0.6, 0.03),
+	["catch.quick"] = cue(0.9, 0.08, 2),
 	["catch.capsule"] = cue(0.5, 0.06), -- alien slips into the capsule
-	["catch.backpack"] = cue(0.5, 0.08, 2), -- capsule arrives
-	["catch.flee"] = cue(0.5, 0.06),
-	["catch.new"] = cue(0.7, 0),
+	["catch.backpack"] = cue(0.6, 0.08, 2), -- capsule arrives
+	["catch.flee"] = cue(0.6, 0.06),
+	["catch.new"] = cue(2.5, 0),
 
 	-- One reveal sound per tier; "rarity.common" and "rarity.uncommon" may stay empty.
-	["rarity.common"] = cue(0.4, 0.05),
-	["rarity.uncommon"] = cue(0.45, 0.05),
-	["rarity.rare"] = cue(0.6, 0.02),
+	["rarity.common"] = cue(1.2, 0.05),
+	["rarity.uncommon"] = cue(1.2, 0.05),
+	["rarity.rare"] = cue(0.8, 0.02),
 	["rarity.epic"] = cue(0.7, 0),
-	["rarity.legendary"] = cue(0.8, 0),
-	["rarity.mythic"] = cue(0.8, 0),
+	["rarity.legendary"] = cue(0.9, 0),
+	["rarity.mythic"] = cue(0.45, 0),
 
-	["travel.launch"] = cue(0.7, 0),
+	["travel.launch"] = cue(0.5, 0),
 	["travel.land"] = cue(0.6, 0),
-	["guide.step"] = cue(0.5, 0.03),
-	["guide.done"] = cue(0.7, 0),
+	["guide.step"] = cue(1.2, 0.03),
+	["guide.done"] = cue(0.9, 0),
 }
 
 -- >>> FILL IN LATER: listen in the Creator Store first, then write cue = "rbxassetid://<number>". <<<
-local ASSET_IDS: { [string]: string } = {}
+-- Sources and measurements: docs/assets.md
+local ASSET_IDS: { [string]: string } = {
+	["ui.click"] = "rbxassetid://15675059323",
+	["ui.open"] = "rbxassetid://15675037413",
+	["ui.close"] = "rbxassetid://15675032796",
+	["ui.toast"] = "rbxassetid://17208204604",
+	["ui.error"] = "rbxassetid://17208372272",
+	["ui.buy"] = "rbxassetid://9113728042",
+	["ui.coins"] = "rbxassetid://9113728049",
+	["catch.throw"] = "rbxassetid://15675028888",
+	["catch.land"] = "rbxassetid://9114176192",
+	["catch.rustle"] = "rbxassetid://9114518077",
+	["catch.notice"] = "rbxassetid://15675062723",
+	["catch.pop"] = "rbxassetid://15675055424",
+	["catch.beam"] = "rbxassetid://15675021174",
+	["catch.beamOn"] = "rbxassetid://15675012262",
+	["catch.beamOff"] = "rbxassetid://12222200",
+	["catch.warning"] = "rbxassetid://15675085146",
+	["catch.shy"] = "rbxassetid://9125994570",
+	["catch.curious"] = "rbxassetid://9116394876",
+	["catch.success"] = "rbxassetid://17208361335",
+	["catch.quick"] = "rbxassetid://9114176192",
+	["catch.capsule"] = "rbxassetid://15675024286",
+	["catch.backpack"] = "rbxassetid://9112752910",
+	["catch.flee"] = "rbxassetid://15675081158",
+	["catch.new"] = "rbxassetid://9116395089",
+	["rarity.common"] = "rbxassetid://9126073001",
+	["rarity.uncommon"] = "rbxassetid://9126073318",
+	["rarity.rare"] = "rbxassetid://9114369623",
+	["rarity.epic"] = "rbxassetid://15675043410",
+	["rarity.legendary"] = "rbxassetid://15675016548",
+	["rarity.mythic"] = "rbxassetid://12222065",
+	["travel.launch"] = "rbxassetid://12222095",
+	["travel.land"] = "rbxassetid://15674975792",
+	["guide.step"] = "rbxassetid://9116394876",
+	["guide.done"] = "rbxassetid://15675016548",
+}
 
 for name, id in ASSET_IDS do
 	if CUES[name] then
