@@ -1,6 +1,7 @@
 --!strict
--- Curtain for flights. Waits with task.wait instead of tween events, so a cancelled tween can never leave it
--- closed, and travelEnded always opens it.
+-- Flight sequence: the painted landscape of the target planet, the own rocket rising in front of it, then a short
+-- fade. Waits with task.wait instead of tween events, so a cancelled tween can never leave the curtain closed,
+-- and travelEnded always opens it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,15 +13,18 @@ local State = require(script.Parent.Parent.State)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local Kit = require(script.Parent.Kit)
+local PlanetArt = require(script.Parent.PlanetArt)
 
-local CLOSE_SECONDS = 0.3
-local LAUNCH_SECONDS = 1.5
-local OPEN_SECONDS = 0.4
+local CLOSE_SECONDS = 0.35
+local COUNT_SECONDS = 1.05 -- the rocket shakes on the ground
+local RISE_SECONDS = 1.2
+local OPEN_SECONDS = 0.45
+local ROCKET = 120
 
 local TravelFade = {}
 
 -- Both yield until the animation is over. Set by start(); App.debugShow uses them too.
-TravelFade.out = function() end
+TravelFade.out = function(_siteId: string) end
 TravelFade.back = function() end
 
 function TravelFade.start()
@@ -29,43 +33,87 @@ function TravelFade.start()
 	local curtain = Kit.box(gui, { name = "Curtain", color = Kit.Theme.Palette.backdrop })
 	curtain.Active = true
 	curtain.InputSink = Enum.InputSink.All
-	local content = Kit.box(curtain, {
-		name = "Content",
-		size = UDim2.fromOffset(400, 150),
-		position = UDim2.fromScale(0.5, 0.5),
+
+	-- Built for the first flight: nobody needs these shapes before.
+	local arts: { [string]: CanvasGroup } = {}
+	local scene = Kit.box(curtain, { name = "Scene" })
+	local function showArt(planetId: string)
+		if arts[planetId] == nil then
+			arts[planetId] = PlanetArt.new(scene, planetId, UDim.new(0, 0))
+		end
+		for id, art in arts do
+			art.Visible = id == planetId
+		end
+	end
+
+	local front = Kit.box(curtain, { name = "Front", z = 3 })
+	local rocketSlot = Kit.box(front, {
+		name = "Rocket",
+		size = UDim2.fromOffset(ROCKET, ROCKET),
+		position = UDim2.fromScale(0.5, 0.6),
 		anchor = Vector2.new(0.5, 0.5),
 	})
-	Kit.fit(content)
-	local rocket = Kit.glyph(content, "Rocket", Kit.iconGlyph("rocket"), 84)
-	rocket.AnchorPoint = Vector2.new(0.5, 0)
-	Kit.text(content, {
-		name = "Text",
-		text = Strings.get("map.flying"),
-		size = Kit.TextSize.title,
-		box = UDim2.new(1, 0, 0, 40),
-		position = UDim2.fromOffset(0, 104),
+	Kit.fit(rocketSlot)
+	local rocket = Kit.glyph(rocketSlot, "Glyph", Kit.iconGlyph("rocket"), ROCKET)
+	rocket.Rotation = -45 -- the picture points to the upper right
+	local words = Kit.box(front, {
+		name = "Words",
+		size = UDim2.fromOffset(520, 90),
+		position = UDim2.fromScale(0.5, 0.16),
+		anchor = Vector2.new(0.5, 0),
 	})
+	Kit.fit(words)
+	local target = Kit.text(words, { name = "Target", size = 34, box = UDim2.new(1, 0, 0, 44) })
+	local count = Kit.text(words, { name = "Count", size = 24, box = UDim2.new(1, 0, 0, 34), position = UDim2.fromOffset(0, 48) })
 
-	TravelFade.out = function()
+	local flight = 0
+	TravelFade.out = function(siteId: string)
+		flight += 1
+		local mine = flight
+		local site = Sites.byId[siteId]
+		showArt(site.planet)
+		target.Text = Strings.get("map.nextStop", { name = site.name })
+		count.Text = Strings.get("map.flying")
+		scene.Visible = true
+		front.Visible = true
+		rocketSlot.Position = UDim2.fromScale(0.5, 0.62)
 		gui.Enabled = true
-		content.Visible = true
 		curtain.BackgroundTransparency = 1
 		Kit.fade(curtain, CLOSE_SECONDS, { BackgroundTransparency = 0 })
-		rocket.Position = UDim2.new(0.5, 0, 0, 14)
-		Kit.move(rocket, LAUNCH_SECONDS, Enum.EasingStyle.Back, { Position = UDim2.new(0.5, 0, 0, -20) }, Enum.EasingDirection.In)
+		local art = arts[site.planet]
+		art.GroupTransparency = 1
+		Kit.fade(art, CLOSE_SECONDS, { GroupTransparency = 0 })
 		AudioController.play("travel.launch")
-		task.wait(LAUNCH_SECONDS)
+
+		-- A short tremble before the start, not with reduced motion.
+		local started = os.clock()
+		while os.clock() - started < COUNT_SECONDS do
+			if not Kit.isCalm() then
+				local t = os.clock() - started
+				rocketSlot.Position = UDim2.new(0.5, math.sin(t * 70) * 3 * t, 0.62, 0)
+			end
+			task.wait()
+		end
+		if mine ~= flight then
+			return
+		end
+		rocketSlot.Position = UDim2.fromScale(0.5, 0.62)
+		Kit.move(rocketSlot, RISE_SECONDS, Enum.EasingStyle.Quad, { Position = UDim2.fromScale(0.5, -0.3) }, Enum.EasingDirection.In)
+		task.wait(RISE_SECONDS)
 		curtain.BackgroundTransparency = 0
 	end
 	TravelFade.back = function()
-		content.Visible = false
+		front.Visible = false
+		for _, art in arts do
+			Kit.fade(art, OPEN_SECONDS, { GroupTransparency = 1 })
+		end
 		Kit.fade(curtain, OPEN_SECONDS, { BackgroundTransparency = 1 })
 		task.wait(OPEN_SECONDS)
 		gui.Enabled = false
 	end
 
-	TravelController.setFadeHandlers(function()
-		TravelFade.out()
+	TravelController.setFadeHandlers(function(info: TravelController.TravelInfo)
+		TravelFade.out(info.to)
 	end, function(info: TravelController.TravelInfo)
 		local site = Sites.byId[info.to]
 		if site and State.getSite() == info.to then

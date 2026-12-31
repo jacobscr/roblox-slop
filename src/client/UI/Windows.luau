@@ -141,6 +141,30 @@ function Windows.isOpen(name: string): boolean
 	return Controller.isOpen(name)
 end
 
+-- A dark pill in the header with a symbol and a number, for example the purse. Returns the label.
+function Windows.headerPill(window: Window, glyph: string, width: number, order: number): TextLabel
+	local cluster = window.closeButton.root.Parent :: Instance
+	local pill = Kit.box(cluster, {
+		name = "Pill",
+		size = UDim2.fromOffset(width, 44),
+		order = order,
+		color = Kit.Color.sunken,
+		radius = UDim.new(0.5, 0),
+		stroke = 2.5,
+	})
+	Components.list(pill, Enum.FillDirection.Horizontal, 5)
+	Kit.glyph(pill, "Icon", glyph, 24, 1)
+	return Kit.text(pill, { name = "Value", size = 22, order = 2 })
+end
+
+-- The title ends where the things on the right side of the header begin. taken = their width in units.
+function Windows.shortenTitle(window: Window, taken: number)
+	local title = window.header:FindFirstChild("Title", true)
+	if title and title:IsA("TextLabel") then
+		title.Size = UDim2.new(1, -(title.Position.X.Offset + taken + 8), title.Size.Y.Scale, title.Size.Y.Offset)
+	end
+end
+
 -- Content changed: when the focused button is gone, the gamepad focus moves to another one.
 function Windows.keepFocus(window: Window)
 	if InputController.kind() ~= "gamepad" or not Controller.isOpen(window.name) then

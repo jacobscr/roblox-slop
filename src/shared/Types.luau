@@ -56,6 +56,16 @@ export type IndexEntry = { n: number, best: SizeId, sh: boolean?, wv: boolean? }
 -- One of today's tasks; goal and reward come from Economy.quests.byId[id].
 export type QuestProgress = { id: string, progress: number, claimed: boolean }
 
+export type Settings = {
+	tapToggle: boolean,
+	autoCatch: boolean,
+	leftHanded: boolean,
+	music: boolean,
+	sounds: boolean,
+	calm: boolean, -- less motion, on top of the setting of the platform
+}
+export type SettingId = "tapToggle" | "autoCatch" | "leftHanded" | "music" | "sounds" | "calm"
+
 export type Profile = {
 	version: number,
 	stardust: number,
@@ -69,7 +79,7 @@ export type Profile = {
 	stats: { catches: number, flees: number, playtime: number, sold: number },
 	tutorial: number,
 	site: string,
-	settings: { tapToggle: boolean, autoCatch: boolean, leftHanded: boolean },
+	settings: Settings,
 	fleeStreak: number, -- aliens that fled in a row
 	gift: {
 		nextAt: number, -- ready when stats.playtime reaches this (play time in seconds)
@@ -246,6 +256,7 @@ export type ConditionsState = {
 	night: boolean,
 	phaseLeft: number, -- seconds until day/night flips
 	weather: { [string]: { id: string, left: number } }, -- key = planet id
+	nextWeather: { [string]: number }, -- key = planet id; seconds until the next event starts there
 }
 
 export type RemoteArg = {

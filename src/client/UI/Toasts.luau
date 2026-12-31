@@ -4,6 +4,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
@@ -191,6 +192,19 @@ local function startToasts()
 	end)
 end
 
+-- One line in the chat, for everyone including the catcher.
+local function writeChat(info: State.AnnounceInfo)
+	local alien, rarity = Aliens.byId[info.alien], Rarities.byId[info.rarity]
+	local channels = TextChatService:FindFirstChild("TextChannels")
+	local channel = channels and channels:FindFirstChild("RBXGeneral")
+	if alien and rarity and channel and channel:IsA("TextChannel") then
+		local text = Strings.get("announce." .. rarity.id, { player = info.player, name = alien.name })
+		-- A display name must not bring its own tags.
+		local safe = string.gsub(text, "[<>&]", { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;" })
+		channel:DisplaySystemMessage(`<font color="#{rarity.color:ToHex()}">{safe}</font>`)
+	end
+end
+
 local function startBanner()
 	local root = Kit.box(Kit.topStack(), {
 		name = "Announcement",
@@ -236,6 +250,7 @@ local function startBanner()
 	end
 
 	State.announced:Connect(function(info: State.AnnounceInfo)
+		writeChat(info)
 		-- The own catch already has the big card.
 		if info.userId == (Players.LocalPlayer :: Player).UserId or #queue >= BANNER_QUEUE then
 			return

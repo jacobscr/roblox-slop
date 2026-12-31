@@ -3,6 +3,7 @@
 
 local Types = require(script.Parent.Parent.Types)
 local Aliens = require(script.Parent.Parent.Config.Aliens)
+local Economy = require(script.Parent.Parent.Config.Economy)
 local Sites = require(script.Parent.Parent.Config.Sites)
 
 local Index = {}
@@ -62,6 +63,16 @@ function Index.isComplete(index: IndexMap, key: string): boolean
 		found, total = Index.siteProgress(index, id)
 	end
 	return total > 0 and found >= total
+end
+
+-- Stars of a species, 0 to 3: found, found Big or Giant, found Shiny or as weather variant.
+function Index.stars(entry: Types.IndexEntry?): (boolean, boolean, boolean)
+	if entry == nil then
+		return false, false, false
+	end
+	local size = Economy.sizes.byId[entry.best]
+	local big = size ~= nil and size.order >= Economy.sizes.byId.big.order
+	return true, big, entry.sh == true or entry.wv == true
 end
 
 -- Number of claimed site rewards; each one gives permanent luck.

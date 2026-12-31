@@ -106,11 +106,15 @@ for name, id in ASSET_IDS do
 	end
 end
 
+local MUSIC_ID = "" -- "" = no track chosen yet
+local MUSIC_VOLUME = 0.25
+
 type Voices = { players: { AudioPlayer }, next: number }
 
 local AudioController = {}
 
 local random = Random.new()
+local music: AudioPlayer? = nil
 local folder: Folder? = nil
 local fader: AudioFader? = nil
 local voices: { [string]: Voices } = {}
@@ -237,6 +241,33 @@ end
 function AudioController.setVolume(volume: number)
 	if fader then
 		fader.Volume = math.clamp(volume, 0, 1)
+	end
+end
+
+function AudioController.hasMusic(): boolean
+	return MUSIC_ID ~= ""
+end
+
+-- Background music on or off (for the settings menu). Without a track this does nothing.
+function AudioController.setMusic(on: boolean)
+	if MUSIC_ID == "" or folder == nil then
+		return
+	end
+	local player = music
+	if player == nil then
+		player = Instance.new("AudioPlayer")
+		player.Name = "Music"
+		player.Asset = MUSIC_ID
+		player.Volume = MUSIC_VOLUME
+		player.Looping = true
+		player.Parent = folder
+		wire(player, folder:FindFirstChildOfClass("AudioDeviceOutput") :: Instance, player)
+		music = player
+	end
+	if on and not player.IsPlaying then
+		player:Play()
+	elseif not on then
+		player:Stop()
 	end
 end
 

@@ -51,10 +51,17 @@ function ConditionService.getState(): Types.ConditionsState
 		local def = list[slot % #list + 1]
 		weather[def.planet] = { id = def.id, left = Conditions.weatherDuration - inSlot }
 	end
+	-- The planets take turns, so the next event of a planet is within the next round.
+	local nextWeather: { [string]: number } = {}
+	for step = 1, #Conditions.weather.list do
+		local def = Conditions.weather.list[(slot + step) % #Conditions.weather.list + 1]
+		nextWeather[def.planet] = nextWeather[def.planet] or step * Conditions.weatherInterval - inSlot
+	end
 	return {
 		night = night,
 		phaseLeft = (if night then Conditions.cycleLength else Conditions.dayLength) - inCycle,
 		weather = weather,
+		nextWeather = nextWeather,
 	}
 end
 

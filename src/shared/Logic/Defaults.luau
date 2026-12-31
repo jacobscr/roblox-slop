@@ -22,7 +22,7 @@ function Defaults.profile(): Types.Profile
 		stats = { catches = 0, flees = 0, playtime = 0, sold = 0 },
 		tutorial = 1,
 		site = Sites.startSite,
-		settings = { tapToggle = false, autoCatch = false, leftHanded = false },
+		settings = { tapToggle = false, autoCatch = false, leftHanded = false, music = true, sounds = true, calm = false },
 		fleeStreak = 0,
 		gift = { nextAt = Economy.gift.interval, day = 0, count = 0 },
 		quests = { day = 0, list = {} },

@@ -12,6 +12,8 @@ local ConditionService = require(script.Parent.ConditionService)
 local ProfileOps = require(script.Parent.ProfileOps)
 
 local LOAD_TIMEOUT = 20
+-- Settings without a rule; autoCatch has one.
+local FREE_SETTINGS: { [string]: boolean } = { tapToggle = true, leftHanded = true, music = true, sounds = true, calm = true }
 
 local DataService = {}
 
@@ -35,10 +37,8 @@ local function setSetting(player: Player, key: unknown, value: unknown)
 	if profile == nil or type(value) ~= "boolean" then
 		return
 	end
-	if key == "tapToggle" then
-		profile.settings.tapToggle = value
-	elseif key == "leftHanded" then
-		profile.settings.leftHanded = value
+	if type(key) == "string" and FREE_SETTINGS[key] then
+		(profile.settings :: any)[key] = value
 	elseif key == "autoCatch" then
 		-- Turning it on needs the unlock; a refused request is answered with the old value.
 		profile.settings.autoCatch = value and profile.stats.catches >= Economy.autoCatch.totalCatches

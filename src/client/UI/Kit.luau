@@ -14,6 +14,7 @@ local Rarities = require(Shared.Config.Rarities)
 local Format = require(Shared.Logic.Format)
 
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
+local Motion = require(script.Parent.Parent.Util.Motion)
 
 local LihFolk = ReplicatedStorage.LihFolk.UI
 local Theme = require(LihFolk.LihFolkUITheme)
@@ -76,6 +77,22 @@ local GLYPHS: { [string]: string } = {
 	moon_cake = "🥮",
 	lock = "🔒",
 	star = "⭐",
+	book = "📖",
+	tasks = "📋",
+	settings = "🔧",
+	gift = "🎁",
+	map = "🗺️",
+	day = "☀️",
+	night = "🌙",
+	bubble_rain = "🌧️",
+	aurora = "🌌",
+	buddy = "👯",
+	music = "🎵",
+	sounds = "🔊",
+	calm = "🍃",
+	tap = "👆",
+	left = "👈",
+	auto = "🤖",
 }
 for name, glyph in GLYPHS do
 	Icons.Fallbacks[name] = { glyph = glyph, shape = "none", color = Color3.new(1, 1, 1) }
@@ -148,6 +165,7 @@ function Kit.getArea(): Vector2
 	return if reference then reference.AbsoluteSize else Vector2.zero
 end
 
+Kit.MENU_WIDTH = 114 -- units: the block of menu buttons in the top left corner on phones, with its gap
 Kit.HUD_HEIGHT = 96 -- units: both rows in the top right corner
 
 -- Pixels between the HUD and the edges of the safe area.
@@ -555,6 +573,56 @@ function Kit.rarityChip(parent: Instance, order: number?, textSize: number?): Ra
 	}
 end
 
+-- Only the symbol of a rarity on a disc in its colour, for small cards. The word stands beside the big picture.
+export type RarityMark = { root: Frame, set: (rarityId: string) -> () }
+
+function Kit.rarityMark(parent: Instance, size: number): RarityMark
+	local root = Kit.box(parent, {
+		name = "RarityMark",
+		size = UDim2.fromOffset(size, size),
+		color = Kit.Color.ink,
+		radius = Theme.Radius.pill,
+	})
+	local border = Components.outline(root, 2)
+	local symbol = Kit.glyph(root, "Symbol", "", size * 0.78)
+	symbol.AnchorPoint = Vector2.new(0.5, 0.5)
+	symbol.Position = UDim2.fromScale(0.5, 0.5)
+	local dot = Kit.box(root, {
+		name = "Dot",
+		size = UDim2.fromScale(0.45, 0.45),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Kit.Color.textHi,
+		radius = Theme.Radius.pill,
+	})
+	return {
+		root = root,
+		set = function(rarityId: string)
+			local rarity = Rarities.byId[rarityId]
+			if rarity then
+				local glyph = RARITY_GLYPHS[rarity.symbol]
+				root.BackgroundColor3 = rarity.colorDark:Lerp(Theme.Palette.ink, 0.55)
+				border.Color = rarity.color
+				symbol.Text = glyph or ""
+				dot.Visible = glyph == nil
+				dot.BackgroundColor3 = rarity.color
+			end
+		end,
+	}
+end
+
+-- White ring around the selected thing for gamepads, for buttons that do not come from the kit.
+function Kit.focusRing(button: GuiButton, radius: UDim)
+	local ring = Instance.new("Frame")
+	ring.Name = "Focus"
+	ring.BackgroundTransparency = 1
+	ring.Size = UDim2.new(1, 8, 1, 8)
+	ring.Position = UDim2.fromOffset(-4, -4)
+	Components.corner(ring, UDim.new(radius.Scale, radius.Offset + 4))
+	Components.outline(ring, 3.5, Color3.new(1, 1, 1))
+	button.SelectionImageObject = ring
+end
+
 -- Small tag such as "Shiny" or "Big". Returned label holds the text. A loud tag is filled with its colour.
 function Kit.tag(parent: Instance, name: string, color: Color3, order: number, loud: boolean?): (Frame, TextLabel)
 	local root = Kit.box(parent, {
@@ -644,7 +712,7 @@ end
 -- Motion -------------------------------------------------------------------
 
 function Kit.isCalm(): boolean
-	return GuiService.ReducedMotionEnabled
+	return Motion.isReduced()
 end
 
 -- Tween for size and place. Jumps to the end when the player wants less motion.
@@ -733,14 +801,15 @@ function Kit.topStack(): Frame
 		return topStack
 	end
 	local gui = Kit.screen("Top", Kit.Order.hud)
-	local root = Kit.box(gui, { name = "TopStack", size = UDim2.fromOffset(340, 0) })
+	local root = Kit.box(gui, { name = "TopStack", size = UDim2.fromOffset(340, 0) }) -- phones: 262, between the menu buttons and the HUD
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	local layout = Components.list(root, Enum.FillDirection.Vertical, 8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
 	Kit.fit(root)
 	Kit.onLayout(function()
 		local small = Kit.isSmall()
 		root.AnchorPoint = Vector2.new(if small then 0 else 0.5, 0)
-		root.Position = if small then UDim2.fromOffset(8, 6) else UDim2.new(0.5, 0, 0, 12)
+		root.Size = UDim2.fromOffset(if small then 262 else 340, 0)
+		root.Position = if small then UDim2.fromOffset(Kit.hudMargin() + Kit.MENU_WIDTH * scale, 6) else UDim2.new(0.5, 0, 0, 12)
 		layout.HorizontalAlignment = if small then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Center
 	end)
 	topStack = root
