@@ -125,6 +125,7 @@ local lighting: { [string]: Types.SiteLighting } = {
 			colorShiftTop = rgb(150, 190, 255),
 			colorShiftBottom = rgb(40, 50, 90),
 			latitude = MEADOW_LATITUDE,
+			paintedClockTime = 15,
 		},
 		event = {
 			clockTime = 16.3,

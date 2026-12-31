@@ -94,13 +94,10 @@ local TERRAIN: Kit.TerrainSpec = {
 	},
 	border = BORDER,
 	paths = PATHS,
-	ground = Enum.Material.Grass,
-	path = Enum.Material.Sand,
-	slope = Enum.Material.Limestone,
-	colors = {
-		[Enum.Material.Grass] = GRASS,
-		[Enum.Material.Sand] = PATH_SAND,
-		[Enum.Material.Limestone] = STONE,
+	slots = {
+		ground = { slot = 23, material = Enum.Material.Grass, variant = "SP_MeadowLawn", studsPerTile = 26, color = GRASS },
+		path = { slot = 24, material = Enum.Material.Sand, variant = "SP_MeadowPath", studsPerTile = 20, color = PATH_SAND },
+		slope = { slot = 25, material = Enum.Material.Limestone, variant = "SP_MeadowCliff", studsPerTile = 34, color = STONE },
 	},
 }
 

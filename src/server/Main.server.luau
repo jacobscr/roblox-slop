@@ -11,6 +11,7 @@ local PORTS = { "DataPort", "NetPort" }
 -- init() connects signals, start() opens remotes and loops. DataService is the last real one:
 -- its start() lets players in, so everything else must be listening by then.
 local SERVICES = {
+	"PaintService", -- paints in the background, nobody waits for it
 	"ConditionService",
 	"TravelService",
 	"InventoryService",

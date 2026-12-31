@@ -120,6 +120,7 @@ export type LightingPreset = {
 	colorShiftTop: Color3?,
 	colorShiftBottom: Color3?,
 	latitude: number?, -- turns the sun around the site
+	paintedClockTime: number?, -- replaces clockTime under a painted sky; Roblox darkens the skybox at night
 }
 export type SiteLighting = { day: LightingPreset, night: LightingPreset, event: LightingPreset? }
 

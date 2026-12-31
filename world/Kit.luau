@@ -19,6 +19,7 @@
 --   IndexBoard/PageRight/PageGui/Progress and PageLeft/PageGui/Grid   text the UI may fill per player.
 
 local CollectionService = game:GetService("CollectionService")
+local MaterialService = game:GetService("MaterialService")
 local Workspace = game:GetService("Workspace")
 
 local rgb = Color3.fromRGB
@@ -42,6 +43,7 @@ export type Shape =
 	{ kind: "mound", x: number, z: number, rx: number, rz: number, height: number }
 	| { kind: "plateau", x: number, z: number, rx: number, rz: number, top: number, edge: number }
 	| { kind: "ramp", x1: number, z1: number, y1: number, x2: number, z2: number, y2: number, width: number }
+export type TerrainLook = { slot: number, material: Enum.Material, variant: string, studsPerTile: number, color: Color3 }
 export type TerrainSpec = {
 	base: number,
 	discY: number,
@@ -49,10 +51,8 @@ export type TerrainSpec = {
 	shapes: { Shape },
 	border: { BorderPoint },
 	paths: { Path },
-	ground: Enum.Material,
-	path: Enum.Material,
-	slope: Enum.Material,
-	colors: { [Enum.Material]: Color3 },
+	-- slot 23..63 of the terrain, never shared between sites
+	slots: { ground: TerrainLook, path: TerrainLook, slope: TerrainLook },
 }
 export type Context = {
 	origin: Vector3,
@@ -486,32 +486,42 @@ local function newGrid(sizeX: number, sizeY: number): VoxelGrid
 	return grid
 end
 
-local function surfaceMaterial(spec: TerrainSpec, x: number, z: number, height: number): Enum.Material
+local function surfaceMaterial(spec: TerrainSpec, x: number, z: number, height: number): number
 	local alongX = math.abs((Kit.heightAt(spec, x + 2, z)) - height)
 	local alongZ = math.abs((Kit.heightAt(spec, x, z + 2)) - height)
 	if math.max(alongX, alongZ) / 2 > 1.35 then
-		return spec.slope
+		return spec.slots.slope.slot
 	end
 	local wobble = math.noise(x / 9, z / 9, spec.seed + 0.5) * 1.5
 	for _, path in spec.paths do
 		-- Narrow paths keep at least a voxel of width, otherwise they fall apart.
 		if pathDistance(path, x, z) < math.max(path.width / 2 + wobble, 2.4) then
-			return spec.path
+			return spec.slots.path.slot
 		end
 	end
-	return spec.ground
+	return spec.slots.ground.slot
 end
 
 -- Overwrites the whole terrain box of the site (x, z -160..160), so nothing has to be cleared before.
 function Kit.terrain(context: Context, spec: TerrainSpec)
 	local terrain = Workspace.Terrain
 	terrain.Decoration = false -- grass blades would hide rings, flowers and small aliens
-	for material, color in spec.colors do
-		terrain:SetMaterialColor(material, color)
+	-- Every site owns its slots, so one site can never recolour another. The variants carry the painted
+	-- textures (PaintService fills them at run time); without them the plain material shows in the same tint.
+	for _, look in spec.slots do
+		local variant = MaterialService:FindFirstChild(look.variant)
+		if variant == nil then
+			local new = Instance.new("MaterialVariant")
+			new.Name = look.variant
+			new.Parent = MaterialService
+			variant = new
+		end
+		(variant :: MaterialVariant).BaseMaterial = look.material;
+		(variant :: MaterialVariant).StudsPerTile = look.studsPerTile
+		terrain:SetMaterialSlot(look.slot, look.material, look.variant, look.color)
 	end
 	local bottom = math.floor((spec.discY - 8) / VOXEL) * VOXEL
 	local sizeX, sizeY = HALF_WIDTH * 2 // VOXEL, (TOP - bottom) // VOXEL
-	local air = Enum.Material.Air
 
 	for stripe = 0, HALF_WIDTH * 2 // (VOXEL * STRIPE) - 1 do
 		local fromZ = -HALF_WIDTH + stripe * STRIPE * VOXEL
@@ -528,15 +538,15 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 					local fill = math.clamp((raw - low) / VOXEL, 0, 1)
 					occupancy[i][j][k] = fill
 					materials[i][j][k] = if fill <= 0
-						then air
-						elseif low + VOXEL < raw - 6 then spec.slope
+						then 0
+						elseif low + VOXEL < raw - 6 then spec.slots.slope.slot
 						else surface
 				end
 			end
 		end
 		local corner = context.origin + Vector3.new(-HALF_WIDTH, bottom, fromZ)
 		local region = Region3.new(corner, corner + Vector3.new(sizeX, sizeY, STRIPE) * VOXEL)
-		terrain:WriteVoxels(region, VOXEL, materials, occupancy)
+		terrain:WriteVoxelChannels(region, VOXEL, { SolidMaterialIndex = materials, SolidOccupancy = occupancy })
 		task.wait()
 	end
 end

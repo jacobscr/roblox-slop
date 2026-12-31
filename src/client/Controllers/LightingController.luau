@@ -3,10 +3,9 @@
 -- blends on day/night and weather changes, switches at once when the player lands somewhere else,
 -- and hides the backdrops of the other sites.
 --
--- Optional data it already understands (all missing today, see docs/client-api.md):
---   Sites.lighting[key].event        LightingPreset for the weather event; without it the look is derived
---   preset.colorShiftTop / colorShiftBottom / latitude
---   Sites.skies[key].day|night|event { bk, dn, ft, lf, rt, up } = asset ids of the pack skies
+-- Optional data: Sites.lighting[key].event (without it the look is derived from day or night).
+-- Skies: the server paints one per site and mood into ReplicatedStorage.StarPalsSkies (PaintService). They arrive
+-- a few seconds after the server started; until then, or if painting is not allowed, the default sky shows.
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
@@ -22,16 +21,14 @@ local Sites = require(Shared.Config.Sites)
 local State = require(script.Parent.Parent.State)
 
 export type Mood = { site: string, night: boolean, weather: string?, aurora: number }
-type SkyIds = { bk: string, dn: string, ft: string, lf: string, rt: string, up: string }
 
 local BLEND_TIME = 6
 local BACKDROP_TAG = "SP_Backdrop"
 local WEATHER_TINT = 0.12
 local WEATHER_AIR = 0.25
 
--- HOOK for the pack skies: fill Sites.skies once the images are uploaded. Until then the default sky is
--- used and Atmosphere plus ColorCorrection give the colour.
-local SKIES: { [string]: { [string]: SkyIds } }? = (Sites :: any).skies
+local SKY_FOLDER = "StarPalsSkies"
+local FACES = { "Back", "Down", "Front", "Left", "Right", "Up" }
 
 local LightingController = {}
 
@@ -74,7 +71,7 @@ local function createChildren()
 	bloom = own("BloomEffect", "StarPalsBloom")
 	colorCorrection = own("ColorCorrectionEffect", "StarPalsColor")
 	sky = own("Sky", "StarPalsSky")
-	sky.SunAngularSize = 14
+	sky.SunAngularSize = 9
 	sky.MoonAngularSize = 0
 	atmosphere.Parent = Lighting
 	bloom.Parent = Lighting
@@ -107,17 +104,55 @@ local function apply(instance: Instance, goals: { [string]: any }, seconds: numb
 	tween:Play()
 end
 
-local function setSky(ids: SkyIds?, stars: number)
-	sky.StarCount = math.floor(stars)
-	if ids == nil then
-		return
+local wantedSky = "" -- "<lighting>_<mood>"
+local skyFolder: Instance? = nil
+
+local function paintedSky(lighting: string, moodName: string): Sky?
+	local found = skyFolder and skyFolder:FindFirstChild(`{lighting}_{moodName}`)
+	return if found and found:IsA("Sky") then found else nil
+end
+
+-- Falls back from event to day, and from a site without a painted sky to the default one.
+local function setSky(lighting: string, moodName: string, stars: number)
+	wantedSky = `{lighting}_{moodName}`
+	local painted = paintedSky(lighting, moodName) or (if moodName == "event" then paintedSky(lighting, "day") else nil)
+	sky.StarCount = if painted then 0 else math.floor(stars) -- the painted skies bring their own stars
+	sky.SunAngularSize = if painted and moodName == "night" then 0 else 9
+	for _, face in FACES do
+		local property = `Skybox{face}Content`
+		if painted then
+			(sky :: any)[property] = (painted :: any)[property]
+		else
+			sky:ResetPropertyToDefault(property)
+		end
 	end
-	sky.SkyboxBk = ids.bk
-	sky.SkyboxDn = ids.dn
-	sky.SkyboxFt = ids.ft
-	sky.SkyboxLf = ids.lf
-	sky.SkyboxRt = ids.rt
-	sky.SkyboxUp = ids.up
+end
+
+local refresh: () -> ()
+
+-- The folder is replaced when the server starts painting, and fills up afterwards.
+local function watchSkies()
+	-- Shows the mood again with everything that belongs to the painted sky, its clock time included.
+	local function arrived(child: Instance)
+		if child.Name == wantedSky and shownKey ~= "" then
+			shownKey = ""
+			refresh()
+		end
+	end
+	local function adopt(folder: Instance)
+		if folder.Name == SKY_FOLDER then
+			skyFolder = folder
+			folder.ChildAdded:Connect(arrived)
+			for _, child in folder:GetChildren() do
+				arrived(child)
+			end
+		end
+	end
+	ReplicatedStorage.ChildAdded:Connect(adopt)
+	local present = ReplicatedStorage:FindFirstChild(SKY_FOLDER)
+	if present then
+		adopt(present)
+	end
 end
 
 local function show(siteId: string, night: boolean, weatherId: string?, seconds: number)
@@ -186,24 +221,23 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		TintColor = tint,
 	}, seconds)
 
+	local moodName = if useEvent then "event" elseif night then "night" else "day"
 	-- The short way around the clock: 21:00 -> 00:00 runs forward over midnight.
 	local from = clock.Value % 24
-	local delta = (preset.clockTime - from + 12) % 24 - 12
+	local clockTime = if preset.paintedClockTime and paintedSky(site.lighting, moodName)
+		then preset.paintedClockTime
+		else preset.clockTime
+	local delta = (clockTime - from + 12) % 24 - 12
 	clock.Value = from
 	apply(clock, { Value = from + delta }, seconds)
 
-	local skies = if SKIES then SKIES[site.lighting] else nil
-	local skyIds: SkyIds? = nil
-	if skies then
-		skyIds = (if useEvent then skies.event else nil) or (if night then skies.night else skies.day)
-	end
 	if seconds <= 0 then
-		setSky(skyIds, preset.stars)
+		setSky(site.lighting, moodName, preset.stars)
 	else
 		-- A skybox cannot blend; swap it in the middle, when the colours are between both states.
 		task.delay(seconds / 2, function()
 			if id == blendId then
-				setSky(skyIds, preset.stars)
+				setSky(site.lighting, moodName, preset.stars)
 			end
 		end)
 	end
@@ -250,7 +284,7 @@ local function refreshBackdrops()
 	end
 end
 
-local function refresh()
+function refresh()
 	local siteId = State.getSite()
 	local night = State.isNight()
 	local weather = State.getWeather(siteId)
@@ -280,6 +314,7 @@ function LightingController.start()
 	end
 	started = true
 	createChildren()
+	watchSkies()
 	State.changed:Connect(function(key: string)
 		if key == "site" or key == "conditions" or key == "profile" then
 			refresh()
