@@ -360,13 +360,14 @@ def done(parts, reach=2.5, shade=0.55, ground=0.12, smooth=35):
     m = ob.modifiers.new("Crisp", "WEIGHTED_NORMAL")
     m.keep_sharp, m.weight = True, 60
     bpy.ops.object.modifier_apply(modifier=m.name)
+    before = set(bpy.data.objects) - {ob}  # other models may already be in the scene
     if len(ob.data.materials) > 1:
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.mesh.separate(type="MATERIAL")
         bpy.ops.object.mode_set(mode="OBJECT")
     out = {}
-    for piece in [o for o in bpy.context.scene.objects if o.type == "MESH" and o.data.materials and o.data.attributes.get("Lit")]:
+    for piece in set(bpy.data.objects) - before:
         out[piece.data.materials[piece.data.polygons[0].material_index].name] = piece
     return out
 
@@ -1194,7 +1195,7 @@ _register("landing_field", landing_field, METAL, STONE, GLOW)
 MODELS = {f"{name}_{m}": (lambda f=function, m=m: f()[m]) for name, (function, materials) in BUILD.items() for m in materials}
 
 
-def picture(pieces, path, views, size=(960, 720), clay=False, ground=0.0, lens=45):
+def picture(pieces, path, views, size=(960, 720), clay=False, ground=0.0, lens=45, near=1.0):
     """All pieces of a model on highland ground, a 5 stud dummy beside them, seen from player height."""
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
@@ -1250,7 +1251,7 @@ def picture(pieces, path, views, size=(960, 720), clay=False, ground=0.0, lens=4
     middle, reach = (low + high) / 2, (high - low).length
     span = max(high.z - low.z, 0.75 * max(high.x - low.x, (high.y - low.y))) + 1.5
     for i, view in enumerate(views):
-        away = Vector((view[0], view[1], 0)).normalized() * span * lens / 36 * 1.55
+        away = Vector((view[0], view[1], 0)).normalized() * span * lens / 36 * 1.55 * near
         camera.location = Vector((middle.x, middle.y, 0)) + away + Vector((0, 0, max(5.0, high.z * 0.3) + view[2] * reach))
         camera.rotation_euler = (middle - camera.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = f"{path}_{i}.png"

@@ -347,6 +347,11 @@ def beard(leaves, at, long, tones, width=0.32, threads=2):
         leaves.strip([p + UP * 0.15, p - UP * far * 0.35 + bow * 0.5, p - UP * far * 0.7 + bow, p - UP * far + bow * 0.7], polar(a + 1.2), width * rng.uniform(0.7, 1.3), tones, polar(a), shape=lambda t: 0.6 + 0.8 * t if t < 0.5 else 0.8)
 
 
+def scaled(size):
+    """Moves the points of a plan, that gives a second stance from the same growth."""
+    return lambda *p: (p[0] * size[0], p[1] * size[1], p[2] * size[2], *p[3:])
+
+
 def pieces(name, **parts):
     result = {}
     for key, ob in parts.items():
@@ -357,33 +362,42 @@ def pieces(name, **parts):
 
 TEAL = (C["deep"], C["teal"], mix(C["teal"], C["olive"], 0.5))
 OLIVE = (mix(C["moss"], C["bark_dark"], 0.35), mix(C["moss"], C["olive"], 0.5), mix(C["olive"], C["dry"], 0.35))
+GREEN = (mix(C["moss"], C["bark_dark"], 0.4), mix(C["moss"], C["grass"], 0.55), mix(C["olive"], C["grass"], 0.3))
+STRAW = (mix(C["olive"], C["bark_dark"], 0.4), mix(C["olive"], C["dry"], 0.15), mix(C["dry"], C["olive"], 0.3))
 RUST = (mix(C["rust"], C["bark_dark"], 0.55), mix(C["rust"], C["bark_dark"], 0.25), mix(C["rust"], C["dry"], 0.35))
 
 # ---------------------------------------------------------------- tree A: highland tree
 
 
-def tree_highland():
+def tree_highland(name="tree_highland", tones=TEAL, size=(1, 1, 1), seed=5):
     """Two stems wound round each other, split and pulled downwind (+X). Flat storeys of leaves, one dead arm, roots gripping the ground."""
-    rng = random.Random(5)
-    leaves, twigs = Skin(5), Skin(6)
+    g = scaled(size)
+    rng = random.Random(seed)
+    leaves, twigs = Skin(seed), Skin(seed + 1)
     one = [(-0.5, 0, -0.8, 1.55), (-0.95, 0.5, 2.4, 1.2), (-0.2, 1.0, 5, 1.05), (0.95, 0.5, 8, 0.98), (0.5, -0.4, 11.5, 0.86), (1.7, -0.9, 15, 0.7), (4.2, -0.6, 18.4, 0.5), (5.6, 0.4, 22.4, 0.28)]
     two = [(0.7, 0.1, -0.8, 1.45), (0.95, -0.45, 2.4, 1.15), (0.2, -0.85, 5, 1.05), (-0.95, -0.2, 8, 0.92), (-2.7, 0.7, 10.6, 0.72), (-4.0, 1.0, 13.6, 0.52), (-3.4, 1.2, 17.2, 0.28)]
-    wood = [limb(one, seed=1), limb(two, seed=2)]
+    wood = [limb([g(*p) for p in one], seed=1), limb([g(*p) for p in two], seed=2)]
     storeys = (  # end of the branch, reach, where it leaves the stem
         ((8.6, -1.6, 19.4), 5.0, (4.0, -0.6, 18.0)), ((5.8, 0.5, 23.6), 5.4, (5.3, 0.2, 21.5)), ((3.4, -5.0, 15.9), 4.2, (1.4, -0.8, 14.0)),
         ((3.6, 4.4, 18.2), 4.3, (1.9, -0.8, 15.4)), ((-3.2, 1.2, 18.0), 4.7, (-3.5, 1.2, 16.6)), ((-6.6, -1.6, 14.6), 3.5, (-3.6, 0.9, 12.6)), ((9.0, 3.0, 15.7), 3.2, (2.6, -0.9, 16.2)),
     )
-    for (x, y, z), reach, (a, b, c) in storeys:
+    for end, reach, start in storeys:
+        (x, y, z), (a, b, c) = g(*end), g(*start)
         wood.append(limb([(a, b, c, 0.4), ((a + x) / 2, (b + y) / 2, c + (z - c) * 0.25 - 0.2, 0.3), (x, y, z, 0.15)], sides=7, steps=4, lobes=2, depth=0.1))
-        crown(leaves, twigs, (x, y, z), reach, 6 if reach > 4 else 5, 7, TEAL, rise=(0.0, 0.24), wind=0.16, flat=0.02, long=2.05, wide=0.8, face=rng.uniform(0, 1))
-    wood.append(limb([(-2.4, 0.6, 10.3, 0.5), (-4.6, -0.2, 11.0, 0.36), (-6.2, -1.2, 10.6, 0.26), (-7.3, -1.5, 11.5, 0.12)], sides=7, steps=4, lobes=2))
-    wood.append(limb([(-5.4, -0.7, 10.8, 0.22), (-6.0, 0.2, 11.9, 0.15), (-6.0, 0.6, 12.9, 0.05)], sides=6, steps=3, lobes=2))
+        crown(leaves, twigs, (x, y, z), reach, 6 if reach > 4 else 5, 7, tones, rise=(0.0, 0.24), wind=0.16, flat=0.02, long=2.05, wide=0.8, face=rng.uniform(0, 1))
+    wood.append(limb([g(-2.4, 0.6, 10.3, 0.5), g(-4.6, -0.2, 11.0, 0.36), g(-6.2, -1.2, 10.6, 0.26), g(-7.3, -1.5, 11.5, 0.12)], sides=7, steps=4, lobes=2))
+    wood.append(limb([g(-5.4, -0.7, 10.8, 0.22), g(-6.0, 0.2, 11.9, 0.15), g(-6.0, 0.6, 12.9, 0.05)], sides=6, steps=3, lobes=2))
     for i in range(7):
         a = i / 7 * TAU + rng.uniform(-0.3, 0.3)
         wood.append(root(a, rng.uniform(3.4, 6.2) * (1.25 if math.cos(a) < -0.3 else 1), rng.uniform(0.5, 0.75), rng, start=rng.uniform(1.6, 2.8)))
     trunk = k.fuse(wood, voxel=0.15, triangles=1370, smooth=2, name="Wood")
     barked(trunk, 5, moss=0.35, moss_low=0.4, reach=3)
-    return pieces("tree_highland", wood=k.keep([trunk, twigs.object("Twigs")]), leaves=leaves.object("Leaves"))
+    return pieces(name, wood=k.keep([trunk, twigs.object("Twigs")]), leaves=leaves.object("Leaves"))
+
+
+def tree_highland_olive():
+    """Green-olive form: leans to the other side in depth, wider and lower, other roots and leaves."""
+    return tree_highland("tree_highland_olive", GREEN, (1.12, -1, 0.92), 25)
 
 
 def tree_highland_young():
@@ -468,37 +482,45 @@ def tree_rust_young():
 # ---------------------------------------------------------------- tree C: old moss tree
 
 
-def tree_moss():
+def tree_moss(name="tree_moss", tones=OLIVE, size=(1, 1, 1), seed=13):
     """Very old and wide: fat hollow trunk, arms almost lying in the air, olive crown with holes, beards of moss."""
-    rng = random.Random(13)
-    leaves, twigs = Skin(13), Skin(14)
-    wood = [limb([(0, 0, -0.8, 3.0), (-0.3, 0.1, 2, 2.2), (-0.7, 0.1, 4.6, 1.95), (-0.4, 0, 7, 1.75)], sides=18, lobes=5, depth=0.2, twist=0.22, seed=3)]
+    g = scaled(size)
+    rng = random.Random(seed)
+    leaves, twigs = Skin(seed), Skin(seed + 1)
+    wood = [limb([g(0, 0, -0.8, 3.0), g(-0.3, 0.1, 2, 2.2), g(-0.7, 0.1, 4.6, 1.95), g(-0.4, 0, 7, 1.75)], sides=18, lobes=5, depth=0.2, twist=0.22, seed=3)]
     arms = (
         [(-0.7, 0, 5.4, 1.25), (-3.6, -1.0, 7.4, 0.95), (-6.8, -2.6, 7.8, 0.72), (-9.6, -2.8, 9.6, 0.42)], [(0.1, 0, 5.8, 1.3), (3.0, 0.8, 8.4, 1.0), (6.4, 1.0, 8.8, 0.74), (9.2, 0.0, 10.8, 0.4)],
         [(-0.4, 0, 6.2, 1.15), (0.6, -2.6, 9.0, 0.85), (2.4, -5.4, 9.8, 0.6), (3.0, -7.4, 11.4, 0.34)], [(-0.5, 0, 6.2, 1.2), (-1.6, 2.4, 9.4, 0.9), (-3.4, 4.8, 11.0, 0.6), (-4.0, 6.6, 12.8, 0.34)], [(-0.4, 0, 6.6, 1.0), (0.4, 0.6, 10.0, 0.72), (-0.4, 0.4, 13.0, 0.42)],
     )
+    arms = [[g(*p) for p in arm] for arm in arms]
     for i, arm in enumerate(arms):
         wood.append(limb(arm, sides=11, steps=5, lobes=3, depth=0.16, twist=0.3, seed=i))
     heads = (
         ((-10.0, -3.0, 10.2), 3.6, (-8.4, -2.7, 8.7)), ((-6.4, -5.0, 10.6), 3.2, (-5.8, -2.1, 7.7)), ((-6.0, 0.6, 11.4), 3.5, (-4.4, -1.4, 7.6)), ((9.6, -0.4, 11.4), 3.7, (8.4, 0.3, 10.2)), ((6.4, 3.8, 11.4), 3.4, (5.2, 1.0, 8.7)),
         ((3.3, -7.8, 12.0), 3.5, (2.9, -7.0, 11.0)), ((5.6, -3.6, 12.6), 3.3, (1.6, -4.2, 9.5)), ((-4.2, 7.0, 13.4), 3.6, (-3.9, 6.3, 12.5)), ((-0.6, 0.4, 15.0), 4.2, (-0.3, 0.4, 12.6)), ((1.8, 4.0, 13.8), 3.2, (0.2, 0.6, 10.8)),
     )
-    for (x, y, z), reach, (a, b, c) in heads:
+    for end, reach, start in heads:
+        (x, y, z), (a, b, c) = g(*end), g(*start)
         wood.append(limb([(a, b, c, 0.36), ((a + x) / 2 + 0.3, (b + y) / 2, (c + z) / 2 - 0.2, 0.26), (x, y, z - 0.4, 0.14)], sides=6, steps=3, lobes=2))
-        crown(leaves, twigs, (x, y, z - 0.5), reach, 6, 5, OLIVE, rise=(0.0, 0.95), straight=True, long=1.75, wide=0.72, droop=0.16, sink=0.45, face=rng.uniform(0, 1), start=0.42)
+        crown(leaves, twigs, (x, y, z - 0.5), reach, 6, 5, tones, rise=(0.0, 0.95), straight=True, long=1.75, wide=0.72, droop=0.16, sink=0.45, face=rng.uniform(0, 1), start=0.42)
     for i in range(8):
         a = i / 8 * TAU + rng.uniform(-0.25, 0.25)
         wood.append(root(a, rng.uniform(3.0, 5.2), rng.uniform(0.75, 1.15), rng, start=rng.uniform(1.8, 3.0), near=1.5))
     trunk = k.fuse(wood, voxel=0.18, triangles=1000, smooth=1, name="Wood")
-    carve(trunk, (-0.6, -2.3, 2.5), (1.7, 2.3, 3.4))
-    barked(trunk, 13, moss=0.62, moss_low=0.3, reach=3.5, hollows=(((-0.6, -1.35, 2.5), 1.15),))
+    carve(trunk, g(-0.6, -2.3, 2.5), (1.7, 2.3, 3.4))
+    barked(trunk, 13, moss=0.62, moss_low=0.3, reach=3.5, hollows=((g(-0.6, -1.35, 2.5), 1.15),))
     hang = (C["moss"], mix(C["moss"], C["dry"], 0.45), mix(C["dry"], C["moss"], 0.3))
     for arm in arms[:4]:
         path = even([Vector(p[:3]) for p in arm], 8)
         for i in (3, 4, 5, 6, 7):
             if rng.random() < 0.7:
                 beard(leaves, path[i] - UP * 0.35 + Vector((rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 0)), rng.uniform(1.6, 4.8), hang, width=0.24, threads=3)
-    return pieces("tree_moss", wood=k.keep([trunk, twigs.object("Twigs")]), leaves=leaves.object("Leaves"))
+    return pieces(name, wood=k.keep([trunk, twigs.object("Twigs")]), leaves=leaves.object("Leaves"))
+
+
+def tree_moss_olive():
+    """Dry yellow-olive form, mirrored and lower."""
+    return tree_moss("tree_moss_olive", STRAW, (-1.08, 1, 0.93), 33)
 
 
 def tree_moss_young():
@@ -522,15 +544,20 @@ def tree_moss_young():
 
 
 def shelf(at, a, long, wide, tilt, seed, tones):
-    """Broad leaf with real thickness to stand on: raised veins, torn lobes along the border, only the end hangs."""
+    """Broad leaf with real thickness to stand on: torn border, holes between the veins, below pale with a keel and ribs."""
     rng = random.Random(seed)
     out, side = polar(a), polar(a + math.pi / 2)
     at = Vector(at)
-    rows = 14
+    rows = 12
     across = (-1, -0.78, -0.4, -0.06, 0.06, 0.4, 0.78, 1)
+    m = len(across) - 1
+    pale = mix(mix(tones[2], C["canvas"], 0.6), (1, 1, 0.9), 0.12)
     bm = bmesh.new()
-    skins, tone = [], {}
-    tears = {s: [rng.uniform(0.0, 0.24) if i % 2 == 0 else rng.uniform(-0.04, 0.04) for i in range(rows + 1)] for s in (-1, 1)}
+    tone, grids = {}, []
+    tears = {s: [rng.uniform(0.0, 0.13) for _ in range(rows + 1)] for s in (-1, 1)}
+    for s in (-1, 1):
+        for i in rng.sample((4, 6, 8, 10), 2):  # deep tears end between two ribs
+            tears[s][i] = rng.uniform(0.3, 0.42)
     for level in (1, -1):
         grid = []
         for i in range(rows + 1):
@@ -543,27 +570,52 @@ def shelf(at, a, long, wide, tilt, seed, tones):
                 if reach > 0.7:
                     reach *= 1 - tears[s][i]
                 along = t * long + reach * w * (0.32 if t > 0.1 else -0.4 * (1 - t * 10))
-                vein = 1 if i % 2 else -1
                 z = tilt * along + 0.07 * wide * reach**1.6 - 0.9 * long * max(t - 0.62, 0) ** 2 - (0.1 * wide * max(reach - 0.6, 0) if t > 0.3 else 0)
-                z += vein * 0.12 * math.sin(math.pi * min(reach, 1)) + (0.16 if abs(v) < 0.1 else 0) + math.sin(t * 5 + seed + s) * 0.12 * reach
+                z += (1 if i % 2 else -1) * 0.12 * math.sin(math.pi * min(reach, 1)) + (0.16 if abs(v) < 0.1 else 0) + math.sin(t * 5 + seed + s) * 0.12 * reach
                 body = 0.32 * (1 - 0.75 * reach) * (1 - 0.6 * t) + 0.07
                 if level < 0 and abs(v) < 0.1:
                     body += 0.75 * (1 - t) ** 1.2  # keel carries the leaf
                 p = bm.verts.new(at + out * along + side * s * reach * w * (1 if abs(v) > 0.1 else 0.35 / max(w, 0.35) / 0.06 * (1 - 0.7 * t)) + UP * (z + level * body))
-                rib = abs(v) < 0.1
-                c = mix(tones[2], C["dry"], 0.3) if rib else mix(mix(tones[1], tones[2], 0.35 + 0.3 * reach), tones[0], 0.0 if i % 2 else 0.22)
-                if reach > 0.7:
-                    c = mix(c, C["dry"] if i % 3 else C["rust"], 0.28)
-                tone[p] = c if level > 0 else mix(tones[0], tones[1], 0.55) if not rib else mix(tones[1], C["olive"], 0.5)
+                if level > 0:
+                    c = mix(tones[2], C["dry"], 0.3) if abs(v) < 0.1 else mix(mix(tones[1], tones[2], 0.35 + 0.3 * reach), tones[0], 0.0 if i % 2 else 0.22)
+                else:
+                    c = mix(pale, C["dry"], 0.4) if abs(v) < 0.1 else mix(pale, tones[1], 0.12 if i % 2 else 0.35)
+                if reach > 0.7 or abs(v) > 0.7 and tears[s][i] > 0.25:
+                    c = mix(c, C["rust"] if tears[s][i] > 0.25 else C["dry"], 0.35)
+                tone[p] = c
                 row.append(p)
             grid.append(row)
-        skins.append(grid)
-    top, low = skins
-    m = len(across) - 1
+        grids.append(grid)
+    top, low = grids
+    holes = set()
+    while len(holes) < 2:
+        cell = (rng.choice((3, 4, 5, 6, 7, 8)), rng.choice((1, 2, 4, 5)))
+        if all(abs(cell[0] - h[0]) > 1 or (cell[1] < 3) != (h[1] < 3) for h in holes):
+            holes.add(cell)
     for i in range(rows):
         for j in range(m):
-            bm.faces.new((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]))
-            bm.faces.new((low[i][j], low[i][j + 1], low[i + 1][j + 1], low[i + 1][j]))
+            skins = [(g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]) for g in (top, low)]
+            if (i, j) not in holes:
+                bm.faces.new(skins[0])
+                bm.faces.new(skins[1][::-1])
+                continue
+            pull = [rng.uniform(0.25, 0.8) for _ in range(8)]
+            rims = []
+            for q in skins:
+                middle = sum((v.co for v in q), Vector()) / 4
+                round_ = [x for n in range(4) for x in (q[n].co, (q[n].co + q[(n + 1) % 4].co) / 2)]
+                rim = [bm.verts.new(x.lerp(middle, f if n % 2 == 0 else f * 0.6)) for n, (x, f) in enumerate(zip(round_, pull))]
+                for v in rim:
+                    tone[v] = mix(tone[q[0]], C["dry"], 0.45)
+                rims.append(rim)
+            for n in range(4):
+                o = (n + 1) % 4
+                a_, b_, c_ = 2 * n, 2 * n + 1, (2 * n + 2) % 8
+                bm.faces.new((skins[0][n], skins[0][o], rims[0][c_], rims[0][b_], rims[0][a_]))
+                bm.faces.new((skins[1][o], skins[1][n], rims[1][a_], rims[1][b_], rims[1][c_]))
+            for n in range(8):
+                o = (n + 1) % 8
+                bm.faces.new((rims[0][n], rims[0][o], rims[1][o], rims[1][n]))
         for j in (0, m):
             bm.faces.new((top[i][j], low[i][j], low[i + 1][j], top[i + 1][j]))
     for i in (0, rows):
@@ -572,6 +624,23 @@ def shelf(at, a, long, wide, tilt, seed, tones):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     if bm.calc_volume(signed=True) < 0:
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    light = mix(mix(pale, C["canvas"], 0.5), (1, 1, 0.9), 0.25)
+    for i in range(1, rows - 1, 2):  # ribs stand out below, from the keel to the border
+        for cells in ((3, 2, 1), (4, 5, 6)):
+            size = 1 - 0.5 * i / rows
+            line = [(low[i][j].co.copy(), d * size, w * size) for j, d, w in zip(cells, (0.62, 0.42, 0.04), (0.3, 0.24, 0.05))]
+            rings = []
+            for p, d, w in line:
+                ring = [bm.verts.new(p + out * w + UP * 0.03), bm.verts.new(p - UP * d), bm.verts.new(p - out * w + UP * 0.03)]
+                for v, c in zip(ring, (pale, light, pale)):
+                    tone[v] = c
+                rings.append(ring)
+            for x, y in zip(rings, rings[1:]):
+                for n in (0, 1):
+                    f = bm.faces.new((x[n], x[n + 1], y[n + 1], y[n]))
+                    f.normal_update()
+                    if f.normal.dot(out * (1 if n == 0 else -1) - UP * 0.5) < 0:
+                        f.normal_flip()
     bm.verts.index_update()
     colors = [tone[v] for v in bm.verts]
     ob = k._object("Shelf", bm, tones[1])
@@ -636,23 +705,23 @@ def giant():
             end = start + polar(b) * long_stem - UP * long_stem * rng.uniform(0.5, 1.0)
             stems.stick([(start, 0.14), (start + polar(b) * long_stem * 0.7 + UP * 0.2, 0.11), (end, 0.08)], C["olive"])
             size = rng.uniform(0.8, 1.35)
-            glow.append(drop(end, (0.05, 0, -1), size, size * 0.55, C["glow"], mix(C["glow"], C["teal"], 0.6)))
+            glow.append(drop(end, (0.05, 0, -1), size, size * 0.55, C["glow"], mix(C["glow"], C["teal"], 0.6), 5))
             for q in range(3):
                 husks.leaf(end + UP * 0.1, polar(q / 3 * TAU + j) * 0.5 - UP, polar(q / 3 * TAU + j), size * 0.75, size * 0.62, C["moss"], C["olive"], droop=0.05)
     for i in range(8):  # crown: unfolding leaves
         a = i * 2.4
-        size = 8.6 - 0.35 * i
-        lean = 0.06 + 0.1 * i
+        size = 5.4 - 0.3 * i
+        lean = 0.1 + 0.1 * i
         out = polar(a)
-        base = Vector((0.2, 0.4, 31.4 - 0.12 * i))
+        base = Vector((0.35, 0.45, 32.0 - 0.16 * i))
         points = even([base, base + out * size * lean * 0.5 + UP * size * 0.45, base + out * size * lean * 1.2 + UP * size * 0.8, base + out * size * (lean * 1.8 + 0.1) + UP * size * (0.86 - lean * 0.5)], 5)
-        husks.strip(points, polar(a + math.pi / 2), size * 0.24, (C["deep"], C["teal"], mix(C["teal"], C["olive"], 0.6)), (UP * 0.4 + out).normalized(), base - UP * 2, shape=lambda t: 0.4 + 2.4 * t * (1 - t) + 0.3 * (1 - t))
+        husks.strip(points, polar(a + math.pi / 2), size * 0.27, (C["deep"], C["teal"], mix(C["teal"], C["olive"], 0.6)), (UP * 0.4 + out).normalized(), base - UP * 2, shape=lambda t: 0.4 + 2.4 * t * (1 - t) + 0.3 * (1 - t))
     for i in range(7):
         wood.append(root(i / 7 * TAU + 0.2, rng.uniform(3.4, 5.4), rng.uniform(0.75, 1.05), rng, start=2.6, near=1.6))
-    stalk = k.fuse(wood, voxel=0.24, triangles=2100, smooth=1, name="Stalk")
+    stalk = k.fuse(wood, voxel=0.24, triangles=1800, smooth=1, name="Stalk")
     barked(stalk, 31, moss=0.25, moss_low=0.5, light=mix(C["moss"], C["olive"], 0.55), dark=mix(C["deep"], C["bark_dark"], 0.35), reach=5, shade=0.55)
     k.keep(greens, name="Greens")
-    leaves = k.finish(greens[0], shade=0.4, shade_color=SHADE, light=0.04, ground=0.0, reach=5, mottled=0.05, smooth_angle=50)
+    leaves = k.finish(greens[0], shade=0.22, shade_color=SHADE, light=0.04, ground=0.0, reach=5, mottled=0.05, smooth_angle=50)
     return pieces("giant", stalk=k.keep([stalk, stems.object("Stems")]), leaves=k.keep([leaves, husks.object("Husks")]), glow=k.keep(glow))
 
 
@@ -839,6 +908,103 @@ def ground_spiky():
         leaves.leaf(Vector((0.22 + 0.26 * t, 0.03 + 0.07 * t, 2.7 + 1.5 * t)), polar(i * 2.4, 0.7), UP, 0.5 - 0.2 * t, 0.22, C["bark"], C["rust"])
     leaves.stick([(Vector((0, 0, SUNK)), 0.2), (Vector((0, 0, 0.12)), 0.12)], C["bark"])  # root, holds on slopes
     return pieces("ground_spiky", leaves=leaves.object("Leaves"))
+
+
+def ground_moss():
+    """Flat turf of several moss cushions with a ragged border under the soil, short sprigs, covers the seam of rock and earth."""
+    leaves = Skin(68)
+    rng = leaves.rng
+    humps = [(Vector((x, y, 0)), size, high) for x, y, size, high in ((-0.85, 0.3, 1.15, 0.4), (0.9, 0.55, 1.0, 0.34), (0.25, -0.75, 0.85, 0.27), (1.85, -0.3, 0.75, 0.22), (-1.9, -0.45, 0.7, 0.2))]
+
+    def ground(p):
+        return max(high * max(1 - ((Vector((p.x, p.y, 0)) - at).length / size) ** 2, 0) ** 0.6 for at, size, high in humps)
+
+    sides, rings = 15, (0.34, 0.66, 0.92)
+    points = [Vector((0, 0, 0))]
+    border = [rng.uniform(0.78, 1.15) for _ in range(sides)]
+    for ring in rings:
+        for j in range(sides):
+            a = (j + 0.5 * (ring == 0.66)) / sides * TAU
+            points.append(Vector((math.cos(a) * 2.9, math.sin(a) * 1.75, 0)) * ring * (border[j] if ring > 0.4 else 1))
+    colors = []
+    for i, p in enumerate(points):
+        p.z = SUNK if i > sides * 2 else ground(p) + 0.03
+        colors.append(mix(mix(C["moss"], C["earth"], 0.6), mix(C["olive"], C["grass"], rng.uniform(0.2, 0.8)), min(max(p.z * 3.2 - 0.1, 0), 1)))
+    faces = [(0, 1 + j, 1 + (j + 1) % sides) for j in range(sides)]
+    for q in (1, 1 + sides):
+        for j in range(sides):
+            o = (j + 1) % sides
+            faces += [(q + j, q + sides + j, q + sides + o), (q + j, q + sides + o, q + o)]
+    leaves.patch(points, faces, colors, UP, Vector((0, 0, -2.5)), 0.6)
+    for i in range(20):  # sprigs in threes, thick along the border, few on the cushions
+        a = i * 2.4 + rng.uniform(-0.3, 0.3)
+        far = 0.74 if i % 4 else rng.uniform(0.3, 0.6)
+        j = a / TAU * sides % sides
+        p = Vector((math.cos(a) * 2.9, math.sin(a) * 1.75, 0)) * far * (border[int(j)] * (1 - j % 1) + border[(int(j) + 1) % sides] * (j % 1) if i % 4 else 1)
+        p.z = -0.06 if i % 4 else ground(p) - 0.08
+        for q in (-1, 0, 1):
+            leaves.leaf(p + polar(a + 1.57) * q * 0.1, polar(a + q * 0.8, rng.uniform(0.5, 0.95)), UP, rng.uniform(0.36, 0.6) if i % 4 else 0.26, 0.17, C["moss"], mix(C["grass"], C["dry"], rng.uniform(0.0, 0.7)), Vector((0, 0, -2)), droop=0.2)
+    return pieces("ground_moss", leaves=leaves.object("Leaves"))
+
+
+def glow_reed():
+    """Six thin jointed stalks bending apart, on each a slender bud held by three husks. By day only a slit of light shows."""
+    leaves = Skin(69)
+    rng = leaves.rng
+    glow = []
+    for i, high in enumerate((3.7, 2.5, 3.1, 2.0, 2.8, 2.2)):
+        a = i * 2.4 + rng.uniform(-0.2, 0.2)
+        far = 0.35 + 0.1 * i
+        path = [polar(a) * 0.12 + UP * SUNK, polar(a) * (0.12 + far * 0.3) + UP * high * 0.55, polar(a) * far + Vector((0.15, 0, 0)) + UP * high * 0.86]
+        way = (path[2] - path[1]).normalized()
+        leaves.stick([(path[0], 0.075), (path[1], 0.055), (path[2], 0.035)], [C["deep"], mix(C["teal"], C["olive"], 0.4), C["olive"]])
+        long = 0.62 + 0.05 * high
+        glow.append(drop(path[2], way, long, 0.12, C["glow"], mix(C["glow"], C["teal"], 0.55), 4))
+        for q in range(3):
+            b = polar(q / 3 * TAU + i)
+            b = (b - way * b.dot(way)).normalized()
+            leaves.leaf(path[2] - way * 0.05 + b * 0.05, way + b * 0.07, b, long * (0.86 if q else 1.08), 0.15, C["moss"], mix(C["rust"], C["bark"], 0.4), droop=-0.04)
+        leaves.leaf(path[1], polar(a + 1.5, 0.9), UP, 0.8, 0.12, C["teal"], C["dry"], droop=0.25)
+    for i in range(9):
+        a = i * 2.4 + 0.6
+        far = rng.uniform(0.6, 1.15)
+        leaves.strip([polar(a) * 0.08 + UP * SUNK, polar(a) * far * 0.45 + UP * rng.uniform(0.7, 1.2), polar(a) * far + UP * rng.uniform(0.45, 0.9)], polar(a + 1.57), 0.14, (C["deep"], C["teal"], C["dry"]), (UP + polar(a) * 0.5).normalized(), shape=lambda t: 0.8 + 0.4 * t)
+    return pieces("glow_reed", leaves=leaves.object("Leaves"), glow=k.keep(glow))
+
+
+def glow_shelf():
+    """Bracket fungus in tiers on a bit of dead root, open to -Y, back flat for trunks and rocks. Light sits below the lip and in the gills."""
+    leaves, glow = Skin(70), Skin(71)
+    rng = leaves.rng
+    leaves.stick([(Vector((-1.2, 0.25, -0.3)), 0.3), (Vector((-0.4, 0.2, 0.35)), 0.42), (Vector((0.5, 0.25, 0.5)), 0.36), (Vector((1.35, 0.3, -0.3)), 0.2)], [C["bark_dark"], C["bark"], C["bark_dark"]], 6)
+    for x, z, size, turn in ((-0.35, 0.5, 1.15, -0.15), (0.6, 0.82, 0.85, 0.35), (-0.55, 1.12, 0.75, -0.3), (0.95, 0.32, 0.6, 0.5)):
+        root = Vector((x, 0.2, z))
+        n = 8
+        lip, belt = [], []
+        for i in range(n + 1):
+            a = math.pi * (1.0 + i / n) + turn * 0.6
+            wave = 1 + 0.09 * math.sin(i * 2.3 + x * 9) + rng.uniform(-0.05, 0.05)
+            d = Vector((math.cos(a) * 1.0, math.sin(a) * 0.95, 0))
+            lip.append(root + d * size * wave + UP * (0.02 + 0.06 * math.sin(i * 1.7 + z * 5)) * size)
+            belt.append(root + d * size * wave * 0.6 + UP * 0.3 * size)
+        crest, under = root + UP * 0.42 * size, root - UP * 0.42 * size
+        out = Vector((0, -1, 0))
+        points = [crest, *belt, *lip]
+        colors = [C["bark_dark"]] + [mix(C["bark"], C["rust"], 0.2)] * (n + 1) + [mix(C["canvas"], C["bark"], 0.35)] * (n + 1)
+        faces = [(0, 1 + i, 2 + i) for i in range(n)]
+        for i in range(n):
+            faces += [(1 + i, n + 2 + i, n + 3 + i), (1 + i, n + 3 + i, 2 + i)]
+        leaves.patch(points, faces, colors, (UP + out * 0.2).normalized(), root - UP * size, 0.4)
+        inner = [p.lerp(root, 0.07) - UP * 0.09 * size for p in lip]  # pale gills below the lip
+        leaves.patch([under, *inner], [(0, 1 + i, 2 + i) for i in range(n)], [C["bark"]] + [C["canvas"]] * (n + 1), (out * 0.3 - UP).normalized(), root + UP * size, 0.3)
+        for i in range(n):  # lip: thin line of light
+            d = ((lip[i] + lip[i + 1]) / 2 - root).normalized()
+            glow.patch([lip[i], lip[i + 1], inner[i + 1], inner[i]], [(0, 1, 2), (0, 2, 3)], [C["glow"], C["glow"], mix(C["glow"], C["teal"], 0.35), mix(C["glow"], C["teal"], 0.35)], d)
+        for i in range(1, n):  # gills
+            p, q = under.lerp(inner[i], 0.35) - UP * 0.02, under.lerp(inner[i], 0.93) - UP * 0.02
+            t = (q - p).cross(UP).normalized() * 0.03 * size
+            glow.patch([p, q - t, q + t], [(0, 1, 2)], [mix(C["glow"], C["teal"], 0.7), C["glow"], C["glow"]], -UP)
+    return pieces("glow_shelf", leaves=leaves.object("Leaves"), glow=glow.object("Glow"))
 
 
 def flower_umbel():
@@ -1039,10 +1205,11 @@ PLANTS = {
     "tree_highland": tree_highland, "tree_highland_young": tree_highland_young, "tree_rust": tree_rust, "tree_rust_young": tree_rust_young, "tree_moss": tree_moss,
     "tree_moss_young": tree_moss_young, "giant": giant, "bush_broad": bush_broad, "bush_dry": bush_dry, "bush_cane": bush_cane, "grass_meadow": grass_meadow,
     "grass_sedge": grass_sedge, "grass_tussock": grass_tussock, "grass_tall": grass_tall, "ground_rosette": ground_rosette, "ground_creeper": ground_creeper,
-    "ground_spiky": ground_spiky, "flower_umbel": flower_umbel, "flower_nod": flower_nod, "fern": fern, "log": log, "root_arch": root_arch, "reeds": reeds,
+    "ground_spiky": ground_spiky, "flower_umbel": flower_umbel, "flower_nod": flower_nod, "fern": fern, "log": log, "root_arch": root_arch, "reeds": reeds, "tree_highland_olive": tree_highland_olive,
+    "tree_moss_olive": tree_moss_olive, "ground_moss": ground_moss, "glow_reed": glow_reed, "glow_shelf": glow_shelf,
 }
-WOODEN = ("tree_highland", "tree_highland_young", "tree_rust", "tree_rust_young", "tree_moss", "tree_moss_young", "bush_broad", "bush_dry", "bush_cane", "log", "root_arch")
-PARTS = {name: ("stalk", "leaves", "glow") if name == "giant" else ("wood", "leaves") if name in WOODEN else ("leaves",) for name in PLANTS}
+WOODEN = ("tree_highland", "tree_highland_young", "tree_rust", "tree_rust_young", "tree_moss", "tree_moss_young", "tree_highland_olive", "tree_moss_olive", "bush_broad", "bush_dry", "bush_cane", "log", "root_arch")
+PARTS = {name: ("stalk", "leaves", "glow") if name == "giant" else ("wood", "leaves") if name in WOODEN else ("leaves", "glow") if name.startswith("glow_") else ("leaves",) for name in PLANTS}
 MODELS = {f"{name}_{part}": (lambda name=name, part=part: PLANTS[name]()[part]) for name in PLANTS for part in PARTS[name]}
 
 # ---------------------------------------------------------------- pictures
@@ -1106,10 +1273,13 @@ def shoot(parts, path, size=560):
     reach = max(1.25 * high.z, 1.35 * wide, 6.5)
     for ob, key in ((ob, key) for key, ob in parts.items()):
         ob.data.materials.clear()
-    for index, (way, eye, clay) in enumerate((((0.45, -1), 5, False), ((0.9, -0.5), 5, True), ((0.6, -0.8), None, False))):
+    for index, (way, eye, clay) in enumerate((((0.45, -1), 5, False), ((0.9, -0.5), 5, True), ((0.6, -0.8), None, False), *([((0.45, -1), 5, False)] if "glow" in parts else []))):
         for key, ob in parts.items():
             ob.data.materials.clear()
             ob.data.materials.append(paint(clay, key == "glow"))
+        night = index == 3
+        if night:
+            sun.data.energy, world.node_tree.nodes["Background"].inputs[1].default_value = 0.12, 0.05
         for ob in figure:
             ob.hide_render = clay
         d = Vector((*way, 0)).normalized()

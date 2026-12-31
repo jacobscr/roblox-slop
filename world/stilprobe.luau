@@ -4,6 +4,7 @@
 local Kit = require(script.Parent.Kit)
 local Landforms = require(script.Parent.Landforms)
 local Models = require(script.Parent.Models)
+local Rig = require(script.Parent.Rig)
 
 local v3 = Vector3.new
 local rgb = Color3.fromRGB
@@ -77,6 +78,7 @@ function Sample.build(_options: any): any
 	Sample.place(context, things)
 	Sample.scatter(context, things)
 	Sample.air(context, things)
+	Sample.animals(context, things)
 	return Kit.stats(context)
 end
 
@@ -181,6 +183,17 @@ function Sample.scatter(context: any, parent: Instance)
 	Kit.warn(context, "scattered " .. count)
 end
 
+-- Animals in the middle of a movement; `t` shifts all of them, for pictures in a row.
+function Sample.animals(context: any, parent: Instance, t: number?)
+	for index, one in Sample.herd do
+		local animal = Rig.build(parent, one.species, one.scale or 1)
+		local at = ground(context, one.x, one.z)
+		local y = if one.y then context.origin.Y + one.y else at.Y
+		local frame = CFrame.new(at.X, y, at.Z) * CFrame.Angles(0, math.rad(one.yaw), 0) * CFrame.Angles(math.rad(one.pitch or 0), 0, math.rad(one.roll or 0))
+		Rig.pose(animal, frame, (t or 0) + (one.t or index * 0.37), one.moving == true)
+	end
+end
+
 -- Mist at the fall, drifting spores.
 function Sample.air(context: any, parent: Instance)
 	local function emitter(name: string, at: Vector3, size: Vector3, values: { [string]: any })
@@ -216,13 +229,32 @@ end
 -- What stands where. Filled in as the models arrive.
 Sample.items = {
 	-- the cliff: facings side by side, sunk into the terrain behind, uneven in depth and height
-	{ name = "cliff_wide", x = -84, z = -58, y = -3, yaw = 194, scale = v3(1.55, 1.3, 1.6) },
-	{ name = "cliff_wide", x = -50, z = -56, y = -4, yaw = 176, scale = v3(1.55, 1.9, 1.5) },
-	{ name = "cliff_wide", x = -18, z = -58, y = -4, yaw = 190, scale = v3(1.35, 1.72, 1.5) },
+	{ name = "cliff_wide", x = -86, z = -58, y = -3, yaw = 194, scale = v3(1.55, 1.3, 1.6) },
+	{ name = "cliff_tall", x = -52, z = -55, y = -4, yaw = 174, scale = v3(1.15, 1.3, 1.4) },
+	{ name = "cliff_wide", x = -20, z = -58, y = -4, yaw = 190, scale = v3(1.35, 1.72, 1.5) },
 	{ name = "cliff_narrow", x = -3, z = -62, y = -4, yaw = 150, scale = v3(1.5, 1.12, 1.6) },
-	{ name = "cliff_wide", x = 38, z = -58, y = -4, yaw = 168, scale = v3(1.4, 1.8, 1.5) },
-	{ name = "cliff_wide", x = 72, z = -52, y = -3, yaw = 186, scale = v3(1.5, 1.3, 1.5) },
+	{ name = "cliff_tall", x = 40, z = -57, y = -4, yaw = 168, scale = v3(1.05, 1.24, 1.4) },
+	{ name = "cliff_wide", x = 74, z = -52, y = -3, yaw = 186, scale = v3(1.5, 1.3, 1.5) },
 	{ name = "cliff_wide", x = 108, z = -54, y = -2, yaw = 164, scale = v3(1.4, 0.95, 1.4) },
+	{ name = "rock_arch", x = 66, z = -14, yaw = 188, lift = -3, scale = 1.45 },
+	{ name = "rock_tower", x = -66, z = -12, yaw = 200, lift = -2, scale = 1.15 },
+	{ name = "waterfall_lip", x = 9, z = -56, y = 42.5, yaw = 180, scale = 1.3 },
+	{ name = "plunge_stones", x = 9, z = -48, y = -1.5, yaw = 180, scale = 1.2 },
+	{ name = "scree_fan", x = -34, z = -42, yaw = 180, lift = -0.6, scale = 1.1 },
+	{ name = "scree_fan", x = 56, z = -40, yaw = 165, lift = -0.6 },
+	{ name = "river_bank_stones", x = -6, z = -8, y = -0.6, yaw = 60 },
+	{ name = "river_bank_stones", x = -8, z = 26, y = -0.6, yaw = 240 },
+	{ name = "river_bank_stones", x = 14, z = 56, y = -4.6, yaw = 95 },
+	{ name = "river_bank_stones", x = -8, z = 82, y = -4.6, yaw = 290 },
+	{ name = "river_bank_stones", x = -4, z = 104, y = -4.6, yaw = 110 },
+	{ name = "stepping_stones", x = -13, z = 12, y = -0.7, yaw = 90 },
+	{ name = "slab_tilted", x = -44, z = 74, yaw = 30, lift = -0.8 },
+	{ name = "slab_tilted", x = 25, z = 24, yaw = 100, lift = -1.2, scale = 0.9 },
+	{ name = "boulder_medium", x = 33, z = 17, yaw = 200, lift = -0.8 },
+	{ name = "boulder_large", x = -24, z = 100, yaw = 140, lift = -1.2, scale = 0.7 },
+	{ name = "boulder_medium", x = 68, z = 66, yaw = 20, lift = -0.8 },
+	{ name = "crystal_medium", x = -40, z = -30, yaw = 170, lift = -0.4 },
+	{ name = "crystal_small", x = -52, z = 44, yaw = 200, lift = -0.3 },
 	{ name = "giant", x = -40, z = 22, yaw = 200, scale = 1 },
 	{ name = "root_arch", x = -46, z = 62, yaw = 12, scale = 1 },
 	{ name = "log", x = 72, z = 112, yaw = 30, lift = -0.4 },
@@ -230,7 +262,7 @@ Sample.items = {
 	{ name = "landing_field", x = 47, z = 84, y = 8.05, yaw = 20 },
 	{ name = "rocket", x = 47, z = 84, y = 8.5, yaw = 140 },
 	{ name = "footbridge", x = 7, z = 61, y = 3.4, yaw = 90 },
-	{ name = "signpost", x = 25, z = 63, yaw = 170 },
+	{ name = "signpost", x = 22, z = 49, yaw = 170 },
 	{ name = "rope_fence", x = 34, z = 40, yaw = 80 },
 	{ name = "rope_fence", x = 33, z = 32, yaw = 92 },
 	{ name = "rope_fence", x = 34, z = 24, yaw = 104 },
@@ -253,9 +285,9 @@ Sample.items = {
 } :: { any }
 Sample.groups = {
 	-- woods: tall ones first, then the layer below
-	{ x = -66, z = 14, rx = 30, rz = 34, kinds = { { "tree_moss", 2, 1.05, 11, 0 }, { "tree_highland", 4, 1.05, 8, 0 }, { "tree_highland_young", 5, 1.2, 4, 0.1 }, { "tree_moss_young", 3, 1.2, 4, 0.1 }, { "bush_broad", 10, 1, 3 }, { "fern", 22, 0.9, 2 }, { "ground_creeper", 14, 1, 2 }, { "grass_sedge", 16, 0.8, 1.6 } } },
+	{ x = -66, z = 14, rx = 30, rz = 34, kinds = { { "tree_moss", 1, 1.05, 11, 0 }, { "tree_moss_olive", 1, 1.05, 11, 0 }, { "tree_highland", 2, 1.05, 8, 0 }, { "tree_highland_olive", 2, 1.05, 9, 0 }, { "tree_highland_young", 5, 1.2, 4, 0.1 }, { "tree_moss_young", 3, 1.2, 4, 0.1 }, { "bush_broad", 10, 1, 3 }, { "fern", 22, 0.9, 2 }, { "ground_creeper", 14, 1, 2 }, { "grass_sedge", 16, 0.8, 1.6 } } },
 	{ x = 30, z = -20, rx = 18, rz = 13, kinds = { { "tree_highland", 2, 0.9, 8, 0 }, { "tree_moss_young", 3, 1.2, 4, 0.1 }, { "bush_broad", 7, 0.9, 3 }, { "fern", 12, 0.9, 2 }, { "grass_sedge", 10, 0.8, 1.6 } } },
-	{ x = 104, z = 24, rx = 26, rz = 34, kinds = { { "tree_moss", 1, 1.1, 11, 0 }, { "tree_highland", 4, 1.1, 8, 0 }, { "tree_rust", 3, 0.9, 7, 0 }, { "bush_cane", 8, 1, 3 }, { "bush_broad", 6, 1, 3 }, { "fern", 12, 0.9, 2 } } },
+	{ x = 104, z = 24, rx = 26, rz = 34, kinds = { { "tree_moss_olive", 1, 1.1, 11, 0 }, { "tree_highland", 2, 1.1, 8, 0 }, { "tree_highland_olive", 2, 1.1, 9, 0 }, { "tree_rust", 3, 0.9, 7, 0 }, { "bush_cane", 8, 1, 3 }, { "bush_broad", 6, 1, 3 }, { "fern", 12, 0.9, 2 } } },
 	{ x = 82, z = 88, rx = 24, rz = 26, kinds = { { "tree_rust", 4, 0.85, 7, 0 }, { "tree_rust_young", 5, 1, 4, 0.1 }, { "bush_cane", 6, 0.9, 3 }, { "ground_spiky", 9, 0.8, 1.8 }, { "ground_rosette", 9, 0.8, 1.8 }, { "grass_tall", 26, 0.8, 1.4 }, { "grass_tussock", 26, 0.8, 1.6 } } },
 	{ x = -44, z = 92, rx = 20, rz = 22, kinds = { { "tree_rust", 1, 0.9, 7, 0 }, { "bush_dry", 6, 0.9, 3 }, { "tree_rust_young", 2, 0.9, 4 }, { "grass_tall", 26, 0.8, 1.4 }, { "grass_tussock", 24, 0.8, 1.6 }, { "flower_umbel", 9, 0.8, 1.5 } } },
 	{ x = -24, z = 44, rx = 15, rz = 16, kinds = { { "flower_nod", 14, 0.8, 1.2 }, { "flower_umbel", 6, 0.8, 1.5 }, { "grass_meadow", 34, 0.8, 1.4 }, { "bush_dry", 3, 0.8, 3 }, { "ground_rosette", 5, 0.7, 1.8 } } },
@@ -264,21 +296,42 @@ Sample.groups = {
 	{ x = -36, z = -34, rx = 40, rz = 8, kinds = { { "bush_broad", 12, 0.9, 3 }, { "fern", 26, 0.9, 1.8 }, { "ground_creeper", 14, 1, 2 }, { "tree_highland_young", 4, 1.1, 4 } } },
 	{ x = 78, z = -26, rx = 32, rz = 9, kinds = { { "bush_broad", 8, 0.9, 3 }, { "bush_cane", 6, 0.9, 3 }, { "fern", 16, 0.9, 1.8 }, { "tree_highland", 2, 0.8, 7 } } },
 	-- top of the cliff and the slopes far off
-	{ x = -14, z = -84, rx = 58, rz = 22, low = 25, kinds = { { "tree_highland", 9, 0.85, 7, 0 }, { "tree_moss_young", 6, 1.2, 4 }, { "bush_dry", 10, 1, 3 }, { "grass_tall", 14, 1, 1.5 } } },
+	{ x = -14, z = -84, rx = 58, rz = 22, low = 25, kinds = { { "tree_highland", 4, 0.85, 7, 0 }, { "tree_highland_olive", 5, 0.85, 8, 0 }, { "tree_moss_young", 6, 1.2, 4 }, { "bush_dry", 10, 1, 3 }, { "grass_tall", 14, 1, 1.5 } } },
 	{ x = 84, z = -80, rx = 40, rz = 18, low = 18, kinds = { { "tree_highland", 5, 0.8, 7, 0 }, { "bush_dry", 8, 1, 3 } } },
-	{ x = -130, z = 40, rx = 44, rz = 60, steep = 0.6, kinds = { { "tree_highland", 12, 1.1, 9, 0 }, { "tree_moss", 4, 1.1, 12, 0 }, { "tree_rust", 5, 1, 7, 0 }, { "bush_dry", 16, 1.2, 4 } } },
-	{ x = 150, z = 70, rx = 44, rz = 70, steep = 0.6, kinds = { { "tree_highland", 10, 1.1, 9, 0 }, { "tree_rust", 12, 1, 7, 0 }, { "bush_dry", 16, 1.2, 4 }, { "bush_cane", 10, 1.2, 4 } } },
+	{ x = -130, z = 40, rx = 44, rz = 60, steep = 0.6, kinds = { { "tree_highland", 6, 1.1, 9, 0 }, { "tree_highland_olive", 6, 1.1, 10, 0 }, { "tree_moss", 4, 1.1, 12, 0 }, { "tree_rust", 5, 1, 7, 0 }, { "bush_dry", 16, 1.2, 4 } } },
+	{ x = 150, z = 70, rx = 44, rz = 70, steep = 0.6, kinds = { { "tree_highland", 4, 1.1, 9, 0 }, { "tree_highland_olive", 6, 1.1, 10, 0 }, { "tree_rust", 12, 1, 7, 0 }, { "bush_dry", 16, 1.2, 4 }, { "bush_cane", 10, 1.2, 4 } } },
 	-- banks
 	{ x = -22, z = 14, rx = 9, rz = 26, low = 0.3, high = 3.6, steep = 0.5, kinds = { { "reeds", 16, 0.8, 1.4, 0 }, { "grass_sedge", 14, 0.7, 1.5 } } },
 	{ x = 2, z = 14, rx = 9, rz = 30, low = 0.3, high = 3.6, steep = 0.5, kinds = { { "reeds", 14, 0.8, 1.4, 0 }, { "grass_sedge", 14, 0.7, 1.5 } } },
 	{ x = -6, z = 78, rx = 16, rz = 30, low = -3.6, high = 2, steep = 0.5, kinds = { { "reeds", 26, 0.8, 1.4, 0 }, { "grass_sedge", 20, 0.7, 1.5 } } },
 	{ x = -30, z = 78, rx = 20, rz = 24, kinds = { { "grass_meadow", 90, 0.9, 1.1 }, { "grass_tall", 24, 0.8, 1.3 }, { "flower_nod", 16, 0.8, 1.1 }, { "fern", 10, 0.8, 1.8 } } },
 	{ x = 30, z = 66, rx = 22, rz = 20, kinds = { { "grass_meadow", 90, 0.9, 1.1 }, { "grass_tussock", 40, 0.9, 1.2 }, { "flower_nod", 12, 0.8, 1.1 }, { "ground_rosette", 8, 0.7, 1.8 } } },
+	-- glow by night
+	{ x = -36, z = 30, rx = 20, rz = 18, kinds = { { "glow_reed", 16, 1, 1.3 } } },
+	{ x = -10, z = 88, rx = 26, rz = 24, kinds = { { "glow_reed", 14, 1, 1.3 } } },
+	{ x = 26, z = -10, rx = 22, rz = 20, kinds = { { "glow_reed", 12, 1, 1.3 } } },
+	{ x = 64, z = 98, rx = 22, rz = 18, kinds = { { "glow_reed", 8, 1, 1.3 } } },
+	{ x = 30, z = 98, rx = 26, rz = 16, kinds = { { "grass_meadow", 80, 0.9, 1.1 }, { "grass_tussock", 40, 0.9, 1.2 }, { "flower_nod", 14, 0.8, 1.1 }, { "bush_dry", 4, 0.8, 3 }, { "ground_spiky", 5, 0.8, 1.8 } } },
+	{ x = 70, z = 78, rx = 16, rz = 18, kinds = { { "grass_meadow", 40, 0.9, 1.1 }, { "bush_cane", 5, 0.8, 3 }, { "flower_umbel", 6, 0.8, 1.5 } } },
+	-- loose stones, thickest at the foot of the rock
+	{ x = -20, z = -40, rx = 60, rz = 7, kinds = { { "boulder_small", 12, 1, 2.4 }, { "rubble_cluster", 9, 1, 3 }, { "boulder_medium", 4, 0.9, 5 } } },
+	{ x = 70, z = -34, rx = 40, rz = 8, kinds = { { "boulder_small", 9, 1, 2.4 }, { "rubble_cluster", 6, 1, 3 }, { "boulder_medium", 3, 0.9, 5 } } },
+	{ x = 0, z = 50, rx = 90, rz = 70, kinds = { { "boulder_small", 16, 0.8, 2.4 } } },
 	-- thin cover between the groups
 	{ x = 0, z = 40, rx = 110, rz = 85, steep = 0.75, kinds = { { "grass_meadow", 240, 0.8, 1.3 }, { "grass_tussock", 170, 0.8, 1.3 }, { "ground_creeper", 30, 0.8, 2 }, { "bush_dry", 12, 0.8, 3 } } },
 } :: { any } -- { x, z, rx, rz?, low?, high?, steep?, kinds = { { name, count, scale?, radius?, lean? } } }
+Sample.herd = {
+	{ species = "ridgeback", x = 19, z = 79, yaw = 142, scale = 1.15, moving = true, t = 0.35 },
+	{ species = "hopper", x = 30, z = 60, yaw = 150, scale = 1.15 },
+	{ species = "hopper", x = 35, z = 57, yaw = 215, scale = 0.9, t = 3 },
+	{ species = "hopper", x = 25, z = 55, yaw = 120, scale = 1, moving = true, t = 0.1 },
+	{ species = "hopper", x = -14, z = 78, yaw = 215, scale = 1.1, moving = true, t = 0.3 },
+	{ species = "glider", x = 1, z = 64, y = 14, yaw = 215, roll = 14, moving = true },
+	{ species = "glider", x = 12, z = 40, y = 19, yaw = 200, roll = -10, moving = true, t = 0.9 },
+	{ species = "glider", x = -14, z = 20, y = 24, yaw = 240, roll = 8, moving = true, t = 1.6 },
+} :: { any }
 Sample.clear = { fall_back = 0.22, fall_front = 0.45, foam = 0.35 } :: { [string]: number }
 Sample.lights = { rocket = { 16, 1 }, landing_field = { 20, 0.8 }, shelter = { 22, 1.4 }, field_lamp = { 34, 1.8 }, mast = { 14, 1 }, workbench = { 8, 0.6 }, giant = { 30, 1.1 } } :: { [string]: { number } }
-Sample.keep = { { 66, 24, 15 }, { 50, 32, 13 }, { 82, 26, 9 }, { 34, 40, 5 }, { 24, 52, 5 }, { -40, 22, 7 }, { -46, 62, 8 }, { 72, 112, 8 }, { 47, 84, 16 }, { 7, 61, 6 }, { 24, 62, 4 }, { -8, 61, 4 } } :: { any } -- free circles { x, z, radius }
+Sample.keep = { { 19, 79, 8 }, { 30, 60, 4 }, { 35, 57, 3 }, { 25, 55, 3 }, { -14, 78, 3 }, { 30, 68, 3 }, { 66, 24, 15 }, { 50, 32, 13 }, { 82, 26, 9 }, { 34, 40, 5 }, { 24, 52, 5 }, { -40, 22, 7 }, { -46, 62, 8 }, { 72, 112, 8 }, { 47, 84, 16 }, { 7, 61, 6 }, { 22, 49, 4 }, { 26, 24, 8 }, { 33, 17, 5 }, { 34, -14, 12 }, { 98, -14, 12 }, { -66, -12, 13 }, { -44, 74, 7 }, { -24, 100, 6 }, { 68, 66, 5 }, { -8, 61, 4 } } :: { any } -- free circles { x, z, radius }
 
 return Sample

@@ -444,10 +444,10 @@ def hopper_head(p):
     s = both(p)
     d = ell(p, (0, -1.1, 2.64), (0.29, 0.37, 0.3))
     d = su(0.12, d, chain(flat(p, 0, 0.84), ((0, -1.16, 2.62, 0.28), (0, -1.44, 2.53, 0.215), (0, -1.68, 2.38, 0.17), (0, -1.78, 2.23, 0.135)), 5) * 0.9)
-    jaw = chain(s, ((0.13, -1.08, 2.42, 0.13), (0.11, -1.38, 2.25, 0.085), (0.1, -1.6, 2.13, 0.065), (0.06, -1.72, 2.12, 0.035)), 5)  # two halves, each works alone
+    jaw = chain(s, ((0.12, -1.08, 2.44, 0.14), (0.095, -1.38, 2.3, 0.115), (0.085, -1.6, 2.19, 0.085), (0.07, -1.74, 2.15, 0.04)), 5)  # two halves, each works alone
     d = su(0.025, d, jaw)
     d = su(0.05, d, ell(s, (0.17, -1.07, 2.5), (0.14, 0.23, 0.21)))
-    d = su(0.04, d, cone(s, (0.2, -1.4, 2.83), (0.28, -1.05, 2.92), 0.05, 0.08))  # brow
+    d = su(0.1, d, cone(s, (0.19, -1.42, 2.8), (0.23, -1.08, 2.87), 0.04, 0.09))  # brow
     for at, out, r in HOP_EYES:
         d = cut(0.02, d, np.linalg.norm(s - A(at) - A(out) * r * 0.45, axis=1) - r * 0.98)
         d = su(0.02, d, lid(s, at, out, r, r * 0.17))
@@ -476,7 +476,7 @@ def hopper_foot(p):
 
 
 def hopper_arm(p):
-    return chain(p, ((0.3, -0.56, 1.66, 0.13), (0.38, -0.5, 1.45, 0.095), (0.4, -0.41, 1.26, 0.06)))
+    return chain(p, ((0.27, -0.55, 1.62, 0.13), (0.37, -0.5, 1.44, 0.1), (0.4, -0.41, 1.26, 0.06)))
 
 
 def hopper_hand(p):
@@ -567,7 +567,7 @@ HOPPER = [  # name, parent, joint, axis, swing, material, clear, maker
     ("thigh_l", "body", (0.42, 0.56, 1.42), (1, 0, 0), (-45, 50), "SmoothPlastic", 0, hop(hopper_thigh, 260)),
     ("shank_l", "thigh_l", (0.59, -0.08, 0.95), (1, 0, 0), (-60, 40), "SmoothPlastic", 0, hop(hopper_shank, 170)),
     ("foot_l", "shank_l", (0.58, 0.89, 0.5), (1, 0, 0), (-40, 70), "SmoothPlastic", 0, hop(hopper_foot, 270, cell=0.028, fine=0.08)),
-    ("arm_l", "body", (0.3, -0.56, 1.64), (1, 0, 0), (-50, 40), "SmoothPlastic", 0, hop(hopper_arm, 90)),
+    ("arm_l", "body", (0.3, -0.56, 1.64), (1, 0, 0), (-50, 40), "SmoothPlastic", 0, hop(hopper_arm, 120)),
     ("hand_l", "arm_l", (0.4, -0.4, 1.26), (1, 0, 0), (-50, 60), "SmoothPlastic", 0, hop(hopper_hand, 170, cell=0.016, fine=0.06)),
     ("tail_1", "body", (0, 1.32, 1.36), (1, 0, 0), (-30, 30), "SmoothPlastic", 0, lambda: strand(TAIL_H, 0, 2, ACROSS, hopper_coat, 9, 3)),
     ("tail_2", "tail_1", TAIL_H[2][:3], (1, 0, 0), (-30, 30), "SmoothPlastic", 0, lambda: strand(TAIL_H, 2, 4, ACROSS, hopper_coat, 8, 3)),
@@ -1169,15 +1169,6 @@ def roblox(v):
     return v and [round(-v[0], 4) + 0.0, round(v[2], 4) + 0.0, round(v[1], 4) + 0.0]
 
 
-def face_front(ob):
-    """kit.export puts Blender -Y at +Z; half a turn first, and the file looks to -Z as Roblox wants it."""
-    n = np.empty(len(ob.data.vertices) * 3)
-    ob.data.attributes["NN"].data.foreach_get("vector", n)
-    ob.data.transform(Matrix.Rotation(math.pi, 4, "Z"))
-    write_normals(ob, n.reshape(-1, 3) * A((-1, -1, 1)))
-    smooth_normals(ob)
-
-
 def export_animal(animal, folder):
     """All pieces and the rig file."""
     rig = {}
@@ -1191,7 +1182,6 @@ def export_animal(animal, folder):
         ob.data.calc_loop_triangles()
         rig[name] = {**row, "joint": roblox(row["joint"]), "axis": roblox(row["axis"]), "middle": roblox(tuple(float(v) for v in middle)),
                      "size": [round(float(size[i]), 3) for i in (0, 2, 1)], "triangles": len(ob.data.loop_triangles), "mesh": f"{ob.name}.json"}
-        face_front(ob)
         k.export(ob, folder / f"{ob.name}.json", rig[name])
     total = sum(r["triangles"] for r in rig.values())
     (folder / f"{animal}_rig.json").write_text(json.dumps({"name": animal, "axes": "Roblox: up +Y, front -Z, ground Y = 0", "triangles": total, "pieces": rig}, indent=1))
@@ -1215,5 +1205,4 @@ if __name__ == "__main__":
                 bpy.data.objects.remove(lamp)
             k.render(ob, folder / f"{name}_clay", size=600, clay=True, views=(SLANT, SIDE))
         if name in MODELS:
-            face_front(ob)
             k.export(ob, folder / f"{name}.json", {"rig": f"{name.split('_')[0]}_rig.json"})

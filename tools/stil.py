@@ -21,6 +21,9 @@ SHOTS = {
     "fall": ([-10, 9, 2], [10, 20, -56]),
     "camp": ([30, 21, 58], [66, 17, 22]),
     "rocket": ([14, 13, 104], [50, 15, 66]),
+    "ridge": ([9, 12, 92], [20, 8, 78]),
+    "hoppers": ([26, 12.2, 68], [30.5, 10.6, 58]),
+    "gliders": ([-10, 14, 74], [4, 15.5, 55]),
     "top": ([0, 230, 170], [0, 0, 10]),
 }
 LOOK = """
@@ -62,6 +65,15 @@ add("Sky", { SunAngularSize = 14, MoonAngularSize = 9, StarCount = 4000 })
 local clouds = T:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
 clouds.Cover, clouds.Density, clouds.Color, clouds.Parent = if mood == "dusk" then 0.52 else 0.58, 0.55, if mood == "dusk" then rgb(150, 120, 130) else rgb(240, 236, 226), T
 T.WaterReflectance = 0.35 T.WaterTransparency = 0.8 T.WaterWaveSize = 0.12 T.WaterWaveSpeed = 14
+-- Buds and rims glow by night only.
+local probe = workspace.World:FindFirstChild("stilprobe")
+for _, p in if probe then probe:GetDescendants() else {} do
+	if p:IsA("MeshPart") and (p.Name == "glow_reed_glow" or p.Name == "glow_shelf_glow" or p.Name == "giant_glow" or string.find(p.Name, "^crystal")) then
+		if string.find(p.Name, "_rock$") then continue end
+		p.Material = if mood == "dusk" then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		p.Color = if mood == "dusk" then rgb(140, 255, 236) else rgb(120, 170, 150)
+	end
+end
 return "look " .. mood
 """
 CLEAR = """
@@ -106,8 +118,11 @@ def main() -> None:
             studio.run("local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(Vector3.new(-3000, 40, -2900), Vector3.new(-3000, 20, -3000)) return 1")
             time.sleep(5)
             for name in sys.argv[3:] or SHOTS:
+                if "," in name:  # free view: x,y,z,x,y,z
+                    numbers = [float(n) for n in name.split(",")]
+                    SHOTS[name] = numbers[:3], numbers[3:]
                 eye, to = SHOTS[name]
-                (folder / f"{name}.jpg").write_bytes(capture(studio, name, [a + b for a, b in zip(AT, eye)], [a + b for a, b in zip(AT, to)]))
+                (folder / f"{name.replace(',', '_')}.jpg").write_bytes(capture(studio, name, [a + b for a, b in zip(AT, eye)], [a + b for a, b in zip(AT, to)]))
     finally:
         studio.close()
 
