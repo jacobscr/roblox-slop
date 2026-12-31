@@ -1,0 +1,27 @@
+# roblox-slop – Regeln für alle Claude-Sitzungen
+
+Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein Fisch-artiges Sammelspiel im Weltraum.
+
+## Zuerst lesen
+1. `docs/STAND.md` – was fertig ist, was als Nächstes kommt, was offen ist. Nach jeder Etappe aktualisieren.
+2. `docs/KONZEPT.md` – das Spiel. 3. `docs/TECHNIK.md` – Aufbau und Verträge. 4. `docs/recherche/` – Hintergründe.
+
+## Feste Regeln
+- Mit Jacob Deutsch, kurz und einfach. Im Spiel und im Code Englisch.
+- Gebaut wird im Place **Speichertest** (PlaceId 87060657048024). Vor jedem Schreibzugriff `list_roblox_studios` und die PlaceId prüfen.
+  Andere offene Places nie anfassen.
+- Nach jeder Etappe `save_place`. Nie veröffentlichen. Nie während eines Playtests speichern.
+- Immer nur ein Agent schreibt in Studio oder macht einen Playtest. Code entwerfen dürfen mehrere parallel.
+- Kein Kampf im Spiel. Keine Robux-Käufe in v1. Alle Aliens niedlich, nur die zwei mythischen nicht.
+- Vor jedem System: LihFolk-Vault durchsuchen (`vault.py`) und `get_best_practices` fragen. Fertige LihFolk-Module nutzen, wo es passt,
+  aber erst in Studio testen (sie sind laut Skill ungetestet).
+- LihFolk-Code, Vault-Texte und Pack-Dateien nie ins Git (Lizenz, das Repo ist öffentlich). Nur eigene Adapter und Asset-IDs.
+- Uploads auf Jacobs Roblox-Konto nur als private Assets und nur aus dem von ihm freigegebenen Ordner. Zuerst ein einzelnes Testmodell.
+- Der Server entscheidet alles mit Wert. Dem Client nie trauen. Eine Stelle für Remotes.
+- Nichts als fertig melden, was nicht im Playtest lief. Ungeprüftes ausdrücklich nennen.
+- Jede Lieferung geht durch das Qualitätstor in `docs/TECHNIK.md`, Abschnitt 8.
+- Fehler im Ablauf in `docs/WORKFLOW-LEHREN.md` festhalten, damit sie nicht wieder passieren.
+
+## Git
+Jede Sitzung pusht nur auf ihren eigenen Branch. Der Kopf arbeitet auf `claude/project-thread-n47l67` und führt die Arbeit zusammen.
+Vor Arbeitsbeginn den Branch des Kopfes holen und mergen. Kleine, häufige Commits.

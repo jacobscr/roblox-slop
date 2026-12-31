@@ -1,0 +1,139 @@
+# Star Pals (Arbeitstitel) – Spielkonzept v1
+
+Stand 31.12.2026. Entschieden vom Kopf (Fable) auf Basis von Jacobs Vorgaben und der Recherche in `docs/recherche/`.
+Was mit **[Jacob]** markiert ist, hat er selbst gesagt und ist fest. Alles andere ist Entwurf und darf nach Tests geändert werden.
+
+## 1. Das Spiel in einem Satz
+Du fliegst mit deiner kleinen Rakete zu Landeplätzen auf fremden Planeten, lockst dort niedliche Aliens an,
+gewinnst mit einem sanften Lichtstrahl ihr Vertrauen und sammelst sie. Was auftaucht, ist Glück. Kein Kampf.
+
+Feste Vorgaben **[Jacob]**: Vorbild Fisch. Weltraum. Glücksprinzip mit seltenen Funden. Upgrades für die Werkzeuge.
+Kein Kampf. Planeten sind keine Minikugeln: man landet, und nur ein begrenzter Teil ist begehbar. Mehrere getrennte
+Orte je Planet. Je Ort Fangstellen wie bei Fisch. Alle Aliens niedlich, nur die ganz harten nicht. So benutzerfreundlich
+wie möglich. Zwei Planeten und das ganze System in der ersten Fassung.
+
+## 2. Kernschleife (Ziel: 10 bis 15 Sekunden je Fang)
+1. **Zur Fangstelle gehen.** Leuchtender Bereich mit Schild, von weitem erkennbar.
+2. **Locken.** Ein Tipp auf den großen Knopf. Ein Leckerli fliegt hin. Warten 2 bis 6 s (erster Fang 1 s).
+3. **Strahl halten.** Das Alien schaut hervor. Halten, solange es neugierig ist. Loslassen, wenn es schüchtern wird.
+   Der Vertrauensring füllt sich von 25 % auf 100 %. Kein Zielen, ein Daumen genügt.
+4. **Enthüllung.** Karte mit Art, Seltenheit, Größe, Variante, Wert. Bei neuer Art „NEW“.
+5. **Rucksack voll?** Am Kiosk neben dem Landeplatz verkaufen (Sternenstaub) oder behalten.
+6. **Aufrüsten und weiterfliegen.** Bessere Werkzeuge, neue Landeplätze, neuer Planet.
+
+Genaue Zahlen des Minispiels: `docs/recherche/fisch-und-fangmechanik.md`, Abschnitt „Sanfter Strahl“ (Tabellen
+Phasen, Regeln je Stufe, Werkzeugwerte). Diese Tabellen gelten als Startwerte.
+
+Benutzerfreundlichkeit, fest eingeplant:
+- Werkzeug ist immer ausgerüstet. Kein Inventar-Gefummel vor dem Fangen.
+- Bis „Selten“ kann man nichts falsch machen (Dauerhalten reicht). Erst ab „Episch“ muss man loslassen.
+- Flucht kostet nichts außer Zeit: Leckerli kommt zurück.
+- **Schnellfang** ab 5 Fängen derselben gewöhnlichen oder ungewöhnlichen Art: ein Tipp, 0,8 s.
+- **Auto-Fang** gratis ab 25 Fängen insgesamt, bis „Selten“, etwa 70 % Tempo. Ruft den Spieler bei Episch oder neuer Art.
+- Option „Antippen statt Halten“. Zustände immer über Gesicht, Symbol, Ton und Farbe zugleich.
+- Kiosk (verkaufen, Werkzeuge, Leckerlis) steht an jedem Landeplatz, höchstens 15 s Fußweg von jeder Fangstelle.
+
+## 3. Welt
+Ein einziger Roblox-Place. Fünf weit getrennte Inseln im Raum, per Rakete (Sternkarte) erreichbar.
+Kein Planet wird als Kugel gezeigt. Jeder Landeplatz ist ein abgegrenztes Stück Landschaft (rund 220 × 220 Studs
+begehbar) mit natürlichen Rändern (Klippen, Felsen, Wasser, Kristallwände), eigenem Himmel und eigenem Licht.
+Am Horizont sieht man Kulisse, die man nicht betreten kann, damit es nach „großer Planet“ aussieht.
+
+| Planet | Landeplatz (Site-ID) | Stimmung | Fangstellen (Spot-ID) | Rakete |
+|---|---|---|---|---|
+| **Pompom** (Bonbonwelt, freundlich) | Bubble Meadow (`pompom_meadow`) | türkises Gras, warmes Abendlicht, Seifenblasen | Flower Patch (`meadow_flowers`), Bubble Pond (`meadow_pond`) | Start |
+| | Pink Dunes (`pompom_dunes`) | rosa Sand, Oase, runde Felsen | Oasis (`dunes_oasis`), Wind Rocks (`dunes_rocks`) | Stufe 1 |
+| **Glimmer** (Kristallwelt, Nacht) | Crystal Hollow (`glimmer_hollow`) | violette Kristalle, Sternenhimmel, Leuchten | Crystal Garden (`hollow_garden`), Glow Cave (`hollow_cave`) | Stufe 2 |
+| | Frost Lake (`glimmer_lake`) | jadegrünes Eis, Polarlicht, Schnee | Ice Holes (`lake_holes`), Aurora Ridge (`lake_ridge`) | Stufe 3 |
+
+Jeder Landeplatz hat: Landefläche mit der eigenen Rakete (öffnet die Sternkarte), Kiosk-Roboter, Alien-Buch-Tafel,
+eine Landmarke (mind. 1,5-mal so hoch wie der Rest), zwei Fangstellen mit eigenem Mini-Biotop.
+Neue Spieler starten direkt auf Bubble Meadow, 30 Studs vor der ersten Fangstelle. Eine Raumstation gibt es in v1
+bewusst nicht (kürzere Wege, weniger Ladezeit). Sie ist als späterer Treffpunkt vorgesehen.
+
+Flug: Sternkarte öffnen, Planet wählen, Landeplatz wählen, 2 bis 3 s Startsequenz, Landung. Gesperrte Ziele zeigen
+Preis und die nötige Raketenstufe.
+
+## 4. Aliens
+42 Arten in v1. Je Landeplatz 10 (3 gewöhnlich, 2 ungewöhnlich, 2 selten, 2 episch, 1 legendär), dazu je Planet 1 mythisch.
+
+Verteilung je Landeplatz mit den Fangstellen A und B:
+- A: Gewöhnlich 1 und 2, Ungewöhnlich 1, Selten 1, Episch 1, Legendär
+- B: Gewöhnlich 2 und 3, Ungewöhnlich 2, Selten 2, Episch 2, Legendär
+- Das mythische Alien des Planeten gibt es nur an einer bestimmten Fangstelle und nur unter einer Bedingung
+  (Pompom: `dunes_rocks` bei Nacht. Glimmer: `lake_ridge` während des Polarlichts).
+- Eine der epischen Arten je Landeplatz kommt nur nachts.
+
+Aussehen **[Jacob]**: alle niedlich. Regeln: runde Formen, großer Kopf, große glänzende Augen mit zwei Lichtpunkten,
+kurze Gliedmaßen, 2 bis 3 Farben, weiche Bonbonfarben, kleine Wackel- oder Hüpfbewegung. Legendäre dürfen „cool“ aussehen,
+bleiben aber rund. Nur die zwei mythischen sind hart: kantig, dunkel, leuchtende schmale Augen, Stacheln oder Hörner.
+
+Aliens werden aus Daten gebaut (`AlienBuilder`): Körperform, Farben, Augen, Extras (Antennen, Ohren, Schwanz, Flügel,
+Flecken, Leuchten, Krone, Hörner), Größe, Bewegungsart. So sind alle Arten stilgleich, leicht fürs Handy und erweiterbar.
+
+Jeder Fang würfelt zusätzlich:
+- **Größe:** Tiny 10 % (×0,6), Normal 70 % (×1), Big 16 % (×1,6), Giant 4 % (×3).
+- **Shiny:** 1 zu 40, Wert ×3, Funkeln und hellere Farben.
+- **Wettervariante:** nur während eines Wetter-Events, 1 zu 8, Wert ×2 (Pompom: „Bubbly“, Glimmer: „Aurora“).
+
+## 5. Glück und Seltenheit
+Grundchancen je Fangstelle nach Stufe: Gewöhnlich 60 %, Ungewöhnlich 25 %, Selten 10 %, Episch 4 %, Legendär 0,9 %,
+Mythisch 0,1 %. Fehlt eine Stufe an einer Stelle (zum Beispiel Mythisch ohne Bedingung), wird ihr Anteil auf die übrigen verteilt.
+
+**Eine** Glücksdefinition: Glück L ist die Summe aller Quellen, gedeckelt bei +300 %. Stufen ab „Selten“ bekommen
+Gewicht × (1 + L), „Ungewöhnlich“ × (1 + L/2), danach wird auf 100 % normiert. Dieselbe Tabelle steuert Ziehung und Anzeige.
+Quellen: Scanner (bis +150 %), Leckerli (bis +50 %), Wetter-Event (+35 %), Kumpel-Bonus (+10 %, wenn ein anderer Spieler
+in 40 Studs Nähe ist), Buch-Bonus (+5 % je vollständigem Landeplatz).
+
+Die aktuellen Chancen stehen immer im Alien-Buch und auf dem Schild jeder Fangstelle, in Prozent und als „1 in X“.
+Der Server würfelt, nie der Client. Legendäre und mythische Fänge werden allen auf dem Server angesagt.
+
+## 6. Werkzeuge und Upgrades (nur mit Sternenstaub, nie mit Robux)
+| Werkzeug | Wirkung | Stufen |
+|---|---|---|
+| **Beamer** | Strahlkraft (füllt schneller) und Sanftheit (verzeiht mehr) | 0 bis 5 |
+| **Scanner** | Glück und Locktempo | 0 bis 5 |
+| **Pack** (Rucksack) | Plätze: 15, 25, 40, 60, 90, 150 | 0 bis 5 |
+| **Rocket** | schaltet Landeplätze frei | 0 bis 3 |
+
+Leckerlis (Verbrauch, je Fang eines): Star Candy (+20 % Glück), Speedy Snack (Locken halb so lang), Moon Cake (+50 % Glück).
+Ohne Leckerli fängt man ganz normal, sie sind nur ein Bonus.
+
+Jede Stufe sieht anders aus (Farbe, Form, Strahl), damit andere Spieler den Fortschritt sehen.
+
+## 7. Wirtschaft
+Währung: **Stardust**. Grundwert nach Stufe: 10, 25, 80, 300, 1.500, 10.000. Wert = Grundwert × Art-Faktor × Größe × Varianten.
+Tempo-Ziele (werden per Simulation eingestellt, siehe `tools/pacing_sim.py`):
+- erster Fang unter 60 s nach dem Beitritt, erste Belohnung sofort danach
+- erstes Upgrade nach rund 5 Minuten
+- Pink Dunes nach rund 15 Minuten, Glimmer nach 45 bis 60 Minuten, Frost Lake nach rund 2 Stunden
+- alle Werkzeuge auf Maximum nach 10 bis 15 Stunden, das Alien-Buch dauert länger
+
+## 8. Gründe zum Wiederkommen
+- **Alien-Buch:** je Art Anzahl, größter Fang, Shiny und Wettervariante gefunden. Sterne je Art. Belohnung je vollständiger
+  Fangstelle und Landeplatz (Stardust, dauerhaft +5 % Glück).
+- **Tag und Nacht:** 10 Minuten Tag, 5 Minuten Nacht. Manche Arten nur nachts.
+- **Wetter-Events:** etwa alle 10 Minuten 3 Minuten lang auf einem Planeten (Pompom: Bubble Rain, Glimmer: Aurora). Mehr Glück,
+  eigene Variante, Ansage an alle. Zieht Spieler an denselben Ort.
+- **Begleiter:** ein gefangenes Alien läuft hinter dir her. So zeigt man seltene Funde.
+- **Spielzeit-Geschenk:** alle 10 Minuten ein Geschenk mit sichtbarem Countdown.
+- **Pips Aufgaben:** drei kleine Aufgaben, täglich neu.
+- **Kumpel-Bonus:** zusammen fangen bringt beiden Glück.
+
+Später (nicht v1): Raumstation als Treffpunkt mit eigenem Gehege, Tauschen, dritter Planet (Lava), Bestenlisten, Saison-Events.
+
+## 9. Erste Minute (Onboarding)
+Roboter **Pip** begleitet den Spieler, höchstens 8 Wörter je Schritt, ein Pfeil zum Ziel, überspringbar:
+1. „Walk to the glowing spot!“ (10 s) 2. „Tap to lure an alien!“ 3. „Hold the beam!“ (erster Fang ist immer gewöhnlich und leicht)
+4. „Sell it at my kiosk!“ 5. „Buy a better Beamer!“ (Preis so, dass es nach 3 bis 4 Fängen reicht) 6. fertig, Hinweis auf Buch und Rakete.
+Keine Pop-ups und keine Käufe in den ersten Minuten.
+
+## 10. Geld (Robux)
+In v1 gibt es **keine** Robux-Käufe. Grund: Roblox behandelt bezahltes Glück als „Paid Random Items“ mit Quotenpflicht
+und Ländersperren (`docs/recherche/geraet-inventar.md`, 4b). Später nur Bequemlichkeit und Kosmetik (mehr Rucksack, Beamer-Skins),
+kein Glück gegen Robux. Quoten zeigen wir trotzdem überall.
+
+## 11. Sprache und Stil
+Texte im Spiel auf Englisch (Roblox übersetzt automatisch), alle Texte liegen in einer Datei. UI im LihFolk-Stil:
+dunkles Violett, dicke Konturen, Bonbonfarben, runde Schrift. Seltenheit immer als Farbe + Symbol + Wort.
+Seltenheitsfarben: Common grau-weiß, Uncommon grün, Rare blau, Epic violett, Legendary gold, Mythic rot-schwarz.
