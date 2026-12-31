@@ -4,7 +4,7 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
 
 ## Zuerst lesen
 1. `docs/STAND.md` – was fertig ist, was als Nächstes kommt, was offen ist. Nach jeder Etappe aktualisieren.
-2. `docs/KONZEPT.md` – das Spiel. 3. `docs/TECHNIK.md` – Aufbau und Verträge. 4. `docs/recherche/` – Hintergründe.
+2. `docs/KONZEPT.md` – das Spiel. `docs/STIL.md` – das Aussehen. 3. `docs/TECHNIK.md` – Aufbau und Verträge. 4. `docs/recherche/` – Hintergründe.
 
 ## Feste Regeln
 - Mit Jacob Deutsch, kurz und einfach. Im Spiel und im Code Englisch.
@@ -12,7 +12,9 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
   Andere offene Places nie anfassen.
 - Nach jeder Etappe `save_place`. Nie veröffentlichen. Nie während eines Playtests speichern.
 - Immer nur ein Agent schreibt in Studio oder macht einen Playtest. Code entwerfen dürfen mehrere parallel.
-- Kein Kampf im Spiel. Keine Robux-Käufe in v1. Alle Aliens niedlich, nur die zwei mythischen nicht.
+- Kein Kampf im Spiel. Keine Robux-Käufe in v1.
+- Stil nach `docs/STIL.md` (Fassung 2): glaubwürdiger fremder Planet, kein Niedlichkeits-Kitsch, echte Modelle aus Blender, keine Gesichter auf Landschaft.
+  Aliens sympathisch, aber als echte Tierarten, die mythischen mächtig und etwas unheimlich. Erst Stilprobe, dann ausrollen.
 - Vor jedem System: LihFolk-Vault durchsuchen (`vault.py`) und `get_best_practices` fragen. Fertige LihFolk-Module nutzen, wo es passt,
   aber erst in Studio testen (sie sind laut Skill ungetestet).
 - LihFolk-Code, Vault-Texte und Pack-Dateien nie ins Git (Lizenz, das Repo ist öffentlich). Nur eigene Adapter und Asset-IDs.

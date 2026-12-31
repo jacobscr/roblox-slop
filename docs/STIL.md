@@ -1,0 +1,57 @@
+# Stil (Fassung 2, gilt ab 31.12.2026, 23:15)
+
+Jacob, wörtlich: „es soll kein niedlichkeits slop werden. und vieles sieht noch sehr schlecht aus“ und „die ganzen assets sind nicht gut. mach sie besser“.
+Davor: „bei den assets selber modellieren und mühe geben“. Diese Datei ersetzt alle älteren Stilangaben (Bonbon-Pastell, Gesichter auf Bäumen, Kugelbäume).
+Ergänzend gelten die 25 Regeln und die Ausschlussgründe in `docs/recherche/optik-und-ki-optik.md`.
+
+## Leitbild
+Ein **glaubwürdiger fremder Planet, den man erkunden will**. Stimmung wie eine Fisch-Insel und wie der erste Schritt auf einem Planeten in No Man's Sky:
+Natur, Weite, Geheimnis, schönes Licht. Stilisiert, aber nicht verkitscht. Freundlich, aber kein Süßigkeitenland.
+
+## Farbe
+- **70 % natürliche Grundtöne:** Fels (warmes Grau, Sandstein, Schiefer), Erde, Pflanzen in Grün, Oliv und Blaugrün. Mittlere bis niedrige Sättigung, klare Hell-Dunkel-Stufen.
+- **20 % Eigenfarbe des Planeten:** ein fremder Ton, der den Ort unverwechselbar macht (siehe unten).
+- **10 % Akzent:** Leuchten von Pflanzen, Kristallen, Tieren, Lampen. Nur dort, wo man hinschauen soll.
+- **Verboten:** der Dreiklang Rosa, Flieder, Mint als Grundfarbe. Bonbonstreifen. Alles gleich hell. Neon auf großen Flächen.
+- Vorschlag je Ort (wird in der Stilprobe geprüft): Bubble Meadow = sattes Hochland in Grün und Blaugrün mit bernsteinfarbenem Fels und türkis leuchtenden Sporen.
+  Pink Dunes = Rosenquarz-Wüste: Sand in Lachs und Ocker, dunkler Basalt, wenig Grün. Crystal Hollow = dunkler Schiefer, Kristalle in Cyan und Violett als einziges Licht.
+  Frost Lake = Blauweiß und Stahlblau, warme Laternen als Akzent. Weltraum = tiefes Blau-Schwarz, warme Lichter.
+
+## Form
+- Keine sichtbaren Grundkörper. Kein Baum aus Kugeln, kein Pilz aus Zylinder und Halbkugel. Jede Form ist modelliert: geschwungen, unsymmetrisch, verwittert.
+- **Echte Modelle aus Blender** (durchgehende Formen, Fasen, gemalte Vertexfarben mit Verlauf und Schatten). Teile aus Studio nur noch für Technik und Rohbau.
+- Fels hat Schichten, Risse, Überhänge und Geröll am Fuß. Pflanzen haben Wurzeln, Wuchsrichtung und Größenunterschiede (Keimling bis Riese).
+- Starker Größenkontrast: sehr Großes neben sehr Kleinem. Dichte in Gruppen mit Lücken dazwischen, nichts gleichmäßig gestreut.
+- **Keine Gesichter** auf Landschaft, Pflanzen, Gebäuden oder Fahrzeugen. Keine Herzen, Sterne oder Schleifen als Deko.
+- Bauten sind Außenposten von Forschern und Bauten der Bewohner mit erkennbarem Zweck: Metall, Holzartiges, Stoff, Seile, Lampen, Antennen, Gebrauchsspuren.
+- Wasser sieht nach Wasser aus (Tiefe, Ufer, Schaum, Bewegung), nie nach glatten Platten.
+
+## Aliens
+- **Sympathisch, aber echte Tierarten.** Jede Familie hat einen eigenen Körperbau (Läufer, Hüpfer, Schweber, Schwimmer, Krabbler, Flieger), eigene Augen, eigene Bewegung.
+  Niedlich wird ein Tier durch Proportionen, Neugier und Verhalten, nicht durch Wangenrot, Glanzaugen und Dauerlächeln.
+- Nicht mehr derselbe Kloß mit demselben Gesicht in anderer Farbe. Man muss jede Art am Schattenriss erkennen.
+- Seltene Arten sind spektakulärer (Leuchten, Größe, besondere Körperteile), nicht nur anders gefärbt.
+- Die ganz harten (mythischen) wirken mächtig und etwas unheimlich. Es bleibt bei: kein Kampf, nichts Blutiges.
+- Farben der Tiere passen zum Lebensraum, mit einem Signalton je Art.
+
+## Licht und Luft
+- Tiefe durch Dunst: nah klar, Mitte leicht blass, Ferne blau. Nebel in Tälern. Sonne flach, lange weiche Schatten.
+- Wenig Bloom, keine grauen Schleier, keine ausgebrannten Flächen. Nacht ist wirklich dunkel-blau, Leuchten trägt dann das Bild.
+- Himmel mit echtem Verlauf, fremden Monden oder Ringen sparsam.
+
+## Ausschlussgründe (ein Treffer und das Bild fällt durch)
+1. Sieht aus wie Süßigkeitenland oder Babyspielzeug.
+2. Sichtbare Kugeln, Zylinder oder Klötze als Baum, Pilz, Fels, Wolke oder Haus.
+3. Gesicht auf Landschaft oder Gebäude.
+4. Mehr als die Hälfte des Bildes in Rosa, Flieder oder Mint.
+5. Große leere, ebene Fläche im Bild.
+6. Zwei Alien-Arten, die sich nur durch Farbe unterscheiden.
+7. Gezackte Wegränder, schwebende Teile, Flimmern, glatte Wasserplatten.
+8. Sieht nach billiger KI aus (Klumpen, verschmolzene Glieder, Fleckentextur, gemischte Stile).
+
+## Ablauf
+1. **Stilprobe:** ein kleiner Ausschnitt (etwa 150 × 150 Studs) fertig im neuen Stil: Fels, Bäume, Bewuchs, Wasser, Licht, ein Außenposten, zwei bis drei Aliens.
+   Davon Bilder für Jacob, in zwei Farbfassungen zur Wahl.
+2. Erst wenn Jacob den Stil gut findet, wird er auf Bubble Meadow und danach auf alles andere übertragen.
+3. Die Baukästen aus Studio-Teilen in `world/meadow3/` und `world/space/` sind **Maßvorlagen** (Größe, Wege, Ankerpunkte), nicht das Aussehen.
+4. Die Menüs werden später an den Stil angepasst.

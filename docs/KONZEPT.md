@@ -136,6 +136,8 @@ und Ländersperren (`docs/recherche/geraet-inventar.md`, 4b). Später nur Bequem
 kein Glück gegen Robux. Quoten zeigen wir trotzdem überall.
 
 ## 11. Sprache und Stil
+**Aussehen: es gilt `docs/STIL.md` (Fassung 2 vom 31.12.2026). Ältere Angaben zu Bonbonfarben und durchgehend niedlichen Formen in diesem Dokument sind überholt.**
+
 Texte im Spiel auf Englisch (Roblox übersetzt automatisch), alle Texte liegen in einer Datei. UI im LihFolk-Stil:
 dunkles Violett, dicke Konturen, Bonbonfarben, runde Schrift. Seltenheit immer als Farbe + Symbol + Wort.
 Seltenheitsfarben: Common grau-weiß, Uncommon grün, Rare blau, Epic violett, Legendary gold, Mythic rot-schwarz.
@@ -234,3 +236,9 @@ und dann im weltraum auch sachen zu machen“. Entscheidungen des Kopfes (Einzel
 - **Technik:** Weltraum-Region hoch über den Landeplätzen im selben Place (Mitte etwa (1500, 7000, 1500), Radius etwa 4.500). Die Rakete gehört im Netz dem Piloten
   (flüssige Steuerung), der Server prüft Tempo, Lage, Zone und Raketenstufe. Übergänge fordert der Client an, der Server entscheidet. Verträge über Tags:
   `SpaceZone` (Attribute `ZoneId`, `Radius`, `MinRocket`), `LandingGate` (Attribute `SiteId`, `MinRocket`), `LandingPad` (Attribute `SiteId`, `PadId`), `SpaceSpot`.
+
+### Entscheidungen des Kopfes nach der Cloud-Welle 2 (31.12.2026, 23:50)
+- Planetenkugeln im All haben für den ersten Flugtest Radius 420 (so rechnen `Config/SpaceZones` und `Config/Flight`). Größer erst nach dem Flugtest.
+- Vastara ist das dritte „harte“ Alien (mythisch, nur in der Quiet Deep bei Kometenpass). Damit 62 Arten.
+- Der erste Flug-Hinweis kommt nach etwa 12 Fängen. Die Startrakete hat jeder von Anfang an.
+- Einzelheiten: `docs/weltraum/KONZEPT-WELTRAUM.md`, `docs/weltraum/TECHNIK-FLUG.md`, `docs/integration/flight.md`, `docs/integration/space-data.md`.
