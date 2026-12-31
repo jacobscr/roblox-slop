@@ -1,0 +1,127 @@
+--!strict
+-- Thin layer over the LihFolk window and controller: readable size on phones, focus stays inside,
+-- taps never reach the world, and every window reports to Menus.
+
+local GuiService = game:GetService("GuiService")
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LihFolk = ReplicatedStorage.LihFolk.UI
+local Controller = require(LihFolk.LihFolkUIController)
+local Components = require(LihFolk.LihFolkUIComponents)
+local Theme = require(LihFolk.LihFolkUITheme)
+
+local InputController = require(script.Parent.Parent.Controllers.InputController)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
+local Menus = require(script.Parent.Menus)
+
+export type Window = Components.Window
+type Entry = { window: Window, size: Vector2, onChanged: (isOpen: boolean) -> () }
+
+-- Below this scale 18-unit text would get too small, so the window becomes shorter and scrolls instead.
+local MIN_SCALE = 0.9
+
+local Windows = {}
+
+local entries: { [string]: Entry } = {}
+local started = false
+
+local function refit()
+	local gui = Controller.getGui()
+	if gui == nil or gui.AbsoluteSize.X <= 0 then
+		return
+	end
+	local margin = Theme.Size.screenMargin * 2
+	local limit = (gui.AbsoluteSize - Vector2.new(margin, margin)) / MIN_SCALE
+	for _, entry in entries do
+		entry.window.designSize = Vector2.new(math.min(entry.size.X, limit.X), math.min(entry.size.Y, limit.Y))
+	end
+	Controller.refresh()
+end
+
+local function onChanged(name: string, isOpen: boolean)
+	local entry = entries[name]
+	if entry == nil then
+		return
+	end
+	if isOpen then
+		Menus.opened("window." .. name, function()
+			Controller.close(name)
+		end)
+	else
+		Menus.closed("window." .. name)
+	end
+	AudioController.play(if isOpen then "ui.open" else "ui.close")
+	entry.onChanged(isOpen)
+end
+
+local function start()
+	if started then
+		return
+	end
+	started = true
+	Controller.start()
+	Controller.onChanged(onChanged)
+	local gui = Controller.getGui()
+	if gui then
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
+	end
+end
+
+export type WindowProps = {
+	name: string,
+	title: string,
+	theme: Theme.ThemeName,
+	icon: string,
+	size: Vector2,
+	onChanged: (isOpen: boolean) -> (),
+}
+
+-- The body is an empty frame; the caller fills it.
+function Windows.create(props: WindowProps): Window
+	start()
+	local window = Components.Window({
+		name = props.name,
+		title = props.title,
+		theme = props.theme,
+		icon = props.icon,
+		size = props.size,
+		scroll = false,
+		bodyLayout = "none",
+	})
+	local panel = window.panel
+	panel.InputSink = Enum.InputSink.All
+	panel.SelectionGroup = true
+	panel.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+	panel.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+	panel.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+	panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	entries[props.name] = { window = window, size = props.size, onChanged = props.onChanged }
+	Controller.register(window)
+	refit()
+	return window
+end
+
+function Windows.open(name: string)
+	Controller.open(name)
+end
+
+function Windows.close(name: string)
+	Controller.close(name)
+end
+
+function Windows.isOpen(name: string): boolean
+	return Controller.isOpen(name)
+end
+
+-- Content changed: when the focused button is gone, the gamepad focus moves to another one.
+function Windows.keepFocus(window: Window)
+	if InputController.kind() ~= "gamepad" or not Controller.isOpen(window.name) then
+		return
+	end
+	local selected = GuiService.SelectedObject
+	if selected == nil or not selected.Selectable or not selected:IsDescendantOf(window.root) then
+		GuiService.SelectedObject = window.defaultSelection or window.closeButton.hit
+	end
+end
+
+return Windows

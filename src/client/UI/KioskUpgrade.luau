@@ -1,0 +1,324 @@
+--!strict
+-- Upgrade page of the kiosk: the four tool lines with "now -> next" numbers, then the treats.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Gear = require(Shared.Config.Gear)
+local Sites = require(Shared.Config.Sites)
+local Strings = require(Shared.Config.Strings)
+local Treats = require(Shared.Config.Treats)
+local Format = require(Shared.Logic.Format)
+local Stats = require(Shared.Logic.Stats)
+local Types = require(Shared.Types)
+
+local State = require(script.Parent.Parent.State)
+local Request = require(script.Parent.Parent.Util.Request)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
+local Kit = require(script.Parent.Kit)
+
+local C = Kit.C
+local GEAR_HEIGHT = 92
+local TREAT_HEIGHT = 76
+local PRICE_WIDTH = 150
+local PACK_OF = 5
+
+local KioskUpgrade = {}
+
+type GearRow = { line: Types.GearLine, title: TextLabel, pips: { Frame }, stats: TextLabel, button: any, short: TextLabel }
+type TreatRow = { treat: Types.TreatDef, count: TextLabel, one: any, many: any }
+
+local gearRows: { GearRow } = {}
+local treatRows: { TreatRow } = {}
+local waiting = false
+
+local draw: () -> ()
+
+-- Numbers -------------------------------------------------------------------
+
+local function share(value: number): string
+	return string.format("%d%%", math.floor(value * 100 + 0.5))
+end
+
+type Stat = { key: string, text: (tier: Types.GearTier) -> string }
+local STATS: { [string]: { Stat } } = {
+	beamer = {
+		{ key = "stat.power", text = function(tier: Types.GearTier): string
+			return share(tier.power or 1)
+		end },
+		-- Half the trust loss counts as twice as gentle.
+		{ key = "stat.gentle", text = function(tier: Types.GearTier): string
+			return share(1 / (tier.drainMult or 1))
+		end },
+	},
+	scanner = {
+		{ key = "stat.luck", text = function(tier: Types.GearTier): string
+			return Format.luck(tier.luck or 0)
+		end },
+		-- lureSpeed is the share of the waiting time that is gone.
+		{ key = "stat.lure", text = function(tier: Types.GearTier): string
+			return share(1 / (1 - (tier.lureSpeed or 0)))
+		end },
+	},
+	pack = {
+		{ key = "stat.space", text = function(tier: Types.GearTier): string
+			return tostring(tier.capacity or 0)
+		end },
+	},
+}
+
+local function statText(line: Types.GearLine, now: Types.GearTier?, nextTier: Types.GearTier?): string
+	if line.id == "rocket" then
+		local site = nextTier and nextTier.site and Sites.byId[nextTier.site]
+		return if site then Strings.get("stat.place", { name = site.name }) else line.blurb
+	end
+	local parts: { string } = {}
+	for _, stat in STATS[line.id] do
+		local text = Strings.get(stat.key)
+		if now then
+			text ..= " " .. stat.text(now)
+		end
+		if nextTier then
+			text ..= " → " .. stat.text(nextTier)
+		end
+		table.insert(parts, text)
+	end
+	return table.concat(parts, "\n")
+end
+
+-- Buying ----------------------------------------------------------------------
+
+local function buy(send: () -> Request.Reply, boughtName: string)
+	if waiting then
+		return
+	end
+	waiting = true
+	draw()
+	local reply = send()
+	waiting = false
+	if reply.ok then
+		AudioController.play("ui.buy")
+		State.showToast("success", "kiosk.bought", { name = boughtName })
+	else
+		State.showError(reply.error)
+	end
+	draw()
+end
+
+local function buyGear(line: Types.GearLine)
+	local nextTier = Stats.nextTier(State.getGear(), line.id)
+	if nextTier then
+		buy(function()
+			return Request.call("Gear.Buy", line.id)
+		end, nextTier.name)
+	end
+end
+
+local function buyTreat(treat: Types.TreatDef, count: number)
+	buy(function()
+		return Request.call("Treat.Buy", treat.id, count)
+	end, if count > 1 then `{treat.name} ×{count}` else treat.name)
+end
+
+-- Building ----------------------------------------------------------------------
+
+local function newCard(parent: Instance, name: string, icon: string, height: number, order: number): Frame
+	local card = C.Card({ name = name, size = UDim2.new(1, 0, 0, height), layout = "none", padding = 0, layoutOrder = order, parent = parent })
+	local plate = Kit.box(card.content, {
+		name = "IconPlate",
+		size = UDim2.fromOffset(56, 56),
+		position = UDim2.new(0, 12, 0.5, 0),
+		anchor = Vector2.new(0, 0.5),
+		color = Kit.Color.sunken,
+		radius = UDim.new(0, 14),
+		stroke = 2,
+	})
+	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph(icon), 42)
+	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
+	glyph.Position = UDim2.fromScale(0.5, 0.5)
+	return card.content
+end
+
+local function newGearRow(parent: Instance, line: Types.GearLine, order: number): GearRow
+	local content = newCard(parent, line.id, line.id, GEAR_HEIGHT, order)
+	local head = Kit.box(content, { name = "Head", size = UDim2.new(1, -260, 0, 28), position = UDim2.fromOffset(82, 9) })
+	C.list(head, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left)
+	local title = Kit.text(head, { name = "Title", size = 22, order = 0 })
+	Kit.box(head, { name = "Gap", size = UDim2.fromOffset(4, 1), order = 1 })
+	local pips: { Frame } = {}
+	for level = 1, line.maxTier do
+		table.insert(pips, Kit.box(head, {
+			name = "Level" .. level,
+			size = UDim2.fromOffset(13, 13),
+			order = level + 1,
+			color = Kit.Color.sunken,
+			radius = UDim.new(0.5, 0),
+			stroke = 2,
+		}))
+	end
+	local stats = Kit.text(content, {
+		name = "Stats",
+		size = 18,
+		calm = true,
+		color = Kit.Color.textMid,
+		align = Enum.TextXAlignment.Left,
+		box = UDim2.new(1, -260, 0, 44),
+		position = UDim2.fromOffset(82, 40),
+	})
+	stats.TextYAlignment = Enum.TextYAlignment.Top
+	local button = Kit.button({
+		name = "Buy",
+		text = "",
+		icon = "stardust",
+		role = "go",
+		size = UDim2.fromOffset(PRICE_WIDTH, 54),
+		anchor = Vector2.new(1, 0),
+		position = UDim2.new(1, -12, 0, 9),
+		parent = content,
+		onActivated = function()
+			buyGear(line)
+		end,
+	})
+	local short = Kit.text(content, {
+		name = "Missing",
+		size = 16,
+		calm = true,
+		color = Kit.Color.bad,
+		box = UDim2.fromOffset(PRICE_WIDTH + 30, 18),
+		position = UDim2.new(1, 3, 1, -7),
+		anchor = Vector2.new(1, 1),
+	})
+	return { line = line, title = title, pips = pips, stats = stats, button = button, short = short }
+end
+
+local function newTreatRow(parent: Instance, treat: Types.TreatDef, order: number): TreatRow
+	local content = newCard(parent, treat.id, treat.id, TREAT_HEIGHT, order)
+	Kit.text(content, {
+		name = "Title",
+		text = treat.name,
+		size = 21,
+		align = Enum.TextXAlignment.Left,
+		position = UDim2.fromOffset(82, 6),
+	})
+	Kit.text(content, {
+		name = "Blurb",
+		text = treat.blurb,
+		size = 17,
+		calm = true,
+		color = Kit.Color.textMid,
+		align = Enum.TextXAlignment.Left,
+		box = UDim2.new(1, -390, 0, 20),
+		position = UDim2.fromOffset(82, 30),
+	})
+	local count = Kit.text(content, {
+		name = "Count",
+		size = 17,
+		calm = true,
+		color = Kit.Color.textMid,
+		align = Enum.TextXAlignment.Left,
+		position = UDim2.fromOffset(82, 50),
+	})
+	local function button(name: string, amount: number, offset: number): any
+		return Kit.button({
+			name = name,
+			text = "",
+			icon = "stardust",
+			textStyle = "small",
+			depth = 4,
+			size = UDim2.fromOffset(136, 52),
+			anchor = Vector2.new(1, 0.5),
+			position = UDim2.new(1, -offset, 0.5, 0),
+			parent = content,
+			onActivated = function()
+				buyTreat(treat, amount)
+			end,
+		})
+	end
+	return { treat = treat, count = count, one = button("BuyOne", 1, 156), many = button("BuyMany", PACK_OF, 12) }
+end
+
+-- Drawing -------------------------------------------------------------------------
+
+local function drawPrice(button: any, text: string, affordable: boolean)
+	button.setText(text)
+	button.setRole(if affordable and not waiting then "go" else "locked")
+	button.setEnabled(affordable and not waiting)
+end
+
+local function drawGear(row: GearRow)
+	local gear = State.getGear()
+	local level = Stats.level(gear, row.line.id)
+	local now = Stats.tier(row.line.id, level)
+	local nextTier = Stats.nextTier(gear, row.line.id)
+	row.title.Text = row.line.name
+	for index, pip in row.pips do
+		local reached = index <= level
+		pip.BackgroundColor3 = if reached then Kit.Color.good else Kit.Color.sunken
+		-- Reached levels are bigger as well, so the row reads without colour.
+		pip.Size = UDim2.fromOffset(if reached then 16 else 11, if reached then 16 else 11)
+	end
+	row.stats.Text = statText(row.line, now, nextTier)
+	if nextTier == nil then
+		row.button.setIcon("check")
+		row.button.setText(Strings.get("common.max"))
+		row.button.setRole("done")
+		row.button.setEnabled(false)
+		row.short.Text = ""
+		return
+	end
+	local missing = nextTier.price - State.getStardust()
+	drawPrice(row.button, Format.compact(nextTier.price), missing <= 0)
+	row.short.Text = if missing > 0 then Strings.get("kiosk.need", { amount = Format.compact(math.max(1, missing)) }) else ""
+end
+
+local function drawTreat(row: TreatRow)
+	local profile = State.getProfile()
+	local count = if profile then profile.treats[row.treat.id] or 0 else 0
+	local stardust = State.getStardust()
+	local left = Strings.get("kiosk.treatLeft", { count = count })
+	local inUse = profile ~= nil and profile.activeTreat == row.treat.id
+	row.count.Text = if inUse then `{left} · {Strings.get("kiosk.using")}` else left
+	row.count.TextColor3 = if inUse then Kit.Color.good else Kit.Color.textMid
+	drawPrice(row.one, Format.compact(row.treat.price), stardust >= row.treat.price)
+	drawPrice(row.many, `×{PACK_OF}  {Format.compact(row.treat.price * PACK_OF)}`, stardust >= row.treat.price * PACK_OF)
+end
+
+draw = function()
+	for _, row in gearRows do
+		drawGear(row)
+	end
+	for _, row in treatRows do
+		drawTreat(row)
+	end
+end
+
+function KioskUpgrade.build(body: Instance): { root: ScrollingFrame, draw: () -> (), first: () -> GuiObject? }
+	local list = Kit.scroller(body, "Upgrade")
+	C.SectionHeader(Strings.get("kiosk.tools"), "shop", 0, list)
+	for index, line in Gear.list do
+		table.insert(gearRows, newGearRow(list, line, index))
+	end
+	C.SectionHeader(Strings.get("kiosk.treats"), "shop", 50, list)
+	for index, treat in Treats.list do
+		table.insert(treatRows, newTreatRow(list, treat, 50 + index))
+	end
+	return {
+		root = list,
+		draw = draw,
+		first = function(): GuiObject?
+			for _, row in gearRows do
+				if row.button.isEnabled() then
+					return row.button.hit
+				end
+			end
+			for _, row in treatRows do
+				if row.one.isEnabled() then
+					return row.one.hit
+				end
+			end
+			return nil
+		end,
+	}
+end
+
+return KioskUpgrade

@@ -1,0 +1,297 @@
+--!strict
+-- Catch display at the bottom centre: trust ring around a face, one big word, mood, rarity and time left.
+-- It stays below the alien. Everything is built once; during a catch only properties change.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Strings = require(Shared.Config.Strings)
+local Rarities = require(Shared.Config.Rarities)
+
+local CatchController = require(script.Parent.Parent.Controllers.CatchController)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
+local CatchView = require(script.Parent.CatchView)
+local Face = require(script.Parent.Face)
+local Kit = require(script.Parent.Kit)
+local Menus = require(script.Parent.Menus)
+
+local C = Kit.C
+local WHITE = Color3.new(1, 1, 1)
+local PILL = UDim.new(0.5, 0)
+
+local PANEL = Vector2.new(284, 100)
+local RING = 88 -- outer diameter
+local RING_WIDTH = 10
+local BAR_WIDTH = 160
+
+-- Mood = colour + symbol + word + face.
+type MoodLook = { color: Color3, symbol: string, word: string }
+local MOODS: { [string]: MoodLook } = {
+	curious = { color = Kit.Color.curious, symbol = "💖", word = "catch.curious" },
+	warning = { color = Kit.Color.warning, symbol = "❗", word = "catch.careful" },
+	shy = { color = Kit.Color.shy, symbol = "💤", word = "catch.shy" },
+}
+
+local CatchHud = {}
+
+-- Studio screenshots only; start() fills it in.
+CatchHud.setPreviewProgress = function(_value: number) end
+
+type Ring = { setProgress: (value: number) -> (), setColor: (color: Color3) -> () }
+
+-- Two half circles, each cut off by its own clip frame. A hard step in the stroke's transparency turns with
+-- the progress, so filling the ring only changes two rotations.
+local function newRing(parent: Frame): Ring
+	local inner = RING - RING_WIDTH * 2
+	local track = Kit.box(parent, {
+		name = "Track",
+		size = UDim2.fromOffset(inner, inner),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		radius = PILL,
+	})
+	C.outline(track, RING_WIDTH, Kit.Color.sunken)
+
+	local strokes: { UIStroke } = {}
+	local gradients: { UIGradient } = {}
+	for index = 1, 2 do -- 1 = right half (0 to 50 %), 2 = left half (50 to 100 %)
+		local clip = Kit.box(parent, {
+			name = if index == 1 then "Right" else "Left",
+			size = UDim2.fromScale(0.5, 1),
+			position = UDim2.fromScale(if index == 1 then 0.5 else 0, 0),
+			z = 2,
+		})
+		clip.ClipsDescendants = true
+		local circle = Kit.box(clip, {
+			name = "Arc",
+			size = UDim2.fromOffset(inner, inner),
+			position = UDim2.fromScale(if index == 1 then 0 else 1, 0.5),
+			anchor = Vector2.new(0.5, 0.5),
+			radius = PILL,
+		})
+		local stroke = C.outline(circle, RING_WIDTH, WHITE)
+		local gradient = Instance.new("UIGradient")
+		gradient.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.499, 0),
+			NumberSequenceKeypoint.new(0.501, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		gradient.Parent = stroke
+		table.insert(strokes, stroke)
+		table.insert(gradients, gradient)
+	end
+
+	return {
+		setProgress = function(value: number)
+			local degrees = math.clamp(value, 0, 1) * 360
+			gradients[1].Rotation = math.min(degrees, 180)
+			gradients[2].Rotation = math.max(degrees, 180)
+		end,
+		setColor = function(color: Color3)
+			for _, stroke in strokes do
+				stroke.Color = color
+			end
+		end,
+	}
+end
+
+function CatchHud.start()
+	local gui = Kit.screen("Catch", Kit.Order.catch)
+
+	-- Panel during a catch ----------------------------------------------------
+	local panel = Kit.box(gui, {
+		name = "CatchPanel",
+		size = UDim2.fromOffset(PANEL.X, PANEL.Y),
+		position = UDim2.new(0.5, 0, 1, -8),
+		anchor = Vector2.new(0.5, 1),
+	})
+	panel.Visible = false
+	Kit.fit(panel)
+	local plate = Kit.box(panel, {
+		name = "Plate",
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Kit.Color.dusk,
+		radius = UDim.new(0, 26),
+	})
+	Kit.glass(plate, 0.15)
+	local border = C.outline(plate, 3)
+	local motion = Kit.motionScale(plate)
+
+	local ringFrame = Kit.box(plate, {
+		name = "Ring",
+		size = UDim2.fromOffset(RING, RING),
+		position = UDim2.new(0, 6, 0.5, 0),
+		anchor = Vector2.new(0, 0.5),
+	})
+	local ring = newRing(ringFrame)
+	local face = Face.new(ringFrame, 58)
+	face.root.AnchorPoint = Vector2.new(0.5, 0.5)
+	face.root.Position = UDim2.fromScale(0.5, 0.5)
+	face.root.ZIndex = 3
+
+	local hint = Kit.text(plate, {
+		name = "Hint",
+		size = Kit.TextSize.hint,
+		align = Enum.TextXAlignment.Left,
+		box = UDim2.fromOffset(172, 42),
+		position = UDim2.fromOffset(104, 14),
+	})
+	local moodRow = Kit.box(plate, { name = "Mood", size = UDim2.fromOffset(172, 20), position = UDim2.fromOffset(104, 57) })
+	C.list(moodRow, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left)
+	local moodSymbol = Kit.glyph(moodRow, "Symbol", "", 20, 1)
+	local moodWord = Kit.text(moodRow, { name = "Word", size = Kit.TextSize.body, order = 2 })
+
+	local bar = Kit.box(plate, {
+		name = "TimeLeft",
+		size = UDim2.fromOffset(BAR_WIDTH, 8),
+		position = UDim2.fromOffset(104, 82),
+		color = Kit.Color.sunken,
+		radius = PILL,
+	})
+	local fill = Kit.box(bar, { name = "Fill", color = WHITE, radius = PILL })
+
+	-- Tags on the upper edge: rarity on the left, key for "Back" on the right.
+	local chip = Kit.rarityChip(plate)
+	chip.root.Position = UDim2.fromOffset(104, -14)
+	chip.root.ZIndex = 4
+	local backTag = Kit.box(plate, {
+		name = "BackHint",
+		size = UDim2.fromOffset(0, 28),
+		position = UDim2.new(1, -10, 0, -15),
+		anchor = Vector2.new(1, 0),
+		color = Kit.Color.ink,
+		radius = PILL,
+		z = 4,
+	})
+	backTag.AutomaticSize = Enum.AutomaticSize.X
+	C.pad(backTag, 0, 10, 0, 6)
+	C.list(backTag, Enum.FillDirection.Horizontal, 5)
+	local backKey = Kit.keyCap(backTag, 20, 1)
+	Kit.text(backTag, { name = "Word", text = Strings.get("catch.cancel"), size = Kit.TextSize.small, order = 2 })
+
+	-- Pill while standing at a spot: key + "Lure", or why it does not work --------
+	local ready = Kit.box(gui, {
+		name = "ReadyHint",
+		size = UDim2.fromOffset(0, 46),
+		position = UDim2.new(0.5, 0, 1, -14),
+		anchor = Vector2.new(0.5, 1),
+		color = Kit.Color.dusk,
+		radius = PILL,
+		stroke = 3,
+	})
+	ready.AutomaticSize = Enum.AutomaticSize.X
+	ready.Visible = false
+	Kit.glass(ready, 0.15)
+	Kit.fit(ready)
+	C.pad(ready, 0, 18, 0, 12)
+	C.list(ready, Enum.FillDirection.Horizontal, 8)
+	local readyKey = Kit.keyCap(ready, 30, 1)
+	local readyIcon = Kit.glyph(ready, "Icon", Kit.iconGlyph("pack"), 28, 2)
+	local readyText = Kit.text(ready, { name = "Word", size = Kit.TextSize.number, order = 3 })
+
+	-- Drawing -------------------------------------------------------------------
+	local shownStage = ""
+	local lastHint = ""
+	local barTween: Tween? = nil
+
+	local function startBar(seconds: number?)
+		if barTween then
+			barTween:Cancel()
+			barTween = nil
+		end
+		bar.Visible = seconds ~= nil and seconds > 0
+		fill.Size = UDim2.fromScale(1, 1)
+		if seconds and seconds > 0 then
+			barTween = Kit.fade(fill, seconds, { Size = UDim2.fromScale(0, 1) }, Enum.EasingStyle.Linear)
+		end
+	end
+
+	local function drawReady(view: CatchView.View)
+		local touch = InputController.kind() == "touch"
+		local full = view.stage == "full"
+		ready.Visible = not Menus.isAnyOpen() and (full or (view.stage == "ready" and not touch))
+		readyIcon.Visible = full
+		readyKey.set(if full then nil else InputController.hintKey("primary"))
+		readyText.Text = Strings.get(view.hint)
+		readyText.TextColor3 = if full then Kit.Color.bad else Kit.Color.gold
+	end
+
+	local function drawCatch(view: CatchView.View)
+		local waiting = view.stage == "wait"
+		local look = MOODS[view.mood]
+		local color = if waiting then Kit.Color.calm else look.color
+		ring.setColor(color)
+		border.Color = if waiting then Kit.Color.ink else color
+		face.setMood(if waiting then "unknown" else view.mood)
+
+		hint.Text = Strings.get(view.hint)
+		-- A long sentence gets a smaller size and the room of the mood row.
+		hint.TextSize = if waiting then Kit.TextSize.body else (if #hint.Text > 8 then 22 else Kit.TextSize.hint)
+		hint.TextColor3 = if view.act then Kit.Color.gold else Kit.Color.textHi
+		moodRow.Visible = not waiting
+		moodSymbol.Text = look.symbol
+		moodWord.Text = Strings.get(look.word)
+		moodWord.TextColor3 = look.color:Lerp(WHITE, 0.35)
+		fill.BackgroundColor3 = color
+
+		local rarity = if waiting then nil else view.rarity
+		chip.root.Visible = rarity ~= nil
+		if rarity then
+			chip.set(rarity)
+			local def = Rarities.byId[rarity]
+			local dark = if def then def.colorDark else Kit.Color.ink
+			face.setColors(if def then def.color else WHITE, dark:Lerp(WHITE, 0.35))
+		else
+			face.setColors(Kit.Color.sunken, Kit.Color.sunken)
+		end
+		local cancelKey = InputController.hintKey("cancel")
+		backKey.set(cancelKey)
+		backTag.Visible = view.canCancel and cancelKey ~= nil
+
+		if view.hint ~= lastHint and not waiting then
+			Kit.bump(motion, 1.08)
+		end
+		lastHint = view.hint
+	end
+
+	local function draw(view: CatchView.View)
+		local catching = CatchView.isCatching(view.stage)
+		drawReady(view)
+		if catching then
+			drawCatch(view)
+			if view.seconds or view.stage ~= shownStage then
+				startBar(if view.stage == "wait" then nil else view.seconds)
+				if view.stage ~= "beam" then
+					ring.setProgress(0)
+				end
+			end
+		elseif view.stage == "done" then
+			ring.setProgress(CatchController.getProgress())
+			startBar(nil)
+			backTag.Visible = false
+		end
+		-- "done" keeps the full ring until the reveal card takes its place.
+		panel.Visible = catching or (view.stage == "done" and shownStage ~= "away" and CatchController.getPhase() == "Result")
+		shownStage = view.stage
+	end
+
+	CatchView.changed:Connect(draw)
+	CatchController.progressChanged:Connect(function(progress: number)
+		ring.setProgress(progress)
+	end)
+	CatchController.result:Connect(function()
+		panel.Visible = false
+	end)
+	InputController.kindChanged:Connect(function()
+		draw(CatchView.get())
+	end)
+	Menus.changed:Connect(function()
+		drawReady(CatchView.get())
+	end)
+	draw(CatchView.get())
+	CatchHud.setPreviewProgress = ring.setProgress
+end
+
+return CatchHud

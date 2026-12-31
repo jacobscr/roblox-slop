@@ -1,0 +1,209 @@
+--!strict
+-- Permanent HUD, top right: backpack and Stardust, below them the chances of the current spot and the treat.
+-- The lower corners stay empty for the thumbstick and the jump button.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Strings = require(Shared.Config.Strings)
+local Treats = require(Shared.Config.Treats)
+local Format = require(Shared.Logic.Format)
+
+local State = require(script.Parent.Parent.State)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
+local CatchView = require(script.Parent.CatchView)
+local Kit = require(script.Parent.Kit)
+local Odds = require(script.Parent.Odds)
+local TreatMenu = require(script.Parent.TreatMenu)
+
+local C = Kit.C
+local PILL = UDim.new(0.5, 0)
+
+local ROW_HEIGHT = 40
+local BUTTON_HEIGHT = 48
+local BUTTON_WIDTH = 128
+local COUNT_TIME = 0.4
+
+local Hud = {}
+
+type Pill = { root: Frame, label: TextLabel, border: UIStroke, motion: UIScale }
+
+local function newPill(parent: Frame, name: string, glyph: string, order: number): Pill
+	local slot = Kit.box(parent, { name = name, size = UDim2.fromOffset(0, ROW_HEIGHT), order = order })
+	slot.AutomaticSize = Enum.AutomaticSize.X
+	local root = Kit.box(slot, {
+		name = "Pill",
+		size = UDim2.fromOffset(0, ROW_HEIGHT),
+		color = Kit.Color.dusk,
+		radius = PILL,
+	})
+	root.AutomaticSize = Enum.AutomaticSize.X
+	Kit.glass(root, 0.15)
+	local border = C.outline(root, 3)
+	C.pad(root, 0, 14, 0, 8)
+	C.list(root, Enum.FillDirection.Horizontal, 5)
+	Kit.glyph(root, "Icon", glyph, 26, 1)
+	local label = Kit.text(root, { name = "Value", size = Kit.TextSize.number, order = 2 })
+	return { root = root, label = label, border = border, motion = Kit.motionScale(root) }
+end
+
+local function totalTreats(): number
+	local profile = State.getProfile()
+	local sum = 0
+	if profile then
+		for _, treat in Treats.list do
+			sum += profile.treats[treat.id] or 0
+		end
+	end
+	return sum
+end
+
+function Hud.start()
+	local gui = Kit.screen("Hud", Kit.Order.hud)
+	local root = Kit.box(gui, {
+		name = "TopRight",
+		size = UDim2.fromOffset(320, ROW_HEIGHT + 8 + BUTTON_HEIGHT),
+		anchor = Vector2.new(1, 0),
+	})
+	Kit.fit(root)
+	Kit.onLayout(function()
+		local margin = if Kit.isSmall() then 6 else 14
+		root.Position = UDim2.new(1, -margin, 0, margin)
+	end)
+
+	local values = Kit.box(root, { name = "Values", size = UDim2.new(1, 0, 0, ROW_HEIGHT) })
+	C.list(values, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
+	local pack = newPill(values, "Backpack", Kit.iconGlyph("pack"), 1)
+	local stardust = newPill(values, "Stardust", Kit.iconGlyph("stardust"), 2)
+
+	local buttons = Kit.box(root, {
+		name = "Buttons",
+		size = UDim2.new(1, 0, 0, BUTTON_HEIGHT),
+		position = UDim2.fromOffset(0, ROW_HEIGHT + 8),
+	})
+	C.list(buttons, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
+	local chances = Kit.button({
+		name = "Chances",
+		text = Strings.get("hud.chances"),
+		icon = "chances",
+		role = "info",
+		textStyle = "small",
+		depth = 4,
+		size = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT),
+		layoutOrder = 1,
+		parent = buttons,
+		onActivated = function()
+			local spotId = State.getSpot()
+			if spotId then
+				Odds.open(spotId)
+			end
+		end,
+	})
+	local treat = Kit.button({
+		name = "Treat",
+		text = Strings.get("hud.treats"),
+		icon = "treat",
+		role = "neutral",
+		textStyle = "small",
+		depth = 4,
+		size = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT),
+		layoutOrder = 2,
+		parent = buttons,
+		onActivated = TreatMenu.toggle,
+	})
+	local treatKey = Kit.keyCap(treat.root, 20)
+	treatKey.root.Position = UDim2.new(0, -4, 1, 4)
+	treatKey.root.AnchorPoint = Vector2.new(0, 1)
+	treatKey.root.ZIndex = 12
+
+	-- Stardust counts up -----------------------------------------------------------
+	local shown = Instance.new("NumberValue")
+	local countTween: Tween? = nil
+	local target = 0
+	shown.Changed:Connect(function(value: number)
+		-- Exact while it is short, so small sales are visible.
+		stardust.label.Text = if value < 100000 then Format.commas(value + 0.5) else Format.compact(value)
+	end)
+	stardust.label.Text = "0"
+
+	local function drawStardust(animate: boolean)
+		local value = State.getStardust()
+		if countTween then
+			countTween:Cancel()
+			countTween = nil
+		end
+		if animate and value ~= target and not Kit.isCalm() then
+			countTween = Kit.fade(shown, COUNT_TIME, { Value = value })
+			Kit.bump(stardust.motion, 1.12)
+		else
+			shown.Value = value
+		end
+		target = value
+	end
+
+	local wasFull = false
+	local function drawPack()
+		local full = State.isBackpackFull()
+		local text = Strings.get("pack.count", { count = State.getBackpackCount(), max = State.getBackpackCapacity() })
+		pack.label.Text = if full then `{text} {Strings.get("hud.packFull")}` else text
+		pack.label.TextColor3 = if full then Kit.Color.bad else Kit.Color.textHi
+		pack.border.Color = if full then Kit.Color.bad else Kit.Color.ink
+		if full and not wasFull then
+			Kit.bump(pack.motion, 1.2)
+		end
+		wasFull = full
+	end
+
+	local function drawTreat()
+		local profile = State.getProfile()
+		local active = profile and profile.activeTreat
+		local count = if profile and active then profile.treats[active] or 0 else 0
+		if active and count > 0 then
+			treat.setIcon(active)
+			treat.setText(Strings.get("hud.treatOn", { count = count }))
+			treat.setRole("premium")
+		else
+			treat.setIcon("treat")
+			treat.setText(Strings.get("hud.treats"))
+			treat.setRole("neutral")
+		end
+		-- Nothing to choose before the first treat, so the HUD stays small for newcomers.
+		treat.root.Visible = totalTreats() > 0 or active ~= nil
+	end
+
+	local function drawAll()
+		root.Visible = State.isReady()
+		drawStardust(false)
+		drawPack()
+		drawTreat()
+		chances.root.Visible = State.getSpot() ~= nil
+	end
+
+	State.changed:Connect(function(key: string)
+		if key == "profile" then
+			drawAll()
+		elseif key == "stardust" then
+			drawStardust(true)
+		elseif key == "backpack" or key == "stats" then
+			drawPack()
+		elseif key == "treats" or key == "activeTreat" then
+			drawTreat()
+		elseif key == "spot" then
+			chances.root.Visible = State.getSpot() ~= nil
+		end
+	end)
+	-- Opening a menu would let go of the beam, so the buttons leave during a catch.
+	CatchView.changed:Connect(function(view: CatchView.View)
+		buttons.Visible = not CatchView.isCatching(view.stage)
+	end)
+
+	local function drawKey()
+		local kind = InputController.kind()
+		treatKey.set(TreatMenu.KEYS[kind])
+	end
+	InputController.kindChanged:Connect(drawKey)
+	drawKey()
+	drawAll()
+end
+
+return Hud

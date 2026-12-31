@@ -94,7 +94,7 @@ local spotList: { Types.SpotDef } = {
 local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
 
 local lighting: { [string]: Types.SiteLighting } = {
-	-- Numbers from docs/welt/pompom_meadow.md, section 3
+	-- Numbers from docs/welt/pompom_meadow.md, section 3. Day: more haze for a peach horizon under the blue default sky, less bloom on white
 	pompom_meadow = {
 		day = {
 			clockTime = 16.3,
@@ -102,8 +102,8 @@ local lighting: { [string]: Types.SiteLighting } = {
 			outdoorAmbient = rgb(168, 150, 160),
 			brightness = 2.4,
 			exposure = 0,
-			atmosphere = { density = 0.27, offset = 0.15, color = rgb(255, 214, 204), decay = rgb(255, 176, 160), glare = 0.2, haze = 0.8 },
-			bloom = { intensity = 0.45, size = 24, threshold = 1.3 },
+			atmosphere = { density = 0.3, offset = 0.15, color = rgb(255, 222, 210), decay = rgb(255, 176, 160), glare = 0.2, haze = 1.5 },
+			bloom = { intensity = 0.35, size = 24, threshold = 1.8 },
 			colorCorrection = { brightness = 0.02, contrast = 0.06, saturation = 0.12, tint = rgb(255, 248, 240) },
 			stars = 300,
 			aurora = 0,

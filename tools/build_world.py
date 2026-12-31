@@ -1,0 +1,38 @@
+"""Builds a landing site in Studio (Edit) from world/<site>.luau. Rebuilds Workspace.World.<site> from scratch.
+
+  python tools/build_world.py pompom_meadow blockout
+  python tools/build_world.py pompom_meadow full
+"""
+
+import sys
+
+from sync import ROOT, Studio, push, read
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    site, stage = sys.argv[1], sys.argv[2]
+    assert stage in ("blockout", "full") and (ROOT / "world" / f"{site}.luau").exists()
+    studio = Studio()
+    try:
+        files = [
+            {"path": ["ServerStorage", "StarPalsWorld", name], "class": "ModuleScript", "source": read(ROOT / "world" / f"{name}.luau")}
+            for name in ("Kit", site)
+        ]
+        push(studio, files, [])
+        # A clone is required fresh, so changed sources take effect.
+        print(studio.run(f"""
+local copy = game.ServerStorage.StarPalsWorld:Clone()
+copy.Name = "StarPalsWorldRun"
+copy.Parent = game.ServerStorage
+local good, stats = xpcall(function() return require(copy.{site}).build({{ stage = "{stage}" }}) end, debug.traceback)
+copy:Destroy()
+if not good then return "BUILD FAILED\\n" .. tostring(stats) end
+return game:GetService("HttpService"):JSONEncode(stats)
+"""))
+    finally:
+        studio.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -17,6 +17,7 @@ local texts: { [string]: string } = {
 	["common.locked"] = "Locked",
 	["common.new"] = "NEW!",
 	["common.loading"] = "Loading...",
+	["common.soon"] = "Coming soon!",
 
 	-- Tutorial with Pip. guide.<step> matches Profile.tutorial and Guide.Step(n).
 	["guide.1"] = "Walk to the glowing spot!",
@@ -49,6 +50,11 @@ local texts: { [string]: string } = {
 	["catch.auto"] = "Auto Catch",
 	["catch.auto.unlocked"] = "Auto Catch unlocked!",
 	["catch.auto.call"] = "Look! Something special is here!",
+	["catch.good"] = "Good!",
+	["catch.ready"] = "Get ready!",
+	["catch.wait"] = "Wait...",
+	["catch.tapRelease"] = "Tap to let go!",
+	["catch.careful"] = "Careful",
 
 	-- Reveal card
 	["reveal.value"] = "Worth {amount}",
@@ -57,6 +63,15 @@ local texts: { [string]: string } = {
 	["reveal.record"] = "New biggest!",
 	["reveal.keep"] = "Tap to go on",
 	["reveal.newSpecies"] = "New in your book!",
+	["reveal.perfect"] = "Perfect +{amount}",
+
+	-- HUD
+	["hud.packFull"] = "FULL",
+	["hud.chances"] = "Chances",
+	["hud.treats"] = "Treats",
+	["hud.treatOn"] = "{count} left",
+	["treats.title"] = "Pick a treat",
+	["treats.stop"] = "Stop",
 
 	-- Backpack
 	["pack.title"] = "Backpack",
@@ -82,6 +97,15 @@ local texts: { [string]: string } = {
 	["kiosk.using"] = "In use",
 	["kiosk.stop"] = "Stop using",
 	["kiosk.treatLeft"] = "{count} left",
+	["kiosk.upgrade"] = "Upgrade",
+	["kiosk.sellOne"] = "Sell 1: {amount}",
+	["kiosk.sellSingle"] = "Sell: {amount}",
+	["kiosk.sellGroup"] = "All {count}: {amount}",
+	["kiosk.sure"] = "Sure?",
+	["kiosk.companion"] = "Walks with you",
+	["kiosk.inPack"] = "In your backpack: {count} / {max}",
+	["kiosk.precious"] = "Special ones inside: {count}",
+	["kiosk.sellHint"] = "Your walking pal is never sold.",
 	["stat.power"] = "Beam power",
 	["stat.gentle"] = "Gentleness",
 	["stat.luck"] = "Luck",
