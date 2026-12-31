@@ -49,4 +49,27 @@ function Rig.pose(animal: Animal, at: CFrame, t: number, moving: boolean)
 	end
 end
 
+local FEET = { "foot", "hoof", "paw" }
+
+-- How high the animal stands above the ground: the second lowest foot counts, so a walking animal keeps one step in the air.
+function Rig.gap(animal: Animal, groundAt: (number, number) -> number): number
+	local gaps: { number } = {}
+	for name, part in animal.parts do
+		for _, foot in FEET do
+			if string.find(name, "^" .. foot) then
+				local half, low = part.Size / 2, math.huge
+				for _, x in { -0.8, 0.8 } do
+					for _, z in { -0.8, 0.8 } do
+						local corner = part.CFrame * v3(half.X * x, -half.Y, half.Z * z)
+						low = math.min(low, corner.Y - groundAt(corner.X, corner.Z))
+					end
+				end
+				table.insert(gaps, low)
+			end
+		end
+	end
+	table.sort(gaps)
+	return gaps[2] or gaps[1] or 0
+end
+
 return table.freeze(Rig)

@@ -13,10 +13,10 @@ local M = Enum.Material
 local Sample = {}
 
 Sample.leaf = rgb(255, 232, 186) -- takes the blue out of the teal leaves
-Sample.stone = rgb(255, 222, 188) -- the built-in rock picture is grey; this brings it to the tone of the terrain
+Sample.stone = rgb(226, 204, 176)
 local ORIGIN = v3(-3000, 0, -3000)
 local FAR = 1e4
-Sample.water = { { x1 = -60, x2 = 60, z1 = -60, z2 = 52, top = 0 }, { x1 = -80, x2 = 80, z1 = 52, z2 = 240, top = -4 } }
+Sample.water = { { x1 = -80, x2 = 80, z1 = -60, z2 = 240, top = 0 } } -- one level, no step in the brook
 
 local function look(slot: number, material: Enum.Material, tile: number, color: Color3): any
 	return { slot = slot, material = material, variant = "SP_Stil_" .. material.Name, studsPerTile = tile, color = color }
@@ -52,7 +52,8 @@ function Sample.build(_options: any): any
 			slope = look(43, M.Sandstone, 16, rgb(150, 118, 84)),
 			band = look(44, M.Slate, 14, rgb(92, 76, 66)),
 			earth = look(45, M.Ground, 9, rgb(108, 88, 68)),
-			bed = look(46, M.Mud, 9, rgb(122, 112, 98)),
+			bed = look(46, M.Mud, 9, rgb(98, 86, 68)),
+			patch = look(47, M.Ground, 10, rgb(128, 112, 74)),
 		},
 		zones = {
 			{ slot = "dry", x = -110, z = 80, rx = 70, rz = 60, edge = 22 },
@@ -61,7 +62,11 @@ function Sample.build(_options: any): any
 			{ slot = "moss", x = -40, z = 40, rx = 20, rz = 14, edge = 12 },
 			{ slot = "earth", x = 60, z = 34, rx = 24, rz = 21, edge = 9 },
 			{ slot = "earth", below = 3 },
-			{ slot = "bed", below = 0.5 },
+			{ slot = "patch", x = 98, z = 92, rx = 16, rz = 11, edge = 8 },
+			{ slot = "moss", x = 112, z = 64, rx = 20, rz = 14, edge = 10 },
+			{ slot = "patch", x = -98, z = 96, rx = 18, rz = 12, edge = 8 },
+			{ slot = "moss", x = -92, z = 62, rx = 18, rz = 20, edge = 10 },
+			{ slot = "bed", below = 1.3 }, -- wet edge
 		},
 		solids = Landforms.solids({
 			{ kind = "mesa", x = -10, z = -92, rx = 64, rz = 32, foot = -6, top = 45, layer = 50, step = 0, lobes = 0.12 },
@@ -95,7 +100,7 @@ local function put(parent: Instance, name: string, at: CFrame, scale: number | V
 				part.Color = Sample.leaf
 			end
 			if part.Material == M.Rock then
-				part.Color = Sample.stone
+				part.Material, part.Color = M.Sandstone, Sample.stone -- the Rock picture is one dark blotch pattern on everything
 			end
 			local clear = Sample.clear[name]
 			if clear then
@@ -121,11 +126,53 @@ local function ground(context: any, x: number, z: number): (Vector3, Vector3)
 	return Kit.ground(context, x, z)
 end
 
+-- Ground under a thing with a footprint: lowest point below it and the slope of the whole patch, so nothing hangs in the air.
+local function settle(context: any, x: number, z: number, reach: number): (Vector3, Vector3)
+	local at = ground(context, x, z)
+	local low = at.Y
+	local east, west, south, north = ground(context, x + reach, z), ground(context, x - reach, z), ground(context, x, z + reach), ground(context, x, z - reach)
+	for _, point in { east, west, south, north } do
+		low = math.min(low, point.Y)
+	end
+	local normal = (south - north):Cross(east - west)
+	return v3(at.X, math.max(low, at.Y - reach * 0.8), at.Z), normal.Unit
+end
+Sample.settle = settle
+
+local ROCKS = { "^boulder", "^slab", "^rubble", "^scree", "^outcrop", "^crystal", "^log" }
+local function isRock(name: string): boolean
+	for _, pattern in ROCKS do
+		if string.find(name, pattern) then return true end
+	end
+	return false
+end
+local function reachOf(name: string, scale: number | Vector3): number
+	local widest = 0
+	for _, piece in PIECES do
+		local source = Models.original(name .. piece)
+		if source then widest = math.max(widest, math.min(source.Size.X, source.Size.Z)) end
+	end
+	return widest * 0.42 * (if type(scale) == "number" then scale else scale.X)
+end
+
+local function heightOf(name: string): number
+	local source = Models.original(name) or Models.original(name .. "_rock")
+	return if source then source.Size.Y else 0
+end
+
 function Sample.place(context: any, parent: Instance)
 	for _, item in Sample.items do
-		local at, _ = ground(context, item.x, item.z)
+		local at, up = ground(context, item.x, item.z), Vector3.yAxis
+		if item.reach or (not item.y and isRock(item.name)) then
+			local normal
+			at, normal = settle(context, item.x, item.z, item.reach or reachOf(item.name, item.scale or 1))
+			if isRock(item.name) then
+				-- leaning with the slope the middle may stay at its own height
+				at, up = ground(context, item.x, item.z):Lerp(at, 0.35), Vector3.yAxis:Lerp(normal, 0.85).Unit
+			end
+		end
 		local y = if item.y then context.origin.Y + item.y else at.Y + (item.lift or 0)
-		local frame = CFrame.new(at.X, y, at.Z) * CFrame.Angles(0, math.rad(item.yaw or 0), 0) * CFrame.Angles(math.rad(item.pitch or 0), 0, math.rad(item.roll or 0))
+		local frame = Kit.alignUp(v3(at.X, y, at.Z), up, math.rad(item.yaw or 0)) * CFrame.Angles(math.rad(item.pitch or 0), 0, math.rad(item.roll or 0))
 		if not put(parent, item.name, frame, item.scale or 1, item.solid ~= false) then
 			Kit.warn(context, "no model " .. item.name)
 		end
@@ -170,8 +217,13 @@ function Sample.scatter(context: any, parent: Instance)
 					end
 					if free then
 						table.insert(taken, v3(x, z, own))
-						local up = Vector3.yAxis:Lerp(normal, kind[5] or 0.5).Unit
-						put(parent, kind[1], Kit.alignUp(at, up, rng:NextNumber(0, math.pi * 2)), scale, false)
+						local rock = isRock(kind[1])
+						local low, slope = settle(context, x, z, if rock then reachOf(kind[1], scale) else math.min(own * 0.3, 1.6))
+						local up = Vector3.yAxis:Lerp(if rock then slope else normal, if rock then 0.85 else kind[5] or 0.5).Unit
+						if rock then
+							low = at:Lerp(low, 0.35) - up * (if string.find(kind[1], "^boulder") then heightOf(kind[1]) * 0.28 else 0.5) * scale
+						end
+						put(parent, kind[1], Kit.alignUp(low, up, rng:NextNumber(0, math.pi * 2)), scale, false)
 						count += 1
 						if count % 60 == 0 then task.wait() end
 						break
@@ -187,8 +239,19 @@ end
 function Sample.animals(context: any, parent: Instance, t: number?)
 	for index, one in Sample.herd do
 		local animal = Rig.build(parent, one.species, one.scale or 1)
+		animal.model:SetAttribute("Index", index)
 		local at = ground(context, one.x, one.z)
 		local y = if one.y then context.origin.Y + one.y else at.Y
+		if not one.y then
+			local _, normal = settle(context, one.x, one.z, 2.4 * (one.scale or 1))
+			local frame = Kit.alignUp(at, Vector3.yAxis:Lerp(normal, 0.9).Unit, math.rad(one.yaw))
+			local time = (t or 0) + (one.t or index * 0.37)
+			Rig.pose(animal, frame, time, one.moving == true)
+			Rig.pose(animal, frame - v3(0, Rig.gap(animal, function(x: number, z: number): number
+				return ground(context, x - context.origin.X, z - context.origin.Z).Y
+			end), 0), time, one.moving == true)
+			continue
+		end
 		local frame = CFrame.new(at.X, y, at.Z) * CFrame.Angles(0, math.rad(one.yaw), 0) * CFrame.Angles(math.rad(one.pitch or 0), 0, math.rad(one.roll or 0))
 		Rig.pose(animal, frame, (t or 0) + (one.t or index * 0.37), one.moving == true)
 	end
@@ -207,11 +270,11 @@ function Sample.air(context: any, parent: Instance)
 	end
 	local soft = "rbxasset://textures/particles/smoke_main.dds"
 	-- Falling streaks: the only thing that moves on the curtain itself.
-	for index = 1, 6 do
-		emitter("Drops", v3(9 + (index - 3.5) * 2.2, 43, -53), v3(2, 0.5, 0.5), {
-			Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 9, Lifetime = NumberRange.new(1.25, 1.5), Speed = NumberRange.new(1, 2), EmissionDirection = Enum.NormalId.Back,
-			Acceleration = v3(0, -44, 0), Orientation = Enum.ParticleOrientation.VelocityParallel, SpreadAngle = Vector2.new(3, 3), LightInfluence = 1, Squash = NumberSequence.new(1.6), ZOffset = 1.5,
-			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 2.6) }), Color = ColorSequence.new(rgb(236, 244, 242)),
+	for index = 1, 9 do
+		emitter("Drops", v3(9 + (index - 5) * 1.6, 43 - (index * 5) % 7, -53), v3(1, 0.5, 0.5), {
+			Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 2.3 + (index * 7) % 5 * 0.83, Lifetime = NumberRange.new(1, 1.5), Speed = NumberRange.new(0, 6), EmissionDirection = Enum.NormalId.Back,
+			Acceleration = v3(0, -44, 0), Orientation = Enum.ParticleOrientation.VelocityParallel, SpreadAngle = Vector2.new(3, 3), LightInfluence = 1, Squash = NumberSequence.new(2.4), ZOffset = 1.5,
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1.7) }), Color = ColorSequence.new(rgb(236, 244, 242)),
 			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(0.7, 0.55), NumberSequenceKeypoint.new(1, 1) }),
 		})
 	end
@@ -244,28 +307,43 @@ Sample.items = {
 	{ name = "scree_fan", x = 56, z = -40, yaw = 165, lift = -0.6 },
 	{ name = "river_bank_stones", x = -6, z = -8, y = -0.6, yaw = 60 },
 	{ name = "river_bank_stones", x = -8, z = 26, y = -0.6, yaw = 240 },
-	{ name = "river_bank_stones", x = 14, z = 56, y = -4.6, yaw = 95 },
-	{ name = "river_bank_stones", x = -8, z = 82, y = -4.6, yaw = 290 },
-	{ name = "river_bank_stones", x = -4, z = 104, y = -4.6, yaw = 110 },
+	{ name = "river_bank_stones", x = 14, z = 56, y = -0.6, yaw = 95 },
+	{ name = "river_bank_stones", x = -8, z = 82, y = -0.6, yaw = 290 },
+	{ name = "river_bank_stones", x = -4, z = 104, y = -0.6, yaw = 110 },
 	{ name = "stepping_stones", x = -13, z = 12, y = -0.7, yaw = 90 },
 	{ name = "slab_tilted", x = -44, z = 74, yaw = 30, lift = -0.8 },
-	{ name = "slab_tilted", x = 25, z = 24, yaw = 100, lift = -1.2, scale = 0.9 },
-	{ name = "boulder_medium", x = 33, z = 17, yaw = 200, lift = -0.8 },
-	{ name = "boulder_large", x = -24, z = 100, yaw = 140, lift = -1.2, scale = 0.7 },
-	{ name = "boulder_medium", x = 68, z = 66, yaw = 20, lift = -0.8 },
+	{ name = "outcrop_b", x = 25, z = 24, yaw = 100 },
+	{ name = "boulder_medium", x = 33, z = 17, yaw = 200, lift = -2.4 },
+	{ name = "boulder_large", x = -30, z = 106, yaw = 140, lift = -4, scale = 0.7 },
+	{ name = "boulder_medium", x = 68, z = 66, yaw = 20, lift = -4 },
+	-- rock breaking out of the slopes
+	{ name = "outcrop_a", x = 88, z = 72, yaw = 250, scale = 1.2 },
+	{ name = "outcrop_b", x = 97, z = 88, yaw = 230, scale = 1.3 },
+	{ name = "outcrop_a", x = 116, z = 96, yaw = 262, scale = 1.5 },
+	{ name = "outcrop_b", x = 82, z = 106, yaw = 280 },
+	{ name = "outcrop_a", x = -84, z = 74, yaw = 100, scale = 1.4 },
+	{ name = "outcrop_b", x = -70, z = 92, yaw = 80, scale = 1.2 },
+	{ name = "outcrop_a", x = -106, z = 48, yaw = 70, scale = 1.6 },
+	{ name = "boulder_small", x = -5, z = 55, yaw = 40, lift = -1.7, scale = 1 },
+	{ name = "boulder_small", x = -8, z = 67, yaw = 140, lift = -1.4, scale = 0.8 },
+	{ name = "boulder_small", x = 21, z = 56, yaw = 240, lift = -1.7, scale = 0.9 },
+	{ name = "boulder_small", x = 20.5, z = 67, yaw = 300, lift = -1.8, scale = 1.1 },
 	{ name = "crystal_medium", x = -40, z = -30, yaw = 170, lift = -0.4 },
 	{ name = "crystal_small", x = -52, z = 44, yaw = 200, lift = -0.3 },
 	{ name = "giant", x = -40, z = 22, yaw = 200, scale = 1 },
-	{ name = "root_arch", x = -46, z = 62, yaw = 12, scale = 1 },
+	{ name = "root_arch", x = -46, z = 62, yaw = 12, lift = -1.6, scale = 1, reach = 7 },
 	{ name = "log", x = 72, z = 112, yaw = 30, lift = -0.4 },
 	{ name = "log", x = -66, z = -18, yaw = 110, lift = -0.5, scale = 0.8 },
 	{ name = "landing_field", x = 47, z = 84, y = 8.05, yaw = 20 },
 	{ name = "rocket", x = 47, z = 84, y = 8.5, yaw = 140 },
 	{ name = "footbridge", x = 7, z = 61, y = 3.4, yaw = 90 },
 	{ name = "signpost", x = 22, z = 49, yaw = 170 },
-	{ name = "rope_fence", x = 34, z = 40, yaw = 80 },
-	{ name = "rope_fence", x = 33, z = 32, yaw = 92 },
-	{ name = "rope_fence", x = 34, z = 24, yaw = 104 },
+	{ name = "rope_fence", x = 35.00, z = 45.00, yaw = 280 },
+	{ name = "rope_fence", x = 34.31, z = 41.11, yaw = 276 },
+	{ name = "rope_fence", x = 33.90, z = 37.18, yaw = 272 },
+	{ name = "rope_fence", x = 33.76, z = 33.23, yaw = 268 },
+	{ name = "rope_fence", x = 33.90, z = 29.29, yaw = 262 },
+	{ name = "rope_fence", x = 34.45, z = 25.37, yaw = 256 },
 	{ name = "solar_panel", x = 84, z = 26, yaw = 160 },
 	{ name = "folding_chair", x = 56, z = 30, yaw = 160 },
 	{ name = "folding_chair", x = 52, z = 28, yaw = 210 },
@@ -303,7 +381,7 @@ Sample.groups = {
 	-- banks
 	{ x = -22, z = 14, rx = 9, rz = 26, low = 0.3, high = 3.6, steep = 0.5, kinds = { { "reeds", 16, 0.8, 1.4, 0 }, { "grass_sedge", 14, 0.7, 1.5 } } },
 	{ x = 2, z = 14, rx = 9, rz = 30, low = 0.3, high = 3.6, steep = 0.5, kinds = { { "reeds", 14, 0.8, 1.4, 0 }, { "grass_sedge", 14, 0.7, 1.5 } } },
-	{ x = -6, z = 78, rx = 16, rz = 30, low = -3.6, high = 2, steep = 0.5, kinds = { { "reeds", 26, 0.8, 1.4, 0 }, { "grass_sedge", 20, 0.7, 1.5 } } },
+	{ x = -6, z = 78, rx = 16, rz = 30, low = 0.4, high = 4, steep = 0.5, kinds = { { "reeds", 26, 0.8, 1.4, 0 }, { "grass_sedge", 20, 0.7, 1.5 } } },
 	{ x = -30, z = 78, rx = 20, rz = 24, kinds = { { "grass_meadow", 90, 0.9, 1.1 }, { "grass_tall", 24, 0.8, 1.3 }, { "flower_nod", 16, 0.8, 1.1 }, { "fern", 10, 0.8, 1.8 } } },
 	{ x = 30, z = 66, rx = 22, rz = 20, kinds = { { "grass_meadow", 90, 0.9, 1.1 }, { "grass_tussock", 40, 0.9, 1.2 }, { "flower_nod", 12, 0.8, 1.1 }, { "ground_rosette", 8, 0.7, 1.8 } } },
 	-- glow by night
@@ -313,25 +391,31 @@ Sample.groups = {
 	{ x = 64, z = 98, rx = 22, rz = 18, kinds = { { "glow_reed", 8, 1, 1.3 } } },
 	{ x = 30, z = 98, rx = 26, rz = 16, kinds = { { "grass_meadow", 80, 0.9, 1.1 }, { "grass_tussock", 40, 0.9, 1.2 }, { "flower_nod", 14, 0.8, 1.1 }, { "bush_dry", 4, 0.8, 3 }, { "ground_spiky", 5, 0.8, 1.8 } } },
 	{ x = 70, z = 78, rx = 16, rz = 18, kinds = { { "grass_meadow", 40, 0.9, 1.1 }, { "bush_cane", 5, 0.8, 3 }, { "flower_umbel", 6, 0.8, 1.5 } } },
+	-- slopes: thickets with bare ground between them
+	{ x = 94, z = 62, rx = 11, rz = 10, steep = 0.6, kinds = { { "tree_rust", 2, 0.8, 6, 0 }, { "bush_cane", 6, 1, 2.6 }, { "bush_broad", 5, 1, 2.6 }, { "grass_tall", 20, 1, 1.2 }, { "ground_spiky", 6, 1, 1.8 } } },
+	{ x = 106, z = 82, rx = 13, rz = 9, steep = 0.6, kinds = { { "bush_dry", 8, 1.1, 2.6 }, { "grass_tussock", 34, 1.1, 1.3 }, { "flower_umbel", 12, 1, 1.4 }, { "tree_rust_young", 4, 1.2, 3 } } },
+	{ x = 88, z = 98, rx = 10, rz = 8, steep = 0.6, kinds = { { "bush_cane", 6, 1, 2.6 }, { "grass_tall", 22, 1, 1.2 }, { "fern", 8, 1, 1.8 } } },
+	{ x = -80, z = 84, rx = 14, rz = 12, steep = 0.6, kinds = { { "bush_dry", 8, 1.1, 2.6 }, { "grass_tussock", 34, 1.1, 1.3 }, { "bush_cane", 6, 1, 2.6 }, { "tree_rust_young", 3, 1.2, 3 } } },
+	{ x = -96, z = 56, rx = 14, rz = 14, steep = 0.6, kinds = { { "tree_moss_young", 4, 1.2, 4, 0 }, { "bush_broad", 8, 1.1, 2.8 }, { "fern", 16, 1, 1.8 }, { "grass_tall", 20, 1, 1.2 } } },
 	-- loose stones, thickest at the foot of the rock
 	{ x = -20, z = -40, rx = 60, rz = 7, kinds = { { "boulder_small", 12, 1, 2.4 }, { "rubble_cluster", 9, 1, 3 }, { "boulder_medium", 4, 0.9, 5 } } },
 	{ x = 70, z = -34, rx = 40, rz = 8, kinds = { { "boulder_small", 9, 1, 2.4 }, { "rubble_cluster", 6, 1, 3 }, { "boulder_medium", 3, 0.9, 5 } } },
 	{ x = 0, z = 50, rx = 90, rz = 70, kinds = { { "boulder_small", 16, 0.8, 2.4 } } },
 	-- thin cover between the groups
-	{ x = 0, z = 40, rx = 110, rz = 85, steep = 0.75, kinds = { { "grass_meadow", 240, 0.8, 1.3 }, { "grass_tussock", 170, 0.8, 1.3 }, { "ground_creeper", 30, 0.8, 2 }, { "bush_dry", 12, 0.8, 3 } } },
+	{ x = 0, z = 40, rx = 110, rz = 85, steep = 0.75, kinds = { { "grass_meadow", 150, 0.8, 1.3 }, { "grass_tussock", 90, 0.8, 1.3 }, { "ground_creeper", 30, 0.8, 2 }, { "bush_dry", 12, 0.8, 3 } } },
 } :: { any } -- { x, z, rx, rz?, low?, high?, steep?, kinds = { { name, count, scale?, radius?, lean? } } }
 Sample.herd = {
-	{ species = "ridgeback", x = 19, z = 79, yaw = 142, scale = 1.15, moving = true, t = 0.35 },
+	{ species = "ridgeback", x = 21, z = 81, yaw = 142, scale = 1.15, moving = true, t = 0.35 },
 	{ species = "hopper", x = 30, z = 60, yaw = 150, scale = 1.15 },
 	{ species = "hopper", x = 35, z = 57, yaw = 215, scale = 0.9, t = 3 },
-	{ species = "hopper", x = 25, z = 55, yaw = 120, scale = 1, moving = true, t = 0.1 },
-	{ species = "hopper", x = -14, z = 78, yaw = 215, scale = 1.1, moving = true, t = 0.3 },
+	{ species = "hopper", x = 25, z = 55, yaw = 120, scale = 1, t = 5 },
+	{ species = "hopper", x = -14, z = 78, yaw = 215, scale = 1.1, t = 1 },
 	{ species = "glider", x = 1, z = 64, y = 14, yaw = 215, roll = 14, moving = true },
 	{ species = "glider", x = 12, z = 40, y = 19, yaw = 200, roll = -10, moving = true, t = 0.9 },
 	{ species = "glider", x = -14, z = 20, y = 24, yaw = 240, roll = 8, moving = true, t = 1.6 },
 } :: { any }
 Sample.clear = { fall_back = 0.22, fall_front = 0.45, foam = 0.35 } :: { [string]: number }
-Sample.lights = { rocket = { 16, 1 }, landing_field = { 20, 0.8 }, shelter = { 22, 1.4 }, field_lamp = { 34, 1.8 }, mast = { 14, 1 }, workbench = { 8, 0.6 }, giant = { 30, 1.1 } } :: { [string]: { number } }
-Sample.keep = { { 19, 79, 8 }, { 30, 60, 4 }, { 35, 57, 3 }, { 25, 55, 3 }, { -14, 78, 3 }, { 30, 68, 3 }, { 66, 24, 15 }, { 50, 32, 13 }, { 82, 26, 9 }, { 34, 40, 5 }, { 24, 52, 5 }, { -40, 22, 7 }, { -46, 62, 8 }, { 72, 112, 8 }, { 47, 84, 16 }, { 7, 61, 6 }, { 22, 49, 4 }, { 26, 24, 8 }, { 33, 17, 5 }, { 34, -14, 12 }, { 98, -14, 12 }, { -66, -12, 13 }, { -44, 74, 7 }, { -24, 100, 6 }, { 68, 66, 5 }, { -8, 61, 4 } } :: { any } -- free circles { x, z, radius }
+Sample.lights = { rocket = { 16, 1 }, landing_field = { 20, 0.8 }, shelter = { 20, 0.8 }, field_lamp = { 34, 1.8 }, mast = { 14, 1 }, workbench = { 8, 0.6 }, giant = { 16, 0.5 } } :: { [string]: { number } }
+Sample.keep = { { 19, 79, 8 }, { 30, 60, 4 }, { 35, 57, 3 }, { 25, 55, 3 }, { -14, 78, 3 }, { 30, 68, 3 }, { 66, 24, 15 }, { 50, 32, 13 }, { 82, 26, 9 }, { 34, 40, 5 }, { 24, 52, 5 }, { -40, 22, 7 }, { -46, 62, 8 }, { 72, 112, 8 }, { 47, 84, 16 }, { 7, 61, 6 }, { 22, 49, 4 }, { 26, 24, 8 }, { 33, 17, 5 }, { 34, -14, 12 }, { 98, -14, 12 }, { -66, -12, 13 }, { -44, 74, 7 }, { -30, 106, 10 }, { 68, 66, 5 }, { -8, 61, 4 } } :: { any } -- free circles { x, z, radius }
 
 return Sample
