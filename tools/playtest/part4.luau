@@ -43,7 +43,8 @@ for _, case in {
 	task.wait(1.6)
 	local names = {}
 	if last then
-		for _, w in last.weather do
+		for planet, w in last.weather do
+			if planet == "starsea" then continue end -- the tides have a clock of their own
 			table.insert(names, w.id)
 		end
 	end

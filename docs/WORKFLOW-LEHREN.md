@@ -82,3 +82,9 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Kleine Steine rund um einen großen sehen aus wie Schildkröten.** Immer nur auf einer Seite auslaufen lassen.
 - **Schaum am Ufer schmal und gerundet**, breite Bänder mit wenig Punkten werden zu Scherben.
 - **`rm` mit Variable und Stern (`$F/*/*`) stoppt die Schutzsperre**, und zwar den ganzen Befehl. Für neue Bilder neue Ordner nehmen.
+
+## 01.01.2027, Flugtest
+- **Patches im Repo bekommen auf Windows CRLF** und passen dann nicht. Mit `git show HEAD:DATEI > patch` holen und `git apply --3way` nehmen.
+- **`close_place` gibt dem Studio-Fenster eine neue Kennung.** Danach `list_roblox_studios` neu lesen.
+- **Marken nach `SiteId` suchen, nie das erste Ergebnis von `GetTagged` nehmen.** Der Testflug steuerte sonst auf das falsche Tor.
+- **Im Tastentest lenkt die ruhende Maus mit.** Wer W hält, dreht sich, solange der Zeiger nicht in der Mitte steht.

@@ -1,6 +1,6 @@
 # Stand
 
-Zuletzt aktualisiert: 01.01.2027, 00:30 (Wien), von Jacobs PC (Stilprobe fertig, wartet auf Jacobs Urteil).
+Zuletzt aktualisiert: 01.01.2027, 00:30 (Wien), von Jacobs PC (Stilprobe wartet auf Jacobs Urteil, grauer Flugtest gelaufen).
 
 ## Stilprobe (01.01.2027, wartet auf Jacobs Urteil)
 - **Was steht:** Ausschnitt von etwa 150 x 150 Studs bei (-3000, 0, -3000) im neuen Stil (`docs/STIL.md`), alles aus eigenen Blender-Modellen
@@ -10,9 +10,25 @@ Zuletzt aktualisiert: 01.01.2027, 00:30 (Wien), von Jacobs PC (Stilprobe fertig,
   und kein Gesicht mehr. Schaum, Flusssteine und Kistenfels sind danach ausgebessert, **das hat niemand mehr bewertet**.
 - **Offen:** Wasserfall fällt wie ein Vorhang, Bodenbild an Hängen verschmiert, Tiere haben kaum Kontaktschatten, Kopfplatten des Panzertiers.
 - **Nicht geprüft:** Playtest, Begehen, Kollisionen, Leistung (942.000 Dreiecke in der ganzen Probe, erlaubt sind 600.000 sichtbare), Handy.
-- **Nur Vorschau:** Die Modelle sind bis auf eines nicht hochgeladen und verschwinden beim Schließen. Neu aufbauen: `model_preview.py stock` je Ordner,
+- **Nur Vorschau:** Die Modelle sind bis auf zwei nicht hochgeladen und verschwinden beim Schließen. Neu aufbauen: `model_preview.py stock` je Ordner,
   dann `python tools/stil.py build`, `look A`. Vor jedem Speichern `python tools/stil.py clear` und `python tools/model_preview.py clear`.
 - **Erstes Modell hochgeladen** (`docs/assets.md`): kommt mit gleicher Größe, gleichen Farben und gleichem Drehpunkt zurück.
+
+- **Ein Mesh mit Knochen pro Tierart trägt** (`tools/skin.py`): 21 Knochen, Gewichte, Farben und Drehpunkt gleich nach Upload, Speichern und neu Öffnen.
+  Die Bone-Instanzen muss der eigene Code anlegen. Knochen im Playtest und Kosten vieler Tiere sind nicht geprüft.
+
+## Grauer Flugtest (01.01.2027)
+- **Eingebaut:** `docs/integration/weltraum.patch` (35 Dateien, ohne `unvisited`). 59.608 Prüfungen grün. Im Place gespeichert.
+- **Geflogen (graue Ersatzrakete, alte Wiese, ein Spieler, PC):** einsteigen, steuern, ins All, durchs Tor, Wolken, landen. Skripte F, X und Tastenflug grün.
+  F3 schlug nach der Gleit-Änderung einmal fehl, weil es nur 2 s wartete. Die Wartezeit ist jetzt 4,5 s, danach lief F nicht noch einmal.
+- **Bodentest danach:** 82 von 83, der eine Fehler lag im Test (Gezeiten des Alls als Wetter gezählt), Teil 4 danach grün.
+- **Gemessen:** 53 Studs/s über der Wiese (75 mit Schub), Drehung etwa 70 Grad/s, Kamera ohne Sprünge, 60 Bilder/s, langsamstes Prozent 18,4 ms.
+- **Geändert:** Ohne Taste gleitet das Schiff jetzt aus (`handling.coast` = 1,1), vorher stand es nach 0,75 s. S und offene Fenster bremsen wie vorher.
+- **Offen:** mit der Maus lenkt der Abstand zur Bildmitte, ein Zielkreis fehlt (Schiff dreht sich sonst dauernd); Himmel im All schwarz; Marken liegen über der
+  Tempo-Anzeige; Zonenname „Lantern…“ abgeschnitten; Meldung „Focus not found“ beim Ortswechsel.
+- **Nicht geprüft:** zwei Spieler, Handy, Fangen im All, Rennen, Wurmlöcher, echte Raketen und Pads, Stationsbesuch.
+- **Test wiederholen:** `python tools/sync.py --run tools/flight_grey.luau`, dann `python tools/flight_test.py ORDNER flight_f` (auch `flight_keys`, `flight_x`).
+  Danach den Ordner `Workspace.FlightGrey` löschen.
 
 ## Fertig
 - Recherche: Fisch und Fangmechanik, UI-Regeln, KI-Arbeitsweise, @momentumcash, Geräte-Inventar (`docs/recherche/`).
