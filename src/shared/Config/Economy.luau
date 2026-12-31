@@ -90,6 +90,9 @@ return Freeze.deep({
 		timeTolerance = 0.25, -- how much earlier than expected a finish may reach the server
 		fleeStreakForHelp = 2,
 		fleeStreakGrace = 0.2,
+		spotSlack = 6, -- studs outside the ring that still count as "at the spot"
+		spotHeight = 20, -- allowed height difference to the middle of the zone
+		expireMargin = 15, -- extra seconds before the server drops a catch nobody finished
 	},
 
 	quickCatch = {
@@ -106,12 +109,18 @@ return Freeze.deep({
 		callWait = 15, -- seconds to wait for the player on epic+ or a new species
 	},
 
+	travel = {
+		streamTimeout = 6, -- longest wait for the destination to load
+		cooldown = 3, -- seconds after a landing
+	},
+
 	announceRarities = { "legendary", "mythic" },
 
 	-- Index.Claim keys are "spot:<spotId>" and "site:<siteId>".
 	indexRewards = { spots = spotRewards, sites = siteRewards },
 
-	-- Playtime gift every `interval` seconds, cycling through `list`. Stardust x rocketMult[rocket + 1].
+	-- Playtime gift every `interval` seconds, cycling through `list`.
+	-- Gift and quest Stardust is multiplied by rocketMult[rocket + 1] when claimed.
 	gift = { interval = 600, list = gifts },
 	quests = { perDay = 3, list = questList, byId = questById },
 	rocketMult = { 1, 2, 4, 6 },

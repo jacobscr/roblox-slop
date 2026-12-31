@@ -4,6 +4,7 @@ Talks to the Roblox Studio MCP server over stdio (the same local server Claude u
 neither "Allow HTTP Requests" nor the Network permission. Refuses every place except PLACE_ID.
 
   python tools/sync.py                     sync src/ (TECHNIK.md section 2)
+  python tools/sync.py --only shared server/Ports    sync only these parts of src/
   python tools/sync.py --run FILE.luau     run a file in Edit (or --mode Server / Client during a playtest)
   python tools/sync.py --test              sync, then run tools/run_tests.luau
   python tools/sync.py --lihfolk DIR       copy the listed LihFolk modules from the plugin folder (never into git)
@@ -123,11 +124,14 @@ class Studio:
             self.process.kill()
 
 
-def repo_files() -> list:
+def repo_files(only: list) -> list:
     files = []
     for folder, target in MAPPING.items():
         base = ROOT / "src" / folder
         for path in sorted(base.rglob("*.luau")):
+            where = path.relative_to(ROOT / "src").as_posix()
+            if only and not any(where == part or where.startswith(part.rstrip("/") + "/") for part in only):
+                continue
             parts = list(path.relative_to(base).parts)
             name = parts.pop()[: -len(".luau")]
             kind = "ModuleScript"
@@ -178,6 +182,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", nargs="+", metavar="FILE")
     parser.add_argument("--mode", default="Edit", choices=["Edit", "Server", "Client"])
+    parser.add_argument("--only", nargs="+", default=[], metavar="PART")
     parser.add_argument("--test", action="store_true")
     parser.add_argument("--lihfolk", metavar="SKILLS_DIR")
     options = parser.parse_args()
@@ -195,7 +200,7 @@ def main() -> None:
             for name in options.run:
                 print(studio.run(read(Path(name)), options.mode))
         else:
-            push(studio, repo_files(), list(MAPPING.values()))
+            push(studio, repo_files(options.only), [] if options.only else list(MAPPING.values()))
             if options.test:
                 print(studio.run(read(ROOT / "tools" / "run_tests.luau")))
     finally:

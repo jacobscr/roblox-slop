@@ -42,7 +42,7 @@ local WHITE = Color3.new(1, 1, 1)
 local EYE = Color3.fromRGB(38, 28, 48)
 local MOUTH = Color3.fromRGB(120, 44, 66)
 local BLUSH = Color3.fromRGB(255, 132, 152)
-local PEACH = Color3.fromRGB(255, 184, 140)
+local PEACH = Color3.fromRGB(255, 196, 200)
 local LEAF = Color3.fromRGB(158, 222, 84)
 local SILHOUETTE = Color3.fromRGB(34, 30, 52)
 local SPARKLE_TEXTURE = "rbxasset://textures/particles/sparkles_main.dds"
@@ -148,19 +148,19 @@ function bodies.bean(kit: Kit): Body
 		arms = V(0.41, 0.3, -0.1),
 		feet = V(0.2, 0.05, -0.18),
 		skin = look.primary,
-		mouth = "smile",
+		mouth = if look.eyes.style == "sleepy" then "small" else "smile",
 	}
 end
 
 function bodies.drop(kit: Kit): Body
 	local look = kit.look
-	local main, mainSize = V(0, 0.47, 0), V(1.06, 0.94, 0.98)
+	local main, mainSize = V(0, 0.52, 0), V(1.06, 1.02, 0.98)
 	kit.add("Body", look.primary, mainSize, CFrame.new(main))
-	kit.add("Tip", look.primary, V(0.84, 0.8, 0.76), CFrame.new(0, 0.74, 0.05) * CFrame.Angles(0.3, 0, 0), "sway", V(0, 0.8, 0.04))
+	kit.add("Tip", look.primary, V(0.3, 0.36, 0.28), CFrame.new(0, 1.05, 0.1) * CFrame.Angles(0.6, 0, 0), "sway", V(0, 0.95, 0.05))
 	kit.add("Belly", look.secondary, V(0.62, 0.36, 0.3), CFrame.new(0, 0.2, -0.33) * CFrame.Angles(-0.35, 0, 0))
 	return {
 		face = { ellipsoid(main, mainSize) },
-		head = ellipsoid(V(0, 0.5, 0.03), V(1.02, 1.28, 0.96)),
+		head = ellipsoid(main, mainSize),
 		eyeY = 0.45,
 		eyeX = 0.235,
 		neck = { y = 0.16, width = 0.98, depth = 0.92 },
@@ -324,15 +324,15 @@ local function addFace(kit: Kit, body: Body)
 			-- Closed and content: a thin arc of three strokes that hangs down in the middle.
 			for step = -1, 1 do
 				local stroke = onFace(body.face, side * body.eyeX + step * size * 0.27, body.eyeY + (if step == 0 then -0.12 else 0) * size)
-				kit.add("Lash", lash, V(0.5, 0.2, 0.22) * size, stroke * CFrame.Angles(0, 0, step * 0.72))
+				kit.add("EyeLash", lash, V(0.52, 0.26, 0.24) * size, stroke * CFrame.Angles(0, 0, step * 0.72))
 			end
 		else
 			eye *= CFrame.new(0, 0, size * 0.1) -- sunk in, so the outer rim does not stand off the head
 			kit.add("Eye", EYE, eyeSize, eye, "eye", hinge)
-			kit.add("Iris", iris, V(if sparkle then 0.48 else 0.4, 0.26, 0.08) * size, onEye(eye, 0, -0.29), "eye", hinge)
-			kit.add("Shine", WHITE, V(0.34, 0.36, 0.1) * size, onEye(eye, 0.14, 0.2), "eye", hinge)
+			kit.add("EyeIris", iris, V(if sparkle then 0.48 else 0.4, 0.26, 0.08) * size, onEye(eye, 0, -0.29), "eye", hinge)
+			kit.add("EyeGlint", WHITE, V(0.34, 0.36, 0.1) * size, onEye(eye, 0.14, 0.2), "eye", hinge)
 			local small = if sparkle then 0.2 else 0.16
-			kit.add("Shine", WHITE, V(small, small, 0.08) * size, onEye(eye, -0.2, -0.1), "eye", hinge)
+			kit.add("EyeGlint", WHITE, V(small, small, 0.08) * size, onEye(eye, -0.2, -0.1), "eye", hinge)
 		end
 		local cheek = onFace(body.face, side * (body.eyeX + size * 0.38), body.eyeY - size * 0.6)
 		kit.add("Cheek", blush, V(0.17, 0.1, 0.03), cheek)
@@ -558,7 +558,7 @@ local function buildBeast(kit: Kit)
 	for _, side in { -1, 1 } do
 		local tilt = CFrame.Angles(0, 0, deg(side * 20))
 		local slit = V(side * 0.165, 0.53, -0.745)
-		tools.glow("Slit", V(0.23, look.eyes.size * 0.52, 0.04), CFrame.new(slit) * tilt, "eye", slit)
+		tools.glow("EyeSlit", V(0.23, look.eyes.size * 0.52, 0.04), CFrame.new(slit) * tilt, "eye", slit)
 		tools.spike("Tusk", mix(look.accent, WHITE, 0.65), V(0.1, 0.2, 0.1), CFrame.new(side * 0.21, 0.24, -0.86) * CFrame.Angles(0, 0, deg(side * -8)))
 		tools.block("Leg", dark, V(0.21, 0.4, 0.24), CFrame.new(side * 0.38, 0.2, -0.06) * CFrame.Angles(0, 0, deg(side * 7)))
 		tools.glow("Claw", V(0.2, 0.07, 0.12), CFrame.new(side * 0.4, 0.05, -0.21))
@@ -595,7 +595,7 @@ local function buildSpirit(kit: Kit)
 	tools.gable("Forehead", plate, V(0.74, 0.24, 0.46), CFrame.new(0, 1.12, -0.12))
 	for _, side in { -1, 1 } do
 		local slit = V(side * 0.15, 0.93, -0.335)
-		tools.glow("Slit", V(0.2, look.eyes.size * 0.6, 0.04), CFrame.new(slit) * CFrame.Angles(0, 0, deg(side * 22)), "eye", slit)
+		tools.glow("EyeSlit", V(0.2, look.eyes.size * 0.6, 0.04), CFrame.new(slit) * CFrame.Angles(0, 0, deg(side * 22)), "eye", slit)
 		tools.spike("Shoulder", ice, V(0.34, 0.56, 0.36), CFrame.new(side * 0.24, 0.52, 0) * CFrame.Angles(0, 0, deg(side * -58)))
 		local hinge = V(side * 0.5, 0.5, 0)
 		tools.gable("Claw", dark, V(0.27, 0.46, 0.22), CFrame.new(side * 0.56, 0.32, -0.1) * CFrame.Angles(0, 0, deg(side * 14)) * down, "sway", hinge)
@@ -695,7 +695,7 @@ function AlienBuilder.build(look: Look, options: BuildOptions?): Model
 		part.CastShadow = part.Name == "Body" or part.Name == "Shell" or part.Name == "Torso"
 		if opts.silhouette then
 			part.Color = SILHOUETTE
-		elseif kind == "Neon" or part.Name == "Shine" or (part.Name == "Bulb" and has(look, "glow")) then
+		elseif kind == "Neon" or part.Name == "EyeGlint" or (part.Name == "Bulb" and has(look, "glow")) then
 			part.Material = Enum.Material.Neon
 		elseif opts.shiny then
 			part.Reflectance = 0.16

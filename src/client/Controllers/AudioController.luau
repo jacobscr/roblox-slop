@@ -1,0 +1,230 @@
+--!strict
+-- Named 2D sound cues: AudioController.play("catch.success"). Uses AudioPlayer -> Wire -> AudioFader -> Wire
+-- -> AudioDeviceOutput; the Roblox docs discourage Sound and SoundGroup in favour of these objects.
+-- A cue without an asset id is silent and costs nothing. Also owns the few vibration effects.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Rarities = require(Shared.Config.Rarities)
+
+-- id = "" means "not chosen yet". volume 0..1, vary = random pitch spread (0.08 = +-8 %).
+type Cue = { id: string, volume: number, vary: number, voices: number }
+export type PlayOptions = { volume: number?, speed: number? }
+export type HapticId = "tick" | "warning" | "success"
+
+local function cue(volume: number, vary: number, voices: number?): Cue
+	return { id = "", volume = volume, vary = vary, voices = voices or 1 }
+end
+
+local CUES: { [string]: Cue } = {
+	["ui.click"] = cue(0.4, 0.06, 2),
+	["ui.open"] = cue(0.4, 0.04),
+	["ui.close"] = cue(0.4, 0.04),
+	["ui.toast"] = cue(0.35, 0.04, 2),
+	["ui.error"] = cue(0.45, 0.02),
+	["ui.buy"] = cue(0.6, 0.03),
+	["ui.coins"] = cue(0.5, 0.08, 2),
+
+	["catch.throw"] = cue(0.5, 0.08), -- soft whoosh
+	["catch.land"] = cue(0.4, 0.1), -- small plop
+	["catch.rustle"] = cue(0.35, 0.15, 2),
+	["catch.notice"] = cue(0.5, 0.04), -- "!" just before the alien appears
+	["catch.pop"] = cue(0.6, 0.08), -- pop-out
+	["catch.beam"] = cue(0.3, 0), -- loop, pitch follows the trust ring
+	["catch.beamOn"] = cue(0.35, 0.06),
+	["catch.beamOff"] = cue(0.25, 0.06),
+	["catch.warning"] = cue(0.6, 0.02), -- must be clearly different from every other cue
+	["catch.shy"] = cue(0.45, 0.06),
+	["catch.curious"] = cue(0.35, 0.08),
+	["catch.success"] = cue(0.7, 0.03),
+	["catch.quick"] = cue(0.5, 0.08, 2),
+	["catch.capsule"] = cue(0.5, 0.06), -- alien slips into the capsule
+	["catch.backpack"] = cue(0.5, 0.08, 2), -- capsule arrives
+	["catch.flee"] = cue(0.5, 0.06),
+	["catch.new"] = cue(0.7, 0),
+
+	-- One reveal sound per tier; "rarity.common" and "rarity.uncommon" may stay empty.
+	["rarity.common"] = cue(0.4, 0.05),
+	["rarity.uncommon"] = cue(0.45, 0.05),
+	["rarity.rare"] = cue(0.6, 0.02),
+	["rarity.epic"] = cue(0.7, 0),
+	["rarity.legendary"] = cue(0.8, 0),
+	["rarity.mythic"] = cue(0.8, 0),
+
+	["travel.launch"] = cue(0.7, 0),
+	["travel.land"] = cue(0.6, 0),
+	["guide.step"] = cue(0.5, 0.03),
+	["guide.done"] = cue(0.7, 0),
+}
+
+-- >>> FILL IN LATER: listen in the Creator Store first, then write cue = "rbxassetid://<number>". <<<
+local ASSET_IDS: { [string]: string } = {}
+
+for name, id in ASSET_IDS do
+	if CUES[name] then
+		CUES[name].id = id
+	else
+		warn(`[StarPals] unknown sound cue in ASSET_IDS: {name}`)
+	end
+end
+
+type Voices = { players: { AudioPlayer }, next: number }
+
+local AudioController = {}
+
+local random = Random.new()
+local folder: Folder? = nil
+local fader: AudioFader? = nil
+local voices: { [string]: Voices } = {}
+local unknownWarned: { [string]: boolean } = {}
+local haptics: { [string]: HapticEffect } = {}
+
+local function wire(source: Instance, target: Instance, parent: Instance)
+	local connection = Instance.new("Wire")
+	connection.SourceInstance = source
+	connection.TargetInstance = target
+	connection.Parent = parent
+end
+
+local function getVoices(name: string, definition: Cue): Voices?
+	local existing = voices[name]
+	if existing then
+		return existing
+	end
+	local container = folder
+	local output = fader
+	if container == nil or output == nil then
+		return nil
+	end
+	local created: Voices = { players = {}, next = 1 }
+	for index = 1, definition.voices do
+		local player = Instance.new("AudioPlayer")
+		player.Name = `{name}_{index}`
+		player.Asset = definition.id
+		player.Volume = definition.volume
+		player.Parent = container
+		wire(player, output, player)
+		table.insert(created.players, player)
+	end
+	voices[name] = created
+	return created
+end
+
+local function find(name: string): Cue?
+	local definition = CUES[name]
+	if definition == nil then
+		if not unknownWarned[name] then
+			unknownWarned[name] = true
+			warn(`[StarPals] unknown sound cue: {name}`)
+		end
+		return nil
+	end
+	return if definition.id ~= "" then definition else nil
+end
+
+function AudioController.start()
+	if folder then
+		return
+	end
+	local container = Instance.new("Folder")
+	container.Name = "StarPalsAudio"
+	local output = Instance.new("AudioDeviceOutput")
+	output.Parent = container
+	local bus = Instance.new("AudioFader")
+	bus.Name = "Effects"
+	bus.Parent = container
+	wire(bus, output, bus)
+	container.Parent = SoundService
+	folder = container
+	fader = bus
+	-- Creating the players now loads the files before they are needed.
+	for name, definition in CUES do
+		if definition.id ~= "" then
+			getVoices(name, definition)
+		end
+	end
+end
+
+-- Plays a cue once. Safe with missing ids and before start().
+function AudioController.play(name: string, options: PlayOptions?)
+	local definition = find(name)
+	if definition == nil then
+		return
+	end
+	local set = getVoices(name, definition)
+	if set == nil then
+		return
+	end
+	local player = set.players[set.next]
+	set.next = set.next % #set.players + 1
+	local speed = if options and options.speed then options.speed else 1
+	local volume = if options and options.volume then options.volume else 1
+	player.Looping = false
+	player.PlaybackSpeed = speed * random:NextNumber(1 - definition.vary, 1 + definition.vary)
+	player.Volume = definition.volume * volume
+	player.TimePosition = 0
+	player:Play()
+end
+
+-- Looping cues: startLoop, setLoopSpeed while it runs, stopLoop.
+function AudioController.startLoop(name: string)
+	local definition = find(name)
+	local set = definition and getVoices(name, definition)
+	if set == nil then
+		return
+	end
+	local player = set.players[1]
+	if not player.IsPlaying then
+		player.Looping = true
+		player.TimePosition = 0
+		player:Play()
+	end
+end
+
+function AudioController.setLoopSpeed(name: string, speed: number)
+	local set = voices[name]
+	if set then
+		set.players[1].PlaybackSpeed = speed
+	end
+end
+
+function AudioController.stopLoop(name: string)
+	local set = voices[name]
+	if set then
+		set.players[1]:Stop()
+	end
+end
+
+-- Volume of all effects, 0..1 (for the settings menu).
+function AudioController.setVolume(volume: number)
+	if fader then
+		fader.Volume = math.clamp(volume, 0, 1)
+	end
+end
+
+-- Cue name for the reveal of a rarity.
+function AudioController.rarityCue(rarity: string): string
+	return if Rarities.byId[rarity] then "rarity." .. rarity else "rarity.common"
+end
+
+function AudioController.haptic(id: HapticId)
+	local effect = haptics[id]
+	if effect == nil then
+		effect = Instance.new("HapticEffect")
+		effect.Name = `StarPalsHaptic_{id}`
+		if id == "warning" then
+			effect.Type = Enum.HapticEffectType.UINotification
+		elseif id == "success" then
+			effect.Type = Enum.HapticEffectType.GameplayCollision
+		else
+			effect.Type = Enum.HapticEffectType.UIClick
+		end
+		effect.Parent = workspace
+		haptics[id] = effect
+	end
+	effect:Play()
+end
+
+return AudioController
