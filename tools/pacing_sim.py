@@ -23,7 +23,7 @@ CATCH = [
     (1.9, 2.8, 0.8, 1.0, 26, 12, 20),
     (1.6, 2.4, 0.9, 1.2, 22, 20, 22),
     (1.4, 2.0, 1.0, 1.3, 18, 32, 24),
-    (1.2, 1.8, 1.1, 1.4, 15, 40, 26),
+    (1.2, 1.8, 1.2, 1.35, 15, 22.8, 26),
     (1.1, 1.6, 1.2, 1.5, 13, 48, 28),
 ]
 SIZES = [(0.10, 0.6), (0.70, 1.0), (0.16, 1.6), (0.04, 3.0)]
@@ -32,7 +32,7 @@ WEATHER_VARIANT = (1 / 8, 2)
 WEATHER_LUCK, SITE_LUCK, LUCK_CAP = 0.35, 0.05, 3.0
 DAY, NIGHT, WEATHER_INTERVAL, WEATHER_DURATION = 600, 300, 600, 180
 LURE = (2, 6, 1)  # min, max, floor
-PERFECT_BONUS = 0.10
+PERFECT_BONUS = 0.15
 
 # Per site: value factors of c1 c2 c3 u1 u2 r1 r2 e1 e2 l (m); index of the night-only epic.
 SITES = [
@@ -44,8 +44,8 @@ SITES = [
 SLOT_TIER = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 5]
 SPOT_SLOTS = [[0, 1, 3, 5, 7, 9], [1, 2, 4, 6, 8, 9, 10]]  # spot A, spot B
 
-BEAMER = [(1.0, 0.40, 1.0), (1.1, 0.44, 0.92), (1.2, 0.48, 0.84),
-          (1.35, 0.52, 0.76), (1.55, 0.56, 0.68), (1.8, 0.60, 0.60)]  # power, grace, drainMult
+BEAMER = [(1.0, 0.40, 1.0), (1.1, 0.44, 1.18), (1.2, 0.48, 1.36),
+          (1.35, 0.52, 1.67), (1.55, 0.56, 1.82), (1.8, 0.60, 2.21)]  # power, grace, drainMult
 SCANNER = [(0.0, 0.0), (0.15, 0.10), (0.35, 0.20), (0.60, 0.30), (1.0, 0.45), (1.5, 0.60)]  # luck, lureSpeed
 PACK = [15, 25, 40, 60, 90, 150]
 PRICES = {
@@ -307,14 +307,14 @@ def main():
             gains.append(expected_value(s, luck + extra) - expected_value(s, luck) + saved * expected_value(s, luck))
         print(f"  {name:13}{price:4}  " + " ".join(f"{g:.1f}" for g in gains))
 
-    print("\nbeam: success / seconds; starter gear, max gear (reacting player | never release)")
+    print("\nbeam per beamer 0 to 5: never release wins (seconds) / reacting player (seconds)")
     for t, name in enumerate(RARITIES):
         cells = []
-        for b in (0, 5):
-            for never in (False, True):
-                res = [beam_sim(rng, t, b, never) for _ in range(400)]
-                wins = [s for good, s in res if good]
-                cells.append(f"{len(wins) / 4:5.1f}% {statistics.mean(wins) if wins else 0:4.1f}s")
+        for b in range(6):
+            held = [beam_sim(rng, t, b, True) for _ in range(400)]
+            good = [beam_sim(rng, t, b) for _ in range(200)]
+            wins = [s for ok, s in held if ok]
+            cells.append(f"{len(wins) / 4:3.0f}% {statistics.mean(wins) if wins else 0:4.1f}/{statistics.mean(s for _, s in good):4.1f}")
         print(f"  {name:10} " + " | ".join(cells))
 
 

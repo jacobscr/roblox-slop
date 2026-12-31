@@ -80,10 +80,6 @@ return function(t: any)
 			elseif rarity.order >= 5 then
 				t.ok(held.fled and not held.success, label .. " never releasing fails from legendary")
 			end
-			-- Max gear forgives everything through legendary (mythic is about 99.97 %, so not asserted).
-			if rarity.order <= 5 then
-				t.ok(CatchSim.evaluate(CatchSim.plan(seed, rarity.id, best), { 0 }).success, label .. " best gear forgives")
-			end
 
 			-- Any input: deterministic, never faster than minTime, ends within the patience.
 			local rng = Random.new(seed * 31 + rarity.order)
@@ -130,6 +126,55 @@ return function(t: any)
 		end
 	end
 
+	-- Never letting go, for every beamer: share of plans that still work, in percent (docs/TECHNIK.md section 13).
+	local HOLD: { [Types.RarityId]: { number } } = {
+		common = { 100, 100, 100, 100, 100, 100 },
+		uncommon = { 100, 100, 100, 100, 100, 100 },
+		rare = { 100, 100, 100, 100, 100, 100 },
+		epic = { 63, 70, 80, 90, 100, 100 },
+		legendary = { 0, 0, 0, 0, 50, 90 },
+		mythic = { 0, 0, 0, 0, 0, 0 },
+	}
+	local SAMPLES = 300
+	for _, rarity in Rarities.list do
+		for level = 0, 5 do
+			local stats = Stats.of({ beamer = level, scanner = 0, pack = 0, rocket = 0 }, nil)
+			local label = `{rarity.id} beamer {level}`
+			local wins, slowWins, holdTime, followTime = 0, 0, 0, 0
+			for seed = 1, SAMPLES do
+				local plan = CatchSim.plan(seed + 1000, rarity.id, stats)
+				local held = CatchSim.evaluate(plan, { 0 })
+				local good = CatchSim.evaluate(plan, followMood(plan, 0.35))
+				followTime += good.finishTime
+				if held.success then
+					wins += 1
+					holdTime += held.finishTime
+				end
+				if CatchSim.evaluate(plan, followMood(plan, 0.8)).success then
+					slowWins += 1
+				end
+			end
+			local share, wanted = wins / SAMPLES * 100, HOLD[rarity.id][level + 1]
+			if wanted == 100 then
+				t.eq(wins, SAMPLES, label .. " never releasing always works")
+			elseif wanted == 0 then
+				t.ok(share <= 1, `{label} never releasing fails, got {share} %`)
+			else
+				t.ok(math.abs(share - wanted) <= 9, `{label} never releasing: wanted {wanted} %, got {share} %`)
+			end
+			t.ok(slowWins / SAMPLES >= 0.9, `{label} a slow player wins, got {slowWins / SAMPLES * 100} %`)
+			if rarity.order >= 4 and wins > SAMPLES / 4 then
+				local factor = (holdTime / wins) / (followTime / SAMPLES)
+				-- Twice as fast is the goal. Beamers 4 and 5 miss it for epic (1.9 and 1.7): there holding on must
+				-- always work for epic but only 50 and 90 % of the time for legendary, with the same beamer numbers.
+				t.ok(factor >= (if level <= 3 then 2 else 1.6), `{label} letting go is much faster, got {factor}`)
+			end
+			if level == 5 then
+				task.wait()
+			end
+		end
+	end
+
 	-- Doing nothing: the alien loses patience.
 	local plan = CatchSim.plan(5, "common", starter)
 	local idle = CatchSim.evaluate(plan, {})
@@ -167,5 +212,5 @@ return function(t: any)
 
 	-- Help after two flees in a row.
 	t.eq(Stats.withFleeStreak(starter, 1).grace, starter.grace, "no help after one flee")
-	t.near(Stats.withFleeStreak(starter, 2).grace, starter.grace + 0.2, 1e-9, "help after two flees")
+	t.near(Stats.withFleeStreak(starter, 2).grace, starter.grace + Economy.catch.fleeStreakGrace, 1e-9, "help after two flees")
 end

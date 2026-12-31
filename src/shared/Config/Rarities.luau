@@ -65,7 +65,7 @@ local list: { Types.RarityDef } = {
 		color = rgb(255, 184, 46),
 		colorDark = rgb(176, 98, 10),
 		symbol = "star",
-		catch = { curiousMin = 1.2, curiousMax = 1.8, shyMin = 1.1, shyMax = 1.4, fill = 15, drain = 40, patience = 26 },
+		catch = { curiousMin = 1.2, curiousMax = 1.8, shyMin = 1.2, shyMax = 1.35, fill = 15, drain = 22.8, patience = 26 },
 	},
 	{
 		id = "mythic",

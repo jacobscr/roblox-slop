@@ -86,11 +86,11 @@ return Freeze.deep({
 		greetTime = 5, -- time to press hold before the alien leaves (treat comes back)
 		resultTime = 1.2,
 		perfectTolerance = 0.1, -- held seconds while shy that still count as perfect
-		perfectBonus = 0.10, -- paid instantly in Stardust
+		perfectBonus = 0.15, -- paid instantly in Stardust
 		maxInputs = 200,
 		timeTolerance = 0.25, -- how much earlier than expected a finish may reach the server
 		fleeStreakForHelp = 2,
-		fleeStreakGrace = 0.2,
+		fleeStreakGrace = 0.1,
 		spotSlack = 6, -- studs outside the ring that still count as "at the spot"
 		spotHeight = 20, -- allowed height difference to the middle of the zone
 		expireMargin = 15, -- extra seconds before the server drops a catch nobody finished

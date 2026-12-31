@@ -297,3 +297,41 @@ IndexService    Signal claimed(player, key)          DataService    Signal reque
 - **Studio-Einstellung:** `Workspace.PlayerScriptsUseInputActionSystem = Enabled`.
 - **Ton:** Alle Klang-IDs sind noch leer. Klänge werden in der Feinschliff-Etappe gewählt (nur Roblox-eigene oder lizenzfreie Quellen).
 - Client-Schnittstellen stehen in `docs/client-api.md`, Server in Abschnitt 11, Testplan in `docs/test-plan-server.md`.
+
+## 13. Zahlen des Minispiels (31.12.2026, nachgeschärft)
+Regel: Durchgehendes Halten ist nie die beste Strategie. Bis Selten klappt es immer, ab Episch muss man loslassen.
+Die Werte stehen in `Config/Gear` (Beamer), `Config/Rarities` (Art) und `Config/Economy` (`perfectBonus`) und sind **gemeinsam** ausgerechnet. Nie einen
+allein ändern. Danach `tools/pacing_sim.py` und die Tests laufen lassen (`CatchSim.spec` prüft die ganze Tabelle mit je 300 Plänen).
+
+| Beamer | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| `power` (füllt schneller) | 1,0 | 1,1 | 1,2 | 1,35 | 1,55 | 1,8 |
+| `grace` (verzeiht spätes Loslassen, s) | 0,40 | 0,44 | 0,48 | 0,52 | 0,56 | 0,60 |
+| `drainMult` (Verlust danach) | 1,0 | 1,18 | 1,36 | 1,67 | 1,82 | 2,21 |
+
+Ein stärkerer Strahl erschreckt also mehr, wenn man gar nicht loslässt. Wer reagiert, spürt davon nichts, weil `grace` mitwächst. Der Kiosk zeigt
+darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1,35 s (vorher 1,1 bis 1,4), `drain` 22,8 (vorher 40).
+
+**Nie loslassen, Erfolg** (6.000 Pläne je Feld, Python-Nachbau, gerundet):
+
+| Seltenheit | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Gewöhnlich, Ungewöhnlich, Selten | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| Episch | 64 % | 71 % | 82 % | 90 % | 100 % | 100 % |
+| Legendär | 0 % | 0 % | 0 % | 0 % | 50 % | 92 % |
+| Mythisch | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % |
+
+**Sekunden bis zum Fang, wenn es klappt** (nie loslassen / Reaktion 0,35 s):
+
+| Seltenheit | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Episch | 19,7 / 8,7 | 18,6 / 7,6 | 17,3 / 6,9 | 15,3 / 6,3 | 9,5 / 5,0 | 6,6 / 4,0 |
+| Legendär | – / 12,4 | – / 11,2 | – / 10,0 | – / 8,9 | 20,9 / 7,4 | 17,2 / 6,3 |
+| Mythisch | – / 16,7 | – / 15,0 | – / 13,6 | – / 11,9 | – / 10,1 | – / 8,6 |
+
+- Langsamer Spieler (0,8 s Reaktion): mindestens 98 % in jedem Feld, auch mythisch.
+- **Nicht ganz erreicht:** „Loslassen ist doppelt so schnell“ gilt bei Episch nur bis Beamer 3. Danach ist es rund 1,9- und 1,7-fach, weil dieselben
+  Beamer-Werte bei Episch 100 % und bei Legendär nur 50 und 90 % ergeben sollen.
+- Bis Selten ist Halten etwa gleich schnell wie Loslassen. Dort lohnt Loslassen nur wegen des Perfekt-Bonus (jetzt 15 %).
+- Hilfe nach zwei Fluchten in Folge: `fleeStreakGrace` jetzt +0,1 s statt +0,2 s. Mit 0,2 hätte Durchhalten bei Legendär schon mit Beamer 0 zu 84 %
+  geklappt. Mit 0,1 sind es 4, 9, 23, 44 % bei Beamer 0 bis 3, bei Episch 100 %. Gilt immer nur für den nächsten Fang.

@@ -13,14 +13,17 @@ local list: { Types.GearLine } = {
 		name = "Beamer",
 		blurb = "Fills trust faster and forgives more.",
 		maxTier = 5,
-		-- grace in seconds, drainMult scales trust loss
+		-- grace: seconds of holding on that a shy alien forgives, so letting go late costs less with every beamer.
+		-- drainMult: trust lost after that. A stronger light startles more, otherwise a good beamer could simply hold on
+		-- all the time. The six numbers and the drain in Rarities are solved together (docs/TECHNIK.md section 13):
+		-- do not change one alone, run tools/pacing_sim.py and the CatchSim spec.
 		tiers = {
 			{ tier = 0, name = "Pocket Light", price = 0, color = rgb(255, 244, 200), power = 1.0, grace = 0.40, drainMult = 1.0 },
-			{ tier = 1, name = "Glow Stick", price = 60, color = rgb(150, 240, 160), power = 1.1, grace = 0.44, drainMult = 0.92 },
-			{ tier = 2, name = "Bubble Beam", price = 500, color = rgb(120, 220, 255), power = 1.2, grace = 0.48, drainMult = 0.84 },
-			{ tier = 3, name = "Heart Beam", price = 3000, color = rgb(255, 140, 190), power = 1.35, grace = 0.52, drainMult = 0.76 },
-			{ tier = 4, name = "Prism Beam", price = 36000, color = rgb(180, 130, 255), power = 1.55, grace = 0.56, drainMult = 0.68 },
-			{ tier = 5, name = "Star Beam", price = 110000, color = rgb(255, 205, 80), power = 1.8, grace = 0.60, drainMult = 0.60 },
+			{ tier = 1, name = "Glow Stick", price = 60, color = rgb(150, 240, 160), power = 1.1, grace = 0.44, drainMult = 1.18 },
+			{ tier = 2, name = "Bubble Beam", price = 500, color = rgb(120, 220, 255), power = 1.2, grace = 0.48, drainMult = 1.36 },
+			{ tier = 3, name = "Heart Beam", price = 3000, color = rgb(255, 140, 190), power = 1.35, grace = 0.52, drainMult = 1.67 },
+			{ tier = 4, name = "Prism Beam", price = 36000, color = rgb(180, 130, 255), power = 1.55, grace = 0.56, drainMult = 1.82 },
+			{ tier = 5, name = "Star Beam", price = 110000, color = rgb(255, 205, 80), power = 1.8, grace = 0.60, drainMult = 2.21 },
 		},
 	},
 	{
