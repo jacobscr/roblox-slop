@@ -2,7 +2,7 @@
 
   python tools/shore.py OUT_DIR NAME ox,oy,oz x1,x2,z1,z2 LEVEL
 
-Origin of the mesh = ox,oy,oz + LEVEL. Broken ribbon of uneven width, one side towards the water.
+Origin of the mesh = ox,oy,oz + LEVEL. Narrow soft ribbon that follows the bank, wider and thinner in long waves.
 """
 import json
 import math
@@ -85,30 +85,28 @@ def main():
     rng = random.Random(3)
     v, c, n, f = [], [], [], []
     for line in chains(height, x1, z1, level):
-        for _ in range(3):  # calm the grid out of it
+        for _ in range(4):  # calm the grid out of it
             line = [line[0]] + [tuple((line[i - 1][k] + 2 * line[i][k] + line[i + 1][k]) / 4 for k in (0, 1)) for i in range(1, len(line) - 1)] + [line[-1]]
-        phase, last = rng.uniform(0, 9), None
+        for _ in range(2):  # round the corners (Chaikin)
+            line = [line[0]] + [tuple(p[k] * s + q[k] * (1 - s) for k in (0, 1)) for p, q in zip(line, line[1:]) for s in (0.75, 0.25)] + [line[-1]]
+        phase, last, gone = rng.uniform(0, 9), None, 0.0
         for i, (x, z) in enumerate(line):
-            a, b = line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]
+            a, b = line[max(i - 2, 0)], line[min(i + 2, len(line) - 1)]
             dx, dz = b[0] - a[0], b[1] - a[1]
             long = math.hypot(dx, dz) or 1
             sx, sz = -dz / long, dx / long
             if ground(x + sx * 3, z + sz * 3) > ground(x - sx * 3, z - sz * 3):
                 sx, sz = -sx, -sz  # towards the water
-            wave = math.sin(i * 0.31 + phase) + 0.6 * math.sin(i * 0.83 + phase * 2) + 0.4 * math.sin(i * 1.9 + phase * 3)
-            wide = max(0, 0.45 + 0.38 * wave)
-            if wide < 0.08:
-                last = None
-                continue
+            gone += math.hypot(x - line[max(i - 1, 0)][0], z - line[max(i - 1, 0)][1])
+            wide = 0.2 + 0.1 * math.sin(gone * 0.23 + phase) + 0.05 * math.sin(gone * 0.71 + phase * 2)
             here = len(v)
-            for far, tone in ((-0.55, 214), (wide * 0.5, 236), (wide + 0.25 * math.sin(i * 2.7), 196)):
-                v.append([round(x + sx * far, 3), 0.07, round(z + sz * far, 3)])
-                c.append([tone - 14, tone, tone - 4])
+            for far, tone in ((-0.5, 170), (wide, 190)):
+                v.append([round(x + sx * far, 3), 0.05, round(z + sz * far, 3)])
+                c.append([tone - 22, tone, tone - 8])
                 n.append([0, 1, 0])
             if last is not None:
-                for k in range(2):
-                    p, q, s, t = last + k, last + k + 1, here + k + 1, here + k
-                    f += [[p, q, s, p, q, s], [p, s, t, p, s, t]]
+                p, q, s, t = last, last + 1, here + 1, here
+                f += [[p, q, s, p, q, s], [p, s, t, p, s, t]]
             last = here
     (out / f"{name}.json").write_text(json.dumps({"name": name, "v": v, "c": c, "n": n, "f": f, "info": {"material": "SmoothPlastic", "double": True}}))
     print(name, len(f), "triangles")

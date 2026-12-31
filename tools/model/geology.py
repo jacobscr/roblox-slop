@@ -1119,18 +1119,13 @@ def by_the_water(spots, seed, water=0.3):
     parts = []
     for g, (x, y, much, way) in enumerate(spots):
         parts.append(worn_stone((x, y, much * 0.10), (much * 1.45, much, much * 0.66), seed + g * 20, (rng.uniform(-6, 6), rng.uniform(-6, 6), way), water, 104))
-        first = rng.uniform(0, 360)
-        for i in range(3 if much > 3.6 else 2):  # lean against the big one
-            a = math.radians(first + i * rng.uniform(95, 140))
-            m = much * rng.uniform(0.42, 0.52)
-            c, s_ = math.cos(a), math.sin(a)
-            along = math.radians(way)
-            far = 1 / math.sqrt(((c * math.cos(along) + s_ * math.sin(along)) / (much * 0.72)) ** 2 + ((s_ * math.cos(along) - c * math.sin(along)) / (much * 0.5)) ** 2)
-            parts.append(worn_stone((x + c * (far + m * 0.28), y + s_ * (far + m * 0.28), m * 0.30), (m * 1.4, m, m * 0.6), seed + g * 20 + i + 1, (0, 24, math.degrees(a)), water, 56))
-        for i in range(4 if much > 3.6 else 3):
-            a = math.radians(first + 50 + i * rng.uniform(60, 100))
-            m = max(much * rng.uniform(0.17, 0.23), 0.6)
-            parts.append(worn_stone((x + math.cos(a) * much * rng.uniform(0.95, 1.2), y + math.sin(a) * much * rng.uniform(0.75, 0.95), m * 0.2), (m * 1.4, m, m * 0.75), seed + g * 20 + i + 8, (0, 10, rng.uniform(0, 180)), water, 28))
+        # the current leaves the others in a trail on one side, each smaller and deeper; all round it they look like the flippers of a turtle
+        trail = rng.uniform(0, 360)
+        for i, share in enumerate((0.62, 0.36, 0.24, 0.17)[: 4 if much > 3.6 else 3]):
+            a = math.radians(trail + rng.uniform(-22, 22) + i * 9)
+            m = max(much * share * rng.uniform(0.9, 1.1), 0.55)
+            far = much * (0.86 + 0.34 * i) + m * 0.4
+            parts.append(worn_stone((x + math.cos(a) * far, y + math.sin(a) * far, m * (0.16 - 0.03 * i)), (m * rng.uniform(1.15, 1.7), m, m * rng.uniform(0.5, 0.72)), seed + g * 20 + i + 1, (rng.uniform(-8, 8), rng.uniform(-8, 8), way + rng.uniform(-50, 50)), water, 56 if share > 0.3 else 28))
     return gather(parts, 1.6, 24, ground=0)
 
 

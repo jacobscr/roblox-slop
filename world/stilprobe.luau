@@ -319,8 +319,15 @@ Sample.items = {
 	{ name = "slab_tilted", x = -44, z = 74, yaw = 30, lift = -0.8 },
 	{ name = "outcrop_b", x = 25, z = 24, yaw = 100 },
 	{ name = "boulder_medium", x = 33, z = 17, yaw = 200, lift = -2.4 },
-	{ name = "boulder_large", x = -30, z = 106, yaw = 140, lift = -4, scale = 0.7 },
-	{ name = "outcrop_a", x = 70, z = 65, yaw = 215 },
+	{ name = "outcrop_b", x = -30, z = 106, yaw = 160, lift = -0.6, scale = 1.5 },
+	{ name = "rubble_cluster", x = -24, z = 109, yaw = 60 },
+	-- the falling water breaks on these
+	{ name = "boulder_small", x = 3.4, z = -50.2, y = 0.1, yaw = 25, scale = 0.62 },
+	{ name = "boulder_small", x = 7.8, z = -49.2, y = -0.4, yaw = 160, scale = 0.5 },
+	{ name = "boulder_small", x = 14.8, z = -50.4, y = 0.2, yaw = 280, scale = 0.72 },
+	{ name = "slab_tilted", x = 71, z = 64, yaw = 238, lift = -1.6, scale = 0.95 },
+	{ name = "boulder_small", x = 62.5, z = 69, yaw = 70, lift = -1.2, scale = 0.7 },
+	{ name = "rubble_cluster", x = 66, z = 73, yaw = 20, scale = 0.8 },
 	-- rock breaking out of the slopes
 	{ name = "outcrop_a", x = 88, z = 72, yaw = 250, scale = 1.2 },
 	{ name = "outcrop_b", x = 97, z = 88, yaw = 230, scale = 1.3 },
