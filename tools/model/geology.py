@@ -1,0 +1,1276 @@
+"""Sandstone, slate and water for the highland (docs/STIL.md, version 2; tools/model/STILPROBE.md).
+blender -b --factory-startup --python tools/model/geology.py -- OUT_DIR [names]
+
+The terrain gives the big soft masses, these meshes are the sharp rock in front of it.
+All rock follows one rule of layers (`LAYERS`), counted in studs above the model's origin and repeating every 24 studs. Pieces that
+stand on the same height, or 24 studs higher, therefore continue each other's bands. Hard layers stand out, slate is eaten away.
+Rock is carved as a distance field on a grid: fracture planes stay planes, ledges stay ledges, edges are worn.
+"""
+import math
+import random
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+sys.path.append(str(Path(__file__).parent))
+import kit as k
+
+rgb, mix = k.rgb, k.mix
+TAU = math.tau
+
+LIGHT, STONE, DARK = rgb(186, 158, 122), rgb(146, 120, 94), rgb(88, 78, 74)
+EARTH, MOSS, GRASS, DRY = rgb(104, 82, 62), rgb(72, 98, 60), rgb(100, 124, 70), rgb(156, 148, 92)
+WARM, DULL = mix(LIGHT, STONE, 0.5), mix(STONE, DARK, 0.28)  # neighbours of the main tones
+GLOW, GLOW_DEEP = rgb(96, 240, 220), rgb(44, 150, 146)
+WATER, WATER_DEEP, FOAM = rgb(146, 184, 182), rgb(84, 132, 134), rgb(240, 246, 242)
+
+# from, colour, how far the layer is eaten back (studs), how much its blocks differ
+# Three neighbouring sandstone tones in uneven heights, parted by few thin slate seams.
+LAYERS = [(0.0, STONE, 0.35, 0.5), (4.9, DARK, 1.3, 0.15), (5.6, WARM, -0.1, 0.55), (12.3, LIGHT, -0.2, 0.45), (14.6, DARK, 0.85, 0.1),
+          (14.95, WARM, 0.15, 0.55), (19.9, DULL, 0.8, 0.3), (21.2, DARK, 1.5, 0.15), (21.7, LIGHT, -0.35, 0.45)]
+PERIOD = 24.0
+BEDS = (2.2, 8.1, 10.6, 17.2, 22.9)  # thin joints inside the thick layers
+
+
+# Fields: every shape is a function of an array of points ----------------------------------------------------------
+
+
+def length(q):
+    return np.sqrt((q * q).sum(-1))
+
+
+def smin(a, b, r):
+    h = np.clip(0.5 + 0.5 * (b - a) / r, 0, 1)
+    return b + (a - b) * h - r * h * (1 - h)
+
+
+def smax(a, b, r):
+    return -smin(-a, -b, r)
+
+
+def step(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def noise(p, size=1.0, seed=0):
+    """Smooth value noise, -1..1."""
+    q = p / size + np.array([seed * 17.3 + 100, seed * 5.1 + 100, seed * 9.7 + 100], np.float32)
+    i = np.floor(q).astype(np.int64)
+    f = q - i
+    f = f * f * (3 - 2 * f)
+    total = 0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                h = ((i[..., 0] + dx) * 374761393 + (i[..., 1] + dy) * 668265263 + (i[..., 2] + dz) * 2147483647) & 0xFFFFFFFF
+                h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+                h = ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+                w = (f[..., 0] if dx else 1 - f[..., 0]) * (f[..., 1] if dy else 1 - f[..., 1]) * (f[..., 2] if dz else 1 - f[..., 2])
+                total = total + h * w
+    return (total * 2 - 1).astype(np.float32)
+
+
+def spin(x=0, y=0, z=0):
+    """Rotation in degrees as a matrix for row vectors (world to local)."""
+    m = Matrix.Rotation(math.radians(z), 3, "Z") @ Matrix.Rotation(math.radians(y), 3, "Y") @ Matrix.Rotation(math.radians(x), 3, "X")
+    return np.array(m, np.float32)
+
+
+def box(p, at, size, turn=None, worn=0.5):
+    q = p - np.array(at, np.float32)
+    if turn is not None:
+        q = q @ turn
+    q = np.abs(q) - np.array(size, np.float32) / 2 + worn
+    return length(np.maximum(q, 0)) + np.minimum(q.max(-1), 0) - worn
+
+
+def limb(p, a, b, ra, rb):
+    a, b = np.array(a, np.float32), np.array(b, np.float32)
+    h = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
+    return length(p - a - h[..., None] * (b - a)) - (ra + (rb - ra) * h)
+
+
+def facets(p, at, size, count=13, seed=0, worn=0.25, turn=None, cut=(0.76, 1.0)):
+    """A stone broken along planes: the planes touch or cut an ellipsoid of this size, `worn` rounds the edges."""
+    rng = random.Random(seed)
+    q = p - np.array(at, np.float32)
+    if turn is not None:
+        q = q @ turn
+    half = [s / 2 for s in size]
+    d = None
+    for i in range(count):
+        z = 1 - 2 * (i + 0.5) / count + rng.uniform(-0.12, 0.12)
+        z = min(max(z, -1), 1)
+        a = i * 2.399963 + rng.uniform(-0.35, 0.35) + seed
+        r = math.sqrt(1 - z * z)
+        n = np.array([math.cos(a) * r, math.sin(a) * r, z], np.float32)
+        reach = math.sqrt(sum((c * h) ** 2 for c, h in zip(n, half))) * rng.uniform(*cut)
+        e = q @ n - reach
+        d = e if d is None else smax(d, e, worn)
+    return d
+
+
+
+# Skin -------------------------------------------------------------------------------------------------------------
+
+
+def _skin(values, low, cell):
+    """Surface nets: one point per mixed cell, one quad per crossed grid edge."""
+    inside = values < 0
+    shape = tuple(n - 1 for n in values.shape)
+    corner = lambda a, o: a[o[0] : o[0] + shape[0], o[1] : o[1] + shape[1], o[2] : o[2] + shape[2]]
+    offsets = [(x, y, z) for x in (0, 1) for y in (0, 1) for z in (0, 1)]
+    count = sum(corner(inside, o).astype(np.int8) for o in offsets)
+    active = (count > 0) & (count < 8)
+    where = np.argwhere(active)
+    index = np.full(shape, -1, np.int64)
+    index[active] = np.arange(len(where))
+    place, hits = np.zeros((len(where), 3)), np.zeros(len(where))
+    for o in offsets:
+        for axis in range(3):
+            if o[axis]:
+                continue
+            e = tuple(1 if i == axis else c for i, c in enumerate(o))
+            va = values[where[:, 0] + o[0], where[:, 1] + o[1], where[:, 2] + o[2]]
+            vb = values[where[:, 0] + e[0], where[:, 1] + e[1], where[:, 2] + e[2]]
+            mixed = (va < 0) != (vb < 0)
+            t = np.where(mixed, va / np.where(mixed, va - vb, 1), 0)
+            point = np.array(o)[None] + t[:, None] * (np.array(e) - np.array(o))[None]
+            place += point * mixed[:, None]
+            hits += mixed
+    points = (where + place / hits[:, None]) * cell + np.array(low)
+    faces = []
+    for axis in range(3):
+        u, v = (axis + 1) % 3, (axis + 2) % 3
+        a = inside[tuple(slice(0, -1) if i == axis else slice(1, -1) for i in range(3))]
+        b = inside[tuple(slice(1, None) if i == axis else slice(1, -1) for i in range(3))]
+        for flip, mask in ((False, a & ~b), (True, ~a & b)):
+            at = np.argwhere(mask) + np.array([0 if i == axis else 1 for i in range(3)])
+            quad = []
+            for du, dv in ((-1, -1), (0, -1), (0, 0), (-1, 0)):
+                c = at.copy()
+                c[:, u] += du
+                c[:, v] += dv
+                quad.append(index[c[:, 0], c[:, 1], c[:, 2]])
+            quad = np.stack(quad, 1)
+            faces.append(quad[:, ::-1] if flip else quad)
+    return points, np.concatenate(faces)
+
+
+class Clay:
+    """A block of space. `mesh` turns any field over it into a reduced mesh."""
+
+    def __init__(self, low, high, cell):
+        self.low, self.cell = np.array(low, np.float32) - cell * 2, cell
+        n = [int((b - a) / cell) + 5 for a, b in zip(low, high)]
+        axes = [self.low[i] + np.arange(n[i], dtype=np.float32) * cell for i in range(3)]
+        self.p = np.stack(np.meshgrid(*axes, indexing="ij"), -1)
+
+    def mesh(self, d, triangles, drop=None, relax=0, crumbs=0.02, name="Rock"):
+        """`drop(points)`: faces that nobody can see (back, underside). `crumbs`: loose bits under this share disappear."""
+        d = d.copy()
+        for axis in range(3):  # closed at the border of the block
+            for end in (0, -1):
+                index = [slice(None)] * 3
+                index[axis] = end
+                d[tuple(index)] = np.maximum(d[tuple(index)], 0.01)
+        points, faces = _skin(d, self.low, self.cell)
+        faces = _without_crumbs(faces, len(points), crumbs)
+        if drop is not None:
+            faces = faces[~drop(points[faces].mean(1))]
+        used = np.unique(faces)
+        renumber = np.zeros(len(points), np.int64)
+        renumber[used] = np.arange(len(used))
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(points[used].tolist(), [], renumber[faces].tolist())
+        mesh.validate()
+        ob = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(ob)
+        ob["color"] = STONE
+        if relax:
+            k._select([ob])
+            m = ob.modifiers.new("Soft", "SMOOTH")
+            m.factor, m.iterations = 0.5, relax
+            bpy.ops.object.modifier_apply(modifier=m.name)
+        return reduce(ob, triangles)
+
+
+def _without_crumbs(faces, count, share):
+    label = np.arange(count)
+    while True:  # every face pulls its corners to the lowest label
+        low = label[faces].min(1)
+        new = label.copy()
+        for c in range(4):
+            np.minimum.at(new, faces[:, c], low)
+        new = new[new]
+        if (new == label).all():
+            break
+        label = new
+    pieces, piece, size = np.unique(label[faces[:, 0]], return_inverse=True, return_counts=True)
+    return faces[size[piece] >= size.max() * share]
+
+
+def sample(values, clay, points):
+    q = np.clip((points - clay.low) / clay.cell, 0, np.array(values.shape) - 1.001)
+    i = q.astype(np.int64)
+    f = q - i
+    total = 0
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                w = (f[:, 0] if dx else 1 - f[:, 0]) * (f[:, 1] if dy else 1 - f[:, 1]) * (f[:, 2] if dz else 1 - f[:, 2])
+                total = total + values[i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz] * w
+    return total
+
+
+def reduce(ob, triangles):
+    k._select([ob])
+    ob.data.calc_loop_triangles()
+    have = len(ob.data.loop_triangles)
+    if have > triangles:
+        m = ob.modifiers.new("Less", "DECIMATE")
+        m.ratio = triangles / have
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    return ob
+
+
+# Paint ------------------------------------------------------------------------------------------------------------
+
+
+def places(ob):
+    out = np.empty(len(ob.data.vertices) * 3, np.float32)
+    ob.data.vertices.foreach_get("co", out)
+    return out.reshape(-1, 3)
+
+
+def normals(ob):
+    return np.array([v.normal[:] for v in ob.data.vertices], np.float32)
+
+
+def cut(ob, fields, tiny=0.02, only=None, keep_as=None, least=0.0):
+    """New edges where a field is zero, parted there, so that two colours meet in a clean line. Points closer than `tiny` slide onto it.
+    `only(face)`: which faces take part. `keep_as`: stores the side of every point under this name, patches
+    with less area than `least` do not count."""
+    for field in fields:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        mark = bm.verts.layers.float.new(keep_as) if keep_as else None  # first: a new layer makes all earlier points invalid
+        layer = bm.verts.layers.float.new("cut")
+        if keep_as:
+            mark = bm.verts.layers.float[keep_as]
+        bm.verts.ensure_lookup_table()
+        value = field(np.array([v.co[:] for v in bm.verts], np.float32))
+        for v, x in zip(bm.verts, value):
+            v[layer] = 0.0 if abs(x) < tiny else float(x)
+        bm.normal_update()
+        chosen = {f for f in bm.faces if only(f)} if only else None
+        for e in list(bm.edges):
+            a, b = e.verts
+            if a[layer] * b[layer] < 0 and (chosen is None or any(f in chosen for f in e.link_faces)):
+                _, new = bmesh.utils.edge_split(e, a, a[layer] / (a[layer] - b[layer]))
+                new[layer] = 0.0
+        for f in list(bm.faces):
+            on = [v for v in f.verts if v[layer] == 0.0]
+            if len(f.verts) > 3 and len(on) == 2 and not any(set(e.verts) == set(on) for e in f.edges):
+                bmesh.utils.face_split(f, on[0], on[1])
+        line = [e for e in bm.edges if e.verts[0][layer] == 0.0 and e.verts[1][layer] == 0.0 and len(e.link_faces) == 2
+                and sum(v[layer] for v in e.link_faces[0].verts) * sum(v[layer] for v in e.link_faces[1].verts) < 0]
+        bmesh.ops.split_edges(bm, edges=line)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        if keep_as:
+            bm.normal_update()
+            inside = {f for f in bm.faces if (only is None or only(f)) and sum(v[layer] for v in f.verts) < 0}
+            left = set(inside)
+            while left:
+                patch, todo = set(), [left.pop()]
+                while todo:
+                    f = todo.pop()
+                    patch.add(f)
+                    for e in f.edges:
+                        for g in e.link_faces:
+                            if g in left:
+                                left.discard(g)
+                                todo.append(g)
+                if sum(f.calc_area() for f in patch) < least:
+                    inside -= patch
+            bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) == 2 and (e.link_faces[0] in inside) != (e.link_faces[1] in inside)])
+            for v in bm.verts:
+                v[mark] = -1.0 if any(f in inside for f in v.link_faces) else 1.0
+        bm.verts.layers.float.remove(layer)
+        bm.to_mesh(ob.data)
+        bm.free()
+    return ob
+
+
+def inside_of(ob, p):
+    """Points on a parted line, moved a little into their own faces: tells which colour they belong to."""
+    total, count = np.zeros_like(p), np.zeros(len(p))
+    for f in ob.data.polygons:
+        middle = p[list(f.vertices)].mean(0)
+        for v in f.vertices:
+            total[v] += middle
+            count[v] += 1
+    return p + (total / np.maximum(count, 1)[:, None] - p) * 0.08
+
+
+def paint(ob, fn):
+    """fn(points, normals) -> (n, 3) colours."""
+    p = places(ob)
+    colors = np.broadcast_to(np.asarray(fn(p, normals(ob)), np.float32), p.shape)
+    k._paint(ob, [tuple(float(x) for x in c) for c in np.clip(colors, 0, 1)])
+    return ob
+
+
+def blend(a, b, t):
+    t = np.asarray(t)[..., None]
+    return np.asarray(a) * (1 - t) + np.asarray(b) * t
+
+
+# Layers -----------------------------------------------------------------------------------------------------------
+
+
+def wavy(p):
+    """Height of a point in the pile of layers. Almost level, so that turned neighbours still match."""
+    return p[..., 2] + noise(p * np.array([1, 1, 0.05], np.float32), 9, 3) * 0.22
+
+
+def band_edges(low, high):
+    """Heights where slate begins or ends: only there the colour changes with a hard line."""
+    out = []
+    for turn in range(-1, 4):
+        for (_, before, *_), (start, color, *_) in zip([LAYERS[-1]] + LAYERS[:-1], LAYERS):
+            if (before is DARK or color is DARK) and low < turn * PERIOD + start < high:
+                out.append(turn * PERIOD + start)
+    return out
+
+
+def cap_floor(top_):
+    """Underside of the hard layer that ends at this height."""
+    return max([edge for edge in band_edges(-1, 90) if edge < top_ - 1 and band_color(np.array([edge + 0.1]))[0][0] != DARK[0]], default=0)
+
+
+def layer_index(z):
+    return np.floor(z / PERIOD).astype(int) * len(LAYERS) + np.digitize(np.mod(z, PERIOD), [start for start, *_ in LAYERS]) - 1
+
+
+def sideways(z, seed, much):
+    """Every layer ends somewhere else: ragged flanks instead of straight upright seams."""
+    index = layer_index(z)
+    out = np.zeros(z.shape, np.float32)
+    for i in np.unique(index):
+        out[index == i] = random.Random(seed * 17 + int(i)).uniform(-much, much)
+    return out
+
+
+def bedding(z, soft=0.14):
+    """How far the rock is eaten back at this height: slate undercuts the hard layer above it and slopes out below."""
+    h = np.mod(z, PERIOD)
+    out = np.full(z.shape, LAYERS[0][2], np.float32)
+    for (_, _, before, _), (start, color, depth, _), end in zip(LAYERS, LAYERS[1:], [layer[0] for layer in LAYERS[2:]] + [PERIOD]):
+        value = depth
+        if color is DARK:
+            value = depth * (0.45 + 0.55 * np.clip((h - start) / (end - start), 0, 1))
+        out = out + (value - out) * step(start - soft, start + soft, h)
+    out = out + (LAYERS[0][2] - out) * step(PERIOD - soft, PERIOD, h)
+    for bed in BEDS:
+        out = out + 0.2 * np.exp(-(((h - bed) / 0.26) ** 2))
+    return out
+
+
+def joints(u, z, seed, spacing=(3.5, 9.0), span=60, strength=1.0, groove=0.4, calm_from=None):
+    """Upright cracks part each layer into blocks that stand a little further out or in and face slightly apart."""
+    rng = random.Random(seed)
+    lines, at = [], -span
+    while at < span:
+        at += rng.uniform(*spacing)
+        lines.append(at)
+    u = u + z * 0.05
+    layer = layer_index(z)
+    out = np.zeros(u.shape, np.float32)
+    for index in np.unique(layer):
+        mask = layer == index
+        here = random.Random(seed * 131 + int(index))
+        uneven = LAYERS[int(index) % len(LAYERS)][3] * strength
+        mine = [line + here.uniform(-0.25, 0.25) for line in lines if here.random() < 0.68]
+        x = u[mask]
+        cell = np.digitize(x, mine)
+        shift = np.array([here.uniform(-1, 1) * uneven for _ in range(len(mine) + 1)], np.float32)
+        slope = np.array([here.uniform(-0.11, 0.11) for _ in range(len(mine) + 1)], np.float32)
+        middle = np.array([mine[0]] + [(a + b) / 2 for a, b in zip(mine, mine[1:])] + [mine[-1]], np.float32)
+        value = shift[cell] + slope[cell] * np.clip(x - middle[cell], -4, 4)
+        for line in mine:
+            if here.random() < 0.5:
+                value = value + groove * np.exp(-(((x - line) / 0.3) ** 2))
+        out[mask] = value
+    if calm_from is not None:  # the top surface stays level
+        out = out * step(calm_from, calm_from - 0.9, z)
+    return out
+
+
+def hew(p, planes, worn=0.3):
+    """Convex block from planes ((normal), (point))."""
+    d = None
+    for normal, point in planes:
+        n = np.array(normal, np.float32)
+        n = n / math.sqrt(float(n @ n))
+        e = (p - np.array(point, np.float32)) @ n
+        d = e if d is None else smax(d, e, worn)
+    return d
+
+
+def buttress(p, x, front, half, yaw, top, seed, lean=0.05, worn=0.35):
+    """One upright mass of a cliff: a broken front with chamfered flanks. It ends on a bedding plane."""
+    rng = random.Random(seed)
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    out = lambda a: (math.sin(math.radians(yaw + a)), -math.cos(math.radians(yaw + a)), lean)
+    middle = (x, front, 0)
+    left, right = (x - c * half, front - s * half, 0), (x + c * half, front + s * half, 0)
+    planes = [(out(0), middle), (out(-rng.uniform(38, 55)), (left[0] + rng.uniform(0.6, 2.2), left[1], 0)), (out(rng.uniform(38, 55)), (right[0] - rng.uniform(0.6, 2.2), right[1], 0)),
+              (out(-rng.uniform(80, 98)), left), (out(rng.uniform(80, 98)), right), ((rng.uniform(-0.03, 0.03), 0.03, 1), (x, front, top))]
+    return hew(p, planes, worn)
+
+
+# Finish -----------------------------------------------------------------------------------------------------------
+
+
+def band_color(z):
+    h = np.mod(z, PERIOD)
+    return np.array([layer[1] for layer in LAYERS])[np.digitize(h, [layer[0] for layer in LAYERS]) - 1]
+
+
+def edges_of(ob):
+    """Per point: above 0 on worn outer edges, below 0 in cracks."""
+    out = np.zeros(len(ob.data.vertices))
+    count = np.zeros(len(ob.data.vertices))
+    for e in ob.data.edges:
+        a, b = (ob.data.vertices[i] for i in e.vertices)
+        way = b.co - a.co
+        if way.length > 1e-6:
+            way.normalize()
+            out[a.index] -= a.normal.dot(way)
+            out[b.index] += b.normal.dot(way)
+            count[a.index] += 1
+            count[b.index] += 1
+    return out / np.maximum(count, 1)
+
+
+def refine(ob, only, longest):
+    """More points on the chosen faces, so that a ragged line has something to hold on to."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for _ in range(3):
+        bm.normal_update()
+        long = [e for e in bm.edges if e.calc_length() > longest and any(only(f) for f in e.link_faces)]
+        if not long:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=long, cuts=1)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def growth(seed):
+    """Below 0: here turf and moss hold on, if the face looks up. Patches, and not on every ledge."""
+    return lambda p: 0.10 - noise(p * np.array([1, 1, 0.5], np.float32), 2.6, seed + 7) * 0.7 - noise(p * np.array([0.5, 0.5, 1.6], np.float32), 7, seed + 3)
+
+
+def weathered(ob, color, pile, seed=0, green=True, tone=0.06, wear=0.2):
+    """Planned values: layer colour, stains running down below the seams, light worn edges, dark cracks, turf on some ledges."""
+    edge = edges_of(ob)
+    seams = np.array([e for e in band_edges(-30, 90)] + [turn * PERIOD + 19.9 for turn in range(-1, 4)])
+    seams.sort()
+
+    def fn(p, n):
+        q = inside_of(ob, p)
+        z = pile(q)
+        c = np.asarray(color(q), np.float32)
+        c = c * (1 + noise(p * np.array([1, 1, 1.8], np.float32), 5, seed)[:, None] * tone)
+        below = seams[np.clip(np.searchsorted(seams, z + 0.05), 0, len(seams) - 1)] - z  # studs under the next seam
+        run = np.clip(noise(p * np.array([1, 1, 0.12], np.float32), 1.9, seed + 11) * 1.8 + 0.1, 0, 1)
+        upright = step(0.55, 0.25, np.abs(n[:, 2]))
+        c = blend(c, c * np.array((0.66, 0.64, 0.66)), run * np.exp(-below / 3.8) * upright)
+        above = z - seams[np.clip(np.searchsorted(seams, z + 0.05) - 1, 0, len(seams) - 1)]
+        c = blend(c, np.minimum(c * 1.18 + 0.02, 1), np.clip(edge * 2.2, 0, 1) * wear * 2 * step(-0.1, 0.4, above))
+        c = blend(c, c * 0.62, np.clip(-edge * 2.4, 0, 1) * 0.7)
+        flat = step(0.7, 0.92, n[:, 2])
+        c = blend(c, np.minimum(c * 1.08, 1), flat * 0.5)
+        if green:
+            here = (np.array([x.value for x in ob.data.attributes["turf"].data]) < 0)
+            sort = np.clip(noise(p, 3.5, seed + 2) * 0.9 + 0.5, 0, 1)
+            turf = blend(blend(np.array(MOSS), np.array(GRASS), sort), np.array(DRY), np.clip(noise(p, 2.4, seed + 5) * 1.2 - 0.35, 0, 0.6))
+            c = np.where(here[:, None], turf, c)
+        return c
+
+    return paint(ob, fn)
+
+
+def calm(ob):
+    """Takes back points that the reduction threw over their neighbours: no spikes, no folded triangles."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for _ in range(6):
+        bm.normal_update()
+        bad = []
+        for v in bm.verts:
+            if v.is_boundary or len(v.link_faces) < 3:
+                continue
+            total = Vector()
+            for f in v.link_faces:
+                total += f.normal * f.calc_area()
+            if total.length < 1e-9 or min(f.normal.dot(total.normalized()) for f in v.link_faces) < 0.0:
+                bad.append((v, sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)))
+        if not bad:
+            break
+        for v, co in bad:
+            v.co = v.co.lerp(co, 0.8)
+    bmesh.ops.dissolve_degenerate(bm, dist=0.02, edges=bm.edges)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+    return ob
+
+
+def crisp(ob, angle=34):
+    """Big faces rule the normals: planes look flat, only the worn edges turn."""
+    mesh = ob.data
+    hard = math.cos(math.radians(angle))
+    spots = {}  # points parted by a colour line still shade as one
+    here = [spots.setdefault((round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3)), []) for v in mesh.vertices]
+    for f in mesh.polygons:
+        for v in f.vertices:
+            here[v].append((f.normal.copy(), f.area))
+    out = []
+    for f in mesh.polygons:
+        n = f.normal
+        for v in f.vertices:
+            total = Vector()
+            for other, area in here[v]:
+                if other.dot(n) > hard:
+                    total += other * area
+            out.append(total.normalized() if total.length > 1e-9 else n.copy())
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    mesh.normals_split_custom_set(out)
+    return ob
+
+
+def dress(ob, angle=34, **values):
+    settings = dict(shade=0.6, shade_color=(0.45, 0.42, 0.5), light=0.05, ground=0.12, mottled=0.0)
+    settings.update(values)
+    return crisp(k.finish(ob, **settings), angle)
+
+
+def carve(field, low, high, cell, triangles, drop=None, seed=0, green=True, pile=wavy, tint=None, relax=1, loose=(), name="Rock", **light):
+    """Field to finished rock. `pile(p)`: height of a point in the pile of layers. `tint(p, colours)` changes them at the end. The
+    colour lines cost triangles too, so the reduction is repeated until the sum fits. `loose()`: more stones that belong to the mesh."""
+    clay = Clay(low, high, cell)
+    d = field(clay.p)
+    aim = triangles * 0.7
+    heights = pile(clay.p)[np.abs(d) < cell * 2]
+    edges = band_edges(float(heights.min()) + 0.25, float(heights.max()) - 0.25)
+    for attempt in range(4):
+        ob = calm(clay.mesh(d, int(aim), drop, relax, name=name))
+        cut(ob, [lambda p, e=e: pile(p) - e for e in edges])
+        if green:
+            up = lambda f: f.normal.z > 0.76
+            wide = max((high[0] - low[0]) / 14, 0.8)
+            refine(ob, up, wide)
+            cut(ob, [growth(seed)], only=up, keep_as="turf", least=wide**2 * 3)
+        have = len(ob.data.polygons)
+        if have <= triangles * 1.02 or attempt == 3:
+            break
+        aim *= triangles / have * 0.98
+        bpy.data.objects.remove(ob)
+    base = lambda p: band_color(pile(p))
+    weathered(ob, (lambda p: tint(p, base(p))) if tint else base, pile, seed, green)
+    if loose:
+        ob = k.keep([ob] + loose())
+    return dress(ob, **light)
+
+
+def debris(stones, seed):
+    """Fallen stones at the foot: ((at), (size), (turn))."""
+    return lambda: [piece(at, size, seed * 9 + i, turn, None, 0.05, None, 6) for i, (at, size, turn) in enumerate(stones)]
+
+
+# Cliffs -----------------------------------------------------------------------------------------------------------
+
+BACK, SUNK = 4.0, -1.5  # facings end open here: this side stands in the terrain
+unseen = lambda c: (c[:, 1] > BACK - 0.4) | (c[:, 2] < SUNK + 0.2)
+
+
+def chip(p, at, normal, size, turn=0):
+    """A piece that broke off: what is taken away behind a slanted plane. The fresh face runs flat through all layers."""
+    n = Vector(normal).normalized()
+    side = n.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(n)
+    a = math.radians(turn)
+    side, up = side * math.cos(a) + up * math.sin(a), up * math.cos(a) - side * math.sin(a)
+    q = p - np.array(at, np.float32)
+    return smax(-(q @ np.array(n, np.float32)), smax(np.abs(q @ np.array(side, np.float32)) - size[0] / 2, np.abs(q @ np.array(up, np.float32)) - size[1] / 2, 0.2), 0.15)
+
+
+def facing(masses, fallen, triangles, low, high, seed, crack=None, cell=0.25, chips=(), bite=1.0, uneven=1.0):
+    def field(p):
+        z = wavy(p)
+        q = p.copy()
+        q[..., 0] += sideways(z, seed, 0.8)
+        d = None
+        for index, (x, front, half, yaw, top_) in enumerate(masses):
+            e = buttress(q, x, front, half, yaw, top_, seed * 10 + index)
+            e = e - 0.9 * step(cap_floor(top_) - 0.1, cap_floor(top_) + 0.2, z)  # the hard cap hangs over
+            d = e if d is None else smin(d, e, 0.12)
+        d = d + bedding(z) * bite + joints(p[..., 0] + p[..., 1] * 0.35, z, seed, strength=uneven, calm_from=max(m[4] for m in masses) - 0.5)
+        if crack:
+            d = np.maximum(d, -crack(p))
+        for values in chips:
+            d = smax(d, -chip(p, *values), 0.15)
+        return np.maximum(np.maximum(d, p[..., 1] - BACK), SUNK - p[..., 2])
+
+    return carve(field, low, high, cell, triangles, unseen, seed, loose=debris(fallen, seed), reach=5)
+
+
+def cliff_wide():
+    """30 x 24: two big fronts, the left end already broken down to the lower ledges."""
+    masses = [(-3.5, -5.2, 6.6, -9, 24), (6.6, -3.4, 5.4, 13, 24), (-11.4, -2.4, 3.6, -24, 14.6), (13.0, -1.0, 2.6, 34, 12.3), (1.2, -5.8, 2.6, 4, 12.3)]
+    fallen = [((-9.5, -7.2, 0.6), (5.2, 3.8, 3.6), (12, 20, 30)), ((-6.4, -8.6, 0.1), (2.6, 2.2, 1.9), (0, 15, 70)), ((9.4, -6.2, 0.3), (3.4, 2.8, 2.6), (24, 0, 10))]
+    chips = [((3.6, -4.6, 16.2), (0.55, -0.75, 0.38), (9, 8), 14)]
+    return facing(masses, fallen, 2300, (-17, -11, SUNK), (17.5, BACK, 25.5), 4, chips=chips)
+
+
+def cliff_tall():
+    """40 x 34 with the deep crack: a slab has moved away from the wall, one can squeeze in. Rock closes the crack at the back."""
+    masses = [(-10.4, -4.6, 7.6, -7, 34.6), (5.6, -6.0, 7.2, 6, 34.6), (15.0, -2.6, 4.4, 24, 24), (-19.0, -1.6, 2.8, -32, 14.6), (9.8, -7.4, 3.2, 14, 14.6), (-13.6, -6.0, 3.0, -14, 12.3), (-2.4, 0.4, 5.0, 0, 34.0)]
+    fallen = [((-3.4, -9.4, 0.8), (5.6, 4.4, 4.4), (18, -14, 20)), ((0.6, -11.2, 0.1), (3, 2.6, 2.2), (0, 20, 50)), ((14.6, -7.6, 0.6), (4.6, 3.8, 3.4), (-14, 12, 0)), ((-16.4, -7, 0), (3, 2.4, 2.2), (10, 0, 40))]
+    line_z, line_x = [-2, 6, 13, 20, 28, 36], [-2.9, -2.2, -3.4, -2.3, -3.1, -1.9]
+    chips = [((-16.2, -4.2, 26.5), (-0.62, -0.62, 0.48), (12, 14), 10), ((11.6, -4.6, 19.5), (0.6, -0.72, 0.35), (8, 13), -12)]
+
+    def crack(p):  # below 0 inside the gap, which narrows to nothing at y = 1.6
+        middle = np.interp(p[..., 2], line_z, line_x)
+        wide = np.interp(p[..., 2], [0, 34], [1.5, 2.3]) * np.interp(p[..., 1], [-8, -1, 1.6, 4], [1.0, 0.6, 0.0, -1.0])
+        return np.abs(p[..., 0] - middle + (p[..., 1] + 6) * 0.12) - wide
+
+    return facing(masses, fallen, 3200, (-23, -13.5, SUNK), (21, BACK, 36.5), 7, crack, 0.28, chips, 0.9, 0.85)
+
+
+def cliff_narrow():
+    """18 x 40: a pillar that has almost parted from the wall."""
+    masses = [(0.6, -5.4, 5.8, 5, 41), (-6.0, -2.4, 3.6, -20, 34.6), (6.8, -1.8, 3.0, 30, 24), (-2.4, -6.4, 3.2, -10, 14.6)]
+    fallen = [((5.6, -7.0, 0.5), (4.2, 3.6, 3.4), (10, 22, 15)), ((-6.2, -7.2, 0.1), (3.2, 2.6, 2.3), (0, -18, 60))]
+    chips = [((4.6, -4.6, 30), (0.66, -0.66, 0.36), (8, 17), 9), ((-5.2, -4.0, 22), (-0.62, -0.74, 0.26), (7, 11), -14)]
+    return facing(masses, fallen, 2400, (-11.5, -10.5, SUNK), (11.5, BACK, 43), 12, None, 0.25, chips, 0.62, 0.7)
+
+
+# Free standing rock ------------------------------------------------------------------------------------------------
+
+
+def rock_arch():
+    """46 studs from foot to foot, 34 high. A heavy leg and a slim one, both step down outwards; the top is a level path 8 to 9 studs wide."""
+    def field(p):
+        z = wavy(p)
+        x = p[..., 0]
+        lean = lambda x0, y0, a: ((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0.08), (x0, y0, 0))
+        left = hew(p, [lean(-21, -6.6, -7), ((0.1, 1, 0.09), (-21, 6.6, 0)), ((-1, -0.15, 0.12), (-28.4, 0, 0)), ((-0.75, -0.7, 0.12), (-26.4, -5.0, 0)), ((-0.7, 0.75, 0.12), (-26, 5, 0)), ((1, 0.1, 0.1), (-13, 0, 0)), ((-0.5, 0, 1), (-23.5, 0, 33.8)), ((0, 0.02, 1), (-21, 0, 34.8))])
+        outer = hew(p, [lean(-28, -4.6, -24), ((-0.2, 1, 0.1), (-28, 5.0, 0)), ((-1, -0.1, 0.2), (-33.0, 0, 0)), ((1, 0, 0), (-24, 0, 0)), ((-0.1, 0, 1), (-28, 0, 28.7))])
+        right = hew(p, [lean(22, -5.4, 9), ((-0.06, 1, 0.1), (22, 5.6, 0)), ((1, -0.1, 0.16), (27.2, 0, 0)), ((0.7, -0.72, 0.14), (25.6, -4.0, 0)), ((0.72, 0.7, 0.14), (25.4, 4.2, 0)), ((-1, 0.1, 0.1), (15, 0, 0)), ((0.6, 0, 1), (22.6, 0, 33.4)), ((0.02, 0, 1), (22, 0, 34.8))])
+        toe = hew(p, [lean(28, -3.8, 30), ((0.2, 1, 0.12), (28, 4.0, 0)), ((1, 0.1, 0.3), (31.4, 0, 0)), ((-1, 0, 0), (24, 0, 0)), ((0.12, 0, 1), (28, 0, 14.6))])
+        near_ = hew(p, [lean(-10, -5.3, 4), ((-0.05, 1, 0.03), (-10, 5.0, 28)), ((0.0, 0, 1), (0, 0, 34.6)), ((-1, 0, 0), (-24, 0, 0)), ((1, -0.3, 0), (4, 0, 0)), ((0, 0, -1), (0, 0, 12))])
+        far = hew(p, [lean(12, -4.7, -5), ((0.07, 1, 0.03), (12, 5.4, 28)), ((0.012, 0, 1), (0, 0, 34.6)), ((-1, 0, 0), (-3, 0, 0)), ((1, 0, 0), (24, 0, 0)), ((0, 0, -1), (0, 0, 12))])
+        d = np.minimum.reduce([left, outer, right, toe, near_, far])
+        hole = hew(p, [((math.cos(math.radians(a)), 0.05 * (-1) ** i, math.sin(math.radians(a))), (-0.5 + math.cos(math.radians(a)) * 17.6 * q, 0, max(math.sin(math.radians(a)), 0) * 25.4 * q)) for i, (a, q) in enumerate(((-8, 1.0), (16, 1.02), (37, 0.97), (62, 0.98), (86, 1.0), (112, 0.97), (138, 1.0), (163, 0.96), (188, 1.0)))], 0.5)
+        d = smax(d, -hole, 0.3)
+        d = d + bedding(z) * 0.8 + joints(x, z, 21, strength=0.8, calm_from=34)
+        for values in (((15.5, -4.4, 27), (0.3, -0.85, -0.25), (9, 8), 12), ((-26.5, -5.2, 17), (-0.6, -0.72, 0.3), (9, 14), -10), ((24.5, -4.6, 26), (0.66, -0.66, 0.3), (8, 14), 14), ((-9, -5.4, 32), (-0.1, -0.8, 0.6), (8, 6), 6)):
+            d = smax(d, -chip(p, *values), 0.15)
+        return np.maximum(d, SUNK - p[..., 2])
+
+    stones = [((-11.6, -5.4, 0.9), (5.4, 4.2, 4), (14, 20, 30)), ((-8.8, -7.2, 0.2), (2.6, 2.2, 1.9), (0, 12, 60)), ((16, 6.8, 0.6), (4.4, 3.6, 3.4), (-12, 24, 0)), ((31.2, -4.4, 0.4), (4, 3.4, 3), (20, 0, 45)), ((12.8, 5.4, 0.1), (1.8, 1.6, 1.4), (0, 0, 20))]
+    return carve(field, (-35, -9, SUNK), (34, 9, 36), 0.33, 3200, lambda c: c[:, 2] < SUNK + 0.25, 5, loose=debris(stones, 5), reach=6)
+
+
+def rock_tower():
+    """44 high: the soft layers wear away faster than the hard cap, which now sits on a thin neck."""
+    def ring(p, sides, r, worn):
+        d = None
+        for a, q in sides:
+            e = p[..., 0] * math.cos(math.radians(a)) + p[..., 1] * math.sin(math.radians(a)) - r * q
+            d = e if d is None else smax(d, e, worn)
+        return d
+
+    def field(p):
+        z = wavy(p)
+        r = np.interp(z, [-2, 5, 12, 20, 28, 34, 38], [11.0, 9.6, 8.6, 7.4, 6.2, 5.7, 5.9])
+        q = p - np.stack([np.interp(p[..., 2], [0, 20, 44], [0, -0.8, 0.6]), np.zeros_like(z), np.zeros_like(z)], -1).astype(np.float32)
+        d = ring(q, [(8, 1.0), (61, 0.93), (118, 1.0), (160, 0.96), (214, 1.02), (262, 0.92), (316, 1.0)], r, 0.35)
+        d = smax(d, p[..., 2] - 40, 0.2)
+        cap = hew(p, [((1, -0.2, -0.12), (9.6, 0, 40)), ((0.5, -0.9, -0.1), (5.6, -6.0, 40)), ((-0.5, -0.85, -0.06), (-4.8, -6.2, 40)), ((-1, 0.1, -0.14), (-7.6, 0, 40)), ((-0.4, 0.9, -0.1), (-3.6, 6.6, 40)), ((0.6, 0.8, -0.1), (5.8, 6.0, 40)), ((0.05, -0.06, 1), (0, 0, 43.9)), ((0, 0, -1), (0, 0, 38.4)), ((0.75, -0.3, 0.7), (7.8, -1, 42.6)), ((-0.6, -0.5, 0.7), (-5.6, -3.4, 42.8))], 0.3)
+        d = np.minimum(d, cap)
+        shoulder = np.maximum(buttress(p, -7.4, -4.6, 4.2, -30, 14.6, 41), p[..., 1] - 6)
+        spur = np.maximum(buttress(p, 7.0, -5.6, 3.6, 26, 12.3, 47), p[..., 1] - 5)
+        d = np.minimum(np.minimum(d, shoulder), spur)
+        turn = np.arctan2(p[..., 1], p[..., 0])
+        d = d + bedding(z) * 0.72 + joints(turn * 9, z, 33, strength=0.8, calm_from=42.6)
+        d = smax(d, -chip(p, (4.4, -5.0, 27), (0.5, -0.8, 0.12), (7, 15), 10), 0.15)
+        d = smax(d, -chip(p, (-6.4, 2.6, 24), (-0.8, 0.5, 0.2), (9, 12), -8), 0.15)
+        return np.maximum(d, SUNK - p[..., 2])
+
+    stones = [((10.6, -7.6, 0.9), (5.4, 4.4, 4.2), (14, 24, 10)), ((14.0, -4.6, 0.2), (2.8, 2.4, 2), (0, 12, 60)), ((-11.8, 5.8, 0.6), (4.6, 4, 3.4), (-18, 0, 20)), ((1.6, -11.8, 0.3), (3.2, 2.8, 2.4), (10, 16, 0)), ((3.8, -12.8, 0.1), (1.6, 1.4, 1.1), (0, 0, 40))]
+    return carve(field, (-14, -12, SUNK), (14.5, 12, 45.5), 0.27, 2700, lambda c: c[:, 2] < SUNK + 0.25, 8, loose=debris(stones, 8), reach=5)
+
+
+# Fallen stones -----------------------------------------------------------------------------------------------------
+
+
+def fallen_block(size, seed, tilt, start, triangles, cell, chips=(), more=(), bite=0.6):
+    """A block from the cliff: parted along its joints, corners knocked off. Its layers came down with it and lie at an angle now."""
+    rng = random.Random(seed)
+    turn = spin(*tilt)
+    pile = lambda p: wavy(p @ turn) + start
+    w, h, z_ = (v / 2 for v in size)
+    sides = []
+    for a in (-90, 0, 90, 180):  # four broken sides, none of them parallel
+        b = math.radians(a + rng.uniform(-13, 13))
+        n = (math.cos(b), math.sin(b), rng.uniform(-0.12, 0.22))
+        sides.append((n, (n[0] * w, n[1] * h, 0)))
+    for a in rng.sample((-45, 45, 135, -135), 2):  # two corners are gone
+        b = math.radians(a + rng.uniform(-10, 10))
+        sides.append(((math.cos(b), math.sin(b), rng.uniform(0.0, 0.3)), (math.cos(b) * w * 1.02, math.sin(b) * h * 1.02, 0)))
+    lid = (rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.02), 1)
+
+    def field(p):
+        q = (p - np.array((0, 0, z_), np.float32)) @ turn
+        d = hew(q, sides + [(lid, (0, 0, z_)), ((0.1, 0, -1), (0, 0, -z_ * 1.5))], 0.08 + size[2] * 0.012)
+        z = pile(p)
+        d = d + bedding(z, 0.1) * bite * min(size[2] / 9, 1) + joints(q[..., 0], z, seed, (3, 7), 30, 0, 0.3) * step(0.8, 0.55, np.abs(q[..., 0]) / w)
+        for values in chips:
+            d = smax(d, -chip(p, *values), 0.12)
+        return np.maximum(d, -0.6 - p[..., 2])
+
+    low, high = (-w * 1.5, -h * 1.5, -0.6), (w * 1.5, h * 1.5, size[2] * 1.35)
+    return carve(field, low, high, cell, triangles, lambda c: c[:, 2] < -0.5, seed, True, pile, loose=debris(more, seed), reach=size[2] * 0.4)
+
+
+def boulder_small():
+    more = [((3.0, -2.0, 0.25), (1.5, 1.2, 1.1), (6, 10, 30))]
+    return fallen_block((5.0, 4.0, 4.0), 26, (7, -12, 0), 18.8, 400, 0.1, (), more, 0.45)
+
+
+def boulder_medium():
+    more = [((5.9, -2.8, 0.5), (3.2, 2.6, 2.4), (8, 14, 20)), ((4.4, -4.4, 0.1), (1.5, 1.3, 1.0), (0, 0, 50))]
+    return fallen_block((9.4, 7.4, 7.2), 26, (9, 19, 0), 10.6, 750, 0.16, [((-2.8, -2.4, 5.2), (-0.62, -0.55, 0.5), (24, 24), -15)], more)
+
+
+def boulder_large():
+    more = [((-9.6, -6.6, 0.9), (5, 4.2, 4), (12, 10, 30)), ((-5.0, -8.2, 0.3), (2.6, 2.2, 1.9), (0, 16, 0)), ((-6.8, -8.6, 0.1), (1.3, 1.1, 0.9), (0, 0, 70))]
+    return fallen_block((15.4, 12, 13), 5, (-10, 15, 0), 5.6, 1050, 0.24, [((4.6, -3.8, 9.4), (0.62, -0.6, 0.45), (40, 40), 12), ((-6.4, 1, 8), (-0.85, 0.1, 0.4), (40, 40), 0)], more)
+
+
+def slab_tilted():
+    """A plate of hard rock slid down and leans on two smaller stones. Its broken rim shows three beds and one slate seam."""
+    rng = random.Random(3)
+    corners = [(8.4, -0.6), (6.6, -3.6), (2.6, -4.4), (0.6, -5.2), (-4.0, -4.2), (-7.4, -2.6), (-8.2, 0.4), (-6.2, 3.4), (-1.4, 3.8), (1.2, 4.8), (5.2, 4.0), (7.0, 1.8)]
+    beds = [(0.90, -1.75, STONE), (0.97, -1.55, STONE), (0.985, -0.95, STONE), (0.93, -0.93, DARK), (0.93, -0.62, DARK), (1.0, -0.6, WARM), (1.0, 0.18, WARM), (0.975, 0.24, WARM), (0.985, 0.95, WARM), (0.955, 1.12, WARM)]
+    bm = bmesh.new()
+    layer = bm.verts.layers.float_color.new("Col")
+    rings = []
+    for index, (scale, z, tone) in enumerate(beds):
+        shift = [random.Random(int(z * 1.4 + 9) * 31 + i).uniform(-0.28, 0.28) for i in range(len(corners))]
+        ring = []
+        for (x, y), out in zip(corners, shift):
+            r = math.hypot(x, y)
+            v = bm.verts.new((x * scale + x / r * out, y * scale + y / r * out, z + (0.05 * x if index == 0 else 0)))
+            worn_ = 1.06 if index == len(beds) - 1 else 1.0
+            v[layer] = (*(min(c * worn_, 1) for c in tone), 1)
+            ring.append(v)
+        rings.append(ring)
+    n = len(corners)
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(rings[-1])
+    bm.faces.new(rings[0][::-1])
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    slab = k._object("Slab", bm, WARM)
+    up = lambda f: f.normal.z > 0.8
+    refine(slab, up, 1.8)
+    cut(slab, [growth(3)], only=up, keep_as="turf", least=3)
+    layer = slab.data.color_attributes["Col"]
+    marks, n_ = slab.data.attributes["turf"].data, normals(slab)
+    for i, x in enumerate(marks):
+        if x.value < 0:
+            layer.data[i].color = (*mix(MOSS, GRASS, rng.uniform(0.2, 0.7)), 1)
+        elif n_[i, 2] > 0.7:  # weather stains on the open top
+            layer.data[i].color = (*mix(WARM, STONE, rng.uniform(0, 0.7)), 1)
+    slab.data.transform(Matrix.Translation((0, 0, 2.5)) @ Matrix.Rotation(math.radians(-19), 4, "Y") @ Matrix.Rotation(math.radians(8), 4, "X"))
+    props = [((4.8, -0.8, 1.2), (4.8, 4.6, 4.0), (0, -12, 25)), ((1.6, 2.4, 0.5), (3.4, 3.0, 2.8), (0, 8, 70)), ((2.0, -5.0, 0.3), (2.2, 1.8, 1.5), (10, 0, 15)), ((3.8, -5.4, 0.1), (1.1, 1.0, 0.8), (0, 0, 0))]
+    return gather([slab] + debris(props, 33)(), 2.5, ground=0.05)
+
+
+def piece(at, size, seed, turn=None, tone=None, worn=0.0, wet=None, corners=5):
+    """One loose stone from few triangles: the hull round a knocked-about block. `worn` breaks the edges."""
+    rng = random.Random(seed * 77 + 5)
+    bm = bmesh.new()
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for sz in (-1, 1):
+                bm.verts.new((sx * rng.uniform(0.5, 1) * size[0] / 2, sy * rng.uniform(0.5, 1) * size[1] / 2, sz * rng.uniform(0.45, 0.95) * size[2] / 2))
+    for _ in range(corners):
+        a, h = rng.uniform(0, TAU), rng.uniform(-0.6, 0.7)
+        bm.verts.new((math.cos(a) * size[0] / 2, math.sin(a) * size[1] / 2, h * size[2] / 2))
+    bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(9), verts=bm.verts, edges=bm.edges)
+    if worn:
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=min(size) * worn, segments=1, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    turn = turn or (rng.uniform(-14, 14), rng.uniform(-14, 14), rng.uniform(0, 360))
+    m = Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn[2]), 4, "Z") @ Matrix.Rotation(math.radians(turn[1]), 4, "Y") @ Matrix.Rotation(math.radians(turn[0]), 4, "X")
+    bm.transform(m)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    tone = tone or rng.choices((LIGHT, WARM, STONE, DULL), (3, 6, 5, 1))[0]
+    much = rng.uniform(0.92, 1.04)  # lighter or darker, never another hue
+    c = tuple(x * much for x in tone)
+    ob = k._object("Piece", bm, c)
+    edge = edges_of(ob)
+
+    def fn(p, n):
+        out = np.tile(np.array(c, np.float32), (len(p), 1))
+        if worn:
+            out = blend(out, np.minimum(out * 1.2 + 0.02, 1), np.clip(edge * 1.6, 0, 1) * 0.5)
+        if wet is not None:  # dark and cool up to the water line
+            out = blend(out, out * np.array((0.5, 0.56, 0.58)), step(wet + 0.35, wet - 0.1, p[:, 2]))
+        return out
+
+    return paint(ob, fn)
+
+
+def gather(parts, reach, angle=30, shade=0.45, **light):
+    ob = k.keep(parts)
+    ob.name = "Stones"
+    return dress(ob, angle, reach=reach, shade=shade, **light)
+
+
+def scree_fan():
+    """Everything that fell off the cliff: the big ones rolled furthest, fine rubble stays at the top. The back leans on the wall."""
+    rng = random.Random(9)
+
+    def slope(x, y):  # y = 8 at the wall, -8 at the front
+        t = min(max((y + 7.5) / 15.5, 0), 1)
+        side = max(1 - (abs(x - 0.8) / (15.5 - 5.5 * t)) ** 2.2, 0)
+        return (8.4 * t**1.25) * side - 0.35 + 0.5 * math.sin(x * 0.7 + y * 0.3) * side * t
+
+    bm = bmesh.new()
+    squeeze = lambda y: 1 - 0.22 * (y + 8) / 16
+    rows = [[bm.verts.new((x * squeeze(y) + rng.uniform(-0.4, 0.4), y + rng.uniform(-0.4, 0.4) * (y < 7), slope(x * squeeze(y), y) + rng.uniform(-0.25, 0.25))) for x in np.linspace(-15, 15, 13)] for y in np.linspace(-8, 8, 8)]
+    for a, b in zip(rows, rows[1:]):
+        for i in range(len(a) - 1):
+            bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    base = k._object("Base", bm, EARTH)
+    paint(base, lambda p, n: blend(np.array(mix(EARTH, STONE, 0.45)), np.array(mix(EARTH, DARK, 0.5)), np.clip(noise(p, 3, 2) * 0.8 + 0.4, 0, 1)))
+    parts, taken = [base], []
+    plan = [(4.6, -5.2, 9), (3.0, -4.0, 9), (2.1, -1.0, 13), (1.4, 2.0, 18), (0.95, 4.6, 24)]  # size, where on the slope, how many
+    for index, (size, middle, count) in enumerate(plan):
+        done = tries = 0
+        while done < count and tries < 900:
+            tries += 1
+            x, y = rng.gauss(0.8 + 3.2 * math.sin(index * 2.1), 6.2), rng.gauss(middle, 1.9)
+            y = min(max(y, -8.6), 7.2)
+            much = size * rng.uniform(0.75, 1.25)
+            if slope(x, y) < (-0.33 if size > 2 else -0.1) or any(math.hypot(x - a, y - b) < (much + r) * 0.40 for a, b, r in taken):
+                continue
+            taken.append((x, y, much))
+            big = size > 2.5
+            parts.append(piece((x, y, slope(x, y) + much * 0.16), (much * 1.25, much, much * 0.8), index * 50 + done, None, None, 0.05 if big else 0, None, 5 if big else 2))
+            done += 1
+    return gather(parts, 2.5, ground=0)
+
+
+def rubble_cluster():
+    """One block broke on impact: three large parts still lean together, the splinters lie on the downhill side."""
+    big = [((-1.6, 0.8, 1.9), (5.4, 4.2, 4.8), 1, (6, -18, 20), LIGHT), ((2.8, 0.4, 1.3), (4.4, 3.8, 3.6), 2, (-10, 24, -15), WARM), ((0.4, -2.6, 0.9), (3.8, 3.0, 2.6), 3, (22, 8, 60), STONE),
+           ((-4.6, -1.4, 0.7), (2.8, 2.4, 2.2), 4, (0, 20, 10), STONE), ((5.2, -2.0, 0.5), (2.2, 1.9, 1.7), 5, (14, 0, 40), DULL)]
+    parts = [piece(at, size, seed, turn, tone, 0.045, None, 6) for at, size, seed, turn, tone in big]
+    for i, (x, y, r) in enumerate(((-2.4, -3.8, 1.2), (3.0, -3.8, 1.4), (4.6, -4.3, 0.8), (1.4, -4.9, 0.9), (-3.9, -3.5, 0.7), (6.4, -3.4, 0.8), (2.2, -5.6, 0.55), (0.2, -5.0, 0.6), (-5.6, -3.0, 0.6))):
+        parts.append(piece((x, y, r * 0.22), (r * 1.3, r, r * 0.8), 30 + i, None, None, 0, None, 3))
+    return gather(parts, 2, ground=0.05)
+
+
+def flat_stone(at, size, height, seed, wet):
+    """Worn stepping stone: broken outline, a level top."""
+    rng = random.Random(seed)
+    n = rng.choice((7, 8, 9))
+    angles = [(i + rng.uniform(-0.3, 0.3)) / n * TAU for i in range(n)]
+    far = [rng.uniform(0.72, 1.08) for _ in angles]
+    bm = bmesh.new()
+    rings = [[bm.verts.new((at[0] + math.cos(a) * q * w * size[0] / 2, at[1] + math.sin(a) * q * w * size[1] / 2, z + math.cos(a * 2 + seed) * tilt)) for a, w in zip(angles, far)] for q, z, tilt in ((1.12, -1.4, 0), (1.06, height - 0.75, 0.08), (0.98, height - 0.16, 0.03), (0.88, height, 0.02))]
+    for a, b in zip(rings, rings[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(rings[-1])
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    tone = (LIGHT, STONE, WARM, DULL)[seed % 4]
+    ob = k._object("Flat", bm, tone)
+
+    def fn(p, n_):
+        c = np.tile(np.array(tone, np.float32), (len(p), 1))
+        c = blend(c, np.minimum(c * 1.06, 1), step(height - 0.3, height - 0.1, p[:, 2]))
+        return blend(c, c * np.array((0.5, 0.56, 0.58)), step(wet + 0.3, wet - 0.1, p[:, 2]))
+
+    return paint(ob, fn)
+
+
+def stepping_stones():
+    """Seven stones across a stream, along Y. Tops at 1.0, the water line of the paint is at 0.2."""
+    row = [(-0.6, -14.2, 4.6, 4.0), (0.9, -9.4, 3.8, 3.6), (-0.4, -4.9, 5.0, 3.8), (1.2, -0.2, 3.6, 3.6), (0.2, 4.4, 4.4, 3.8), (-1.3, 9.0, 3.8, 3.4), (-0.4, 13.8, 4.8, 4.2)]
+    parts = [flat_stone((x, y), (w, d), 1.0 + (i % 3 - 1) * 0.06, i + 3, 0.2) for i, (x, y, w, d) in enumerate(row)]
+    for i, (x, y, r) in enumerate(((3.4, -8.0, 1.3), (-3.2, -6.6, 1.0), (3.6, 1.6, 1.5), (4.6, 2.8, 0.8), (-2.6, 5.6, 1.2), (-3.9, 12.0, 1.0))):
+        parts.append(piece((x, y, 0.05), (r * 1.3, r, r * 0.9), 60 + i, None, None, 0, 0.2, 3))
+    return gather(parts, 1.5, ground=0)
+
+
+def river_bank_stones():
+    """A 32 stud row along the water (front = water side). Three groups with gaps, the river laid them long side to the current."""
+    rng = random.Random(4)
+    groups = [(-11.2, 4.4, 4.2), (0.6, 5.2, 5.0), (12.2, 3.4, 3.2)]
+    parts, taken = [], []
+    for g, (x0, wide, most) in enumerate(groups):
+        for rank, (size, count) in enumerate(((most, 1), (most * 0.55, 3), (most * 0.3, 6), (most * 0.17, 5))):
+            done = tries = 0
+            while done < count and tries < 400:
+                tries += 1
+                x = x0 + rng.uniform(-1, 1) * wide * (0.35 + 0.28 * rank)
+                y = rng.uniform(-1, 1) * (0.3 + 0.75 * rank) + (0.5 if rank == 0 else 0)
+                much = size * rng.uniform(0.85, 1.15)
+                if abs(y) > 2.6 or any(math.hypot((x - a) * 0.8, y - b) < (much + r) * 0.42 for a, b, r in taken):
+                    continue
+                taken.append((x, y, much))
+                parts.append(piece((x, y, much * 0.12), (much * 1.45, much * 0.95, much * 0.62), g * 40 + rank * 9 + done, (rng.uniform(-8, 8), rng.uniform(-8, 8), rng.uniform(-24, 24) + 180 * (done % 2)), None, 0.09 if rank < 2 else 0, 0.3, 6 if rank < 2 else 3))
+                done += 1
+    return gather(parts, 1.6, ground=0)
+
+
+# Waterfall ---------------------------------------------------------------------------------------------------------
+
+LIP_HEIGHT = 30.0
+
+
+def channel(x, y):
+    """Floor of the chute, seen from the edge (0, 0, 0): worn deepest off the middle, dips towards the drop."""
+    return -0.25 + 0.03 * (x + 0.8) ** 2 + 0.05 * np.maximum(y, 0) - 0.15 * np.maximum(-y - 0.6, 0) ** 2 + 0.1 * np.sin(x * 1.9 + 0.5)
+
+
+def waterfall_lip():
+    """The hard layer over which the water leaves: broken shoulders left and right, between them a smooth chute. The edge is (0, 0, 0)."""
+    pile = lambda p: wavy(p) + LIP_HEIGHT
+
+    def field(p):
+        x, y, up = p[..., 0], p[..., 1], p[..., 2]
+        z = pile(p)
+        d = np.minimum(buttress(p, -8.2, -2.6, 4.0, -12, 3.0, 5, 0.02), buttress(p, 8.4, -1.6, 3.8, 16, 4.6, 8, 0.02))
+        d = np.minimum(d, hew(p, [((0.05, -1, -0.10), (-3, -0.1, 0)), ((0, 0, 1), (0, 0, 1.4)), ((1, -0.4, 0), (1.2, 0, 0)), ((-1, 0, 0), (-9, 0, 0))], 0.12))
+        d = np.minimum(d, hew(p, [((-0.10, -1, -0.16), (4, 0.2, 0)), ((0, 0, 1), (0, 0, 1.4)), ((1, 0, 0), (9, 0, 0)), ((-1, 0, 0), (-2, 0, 0))], 0.12))
+        d = d + (bedding(z) + 0.15) * 0.9 + joints(x, z, 14, (3, 6), 30, 0.9, 0.3)
+        d = smax(d, -chip(p, (-10.2, -2.6, 0.6), (-0.6, -0.65, 0.45), (6, 7), 15), 0.12)
+        d = smax(d, -chip(p, (10.6, -2.2, 2.2), (0.66, -0.6, 0.4), (6, 8), -12), 0.12)
+        walls = np.abs(x + 0.3 * np.sin(y * 0.8)) - 6.0 - 0.12 * np.clip(up, 0, 4)
+        d = smax(d, -smax(channel(x, y) - up, walls, 1.0), 0.3)
+        return np.maximum(np.maximum(d, y - 7), -7.5 - up)
+
+    def wet(p, c):
+        near_ = step(7.4, 5.4, np.abs(p[:, 0])) * step(1.5, 0.6, p[:, 2] - channel(p[:, 0], p[:, 1]))
+        return blend(c, c * np.array((0.5, 0.56, 0.58)), near_)
+
+    return carve(field, (-13, -5.5, -7.5), (13.2, 7, 5.6), 0.2, 1500, lambda c: (c[:, 1] > 6.7) | (c[:, 2] < -7.2), 6, False, pile, wet, reach=3, ground=0)
+
+
+def fall_path(t, throw=0.0):
+    """Middle line of the water: out of the chute, over the edge, then a throw parabola. t = 0..1, origin on the pool."""
+    if t < 0.14:
+        q = t / 0.14
+        return 5.0 - 5.0 * q, LIP_HEIGHT + 0.35 - 0.12 * q
+    drop = ((t - 0.14) / 0.86) ** 1.25
+    return -(math.sqrt(max(drop, 0)) * (4.0 + throw)), LIP_HEIGHT + 0.23 - drop * (LIP_HEIGHT + 0.35)
+
+
+def waterfall_sheet():
+    """12 wide, 30 high, six uneven strands that share one skin at the lip and tear apart on the way down. One layer: use DoubleSided."""
+    rng = random.Random(12)
+    # left and right end at the lip, how much it draws together, forward throw, how far it reaches down, foam
+    strands = [(-6.0, -5.0, 0.5, -1.2, 0.72, 0.6), (-5.0, -2.7, 1.12, 0.25, 1.0, 0.4), (-2.7, -1.0, 0.8, -0.7, 0.88, 0.65), (-1.0, 1.7, 1.18, 0.9, 1.0, 0.35), (1.7, 3.2, 0.85, -0.4, 1.0, 0.55), (3.2, 5.0, 1.05, 0.5, 1.0, 0.45), (5.0, 6.0, 0.5, -1.0, 0.5, 0.7)]
+    parts = []
+    for index, (left, right, tight, throw, reach, foamy) in enumerate(strands):
+        rows, columns = 20, 5 if right - left > 1.75 else 3
+        middle, half = (left + right) / 2, (right - left) / 2
+        drift = rng.uniform(-0.5, 0.5)
+        thread = [rng.uniform(0, 1) ** 1.6 for _ in range(columns + 1)]  # white threads run the whole way down
+        tooth = [rng.uniform(-0.2, 1.6) for _ in range(columns + 1)]  # the lower end is ragged
+        bm = bmesh.new()
+        layer = bm.verts.layers.float_color.new("Col")
+        grid = []
+        for i in range(rows + 1):
+            t = i / rows * (0.14 + 0.86 * reach)
+            y, z = fall_path(t, throw)
+            fall = max(t - 0.14, 0) / 0.86
+            part = float(step(0.03, 0.4, fall))
+            wide = half * (1 + (tight - 1) * part) * (1 + 0.45 * max(fall - 0.72, 0) / 0.28 * (reach == 1.0))  # spreads where it hits
+            if reach < 1 and i >= rows - 3:
+                wide *= (rows - i + 0.15) / 3.6  # thin strands fray out in the air
+            fray = (0.16 + 0.34 * (i % 2)) * part  # torn edge
+            ends = [middle + drift * fall - wide + rng.uniform(-1, 1) * fray, middle + drift * fall + wide + rng.uniform(-1, 1) * fray]
+            if part == 0:
+                ends = [left, right]
+            row = []
+            for j in range(columns + 1):
+                u = j / columns
+                x = ends[0] + (ends[1] - ends[0]) * u
+                bulge = math.sin(u * math.pi) * 0.38 * part * min(half, 1.4)
+                ripple = 0.12 * math.sin(x * 2.1 + i * 0.7) * (0.3 + part)
+                v = bm.verts.new((x, y - bulge - ripple, z + (float(channel(x, max(y, 0))) + 0.25) * 0.5 * (1 - part) + (tooth[j] * (0.6 if reach == 1 else 2.0) if i == rows else 0)))
+                edge = 1.0 if j in (0, columns) else 0.0
+                white = max(math.exp(-(((t - 0.16) / 0.035) ** 2)) * 0.95, float(step(0.72, 1.0, fall / reach)) * 0.95, part * (foamy * 0.6 + thread[j] * 0.55 + 0.12 * math.sin(i * 0.9 + j * 2.1)), edge * part * 0.6)
+                v[layer] = (*mix(mix(WATER_DEEP, WATER, 0.5 + 0.5 * math.sin(x * 1.7 + 0.4)), FOAM, min(max(white, 0), 1)), 1)
+                row.append(v)
+            grid.append(row)
+        for a, b in zip(grid, grid[1:]):
+            for j in range(columns):
+                bm.faces.new((a[j], a[j + 1], b[j + 1], b[j]))
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.normal_update()
+        parts.append(k._object("Strand", bm, WATER))
+    ob = k.keep(parts)
+    if sum(f.normal.y * f.area for f in ob.data.polygons) > 0:
+        ob.data.flip_normals()
+    return crisp(ob, 80)
+
+
+def foam_ring():
+    """Foam on the plunge pool, a torn ring 18 x 13 with lanes that drift off to the front. The water comes down in the middle."""
+    rng = random.Random(6)
+    n = 64
+    wobble = [rng.uniform(-1, 1) for _ in range(n)]
+    smooth = [(wobble[i - 1] + 2 * wobble[i] + wobble[(i + 1) % n]) / 4 for i in range(n)]
+    bm = bmesh.new()
+    layer = bm.verts.layers.float_color.new("Col")
+    rows = []
+    for ring, (q, z, white) in enumerate(((0.44, 0.03, 0.35), (0.56, 0.16, 1.0), (0.76, 0.2, 0.9), (0.92, 0.08, 0.7), (1.0, 0.02, 0.3))):
+        row = []
+        for i in range(n):
+            a = i / n * TAU
+            lane = max(-math.sin(a), 0) ** 3  # the current runs to the front
+            r = q + smooth[i] * (0.10 if ring in (0, 4) else 0.05) + (0.07 * math.sin(a * 7 + 1) + 0.05 * math.sin(a * 13)) * (q > 0.9) + lane * 0.16 * (q > 0.7) * math.sin(a * 11)
+            v = bm.verts.new((math.cos(a) * r * 9, math.sin(a) * r * 6.5, z + 0.05 * wobble[(i * 3 + ring) % n]))
+            v[layer] = (*mix(WATER, FOAM, white * (0.85 + 0.15 * smooth[i])), 1)
+            row.append(v)
+        rows.append(row)
+    gaps = {5, 6, 21, 38, 39, 52}  # torn places
+    for ring, (a, b) in enumerate(zip(rows, rows[1:])):
+        for i in range(n):
+            if (i in gaps and ring != 1) or (i + 1 in gaps and ring == 3):
+                continue
+            j = (i + 1) % n
+            bm.faces.new((a[i], b[i], b[j], a[j]))
+    for x, y, r in ((-3.4, -8.4, 1.1), (1.8, -9.0, 1.5), (4.8, -7.8, 0.8), (0.0, -10.6, 0.7), (-5.6, -7.2, 0.6)):  # flakes that broke off
+        middle = bm.verts.new((x, y, 0.1))
+        middle[layer] = (*FOAM, 1)
+        rim = []
+        for j in range(9):
+            a = j / 9 * TAU
+            v = bm.verts.new((x + math.cos(a) * r * rng.uniform(0.6, 1.1), y + math.sin(a) * r * 0.6 * rng.uniform(0.6, 1.1), 0.02))
+            v[layer] = (*mix(WATER, FOAM, 0.6), 1)
+            rim.append(v)
+        for j in range(9):
+            bm.faces.new((middle, rim[j], rim[(j + 1) % 9]))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.normal_update()
+    down = [f for f in bm.faces if f.normal.z < 0]
+    bmesh.ops.reverse_faces(bm, faces=down)
+    return crisp(k._object("Foam", bm, FOAM), 70)
+
+
+def plunge_stones():
+    """Stones round the plunge pool, open to the front where the stream leaves. The paint's water line is at 0.3."""
+    rng = random.Random(17)
+    parts = []
+    for i, (a, much) in enumerate([(-38, 3.6), (-14, 2.4), (8, 4.8), (31, 3.2), (52, 2.0), (74, 2.8), (104, 2.4), (127, 3.6), (150, 5.2), (176, 2.6), (196, 4.0), (219, 2.2)]):
+        r = 1.0 + rng.uniform(-0.05, 0.08) + much * 0.012
+        x, y = math.cos(math.radians(a)) * 11.5 * r, math.sin(math.radians(a)) * 8.6 * r
+        parts.append(piece((x, y, much * 0.16), (much * 1.3, much, much * 0.85), 200 + i, (rng.uniform(-10, 10), rng.uniform(-10, 10), a + 90 + rng.uniform(-20, 20)), None, 0.07, 0.3, 6))
+        for j in range(2 if much > 3 else 1):
+            t = math.radians(a + rng.uniform(9, 14) * (1 if j else -1))
+            q = r - rng.uniform(0.1, 0.18)
+            small = much * rng.uniform(0.25, 0.4)
+            parts.append(piece((math.cos(t) * 11.5 * q, math.sin(t) * 8.6 * q, small * 0.1), (small * 1.3, small, small * 0.8), 260 + i * 3 + j, None, None, 0, 0.3, 3))
+    return gather(parts, 2, ground=0)
+
+
+# Crystals ----------------------------------------------------------------------------------------------------------
+
+
+def seam(small):
+    """Where the crystals stand: along one crack in the rock, all leaning much the same way. (foot, height, radius, lean)"""
+    if small:
+        return [((-0.2, 0.05, 0.7), 2.5, 0.34, (0.22, -0.16)), ((0.45, -0.1, 0.65), 1.7, 0.26, (0.46, -0.2)), ((-0.75, 0.2, 0.6), 1.5, 0.24, (-0.12, -0.3)), ((1.0, -0.2, 0.5), 0.9, 0.17, (0.6, -0.1)), ((-1.2, 0.3, 0.5), 0.8, 0.15, (-0.4, -0.2)), ((0.15, -0.35, 0.6), 0.8, 0.15, (0.2, -0.7))]
+    return [((-0.4, 0.2, 1.8), 5.4, 0.66, (0.20, -0.14)), ((0.8, -0.1, 1.7), 3.9, 0.50, (0.42, -0.18)), ((-1.5, 0.5, 1.6), 3.2, 0.46, (-0.06, -0.26)), ((1.9, -0.4, 1.4), 2.2, 0.34, (0.62, -0.12)), ((-2.4, 0.8, 1.3), 1.8, 0.30, (-0.3, -0.2)), ((0.2, -0.6, 1.6), 1.7, 0.28, (0.2, -0.66)), ((2.7, -0.7, 1.0), 1.2, 0.22, (0.5, -0.4)), ((-3.1, 1.0, 1.0), 0.9, 0.18, (-0.5, 0.1)), ((-0.9, -0.3, 1.6), 1.2, 0.2, (-0.2, -0.7))]
+
+
+def crystal_rock(small):
+    scale = 0.5 if small else 1.0
+    pile = lambda p: wavy(p) / scale + 4.1
+
+    def field(p):
+        q = p / scale
+        d = hew(q, [((-0.25, -1, 0.35), (0, -2.9, 0)), ((-1, -0.2, 0.3), (-4.4, 0, 0)), ((0.15, 1, 0.3), (0, 3.0, 0)), ((1, 0.1, 0.35), (4.5, 0, 0)), ((0.8, -0.7, 0.3), (3.2, -2.2, 0)), ((-0.12, 0.2, 1), (0, 0, 2.5)), ((-0.7, -0.6, 0.6), (-3.0, -1.6, 1.0)), ((0.6, 0.6, 0.8), (2.6, 1.6, 1.4))], 0.16)
+        d = np.minimum(d, facets(q, (-1.8, 1.9, 1.4), (4.6, 3.0, 4.6), 11, 8, 0.16, spin(-12, 6, 0), cut=(0.8, 1)))
+        d = np.minimum(d, facets(q, (3.6, -2.7, 0.3), (2.4, 2.0, 1.9), 10, 3, 0.12))
+        crack = np.maximum(np.abs(q[..., 1] + 0.32 * q[..., 0] - 0.05 + 0.18 * np.sin(q[..., 0] * 2.2)) - 0.42 - 0.1 * q[..., 2], 0.9 - q[..., 2])
+        d = np.maximum(d, -crack) + bedding(pile(p), 0.1) * 0.35
+        return np.maximum(d * scale, -0.5 - p[..., 2])
+
+    glowing = lambda p, c: blend(c, np.array(mix(DARK, GLOW_DEEP, 0.45)), step(0.75, 0.2, np.abs(p[:, 1] / scale + 0.32 * p[:, 0] / scale - 0.05)) * step(0.8, 1.2, p[:, 2] / scale) * 0.7)
+    low, high = (-5.6 * scale, -4.6 * scale, -0.5), (5.8 * scale, 4.4 * scale, 5.2 * scale)
+    return carve(field, low, high, 0.072 if small else 0.12, 320 if small else 700, lambda c: c[:, 2] < -0.4, 2, False, pile, glowing, reach=1.6 * scale)
+
+
+def crystal_glow(small):
+    parts = []
+    for i, (foot, height, radius, lean) in enumerate(seam(small)):
+        height *= 0.82
+        rng = random.Random(i + (40 if small else 3))
+        sides = 5 if radius < 0.25 else 6
+        turn, way = rng.uniform(0, TAU), rng.uniform(0, TAU)
+        bm = bmesh.new()
+        layer = bm.verts.layers.float_color.new("Col")
+        around = [turn + (j + rng.uniform(-0.2, 0.2)) / sides * TAU for j in range(sides)]
+        low = [Vector((math.cos(a) * radius * 0.85, math.sin(a) * radius * 0.7, -0.4)) for a in around]
+        high = [Vector((math.cos(a) * radius, math.sin(a) * radius * 0.82, height * (0.74 + 0.14 * math.cos(a - way)))) for a in around]
+        tip = Vector((math.cos(way) * radius * 0.45, math.sin(way) * radius * 0.4, height))
+        for j in range(sides):
+            m = (j + 1) % sides
+            tone = 0.72 + 0.28 * math.cos(around[j] + 2.2) + rng.uniform(-0.06, 0.06)
+            for corners in ((low[j], low[m], high[m], high[j]), (high[j], high[m], tip)):
+                row = [bm.verts.new(c) for c in corners]
+                for v in row:
+                    up = min(max(v.co.z / height, 0), 1)
+                    v[layer] = (*(max(min(x * tone, 1), 0) for x in mix(GLOW_DEEP, GLOW, up**1.5)), 1)
+                bm.faces.new(row)
+        rotation = Vector((0, 0, 1)).rotation_difference(Vector((lean[0], lean[1], 1)).normalized()).to_matrix().to_4x4()
+        bm.transform(Matrix.Translation(foot) @ rotation)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.normal_update()
+        parts.append(k._object("Crystal", bm, GLOW))
+    return crisp(k.keep(parts), 5)
+
+
+MODELS = {
+    "cliff_wide": cliff_wide, "cliff_tall": cliff_tall, "cliff_narrow": cliff_narrow, "rock_arch": rock_arch, "rock_tower": rock_tower,
+    "boulder_small": boulder_small, "boulder_medium": boulder_medium, "boulder_large": boulder_large, "slab_tilted": slab_tilted,
+    "scree_fan": scree_fan, "rubble_cluster": rubble_cluster, "stepping_stones": stepping_stones, "river_bank_stones": river_bank_stones,
+    "waterfall_lip": waterfall_lip, "plunge_stones": plunge_stones, "waterfall_sheet": waterfall_sheet, "foam_ring": foam_ring,
+    "crystal_small_rock": lambda: crystal_rock(True), "crystal_small_glow": lambda: crystal_glow(True),
+    "crystal_medium_rock": lambda: crystal_rock(False), "crystal_medium_glow": lambda: crystal_glow(False),
+}
+MATERIALS = {"waterfall_sheet": "SmoothPlastic", "foam_ring": "SmoothPlastic", "crystal_small_glow": "Neon", "crystal_medium_glow": "Neon"}  # all others Rock
+GROUND = {"waterfall_lip": -7.0}  # height of the ground in the pictures, where it is not 0
+
+
+# Pictures ---------------------------------------------------------------------------------------------------------
+
+
+def dummy(at):
+    """A grey figure, 5 studs tall, for scale."""
+    out = []
+    for x, z, sx, sz in ((-0.5, 1, 0.92, 2), (0.5, 1, 0.92, 2), (0, 3, 1.95, 2), (-1.5, 3, 0.92, 2), (1.5, 3, 0.92, 2), (0, 4.5, 1.1, 1)):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(at[0] + x, at[1], at[2] + z))
+        bpy.context.object.scale = (sx, 0.95, sz)
+        out.append(bpy.context.object)
+    return out
+
+
+def material(name, glow=False, clay=False, color=None):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    shader = m.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Roughness"].default_value = 0.85
+    if color or clay:
+        shader.inputs["Base Color"].default_value = (*[x**2.2 for x in (color or (0.62, 0.62, 0.62))], 1)
+        return m
+    node = m.node_tree.nodes.new("ShaderNodeVertexColor")
+    node.layer_name = "Col"
+    gamma = m.node_tree.nodes.new("ShaderNodeGamma")
+    gamma.inputs[1].default_value = 2.2
+    m.node_tree.links.new(node.outputs[0], gamma.inputs[0])
+    m.node_tree.links.new(gamma.outputs[0], shader.inputs["Base Color"])
+    if glow:
+        m.node_tree.links.new(gamma.outputs[0], shader.inputs["Emission Color"])
+        shader.inputs["Emission Strength"].default_value = 0.9
+    return m
+
+
+def show(objects, path, eye=5.0, size=760, ground=0.0, figure=True):
+    """_0 three quarter view from player height, _1 front, _2 the first view in clay, _3 seen from above."""
+    scene = bpy.context.scene
+    engines = [e.identifier for e in type(scene.render).bl_rna.properties["engine"].enum_items]
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
+    scene.view_settings.view_transform = "Standard"
+    world = bpy.data.worlds.new("Sky")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.42, 0.56, 0.72, 1)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.7
+    scene.world = world
+    sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
+    sun.data.energy, sun.data.angle, sun.data.color = 3.4, 0.03, (1, 0.93, 0.82)
+    sun.rotation_euler = (math.radians(48), math.radians(-6), math.radians(-38))
+    scene.collection.objects.link(sun)
+    points = np.concatenate([places(ob) for ob in objects])
+    low, high = points.min(0), points.max(0)
+    middle, reach = Vector((low + high) / 2), float(np.linalg.norm(high - np.maximum(low, ground)))
+    bpy.ops.mesh.primitive_plane_add(size=reach * 40, location=(0, 0, ground))
+    bpy.context.object.data.materials.append(material("Grass", color=(100 / 255, 124 / 255, 70 / 255)))
+    if figure:
+        grey = material("Dummy", color=(0.75, 0.75, 0.78))
+        for ob in dummy((float(low[0]) - 2.6, float(low[1]) + 0.5, ground)):
+            ob.data.materials.append(grey)
+    camera = bpy.data.objects.new("Eye", bpy.data.cameras.new("Eye"))
+    camera.data.lens = 42
+    camera.data.clip_end = 2000
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    scene.render.resolution_x = scene.render.resolution_y = size
+    aim = Vector((middle.x - (1.2 if figure else 0), middle.y, (max(low[2], ground) + high[2]) / 2))
+    for index, (way, clay) in enumerate((((0.75, -1, 0), False), ((0, -1, 0), False), ((0.75, -1, 0), True), ((-0.6, -0.9, 0.75), False))):
+        for ob in objects:
+            ob.data.materials.clear()
+            ob.data.materials.append(material("Paint", ob.name.endswith("_glow"), clay))
+        away = Vector(way).normalized() * reach * (1.5 if reach > 12 else 1.7)
+        camera.location = aim + away
+        if way[2] == 0:
+            camera.location.z = ground + min(eye, max(reach * 0.45, 1.5))
+        camera.rotation_euler = (aim - camera.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = f"{path}_{index}.png"
+        bpy.ops.render.render(write_still=True)
+
+
+if __name__ == "__main__":
+    arguments = sys.argv[sys.argv.index("--") + 1 :]
+    folder = Path(arguments[0])
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in arguments[1:] or MODELS:
+        if name.endswith("_glow") and name[:-5] + "_rock" in (arguments[1:] or MODELS):
+            continue  # shown together with its rock
+        k.reset()
+        pieces = [name] + ([name[:-5] + "_glow"] if name.endswith("_rock") else [])
+        done = []
+        for key in pieces:
+            ob = MODELS[key]()
+            ob.name = key
+            k.export(ob, folder / f"{key}.json", {"material": MATERIALS.get(key, "Rock")})
+            done.append(ob)
+        show(done, folder / name, ground=GROUND.get(name, 0.0))

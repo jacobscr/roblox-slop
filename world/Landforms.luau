@@ -29,9 +29,11 @@ type Top = (y: number) -> number -- studs down from the next flat top
 export type Column = (y: number) -> (number, string)
 
 local BULGE = 2.6 -- how far the middle of a layer comes out
-local BAND = 9 -- studs per colour stripe on bare rock
+-- icing: turf hangs over every edge by about that much. band: studs per colour stripe on bare rock.
+export type Style = { icing: number?, band: number? }
+local BAND = 9
 local TURF_DEPTH = 6
-local ICING = 5.5 -- turf hangs over every edge by about this much
+local ICING = 5.5
 local TURF_UP = 0.72 -- share of the surface normal that points up; steeper is bare rock
 
 local function noise(x: number, y: number, z: number): number
@@ -152,7 +154,8 @@ end
 
 -- For TerrainSpec.solids: nil where nothing stands, so that empty columns cost nothing.
 -- Rock alternates between the slots "slope" and "band" in soft stripes.
-function Landforms.solids(list: { Solid }, seed: number): (x: number, z: number) -> Column?
+function Landforms.solids(list: { Solid }, seed: number, style: Style?): (x: number, z: number) -> Column?
+	local hang, stripe = style and style.icing or ICING, style and style.band or BAND
 	return function(x: number, z: number): Column?
 		local probes: { { at: Probe, turf: string, top: Top? } } = {}
 		for index, solid in list do
@@ -165,7 +168,7 @@ function Landforms.solids(list: { Solid }, seed: number): (x: number, z: number)
 			return nil
 		end
 		local wave = noise(x / 40, z / 40, seed) * 5
-		local icing = ICING + noise(x / 9, z / 9, seed + 20) * 4
+		local icing = hang + noise(x / 9, z / 9, seed + 20) * hang * 0.7
 		return function(y: number): (number, string)
 			local nearest, turf, above, below = math.huge, "ground", math.huge, math.huge
 			local down = math.huge
@@ -183,7 +186,7 @@ function Landforms.solids(list: { Solid }, seed: number): (x: number, z: number)
 			elseif nearest > -TURF_DEPTH and above > -3 and (above - below) / 6 > TURF_UP then
 				return nearest, turf
 			end
-			return nearest, if math.floor((y + wave) / BAND) % 2 == 0 then "slope" else "band"
+			return nearest, if math.floor((y + wave) / stripe) % 2 == 0 then "slope" else "band"
 		end
 	end
 end

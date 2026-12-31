@@ -52,7 +52,7 @@ export type Shape =
 	| { kind: "plateau", x: number, z: number, rx: number, rz: number, top: number, edge: number }
 	| { kind: "ramp", x1: number, z1: number, y1: number, x2: number, z2: number, y2: number, width: number }
 	-- Mountain range along a line; y of the points = height of the crest. `slope` studs down per stud, `rough` in studs.
-	| { kind: "ridge", points: { Vector3 }, slope: number, rough: number? }
+	| { kind: "ridge", points: { Vector3 }, slope: number, rough: number?, sharp: boolean? } -- sharp: gullies and edges instead of humps
 	-- Gorge along a line; y of the points = its floor. `edge`: width of the walls, small = steep.
 	| { kind: "canyon", points: { Vector3 }, width: number, edge: number }
 export type TerrainLook = { slot: number, material: Enum.Material, variant: string, studsPerTile: number, color: Color3 }
@@ -71,6 +71,8 @@ export type TerrainSpec = {
 	steep: number?, -- slopes from here on look like cliffs at any height; default: only far down at the cloud edge
 	zones: { TerrainZone }?, -- other ground tones, later ones win
 	caves: { Cave }?,
+	strata: number?, -- studs per rock layer: cliffs change between the slots "slope" and "band"
+	plain: boolean?, -- the slots use the built-in material itself, without a painted variant
 	solids: ((x: number, z: number) -> ((y: number) -> (number, string))?)?, -- cliffs, arches, islands: Landforms.solids
 }
 -- An ellipse with a frayed edge, or everything lower than `below`.
@@ -739,7 +741,12 @@ function Kit.heightAt(spec: TerrainSpec, x: number, z: number): (number, number)
 				crest = math.max(crest, a.Y + (b.Y - a.Y) * t - shape.slope * (math.sqrt(side * side + 36) - 6))
 			end
 			local rough = shape.rough or 0
-			crest += (math.noise(x / 31, z / 31, spec.seed + 2) + 0.5 * math.noise(x / 13, z / 13, spec.seed + 4)) * rough
+			if shape.sharp then
+				local big, small = math.abs(math.noise(x / 58, z / 58, spec.seed + 2)), math.abs(math.noise(x / 24, z / 24, spec.seed + 4))
+				crest += (0.35 - 1.5 * big - 0.6 * small) * rough
+			else
+				crest += (math.noise(x / 31, z / 31, spec.seed + 2) + 0.5 * math.noise(x / 13, z / 13, spec.seed + 4)) * rough
+			end
 			local over = crest - height
 			height += if over > 8 then over else math.max(over + 8, 0) ^ 2 / 32
 		elseif shape.kind == "canyon" then
@@ -862,6 +869,10 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 	-- Every site owns its slots, so one site can never recolour another. The variants carry the painted
 	-- textures (Config/PaintIds, private images); without them the plain material shows in the same tint.
 	for _, look in spec.slots do
+		if spec.plain then
+			terrain:SetMaterialSlot(look.slot, look.material, "", look.color)
+			continue
+		end
 		local variant = MaterialService:FindFirstChild(look.variant)
 		if variant == nil then
 			local new = Instance.new("MaterialVariant")
@@ -898,6 +909,12 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 						then 0
 						elseif low + VOXEL < math.min(raw - 6, rockBelow) then spec.slots.slope.slot
 						else surface
+					if spec.strata and material == spec.slots.slope.slot then
+						local tilt = x * 0.09 + z * 0.04 + math.noise(x / 46, z / 46, spec.seed) * 14 + math.noise(x / 14, low / 20, z / 14) * 4
+						if math.noise((low + tilt) / spec.strata, spec.seed, 0.5) > 0.16 then
+							material = spec.slots.band.slot
+						end
+					end
 					if solid then
 						local distance, name = solid(low + VOXEL / 2 + SURFACE_OFFSET)
 						local more = math.clamp(0.5 - distance / VOXEL, 0, 1)
