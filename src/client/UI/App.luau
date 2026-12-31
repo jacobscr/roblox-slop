@@ -21,6 +21,7 @@ local CatchHud = require(script.Parent.CatchHud)
 local CatchView = require(script.Parent.CatchView)
 local Celebrate = require(script.Parent.Celebrate)
 local Dialogue = require(script.Parent.Dialogue)
+local FlightHud = require(script.Parent.FlightHud)
 local Hud = require(script.Parent.Hud)
 local HudMenu = require(script.Parent.HudMenu)
 local Kiosk = require(script.Parent.Kiosk)
@@ -32,8 +33,12 @@ local Prompts = require(script.Parent.Prompts)
 local PromptView = require(script.Parent.PromptView)
 local RevealCard = require(script.Parent.RevealCard)
 local SettingsMenu = require(script.Parent.SettingsMenu)
+local SpaceBanner = require(script.Parent.SpaceBanner)
+local SpaceHud = require(script.Parent.SpaceHud)
+local SpaceMarkers = require(script.Parent.SpaceMarkers)
 local StarMap = require(script.Parent.StarMap)
 local Tasks = require(script.Parent.Tasks)
+local TideClock = require(script.Parent.TideClock)
 local Toasts = require(script.Parent.Toasts)
 local TravelFade = require(script.Parent.TravelFade)
 local TreatMenu = require(script.Parent.TreatMenu)
@@ -48,6 +53,11 @@ local PARTS: { { name: string, start: () -> () } } = {
 	{ name = "TreatMenu", start = TreatMenu.start },
 	{ name = "CatchHud", start = CatchHud.start },
 	{ name = "CatchButton", start = CatchButton.start },
+	{ name = "FlightHud", start = FlightHud.start },
+	{ name = "SpaceBanner", start = SpaceBanner.start }, -- writes into the banner of FlightHud
+	{ name = "SpaceHud", start = SpaceHud.start },
+	{ name = "SpaceMarkers", start = SpaceMarkers.start },
+	{ name = "TideClock", start = TideClock.start },
 	{ name = "RevealCard", start = RevealCard.start },
 	{ name = "PipGuide", start = PipGuide.start },
 	{ name = "Marker", start = Marker.start },

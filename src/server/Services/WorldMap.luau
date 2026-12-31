@@ -8,9 +8,13 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
+local SpaceZones = require(Shared.Config.SpaceZones)
+local SpaceRules = require(Shared.Logic.SpaceRules)
+local Types = require(Shared.Types)
 
 local SPOT_TAG = "CatchSpot"
 local KIOSK_TAG = "Kiosk"
+local PLACE_SLACK = 400 -- studs around the Starsea that still count as space
 
 local WorldMap = {}
 
@@ -97,6 +101,15 @@ function WorldMap.root(player: Player): BasePart?
 	return root
 end
 
+-- Where the player really is: the Starsea has no saved site of its own, a pilot in space keeps the last landing site.
+function WorldMap.placeOf(player: Player, profile: Types.Profile): string
+	local root = WorldMap.root(player)
+	if root and SpaceZones.toRelative(root.Position).Magnitude <= SpaceZones.radius + PLACE_SLACK then
+		return SpaceZones.siteId
+	end
+	return profile.site
+end
+
 -- Is the player's living character at this catch spot?
 function WorldMap.isAtSpot(player: Player, spotId: string): boolean
 	local root = WorldMap.root(player)
@@ -113,6 +126,11 @@ end
 -- aliens, so whoever wants to sell something to the player asks with `full`.
 function WorldMap.isAtKiosk(player: Player, siteId: string, full: boolean?): boolean
 	local root = WorldMap.root(player)
+	if root and siteId == SpaceZones.siteId then
+		-- Nobody has to leave the ship out there, so the places come from the config and not from a tag.
+		local kind = SpaceRules.kioskAt(SpaceZones.toRelative(root.Position))
+		return kind == "station" or (kind == "buoy" and not full)
+	end
 	local folder = WorldMap.siteFolder(siteId)
 	if root == nil or folder == nil then
 		return false

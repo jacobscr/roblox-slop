@@ -90,7 +90,7 @@ function SightingService.playersAt(siteId: string): { Player }
 	local list: { Player } = {}
 	for _, player in Players:GetPlayers() do
 		local profile = ProfileOps.get(player)
-		if profile and profile.site == siteId and not TravelService.isFlying(player) then
+		if profile and WorldMap.placeOf(player, profile) == siteId and not TravelService.isFlying(player) then
 			table.insert(list, player)
 		end
 	end

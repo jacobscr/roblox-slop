@@ -6,6 +6,7 @@
 
 local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
+local SpaceZones = require(script.Parent.SpaceZones)
 
 export type Activity = "water" | "nap" | "dance" | "fish" | "stargaze" | "hum"
 export type Prop = "can" | "rod" | "telescope" | "nightcap" | "maracas" | "none"
@@ -224,6 +225,10 @@ local list: { ResidentDef } = {
 		},
 	},
 }
+
+for _, def in SpaceZones.residents do
+	table.insert(list, def :: ResidentDef)
+end
 
 local byId: { [string]: ResidentDef } = {}
 local byQuest: { [string]: ResidentDef } = {}

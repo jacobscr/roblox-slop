@@ -415,6 +415,8 @@ local function freeFlight(current: FlightData, deltaTime: number)
 			FlightController.bumped:Fire()
 		end
 	end
+	-- A rocket bought at the station flies at once; its shape follows at the next take-off.
+	current.tier = math.max(current.tier, math.min(State.getStats().rocketTier, #Flight.rockets - 1))
 	current.limits = FlightSim.limits(current.tier, current.siteId == nil, speedMult)
 	FlightSim.step(sim, current.limits, input, deltaTime)
 

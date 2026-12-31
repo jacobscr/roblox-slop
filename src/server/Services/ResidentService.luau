@@ -76,7 +76,7 @@ local function accept(player: Player, residentId: unknown): any
 	elseif view ~= "offer" then
 		return { ok = false, error = "busy" }
 	end
-	if profile.site ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
+	if WorldMap.placeOf(player, profile) ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
 		return { ok = false, error = "far" }
 	end
 	local head = 0
@@ -114,7 +114,7 @@ local function claim(player: Player, residentId: unknown): any
 	elseif state.progress < quest.goal then
 		return { ok = false, error = "locked" }
 	end
-	if profile.site ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
+	if WorldMap.placeOf(player, profile) ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
 		return { ok = false, error = "far" }
 	end
 	state.claimed = true
@@ -173,7 +173,7 @@ local function pickUp(player: Player, questId: unknown): any
 		return { ok = false, error = "claimed" }
 	end
 	local place = ResidentQuests.placeOf(def.quest, state)
-	if profile.site ~= def.site or not isNear(player, Residents.itemTag, "QuestId", def.quest.id, Residents.itemReach, place) then
+	if WorldMap.placeOf(player, profile) ~= def.site or not isNear(player, Residents.itemTag, "QuestId", def.quest.id, Residents.itemReach, place) then
 		return { ok = false, error = "far" }
 	end
 	report(player, { kind = "item", quest = def.quest.id })

@@ -47,7 +47,7 @@ local function buyGear(player: Player, lineId: unknown): any
 	if profile == nil then
 		return { ok = false, error = "loading" }
 	end
-	if not WorldMap.isAtKiosk(player, profile.site, true) then
+	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile), true) then
 		return { ok = false, error = "far" }
 	end
 	if os.clock() - (lastBuy[player] or -math.huge) < DOUBLE_TAP then
@@ -85,7 +85,7 @@ local function buyTreat(player: Player, treatId: unknown, count: unknown): any
 	if profile == nil then
 		return { ok = false, error = "loading" }
 	end
-	if not WorldMap.isAtKiosk(player, profile.site, true) then
+	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile), true) then
 		return { ok = false, error = "far" }
 	end
 	if not ProfileOps.trySpend(player, profile, treat.price * count) then

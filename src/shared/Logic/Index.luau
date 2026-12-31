@@ -78,7 +78,7 @@ end
 -- Number of claimed site rewards; each one gives permanent luck.
 function Index.completedSites(claimed: { [string]: boolean }): number
 	local count = 0
-	for _, site in Sites.list do
+	for _, site in Sites.bookList do
 		if claimed["site:" .. site.id] then
 			count += 1
 		end

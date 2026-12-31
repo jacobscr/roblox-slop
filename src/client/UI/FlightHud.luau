@@ -36,9 +36,9 @@ local KNOB = 46
 
 local SIGNS = 6 -- signs at the same time
 local SIGN_EDGE = 54 -- pixels from the border of the screen
+local PAD_NEAR = 500 -- studs; from space the pads of the station only count close by
 local TEXT_STEP = 0.1 -- seconds between two updates of the numbers
 local BANNER_TIME = 2.6
-local BANNER_AGAIN = 60 -- the same zone stays quiet this long
 local GATE_COLOR = Color3.fromRGB(150, 220, 255)
 local PAD_COLOR = Color3.fromRGB(150, 240, 180)
 local FILL = Color3.fromRGB(255, 190, 120)
@@ -54,7 +54,6 @@ local bannerTitle: TextLabel? = nil
 local bannerLine: TextLabel? = nil
 local bannerScale: UIScale? = nil
 local bannerRun = 0
-local bannerAt: { [string]: number } = {}
 
 -- A short sign in the upper middle. Other modules may use it as well (tides, sites). subtitle may be nil.
 function FlightHud.showBanner(title: string, subtitle: string?, color: Color3?)
@@ -75,21 +74,6 @@ function FlightHud.showBanner(title: string, subtitle: string?, color: Color3?)
 			root.Visible = false
 		end
 	end)
-end
-
-local function zoneBanner(id: string?)
-	local spot = if id then Sites.spots.byId[id] else nil
-	if id == nil or spot == nil or os.clock() < (bannerAt[id] or 0) then
-		return
-	end
-	bannerAt[id] = os.clock() + BANNER_AGAIN
-	local _, locked = FlightController.getZone()
-	-- Zones of the space design have a second line; another place in the config would do as well.
-	local module = Shared.Config:FindFirstChild("SpaceZones")
-	local zones = if module then (require :: any)(module) else nil
-	local zone = if zones then zones.byId[id] else nil
-	local line = if locked then Strings.get("flight.zoneLocked") elseif zone then zone.greeting else nil
-	FlightHud.showBanner(if spot.hidden then "???" else spot.name, line)
 end
 
 -- Building ------------------------------------------------------------------------
@@ -426,10 +410,11 @@ function FlightHud.start()
 				return rank(a, from) < rank(b, from)
 			end)
 			for _, mark in sorted do
-				if mark.kind == "pad" then
+				local isFar = mark.kind == "pad" and State.isInSpace() and (mark.position - from).Magnitude > PAD_NEAR
+				if mark.kind == "pad" and not isFar then
 					pads += 1
 				end
-				if mark.kind == "gate" or pads <= 2 then
+				if mark.kind == "gate" or (pads <= 2 and not isFar) then
 					table.insert(list, mark)
 				end
 			end
@@ -539,7 +524,6 @@ function FlightHud.start()
 			frame = RunService.PreRender:Connect(onFrame)
 		end
 	end)
-	FlightController.zoneChanged:Connect(zoneBanner)
 	FlightController.siteReached:Connect(function(siteId: string)
 		local site = Sites.byId[siteId]
 		if site then

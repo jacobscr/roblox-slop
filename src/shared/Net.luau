@@ -174,6 +174,64 @@ local list: { Types.RemoteDef } = {
 		rate = { calls = 4, per = 2 },
 	},
 	{
+		name = "Flight.Board",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "padId", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 3, per = 3 },
+	},
+	{ name = "Flight.Leave", kind = "function", direction = "C2S", args = {}, rate = { calls = 4, per = 2 } },
+	{
+		name = "Flight.Enter",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "siteId", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 3, per = 3 },
+	},
+	{ name = "Flight.Exit", kind = "function", direction = "C2S", args = {}, rate = { calls = 3, per = 3 } },
+	{
+		name = "Flight.Land",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "padId", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 6, per = 3 },
+	},
+	{
+		name = "Flight.Autopilot",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "siteId", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 3, per = 3 },
+	},
+	{ name = "Flight.Home", kind = "function", direction = "C2S", args = {}, rate = { calls = 5, per = 5 } },
+	{
+		name = "Flight.State", -- the server moved or ended the flight
+		kind = "event",
+		direction = "S2C",
+		args = { { name = "info", type = "table" } }, -- { reason = "corrected" | "warped" | "ended", position?, look? }
+	},
+	{ name = "Space.FeedWhale", kind = "function", direction = "C2S", args = {}, rate = { calls = 3, per = 3 } },
+	{
+		name = "Space.Photo",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "id", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 3, per = 3 },
+	},
+	{
+		name = "Space.Wormhole",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "id", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 3, per = 3 },
+	},
+	{
+		name = "Space.State", -- kind = "race" | "dust" | "hole" | "whale"; the fields are in SpaceController
+		kind = "event",
+		direction = "S2C",
+		args = { { name = "info", type = "table" } },
+	},
+	{
 		name = "Data.Sync",
 		kind = "event",
 		direction = "S2C",

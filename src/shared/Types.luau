@@ -100,6 +100,12 @@ export type Profile = {
 	stamps: { [string]: boolean }, -- hidden catch spots this player has found, by spot id
 	residents: { [string]: ResidentState }, -- by resident id; missing = never accepted
 	capsules: { day: number, sites: { [string]: number } }, -- golden capsules found on that UTC day, as bits
+	landed: { [string]: boolean }, -- sites where the player has landed by rocket or star map
+	space: {
+		photos: { [string]: boolean }, -- photo spots taken
+		holes: { [string]: boolean }, -- wormhole ends touched: "<id>:a" and "<id>:b"
+		races: { [string]: { day: number, medal: number, best: number } }, -- medal of that UTC day 0..3, best time ever
+	},
 }
 
 -- Config types -------------------------------------------------------------

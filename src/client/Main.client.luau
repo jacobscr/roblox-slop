@@ -22,6 +22,10 @@ local ORDER = {
 	"AlienPresenter", -- listens to CatchController
 	"CatchController",
 	"RemoteCatchController",
+	"EntryFxController",
+	"FlightController", -- listens to CatchController
+	"FlightCameraController", -- listens to FlightController
+	"RemoteRocketController",
 	"CompanionController",
 	"GuideController",
 	"SightingController", -- listens to CatchController
@@ -29,6 +33,8 @@ local ORDER = {
 	"HiddenSpotController",
 	"ToyController", -- asks CatchController and TravelController
 	"ShardController",
+	"SpaceController", -- asks FlightController
+	"SpaceSceneController", -- draws what SpaceController knows
 	"ResidentController",
 	"TownsfolkController",
 	"WildlifeController",

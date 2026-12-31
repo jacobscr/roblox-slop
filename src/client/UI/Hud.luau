@@ -29,6 +29,8 @@ local COUNT_TIME = 0.4
 
 local Hud = {}
 
+local row: Frame? = nil
+
 type Pill = { root: Frame, label: TextLabel, border: UIStroke, motion: UIScale }
 
 local function newPill(parent: Frame, name: string, glyph: string, order: number): Pill
@@ -77,6 +79,11 @@ local function startBuddy()
 	draw()
 end
 
+-- The row in the top right corner, after start. TideClock puts its pill there.
+function Hud.getRow(): Frame?
+	return row
+end
+
 function Hud.start()
 	local gui = Kit.screen("Hud", Kit.Order.hud)
 	local root = Kit.box(gui, {
@@ -92,6 +99,7 @@ function Hud.start()
 
 	local values = Kit.box(root, { name = "Values", size = UDim2.new(1, 0, 0, ROW_HEIGHT) })
 	C.list(values, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
+	row = values
 	local sky = newPill(values, "Sky", "", 0)
 	local pack = newPill(values, "Backpack", Kit.iconGlyph("pack"), 1)
 	local stardust = newPill(values, "Stardust", Kit.iconGlyph("stardust"), 2)
@@ -194,7 +202,8 @@ function Hud.start()
 		sky.border.Color = if weatherId then Conditions.weather.byId[weatherId].color else Kit.Color.ink
 		local step = State.getTutorialStep()
 		local learning = step > 0 and step < 6
-		sky.root.Visible = State.getConditions() ~= nil and not (learning and Kit.isSmall())
+		-- No day and no night in space: TideClock stands here instead.
+		sky.root.Visible = State.getConditions() ~= nil and not (learning and Kit.isSmall()) and not State.isInSpace()
 	end
 
 	local function drawTreat()

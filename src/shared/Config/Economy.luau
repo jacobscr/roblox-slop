@@ -53,6 +53,16 @@ local spotRewards: { [string]: number } = {
 	hollow_cave = 2000,
 	lake_holes = 4000,
 	lake_ridge = 4000,
+	space_open = 150,
+	space_orbit_pompom = 150,
+	space_harbour = 150,
+	space_nebula = 400,
+	space_asteroids = 400,
+	space_comet = 1000,
+	space_orbit_glimmer = 1000,
+	space_lost_moon = 500,
+	space_aurora = 2000,
+	space_deep = 2000,
 }
 
 local siteRewards: { [string]: number } = {
@@ -60,6 +70,7 @@ local siteRewards: { [string]: number } = {
 	pompom_dunes = 2500,
 	glimmer_hollow = 6000,
 	glimmer_lake = 12000,
+	starsea = 8000,
 }
 
 return Freeze.deep({

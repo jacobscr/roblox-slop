@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Shards = require(Shared.Config.Shards)
+local SpaceZones = require(Shared.Config.SpaceZones)
 local Treats = require(Shared.Config.Treats)
 
 local Net = require(script.Parent.Parent.Net) :: any
@@ -29,6 +30,7 @@ local rgb = Color3.fromRGB
 local MAX_VISIBLE = 40
 local VIEW_RADIUS = 110
 local NEAR_RADIUS = 45 -- farther shards turn only every third frame
+local SPACE_VIEW, SPACE_NEAR, SPACE_SCALE = 600, 200, 3 -- a ship comes at 90 to 400 studs per second
 local SCAN_SECONDS = 0.25
 local PICKUP_HEIGHT = 6.5
 local FLY_SECONDS = 0.24
@@ -80,6 +82,7 @@ local started = false
 local clock = 0
 local frame = 0
 local calm = false
+local inSpace = false -- the last list came from the Starsea
 local nextScan, nextSend, nextGlint = 0, 0, 0
 local items: { [string]: Item } = {}
 local visible: { Item } = {}
@@ -309,7 +312,7 @@ local function putItem(key: string, id: number, capsule: boolean, kind: string, 
 		capsule = capsule,
 		kind = kind,
 		position = position,
-		scale = if def and not capsule then def.scale else 1,
+		scale = (if def and not capsule then def.scale else 1) * (if inSpace then SPACE_SCALE else 1),
 		awayUntil = 0,
 		diesAt = math.huge,
 		blockedUntil = 0,
@@ -347,7 +350,8 @@ local function addInfos(list: any)
 	end
 end
 
-local function onSync(_siteId: any, list: any, open: any)
+local function onSync(siteId: any, list: any, open: any)
+	inSpace = siteId == SpaceZones.siteId
 	for _, item in table.clone(visible) do
 		hide(item)
 	end
@@ -506,7 +510,7 @@ local function scan(viewer: Vector3)
 			continue
 		end
 		item.distance = (item.position - viewer).Magnitude
-		if item.state == "idle" and isPresent(item) and item.distance < VIEW_RADIUS then
+		if item.state == "idle" and isPresent(item) and item.distance < (if inSpace then SPACE_VIEW else VIEW_RADIUS) then
 			table.insert(candidates, item)
 		elseif item.state == "idle" then
 			hide(item)
@@ -539,7 +543,7 @@ local function updateItem(item: Item, parts: { BasePart }, index: number, root: 
 		pose(item, parts, CFrame.new(position) * CFrame.Angles(0, item.phase + item.flight * 6, 0), factor)
 		return
 	end
-	if item.distance > NEAR_RADIUS and (frame + index) % 3 ~= 0 then
+	if item.distance > (if inSpace then SPACE_NEAR else NEAR_RADIUS) and (frame + index) % 3 ~= 0 then
 		return
 	end
 	if calm then
@@ -556,6 +560,12 @@ local function tryPickup(item: Item, position: Vector3)
 		return
 	end
 	if item.capsule and askingCapsule then
+		return
+	end
+	if inSpace then
+		if (item.position - position).Magnitude <= SpaceZones.shards.pickup then
+			grab(item)
+		end
 		return
 	end
 	local dx, dz = item.position.X - position.X, item.position.Z - position.Z

@@ -21,6 +21,7 @@ local Request = require(script.Parent.Parent.Util.Request)
 local HiddenSpotController = require(script.Parent.Parent.Controllers.HiddenSpotController)
 local AlienCard = require(script.Parent.AlienCard)
 local AlienPane = require(script.Parent.AlienPane)
+local BookStarsea = require(script.Parent.BookStarsea)
 local Celebrate = require(script.Parent.Celebrate)
 local Kit = require(script.Parent.Kit)
 local Windows = require(script.Parent.Windows)
@@ -44,6 +45,7 @@ local list: ScrollingFrame? = nil
 local progress: TextLabel? = nil
 local tabs: { [string]: any } = {}
 local siteReward: Reward? = nil
+local drawStarsea: ((siteId: string) -> ())? = nil
 local sections: { Section } = {}
 local site = Sites.startSite
 local pick: Pick? = nil
@@ -100,7 +102,7 @@ end
 function Book.hasReward(): boolean
 	local profile = State.getProfile()
 	if profile then
-		for _, def in Sites.list do
+		for _, def in Sites.bookList do
 			if siteHasReward(profile, def.id) then
 				return true
 			end
@@ -245,8 +247,11 @@ local function conditionLines(alien: Types.AlienDef, lines: { AlienPane.Line })
 		table.insert(lines, { glyph = Kit.iconGlyph("night"), text = Strings.get("book.hint.night") })
 	end
 	local weather = weatherOf(alien)
+	local tideLine = BookStarsea.tideLine(alien.id)
 	if alien.weatherOnly and weather then
 		table.insert(lines, { glyph = Kit.iconGlyph(weather.id), text = Strings.get("book.hint.weather", { weather = weather.name }) })
+	elseif tideLine then
+		table.insert(lines, tideLine)
 	end
 end
 
@@ -397,6 +402,9 @@ draw = function()
 			drawSection(section, spotId)
 		end
 	end
+	if drawStarsea then
+		drawStarsea(site)
+	end
 	drawPane()
 	-- The focus belongs on the picked card: gaining it picks a card, so any other place would change the choice.
 	for index, spotId in def.spots do
@@ -436,7 +444,7 @@ local function newTab(parent: Instance, def: Types.SiteDef, order: number)
 		text = def.name,
 		textStyle = "small",
 		depth = 4,
-		size = UDim2.new(1 / #Sites.list, -6, 0, TAB_HEIGHT),
+		size = UDim2.new(1 / #Sites.bookList, -6, 0, TAB_HEIGHT),
 		layoutOrder = order,
 		parent = parent,
 		onActivated = function()
@@ -474,7 +482,7 @@ local function build()
 	end)
 	local tabRow = Kit.box(left, { name = "Tabs", size = UDim2.new(1, 0, 0, TAB_HEIGHT + 4) })
 	C.list(tabRow, Enum.FillDirection.Horizontal, 6)
-	for index, def in Sites.list do
+	for index, def in Sites.bookList do
 		newTab(tabRow, def, index)
 	end
 	local holder = Kit.box(left, { name = "Holder", size = UDim2.new(1, 0, 1, -(TAB_HEIGHT + 8)), position = UDim2.fromOffset(0, TAB_HEIGHT + 8) })
@@ -486,11 +494,12 @@ local function build()
 	Kit.onLayout(function()
 		whole.root.LayoutOrder = if Kit.isSmall() and not whole.button.root.Visible then 100 else 1
 	end)
-	for _, def in Sites.list do
+	for _, def in Sites.bookList do
 		for index = #sections + 1, #def.spots do
 			sections[index] = newSection(scroller, index * 10)
 		end
 	end
+	drawStarsea = BookStarsea.attach(scroller, 200) -- below everything else
 	pane = AlienPane.new(right, false, function() end)
 end
 
@@ -516,7 +525,7 @@ end
 
 function Book.start()
 	State.changed:Connect(function(key: string)
-		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "odds" or key == "conditions") then
+		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "odds" or key == "conditions" or key == "space") then
 			draw()
 		end
 	end)

@@ -10,6 +10,7 @@ local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
+local SpaceZones = require(Shared.Config.SpaceZones)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
 local WorldMap = require(script.Parent.WorldMap)
@@ -29,8 +30,17 @@ local flights: { [Player]: { site: string } } = {} -- the busy flag
 local landedAt: { [Player]: number } = {}
 local rng = Random.new()
 
+local rocketMode: ((player: Player) -> string?)? = nil
+
+-- FlightService tells in which mode a rocket is; nil = on foot.
+function TravelService.setRocketCheck(check: (player: Player) -> string?)
+	rocketMode = check
+end
+
+-- Busy for everything on the ground. In space the player may catch and collect.
 function TravelService.isFlying(player: Player): boolean
-	return flights[player] ~= nil
+	local mode = if rocketMode then rocketMode(player) else nil
+	return flights[player] ~= nil or (mode ~= nil and mode ~= "space")
 end
 
 function TravelService.isUnlocked(profile: Types.Profile, siteId: string): boolean
@@ -114,20 +124,21 @@ local function go(player: Player, siteId: unknown): any
 		return { ok = false, error = "invalid" }
 	end
 	local site = Sites.byId[siteId]
-	if site == nil then
+	if site == nil or siteId == SpaceZones.siteId then -- only rockets go to space
 		return { ok = false, error = "invalid" }
 	end
 	local profile = ProfileOps.get(player)
 	if profile == nil then
 		return { ok = false, error = "loading" }
 	end
-	if flights[player] then
+	if flights[player] or (rocketMode and rocketMode(player)) then
 		return { ok = false, error = "flying" }
 	end
 	if not TravelService.isUnlocked(profile, siteId) then
 		return { ok = false, error = "locked" }
 	end
-	if profile.site == siteId then
+	-- From the station the star map leads home, also to the site that is still saved.
+	if profile.site == siteId and WorldMap.placeOf(player, profile) == siteId then
 		return { ok = false, error = "here" }
 	end
 	if os.clock() - (landedAt[player] or -math.huge) < Economy.travel.cooldown then
@@ -165,6 +176,20 @@ local function go(player: Player, siteId: unknown): any
 	end
 	arrived:Fire(player, siteId)
 	return { ok = true, site = siteId }
+end
+
+-- Yields. On foot at the spawn of the saved site; the last way out of a flight.
+function TravelService.placeAtSpawn(player: Player)
+	local character = player.Character
+	local spawnPart = savedSpawn(player)
+	if character == nil or spawnPart == nil then
+		return
+	end
+	streamAround(player, spawnPart.Position)
+	if player.Character == character and spawnPart:IsDescendantOf(Workspace) then
+		place(character, spawnPart)
+		task.spawn(settle, player, character)
+	end
 end
 
 function TravelService.init()

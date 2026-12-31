@@ -358,13 +358,34 @@ end
 
 -- Place --------------------------------------------------------------------
 
+local inSpace = false
+
+function State.isInSpace(): boolean
+	return inSpace
+end
+
+-- Only FlightController calls this. Light, book and weather follow the "site" signal.
+function State.setInSpace(on: boolean)
+	if inSpace == on then
+		return
+	end
+	inSpace = on
+	State.changed:Fire("site")
+	invalidateOdds()
+end
+
+-- Where the player is, "starsea" in space. The saved landing site is profile.site.
 function State.getSite(): string
+	if inSpace and Sites.byId.starsea then
+		return "starsea"
+	end
 	local id = if profile then profile.site else Sites.startSite
 	return if Sites.byId[id] then id else Sites.startSite
 end
 
 -- Only TravelController calls this, once the character stands on the new site.
 function State.setSite(siteId: string)
+	State.setInSpace(false)
 	if profile == nil or profile.site == siteId or Sites.byId[siteId] == nil then
 		return
 	end

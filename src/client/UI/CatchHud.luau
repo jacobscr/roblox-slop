@@ -10,6 +10,7 @@ local Rarities = require(Shared.Config.Rarities)
 
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
+local FlightController = require(script.Parent.Parent.Controllers.FlightController)
 local CatchButton = require(script.Parent.CatchButton)
 local CatchView = require(script.Parent.CatchView)
 local Face = require(script.Parent.Face)
@@ -29,6 +30,7 @@ local TEXT_X = 104
 
 local READY_WIDTH = 270
 local READY_TEXT = 200
+local NUMBERS_HEIGHT = 58 -- units: panel of FlightHud
 
 -- Mood = colour + symbol + word + face.
 type MoodLook = { color: Color3, symbol: string, word: string }
@@ -251,7 +253,9 @@ function CatchHud.start()
 	end
 
 	local function placeReady()
-		ready.Position = UDim2.new(0, CatchButton.centreFor(READY_WIDTH), 1, -14)
+		-- The numbers of the ship stand in the lowest place while flying.
+		local lift = if FlightController.isActive() then (NUMBERS_HEIGHT + 10) * Kit.getScale() else 0
+		ready.Position = UDim2.new(0, CatchButton.centreFor(READY_WIDTH), 1, -14 - lift)
 	end
 
 	local function drawReady(view: CatchView.View)

@@ -29,6 +29,8 @@ function Defaults.profile(): Types.Profile
 		stamps = {},
 		residents = {},
 		capsules = { day = 0, sites = {} },
+		landed = { [Sites.startSite] = true },
+		space = { photos = {}, holes = {}, races = {} },
 	}
 end
 

@@ -33,6 +33,10 @@ local started = false
 local spots: { [string]: Spot } = {}
 local current: string? = nil
 
+-- In a rocket FlightController knows the place. id nil = no spot here.
+export type Override = { id: string?, anchor: () -> CFrame? }
+local override: Override? = nil
+
 local function register(instance: Instance)
 	if not instance:IsDescendantOf(workspace) then
 		return
@@ -102,6 +106,10 @@ local function setCurrent(id: string?)
 end
 
 local function poll()
+	if override then
+		setCurrent(override.id)
+		return
+	end
 	local position = rootPosition(localPlayer)
 	if position == nil then
 		setCurrent(nil)
@@ -123,6 +131,11 @@ local function poll()
 		end
 	end
 	setCurrent(best)
+end
+
+function SpotController.setOverride(value: Override?)
+	override = value
+	poll()
 end
 
 local function pollBuddy()
@@ -176,6 +189,10 @@ end
 
 -- Where the alien stands: ground position, facing the arrival path. nil while the spot is streamed out.
 function SpotController.getAnchor(spotId: string): CFrame?
+	local flying = override
+	if flying and flying.id == spotId then
+		return flying.anchor()
+	end
 	local spot = spots[spotId]
 	if spot == nil then
 		return nil

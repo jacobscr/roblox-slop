@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Rarities = require(Shared.Config.Rarities)
+local Sites = require(Shared.Config.Sites)
 local Stats = require(Shared.Logic.Stats)
 
 local Fx = require(script.Parent.Parent.Util.Fx)
@@ -54,6 +55,11 @@ local function onFrame(deltaTime: number)
 		local anchor = SpotController.getAnchor(ghost.spot)
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
+		-- In space the alien floats in front of the ship of its catcher.
+		local spot = Sites.spots.byId[ghost.spot]
+		if spot and spot.site == "starsea" and root and root:IsA("BasePart") then
+			anchor = root.CFrame * CFrame.new(0, -3, -22)
+		end
 		if
 			anchor == nil
 			or camera == nil

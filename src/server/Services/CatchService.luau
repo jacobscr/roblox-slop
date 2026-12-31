@@ -95,6 +95,13 @@ function CatchService.addRule(rule: SpotRule)
 	table.insert(rules, rule)
 end
 
+-- Ships are not at a ground spot. true or false decides, nil = the normal rule.
+local placeCheck: ((player: Player, spotId: string) -> boolean?)? = nil
+
+function CatchService.setPlaceCheck(check: (player: Player, spotId: string) -> boolean?)
+	placeCheck = check
+end
+
 -- Studio tests only: decides what the player's next lure brings.
 function CatchService.forceNext(player: Player, alienId: string, size: Types.SizeId?, shiny: boolean?, variant: boolean?)
 	assert(RunService:IsStudio() and Aliens.byId[alienId], "forceNext: Studio and a known alien only")
@@ -180,7 +187,11 @@ local function begin(player: Player, spotId: unknown): any
 		-- The token lets a client that lost track close the old catch with Finish(token, {}).
 		return { ok = false, error = "busy", token = current.token }
 	end
-	if profile.site ~= spot.site or not WorldMap.isAtSpot(player, spotId) then
+	local placed = if placeCheck then placeCheck(player, spotId) else nil
+	if placed == nil then
+		placed = profile.site == spot.site and WorldMap.isAtSpot(player, spotId)
+	end
+	if not placed then
 		return { ok = false, error = "far" }
 	end
 	local spotLuck = 0

@@ -11,6 +11,7 @@ local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Conditions = require(Shared.Config.Conditions)
 local Sites = require(Shared.Config.Sites)
+local SpaceZones = require(Shared.Config.SpaceZones)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
 
@@ -57,6 +58,12 @@ function ConditionService.getState(): Types.ConditionsState
 		local def = Conditions.weather.list[(slot + step) % #Conditions.weather.list + 1]
 		nextWeather[def.planet] = nextWeather[def.planet] or step * Conditions.weatherInterval - inSlot
 	end
+	-- The Starsea has tides instead, with a clock of their own.
+	local tide = SpaceZones.tideAt(now)
+	if tide.active then
+		weather[SpaceZones.siteId] = { id = tide.active, left = tide.left }
+	end
+	nextWeather[SpaceZones.siteId] = tide.nextIn
 	return {
 		night = night,
 		phaseLeft = (if night then Conditions.cycleLength else Conditions.dayLength) - inCycle,
@@ -83,6 +90,8 @@ end
 function ConditionService.start()
 	local last = ConditionService.getState()
 	local lastOffset = debugOffset()
+	local planets = table.clone(Sites.planets.list)
+	table.insert(planets, SpaceZones.planet)
 
 	local function step()
 		local state = ConditionService.getState()
@@ -90,7 +99,7 @@ function ConditionService.start()
 		local changed = state.night ~= last.night or offset ~= lastOffset
 		local started: { { id: string, planet: string } } = {}
 		local ended: { { id: string, planet: string } } = {}
-		for _, planet in Sites.planets.list do
+		for _, planet in planets do
 			local before = last.weather[planet.id]
 			local after = state.weather[planet.id]
 			local beforeId = if before then before.id else nil

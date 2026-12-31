@@ -892,6 +892,10 @@ local function watch(pilot: Pilot, deltaTime: number)
 	elseif pilot.mode ~= "site" and pilot.mode ~= "space" then
 		return
 	end
+	local profile = ProfileOps.get(player)
+	if profile then -- the rocket can be bought at the station, from inside of the old one
+		pilot.tier = math.max(pilot.tier, math.clamp(profile.gear.rocket, 0, #Flight.rockets - 1))
+	end
 	local now = os.clock()
 	local at = hull.CFrame
 	local position = at.Position

@@ -69,7 +69,7 @@ return function(t: any)
 	t.near(weight, 100, 1e-9, "base weights sum to 100")
 
 	-- Aliens.
-	t.eq(#Aliens.list, 42, "42 aliens")
+	t.eq(#Aliens.list, 62, "62 aliens")
 	local names: { [string]: boolean } = {}
 	local looks: { [string]: boolean } = {}
 	local hardCount = 0
@@ -99,7 +99,7 @@ return function(t: any)
 			hardCount += 1
 		end
 	end
-	t.eq(hardCount, 2, "two hard aliens")
+	t.eq(hardCount, 3, "three hard aliens")
 
 	-- Bubble Meadow has weighted pools: the weights name exactly the pool, and everyone has a home.
 	local meadow = Sites.byId.pompom_meadow

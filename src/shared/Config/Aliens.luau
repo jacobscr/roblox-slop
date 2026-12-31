@@ -1,9 +1,10 @@
 --!strict
--- All 42 species. Order per site: 3 common, 2 uncommon, 2 rare, 2 epic, 1 legendary, (1 mythic).
+-- All 62 species. Order per site: 3 common, 2 uncommon, 2 rare, 2 epic, 1 legendary, (1 mythic).
 -- `spots` is the single source for the spot pools (Sites.luau derives them from here).
 
 local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
+local SpaceAliens = require(script.Parent.SpaceAliens)
 
 local rgb = Color3.fromRGB
 
@@ -859,6 +860,10 @@ local list: { Types.AlienDef } = {
 		},
 	},
 }
+
+for _, def in SpaceAliens.list do
+	table.insert(list, def)
+end
 
 local byId: { [string]: Types.AlienDef } = {}
 for _, def in list do

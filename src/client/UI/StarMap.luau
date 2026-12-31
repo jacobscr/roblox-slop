@@ -14,6 +14,7 @@ local Index = require(Shared.Logic.Index)
 local Types = require(Shared.Types)
 
 local State = require(script.Parent.Parent.State)
+local FlightController = require(script.Parent.Parent.Controllers.FlightController)
 local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local Kit = require(script.Parent.Kit)
 local PlanetArt = require(script.Parent.PlanetArt)
@@ -38,7 +39,11 @@ local loop = 0 -- only the newest clock runs, also after a quick close and reope
 
 local function fly(site: Types.SiteDef)
 	Windows.close(NAME)
-	task.spawn(TravelController.go, site.id)
+	if FlightController.isActive() then
+		task.spawn(FlightController.autopilot, site.id)
+	else
+		task.spawn(TravelController.go, site.id)
+	end
 end
 
 local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number): SiteRow

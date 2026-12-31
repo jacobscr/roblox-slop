@@ -71,7 +71,7 @@ local function siteOf(instance: Instance): string?
 	if world == nil then
 		return nil
 	end
-	for _, site in Sites.list do
+	for _, site in Sites.bookList do
 		local folder = world:FindFirstChild(site.id)
 		if folder and instance:IsDescendantOf(folder) then
 			return site.id
@@ -232,23 +232,24 @@ local function sync(player: Player)
 		return
 	end
 	local now = os.clock()
+	local site = WorldMap.placeOf(player, profile)
 	local mine = taken[player] or {}
 	local list: { ShardInfo } = {}
 	for id, shard in shards do
 		local back = mine[id]
-		if shard.site ~= profile.site or (shard.expiresAt and (shard.expiresAt <= now or back)) then
+		if shard.site ~= site or (shard.expiresAt and (shard.expiresAt <= now or back)) then
 			continue
 		end
 		table.insert(list, infoOf(shard, now, back))
 	end
-	local mask = capsuleMask(player, profile, profile.site)
+	local mask = capsuleMask(player, profile, site)
 	local open: { Capsule } = {}
-	for _, capsule in capsules[profile.site] or {} do
+	for _, capsule in capsules[site] or {} do
 		if not Shards.hasSlot(mask, capsule.slot) then
 			table.insert(open, capsule)
 		end
 	end
-	NetPort.fire(player, "Shard.Sync", profile.site, list, open)
+	NetPort.fire(player, "Shard.Sync", site, list, open)
 end
 
 local function syncAll()
@@ -270,6 +271,18 @@ local function takeFromBucket(player: Player, now: number): boolean
 	end
 	bucket.left -= 1
 	return true
+end
+
+local reachCheck: ((player: Player, position: Vector3) -> boolean?)? = nil
+
+-- Ships are fast and far-reaching. true or false decides, nil = the normal rule.
+function ShardService.setReachCheck(check: (player: Player, position: Vector3) -> boolean?)
+	reachCheck = check
+end
+
+local function canReach(player: Player, root: BasePart, position: Vector3, reach: number): boolean
+	local decided = if reachCheck then reachCheck(player, position) else nil
+	return if decided ~= nil then decided else (position - root.Position).Magnitude <= reach
 end
 
 -- Answers `got` and `missed` as lists of { id, left }; left is the time until the shard is back,
@@ -294,6 +307,7 @@ local function collect(player: Player, ids: unknown): any
 		return { ok = false, error = "far" }
 	end
 	local now = os.clock()
+	local site = WorldMap.placeOf(player, profile)
 	local mine = taken[player]
 	if mine == nil then
 		mine = {}
@@ -310,12 +324,12 @@ local function collect(player: Player, ids: unknown): any
 		end
 		local shard = shards[id]
 		local back = mine[id]
-		if shard == nil or shard.site ~= profile.site or (shard.expiresAt and shard.expiresAt <= now) then
+		if shard == nil or shard.site ~= site or (shard.expiresAt and shard.expiresAt <= now) then
 			table.insert(missed, { id = id, left = GONE })
 		elseif back and back > now then
 			-- Also the second mention of an id inside one request.
 			table.insert(missed, { id = id, left = if shard.expiresAt then GONE else back - now })
-		elseif (shard.position - root.Position).Magnitude > N.reach then
+		elseif not canReach(player, root, shard.position, N.reach) then
 			problem = "far"
 			table.insert(missed, { id = id, left = LATER })
 		elseif not takeFromBucket(player, now) then
@@ -347,7 +361,7 @@ local function collectCapsule(player: Player, slot: unknown): any
 	if TravelService.isFlying(player) then
 		return { ok = false, error = "flying" }
 	end
-	local site = profile.site
+	local site = WorldMap.placeOf(player, profile)
 	local capsule: Capsule? = nil
 	for _, entry in capsules[site] or {} do
 		if entry.slot == slot then
@@ -362,7 +376,7 @@ local function collectCapsule(player: Player, slot: unknown): any
 		return { ok = false, error = "claimed" }
 	end
 	local root = WorldMap.root(player)
-	if root == nil or (root.Position - capsule.position).Magnitude > N.capsuleReach then
+	if root == nil or not canReach(player, root, capsule.position, N.capsuleReach) then
 		return { ok = false, error = "far" }
 	end
 
@@ -406,7 +420,7 @@ function ShardService.spawnCluster(siteId: string, position: Vector3, count: num
 	if #infos > 0 then
 		for _, player in Players:GetPlayers() do
 			local profile = ProfileOps.get(player)
-			if profile and profile.site == siteId then
+			if profile and WorldMap.placeOf(player, profile) == siteId then
 				NetPort.fire(player, "Shard.Spawn", siteId, infos)
 			end
 		end

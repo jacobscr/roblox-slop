@@ -3,6 +3,7 @@
 
 local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
+local SpaceZones = require(script.Parent.SpaceZones)
 
 local rgb = Color3.fromRGB
 
@@ -31,6 +32,10 @@ local weatherList: { Types.WeatherDef } = {
 
 local weatherById: { [string]: Types.WeatherDef } = {}
 for _, def in weatherList do
+	weatherById[def.id] = def
+end
+-- The tides of the Starsea have their own clock (SpaceZones.tideAt), so they are not in the list.
+for _, def in SpaceZones.weather do
 	weatherById[def.id] = def
 end
 

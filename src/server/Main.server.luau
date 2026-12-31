@@ -28,6 +28,8 @@ local SERVICES = {
 	"SightingService", -- MeteorService asks it who is on a site
 	"MeteorService",
 	"HiddenSpotService",
+	"FlightService", -- after TravelService and CatchService, it hooks into both
+	"SpaceService", -- after FlightService, ShardService and HiddenSpotService
 	"DebugService", -- does nothing outside Studio
 	"DataService",
 }

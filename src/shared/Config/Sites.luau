@@ -5,6 +5,7 @@
 local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
 local Aliens = require(script.Parent.Aliens)
+local SpaceZones = require(script.Parent.SpaceZones)
 local WorldEvents = require(script.Parent.WorldEvents)
 
 local rgb = Color3.fromRGB
@@ -319,8 +320,19 @@ for _, site in list do
 	spotById[id] = { id = id, site = site.id, name = "Sighting", pool = pool }
 end
 
+-- The Starsea is a place, but not a landing site: only in byId, never in the lists.
+byId[SpaceZones.siteId] = SpaceZones.site
+planetById[SpaceZones.siteId] = SpaceZones.planet
+lighting[SpaceZones.siteId] = { day = SpaceZones.lighting, night = SpaceZones.lighting }
+for _, def in SpaceZones.spots.list do
+	spotById[def.id] = def
+end
+local bookList: { Types.SiteDef } = table.clone(list)
+table.insert(bookList, SpaceZones.site)
+
 return Freeze.deep({
 	list = list,
+	bookList = bookList, -- list and the Starsea; for the alien book and everything that needs every place
 	byId = byId,
 	spots = { list = spotList, byId = spotById },
 	planets = { list = planetList, byId = planetById },

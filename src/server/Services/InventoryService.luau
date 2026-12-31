@@ -87,7 +87,7 @@ local function sell(player: Player, uList: unknown): any
 	if profile == nil then
 		return { ok = false, error = "loading" }
 	end
-	if not WorldMap.isAtKiosk(player, profile.site) then
+	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile)) then
 		return { ok = false, error = "far" }
 	end
 	local list = (uList :: any) :: { unknown }
@@ -112,7 +112,7 @@ local function sellAll(player: Player): any
 	if profile == nil then
 		return { ok = false, error = "loading" }
 	end
-	if not WorldMap.isAtKiosk(player, profile.site) then
+	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile)) then
 		return { ok = false, error = "far" }
 	end
 	local companion = profile.companion

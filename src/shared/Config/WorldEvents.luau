@@ -25,6 +25,7 @@ local discoveryRewards: { [string]: number } = {
 	pompom_dunes = 400,
 	glimmer_hollow = 1000,
 	glimmer_lake = 2000,
+	starsea = 1000, -- the Lost Moon
 }
 
 return Freeze.deep({
