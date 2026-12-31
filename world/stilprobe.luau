@@ -47,7 +47,7 @@ function Sample.build(_options: any): any
 		},
 		slots = {
 			ground = look(40, M.Grass, 12, rgb(104, 118, 58)),
-			dry = look(41, M.Grass, 12, rgb(146, 134, 74)),
+			dry = look(41, M.Grass, 12, rgb(118, 112, 60)),
 			moss = look(42, M.LeafyGrass, 10, rgb(74, 92, 50)),
 			slope = look(43, M.Sandstone, 16, rgb(150, 118, 84)),
 			band = look(44, M.Slate, 14, rgb(92, 76, 66)),
@@ -221,7 +221,7 @@ function Sample.scatter(context: any, parent: Instance)
 						local low, slope = settle(context, x, z, if rock then reachOf(kind[1], scale) else math.min(own * 0.3, 1.6))
 						local up = Vector3.yAxis:Lerp(if rock then slope else normal, if rock then 0.85 else kind[5] or 0.5).Unit
 						if rock then
-							low = at:Lerp(low, 0.35) - up * (if string.find(kind[1], "^boulder") then heightOf(kind[1]) * 0.28 else 0.5) * scale
+							low = at:Lerp(low, 0.35) - up * (if string.find(kind[1], "^boulder") then heightOf(kind[1]) * 0.4 else 0.5) * scale
 						end
 						put(parent, kind[1], Kit.alignUp(low, up, rng:NextNumber(0, math.pi * 2)), scale, false)
 						count += 1
@@ -273,13 +273,13 @@ function Sample.air(context: any, parent: Instance)
 	for index = 1, 9 do
 		emitter("Drops", v3(9 + (index - 5) * 1.6, 43 - (index * 5) % 7, -53), v3(1, 0.5, 0.5), {
 			Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 2.3 + (index * 7) % 5 * 0.83, Lifetime = NumberRange.new(1, 1.5), Speed = NumberRange.new(0, 6), EmissionDirection = Enum.NormalId.Back,
-			Acceleration = v3(0, -44, 0), Orientation = Enum.ParticleOrientation.VelocityParallel, SpreadAngle = Vector2.new(3, 3), LightInfluence = 1, Squash = NumberSequence.new(2.4), ZOffset = 1.5,
+			Acceleration = v3(0, -44, 0), Orientation = Enum.ParticleOrientation.VelocityParallel, SpreadAngle = Vector2.new(3, 3), LightInfluence = 1, Squash = NumberSequence.new(-1.8), ZOffset = 1.5,
 			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1.7) }), Color = ColorSequence.new(rgb(236, 244, 242)),
 			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(0.7, 0.55), NumberSequenceKeypoint.new(1, 1) }),
 		})
 	end
 	emitter("Mist", v3(9, 2, -49), v3(16, 3, 8), {
-		Texture = soft, Rate = 13, Lifetime = NumberRange.new(2.5, 4.5), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(50, 50), Acceleration = v3(0, 0.8, 1.6),
+		Texture = soft, Rate = 20, Lifetime = NumberRange.new(2.5, 4.5), Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(50, 50), Acceleration = v3(0, 0.8, 1.6),
 		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 4), NumberSequenceKeypoint.new(1, 13) }), Color = ColorSequence.new(rgb(232, 240, 240)), LightInfluence = 1,
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(1, 1) }), RotSpeed = NumberRange.new(-12, 12), Rotation = NumberRange.new(0, 360),
 	})
@@ -299,7 +299,12 @@ Sample.items = {
 	{ name = "cliff_tall", x = 40, z = -57, y = -4, yaw = 168, scale = v3(1.05, 1.24, 1.4) },
 	{ name = "cliff_wide", x = 74, z = -52, y = -3, yaw = 186, scale = v3(1.5, 1.3, 1.5) },
 	{ name = "cliff_wide", x = 108, z = -54, y = -2, yaw = 164, scale = v3(1.4, 0.95, 1.4) },
-	{ name = "rock_arch", x = 66, z = -14, yaw = 188, lift = -3, scale = 1.45 },
+	{ name = "cliff_back", x = -74, z = -58.5, y = -3, yaw = 183, scale = v3(1.05, 1.00, 1) },
+	{ name = "cliff_back", x = -36, z = -58.0, y = -3, yaw = 178, scale = v3(1.05, 1.28, 1) },
+	{ name = "cliff_back", x = 33, z = -59.0, y = -3, yaw = 183, scale = v3(1.05, 1.00, 1) },
+	{ name = "cliff_back", x = 66, z = -57.0, y = -3, yaw = 177, scale = v3(1.05, 0.95, 1) },
+	{ name = "cliff_back", x = 98, z = -58.0, y = -3, yaw = 182, scale = v3(1.05, 0.90, 1) },
+	{ name = "rock_arch", x = 73, z = -14, yaw = 188, lift = -3, scale = 1.45 },
 	{ name = "rock_tower", x = -66, z = -12, yaw = 200, lift = -2, scale = 1.15 },
 	{ name = "waterfall_lip", x = 9, z = -56, y = 42.5, yaw = 180, scale = 1.3 },
 	{ name = "plunge_stones", x = 9, z = -48, y = -1.5, yaw = 180, scale = 1.2 },
@@ -315,7 +320,7 @@ Sample.items = {
 	{ name = "outcrop_b", x = 25, z = 24, yaw = 100 },
 	{ name = "boulder_medium", x = 33, z = 17, yaw = 200, lift = -2.4 },
 	{ name = "boulder_large", x = -30, z = 106, yaw = 140, lift = -4, scale = 0.7 },
-	{ name = "boulder_medium", x = 68, z = 66, yaw = 20, lift = -4 },
+	{ name = "outcrop_a", x = 70, z = 65, yaw = 215 },
 	-- rock breaking out of the slopes
 	{ name = "outcrop_a", x = 88, z = 72, yaw = 250, scale = 1.2 },
 	{ name = "outcrop_b", x = 97, z = 88, yaw = 230, scale = 1.3 },
@@ -350,6 +355,9 @@ Sample.items = {
 	{ name = "fall_back", x = 9, z = -56, y = 0.6, yaw = 180, solid = false },
 	{ name = "fall_front", x = 9, z = -56, y = 0.6, yaw = 180, solid = false },
 	{ name = "foam", x = 9, z = -56, y = 0.15, yaw = 180, solid = false },
+	{ name = "shore", x = 0, z = 0, y = 0.05, solid = false },
+	{ name = "boulder_small", x = 5.2, z = -57, y = 42.4, yaw = 30, scale = 0.6 },
+	{ name = "boulder_small", x = 13.4, z = -56.5, y = 42, yaw = 200, scale = 0.75 },
 	-- outpost on the terrace, open side to the brook
 	{ name = "shelter", x = 66, z = 24, yaw = 138 },
 	{ name = "mast", x = 84, z = 10, yaw = 20 },
@@ -395,8 +403,13 @@ Sample.groups = {
 	{ x = 94, z = 62, rx = 11, rz = 10, steep = 0.6, kinds = { { "tree_rust", 2, 0.8, 6, 0 }, { "bush_cane", 6, 1, 2.6 }, { "bush_broad", 5, 1, 2.6 }, { "grass_tall", 20, 1, 1.2 }, { "ground_spiky", 6, 1, 1.8 } } },
 	{ x = 106, z = 82, rx = 13, rz = 9, steep = 0.6, kinds = { { "bush_dry", 8, 1.1, 2.6 }, { "grass_tussock", 34, 1.1, 1.3 }, { "flower_umbel", 12, 1, 1.4 }, { "tree_rust_young", 4, 1.2, 3 } } },
 	{ x = 88, z = 98, rx = 10, rz = 8, steep = 0.6, kinds = { { "bush_cane", 6, 1, 2.6 }, { "grass_tall", 22, 1, 1.2 }, { "fern", 8, 1, 1.8 } } },
+	{ x = 122, z = 74, rx = 17, rz = 15, steep = 0.5, kinds = { { "tree_rust", 3, 0.9, 6, 0 }, { "tree_highland_olive", 1, 0.9, 9, 0 }, { "bush_dry", 10, 1.2, 2.8 }, { "bush_cane", 8, 1.1, 2.8 }, { "grass_tussock", 40, 1.2, 1.4 }, { "ground_spiky", 10, 1.1, 1.8 } } },
+	{ x = 118, z = 106, rx = 18, rz = 14, steep = 0.5, kinds = { { "tree_rust", 2, 0.8, 6, 0 }, { "bush_dry", 10, 1.2, 2.8 }, { "grass_tall", 34, 1.2, 1.4 }, { "bush_cane", 8, 1.1, 2.8 } } },
 	{ x = -80, z = 84, rx = 14, rz = 12, steep = 0.6, kinds = { { "bush_dry", 8, 1.1, 2.6 }, { "grass_tussock", 34, 1.1, 1.3 }, { "bush_cane", 6, 1, 2.6 }, { "tree_rust_young", 3, 1.2, 3 } } },
 	{ x = -96, z = 56, rx = 14, rz = 14, steep = 0.6, kinds = { { "tree_moss_young", 4, 1.2, 4, 0 }, { "bush_broad", 8, 1.1, 2.8 }, { "fern", 16, 1, 1.8 }, { "grass_tall", 20, 1, 1.2 } } },
+	-- pebbles across the water's edge
+	{ x = -14, z = 20, rx = 20, rz = 60, low = -0.7, high = 0.7, steep = 0.3, kinds = { { "rubble_cluster", 26, 0.4, 1.6 }, { "boulder_small", 16, 0.4, 1.6 } } },
+	{ x = 4, z = 84, rx = 26, rz = 50, low = -0.7, high = 0.7, steep = 0.3, kinds = { { "rubble_cluster", 30, 0.4, 1.6 }, { "boulder_small", 18, 0.4, 1.6 } } },
 	-- loose stones, thickest at the foot of the rock
 	{ x = -20, z = -40, rx = 60, rz = 7, kinds = { { "boulder_small", 12, 1, 2.4 }, { "rubble_cluster", 9, 1, 3 }, { "boulder_medium", 4, 0.9, 5 } } },
 	{ x = 70, z = -34, rx = 40, rz = 8, kinds = { { "boulder_small", 9, 1, 2.4 }, { "rubble_cluster", 6, 1, 3 }, { "boulder_medium", 3, 0.9, 5 } } },
@@ -409,13 +422,13 @@ Sample.herd = {
 	{ species = "hopper", x = 30, z = 60, yaw = 150, scale = 1.15 },
 	{ species = "hopper", x = 35, z = 57, yaw = 215, scale = 0.9, t = 3 },
 	{ species = "hopper", x = 25, z = 55, yaw = 120, scale = 1, t = 5 },
-	{ species = "hopper", x = -14, z = 78, yaw = 215, scale = 1.1, t = 1 },
+	{ species = "hopper", x = -13, z = 84, yaw = 250, scale = 1.1, t = 1 },
 	{ species = "glider", x = 1, z = 64, y = 14, yaw = 215, roll = 14, moving = true },
 	{ species = "glider", x = 12, z = 40, y = 19, yaw = 200, roll = -10, moving = true, t = 0.9 },
 	{ species = "glider", x = -14, z = 20, y = 24, yaw = 240, roll = 8, moving = true, t = 1.6 },
 } :: { any }
-Sample.clear = { fall_back = 0.22, fall_front = 0.45, foam = 0.35 } :: { [string]: number }
+Sample.clear = { shore = 0.62, fall_back = 0.22, fall_front = 0.45, foam = 0.35 } :: { [string]: number }
 Sample.lights = { rocket = { 16, 1 }, landing_field = { 20, 0.8 }, shelter = { 20, 0.8 }, field_lamp = { 34, 1.8 }, mast = { 14, 1 }, workbench = { 8, 0.6 }, giant = { 16, 0.5 } } :: { [string]: { number } }
-Sample.keep = { { 19, 79, 8 }, { 30, 60, 4 }, { 35, 57, 3 }, { 25, 55, 3 }, { -14, 78, 3 }, { 30, 68, 3 }, { 66, 24, 15 }, { 50, 32, 13 }, { 82, 26, 9 }, { 34, 40, 5 }, { 24, 52, 5 }, { -40, 22, 7 }, { -46, 62, 8 }, { 72, 112, 8 }, { 47, 84, 16 }, { 7, 61, 6 }, { 22, 49, 4 }, { 26, 24, 8 }, { 33, 17, 5 }, { 34, -14, 12 }, { 98, -14, 12 }, { -66, -12, 13 }, { -44, 74, 7 }, { -30, 106, 10 }, { 68, 66, 5 }, { -8, 61, 4 } } :: { any } -- free circles { x, z, radius }
+Sample.keep = { { 19, 79, 8 }, { 30, 60, 4 }, { 35, 57, 3 }, { 25, 55, 3 }, { -13, 84, 4 }, { 30, 68, 3 }, { 66, 24, 15 }, { 50, 32, 13 }, { 82, 26, 9 }, { 34, 40, 5 }, { 24, 52, 5 }, { -40, 22, 7 }, { -46, 62, 8 }, { 72, 112, 8 }, { 47, 84, 16 }, { 7, 61, 6 }, { 22, 49, 4 }, { 26, 24, 8 }, { 33, 17, 5 }, { 41, -14, 13 }, { 105, -14, 12 }, { -66, -12, 13 }, { -44, 74, 7 }, { -30, 106, 10 }, { 68, 66, 5 }, { -8, 61, 4 } } :: { any } -- free circles { x, z, radius }
 
 return Sample

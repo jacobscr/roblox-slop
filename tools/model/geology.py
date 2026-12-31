@@ -617,14 +617,15 @@ def chip(p, at, normal, size, turn=0):
 
 # Broken sandstone in calm planned tones: tops, sides, cracks
 TOP, SIDE, GAP = rgb(190, 165, 125), rgb(150, 125, 95), rgb(85, 70, 60)
+TURF, WET = rgb(112, 112, 74), rgb(88, 76, 62)
 
 
 class Strata:
     """Tilted layers of very different thickness. `faults` (x, lean, shift) move the pile up or down from there on, so that no course
     runs through. `layers`: (thickness, eaten back, dark seam or not), from `start` upwards."""
 
-    def __init__(self, start, layers, dip, seed, faults=(), bite=1.0):
-        self.dip, self.seed, self.faults, self.bite = dip, seed, faults, bite
+    def __init__(self, start, layers, dip, seed, faults=(), bite=1.0, least=0.12):
+        self.dip, self.seed, self.faults, self.bite, self.least = dip, seed, faults, bite, least
         self.starts = np.cumsum([start] + [t for t, *_ in layers[:-1]])
         self.depth = np.array([d for _, d, _ in layers], np.float32)
         self.dark = np.array([bool(x) for *_, x in layers])
@@ -642,7 +643,7 @@ class Strata:
 
     def strength(self, p):
         """Ledges come and go: here deep, there the wall is whole."""
-        return np.clip(0.6 + noise(p, 10, self.seed + 4) * 1.3, 0.12, 1.15)
+        return np.clip(0.6 + noise(p, 10, self.seed + 4) * 1.3, self.least, 1.15)
 
     def eaten(self, p, h, soft=0.16):
         at, depth = [], []
@@ -697,7 +698,7 @@ def outline(x, z, points):
     return np.where(inside, -best, best).astype(np.float32)
 
 
-def quarry(field, strata, low, high, cell, triangles, drop, seed, turf=None, loose=(), relax=1, grain=None, **light):
+def quarry(field, strata, low, high, cell, triangles, drop, seed, turf=None, loose=(), relax=1, grain=None, cover=None, tone=1.0, **light):
     """Like `carve`, for tilted layers and with planned tones: every plane keeps its own value up to its edge."""
     clay = Clay(low, high, cell)
     d = field(clay.p)
@@ -712,7 +713,19 @@ def quarry(field, strata, low, high, cell, triangles, drop, seed, turf=None, loo
         if turf:
             wide = grain or max((high[0] - low[0]) / 14, 0.8)
             refine(ob, up, wide)
-            cut(ob, [turf], only=up, keep_as="turf", least=wide**2 * 2)
+            grow = turf
+            if cover:  # share of the upper faces that is overgrown
+                p = places(ob)
+                flat = [(float(turf(p[list(f.vertices)].mean(0)[None])[0]), f.area) for f in ob.data.polygons if f.normal.z > 0.7]
+                flat.sort()
+                total, line = 0, 0.0
+                for value, area in flat:
+                    total += area
+                    line = value
+                    if total > cover * sum(a for _, a in flat):
+                        break
+                grow = lambda p, line=line: turf(p) - line
+            cut(ob, [grow], only=up, keep_as="turf", least=wide**2 * (0.7 if cover else 2))
         have = len(ob.data.polygons)
         if have <= triangles * 1.02 or attempt == 3:
             break
@@ -740,8 +753,8 @@ def quarry(field, strata, low, high, cell, triangles, drop, seed, turf=None, loo
         c = blend(c, np.array(TOP), np.clip(corner * 2, 0, 1) * 0.35 * (n[:, 2] > -0.2))
         c = blend(c, np.array(GAP), np.clip(-corner * 2.2, 0, 1) * 0.75)
         if turf:
-            c = np.where(grown[:, None], blend(np.array(MOSS), np.array(GRASS), np.clip(0.5 + noise(p, 5, seed) * 0.8, 0, 1)), c)
-        return c
+            c = np.where(grown[:, None], np.array(TURF) * (1 + 0.14 * noise(p, 2.5, seed)[:, None]), c)
+        return c * tone
 
     paint(ob, fn)
     if loose:
@@ -755,7 +768,7 @@ def tumbled(stones, seed):
     return lambda: [piece(at, size, seed * 9 + i, turn, mix(SIDE, TOP, rng.uniform(0.0, 0.5)), 0.05, None, 6) for i, (at, size, turn) in enumerate(stones)]
 
 
-def facing(masses, strata, fallen, triangles, low, high, seed, cracks=(), gone=(), gap=None, cell=0.26, chips=(), uneven=0.9):
+def facing(masses, strata, fallen, triangles, low, high, seed, cracks=(), gone=(), gap=None, cell=0.26, chips=(), uneven=0.9, **more):
     def field(p):
         h = strata.height(p)
         d = None
@@ -779,15 +792,15 @@ def facing(masses, strata, fallen, triangles, low, high, seed, cracks=(), gone=(
             d = smax(d, -chip(p, *values), 0.15)
         return np.maximum(np.maximum(d, p[..., 1] - BACK), SUNK - p[..., 2])
 
-    return quarry(field, strata, low, high, cell, triangles, unseen, seed, growth(seed), tumbled(fallen, seed), reach=5)
+    return quarry(field, strata, low, high, cell, triangles, unseen, seed, None if more else growth(seed), tumbled(fallen, seed) if fallen else (), reach=5, **more)
 
 
 def cliff_wide():
     """30 x 25: a high left shoulder, from there the top breaks down to the right in uneven steps."""
     strata = Strata(-9, [(6, 0, 0), (4.6, 0.2, 0), (0.8, 1.6, 1), (8.6, -0.3, 0), (1.5, 0.8, 0), (2.6, -0.4, 0), (0.7, 1.4, 1), (6.4, 0.3, 0), (1.8, -0.5, 0), (9, 0.2, 0), (9, 0, 0)], (-6, 3), 4, [(-8.4, 0.05, 2.6), (1.0, -0.06, -3.2), (8.4, 0.08, 2.2)])
     masses = [(-5.2, -5.2, 4.6, -12, 25), (2.8, -3.0, 4.6, 7, 20.5), (9.4, -4.4, 3.4, 22, 16.4), (-12.0, -2.4, 3.2, -27, 14.2), (13.8, -1.0, 2.4, 36, 8.6), (-0.4, -6.6, 2.6, 4, 7.4)]
-    cracks = [(-8.6, 0.05, 1, 20, 0.7, 4), (1.0, -0.06, 6, 24, 0.9, 5), (6.6, 0.03, -2, 12, 0.6, 3.5), (-3.4, 0.04, 10, 26, 0.5, 2.5)]
-    gone = [((4.0, -3.6, 13.2), (4.6, 5.0, 4.4), 8), ((-9.2, -5.6, 6.0), (4.2, 4.4, 4.8), -14)]
+    cracks = [(-8.6, 0.05, 1, 12.5, 0.7, 4), (1.0, -0.06, 4, 16, 0.9, 5), (6.6, 0.03, -2, 12, 0.6, 3.5), (-3.4, 0.04, 10, 26, 0.5, 2.5)]
+    gone = [((4.0, -3.6, 13.2), (4.6, 5.0, 4.4), 8), ((-15.4, -3.6, 9.5), (5.0, 6.0, 4.6), -20)]
     fallen = [((-9.5, -7.4, 0.7), (5.4, 4.0, 3.8), (12, 20, 30)), ((-6.2, -8.8, 0.2), (2.6, 2.2, 1.9), (0, 15, 70)), ((9.6, -7.0, 0.3), (3.2, 2.6, 2.4), (24, 0, 10))]
     return facing(masses, strata, fallen, 2700, (-17, -11, SUNK), (17.5, BACK, 28), 4, cracks, gone, chips=[((8.6, -6, 13.5), (0.4, -0.75, 0.5), (12, 9), 10)])
 
@@ -796,7 +809,7 @@ def cliff_tall():
     """40 x 36 with the deep crack: a slab has moved away from the wall, one can squeeze in. Rock closes the crack at the back."""
     strata = Strata(-10, [(8, 0, 0), (2.0, 1.0, 0), (6.4, 0.1, 0), (0.8, 1.7, 1), (3.0, -0.4, 0), (11.5, 0.2, 0), (1.6, 1.3, 0), (3.2, -0.5, 0), (0.8, 1.5, 1), (7.4, 0.2, 0), (2.4, -0.3, 0), (10, 0.3, 0), (9, 0, 0)], (7, 2), 7, [(-14.4, 0.04, -2.4), (-2.6, 0.0, 4.2), (8.4, 0.07, -3.0)])
     masses = [(-9.6, -4.8, 5.6, -8, 31), (-16.4, -3.0, 3.6, -25, 23.5), (4.4, -6.2, 5.4, 6, 35.6), (11.8, -4.4, 4.0, 17, 28.5), (17.0, -1.8, 3.2, 32, 17.5), (-20.0, -1.2, 2.4, -36, 10.5), (9.2, -8.0, 3.2, 12, 11.8), (-12.8, -6.6, 3.0, -14, 7.6), (-2.4, 0.4, 5.0, 0, 29)]
-    cracks = [(-13.4, 0.04, 2, 26, 0.9, 5), (8.4, 0.07, 9, 34, 1.0, 5), (2.2, -0.04, -2, 17, 0.7, 4), (-7.6, 0.03, 14, 33, 0.6, 3)]
+    cracks = [(-13.4, 0.04, 2, 19, 0.9, 5), (8.4, 0.07, 9, 34, 1.0, 5), (2.2, -0.04, -2, 17, 0.7, 4), (-7.6, 0.03, 14, 33, 0.6, 3)]
     gone = [((13.4, -5.0, 19.0), (6.0, 5.5, 6.0), 15), ((-10.4, -6.4, 19.0), (5.0, 4.6, 4.2), -8), ((3.6, -7.6, 26.5), (5.0, 4.4, 3.6), 8)]
     fallen = [((-3.4, -9.8, 0.8), (5.8, 4.6, 4.6), (18, -14, 20)), ((0.6, -11.6, 0.1), (3, 2.6, 2.2), (0, 20, 50)), ((15.0, -8.0, 0.6), (4.6, 3.8, 3.4), (-14, 12, 0)), ((-17, -7.6, 0.2), (3, 2.4, 2.2), (10, 0, 40))]
     line_z, line_x = [-2, 6, 13, 20, 28, 36], [-2.9, -2.2, -3.4, -2.3, -3.1, -1.9]
@@ -819,40 +832,57 @@ def cliff_narrow():
     return facing(masses, strata, fallen, 2600, (-11.5, -11, SUNK), (11.5, BACK, 44), 12, cracks, gone, None, 0.25, [((-4.6, -5.6, 35), (-0.7, -0.5, 0.5), (9, 12), 0)], 0.75)
 
 
-def outcrop(strata, slabs, edge, size, triangles, cell, seed, fallen, cracks):
-    """Tilted slabs break out of a slope: a broken front, the back dips away under the turf. `edge(x)`: where the turf begins."""
+def crag(strata, blocks, size, cell, triangles, seed, fallen=(), cracks=(), uneven=0.2, cover=0.28):
+    """Broken blocks that stand in the ground: walls widen all the way down to 2.4 below the origin, tops are convex.
+    blocks: x, y, half width, half depth, yaw, top, tilt of the top to the right and to the back (degrees), slope of the walls."""
+    floor = -2.4
+
     def field(p):
         h, d = strata.height(p), None
-        worn_back = strata.eaten(p, h, 0.1) + strata.blocks(p[..., 0], h, (2.4, 5), 0.3)
-        for x, y, half, yaw, top_, back in slabs:
-            c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-            e = hew(p, [((s_, -c, 0.16), (x, y, 0)), ((-c, -s_ - 0.25, 0.10), (x - c * half, y - s_ * half, 0)), ((c, s_ - 0.2, 0.12), (x + c * half, y + s_ * half, 0)),
-                        ((c * 0.7 + s_ * 0.6, -0.65, 0.2), (x + c * half * 0.75, y + 0.2, 0)), ((0, 1, 0.1), (x, back, 0))], 0.1) + worn_back
+        for index, (x, y, half, deep, yaw, top_, right, back, wall) in enumerate(blocks):
+            rng = random.Random(seed * 31 + index)
+            sides = []
+            for a, r in ((0, deep), (90, half), (180, deep), (270, half), (rng.uniform(35, 55), (half + deep) * 0.62), (rng.uniform(125, 145), (half + deep) * 0.66), (rng.uniform(215, 235), (half + deep) * 0.6), (rng.uniform(305, 325), (half + deep) * 0.64)):
+                b = math.radians(yaw + a - 90 + rng.uniform(-8, 8))
+                n = (math.cos(b), math.sin(b))
+                sides.append(((*n, wall * rng.uniform(0.6, 1.5)), (x + n[0] * r, y + n[1] * r, top_ * 0.5)))
+            e = hew(p, sides, 0.12)
+            e = e + strata.eaten(p, h, 0.1) * step(0.2, 1.2, p[..., 2]) + strata.blocks(p[..., 0] + p[..., 1] * 0.4, h, (2.5, 6), uneven)
             for a in cracks:
                 e = fissure(e, p, *a)
-            # the upper side is one bare bedding plane and stays whole
-            e = smax(e, hew(p, [((-math.tan(math.radians(strata.dip[0])), -math.tan(math.radians(strata.dip[1])), 1), (x, y, top_)), ((0.25 * (-1 if yaw < 0 else 1), -0.5, 1), (x, y + 0.5, top_ - 0.05))], 0.1), 0.1)
+            tr, tb = math.tan(math.radians(right)), math.tan(math.radians(back))  # one bedding plane, broken off towards two sides
+            lid = hew(p, [((tr, tb, 1), (x, y, top_)), ((tr + 0.55, tb - 0.25, 1), (x + half * 0.35, y, top_ - tr * half * 0.35)), ((tr - 0.35, tb - 0.6, 1), (x, y - deep * 0.35, top_ + tb * deep * 0.35)),
+                          ((tr - 0.5, tb + 0.4, 1), (x - half * 0.4, y + deep * 0.3, top_ + tr * half * 0.4 - tb * deep * 0.3))], 0.12)
+            e = smax(e, lid, 0.12)
             d = e if d is None else np.minimum(d, e)
-        return np.maximum(d, -1.2 - p[..., 2])
+        return np.maximum(d, floor - p[..., 2])
 
-    turf = lambda p: edge(p[..., 0]) + noise(p, size[0] / 3, seed) * size[0] / 5 - p[..., 1]
-    return quarry(field, strata, (-size[0], -size[1], -1.2), (size[0], size[1], size[2]), cell, triangles, lambda c: c[:, 2] < -1.0, seed, turf, tumbled(fallen, seed), grain=size[0] / 3, reach=2.5)
+    turf = lambda p: -noise(p, max(size[0] / 6, 0.9), seed + 3) - 0.6 * noise(p, max(size[0] / 14, 0.5), seed + 8) - 0.05 * p[..., 1]
+    return quarry(field, strata, (-size[0], -size[1], floor), (size[0], size[1], size[2]), cell, triangles, lambda c: c[:, 2] < floor + 0.25, seed, turf, tumbled(fallen, seed) if fallen else (), grain=size[0] / 5, cover=cover, reach=size[2] * 0.4)
 
 
 def outcrop_a():
-    """14 wide, 6 high: three slabs, the left one stands highest."""
-    strata = Strata(-5, [(4, 0, 0), (2.4, 0.1, 0), (0.4, 0.8, 0), (1.0, -0.1, 0), (2.6, 0.15, 0), (0.4, 0.6, 0), (3, 0, 0), (9, 0, 0)], (-9, -24), 3, [(-1.4, 0.1, 0.9), (3.4, 0.1, -0.8)], 0.8)
-    slabs = [(-3.4, -2.6, 3.0, -10, 6.0, 9), (1.4, -1.6, 2.8, 6, 4.3, 8), (4.9, -2.4, 2.2, 18, 2.7, 6)]
-    stones = [((2.2, -3.9, 0.3), (2.0, 1.6, 1.4), (10, 16, 20)), ((3.8, -4.4, 0.1), (1.0, 0.9, 0.7), (0, 0, 60)), ((-6.6, -3.4, 0.2), (1.5, 1.2, 1.1), (14, 0, 0))]
-    return outcrop(strata, slabs, lambda x: 1.8 + 0.25 * x, (8.2, 9.5, 7.6), 640, 0.15, 3, stones, [(-1.0, 0.1, -1, 6, 0.35, 2.5), (-4.2, 0.05, 1.4, 7, 0.25, 1.6)])
+    """14 wide, 6 high: tilted slabs side by side, the left one stands highest; behind they dip into the slope."""
+    strata = Strata(-6, [(6.4, 0, 0), (2.6, 0.15, 0), (0.5, 0.55, 0), (1.9, -0.05, 0), (0.45, 0.5, 0), (3, 0, 0), (9, 0, 0)], (-9, -14), 3, (), 0.6, 0.6)
+    blocks = [(-3.6, 0.8, 2.7, 3.6, -8, 5.6, 9, 20, 0.14), (0.9, 0.6, 2.6, 3.4, 5, 4.1, 9, 19, 0.16), (4.6, 0.0, 2.1, 2.8, 14, 2.5, 10, 17, 0.2)]
+    stones = [((2.4, -4.4, 0.3), (2.0, 1.6, 1.4), (10, 16, 20)), ((4.2, -4.9, 0.1), (1.0, 0.9, 0.7), (0, 0, 60))]
+    return crag(strata, blocks, (9.4, 7.5, 7.8), 0.16, 690, 3, stones, [(-1.3, 0.05, -2, 6, 0.3, 1.8)])
 
 
 def outcrop_b():
     """8 wide, 3.5 high: two slabs, the right one higher."""
-    strata = Strata(-4, [(3.0, 0, 0), (1.9, 0.1, 0), (0.35, 0.6, 0), (4.0, -0.05, 0), (9, 0, 0)], (8, -22), 8, (), 0.7)
-    slabs = [(1.5, -1.8, 2.2, 10, 3.4, 6.2), (-2.1, -1.0, 1.9, -13, 2.0, 5.2)]
-    stones = [((-1.0, -2.6, 0.15), (1.3, 1.0, 0.9), (0, 14, 20)), ((-2.0, -3.0, 0.05), (0.7, 0.6, 0.5), (0, 0, 50))]
-    return outcrop(strata, slabs, lambda x: 0.9 - 0.2 * x, (5.2, 6.4, 4.8), 620, 0.105, 8, stones, [(0.0, -0.1, -1, 4, 0.25, 1.6)])
+    strata = Strata(-4, [(5.4, 0, 0), (0.4, 0.4, 0), (4.0, 0, 0), (9, 0, 0)], (6, -8), 8, (), 0.6, 0.8)
+    blocks = [(1.5, 0.3, 2.0, 2.6, 8, 3.4, -8, 19, 0.16), (-2.1, 0.5, 1.7, 2.2, -10, 2.0, -8, 17, 0.2)]
+    stones = [((-0.8, -3.0, 0.15), (1.3, 1.0, 0.9), (0, 14, 20))]
+    return crag(strata, blocks, (6, 5.2, 5), 0.11, 560, 8, stones, uneven=0.12)
+
+
+def cliff_back():
+    """40 x 34, plain dark wall for the gaps between the facings: a few layers and long cracks, little relief."""
+    strata = Strata(-10, [(9, 0, 0), (7.4, 0.3, 0), (0.9, 1.3, 1), (11.5, -0.1, 0), (1.6, 0.9, 0), (8.2, 0.2, 0), (0.8, 1.2, 1), (12, 0, 0), (9, 0, 0)], (5, 2), 31, [(-5, 0.05, 2.8), (9, -0.04, -2.2)])
+    masses = [(-11.5, -1.6, 8.4, -4, 31), (3.5, -2.4, 7.4, 3, 34), (14.4, -1.4, 5.6, 7, 28.5), (-2.0, 0.0, 12, 0, 29)]
+    cracks = [(-5, 0.05, -2, 30, 0.9, 3.5), (9, -0.04, 2, 33, 0.9, 3.5), (-14, 0.03, 8, 32, 0.6, 2.5), (2.5, 0.02, -2, 17, 0.6, 2.5)]
+    return facing(masses, strata, (), 1150, (-22, -5.5, SUNK), (22, BACK, 37), 31, cracks, cell=0.42, uneven=0.8, tone=0.6)
 
 
 # Free standing rock ------------------------------------------------------------------------------------------------
@@ -861,30 +891,33 @@ def outcrop_b():
 def rock_arch():
     """A natural arch, opening about 30 wide and 24 high. The heavy left leg carries a high shoulder, the span thins out towards the
     slim right leg. The top is a rough path, 6 studs wide at its narrowest."""
-    strata = Strata(-14, [(9, 0, 0), (2.0, 0.9, 0), (11.0, 0.1, 0), (0.9, 1.7, 1), (2.2, -0.4, 0), (1.3, 0.8, 0), (5.2, 0.1, 0), (1.6, -0.4, 0), (0.8, 1.4, 1), (3.6, 0.1, 0), (1.2, 0.7, 0), (8, 0, 0), (9, 0, 0)], (-8, 3), 21, [(-20.5, 0.10, 2.4), (-9.0, -0.15, -2.8), (10.5, 0.12, 2.6)], 0.85)
-    over = [(-38, -3), (-35.5, 3), (-32, 7), (-30.6, 14), (-27.4, 18.5), (-26.6, 27), (-23, 33), (-18.5, 37.2), (-12.6, 36.4), (-10.6, 33.2), (-5.5, 32.2), (-1.5, 30.2), (4.5, 29.6), (8, 30.8), (13, 29.4), (15, 27.6), (19.5, 27.2), (22.4, 22.5), (23.2, 15), (25.8, 9), (30.5, 4.6), (33, -3)]
-    under = [(12.4, -3), (14.2, 2.5), (15.4, 9), (14.4, 14.5), (11.8, 19.4), (8.0, 22.6), (3.4, 24.6), (-1.6, 24.2), (-6.4, 21.4), (-10.6, 17.2), (-13.4, 11), (-14.0, 5), (-16.6, -3)]
+    strata = Strata(-14, [(9, 0, 0), (2.0, 0.35, 0), (11.0, 0, 0), (0.9, 0.8, 1), (2.2, -0.3, 0), (1.3, 0.45, 0), (5.2, 0, 0), (1.6, -0.3, 0), (0.8, 0.7, 1), (3.6, 0.1, 0), (1.2, 0.4, 0), (15, 0, 0), (9, 0, 0)], (-8, 3), 21, [(-20.5, 0.10, 1.6)], 0.95, 0.55)
+    over = [(-41, -4.5), (-36.5, 2.5), (-32, 7), (-30.6, 14), (-27.4, 18.5), (-26.6, 27), (-23, 33), (-18.5, 37.2), (-12.6, 36.4), (-10.6, 33.2), (-5.5, 32.2), (-1.5, 30.2), (4.5, 29.6), (8, 30.8), (13, 29.4), (15, 27.6), (19.5, 27.2), (22.4, 22.5), (23.6, 16), (26.4, 10), (31, 5.4), (35.5, 1), (39, -4.5)]
+    under = [(7.5, -4.5), (11.6, 0.5), (14.4, 4.5), (15.4, 9), (14.4, 14.5), (11.8, 19.4), (8.0, 22.6), (3.4, 24.6), (-1.6, 24.2), (-6.4, 21.4), (-10.6, 17.2), (-13.4, 11), (-13.6, 4), (-11.5, -4.5)]
 
     def field(p):
         x, y, z, h = p[..., 0], p[..., 1], p[..., 2], strata.height(p)
         flat = outline(x[:, 0, :], z[:, 0, :], over + under)[:, None, :]
-        half = np.interp(x, [-34, -24, -14, 0, 6, 14, 22, 30], [5.6, 7.4, 6.4, 4.4, 4.0, 4.6, 5.4, 4.4]) + np.interp(z, [-2, 4, 11, 24, 38], [2.4, 1.3, 0.3, 0, -1.6])
+        half = np.interp(x, [-34, -24, -14, 0, 6, 14, 22, 30], [5.6, 7.4, 6.4, 4.4, 4.0, 4.6, 5.4, 4.4]) + np.interp(z, [-4, 0, 5, 11, 24, 38], [5.2, 3.2, 1.4, 0.4, 0, -1.6])
         middle = np.interp(x, [-34, -20, 0, 14, 30], [1.6, -0.6, 1.3, 0.2, -2.0])
         thick = np.abs(y - middle) - half
-        block = np.floor((x + h * 0.3) / 5.5) * 3 + strata.index(h) // 3  # every corner is knocked off, but not equally
-        lost = 1.1 + 0.9 * np.sin(block * 2.4) + 0.3 * np.sign(y)
+        lost = 1.2 + 0.7 * np.sin(strata.index(h) * 2.4) + 0.5 * noise(p, 9, 3)  # corners are knocked off, layer by layer
         d = np.maximum(np.maximum(flat, thick), (flat + thick) * 0.7071 + lost)
         firm = np.clip(-(np.abs(x - 3) - 12) / 6, 0, 1)  # the thin span loses less
-        d = d + (strata.eaten(p, h) + strata.blocks(x + y * 0.3, h, (4.5, 11), 0.95)) * (1 - 0.45 * firm)
+        d = d + strata.eaten(p, h) * (1 - 0.25 * firm) + strata.blocks(x + y * 0.3, h, (6, 13), 0.8) * (1 - 0.65 * firm)
         d = missing(d, p, h, (-24.5, -8.0, 16.6 - 0.14 * -24.5 - 6), (8.0, 7.0, 6.5), -10, 0.4)
-        for values in ((-20.4, 0.10, 3, 29, 0.9, 5), (-9.2, -0.15, 18, 33, 0.6, 3), (10.4, 0.12, 19, 29, 0.6, 2.5), (21.6, -0.08, 1, 17, 0.7, 3.5)):
+        for values in ((-20.4, 0.10, 3, 29, 0.9, 5), (-9.2, -0.15, 20, 30, 0.45, 2), (21.6, -0.08, 4, 17, 0.6, 3)):
             d = fissure(d, p, *values)
         for values in (((-28, -5.4, 11), (-0.62, -0.68, 0.36), (14, 16), -10), ((23.5, -4.2, 12), (0.72, -0.6, 0.3), (12, 18), 14), ((-13, -5.2, 34), (0.25, -0.7, 0.66), (12, 9), 8), ((14, 4.6, 27), (0.3, 0.7, 0.6), (12, 10), 0)):
             d = smax(d, -chip(p, *values), 0.15)
-        return np.maximum(d, SUNK - z)
+        d = smax(d, -box(p, (11.4, 0, 6.6), (4.0, 30, 5.4), None, 0.2), 0.1)  # no splinters on the slim leg's inner side
+        # rubble has settled round both feet
+        d = np.minimum(d, facets(p, (25.5, -2.0, -2.8), (31, 25, 9.0), 26, 4, 0.5, cut=(0.92, 1)))
+        d = np.minimum(d, facets(p, (-27, -1.0, -3.0), (32, 25, 8.0), 24, 9, 0.5, cut=(0.92, 1)))
+        return np.maximum(d, -3.4 - z)
 
-    stones = [((25.6, -9.4, 1.5), (7.4, 5.6, 5.4), (16, 22, 20)), ((18.6, -8.8, 0.9), (4.8, 4.0, 3.8), (-14, 10, 70)), ((31.8, -7.0, 0.8), (4.6, 3.6, 3.4), (8, -20, 0)), ((21.6, -12.2, 0.4), (3.0, 2.6, 2.2), (0, 14, 30)), ((28.8, -13.0, 0.2), (2.4, 2.0, 1.7), (12, 0, 0)), ((15.0, -10.8, 0.1), (1.8, 1.5, 1.3), (0, 0, 40)), ((34.4, -10, 0.1), (1.6, 1.4, 1.1), (0, 9, 0)), ((13.6, 5.6, 0.7), (3.8, 3.2, 2.9), (0, 18, 15)), ((-15.0, -8.2, 0.2), (2.4, 2.0, 1.8), (0, 12, 60))]
-    return quarry(field, strata, (-39, -11, SUNK), (34, 11, 39.5), 0.34, 3500, lambda c: c[:, 2] < SUNK + 0.25, 21, growth(21), tumbled(stones, 21), reach=6)
+    stones = [((25.6, -9.4, 1.5), (7.4, 5.6, 5.4), (16, 22, 20)), ((18.6, -8.8, 0.9), (4.8, 4.0, 3.8), (-14, 10, 70)), ((31.8, -7.0, 0.8), (4.6, 3.6, 3.4), (8, -20, 0)), ((21.6, -12.2, 0.4), (3.0, 2.6, 2.2), (0, 14, 30)), ((28.8, -13.0, 0.2), (2.4, 2.0, 1.7), (12, 0, 0)), ((15.0, -10.8, 0.1), (1.8, 1.5, 1.3), (0, 0, 40)), ((34.4, -10, 0.1), (1.6, 1.4, 1.1), (0, 9, 0)), ((13.6, 5.6, 0.7), (3.8, 3.2, 2.9), (0, 18, 15)), ((-15.0, -8.2, 0.2), (2.4, 2.0, 1.8), (0, 12, 60)), ((36.6, -3.0, 0.4), (3.0, 2.4, 2.2), (0, 20, 10)), ((33.6, 5.8, 0.6), (3.8, 3.2, 3.0), (12, 0, 50)), ((24.4, 9.0, 0.7), (4.4, 3.6, 3.4), (0, 16, 80)), ((10.6, -6.0, 0.3), (2.6, 2.2, 1.9), (0, 0, 30)), ((8.8, 1.6, 0.0), (1.9, 1.6, 1.4), (10, 0, 0)), ((-37.5, -6.4, 0.3), (3.0, 2.4, 2.2), (10, 0, 20))]
+    return quarry(field, strata, (-43, -15, -3.4), (41, 13, 39.5), 0.36, 3300, lambda c: c[:, 2] < -3.1, 21, growth(21), tumbled(stones, 21), reach=6)
 
 
 def rock_tower():
@@ -920,90 +953,28 @@ def rock_tower():
 # Fallen stones -----------------------------------------------------------------------------------------------------
 
 
-def fallen_block(size, seed, tilt, start, triangles, cell, chips=(), more=(), bite=0.6):
-    """A block from the cliff: parted along its joints, corners knocked off. Its layers came down with it and lie at an angle now."""
-    rng = random.Random(seed)
-    turn = spin(*tilt)
-    pile = lambda p: wavy(p @ turn) + start
-    w, h, z_ = (v / 2 for v in size)
-    sides = []
-    for a in (-90, 0, 90, 180):  # four broken sides, none of them parallel
-        b = math.radians(a + rng.uniform(-13, 13))
-        n = (math.cos(b), math.sin(b), rng.uniform(-0.12, 0.22))
-        sides.append((n, (n[0] * w, n[1] * h, 0)))
-    for a in rng.sample((-45, 45, 135, -135), 2):  # two corners are gone
-        b = math.radians(a + rng.uniform(-10, 10))
-        sides.append(((math.cos(b), math.sin(b), rng.uniform(0.0, 0.3)), (math.cos(b) * w * 1.02, math.sin(b) * h * 1.02, 0)))
-    lid = (rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.02), 1)
-
-    def field(p):
-        q = (p - np.array((0, 0, z_), np.float32)) @ turn
-        d = hew(q, sides + [(lid, (0, 0, z_)), ((0.1, 0, -1), (0, 0, -z_ * 1.5))], 0.08 + size[2] * 0.012)
-        z = pile(p)
-        d = d + bedding(z, 0.1) * bite * min(size[2] / 9, 1) + joints(q[..., 0], z, seed, (3, 7), 30, 0, 0.3) * step(0.8, 0.55, np.abs(q[..., 0]) / w)
-        for values in chips:
-            d = smax(d, -chip(p, *values), 0.12)
-        return np.maximum(d, -0.6 - p[..., 2])
-
-    low, high = (-w * 1.5, -h * 1.5, -0.6), (w * 1.5, h * 1.5, size[2] * 1.35)
-    return carve(field, low, high, cell, triangles, lambda c: c[:, 2] < -0.5, seed, True, pile, loose=debris(more, seed), reach=size[2] * 0.4)
-
-
 def boulder_small():
-    more = [((3.0, -2.0, 0.25), (1.5, 1.2, 1.1), (6, 10, 30))]
-    return fallen_block((5.0, 4.0, 4.0), 26, (7, -12, 0), 18.8, 400, 0.1, (), more, 0.45)
+    strata = Strata(-5, [(6.3, 0, 0), (0.4, 0.4, 0), (4, 0, 0), (9, 0, 0)], (8, -6), 14, (), 0.6, 0.7)
+    return crag(strata, [(0, 0, 2.1, 1.7, 14, 3.5, 7, 6, 0.16)], (4.4, 4, 4.6), 0.1, 360, 14, [((2.9, -1.7, 0.15), (1.4, 1.1, 1.0), (6, 10, 30))], uneven=0.3)
 
 
 def boulder_medium():
-    more = [((5.9, -2.8, 0.5), (3.2, 2.6, 2.4), (8, 14, 20)), ((4.4, -4.4, 0.1), (1.5, 1.3, 1.0), (0, 0, 50))]
-    return fallen_block((9.4, 7.4, 7.2), 26, (9, 19, 0), 10.6, 750, 0.16, [((-2.8, -2.4, 5.2), (-0.62, -0.55, 0.5), (24, 24), -15)], more)
+    strata = Strata(-6, [(8.6, 0, 0), (0.55, 0.45, 1), (8, 0.05, 0), (6, 0.05, 0), (9, 0, 0)], (-11, 5), 26, (), 0.8, 0.6)
+    stones = [((5.6, -3.2, 0.5), (3.0, 2.5, 2.3), (8, 14, 20)), ((3.9, -4.6, 0.1), (1.5, 1.3, 1.0), (0, 0, 50))]
+    return crag(strata, [(-0.4, 0, 3.9, 3.2, -12, 7.2, -9, 6, 0.13), (-3.4, -1.6, 2.4, 2.2, 20, 3.2, -8, 8, 0.2)], (7.8, 6.6, 9), 0.17, 720, 26, stones)
 
 
 def boulder_large():
-    more = [((-9.6, -6.6, 0.9), (5, 4.2, 4), (12, 10, 30)), ((-5.0, -8.2, 0.3), (2.6, 2.2, 1.9), (0, 16, 0)), ((-6.8, -8.6, 0.1), (1.3, 1.1, 0.9), (0, 0, 70))]
-    return fallen_block((15.4, 12, 13), 5, (-10, 15, 0), 5.6, 1050, 0.24, [((4.6, -3.8, 9.4), (0.62, -0.6, 0.45), (40, 40), 12), ((-6.4, 1, 8), (-0.85, 0.1, 0.4), (40, 40), 0)], more)
+    strata = Strata(-8, [(12.6, 0, 0), (0.7, 0.55, 1), (4.6, 0, 0), (0.6, 0.4, 0), (9, 0.1, 0), (9, 0, 0)], (9, -4), 5, (), 0.9, 0.7)
+    stones = [((-8.8, -5.4, 0.9), (4.6, 3.8, 3.6), (12, 10, 30)), ((-5.4, -8.0, 0.3), (2.6, 2.2, 1.9), (0, 16, 0)), ((-7.4, -8.2, 0.1), (1.3, 1.1, 0.9), (0, 0, 70))]
+    return crag(strata, [(0.6, 0.4, 6.2, 5.2, 10, 13.4, 8, 5, 0.13), (-4.4, -2.2, 3.6, 3.4, -18, 6.4, 8, 9, 0.18)], (12, 10.5, 15.5), 0.27, 1000, 5, stones, uneven=0.35)
 
 
 def slab_tilted():
-    """A plate of hard rock slid down and leans on two smaller stones. Its broken rim shows three beds and one slate seam."""
-    rng = random.Random(3)
-    corners = [(8.4, -0.6), (6.6, -3.6), (2.6, -4.4), (0.6, -5.2), (-4.0, -4.2), (-7.4, -2.6), (-8.2, 0.4), (-6.2, 3.4), (-1.4, 3.8), (1.2, 4.8), (5.2, 4.0), (7.0, 1.8)]
-    beds = [(0.90, -1.75, STONE), (0.97, -1.55, STONE), (0.985, -0.95, STONE), (0.93, -0.93, DARK), (0.93, -0.62, DARK), (1.0, -0.6, WARM), (1.0, 0.18, WARM), (0.975, 0.24, WARM), (0.985, 0.95, WARM), (0.955, 1.12, WARM)]
-    bm = bmesh.new()
-    layer = bm.verts.layers.float_color.new("Col")
-    rings = []
-    for index, (scale, z, tone) in enumerate(beds):
-        shift = [random.Random(int(z * 1.4 + 9) * 31 + i).uniform(-0.28, 0.28) for i in range(len(corners))]
-        ring = []
-        for (x, y), out in zip(corners, shift):
-            r = math.hypot(x, y)
-            v = bm.verts.new((x * scale + x / r * out, y * scale + y / r * out, z + (0.05 * x if index == 0 else 0)))
-            worn_ = 1.06 if index == len(beds) - 1 else 1.0
-            v[layer] = (*(min(c * worn_, 1) for c in tone), 1)
-            ring.append(v)
-        rings.append(ring)
-    n = len(corners)
-    for a, b in zip(rings, rings[1:]):
-        for i in range(n):
-            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
-    bm.faces.new(rings[-1])
-    bm.faces.new(rings[0][::-1])
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    slab = k._object("Slab", bm, WARM)
-    up = lambda f: f.normal.z > 0.8
-    refine(slab, up, 1.8)
-    cut(slab, [growth(3)], only=up, keep_as="turf", least=3)
-    layer = slab.data.color_attributes["Col"]
-    marks, n_ = slab.data.attributes["turf"].data, normals(slab)
-    for i, x in enumerate(marks):
-        if x.value < 0:
-            layer.data[i].color = (*mix(MOSS, GRASS, rng.uniform(0.2, 0.7)), 1)
-        elif n_[i, 2] > 0.7:  # weather stains on the open top
-            layer.data[i].color = (*mix(WARM, STONE, rng.uniform(0, 0.7)), 1)
-    slab.data.transform(Matrix.Translation((0, 0, 2.5)) @ Matrix.Rotation(math.radians(-19), 4, "Y") @ Matrix.Rotation(math.radians(8), 4, "X"))
-    props = [((4.8, -0.8, 1.2), (4.8, 4.6, 4.0), (0, -12, 25)), ((1.6, 2.4, 0.5), (3.4, 3.0, 2.8), (0, 8, 70)), ((2.0, -5.0, 0.3), (2.2, 1.8, 1.5), (10, 0, 15)), ((3.8, -5.4, 0.1), (1.1, 1.0, 0.8), (0, 0, 0))]
-    return gather([slab] + debris(props, 33)(), 2.5, ground=0.05)
+    """A thick plate of hard rock came down flat and tipped: its long upper side rises to the right, broken blocks fill the space under it."""
+    strata = Strata(-7, [(8.0, 0, 0), (0.5, 0.45, 1), (6, 0, 0), (9, 0, 0)], (17, -5), 3, (), 0.8, 0.8)
+    stones = [((2.2, -5.2, 0.3), (2.4, 2.0, 1.7), (10, 0, 15)), ((4.2, -5.8, 0.1), (1.2, 1.0, 0.8), (0, 0, 0))]
+    return crag(strata, [(0.6, 0, 7.0, 3.9, 4, 3.4, -17, 5, 0.12), (-3.2, -1.8, 3.4, 2.8, -14, 1.5, -12, 6, 0.2)], (10.5, 7.5, 7.5), 0.17, 760, 3, stones, uneven=0.2)
 
 
 def piece(at, size, seed, turn=None, tone=None, worn=0.0, wet=None, corners=5):
@@ -1096,59 +1067,82 @@ def rubble_cluster():
     return gather(parts, 2, ground=0.05)
 
 
-def flat_stone(at, size, height, seed, wet):
-    """Worn stepping stone: broken outline, a level top."""
-    rng = random.Random(seed)
-    n = rng.choice((7, 8, 9))
-    angles = [(i + rng.uniform(-0.3, 0.3)) / n * TAU for i in range(n)]
-    far = [rng.uniform(0.72, 1.08) for _ in angles]
+def worn_stone(at, size, seed, turn=(0, 0, 0), water=0.2, triangles=90, level=None):
+    """Rolled by the river: round and flattened, but still with a few planes. `at` = middle on the bed. It reaches 1.6 below the water.
+    `level`: flat top at this height."""
+    rng = random.Random(seed * 13 + 1)
     bm = bmesh.new()
-    rings = [[bm.verts.new((at[0] + math.cos(a) * q * w * size[0] / 2, at[1] + math.sin(a) * q * w * size[1] / 2, z + math.cos(a * 2 + seed) * tilt)) for a, w in zip(angles, far)] for q, z, tilt in ((1.12, -1.4, 0), (1.06, height - 0.75, 0.08), (0.98, height - 0.16, 0.03), (0.88, height, 0.02))]
-    for a, b in zip(rings, rings[1:]):
-        for i in range(n):
-            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
-    bm.faces.new(rings[-1])
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    tone = (LIGHT, STONE, WARM, DULL)[seed % 4]
-    ob = k._object("Flat", bm, tone)
+    bmesh.ops.create_icosphere(bm, subdivisions=3 if triangles > 80 else 2, radius=1)
+    planes = [(Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.3, 1))).normalized(), rng.uniform(0.72, 0.88)) for _ in range(5)]
+    for v in bm.verts:
+        n = v.co.normalized()
+        r = (abs(n.x) ** 2.6 + abs(n.y) ** 2.6 + abs(n.z) ** 2.4) ** (-1 / 2.5)
+        c = n * r * (1 + 0.10 * math.sin(n.x * 3.1 + seed) + 0.07 * math.cos(n.y * 4.3 + seed * 2))
+        for normal, reach in planes:
+            over = c.dot(normal) - reach
+            if over > 0:
+                c -= normal * over * 0.85
+        v.co = Vector((c.x * size[0] / 2, c.y * size[1] / 2, c.z * size[2] / 2))
+    bm.transform(Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn[2]), 4, "Z") @ Matrix.Rotation(math.radians(turn[1]), 4, "Y") @ Matrix.Rotation(math.radians(turn[0]), 4, "X"))
+    low = min(v.co.z for v in bm.verts)
+    for v in bm.verts:
+        if level is not None and v.co.z > level - 0.12:
+            v.co.z = level - 0.12 + (v.co.z - level + 0.12) * 0.12
+        if v.co.z < at[2]:  # the buried part goes straight down
+            v.co.z = at[2] + (v.co.z - at[2]) / (low - at[2]) * (water - 1.6 - at[2])
+            out = Vector((v.co.x - at[0], v.co.y - at[1], 0))
+            v.co += out * 0.25 * min((at[2] - v.co.z) / 1.6, 1)
+    ob = k._object("Worn", bm, SIDE)
+    reduce(ob, triangles)
+    dry = np.array(mix(SIDE, TOP, rng.uniform(0.1, 0.75))) * rng.uniform(0.94, 1.03)
 
-    def fn(p, n_):
-        c = np.tile(np.array(tone, np.float32), (len(p), 1))
-        c = blend(c, np.minimum(c * 1.06, 1), step(height - 0.3, height - 0.1, p[:, 2]))
-        return blend(c, c * np.array((0.5, 0.56, 0.58)), step(wet + 0.3, wet - 0.1, p[:, 2]))
+    def fn(p, n):
+        c = blend(np.tile(dry, (len(p), 1)), np.minimum(dry * 1.14, 1), step(0.4, 0.9, n[:, 2]))
+        line = water + 0.4 * max(p[:, 2].max() - water, 0.4)  # the lower third is wet
+        return blend(c, np.tile(np.array(WET), (len(p), 1)), step(line + 0.22, line - 0.12, p[:, 2] + 0.1 * np.sin(p[:, 0] * 2 + seed)))
 
     return paint(ob, fn)
 
 
 def stepping_stones():
-    """Seven stones across a stream, along Y. Tops at 1.0, the water line of the paint is at 0.2."""
-    row = [(-0.6, -14.2, 4.6, 4.0), (0.9, -9.4, 3.8, 3.6), (-0.4, -4.9, 5.0, 3.8), (1.2, -0.2, 3.6, 3.6), (0.2, 4.4, 4.4, 3.8), (-1.3, 9.0, 3.8, 3.4), (-0.4, 13.8, 4.8, 4.2)]
-    parts = [flat_stone((x, y), (w, d), 1.0 + (i % 3 - 1) * 0.06, i + 3, 0.2) for i, (x, y, w, d) in enumerate(row)]
-    for i, (x, y, r) in enumerate(((3.4, -8.0, 1.3), (-3.2, -6.6, 1.0), (3.6, 1.6, 1.5), (4.6, 2.8, 0.8), (-2.6, 5.6, 1.2), (-3.9, 12.0, 1.0))):
-        parts.append(piece((x, y, 0.05), (r * 1.3, r, r * 0.9), 60 + i, None, None, 0, 0.2, 3))
-    return gather(parts, 1.5, ground=0)
+    """Seven stones across a stream, along Y. Tops at about 1.0, water line at 0.2."""
+    row = [(-0.6, -14.2, 5.0, 3.9), (0.9, -9.4, 3.8, 3.4), (-0.5, -4.8, 5.4, 4.0), (1.3, -0.1, 3.7, 3.2), (0.2, 4.4, 4.7, 3.6), (-1.4, 9.0, 3.8, 3.4), (-0.4, 13.8, 5.2, 4.2)]
+    parts = [worn_stone((x, y, 0.1), (w, d, 2.4), i + 3, (0, 0, i * 47 % 60 - 30), 0.2, 110, 1.0 + (i % 3 - 1) * 0.06) for i, (x, y, w, d) in enumerate(row)]
+    for i, (x, y, r, z) in enumerate(((3.2, -8.2, 1.9, 0.1), (-3.6, -6.4, 1.1, 0.1), (3.6, 1.2, 2.0, 0.1), (4.6, 2.6, 1.0, 0.1), (-2.6, 5.4, 1.8, 0.1), (-4.0, 12.0, 1.1, 0.1), (2.7, 13.0, 1.8, 0.15))):
+        parts.append(worn_stone((x, y, z), (r * 1.35, r, r * 0.8), 60 + i, (0, 14, i * 61), 0.2, 44))
+    return gather(parts, 1.5, 24, ground=0)
+
+
+def by_the_water(spots, seed, water=0.3):
+    """Groups of one big stone, middle ones that lean on it and small ones in the gaps. spots: x, y, size, direction."""
+    rng = random.Random(seed)
+    parts = []
+    for g, (x, y, much, way) in enumerate(spots):
+        parts.append(worn_stone((x, y, much * 0.10), (much * 1.45, much, much * 0.66), seed + g * 20, (rng.uniform(-6, 6), rng.uniform(-6, 6), way), water, 104))
+        first = rng.uniform(0, 360)
+        for i in range(3 if much > 3.6 else 2):  # lean against the big one
+            a = math.radians(first + i * rng.uniform(95, 140))
+            m = much * rng.uniform(0.42, 0.52)
+            c, s_ = math.cos(a), math.sin(a)
+            along = math.radians(way)
+            far = 1 / math.sqrt(((c * math.cos(along) + s_ * math.sin(along)) / (much * 0.72)) ** 2 + ((s_ * math.cos(along) - c * math.sin(along)) / (much * 0.5)) ** 2)
+            parts.append(worn_stone((x + c * (far + m * 0.28), y + s_ * (far + m * 0.28), m * 0.30), (m * 1.4, m, m * 0.6), seed + g * 20 + i + 1, (0, 24, math.degrees(a)), water, 56))
+        for i in range(4 if much > 3.6 else 3):
+            a = math.radians(first + 50 + i * rng.uniform(60, 100))
+            m = max(much * rng.uniform(0.17, 0.23), 0.6)
+            parts.append(worn_stone((x + math.cos(a) * much * rng.uniform(0.95, 1.2), y + math.sin(a) * much * rng.uniform(0.75, 0.95), m * 0.2), (m * 1.4, m, m * 0.75), seed + g * 20 + i + 8, (0, 10, rng.uniform(0, 180)), water, 28))
+    return gather(parts, 1.6, 24, ground=0)
 
 
 def river_bank_stones():
-    """A 32 stud row along the water (front = water side). Three groups with gaps, the river laid them long side to the current."""
-    rng = random.Random(4)
-    groups = [(-11.2, 4.4, 4.2), (0.6, 5.2, 5.0), (12.2, 3.4, 3.2)]
-    parts, taken = [], []
-    for g, (x0, wide, most) in enumerate(groups):
-        for rank, (size, count) in enumerate(((most, 1), (most * 0.55, 3), (most * 0.3, 6), (most * 0.17, 5))):
-            done = tries = 0
-            while done < count and tries < 400:
-                tries += 1
-                x = x0 + rng.uniform(-1, 1) * wide * (0.35 + 0.28 * rank)
-                y = rng.uniform(-1, 1) * (0.3 + 0.75 * rank) + (0.5 if rank == 0 else 0)
-                much = size * rng.uniform(0.85, 1.15)
-                if abs(y) > 2.6 or any(math.hypot((x - a) * 0.8, y - b) < (much + r) * 0.42 for a, b, r in taken):
-                    continue
-                taken.append((x, y, much))
-                parts.append(piece((x, y, much * 0.12), (much * 1.45, much * 0.95, much * 0.62), g * 40 + rank * 9 + done, (rng.uniform(-8, 8), rng.uniform(-8, 8), rng.uniform(-24, 24) + 180 * (done % 2)), None, 0.09 if rank < 2 else 0, 0.3, 6 if rank < 2 else 3))
-                done += 1
-    return gather(parts, 1.6, ground=0)
+    """A 32 stud row along the water (front = water side), three groups with gaps. Water line at 0.3."""
+    return by_the_water([(-11.4, 0.3, 3.7, 8), (0.8, 0.2, 4.5, -6), (11.6, 0.1, 3.2, 14)], 4)
+
+
+def plunge_stones():
+    """Stones round the plunge pool, open to the front where the stream leaves. Water line at 0.3."""
+    spots = [(8, 4.8), (62, 3.0), (112, 2.8), (152, 5.0), (203, 3.8), (-32, 3.6)]
+    return by_the_water([(math.cos(math.radians(a)) * 12, math.sin(math.radians(a)) * 9, much, a + 90) for a, much in spots], 17)
 
 
 # Waterfall ---------------------------------------------------------------------------------------------------------
@@ -1289,22 +1283,6 @@ def foam_ring():
     return crisp(k._object("Foam", bm, FOAM), 70)
 
 
-def plunge_stones():
-    """Stones round the plunge pool, open to the front where the stream leaves. The paint's water line is at 0.3."""
-    rng = random.Random(17)
-    parts = []
-    for i, (a, much) in enumerate([(-38, 3.6), (-14, 2.4), (8, 4.8), (31, 3.2), (52, 2.0), (74, 2.8), (104, 2.4), (127, 3.6), (150, 5.2), (176, 2.6), (196, 4.0), (219, 2.2)]):
-        r = 1.0 + rng.uniform(-0.05, 0.08) + much * 0.012
-        x, y = math.cos(math.radians(a)) * 11.5 * r, math.sin(math.radians(a)) * 8.6 * r
-        parts.append(piece((x, y, much * 0.16), (much * 1.3, much, much * 0.85), 200 + i, (rng.uniform(-10, 10), rng.uniform(-10, 10), a + 90 + rng.uniform(-20, 20)), None, 0.07, 0.3, 6))
-        for j in range(2 if much > 3 else 1):
-            t = math.radians(a + rng.uniform(9, 14) * (1 if j else -1))
-            q = r - rng.uniform(0.1, 0.18)
-            small = much * rng.uniform(0.25, 0.4)
-            parts.append(piece((math.cos(t) * 11.5 * q, math.sin(t) * 8.6 * q, small * 0.1), (small * 1.3, small, small * 0.8), 260 + i * 3 + j, None, None, 0, 0.3, 3))
-    return gather(parts, 2, ground=0)
-
-
 # Crystals ----------------------------------------------------------------------------------------------------------
 
 
@@ -1364,7 +1342,7 @@ def crystal_glow(small):
 
 
 MODELS = {
-    "cliff_wide": cliff_wide, "cliff_tall": cliff_tall, "cliff_narrow": cliff_narrow, "rock_arch": rock_arch, "rock_tower": rock_tower, "outcrop_a": outcrop_a, "outcrop_b": outcrop_b,
+    "cliff_wide": cliff_wide, "cliff_tall": cliff_tall, "cliff_narrow": cliff_narrow, "cliff_back": cliff_back, "rock_arch": rock_arch, "rock_tower": rock_tower, "outcrop_a": outcrop_a, "outcrop_b": outcrop_b,
     "boulder_small": boulder_small, "boulder_medium": boulder_medium, "boulder_large": boulder_large, "slab_tilted": slab_tilted,
     "scree_fan": scree_fan, "rubble_cluster": rubble_cluster, "stepping_stones": stepping_stones, "river_bank_stones": river_bank_stones,
     "waterfall_lip": waterfall_lip, "plunge_stones": plunge_stones, "waterfall_sheet": waterfall_sheet, "foam_ring": foam_ring,

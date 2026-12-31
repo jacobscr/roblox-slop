@@ -228,6 +228,7 @@ def sculpt(sdf, triangles, paint, region, cell=None, shade=0.45, fine=0.12):
     verts, faces = skin(sdf, low, high, cell)
     ob = mesh_object("Piece", verts, faces)
     whole_mesh = ob.data.copy()
+    whole = coords(ob)
     for again in (0, 1, 2, 3, 4):
         if again:
             ob.data = whole_mesh.copy()
@@ -237,13 +238,15 @@ def sculpt(sdf, triangles, paint, region, cell=None, shade=0.45, fine=0.12):
             m.mode, m.voxel_size = "VOXEL", cell * (0.8 if again == 1 else 1.1)
             bpy.ops.object.modifier_apply(modifier=m.name)
         if again == 4:
-            print("decimated instead of quads")
+            print("MODEL decimated instead of quads", sdf.__name__)
             m = ob.modifiers.new("Less", "DECIMATE")
             m.ratio = min(triangles / (len(ob.data.polygons) * 2), 1)
             bpy.ops.object.modifier_apply(modifier=m.name)
             break
         bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=int(triangles / 2 * (1, 1, 1.12, 0.92)[again]), use_mesh_symmetry=False, use_preserve_sharp=False, use_preserve_boundary=False, seed=1)
-        if triangles * 0.3 < len(ob.data.polygons) < triangles * 0.85:
+        now = coords(ob)  # the remesher sometimes swallows a whole toe or finger
+        lost = max(np.abs(now.min(axis=0) - whole.min(axis=0)).max(), np.abs(now.max(axis=0) - whole.max(axis=0)).max()) if len(now) else 9
+        if triangles * 0.3 < len(ob.data.polygons) < triangles * 0.85 and lost < cell * 4:
             break
     p = coords(ob)
     for _ in range(4):
@@ -465,14 +468,27 @@ def hopper_thigh(p):
 
 
 def hopper_shank(p):
-    return su(0.05, chain(p, ((0.59, -0.08, 0.95, 0.185), (0.6, 0.2, 0.84, 0.17), (0.59, 0.56, 0.64, 0.105), (0.58, 0.88, 0.5, 0.08))), chain(p, ((0.59, 0.24, 0.98, 0.1), (0.585, 0.6, 0.78, 0.06), (0.58, 0.94, 0.54, 0.05))))
+    return su(0.05, chain(p, ((0.59, -0.08, 0.95, 0.2), (0.6, 0.2, 0.84, 0.205), (0.59, 0.56, 0.65, 0.15), (0.58, 0.88, 0.5, 0.11))), chain(p, ((0.59, 0.24, 0.98, 0.1), (0.585, 0.6, 0.8, 0.08), (0.58, 0.94, 0.55, 0.06))))
+
+
+HOP_TOES = (((0.5, 0.12, 0.14), (0.38, -0.3, 0.1), (0.25, -0.66, 0.06)), ((0.58, 0.1, 0.15), (0.6, -0.42, 0.11), (0.62, -0.9, 0.06)), ((0.66, 0.12, 0.14), (0.82, -0.26, 0.1), (0.98, -0.58, 0.06)))
 
 
 def hopper_foot(p):
-    d = chain(p, ((0.58, 0.9, 0.5, 0.115), (0.58, 0.5, 0.3, 0.075), (0.58, 0.14, 0.15, 0.09)))
-    for toe in (((0.55, 0.16, 0.13, 0.08), (0.48, -0.16, 0.12, 0.075), (0.44, -0.5, 0.05, 0.05)), ((0.62, 0.16, 0.13, 0.08), (0.7, -0.12, 0.12, 0.075), (0.76, -0.42, 0.05, 0.05))):
-        d = su(0.03, d, chain(p, toe, 4))
+    """Long raised heel, three splayed toes that lie flat, each with its own pad and claw."""
+    d = chain(p, ((0.58, 0.9, 0.5, 0.14), (0.58, 0.55, 0.34, 0.105), (0.58, 0.18, 0.17, 0.12)))
+    for a, b, c in HOP_TOES:
+        d = su(0.025, d, chain(p, ((*a, 0.1), (*b, 0.095), (c[0], c[1], 0.075, 0.085)), 4))
     return sx(0.03, d, 0.0 - p[:, 2])
+
+
+def hopper_claws():
+    parts = []
+    for _, b, c in HOP_TOES:
+        way = (Vector(c) - Vector(b)).normalized()
+        a, m, t = Vector(c) + way * 0.0 + Vector((0, 0, 0.02)), Vector(c) + way * 0.13 + Vector((0, 0, 0.02)), Vector(c) + way * 0.27
+        parts.append(plain(sweep([(*a, 0.05, 0.05), (*m, 0.042, 0.045), (t.x, t.y, 0.015, 0.008, 0.01)], (1, 0, 0), 5, 1), only("black"), shade=0.2))
+    return parts
 
 
 def hopper_arm(p):
@@ -480,9 +496,9 @@ def hopper_arm(p):
 
 
 def hopper_hand(p):
-    d = chain(p, ((0.4, -0.4, 1.26, 0.075), (0.39, -0.6, 1.13, 0.06), (0.35, -0.8, 1.08, 0.055)))
-    for a, b in (((0.33, -0.98, 1.0), (0.3, -1.0, 0.88)), ((0.39, -0.97, 1.02), (0.42, -1.0, 0.9)), ((0.29, -0.84, 0.98), (0.25, -0.86, 0.9))):
-        d = su(0.03, d, chain(p, ((0.35, -0.8, 1.08, 0.045), (*a, 0.034), (*b, 0.018)), 3))
+    d = chain(p, ((0.4, -0.4, 1.26, 0.08), (0.39, -0.6, 1.13, 0.068), (0.35, -0.8, 1.08, 0.075)))
+    for a, b in (((0.3, -1.0, 1.05), (0.26, -1.12, 0.92)), ((0.38, -1.03, 1.07), (0.39, -1.17, 0.94)), ((0.46, -0.96, 1.05), (0.52, -1.06, 0.93)), ((0.25, -0.84, 1.0), (0.19, -0.9, 0.88))):
+        d = su(0.02, d, chain(p, ((0.35, -0.82, 1.07, 0.05), (*a, 0.04), (*b, 0.022)), 3))
     return d
 
 
@@ -500,8 +516,9 @@ def hopper_coat(p, n):
     c = blend(c, "bark_dark", stripe * 0.85)
     c = blend(c, "bark_dark", step(-y, 1.74, 1.86) * (z > 2.2) * 0.8)
     c = blend(c, "rust", np.clip(1 - np.hypot(x * 1.2, y + 1.22) / 0.24, 0, 1) * (z < 2.4) * (z > 1.95) * step(-n[:, 1] - n[:, 2], 0.2, 0.9) * 0.9)  # pouch shows when it calls
-    c = blend(c, "bark_dark", (1 - step(z, 0.3, 0.75)) * 0.55)  # darker feet
-    return blend(c, "black", (z < 0.1) * step(-y, 0.32, 0.42) * 0.8)  # claws
+    leg = (1 - step(z, 0.75, 0.95)) * (y > -1.05) * (y < 1.1)
+    c = blend(c, blend("rock_light", "earth", step(n[:, 2], -0.1, 0.7) * 0.75), leg * 0.8)  # pale feet: they must read against grass
+    return c
 
 
 def hopper_eyes():
@@ -566,9 +583,9 @@ HOPPER = [  # name, parent, joint, axis, swing, material, clear, maker
     ("feeler_tip_l", "feeler_l", FEELER[3][:3], (1, 0, 0), (-30, 30), "SmoothPlastic", 0, lambda: strand(FEELER, 3, 5, (0.8, 0.0, 0.5), feeler_paint, 6, 4)),
     ("thigh_l", "body", (0.42, 0.56, 1.42), (1, 0, 0), (-45, 50), "SmoothPlastic", 0, hop(hopper_thigh, 260)),
     ("shank_l", "thigh_l", (0.59, -0.08, 0.95), (1, 0, 0), (-60, 40), "SmoothPlastic", 0, hop(hopper_shank, 170)),
-    ("foot_l", "shank_l", (0.58, 0.89, 0.5), (1, 0, 0), (-40, 70), "SmoothPlastic", 0, hop(hopper_foot, 270, cell=0.028, fine=0.08)),
+    ("foot_l", "shank_l", (0.58, 0.89, 0.5), (1, 0, 0), (-40, 70), "SmoothPlastic", 0, lambda: join([hop(hopper_foot, 400, cell=0.028, fine=0.08)(), *hopper_claws()])),
     ("arm_l", "body", (0.3, -0.56, 1.64), (1, 0, 0), (-50, 40), "SmoothPlastic", 0, hop(hopper_arm, 120)),
-    ("hand_l", "arm_l", (0.4, -0.4, 1.26), (1, 0, 0), (-50, 60), "SmoothPlastic", 0, hop(hopper_hand, 170, cell=0.016, fine=0.06)),
+    ("hand_l", "arm_l", (0.4, -0.4, 1.26), (1, 0, 0), (-50, 60), "SmoothPlastic", 0, hop(hopper_hand, 220, cell=0.016, fine=0.06)),
     ("tail_1", "body", (0, 1.32, 1.36), (1, 0, 0), (-30, 30), "SmoothPlastic", 0, lambda: strand(TAIL_H, 0, 2, ACROSS, hopper_coat, 9, 3)),
     ("tail_2", "tail_1", TAIL_H[2][:3], (1, 0, 0), (-30, 30), "SmoothPlastic", 0, lambda: strand(TAIL_H, 2, 4, ACROSS, hopper_coat, 8, 3)),
     ("tail_3", "tail_2", TAIL_H[4][:3], (1, 0, 0), (-30, 30), "SmoothPlastic", 0, lambda: join([strand(TAIL_H, 4, 5, ACROSS, hopper_coat, 7, 3), hopper_vane()])),
@@ -803,7 +820,23 @@ for key in "ab":
 RIDGE = ((-4.2, -6.0, 0.0), (4.2, 6.8, 6.5))
 
 
-def ridge_body(p):
+def folds(p, at, axis, places, width, reach):
+    """Rolls of skin across a limb: 0..1, fading out `reach` studs from `at`."""
+    axis = A(axis, float) / np.linalg.norm(axis)
+    q = p - A(at, float)
+    t = q @ axis
+    side = q - t[:, None] * axis
+    t = t + 0.05 * np.sin(np.arctan2(side[:, 2] + side[:, 1], side[:, 0]) * 3)
+    bump = sum(np.exp(-(((t - place) / width) ** 2)) for place in places)
+    return bump * (1 - step(np.linalg.norm(q, axis=1), reach * 0.6, reach))
+
+
+NECK_FOLDS = ((0, -3.2, 2.8), (0, -1, -0.3), (-0.42, -0.08, 0.26, 0.6), 0.1, 1.7)
+ELBOW_FOLDS = ((1.9, -1.35, 1.8), (0.05, -0.35, -0.94), (0.02, 0.26, 0.48), 0.075, 1.0)
+KNEE_FOLDS = ((1.45, 1.8, 1.42), (0, 0.6, -0.8), (0.0, 0.22, 0.42), 0.07, 0.85)
+
+
+def ridge_trunk(p):
     s = both(p)
     d = chain(flat(p, 0, 0.88), ((0, -2.7, 3.05, 1.05), (0, -1.75, 3.4, 1.5), (0, -0.3, 3.1, 1.36), (0, 1.2, 2.78, 1.1), (0, 2.6, 2.62, 0.95), (0, 3.2, 2.5, 0.72))) * 0.92
     d = su(0.3, d, ell(p, (0, -1.6, 4.35), (0.62, 1.5, 0.6), (-0.12, 0, 0)))  # hump
@@ -814,8 +847,17 @@ def ridge_body(p):
     return su(0.18, d, ell(s, (0.7, 2.3, 2.9), (0.5, 0.85, 0.75), (-0.2, 0, 0)))
 
 
+def ridge_body(p):
+    """The trunk with a swollen collar of skin around the root of every back plate."""
+    d = ridge_trunk(p)
+    for m, wide, tall, _ in plate_frames():
+        q = (p - A(m.translation)) @ A(m.to_3x3())
+        d = su(0.16, d, ell(q, (0, 0.02, 0.0), (wide * 0.66, 0.27, 0.24)))
+    return d - 0.05 * folds(both(p), (1.2, -2.6, 3.0), (0.3, -1, -0.2), (-0.35, 0.0), 0.12, 1.0)
+
+
 def ridge_neck(p):
-    return su(0.12, chain(p, ((0, -2.5, 3.05, 1.0), (0, -3.1, 2.86, 0.9), (0, -3.75, 2.62, 0.7))), chain(both(p), ((0.35, -2.5, 3.7, 0.45), (0.32, -3.1, 3.36, 0.4), (0.25, -3.7, 3.0, 0.36))))
+    return -0.075 * folds(p, *NECK_FOLDS) + su(0.12, chain(p, ((0, -2.5, 3.05, 1.0), (0, -3.1, 2.86, 0.9), (0, -3.75, 2.62, 0.7))), chain(both(p), ((0.35, -2.5, 3.7, 0.45), (0.32, -3.1, 3.36, 0.4), (0.25, -3.7, 3.0, 0.36))))
 
 
 def ridge_head(p):
@@ -834,7 +876,7 @@ def ridge_arm(p):
 
 
 def ridge_forearm(p):
-    return su(0.1, chain(p, ((1.86, -1.26, 1.95, 0.46), (1.95, -1.5, 1.45, 0.46), (1.92, -1.85, 0.8, 0.31), (1.9, -1.96, 0.46, 0.25))), chain(p, ((2.12, -1.3, 1.85, 0.2), (2.16, -1.62, 1.35, 0.23), (2.0, -1.95, 0.75, 0.15))))
+    return -0.05 * folds(p, *ELBOW_FOLDS) + su(0.1, chain(p, ((1.86, -1.26, 1.95, 0.46), (1.95, -1.5, 1.45, 0.46), (1.92, -1.85, 0.8, 0.31), (1.9, -1.96, 0.46, 0.25))), chain(p, ((2.12, -1.3, 1.85, 0.2), (2.16, -1.62, 1.35, 0.23), (2.0, -1.95, 0.75, 0.15))))
 
 
 def ridge_paw(p, x=1.9, y=-1.98, size=1.0):
@@ -853,26 +895,42 @@ def ridge_thigh(p):
 
 
 def ridge_shank(p):
-    return su(0.08, chain(p, ((1.43, 1.65, 1.55, 0.41), (1.48, 2.0, 1.2, 0.36), (1.44, 2.4, 0.75, 0.25), (1.42, 2.41, 0.42, 0.21))), cone(p, (1.45, 2.3, 1.35), (1.43, 2.72, 0.72), 0.16, 0.13))
+    return -0.045 * folds(p, *KNEE_FOLDS) + su(0.08, chain(p, ((1.43, 1.65, 1.55, 0.41), (1.48, 2.0, 1.2, 0.36), (1.44, 2.4, 0.75, 0.25), (1.42, 2.41, 0.42, 0.21))), cone(p, (1.45, 2.3, 1.35), (1.43, 2.72, 0.72), 0.16, 0.13))
+
+
+HIDE, BELLY = k.rgb(90, 80, 72), k.rgb(114, 100, 86)
 
 
 def ridge_coat(p, n):
+    """Warm dark hide, paler below and on worn edges, dark only in creases, sockets and at the claws."""
     x, y, z = p.T
-    top = step(n[:, 2] + (z - 3) * 0.12, 0.0, 0.9)
-    c = blend(k.rgb(70, 62, 62), "rock_dark", top)
-    c = blend(c, "rock", step(np.abs(x) * 0.5 + n[:, 2], 1.1, 1.6) * 0.35)
-    c = blend(c, "rock", step(-n[:, 2], 0.3, 0.9) * (z > 1.2) * 0.4)
-    c = blend(c, "bark_dark", (1 - step(z, 0.5, 2.0)) * 0.7)
-    c = blend(c, "black", (1 - step(z, 0.06, 0.2)) * 0.7)
-    return blend(c, "black", np.clip(1 - np.hypot((y + 4.7) * 0.6, z - 2.22) / 0.34, 0, 1) * (np.abs(x) > 0.25) * 0.85)  # deep sockets
+    c = blend(k.rgb(76, 67, 61), HIDE, step(n[:, 2] + (z - 2.6) * 0.25, -0.6, 0.6))
+    c = blend(c, BELLY, step(-n[:, 2] + (2.4 - z) * 0.15, 0.1, 0.8) * (z > 0.9))
+    c = blend(c, "rock", step(np.abs(x) * 0.5 + n[:, 2], 1.2, 1.7) * 0.3)
+    s = both(p)
+    for fold in (NECK_FOLDS, ELBOW_FOLDS, KNEE_FOLDS):
+        bump = folds(s, *fold)
+        near = 1 - step(np.linalg.norm(s - A(fold[0]), axis=1), fold[4] * 0.55, fold[4] * 0.9)
+        c = blend(c, "bark_dark", near * np.clip(0.55 - bump, 0, 1) * 0.6)
+        c = blend(c, BELLY, np.clip(bump, 0, 1) * 0.45)
+    c = blend(c, k.rgb(52, 45, 42), (1 - step(z, 0.05, 0.3)) * 0.8)
+    return blend(c, k.rgb(36, 31, 32), np.clip(1 - np.hypot((y + 4.7) * 0.6, z - 2.22) / 0.34, 0, 1) * (np.abs(x) > 0.25) * 0.9)  # deep sockets
 
 
-def slate(edge=0.0, moss=1.0):
-    def paint(p, n):
-        layer = np.sin(p[:, 2] * 7 + p[:, 1] * 1.5 + np.abs(p[:, 0])) * 0.5 + 0.5
-        c = blend("rock_dark", "rock", layer * 0.55 + 0.1)
-        return blend(c, "moss", step(n[:, 2], 0.25, 0.8) * moss)
-    return paint
+def leathery(ob, amount=0.5):
+    """Soft facets: every quad keeps part of its own plane, so that the hide looks tough and not polished."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    layer = bm.verts.layers.float_vector["NN"]
+    bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if len(e.link_faces) == 2])
+    bm.normal_update()
+    for f in bm.faces:
+        for v in f.verts:
+            v[layer] = (v[layer] * (1 - amount) + f.normal * amount).normalized()
+    bm.to_mesh(ob.data)
+    bm.free()
+    smooth_normals(ob)
+    return ob
 
 
 def grown(field, start, way, lean, twist=0.0, sink=0.1):
@@ -886,24 +944,71 @@ def grown(field, start, way, lean, twist=0.0, sink=0.1):
     return Matrix.Translation(Vector(at) - n * sink) @ m.to_4x4() @ Matrix.Rotation(twist, 4, "Z")
 
 
-SLABS = (
-    [(-0.62, -0.3), (-0.7, 0.3), (-0.52, 0.62), (-0.2, 0.74), (-0.06, 1.0), (0.3, 0.92), (0.42, 0.6), (0.66, 0.42), (0.6, -0.3)],
-    [(-0.6, -0.3), (-0.62, 0.5), (-0.3, 0.86), (0.08, 0.8), (0.24, 0.6), (0.54, 0.7), (0.72, 0.34), (0.62, -0.3)],
-    [(-0.55, -0.3), (-0.72, 0.16), (-0.44, 0.7), (-0.02, 0.96), (0.2, 0.9), (0.6, 0.5), (0.56, -0.3)],
+SCALES = (  # outline across (u) and along (v); one worn notch each
+    [(-0.5, -0.25), (-0.68, 0.18), (-0.56, 0.6), (-0.24, 0.9), (0.06, 1.0), (0.3, 0.8), (0.62, 0.52), (0.66, 0.14), (0.5, -0.25)],
+    [(-0.5, -0.25), (-0.66, 0.12), (-0.6, 0.5), (-0.34, 0.74), (-0.08, 1.0), (0.28, 0.88), (0.58, 0.58), (0.68, 0.2), (0.5, -0.25)],
 )
+PLATES = [  # x, y, width, height, lean, twist: a middle row that shrinks towards the tail, a lower row on each side, set between
+    (0.1, -2.45, 1.0, 1.1, 0.82, 0.08), (-0.12, -1.8, 1.3, 1.65, 0.72, -0.1), (0.12, -1.05, 1.45, 1.9, 0.78, 0.1), (-0.1, -0.25, 1.35, 1.7, 0.88, -0.08), (0.1, 0.5, 1.2, 1.45, 0.96, 0.08), (-0.08, 1.2, 1.02, 1.2, 1.02, -0.06), (0.06, 1.85, 0.85, 0.98, 1.08, 0.05), (0, 2.42, 0.68, 0.8, 1.1, 0),
+    (1.0, -2.2, 0.85, 1.05, 1.02, 0.16), (-1.0, -2.15, 0.88, 1.1, 1.02, -0.16), (1.05, -1.4, 0.95, 1.2, 1.05, 0.12), (-1.05, -1.32, 0.92, 1.15, 1.05, -0.12), (0.98, -0.6, 0.85, 1.05, 1.1, 0.1), (-0.98, -0.52, 0.86, 1.05, 1.1, -0.1), (0.85, 0.2, 0.7, 0.9, 1.14, 0.08), (-0.85, 0.28, 0.7, 0.88, 1.14, -0.08),
+]
+_frames = []
+
+
+def plate_frames():
+    if not _frames:
+        for i, (x, y, wide, tall, lean, twist) in enumerate(PLATES):
+            _frames.append((grown(ridge_trunk, (x * 0.6, y, 3.0), (x * 0.62, 0, 1), lean, twist, 0.02), wide, tall, i))
+    return _frames
+
+
+def horny(points, m, core, base, edge, bend=lambda u, v: 0.0, rings=((0.0, 1.0), (0.55, 0.74), (0.62, 0.5), (1.0, 0.0)), under=0.35, seed=0, rough=0.02):
+    """A plate that grows: thick at `core`, stepped growth rings around it, a bevelled edge. The outside looks to -Y of `m`."""
+    n, core, verts, faces = len(points), Vector(core), [], []
+    for t, high in rings:
+        for q in points[: 1 if t == 0 else n]:
+            at = core.lerp(Vector(q), t)
+            jag = noise.noise(Vector((at.x * 2.3 + seed, at.y * 2.3, t))) * rough * (0 < t)
+            verts.append(m @ Vector((at.x, bend(at.x, at.y) - (edge + (base - edge) * high) + jag, at.y)))
+    row = lambda r, i: 0 if r == 0 else 1 + (r - 1) * n + i % n
+    for r in range(len(rings) - 1):
+        for i in range(n):
+            faces.append((row(r, i), row(r + 1, i), row(r + 1, i + 1)) if r == 0 else (row(r, i), row(r + 1, i), row(r + 1, i + 1), row(r, i + 1)))
+    low = len(verts)
+    for q in points:
+        at = core.lerp(Vector(q), 0.93)
+        verts.append(m @ Vector((at.x, bend(at.x, at.y) + edge * 0.6, at.y)))
+    verts.append(m @ Vector((core.x, bend(*core) + base * under, core.y)))
+    for i in range(n):
+        faces += [(row(len(rings) - 1, i), low + i, low + (i + 1) % n, row(len(rings) - 1, i + 1)), (low + i, len(verts) - 1, low + (i + 1) % n)]
+    return tidy(mesh_object("Horn", verts, faces))
+
+
+def horny_paint(points, m, core, moss=0.0, pale="rock_light"):
+    """Hide colour where it leaves the skin, grey-brown horn, pale worn edge, dark line in every growth step."""
+    back, line = m.inverted(), [Vector(q) - Vector(core) for q in points]
+    angles = sorted((math.atan2(q.y, q.x), q.length) for q in line)
+    a = A([q[0] for q in angles])
+    far = A([q[1] for q in angles])
+
+    def paint(p, n):
+        q = A([back @ Vector(v) for v in p])
+        u, v = q[:, 0] - core[0], q[:, 2] - core[1]
+        t = np.hypot(u, v) / np.interp(np.arctan2(v, u), a, far, period=math.tau)
+        c = blend(HIDE, "rock", step(t, 0.22, 0.75))
+        c = blend(c, pale, step(t, 0.78, 1.0) * 0.85)
+        c = blend(c, "bark_dark", (np.abs(t - 0.62) < 0.035) * 0.45)
+        return blend(c, "moss", step(n[:, 2], 0.35, 0.85) * step(t, 0.2, 0.5) * (1 - step(t, 0.7, 0.92)) * moss)
+    return paint
 
 
 def ridge_plates():
-    """An outcrop on the back: broad broken slabs that overlap like strata, steep over the shoulders, flat towards the hip."""
+    """Horn scales that grow out of the back and overlap towards the tail, steep over the shoulders, flat on the hip."""
     parts = []
-    rows = [  # x, y, width, height, lean, twist
-        (0.28, -2.5, 1.0, 1.0, 0.85, 0.2), (-0.3, -2.0, 1.25, 1.55, 0.7, -0.25), (0.34, -1.35, 1.4, 1.95, 0.72, 0.2), (-0.34, -0.7, 1.35, 1.7, 0.85, -0.15), (0.26, -0.05, 1.25, 1.5, 0.95, 0.2),
-        (-0.24, 0.65, 1.1, 1.25, 1.0, -0.2), (0.2, 1.3, 1.0, 1.1, 1.05, 0.15), (-0.16, 1.95, 0.85, 0.95, 1.1, -0.1), (0.1, 2.5, 0.7, 0.8, 1.1, 0.1),
-        (1.15, -2.25, 0.8, 1.15, 1.05, 0.3), (-1.15, -2.1, 0.85, 1.1, 1.05, -0.3), (1.05, -1.3, 0.75, 1.05, 1.15, 0.2), (-1.0, -1.15, 0.75, 1.0, 1.15, -0.2),
-    ]
-    for i, (x, y, wide, tall, lean, twist) in enumerate(rows):
-        m = grown(ridge_body, (x * 0.6, y, 3.0), (x * 0.45, 0, 1), lean, twist, 0.12)
-        parts.append(plain(plate([(u * wide, v * tall) for u, v in SLABS[i % 3]], m, 0.15, 0.13, rough=0.12, seed=i * 3), slate(), crisp=18))
+    for m, wide, tall, i in plate_frames():
+        shape = [(u * wide, v * tall) for u, v in SCALES[i % 2]]
+        core = (0.0, 0.02)
+        parts.append(plain(horny(shape, m, core, 0.27, 0.05, lambda u, v: 0.22 * u * u - 0.05 * v * v, seed=i * 3, rough=0.04), horny_paint(shape, m, core, 0.75 if i in (1, 2, 3, 5, 10, 13) else 0.3), crisp=24))
     return join(parts)
 
 
@@ -923,23 +1028,28 @@ def ridge_cracks():
 
 
 def ridge_horns():
-    """A shield of layered horn: a broad shelf on each side of the brow, broken into blunt tines."""
-    shelf = [(-0.1, -0.32), (-0.12, 0.3), (0.45, 0.62), (0.75, 1.3), (1.12, 1.38), (1.2, 0.98), (1.62, 1.78), (1.98, 1.72), (1.96, 1.16), (2.5, 1.62), (2.78, 1.36), (2.5, 0.8), (2.86, 0.6), (2.76, 0.3), (2.1, 0.1), (1.3, -0.12), (0.6, -0.42)]
-    parts = []
+    """A shield of horn grown in yearly rings: a broad shelf on each side of the brow with worn tines, a keeled mask between them."""
+    shelf = [(-0.12, -0.3), (0.62, -0.44), (1.3, -0.16), (2.1, 0.06), (2.76, 0.26), (2.9, 0.56), (2.52, 0.76), (2.8, 1.3), (2.5, 1.52), (1.92, 1.16), (1.98, 1.7), (1.66, 1.7), (1.22, 1.08), (1.14, 1.36), (0.78, 1.3), (0.46, 0.64), (-0.12, 0.3)]
+    years = ((0.0, 1.0), (0.42, 0.78), (0.49, 0.62), (0.76, 0.42), (0.83, 0.26), (1.0, 0.0))
+    parts, core = [], (0.5, 0.1)
+
+    def aged(points, m, core):
+        coat = horny_paint(points, m, core)
+        back = m.inverted()
+        def paint(p, n):
+            far = np.abs(A([(back @ Vector(v))[0] for v in p]))
+            return blend(coat(p, n), "rock_light", step(far, 1.4, 3.0) * 0.35)
+        return paint
+
     for side in (-1, 1):
         m = Matrix.Translation((0, -4.0, 2.98)) @ Matrix.Rotation(0.5, 4, "X") @ Matrix.Diagonal((side, 1, 1, 1)) @ Matrix.Translation((0.32, 0, 0)) @ Matrix.Rotation(0.32, 4, "Z")
-        parts.append(plain(plate(shelf, m, 0.17, 0.16, lambda u, v: -0.13 * max(u, 0) ** 1.7 - 0.12 * v * v, 0.07, seed=5 + side), horn_paint, crisp=22))
-    mask = [(-0.3, 1.02), (0.3, 1.02), (0.56, 0.62), (0.44, 0.05), (0.3, -0.55), (0.12, -0.98), (-0.12, -0.98), (-0.3, -0.55), (-0.44, 0.05), (-0.56, 0.62)]
+        parts.append(plain(horny(shelf, m, core, 0.36, 0.06, lambda u, v: -0.13 * max(u, 0) ** 1.7 - 0.12 * v * v, years, 0.6, 5 + side, 0.03), aged(shelf, m, core), crisp=24))
+    mask = [(-0.3, 1.02), (-0.56, 0.66), (-0.42, 0.42), (-0.46, 0.05), (-0.3, -0.55), (-0.12, -0.98), (0.12, -0.98), (0.3, -0.55), (0.46, 0.05), (0.42, 0.42), (0.56, 0.66), (0.3, 1.02)]
     m = grown(ridge_head, (0, -4.5, 2.0), (0, -0.25, 1), math.pi / 2, 0, -0.02)
-    parts.append(plain(plate(mask, m, 0.1, 0.1, lambda u, v: 0.7 * u * u, 0.02), lambda p, n: blend(blend("rock", "rock_light", step(n[:, 2], 0.2, 0.9)), "rock_dark", step(np.abs(p[:, 0]), 0.3, 0.55) * 0.5), crisp=22))
+    core = (0.0, 0.42)
+    rings = ((0.0, 1.0), (0.42, 0.8), (0.48, 0.6), (0.72, 0.46), (0.78, 0.26), (1.0, 0.0))
+    parts.append(plain(horny(mask, m, core, 0.24, 0.05, lambda u, v: 0.7 * u * u, rings, 0.5, 2, 0.02), aged(mask, m, core), crisp=24))
     return join(parts)
-
-
-def horn_paint(p, n):
-    far = np.abs(p[:, 0])
-    ring = np.sin(far * 7 + p[:, 2] * 2.5) * 0.5 + 0.5
-    c = blend("rock_dark", "rock", ring * 0.5 + 0.15)
-    return blend(c, "rock_light", step(far, 1.6, 3.2) * 0.6)
 
 
 def ridge_eyes():
@@ -979,34 +1089,35 @@ def tail_plates(places):
     for i, (y, tall) in enumerate(places):
         field = lambda p: chain(p, R_TAIL)
         at = Vector(hits(field, (0, y, 1.0), (0, 0, 1))[0])
-        m = Matrix.Translation(at - Vector((0, 0, 0.05))) @ Matrix.Rotation(-1.05, 4, "X")
-        parts.append(plain(plate([(u * tall * 0.9, v * tall) for u, v in ((-0.4, -0.3), (-0.46, 0.35), (-0.12, 0.95), (0.16, 0.9), (0.48, 0.3), (0.4, -0.3))], m, 0.08, 0.07, rough=0.04, seed=i + 20), slate(), crisp=18))
+        m = Matrix.Translation(at - Vector((0, 0, 0.04))) @ Matrix.Rotation(-1.05, 4, "X")
+        shape = [(u * tall * 0.95, v * tall) for u, v in SCALES[i % 2]]
+        parts.append(plain(horny(shape, m, (0, 0.02), 0.13, 0.03, lambda u, v: 0.4 * u * u, ((0.0, 1.0), (0.6, 0.6), (1.0, 0.0))), horny_paint(shape, m, (0, 0.02)), crisp=24))
     return join(parts)
 
 
 def ridge(field, triangles, **more):
-    return lambda: sculpt(field, triangles, ridge_coat, RIDGE, fine=0.2, **more)
+    return lambda: leathery(sculpt(field, triangles, ridge_coat, RIDGE, fine=0.2, **more))
 
 
 RIDGEBACK = [
-    ("body", None, (0, 0, 3.0), (1, 0, 0), (-8, 8), "SmoothPlastic", 0, ridge(ridge_body, 820)),
+    ("body", None, (0, 0, 3.0), (1, 0, 0), (-8, 8), "SmoothPlastic", 0, ridge(ridge_body, 960)),
     ("body_plates", "body", (0, 0, 3.0), None, None, "Slate", 0, ridge_plates),
     ("body_glow", "body", (0, 0, 3.0), None, None, "Neon", 0, ridge_cracks),
-    ("neck", "body", (0, -2.7, 3.0), (1, 0, 0), (-15, 20), "SmoothPlastic", 0, ridge(ridge_neck, 160)),
+    ("neck", "body", (0, -2.7, 3.0), (1, 0, 0), (-15, 20), "SmoothPlastic", 0, ridge(ridge_neck, 360)),
     ("head", "neck", (0, -3.65, 2.65), (1, 0, 0), (-20, 25), "SmoothPlastic", 0, larger(lambda: join([ridge(ridge_head, 620)(), ridge_barbels()]))),
     ("head_plates", "head", (0, -3.65, 2.65), None, None, "Slate", 0, larger(ridge_horns)),
     ("head_glow", "head", (0, -3.65, 2.65), None, None, "Neon", 0, larger(ridge_eyes)),
     ("arm_l", "body", (1.25, -1.88, 3.3), (1, 0, 0), (-30, 30), "SmoothPlastic", 0, ridge(ridge_arm, 170)),
-    ("forearm_l", "arm_l", (1.86, -1.26, 1.95), (1, 0, 0), (-45, 25), "SmoothPlastic", 0, ridge(ridge_forearm, 150)),
+    ("forearm_l", "arm_l", (1.86, -1.26, 1.95), (1, 0, 0), (-45, 25), "SmoothPlastic", 0, ridge(ridge_forearm, 210)),
     ("paw_l", "forearm_l", (1.9, -1.97, 0.45), (1, 0, 0), (-35, 35), "SmoothPlastic", 0, ridge(ridge_paw, 230)),
     ("thigh_l", "body", (0.95, 2.32, 2.72), (1, 0, 0), (-30, 30), "SmoothPlastic", 0, ridge(ridge_thigh, 160)),
-    ("shank_l", "thigh_l", (1.44, 1.66, 1.55), (1, 0, 0), (-25, 40), "SmoothPlastic", 0, ridge(ridge_shank, 130)),
+    ("shank_l", "thigh_l", (1.44, 1.66, 1.55), (1, 0, 0), (-25, 40), "SmoothPlastic", 0, ridge(ridge_shank, 180)),
     ("hoof_l", "shank_l", (1.42, 2.42, 0.42), (1, 0, 0), (-35, 35), "SmoothPlastic", 0, ridge(lambda p: ridge_paw(p, 1.42, 2.42, 0.86), 210)),
-    ("tail_1", "body", (0, 3.15, 2.46), (1, 0, 0), (-15, 15), "SmoothPlastic", 0, lambda: strand(R_WIDE, 0, 2, ACROSS, ridge_coat, 10, 3)),
+    ("tail_1", "body", (0, 3.15, 2.46), (1, 0, 0), (-15, 15), "SmoothPlastic", 0, lambda: leathery(strand(R_WIDE, 0, 2, ACROSS, ridge_coat, 10, 3))),
     ("tail_1_plates", "tail_1", (0, 3.15, 2.46), None, None, "Slate", 0, lambda: tail_plates(((3.3, 0.62), (3.85, 0.5)))),
-    ("tail_2", "tail_1", R_TAIL[2][:3], (1, 0, 0), (-20, 20), "SmoothPlastic", 0, lambda: strand(R_WIDE, 2, 4, ACROSS, ridge_coat, 9, 3)),
+    ("tail_2", "tail_1", R_TAIL[2][:3], (1, 0, 0), (-20, 20), "SmoothPlastic", 0, lambda: leathery(strand(R_WIDE, 2, 4, ACROSS, ridge_coat, 9, 3))),
     ("tail_2_plates", "tail_2", R_TAIL[2][:3], None, None, "Slate", 0, lambda: tail_plates(((4.5, 0.42), (5.0, 0.34)))),
-    ("tail_3", "tail_2", R_TAIL[4][:3], (1, 0, 0), (-25, 25), "SmoothPlastic", 0, lambda: strand(R_WIDE, 4, 5, ACROSS, ridge_coat, 8, 3)),
+    ("tail_3", "tail_2", R_TAIL[4][:3], (1, 0, 0), (-25, 25), "SmoothPlastic", 0, lambda: leathery(strand(R_WIDE, 4, 5, ACROSS, ridge_coat, 8, 3))),
 ]
 
 # Rig, pieces, whole animals -------------------------------------------------------------------------------------------------------
@@ -1016,9 +1127,9 @@ ANIMALS = {"hopper": HOPPER, "glider": GLIDER, "ridgeback": RIDGEBACK}
 
 MOTION = {  # name: ((amplitude, speed, phase, offset) moving, the same for idle)
     "hopper": {
-        "body": ((9, 1.6, 0.0, 4), (1.2, 0.25, 0.0, 0)), "neck": ((7, 1.6, 0.45, -6), (22, 0.09, 0.0, 22)), "head": ((5, 1.6, 0.55, 2), (6, 0.18, 0.2, 4)),
+        "body": ((9, 1.6, 0.0, 4), (1.2, 0.25, 0.0, 0)), "neck": ((7, 1.6, 0.45, -6), (10, 0.09, 0.0, 8)), "head": ((5, 1.6, 0.55, 2), (6, 0.18, 0.2, 4)),
         "feeler_l": ((9, 1.6, 0.6, 16), (13, 0.23, 0.0, 0)), "feeler_r": ((9, 1.6, 0.6, 16), (9, 0.37, 0.4, -6)), "feeler_tip": ((12, 1.6, 0.72, 8), (8, 0.3, 0.2, 0)),
-        "thigh": ((32, 1.6, 0.0, 4), (0.8, 0.25, 0.5, 0)), "shank": ((30, 1.6, 0.5, -8), (0.8, 0.25, 0.0, 0)), "foot": ((32, 1.6, 0.0, 14), (0, 0, 0, 0)),
+        "thigh": ((32, 1.6, 0.0, 4), (1.2, 0.25, 0.5, 0)), "shank": ((30, 1.6, 0.5, -8), (0, 0, 0, 0)), "foot": ((32, 1.6, 0.0, 14), (0, 0, 0, 0)),
         "arm": ((8, 1.6, 0.3, 14), (4, 0.2, 0.1, 0)), "hand": ((8, 1.6, 0.4, -18), (6, 0.33, 0.3, 0)),
         "tail_1": ((14, 1.6, 0.5, 4), (3, 0.2, 0.0, 0)), "tail_2": ((12, 1.6, 0.62, 0), (5, 0.2, 0.12, 0)), "tail_3": ((14, 1.6, 0.74, 0), (8, 0.2, 0.24, 0)),
     },
@@ -1157,6 +1268,7 @@ for _animal in ANIMALS:
     PICTURES[f"{_animal}_whole"] = lambda a=_animal: posed(a)
     PICTURES[f"{_animal}_test"] = lambda a=_animal: testing(a, 1)
     PICTURES[f"{_animal}_test2"] = lambda a=_animal: testing(a, -1)
+    PICTURES[f"{_animal}_idle"] = lambda a=_animal: posed(a, {name: row["swing"] and MOTION[a].get(name.removesuffix("_l").removesuffix("_r"), ((0,) * 4,) * 2)[1][3] for name, row in RIGS[a].items() if row["axis"]})
     PICTURES[f"{_animal}_stride"] = lambda a=_animal: striding(a, 0.25)
 PICTURES["lineup"] = lineup
 MODELS.update({f"{animal}_whole": PICTURES[f"{animal}_whole"] for animal in ANIMALS})
