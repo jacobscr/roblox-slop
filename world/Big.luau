@@ -79,6 +79,14 @@ export type LakeSpec = {
 	deeps: { { x: number, z: number, diameter: number } },
 }
 
+-- Tag and attributes for client/Controllers/ScenicController (see also Lively.move).
+local function move(instance: Instance, attributes: { [string]: any })
+	for name, value in attributes do
+		instance:SetAttribute(name, value)
+	end
+	CollectionService:AddTag(instance, "SP_Move")
+end
+
 -- One flat surface. Where the ground is higher it covers the water, so the shore needs no outline.
 function Big.lake(context: Context, parent: Instance, spec: LakeSpec)
 	local folder = Kit.folder(parent, "Lake")
@@ -125,7 +133,26 @@ function Big.waterfall(context: Context, parent: Instance, at: Vector3, top: num
 		local x = (index - 4) / 7 * width * 1.15
 		local size = Vector3.new(5.5, 4, 5) * (1 - math.abs(index - 4) * 0.08)
 		local frame = CFrame.new(context.origin + Vector3.new(at.X + x, at.Y + 1, at.Z + 1.5))
-		Kit.part(model, `Foam_0{index}`, "Egg", size, frame, WHITE)
+		local foam = Kit.part(model, `Foam_0{index}`, "Egg", size, frame, WHITE)
+		move(foam, { Motion = "bob", Amount = 0.8, Seconds = 1.1 + index % 3 * 0.25, Range = 220 })
+	end
+	for index, spray in { { y = top - 1, speed = 26, size = 2.6, life = height / 30, rate = 26 }, { y = at.Y + 2, speed = 5, size = 7, life = 2.2, rate = 14 } } do
+		local carrier = Kit.carrier(model, `Spray_0{index}`, CFrame.new(context.origin + Vector3.new(at.X, spray.y, at.Z + 1.4)), Vector3.new(width * 0.9, 0.4, 1))
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		emitter.Color = ColorSequence.new(WHITE)
+		emitter.LightInfluence = 0.4
+		emitter.EmissionDirection = if index == 1 then Enum.NormalId.Bottom else Enum.NormalId.Top
+		emitter.Speed = NumberRange.new(spray.speed * 0.8, spray.speed * 1.2)
+		emitter.Acceleration = Vector3.new(0, if index == 1 then -12 else -1, 0)
+		emitter.Lifetime = NumberRange.new(spray.life * 0.8, spray.life)
+		emitter.Rate = spray.rate
+		emitter.Size = NumberSequence.new(spray.size)
+		emitter.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.45), NumberSequenceKeypoint.new(1, 1),
+		})
+		emitter.SpreadAngle = Vector2.new(if index == 1 then 4 else 35, 10)
+		emitter.Parent = carrier
 	end
 	Kit.setPivot(model, first :: Part, CFrame.new(context.origin + at))
 	return model
@@ -406,13 +433,15 @@ function Big.pinwheel(parent: Instance, name: string, at: CFrame, wheel: number,
 		Kit.part(model, "TowerFoot", "Egg", Vector3.new(wheel * 0.36, height * 0.5, wheel * 0.36), at, tower)
 	end
 	local hub = at * CFrame.new(0, height, -thick * 1.3)
+	local rotor = Kit.model(model, "Rotor")
 	for index = 1, petals do
 		local petal = hub * CFrame.Angles(0, 0, index / petals * 2 * math.pi) * CFrame.new(0, wheel * 0.28, 0) * CFrame.Angles(0, math.rad(24), 0)
-		Kit.part(model, `Petal_0{index}`, "Egg", Vector3.new(wheel * 0.26, wheel * 0.46, wheel * 0.07), petal, colors[index % #colors + 1])
+		Kit.part(rotor, `Petal_0{index}`, "Egg", Vector3.new(wheel * 0.26, wheel * 0.46, wheel * 0.07), petal, colors[index % #colors + 1])
 	end
-	Kit.part(model, "Hub", "Egg", Vector3.new(wheel * 0.18, wheel * 0.18, wheel * 0.16), hub, Kit.CREAM)
+	local center = Kit.part(rotor, "Hub", "Egg", Vector3.new(wheel * 0.18, wheel * 0.18, wheel * 0.16), hub, Kit.CREAM)
+	Kit.setPivot(rotor, center, hub)
+	move(rotor, { Motion = "spin", Axis = "Z", Speed = if wheel > 12 then 24 else 70 + wheel * 6, Range = wheel * 20 + 40 })
 	Kit.setPivot(model, post, at)
-	CollectionService:AddTag(model, "SP_Spin")
 	return model
 end
 
@@ -445,7 +474,20 @@ function Big.lighthouse(context: Context, parent: Instance, at: CFrame, deck: nu
 		Kit.part(model, `RoofPost_0{index}`, "Upright", Vector3.new(1, 8, 1), post, wall, SOLID)
 	end
 	Kit.carved(model, "Roof", "HalfBall", Vector3.new(7.6, 7, 7.6), at * CFrame.new(0, deck + 7, 0), roof)
-	Kit.part(model, "Lamp", "Ball", Vector3.one * 3.4, at * CFrame.new(0, deck + 7, 0), rgb(255, 240, 200))
+	local lamp = at * CFrame.new(0, deck + 7, 0)
+	Kit.part(model, "Lamp", "Ball", Vector3.one * 3.4, lamp, rgb(255, 240, 200))
+	-- Two soft beams that sweep over the lake.
+	local beams = Kit.model(model, "Beams")
+	local first: Part? = nil
+	for _, side in { -1, 1 } do
+		local beam = Kit.part(beams, if side < 0 then "BeamA" else "BeamB", "Egg", Vector3.new(6, 5, 52), lamp * CFrame.new(0, 0, side * 28), rgb(255, 244, 206), {
+			material = Enum.Material.Neon, transparency = 0.84,
+		})
+		beam.CastShadow = false
+		first = first or beam
+	end
+	Kit.setPivot(beams, first :: Part, lamp)
+	move(beams, { Motion = "spin", Axis = "Y", Speed = 26, Range = 420 })
 	Kit.setPivot(model, foot, at)
 	return model
 end
@@ -496,8 +538,11 @@ function Big.bubbleClock(parent: Instance, at: CFrame, height: number, face: num
 		local mark = center * CFrame.Angles(0, 0, math.rad(index * 30)) * CFrame.new(0, face * 0.35, -1.65)
 		Kit.part(model, string.format("Mark_%02d", index), "Block", Vector3.new(0.4, 0.9, 0.12), mark, INK)
 	end
-	Kit.part(model, "Hand", "Block", Vector3.new(0.6, face * 0.32, 0.2), center * CFrame.new(0, face * 0.14, -1.75), Kit.INK)
-	Kit.part(model, "TopBubble", "Ball", Vector3.one * 3, at * CFrame.new(0, height, 0), rgb(206, 240, 255), GLASS)
+	local hand = Kit.part(model, "Hand", "Block", Vector3.new(0.6, face * 0.32, 0.2), center * CFrame.new(0, face * 0.14, -1.75), Kit.INK)
+	hand.PivotOffset = CFrame.new(0, -face * 0.14, 0)
+	move(hand, { Motion = "spin", Axis = "Z", Speed = -20 })
+	local bubble = Kit.part(model, "TopBubble", "Ball", Vector3.one * 3, at * CFrame.new(0, height + 0.6, 0), rgb(206, 240, 255), GLASS)
+	move(bubble, { Motion = "bob", Amount = 0.7, Seconds = 3.2 })
 	Kit.setPivot(model, post, at)
 	return model
 end

@@ -229,7 +229,7 @@ local function place(id: string, x: number, y: number, z: number, yaw: number?):
 end
 
 Plan.BOTS = {
-	place("PipBot_Bloom", -88, 2.5, 196, 50),
+	place("PipBot_Bloom", -74, 0, 198, 50),
 	place("PipBot_Spore", -214, 34, 6, -36),
 	place("PipBot_Splash", 160, 0, -146, -18),
 }
@@ -237,7 +237,7 @@ Plan.BOTS = {
 -- Mushrooms and flowers that throw the player to `to`. `size` = diameter of the cap.
 export type Launch = { id: string, from: Vector3, to: Vector3, arc: number, size: number }
 Plan.LAUNCHES = {
-	{ id = "BM-01", from = v3(-110, 0, -24), to = v3(-128, 10, -52), arc = 16, size = 8 },
+	{ id = "BM-01", from = v3(-89, 0, -26), to = v3(-128, 10, -52), arc = 16, size = 8 },
 	{ id = "BM-02", from = v3(-172, 22, -66), to = v3(-186, 34, -42), arc = 9, size = 7 },
 	{ id = "BM-03", from = v3(-178, 34, -34), to = v3(-196, 54, -40), arc = 9, size = 7 },
 	{ id = "BM-04", from = v3(-36, 20, -205), to = v3(-34, 34, -182), arc = 9, size = 7 },
@@ -246,7 +246,7 @@ Plan.LAUNCHES = {
 	{ id = "BM-07", from = v3(250, 0, 150), to = v3(222, 9.5, 195), arc = 12, size = 8 },
 	{ id = "BM-08", from = v3(76, -2, 192), to = v3(88, -3, 203), arc = 12, size = 7 },
 	{ id = "PC-01", from = v3(122, 0, 132), to = v3(222, 3, -8), arc = 40, size = 7 },
-	{ id = "LP-01", from = v3(126, -6, -48), to = v3(146, -6, -56), arc = 5, size = 7 },
+	{ id = "LP-01", from = v3(134, -6, -50), to = v3(146, -6, -56), arc = 5, size = 7 },
 	{ id = "LP-02", from = v3(146, -6, -56), to = v3(166, -6, -54), arc = 5, size = 7 },
 	{ id = "LP-03", from = v3(166, -6, -54), to = v3(184, -6, -44), arc = 5, size = 7 },
 	{ id = "LP-04", from = v3(184, -6, -44), to = v3(200, 3, -32), arc = 6, size = 7 },
@@ -255,8 +255,8 @@ Plan.LAUNCHES = {
 -- Bubble lifts: from the ground at `from` up to `height`, there a deck leads on to `to`.
 export type Lift = { id: string, from: Vector3, to: Vector3, deck: boolean, secret: string? }
 Plan.LIFTS = {
-	{ id = "BL-01", from = v3(252, 0, -172), to = v3(252, 36, -192), deck = true },
-	{ id = "BL-02", from = v3(222, -2, -224), to = v3(232, 36, -220), deck = false },
+	{ id = "BL-01", from = v3(252, 0.4, -171), to = v3(252, 36, -192), deck = true },
+	{ id = "BL-02", from = v3(220.5, -0.9, -222), to = v3(232, 36, -220), deck = false },
 	{ id = "BL-03", from = v3(34, 0.8, -92), to = v3(24, 72, -78), deck = true, secret = "meadow_crown" },
 	{ id = "BL-04", from = v3(-118, 0, -78), to = v3(-150, 22, -48), deck = true },
 	{ id = "BL-05", from = v3(222, 3, -25), to = v3(222, 29, -34), deck = false },

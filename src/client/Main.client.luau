@@ -18,6 +18,7 @@ local ORDER = {
 	"TravelController",
 	"LightingController",
 	"AmbientController", -- listens to LightingController
+	"ScenicController",
 	"AlienPresenter", -- listens to CatchController
 	"CatchController",
 	"RemoteCatchController",

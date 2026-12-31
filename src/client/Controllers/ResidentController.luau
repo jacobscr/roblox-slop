@@ -22,6 +22,7 @@ local State = require(script.Parent.Parent.State)
 local AlienModels = require(script.Parent.Parent.Util.AlienModels)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Request = require(script.Parent.Parent.Util.Request)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
@@ -841,6 +842,7 @@ local function showResident(resident: Resident)
 		resident.rig = rig
 		byPrompt[rig.prompt] = resident
 		draw(resident, rig, 0)
+		rig.model:AddTag("SP_Living")
 		rig.model.Parent = Fx.folder()
 		updateMark(resident)
 	end)
@@ -1043,7 +1045,7 @@ function ResidentController.start()
 			ResidentController.trackerChanged:Fire(ResidentController.getTracked())
 		end
 	end)
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Resident", onFrame))
 end
 
 return ResidentController

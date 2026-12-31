@@ -18,21 +18,45 @@ local C = Plan.COLORS
 local Life = {}
 
 -- Local heights are the blueprint's; everything that stands on open ground is put on the real ground.
-local WILD = {
-	{ id = "VillageLawn", x = -30, z = 10, radius = 28, count = 3, species = "blibbo, blumsy" },
-	{ id = "BehindKiosk", x = 72, z = 70, radius = 18, count = 1, species = "blumsy" },
+-- `act`: what the group does together, see WildlifeController. Without `y` the ground is searched from above.
+type WildSpot = { id: string, x: number, y: number?, z: number, radius: number, count: number, species: string?, spot: string?, act: string? }
+local WILD: { WildSpot } = {
+	{ id = "VillageLawn", x = -30, z = 10, radius = 22, count = 5, species = "blibbo, blumsy", act = "herd" },
+	{ id = "VillageTag", x = 44, z = 28, radius = 15, count = 4, species = "tuftle, blibbo", act = "tag" },
+	{ id = "BehindKiosk", x = 72, z = 70, radius = 18, count = 3, species = "blumsy" },
 	{ id = "PondShore", x = 66, z = -48, radius = 14, count = 2, species = "wadlo" },
-	{ id = "FieldWest", x = -180, z = 200, radius = 40, count = 3, species = "tuftle" },
-	{ id = "FieldMiddle", x = 30, z = 175, radius = 30, count = 3, species = "blumsy, tuftle" },
-	{ id = "FieldEast", x = 210, z = 185, radius = 40, count = 4, species = "tuftle, blibbo" },
+	{ id = "FieldWest", x = -180, z = 200, radius = 26, count = 6, species = "tuftle", act = "herd" },
+	{ id = "FieldMiddle", x = 30, z = 175, radius = 16, count = 4, species = "blumsy, tuftle", act = "tag" },
+	{ id = "FieldEast", x = 210, z = 185, radius = 26, count = 6, species = "tuftle, blibbo", act = "herd" },
 	{ id = "LakeShoreWest", x = 118, z = 40, radius = 14, count = 3, species = "wadlo, lillop" },
 	{ id = "LakeIsland", x = 226, z = -14, radius = 16, count = 3, species = "lillop, wadlo" },
-	{ id = "Forest", x = -130, z = -215, radius = 45, count = 4, species = "tuftle, blibbo" },
+	{ id = "Forest", x = -130, z = -215, radius = 26, count = 5, species = "tuftle, blibbo", act = "herd" },
 	{ id = "HillTerrace", x = -150, z = -50, radius = 20, count = 3, spot = "meadow_mushroom" },
 	{ id = "Cliff", x = 240, z = -255, radius = 26, count = 3, species = "wadlo, blibbo" },
 	{ id = "Beach", x = 150, z = -140, radius = 16, count = 2, species = "lillop, wadlo" },
 	{ id = "FlowerSide", x = -44, z = 78, radius = 18, count = 2, spot = "meadow_flowers" },
-	{ id = "HillTop", x = -206, z = -26, y = 34, radius = 16, count = 2, spot = "meadow_mushroom" },
+	{ id = "HillTop", x = -206, z = -26, y = 34, radius = 16, count = 3, spot = "meadow_mushroom" },
+	-- on hats, decks and roofs
+	{ id = "OnBigCap", x = -204, y = 54, z = -36, radius = 10, count = 3, species = "blibbo, blumsy", act = "sit" },
+	{ id = "OnDeckLow", x = -34, y = 34, z = -182, radius = 5, count = 2, species = "tuftle", act = "sit" },
+	{ id = "OnDeckMiddle", x = -14, y = 42, z = -152, radius = 5, count = 2, species = "blibbo", act = "sit" },
+	{ id = "OnDeckHigh", x = 2, y = 62, z = -116, radius = 6, count = 2, species = "blumsy", act = "sit" },
+	{ id = "OnStump", x = -62, y = 41, z = -240, radius = 10, count = 3, species = "tuftle, blumsy", act = "sit" },
+	{ id = "InNest", x = 16, y = 72, z = -66, radius = 11, count = 3, spot = "meadow_crown" },
+	{ id = "InGrotto", x = 205, y = -2, z = -212, radius = 18, count = 4, spot = "meadow_grotto" },
+	{ id = "InStump", x = -62, y = 20, z = -240, radius = 8, count = 5, species = "tuftle, blibbo" },
+	-- in the lake
+	{ id = "SwimWest", x = 158, y = Plan.WATER_TOP, z = -10, radius = 26, count = 5, species = "wadlo, lillop", act = "swim" },
+	{ id = "SwimEast", x = 268, y = Plan.WATER_TOP, z = -64, radius = 26, count = 4, species = "wadlo, lillop", act = "swim" },
+	{ id = "SwimNorth", x = 200, y = Plan.WATER_TOP, z = -84, radius = 24, count = 4, species = "lillop", act = "swim" },
+	{ id = "SwimSouth", x = 186, y = Plan.WATER_TOP, z = 70, radius = 20, count = 4, species = "wadlo", act = "swim" },
+	{ id = "SwimBay", x = 236, y = Plan.WATER_TOP, z = 52, radius = 22, count = 4, species = "wadlo, lillop", act = "swim" },
+	{ id = "SwimFalls", x = 205, y = Plan.WATER_TOP, z = -157, radius = 14, count = 3, species = "blibbo, lillop", act = "swim" },
+	-- in bubbles
+	{ id = "BubbleRide_Village", x = -10, z = -30, radius = 20, count = 2, species = "blibbo", act = "float" },
+	{ id = "BubbleRide_Falls", x = 185, z = -140, radius = 20, count = 3, species = "lillop, wadlo", act = "float" },
+	{ id = "BubbleRide_Fields", x = 60, z = 235, radius = 24, count = 2, species = "blumsy", act = "float" },
+	{ id = "BubbleRide_Hill", x = -160, z = 20, radius = 20, count = 2, species = "tuftle, blibbo", act = "float" },
 }
 
 type ShardPoint = { x: number, y: number?, z: number, yaw: number?, kind: string?, count: number?, spacing: number?, exact: boolean? }
@@ -257,11 +281,28 @@ function Life.build(context: Context, parent: Instance)
 	local folder = Kit.folder(parent, "Life")
 	local wild = Kit.folder(folder, "Wild")
 	for _, zone in WILD do
-		local part = marker(wild, "WildZone", zone.id, CFrame.new(groundAt(context, zone.x, zone.z, zone.y)))
+		local at = if zone.act == "swim" then context.origin + v3(zone.x, zone.y :: number, zone.z) else groundAt(context, zone.x, zone.z, zone.y)
+		local part = marker(wild, "WildZone", zone.id, CFrame.new(at))
+		part:SetAttribute("Act", zone.act)
 		part:SetAttribute("Radius", zone.radius)
 		part:SetAttribute("Count", zone.count)
 		part:SetAttribute("Species", zone.species)
 		part:SetAttribute("SpotId", zone.spot)
+	end
+	-- They go down the slides, one after another.
+	for index, slide in Plan.SLIDES do
+		local way: { string } = {}
+		for _, point in Big.curve(slide.points, 5) do
+			table.insert(way, string.format("%.1f,%.1f,%.1f", context.origin.X + point.X, context.origin.Y + point.Y + 0.4, context.origin.Z + point.Z))
+		end
+		local middle = slide.points[3]
+		local part = marker(wild, "WildZone", `Sliders_0{index}`, CFrame.new(context.origin + middle))
+		part:SetAttribute("Act", "path")
+		part:SetAttribute("Path", table.concat(way, ";"))
+		part:SetAttribute("Radius", 24)
+		part:SetAttribute("Count", 3)
+		part:SetAttribute("Speed", 17)
+		part:SetAttribute("Species", ({ "blibbo, tuftle", "wadlo, lillop", "blumsy, tuftle" })[index])
 	end
 	local shards = Kit.folder(folder, "Shards")
 	for index, point in SHARDS do

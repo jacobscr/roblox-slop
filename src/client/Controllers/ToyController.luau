@@ -18,6 +18,7 @@ local Signal = require(Shared.Signal)
 
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
 local CatchController = require(script.Parent.CatchController)
@@ -898,7 +899,7 @@ function ToyController.start()
 		boosted = nil
 		boostUntil = 0
 	end)
-	RunService.PreSimulation:Connect(onStep)
+	RunService.PreSimulation:Connect(Cost.wrap("Toy", onStep))
 end
 
 return ToyController

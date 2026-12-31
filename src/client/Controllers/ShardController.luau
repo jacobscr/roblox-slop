@@ -16,6 +16,7 @@ local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Request = require(script.Parent.Parent.Util.Request)
 local AudioController = require(script.Parent.AudioController)
 
@@ -638,7 +639,7 @@ function ShardController.start()
 		addInfos(list)
 		nextScan = 0
 	end)
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Shard", onFrame))
 end
 
 return ShardController
