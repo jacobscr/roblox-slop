@@ -42,6 +42,7 @@ local WHITE = Color3.new(1, 1, 1)
 local EYE = Color3.fromRGB(38, 28, 48)
 local MOUTH = Color3.fromRGB(120, 44, 66)
 local BLUSH = Color3.fromRGB(255, 132, 152)
+local PEACH = Color3.fromRGB(255, 184, 140)
 local LEAF = Color3.fromRGB(158, 222, 84)
 local SILHOUETTE = Color3.fromRGB(34, 30, 52)
 local SPARKLE_TEXTURE = "rbxasset://textures/particles/sparkles_main.dds"
@@ -153,15 +154,13 @@ end
 
 function bodies.drop(kit: Kit): Body
 	local look = kit.look
-	local main, mainSize = V(0, 0.4, 0), V(1.06, 0.8, 0.98)
+	local main, mainSize = V(0, 0.47, 0), V(1.06, 0.94, 0.98)
 	kit.add("Body", look.primary, mainSize, CFrame.new(main))
-	kit.add("Body", look.primary, V(0.99, 0.92, 0.91), CFrame.new(0, 0.48, 0.01))
-	kit.add("Body", look.primary, V(0.76, 0.84, 0.7), CFrame.new(0, 0.62, 0.04) * CFrame.Angles(0.1, 0, 0))
-	kit.add("Tip", look.primary, V(0.38, 0.52, 0.36), CFrame.new(0, 0.93, 0.13) * CFrame.Angles(0.55, 0, 0), "sway", V(0, 0.8, 0.08))
+	kit.add("Tip", look.primary, V(0.84, 0.8, 0.76), CFrame.new(0, 0.74, 0.05) * CFrame.Angles(0.3, 0, 0), "sway", V(0, 0.8, 0.04))
 	kit.add("Belly", look.secondary, V(0.62, 0.36, 0.3), CFrame.new(0, 0.2, -0.33) * CFrame.Angles(-0.35, 0, 0))
 	return {
 		face = { ellipsoid(main, mainSize) },
-		head = ellipsoid(V(0, 0.52, 0), V(0.98, 0.92, 0.94)),
+		head = ellipsoid(V(0, 0.5, 0.03), V(1.02, 1.28, 0.96)),
 		eyeY = 0.45,
 		eyeX = 0.235,
 		neck = { y = 0.16, width = 0.98, depth = 0.92 },
@@ -176,12 +175,13 @@ end
 function bodies.puff(kit: Kit): Body
 	local look = kit.look
 	local center, size = V(0, 0.5, -0.04), V(0.98, 0.9, 0.9)
-	local fluff = mix(look.primary, look.secondary, 0.25)
+	local fluff = if has(look, "crown") then mix(look.primary, look.accent, 0.4) else mix(look.primary, look.secondary, 0.25)
 	kit.add("Body", look.primary, size, CFrame.new(center))
-	kit.add("Fluff", fluff, V(0.56, 0.44, 0.56), CFrame.new(0, 0.82, 0.08))
+	local k = if has(look, "crown") then 0.88 else 1
+	kit.add("Fluff", fluff, k * V(0.56, 0.44, 0.56), CFrame.new(0, 0.82, 0.08))
 	for _, side in { -1, 1 } do
-		kit.add("Fluff", fluff, V(0.52, 0.52, 0.6), CFrame.new(side * 0.36, 0.64, 0.1))
-		kit.add("Fluff", fluff, V(0.56, 0.46, 0.62), CFrame.new(side * 0.32, 0.27, 0.06))
+		kit.add("Fluff", fluff, k * V(0.52, 0.52, 0.6), CFrame.new(side * 0.36, 0.64, 0.1))
+		kit.add("Fluff", fluff, k * V(0.56, 0.46, 0.62), CFrame.new(side * 0.32, 0.27, 0.06))
 	end
 	return {
 		face = { ellipsoid(center, size) },
@@ -199,13 +199,13 @@ end
 
 function bodies.star(kit: Kit): Body
 	local look = kit.look
-	local center, size = V(0, 0.5, 0), V(0.92, 0.86, 0.62)
+	local center, size = V(0, 0.5, 0), V(0.86, 0.82, 0.62)
 	kit.add("Body", look.primary, size, CFrame.new(center))
 	for index = 0, 4 do
 		local angle = math.rad(90 + index * 72)
 		local out = V(math.cos(angle), math.sin(angle), 0)
-		local arm = CFrame.fromMatrix(center + out * 0.32, V(out.Y, -out.X, 0), out)
-		kit.add("Body", look.primary, V(0.42, 0.54, 0.4), arm)
+		local arm = CFrame.fromMatrix(center + out * 0.31, V(out.Y, -out.X, 0), out)
+		kit.add("Body", look.primary, V(0.36, 0.62, 0.38), arm)
 	end
 	return {
 		face = { ellipsoid(center, size) },
@@ -223,20 +223,20 @@ end
 
 function bodies.jelly(kit: Kit): Body
 	local look = kit.look
-	local dome, domeSize = V(0, 0.6, 0), V(1.12, 0.84, 1.04)
+	local dome, domeSize = V(0, 0.7, 0), V(1.12, 0.84, 1.04)
 	kit.add("Body", look.primary, domeSize, CFrame.new(dome))
-	kit.add("Rim", look.secondary, V(1.18, 0.34, 1.1), CFrame.new(0, 0.38, 0))
+	kit.add("Rim", look.secondary, V(1.18, 0.34, 1.1), CFrame.new(0, 0.48, 0))
 	local color = mix(look.accent, look.secondary, 0.35)
-	for _, spec in { V(-0.36, 0.44, -0.2), V(-0.12, 0.34, -0.32), V(0.13, 0.42, -0.32), V(0.36, 0.36, -0.18), V(0, 0.46, 0.28) } do
+	for _, spec in { V(-0.36, 0.52, -0.2), V(-0.12, 0.4, -0.32), V(0.13, 0.55, -0.32), V(0.36, 0.44, -0.18), V(0, 0.56, 0.28) } do
 		-- X and Z are the place, Y is the length.
-		kit.add("Tentacle", color, V(0.18, spec.Y, 0.18), CFrame.new(spec.X, 0.36 - spec.Y / 2, spec.Z), "sway", V(spec.X, 0.34, spec.Z))
+		kit.add("Tentacle", color, V(0.18, spec.Y, 0.18), CFrame.new(spec.X, 0.47 - spec.Y / 2, spec.Z), "sway", V(spec.X, 0.45, spec.Z))
 	end
 	return {
 		face = { ellipsoid(dome, domeSize) },
 		head = ellipsoid(dome, domeSize),
-		eyeY = 0.6,
+		eyeY = 0.71,
 		eyeX = 0.235,
-		neck = { y = 0.3, width = 1.1, depth = 1 },
+		neck = { y = 0.4, width = 1.1, depth = 1 },
 		back = V(0, 0.45, 0.45),
 		arms = nil,
 		feet = nil,
@@ -247,7 +247,7 @@ end
 
 function bodies.shell(kit: Kit): Body
 	local look = kit.look
-	local head, headSize = V(0, 0.38, -0.2), V(0.96, 0.72, 0.76)
+	local head, headSize = V(0, 0.36, -0.27), V(0.92, 0.7, 0.76)
 	local shell = ellipsoid(V(0, 0.54, 0.16), V(1.16, 0.9, 0.98))
 	kit.add("Body", look.secondary, headSize, CFrame.new(head))
 	kit.add("Shell", look.primary, shell.radii * 2, CFrame.new(shell.center))
@@ -258,12 +258,12 @@ function bodies.shell(kit: Kit): Body
 	return {
 		face = { ellipsoid(head, headSize) },
 		head = shell,
-		eyeY = 0.4,
+		eyeY = 0.38,
 		eyeX = 0.215,
 		neck = { y = 0.14, width = 0.9, depth = 0.8 },
 		back = V(0, 0.18, 0.6),
 		arms = nil,
-		feet = V(0.28, 0.05, -0.36),
+		feet = V(0.28, 0.05, -0.42),
 		skin = look.secondary,
 		mouth = "smile",
 	}
@@ -271,19 +271,21 @@ end
 
 function bodies.worm(kit: Kit): Body
 	local look = kit.look
-	local head, headSize = V(0, 0.62, -0.08), V(0.92, 0.76, 0.84)
+	-- A stack of rings that gets wider towards the ground, the tail end peeks out behind.
+	local head, headSize = V(0, 0.76, -0.06), V(0.9, 0.72, 0.82)
 	kit.add("Body", look.primary, headSize, CFrame.new(head))
-	kit.add("Body", look.secondary, V(0.8, 0.36, 0.74), CFrame.new(0, 0.3, 0))
-	kit.add("Body", look.primary, V(0.86, 0.34, 0.8), CFrame.new(0, 0.15, 0.04))
-	kit.add("Body", look.secondary, V(0.56, 0.42, 0.44), CFrame.new(0.16, 0.2, 0.42), "sway", V(0, 0.2, 0.2))
-	kit.add("Body", look.primary, V(0.44, 0.36, 0.44), CFrame.new(0.38, 0.18, 0.62), "sway", V(0, 0.2, 0.2))
+	kit.add("Body", look.secondary, V(0.74, 0.28, 0.7), CFrame.new(0, 0.44, -0.02))
+	kit.add("Body", look.primary, V(0.86, 0.28, 0.8), CFrame.new(0, 0.28, 0))
+	kit.add("Body", look.secondary, V(0.98, 0.28, 0.9), CFrame.new(0, 0.13, 0.02))
+	kit.add("Body", look.primary, V(0.46, 0.46, 0.46), CFrame.new(0.5, 0.27, 0.36), "sway", V(0, 0.2, 0.2))
+	kit.add("TailEnd", look.accent, V(0.28, 0.3, 0.28), CFrame.new(0.64, 0.53, 0.36), "sway", V(0, 0.2, 0.2))
 	return {
 		face = { ellipsoid(head, headSize) },
 		head = ellipsoid(head, headSize),
-		eyeY = 0.58,
+		eyeY = 0.72,
 		eyeX = 0.22,
-		neck = { y = 0.31, width = 0.86, depth = 0.8 },
-		back = V(0.5, 0.2, 0.75),
+		neck = { y = 0.44, width = 0.8, depth = 0.76 },
+		back = V(-0.2, 0.2, 0.3),
 		arms = nil,
 		feet = nil,
 		skin = look.primary,
@@ -297,11 +299,19 @@ local function addFace(kit: Kit, body: Body)
 	local look = kit.look
 	local size = look.eyes.size
 	local sleepy, sparkle = look.eyes.style == "sleepy", look.eyes.style == "sparkle"
-	local eyeSize = V(0.86, 1, 0.4) * size
+	local eyeSize = V(if sparkle then 0.94 else 0.86, 1, 0.4) * size
 	local eyeShape = ellipsoid(Vector3.zero, eyeSize)
 	-- A pale accent would look like a blind eye, so the iris takes the body colour then.
 	local _, saturation = look.accent:ToHSV()
 	local iris = mix(if saturation < 0.4 then brighter(look.primary) else look.accent, WHITE, if sparkle then 0.35 else 0.15)
+
+	-- On a pink body a pink cheek looks like a dent.
+	local pink = V(BLUSH.R - body.skin.R, BLUSH.G - body.skin.G, BLUSH.B - body.skin.B).Magnitude < 0.2
+	local blush = if pink then PEACH else mix(BLUSH, body.skin, 0.12)
+
+	-- Closed eyes are dark strokes, light ones on a dark body.
+	local _, _, light = body.skin:ToHSV()
+	local lash = if light < 0.75 then mix(look.accent, WHITE, 0.4) else EYE
 
 	local function onEye(eye: CFrame, x: number, y: number): CFrame
 		return eye * onFace({ eyeShape }, x * eyeSize.X, y * eyeSize.Y)
@@ -311,33 +321,36 @@ local function addFace(kit: Kit, body: Body)
 		local eye = onFace(body.face, side * body.eyeX, body.eyeY)
 		local hinge = eye.Position
 		if sleepy then
-			-- Closed and content: a dark curve, the rest is hidden by the lid.
-			kit.add("Eye", EYE, V(1, 0.62, 0.34) * size, eye)
-			kit.add("Lid", body.skin, V(1.12, 0.62, 0.42) * size, eye * CFrame.new(0, size * 0.15, 0))
+			-- Closed and content: a thin arc of three strokes that hangs down in the middle.
+			for step = -1, 1 do
+				local stroke = onFace(body.face, side * body.eyeX + step * size * 0.27, body.eyeY + (if step == 0 then -0.12 else 0) * size)
+				kit.add("Lash", lash, V(0.5, 0.2, 0.22) * size, stroke * CFrame.Angles(0, 0, step * 0.72))
+			end
 		else
+			eye *= CFrame.new(0, 0, size * 0.1) -- sunk in, so the outer rim does not stand off the head
 			kit.add("Eye", EYE, eyeSize, eye, "eye", hinge)
 			kit.add("Iris", iris, V(if sparkle then 0.48 else 0.4, 0.26, 0.08) * size, onEye(eye, 0, -0.29), "eye", hinge)
 			kit.add("Shine", WHITE, V(0.34, 0.36, 0.1) * size, onEye(eye, 0.14, 0.2), "eye", hinge)
 			local small = if sparkle then 0.2 else 0.16
 			kit.add("Shine", WHITE, V(small, small, 0.08) * size, onEye(eye, -0.2, -0.1), "eye", hinge)
 		end
-		local cheek = onFace(body.face, side * (body.eyeX + size * 0.3), body.eyeY - size * 0.68)
-		kit.add("Cheek", mix(BLUSH, body.skin, 0.12), V(0.17, 0.1, 0.03), cheek)
+		local cheek = onFace(body.face, side * (body.eyeX + size * 0.38), body.eyeY - size * 0.6)
+		kit.add("Cheek", blush, V(0.17, 0.1, 0.03), cheek)
 	end
 
 	local mouthY = body.eyeY - size * 0.46
 	if body.mouth == "small" then
-		kit.add("Mouth", MOUTH, V(0.09, 0.1, 0.05), onFace(body.face, 0, mouthY))
+		kit.add("Mouth", MOUTH, V(0.12, 0.13, 0.05), onFace(body.face, 0, mouthY + size * 0.05))
 		return
 	end
 	-- An open smile: a dark oval whose upper half is hidden by the upper lip.
 	local width = if body.mouth == "grin" then 0.23 else 0.18
-	kit.add("Mouth", MOUTH, V(width, 0.16, 0.05), onFace(body.face, 0, mouthY))
-	kit.add("Lip", body.skin, V(width * 1.12, 0.1, 0.07), onFace(body.face, 0, mouthY + 0.05))
+	kit.add("Mouth", MOUTH, V(width, 0.16, 0.028), onFace(body.face, 0, mouthY))
+	kit.add("Lip", body.skin, V(width * 1.12, 0.085, 0.034), onFace(body.face, 0, mouthY + 0.05))
 	if body.mouth == "tooth" then
-		kit.add("Tooth", WHITE, V(0.05, 0.05, 0.03), onFace(body.face, 0.03, mouthY - 0.005) * CFrame.new(0, 0, -0.026))
+		kit.add("Tooth", WHITE, V(0.05, 0.05, 0.03), onFace(body.face, 0.03, mouthY - 0.005) * CFrame.new(0, 0, -0.014))
 	elseif body.mouth == "grin" then
-		kit.add("Tongue", mix(BLUSH, MOUTH, 0.2), V(0.11, 0.06, 0.03), onFace(body.face, 0, mouthY - 0.045) * CFrame.new(0, 0, -0.018))
+		kit.add("Tongue", mix(BLUSH, MOUTH, 0.2), V(0.11, 0.06, 0.03), onFace(body.face, 0, mouthY - 0.045) * CFrame.new(0, 0, -0.014))
 	end
 end
 
@@ -347,23 +360,33 @@ function extras.antenna(kit: Kit, body: Body)
 	for _, side in { -1, 1 } do
 		local root = onSurface(body.head, V(side * 0.34, 1, -0.1)) * CFrame.Angles(0, 0, side * -0.12)
 		local hinge = root.Position
-		kit.add("Stem", darker(kit.look.primary, 0.12), V(0.07, 0.3, 0.07), root * CFrame.new(0, 0.1, 0), "sway", hinge)
-		kit.add("Bulb", kit.look.accent, V(0.2, 0.2, 0.2), root * CFrame.new(0, 0.3, 0), "sway", hinge)
+		kit.add("Stem", darker(kit.look.primary, 0.12), V(0.08, 0.22, 0.08), root * CFrame.new(0, 0.06, 0), "sway", hinge)
+		kit.add("Bulb", kit.look.accent, V(0.2, 0.2, 0.2), root * CFrame.new(0, 0.21, 0), "sway", hinge)
 	end
 end
 
 function extras.ears(kit: Kit, body: Body)
 	local look = kit.look
-	local worm = look.body == "worm"
+	if look.body == "worm" then
+		-- A worm only has two soft nubs.
+		for _, side in { -1, 1 } do
+			local root = onSurface(body.head, V(side * 0.5, 1, -0.1))
+			kit.add("Nub", look.accent, V(0.19, 0.26, 0.19), root * CFrame.new(0, 0.03, 0), "sway", root.Position)
+		end
+		return
+	end
+	local fins = has(look, "fin")
 	local long = look.body == "bean" or look.body == "star"
-	-- A worm only has short feelers; next to fins the ears step back.
-	local outer = if long then V(0.27, 0.5, 0.16) elseif worm then V(0.26, 0.28, 0.2) else V(0.36, 0.36, 0.16) * (if has(look, "fin") then 0.82 else 1)
+	local outer = if fins then V(0.24, 0.42, 0.12) elseif long then V(0.27, 0.5, 0.16) else V(0.36, 0.36, 0.16)
+	local color = if fins then look.accent else look.primary
 	for _, side in { -1, 1 } do
-		local direction = if long then V(side * 0.6, 1, 0.05) else V(side * (if worm then 0.55 else 0.85), 1, 0)
+		local direction = if long then V(side * 0.6, 1, 0.05) else V(side * 0.85, 1, 0)
 		local root = onSurface(body.head, direction)
-		local ear = root * CFrame.new(0, outer.Y * 0.32, 0) * CFrame.Angles(0, 0, if long then side * 0.12 else 0)
-		kit.add("Ear", look.primary, outer, ear, "sway", root.Position)
-		kit.add("EarInner", mix(look.accent, look.secondary, 0.35), outer * V(0.58, 0.62, 0.5), ear * CFrame.new(0, -0.01, -outer.Z * 0.36), "sway", root.Position)
+		-- Next to fins the ears are fins too: pointed and leaning out.
+		local lean = if fins then side * -0.5 elseif long then side * 0.12 else 0
+		local ear = root * CFrame.Angles(0, 0, lean) * CFrame.new(0, outer.Y * 0.32, 0)
+		kit.add("Ear", color, outer, ear, "sway", root.Position)
+		kit.add("EarInner", mix(BLUSH, WHITE, if fins then 0.55 else 0.3), outer * V(0.58, 0.62, 0.5), ear * CFrame.new(0, -0.01, -outer.Z * 0.36), "sway", root.Position)
 	end
 end
 
@@ -391,11 +414,12 @@ function extras.spots(kit: Kit, body: Body)
 	local color = if look.body == "shell" then look.accent else mix(look.accent, look.secondary, 0.25)
 	local places = { { V(-0.45, 1, -0.45), 0.25 }, { V(0.5, 0.95, -0.2), 0.19 }, { V(0.95, 0.55, 0.05), 0.22 } }
 	if look.body == "shell" then
-		places = { { V(-0.55, 0.85, -0.55), 0.3 }, { V(0.42, 1, -0.6), 0.24 }, { V(0.95, 0.5, -0.25), 0.27 } } -- above the face
+		places = { { V(-0.55, 0.85, -0.55), 0.36 }, { V(0.42, 1, -0.6), 0.29 }, { V(0.95, 0.5, -0.25), 0.32 } } -- above the face
 	end
-	for _, place in places do
+	for index, place in places do
 		local size = place[2] :: number
-		kit.add("Spot", color, V(size, 0.05, size), onSurface(body.head, place[1] :: Vector3))
+		local tone = if look.body == "shell" and index == 2 then mix(BLUSH, WHITE, 0.35) else color
+		kit.add("Spot", tone, V(size, 0.05, size), onSurface(body.head, place[1] :: Vector3))
 	end
 end
 
@@ -403,8 +427,8 @@ function extras.crown(kit: Kit, body: Body)
 	local look = kit.look
 	if look.body == "puff" then
 		-- A sun: rays around the head instead of a crown.
-		for index = 0, 6 do
-			local angle = math.rad(-12 + index * 34)
+		for index = 0, 7 do
+			local angle = math.rad(-35 + index * 250 / 7)
 			local out = V(math.cos(angle), math.sin(angle), 0)
 			local ray = CFrame.fromMatrix(V(0, 0.52, 0.12) + out * V(0.66, 0.6, 0), V(out.Y, -out.X, 0), out)
 			kit.add("Ray", if index % 2 == 0 then look.accent else brighter(look.accent), V(0.24, 0.36, 0.18), ray, "sway", ray.Position)
@@ -419,13 +443,13 @@ function extras.crown(kit: Kit, body: Body)
 		local tip = root * CFrame.new(index * 0.145, height * 0.3, -0.05) * CFrame.Angles(0, 0, index * -0.28)
 		kit.add("CrownTip", if index == 0 then mix(crystal, WHITE, 0.2) else crystal, V(0.15, height, 0.15), tip)
 	end
-	kit.add("CrownRing:Cylinder", look.accent, V(0.12, 0.42, 0.4), root * CFrame.Angles(0, 0, math.pi / 2))
+	kit.add("CrownRing:Cylinder", look.accent, V(0.13, 0.5, 0.47), root * CFrame.Angles(0, 0, math.pi / 2))
 end
 
 function extras.fin(kit: Kit, body: Body)
 	local look = kit.look
 	local root = onSurface(body.head, V(0, 1, 0.25))
-	kit.add("Fin", look.accent, V(0.12, 0.38, 0.42), root * CFrame.new(0, 0.08, 0.04) * CFrame.Angles(0.5, 0, 0), "sway", root.Position)
+	kit.add("Fin", look.accent, V(0.2, 0.4, 0.42), root * CFrame.new(0, 0.08, 0.04) * CFrame.Angles(0.5, 0, 0), "sway", root.Position)
 	local x = body.head.radii.X
 	for _, side in { -1, 1 } do
 		local hinge = V(side * x * 0.9, 0.38, -0.05)
@@ -450,13 +474,26 @@ function extras.scarf(kit: Kit, body: Body)
 	local look = kit.look
 	local neck = body.neck
 	local color = if look.body == "blob" then look.secondary else look.accent
-	kit.add("Scarf", color, V(neck.width, 0.32, neck.depth), CFrame.new(0, neck.y, 0))
-	local low = neck.y < 0.25 -- round bodies wear it low, a long end would cover the face or the ground
-	local finish = CFrame.new(-0.24, if low then 0.12 else neck.y - 0.13, -neck.depth * 0.48) * CFrame.Angles(0.12, 0, -0.18)
-	local hinge = V(-0.24, neck.y, -neck.depth * 0.45)
-	kit.add("ScarfEnd", darker(color, 0.06), V(0.24, if low then 0.26 else 0.4, 0.13), finish, "sway", hinge)
-	if not low then
-		kit.add("ScarfStripe", mix(look.secondary, WHITE, 0.5), V(0.235, 0.09, 0.14), finish * CFrame.new(0, -0.08, 0), "sway", hinge)
+	if neck.y < 0.25 then
+		-- Round bodies wear it low, like a royal collar with a medal: a long end would cover the ground.
+		kit.add("Scarf", darker(color, 0.12), V(neck.width * 1.02, 0.42, neck.depth * 1.02), CFrame.new(0, neck.y, 0))
+		kit.add("Medal", look.accent, V(0.17, 0.17, 0.07), CFrame.new(0, neck.y, -neck.depth * 0.515))
+		return
+	end
+	local tall = if look.body == "bean" then 0.42 else 0.32
+	kit.add("Scarf", color, V(neck.width, tall, neck.depth), CFrame.new(0, neck.y, 0))
+	local hinge = V(-0.3, neck.y, -neck.depth * 0.38)
+	local finish = CFrame.new(-0.31, neck.y - 0.1, -neck.depth * 0.42) * CFrame.Angles(0, 0.6, 0) * CFrame.Angles(0.12, 0, -0.18)
+	kit.add("ScarfEnd", darker(color, 0.06), V(0.3, 0.44, 0.14), finish, "sway", hinge)
+	for index = 0, 1 do
+		kit.add("ScarfStripe", mix(look.secondary, WHITE, 0.5), V(0.29 - index * 0.06, 0.07, 0.152 - index * 0.02), finish * CFrame.new(0, -0.03 - index * 0.1, 0), "sway", hinge)
+	end
+	if look.body == "bean" and #look.extras == 1 then
+		-- Nothing on its head yet: a knitted hat that matches.
+		local knit = mix(look.secondary, WHITE, 0.5)
+		kit.add("Hat", color, V(0.82, 0.56, 0.76), CFrame.new(0, 0.93, 0.03))
+		kit.add("HatBand", knit, V(0.92, 0.19, 0.84), CFrame.new(0, 0.86, 0.02))
+		kit.add("Pompom", knit, V(0.25, 0.25, 0.25), CFrame.new(0, 1.26, 0.03), "sway", V(0, 1.16, 0.03))
 	end
 end
 
@@ -515,21 +552,22 @@ local function buildBeast(kit: Kit)
 	local dark, plate = look.primary, look.secondary
 	tools.block("Torso", dark, V(0.62, 0.36, 0.72), CFrame.new(0, 0.46, 0.14))
 	tools.gable("Hump", plate, V(0.74, 0.3, 0.6), CFrame.new(0, 0.77, 0.12))
-	tools.block("Skull", dark, V(0.52, 0.34, 0.4), CFrame.new(0, 0.45, -0.44))
-	tools.gable("Forehead", plate, V(0.58, 0.2, 0.38), CFrame.new(0, 0.71, -0.43) * CFrame.Angles(deg(6), 0, 0))
-	tools.block("Snout", plate, V(0.32, 0.17, 0.2), CFrame.new(0, 0.35, -0.7))
+	tools.block("Skull", dark, V(0.62, 0.38, 0.44), CFrame.new(0, 0.45, -0.52))
+	tools.gable("Forehead", plate, V(0.74, 0.24, 0.5), CFrame.new(0, 0.74, -0.54) * CFrame.Angles(deg(-8), 0, 0))
+	tools.block("Snout", plate, V(0.3, 0.17, 0.2), CFrame.new(0, 0.33, -0.8))
 	for _, side in { -1, 1 } do
 		local tilt = CFrame.Angles(0, 0, deg(side * 20))
-		local slit = V(side * 0.14, 0.52, -0.645)
-		tools.glow("Slit", V(0.2, look.eyes.size * 0.45, 0.04), CFrame.new(slit) * tilt, "eye", slit)
+		local slit = V(side * 0.165, 0.53, -0.745)
+		tools.glow("Slit", V(0.23, look.eyes.size * 0.52, 0.04), CFrame.new(slit) * tilt, "eye", slit)
+		tools.spike("Tusk", mix(look.accent, WHITE, 0.65), V(0.1, 0.2, 0.1), CFrame.new(side * 0.21, 0.24, -0.86) * CFrame.Angles(0, 0, deg(side * -8)))
 		tools.block("Leg", dark, V(0.21, 0.4, 0.24), CFrame.new(side * 0.38, 0.2, -0.06) * CFrame.Angles(0, 0, deg(side * 7)))
 		tools.glow("Claw", V(0.2, 0.07, 0.12), CFrame.new(side * 0.4, 0.05, -0.21))
 		tools.block("Leg", dark, V(0.18, 0.32, 0.22), CFrame.new(side * 0.26, 0.16, 0.36))
 		if has(look, "horns") then
 			-- Out to the side, then up and forward.
-			local root = CFrame.new(side * 0.2, 0.6, -0.42) * CFrame.Angles(0, 0, deg(side * -72))
+			local root = CFrame.new(side * 0.26, 0.62, -0.5) * CFrame.Angles(0, 0, deg(side * -72))
 			tools.block("Horn", plate, V(0.14, 0.3, 0.14), root * CFrame.new(0, 0.13, 0))
-			tools.spike("HornTip", look.accent, V(0.13, 0.42, 0.13), CFrame.new(side * 0.45, 0.63, -0.43) * CFrame.Angles(deg(-22), 0, deg(side * -6)))
+			tools.spike("HornTip", look.accent, V(0.15, 0.46, 0.15), CFrame.new(side * 0.51, 0.65, -0.51) * CFrame.Angles(deg(-22), 0, deg(side * -6)))
 		end
 	end
 	if has(look, "spikes") then
@@ -550,22 +588,23 @@ local function buildSpirit(kit: Kit)
 	local look, tools = kit.look, shardTools(kit)
 	local dark, plate = look.primary, look.secondary
 	local down = CFrame.Angles(0, 0, math.pi)
-	tools.gable("Torso", dark, V(0.66, 0.6, 0.34), CFrame.new(0, 0.34, 0) * down)
-	tools.glow("Core", V(0.21, 0.21, 0.09), CFrame.new(0, 0.46, -0.16) * CFrame.Angles(0, 0, deg(45)))
-	tools.gable("Skull", dark, V(0.56, 0.42, 0.4), CFrame.new(0, 0.8, -0.12) * down)
-	tools.gable("Forehead", plate, V(0.6, 0.22, 0.42), CFrame.new(0, 1.1, -0.12))
+	local ice = mix(plate, look.accent, 0.5) -- the shards catch the light, only the core stays dark
+	tools.gable("Torso", dark, V(0.78, 0.62, 0.36), CFrame.new(0, 0.35, 0) * down)
+	tools.glow("Core", V(0.24, 0.24, 0.09), CFrame.new(0, 0.45, -0.17) * CFrame.Angles(0, 0, deg(45)))
+	tools.gable("Skull", dark, V(0.68, 0.46, 0.42), CFrame.new(0, 0.8, -0.12) * down)
+	tools.gable("Forehead", plate, V(0.74, 0.24, 0.46), CFrame.new(0, 1.12, -0.12))
 	for _, side in { -1, 1 } do
-		local slit = V(side * 0.125, 0.92, -0.325)
-		tools.glow("Slit", V(0.2, look.eyes.size * 0.45, 0.04), CFrame.new(slit) * CFrame.Angles(0, 0, deg(side * 22)), "eye", slit)
-		tools.spike("Shoulder", plate, V(0.3, 0.46, 0.34), CFrame.new(side * 0.24, 0.52, 0) * CFrame.Angles(0, 0, deg(side * -58)))
+		local slit = V(side * 0.15, 0.93, -0.335)
+		tools.glow("Slit", V(0.2, look.eyes.size * 0.6, 0.04), CFrame.new(slit) * CFrame.Angles(0, 0, deg(side * 22)), "eye", slit)
+		tools.spike("Shoulder", ice, V(0.34, 0.56, 0.36), CFrame.new(side * 0.24, 0.52, 0) * CFrame.Angles(0, 0, deg(side * -58)))
 		local hinge = V(side * 0.5, 0.5, 0)
-		tools.gable("Claw", dark, V(0.27, 0.46, 0.22), CFrame.new(side * 0.52, 0.32, -0.1) * CFrame.Angles(0, 0, deg(side * 14)) * down, "sway", hinge)
+		tools.gable("Claw", dark, V(0.27, 0.46, 0.22), CFrame.new(side * 0.56, 0.32, -0.1) * CFrame.Angles(0, 0, deg(side * 14)) * down, "sway", hinge)
 		if has(look, "horns") then
-			tools.spike("Horn", look.accent, V(0.14, 0.46, 0.15), CFrame.new(side * 0.21, 1.02, -0.1) * CFrame.Angles(0, 0, deg(side * -24)))
+			tools.spike("Horn", look.accent, V(0.14, 0.46, 0.15), CFrame.new(side * 0.25, 1.04, -0.1) * CFrame.Angles(0, 0, deg(side * -24)))
 		end
 		if has(look, "spikes") then
-			tools.spike("Spike", plate, V(0.16, 0.62, 0.12), CFrame.new(side * 0.14, 0.6, 0.2) * CFrame.Angles(deg(10), 0, deg(side * -46)), "sway", V(0, 0.5, 0.2))
-			tools.spike("Spike", look.accent, V(0.12, 0.5, 0.1), CFrame.new(side * 0.12, 0.46, 0.22) * CFrame.Angles(deg(10), 0, deg(side * -84)), "sway", V(0, 0.5, 0.2))
+			tools.spike("Spike", ice, V(0.22, 0.82, 0.16), CFrame.new(side * 0.14, 0.6, 0.2) * CFrame.Angles(deg(10), 0, deg(side * -46)), "sway", V(0, 0.5, 0.2))
+			tools.spike("Spike", look.accent, V(0.15, 0.64, 0.12), CFrame.new(side * 0.12, 0.46, 0.22) * CFrame.Angles(deg(10), 0, deg(side * -84)), "sway", V(0, 0.5, 0.2))
 		end
 	end
 	tools.glow("Point", V(0.1, 0.1, 0.1), CFrame.new(0, 0, 0) * CFrame.Angles(0, 0, deg(45)))
@@ -659,7 +698,7 @@ function AlienBuilder.build(look: Look, options: BuildOptions?): Model
 		elseif kind == "Neon" or part.Name == "Shine" or (part.Name == "Bulb" and has(look, "glow")) then
 			part.Material = Enum.Material.Neon
 		elseif opts.shiny then
-			part.Reflectance = 0.08
+			part.Reflectance = 0.16
 		end
 		if role then
 			part:SetAttribute("Role", role)
@@ -763,7 +802,7 @@ local motions: { [string]: (t: number) -> (number, number, number, number) } = {
 	end,
 }
 
--- Client only. Moves the model around `animation.base`; it stops by itself when the model is destroyed.
+-- Client only. Moves the model around `animation.base` (set it to move the alien; the pivot of the model stays put); it stops by itself when the model is destroyed.
 function AlienBuilder.animate(model: Model, motion: Types.MotionId): Animation
 	assert(RunService:IsClient(), "AlienBuilder.animate runs on the client")
 	local pose = motions[motion]
