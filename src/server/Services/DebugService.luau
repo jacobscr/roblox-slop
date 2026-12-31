@@ -69,6 +69,11 @@ local actions: { [string]: (Player, any, ...any) -> any } = {
 		local place = character:GetPivot() * Vector3.new(0, 0, -14)
 		return ShardService.spawnCluster(profile.site, place, count or 8)
 	end,
+	-- resync: sends the shards and capsules of the site again
+	resync = function(player: Player, _profile: any): any
+		ShardService.sync(player)
+		return true
+	end,
 	-- gift: makes the next gift ready
 	gift = function(player: Player, profile: any): any
 		profile.gift.nextAt = profile.stats.playtime

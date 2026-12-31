@@ -446,6 +446,8 @@ local function rescanSoon()
 	end)
 end
 
+ShardService.sync = sync
+
 function ShardService.init()
 	DataService.requested:Connect(sync)
 	TravelService.arrived:Connect(function(player: Player, _siteId: string)

@@ -199,7 +199,7 @@ function Big.puffCannon(context: Context, parent: Instance, id: string, from: Ve
 end
 
 -- Ring on the ground, a rising bubble, and at the top a plank to where the way goes on.
-function Big.bubbleLift(context: Context, parent: Instance, id: string, from: Vector3, to: Vector3, deck: boolean): Model
+function Big.bubbleLift(context: Context, parent: Instance, id: string, from: Vector3, to: Vector3, deck: boolean, secret: string?): Model
 	local model = Kit.model(parent, id)
 	local at = Kit.at(context.origin + from, yawTo(from, to))
 	local height = to.Y - from.Y
@@ -218,6 +218,15 @@ function Big.bubbleLift(context: Context, parent: Instance, id: string, from: Ve
 	end
 	model:SetAttribute("Height", height)
 	model:SetAttribute("Speed", math.clamp(height / 3, 10, 20))
+	-- Next to a deck a few steps are enough, out of a shaft it has to be the ground beside it.
+	local exit = Instance.new("Attachment")
+	exit.Name = "LiftExit"
+	exit.Parent = base
+	exit.WorldPosition = if deck then (at * CFrame.new(0, height, -8)).Position else context.origin + to
+	if secret then
+		model:SetAttribute("SpotId", secret)
+		Kit.hiddenMark(model, secret)
+	end
 	CollectionService:AddTag(model, "BubbleLift")
 	Kit.setPivot(model, base, at)
 	return model
@@ -241,22 +250,38 @@ function Big.slide(context: Context, parent: Instance, id: string, points: { Vec
 	return model
 end
 
-function Big.zip(context: Context, parent: Instance, id: string, points: { Vector3 }): Model
+-- `start` = where the player steps on, on the ground.
+function Big.zip(context: Context, parent: Instance, id: string, start: Vector3, points: { Vector3 }): Model
 	local model = Kit.model(parent, id)
 	local rope = Big.curve(toWorld(context, points), 16)
 	local parts = Big.strip(model, "Rope", rope, Vector2.new(0.5, 0.5), Kit.CREAM)
+	-- The pad lies on the ground below the start; the bubble hangs from the rope.
+	local pad = Kit.part(model, "Pad", "Upright", Vector3.new(6, 0.5, 6), CFrame.new(context.origin + start), GOLD, SOLID)
 	Kit.part(model, "Bubble", "Ball", Vector3.one * 6, CFrame.new(rope[1] - Vector3.new(0, 4, 0)), rgb(206, 240, 255), GLASS)
-	Kit.setPivot(model, parts[1], CFrame.new(rope[1]))
+	for index, point in rope do
+		if index > 1 then
+			local stop = Instance.new("Attachment")
+			stop.Name = string.format("Stop_%02d", index - 1)
+			stop.Parent = pad
+			stop.WorldPosition = point - Vector3.new(0, 4, 0)
+		end
+	end
+	parts[1].Name = "Rope_01"
+	model:SetAttribute("MaxSpeed", 34)
+	CollectionService:AddTag(model, "ZipLine")
+	Kit.setPivot(model, pad, pad.CFrame)
 	return model
 end
 
 function Big.gliderFlower(context: Context, parent: Instance, id: string, at: Vector3): Model
 	local model = Kit.model(parent, id)
 	local frame = CFrame.new(context.origin + at)
-	Kit.part(model, "Pad", "Upright", Vector3.new(5, 0.6, 5), frame * CFrame.new(0, 0.1, 0), GOLD)
-	local stem = Kit.part(model, "Stem", "Upright", Vector3.new(0.6, 9, 0.6), frame * CFrame.new(0, 4.5, 0), rgb(78, 184, 170))
+	local pad = Kit.part(model, "Pad", "Upright", Vector3.new(5, 0.6, 5), frame * CFrame.new(0, 0.1, 0), GOLD, SOLID)
+	Kit.part(model, "Stem", "Upright", Vector3.new(0.6, 9, 0.6), frame * CFrame.new(0, 4.5, 0), rgb(78, 184, 170))
 	Kit.part(model, "Fluff", "Ball", Vector3.one * 5.5, frame * CFrame.new(0, 9.5, 0), WHITE, { transparency = 0.15 })
-	Kit.setPivot(model, stem, frame)
+	model:SetAttribute("Seconds", 10)
+	CollectionService:AddTag(model, "Glider")
+	Kit.setPivot(model, pad, frame)
 	return model
 end
 
@@ -488,6 +513,8 @@ function Big.pipBot(context: Context, parent: Instance, name: string, at: CFrame
 	Kit.carved(model, "Parasol", "HalfBall", Vector3.new(4.6, 2.6, 4.6), at * CFrame.new(0, 9, 1.2), accent)
 	Kit.part(model, "Counter", "Block", Vector3.new(5, 2.4, 1.6), at * CFrame.new(0, 1.4, -2.6), Kit.CREAM, SOLID)
 	Kit.part(model, "Scale", "Upright", Vector3.new(2.2, 0.5, 2.2), at * CFrame.new(0, 2.9, -2.6), GOLD)
+	Kit.prompt(Kit.carrier(model, "SellPrompt", at * CFrame.new(0, 4, -4)), { name = "Sell", action = "Sell", object = "Pip Bot", distance = 12 })
+	CollectionService:AddTag(model, "Kiosk")
 	Kit.setPivot(model, floor, at)
 	return model
 end

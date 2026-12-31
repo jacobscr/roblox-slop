@@ -1,5 +1,6 @@
 --!strict
--- Movement toys for the local character: bounce pads, bubble lifts, slides, speed paths, launch flowers.
+-- Movement toys for the local character: bounce pads, bubble lifts, slides, speed paths, launch flowers,
+-- zip lines (a bubble on a rope) and gliders (a dandelion to float with).
 -- Everything happens on this client, which owns the character's physics, so a toy answers at once.
 -- Only one ride at a time. Rides use a LinearVelocity with a limited force and always end by themselves:
 -- at the goal, after a time limit, by jumping, on death and before a flight.
@@ -20,11 +21,12 @@ local Motion = require(script.Parent.Parent.Util.Motion)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
 local CatchController = require(script.Parent.CatchController)
+local HiddenSpotController = require(script.Parent.HiddenSpotController)
 local TravelController = require(script.Parent.TravelController)
 
-export type ToyKind = "BouncePad" | "BubbleLift" | "Slide" | "SpeedPath" | "LaunchFlower"
+export type ToyKind = "BouncePad" | "BubbleLift" | "Slide" | "SpeedPath" | "LaunchFlower" | "ZipLine" | "Glider"
 
-local KINDS: { ToyKind } = { "BouncePad", "BubbleLift", "Slide", "SpeedPath", "LaunchFlower" }
+local KINDS: { ToyKind } = { "BouncePad", "BubbleLift", "Slide", "SpeedPath", "LaunchFlower", "ZipLine", "Glider" }
 
 local SCAN_SECONDS = 0.25
 local AWAKE_RADIUS = 70 -- from the edge of the toy
@@ -38,7 +40,8 @@ local MAX_FLAT_SPEED = 40 -- kept from running into a pad
 local RIDE_FORCE = 1400 -- force per mass: gentle enough not to shove anything, stronger than walking
 local RIDE_COOLDOWN = 0.8
 local JUMP_GRACE = 0.35 -- a jump held while entering does not end the ride
-local LIFT_POP_UP, LIFT_POP_OUT = 34, 13 -- at the top: up and over the front (-Z) edge of the base
+local LIFT_EXIT = 8 -- studs in front (-Z) of the base where the player is put down, unless there is a "LiftExit"
+local LIFT_ARC = 2.5
 local LIFT_STEER = 5
 local SLIDE_ACCEL = 34
 local SLIDE_START = 12
@@ -46,9 +49,16 @@ local SLIDE_STEER = 10
 local SLIDE_MIN_SLOPE = 0.12 -- fall per stud
 local SLIDE_LOST = 0.25 -- seconds without the slide below before letting go
 local SLIDE_MAX_SECONDS = 25
+local SLIDE_STUCK = 3 -- studs per second
 local LAUNCH_MAX_FLAT = 110
 local LAUNCH_MAX_DISTANCE = 220
 local LAUNCH_OFF_COURSE = 14 -- studs; something is in the way
+
+local ZIP_ACCEL = 20
+local ZIP_REACH = 4 -- studs from a point of the rope at which the next one is the goal
+local GLIDE_LIFT = 26 -- the first puff upwards
+local GLIDE_SPEED, GLIDE_SINK = 24, 5
+local GLIDE_TURN = 2.4 -- how quickly the flight follows the stick
 
 local SPEED_FADE = 0.7 -- seconds the boost lasts after leaving
 local SQUASH_STEP = 0.004
@@ -70,7 +80,7 @@ type Toy = {
 }
 type Body = { character: Model, humanoid: Humanoid, root: BasePart, attachment: Attachment }
 type Ride = {
-	kind: "lift" | "slide" | "launch",
+	kind: "lift" | "slide" | "launch" | "zip" | "glide",
 	toy: Toy,
 	body: Body,
 	mover: LinearVelocity,
@@ -81,6 +91,8 @@ type Ride = {
 	from: Vector3, -- launch
 	velocity: Vector3, -- launch: at the start; slide: now
 	lost: number,
+	exiting: boolean?, -- lift: on the way out at the top
+	stops: { Vector3 }?, -- zip: points of the rope that are still ahead
 }
 
 local localPlayer = Players.LocalPlayer :: Player
@@ -273,14 +285,14 @@ local function endRide(push: Vector3?)
 	if push and body.root.Parent then
 		body.root.AssemblyLinearVelocity = push
 	end
-	if current.kind == "lift" and bubble then
+	if (current.kind == "lift" or current.kind == "zip") and bubble then
 		bubble.Parent = nil
 		puffAt(body.root.Position, 14)
 		AudioController.play("world.pop")
 	end
 end
 
-local function beginRide(kind: "lift" | "slide" | "launch", toy: Toy, body: Body, limit: number): Ride
+local function beginRide(kind: "lift" | "slide" | "launch" | "zip" | "glide", toy: Toy, body: Body, limit: number): Ride
 	local mover = Instance.new("LinearVelocity")
 	mover.Name = "StarPalsRide"
 	mover.Attachment0 = body.attachment
@@ -326,15 +338,56 @@ local function startLift(toy: Toy, body: Body)
 	AudioController.play("world.lift")
 end
 
+-- Speed at which a throw from `from` lands on `to`, `arc` studs above the higher end. Returns velocity, seconds.
+local function throwTo(from: Vector3, to: Vector3, arc: number): (Vector3, number)
+	local gravity = math.max(workspace.Gravity, 1)
+	local rise = math.max(to.Y - from.Y, 0) + arc
+	local up = math.sqrt(2 * gravity * rise)
+	local seconds = up / gravity + math.sqrt(2 * (from.Y + rise - to.Y) / gravity)
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z) / seconds
+	return flat + Vector3.new(0, up, 0), seconds
+end
+
+-- Follows the curve exactly, because a falling humanoid would brake sideways.
+local function updateLaunch(current: Ride): Vector3?
+	local time = current.age
+	local gravity = Vector3.new(0, -workspace.Gravity, 0)
+	local expected = current.from + current.velocity * time + gravity * (0.5 * time * time)
+	local miss = expected - current.body.root.Position
+	local velocity = current.velocity + gravity * time
+	if miss.Magnitude > LAUNCH_OFF_COURSE then
+		return Vector3.new(velocity.X * 0.3, math.min(velocity.Y, 0), velocity.Z * 0.3)
+	end
+	current.mover.VectorVelocity = velocity + miss * 6
+	return nil
+end
+
 local function updateLift(current: Ride): Vector3?
 	local body = current.body
 	local position = body.root.Position
 	local center = current.toy.surface.Position
 	local feet = feetOf(body)
+	if current.exiting then
+		return updateLaunch(current)
+	end
 	if feet.Y >= current.goal then
-		local look = current.toy.surface.CFrame.LookVector
-		local out = Vector3.new(look.X, 0, look.Z)
-		return (if out.Magnitude > 0.1 then out.Unit * LIFT_POP_OUT else Vector3.zero) + Vector3.new(0, LIFT_POP_UP, 0)
+		-- A short guided hop onto solid ground: a free fall would brake and drop back into the shaft.
+		local surface = current.toy.surface
+		local exit = current.toy.instance:FindFirstChild("LiftExit", true)
+		local look = surface.CFrame.LookVector
+		local flat = Vector3.new(look.X, 0, look.Z)
+		local spot = if exit and exit:IsA("Attachment")
+			then exit.WorldPosition
+			else center + (if flat.Magnitude > 0.1 then flat.Unit * LIFT_EXIT else Vector3.zero)
+		local to = Vector3.new(spot.X, current.goal + (position.Y - feet.Y) + 0.3, spot.Z)
+		local velocity, seconds = throwTo(position, to, LIFT_ARC)
+		current.exiting = true
+		current.from = position
+		current.velocity = velocity
+		current.age = 0
+		current.limit = seconds
+		current.mover.VectorVelocity = velocity
+		return nil
 	end
 	local steer = body.humanoid.MoveDirection * LIFT_STEER
 	local inward = Vector3.new(center.X - position.X, 0, center.Z - position.Z) * 2
@@ -402,6 +455,9 @@ local function updateSlide(current: Ride, deltaTime: number): Vector3?
 	end
 	local toy, hit = slideBelow(body)
 	local direction = if toy and hit then downhill(hit.Normal) else nil
+	if current.age > 1 and body.root.AssemblyLinearVelocity.Magnitude < SLIDE_STUCK then
+		direction = nil -- something is in the way
+	end
 	if direction == nil then
 		current.lost += deltaTime
 		if current.lost > SLIDE_LOST then
@@ -426,16 +482,6 @@ local function updateSlide(current: Ride, deltaTime: number): Vector3?
 		current.turner.CFrame = CFrame.lookAt(Vector3.zero, flat)
 	end
 	return nil
-end
-
--- Speed at which a throw from `from` lands on `to`, `arc` studs above the higher end. Returns velocity, seconds.
-local function throwTo(from: Vector3, to: Vector3, arc: number): (Vector3, number)
-	local gravity = math.max(workspace.Gravity, 1)
-	local rise = math.max(to.Y - from.Y, 0) + arc
-	local up = math.sqrt(2 * gravity * rise)
-	local seconds = up / gravity + math.sqrt(2 * (from.Y + rise - to.Y) / gravity)
-	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z) / seconds
-	return flat + Vector3.new(0, up, 0), seconds
 end
 
 local function startLaunch(toy: Toy, body: Body)
@@ -467,17 +513,90 @@ local function startLaunch(toy: Toy, body: Body)
 	AudioController.play("world.launch")
 end
 
--- Follows the curve exactly, because a falling humanoid would brake sideways.
-local function updateLaunch(current: Ride): Vector3?
-	local time = current.age
-	local gravity = Vector3.new(0, -workspace.Gravity, 0)
-	local expected = current.from + current.velocity * time + gravity * (0.5 * time * time)
-	local miss = expected - current.body.root.Position
-	local velocity = current.velocity + gravity * time
-	if miss.Magnitude > LAUNCH_OFF_COURSE then
-		return Vector3.new(velocity.X * 0.3, math.min(velocity.Y, 0), velocity.Z * 0.3)
+local function showBubble(position: Vector3)
+	local shell = bubble or Fx.ball("LiftBubble", 7.4, BUBBLE, Enum.Material.Glass)
+	shell.Transparency = 0.6
+	shell.Size = Vector3.one * 7.4
+	shell.Position = position
+	shell.Parent = Fx.folder()
+	bubble = shell
+end
+
+-- Attachments "Stop_01", "Stop_02", ... below the toy are the way of the hanging player.
+local function startZip(toy: Toy, body: Body)
+	toy.coolUntil = clock + RIDE_COOLDOWN
+	local found: { Attachment } = {}
+	for _, item in toy.instance:GetDescendants() do
+		if item:IsA("Attachment") and string.sub(item.Name, 1, 5) == "Stop_" then
+			table.insert(found, item)
+		end
 	end
-	current.mover.VectorVelocity = velocity + miss * 6
+	table.sort(found, function(a: Attachment, b: Attachment): boolean
+		return a.Name < b.Name
+	end)
+	local stops: { Vector3 } = {}
+	local length = 0
+	local last = body.root.Position
+	for _, stop in found do
+		length += (stop.WorldPosition - last).Magnitude
+		last = stop.WorldPosition
+		table.insert(stops, last)
+	end
+	if #stops == 0 then
+		return
+	end
+	local new = beginRide("zip", toy, body, length / 12 + 4)
+	new.stops = stops
+	new.goal = 8 -- speed, grows on the way
+	body.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	showBubble(body.root.Position)
+	AudioController.play("world.lift")
+end
+
+local function updateZip(current: Ride, deltaTime: number): Vector3?
+	local position = current.body.root.Position
+	local stops = current.stops :: { Vector3 }
+	while #stops > 0 and (stops[1] - position).Magnitude < ZIP_REACH do
+		table.remove(stops, 1)
+	end
+	local now = current.velocity
+	if #stops == 0 or current.age > JUMP_GRACE and current.body.humanoid.Jump then
+		return Vector3.new(now.X * 0.3, 16, now.Z * 0.3)
+	end
+	current.goal = math.min(numberOf(current.toy, "MaxSpeed", 12, 60, 34), current.goal + ZIP_ACCEL * deltaTime)
+	local wanted = (stops[1] - position).Unit * current.goal
+	current.velocity = now:Lerp(wanted, 1 - math.exp(-8 * deltaTime))
+	current.mover.VectorVelocity = current.velocity
+	if bubble then
+		bubble.Position = position
+	end
+	return nil
+end
+
+local function startGlide(toy: Toy, body: Body)
+	local new = beginRide("glide", toy, body, numberOf(toy, "Seconds", 3, 15, 10))
+	local look = body.root.CFrame.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	new.velocity = if flat.Magnitude > 0.1 then flat.Unit * GLIDE_SPEED else Vector3.zero
+	body.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	puffAt(feetOf(body), 14)
+	AudioController.play("world.launch")
+end
+
+local function updateGlide(current: Ride, deltaTime: number): Vector3?
+	local body = current.body
+	local humanoid = body.humanoid
+	local grounded = current.age > 1 and humanoid.FloorMaterial ~= Enum.Material.Air
+	if grounded or current.age > 0.8 and humanoid.Jump then
+		return Vector3.new(current.velocity.X * 0.4, 0, current.velocity.Z * 0.4)
+	end
+	if humanoid.MoveDirection.Magnitude > 0.1 then
+		local wanted = humanoid.MoveDirection.Unit * GLIDE_SPEED
+		current.velocity = current.velocity:Lerp(wanted, 1 - math.exp(-GLIDE_TURN * deltaTime))
+	end
+	-- A puff at the start, then a slow sinking.
+	local rise = -GLIDE_SINK + (GLIDE_LIFT + GLIDE_SINK) * math.clamp(1 - current.age / 0.9, 0, 1)
+	current.mover.VectorVelocity = Vector3.new(current.velocity.X, rise, current.velocity.Z)
 	return nil
 end
 
@@ -490,7 +609,7 @@ local function updateRide(current: Ride, deltaTime: number)
 	end
 	if current.age >= current.limit then
 		local now = body.root.AssemblyLinearVelocity
-		endRide(if current.kind == "launch" then Vector3.new(now.X * 0.3, now.Y, now.Z * 0.3) else nil)
+		endRide(if current.kind == "launch" or current.exiting then Vector3.new(now.X * 0.3, now.Y, now.Z * 0.3) else nil)
 		return
 	end
 	local leaving: Vector3? = nil
@@ -498,12 +617,16 @@ local function updateRide(current: Ride, deltaTime: number)
 		leaving = updateLift(current)
 	elseif current.kind == "slide" then
 		leaving = updateSlide(current, deltaTime)
+	elseif current.kind == "zip" then
+		leaving = updateZip(current, deltaTime)
+	elseif current.kind == "glide" then
+		leaving = updateGlide(current, deltaTime)
 	else
 		leaving = updateLaunch(current)
 	end
 	if leaving then
 		endRide(leaving)
-	elseif current.kind == "lift" and current.age > JUMP_GRACE and body.humanoid.Jump then
+	elseif current.kind == "lift" and not current.exiting and current.age > JUMP_GRACE and body.humanoid.Jump then
 		endRide(Vector3.new(0, 30, 0))
 	end
 end
@@ -615,6 +738,10 @@ local function touch(toy: Toy, body: Body, feet: Vector3)
 		startLift(toy, body)
 	elseif kind == "LaunchFlower" then
 		startLaunch(toy, body)
+	elseif kind == "ZipLine" then
+		startZip(toy, body)
+	elseif kind == "Glider" then
+		startGlide(toy, body)
 	end
 end
 
@@ -628,6 +755,9 @@ local function scan(viewer: Vector3?)
 		if viewer then
 			local reach = AWAKE_RADIUS + toy.surface.Size.Magnitude / 2
 			near = (toy.surface.Position - viewer).Magnitude < reach
+			-- Some toys belong to a hidden spot and only work for those who have found it.
+			local secret = toy.instance:GetAttribute("SpotId")
+			near = near and (type(secret) ~= "string" or HiddenSpotController.isDiscovered(secret))
 		end
 		toy.awake = near
 		if not near then
@@ -755,7 +885,7 @@ function ToyController.start()
 	end
 	UserInputService.JumpRequest:Connect(function()
 		local current = ride
-		if current and current.kind == "lift" and current.age > JUMP_GRACE then
+		if current and current.kind == "lift" and not current.exiting and current.age > JUMP_GRACE then
 			endRide(Vector3.new(0, 30, 0))
 		end
 	end)
