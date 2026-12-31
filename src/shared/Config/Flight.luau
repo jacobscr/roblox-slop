@@ -44,6 +44,7 @@ return Freeze.deep({
 		bank = math.rad(24), -- only for the look
 		bankEase = 5,
 		deadZone = 0.12,
+		coast = 1.1, -- nothing pressed: the ship glides out this fast, per second; `brake` of the rocket counts only while braking
 		cursorReach = 0.75, -- mouse this far from the middle (share of half the screen height) = full turn
 		boostTime = 3, -- a full boost
 		boostRefill = 6, -- from empty to full

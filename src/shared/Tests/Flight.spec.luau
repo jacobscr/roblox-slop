@@ -81,8 +81,14 @@ return function(t: any)
 			fly(state, limits, input(0, 0, true, true), Flight.handling.boostTime * 0.95)
 			t.ok(state.velocity.Magnitude > limits.cruise * 1.2, "boost is felt")
 			t.ok(state.velocity.Magnitude <= FlightSim.topSpeed(level, inSpace), "never faster than the server believes")
-			fly(state, limits, input(0, 0, false), 4)
+			local before = state.velocity.Magnitude
+			fly(state, limits, input(0, 0, false), 1)
+			t.ok(state.velocity.Magnitude > before * 0.25, "glides on when nothing is pressed")
+			fly(state, limits, input(0, 0, false), 8)
 			t.eq(state.velocity, Vector3.zero, "stops without input")
+			fly(state, limits, input(0, 0, true), 3)
+			fly(state, limits, input(0, 0, false, false, true), 4)
+			t.eq(state.velocity, Vector3.zero, "the brake stops it sooner")
 		end
 	end
 	local limits = FlightSim.limits(0, true)

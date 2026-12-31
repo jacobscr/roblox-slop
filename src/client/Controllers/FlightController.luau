@@ -290,7 +290,7 @@ end
 
 local function readInput(): FlightSim.Input
 	if not mayControl() then
-		return { steer = Vector2.zero, go = false, boost = false, brake = false }
+		return { steer = Vector2.zero, go = false, boost = false, brake = true } -- an open window stops the ship
 	end
 	local go, boost, brake = isHeld("go"), isHeld("boost"), isHeld("brake")
 	local steer = Vector2.zero
@@ -462,7 +462,7 @@ end
 local function scriptedFlight(current: FlightData, deltaTime: number)
 	local position = current.hull.Position
 	local sim = current.sim
-	local calm = { steer = Vector2.zero, go = false, boost = false, brake = false }
+	local calm = { steer = Vector2.zero, go = false, boost = false, brake = true }
 	local input = if state == "Ascent" or state == "Descent" then readInput() else calm
 	-- The player may already look around; the way up and down is flown for them.
 	FlightSim.turn(sim, current.limits, FlightSim.cleanSteer(Vector2.new(input.steer.X, 0)), deltaTime)

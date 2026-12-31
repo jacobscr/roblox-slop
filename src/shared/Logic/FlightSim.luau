@@ -156,7 +156,7 @@ function FlightSim.step(state: State, limits: Limits, input: Input, deltaTime: n
 	elseif (input.go or input.boost) and not input.brake then
 		speed = limits.cruise
 	end
-	local rate = if speed > 0 then limits.accel else limits.brake
+	local rate = if speed > 0 then limits.accel elseif input.brake then limits.brake else HANDLING.coast
 	state.velocity = state.velocity:Lerp(FlightSim.look(state) * speed, FlightSim.blend(rate, deltaTime))
 	if speed == 0 and state.velocity.Magnitude < 0.2 then
 		state.velocity = Vector3.zero
