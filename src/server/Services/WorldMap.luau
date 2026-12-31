@@ -10,6 +10,7 @@ local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
 
 local SPOT_TAG = "CatchSpot"
+local KIOSK_TAG = "Kiosk"
 
 local WorldMap = {}
 
@@ -106,6 +107,23 @@ function WorldMap.isAtSpot(player: Player, spotId: string): boolean
 	local offset = root.Position - zone.Position
 	local flat = Vector2.new(offset.X, offset.Z).Magnitude
 	return flat <= zoneRadius(zone) + Economy.catch.spotSlack and math.abs(offset.Y) <= Economy.catch.spotHeight
+end
+
+-- Is the player's living character next to a kiosk of this site?
+function WorldMap.isAtKiosk(player: Player, siteId: string): boolean
+	local root = WorldMap.root(player)
+	local folder = WorldMap.siteFolder(siteId)
+	if root == nil or folder == nil then
+		return false
+	end
+	for _, kiosk in CollectionService:GetTagged(KIOSK_TAG) do
+		if kiosk:IsA("PVInstance") and kiosk:IsDescendantOf(folder) then
+			if (kiosk:GetPivot().Position - root.Position).Magnitude <= Economy.kioskRange then
+				return true
+			end
+		end
+	end
+	return false
 end
 
 return table.freeze(WorldMap)

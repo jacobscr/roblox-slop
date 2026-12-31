@@ -1,0 +1,11 @@
+-- 1.2, 3.7, 5.7: leaves with a treat in an open catch, at the dunes
+fresh("meadow_flowers")
+local f = play("meadow_flowers")
+debug("set", "stardust", 123)
+debug("set", "treats", { star_candy = 2 })
+debug("gear", "rocket", 1)
+local t = call("Travel.Go", "pompom_dunes")
+debug("standAt", "dunes_oasis")
+call("Treat.Use", "star_candy")
+local b = call("Catch.Begin", "dunes_oasis")
+check("rejoin setup", f.ok and t.ok and b.ok and b.treat == "star_candy" and debug("get").treats.star_candy == 1)

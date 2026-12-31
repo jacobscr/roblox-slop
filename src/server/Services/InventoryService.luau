@@ -10,6 +10,7 @@ local Stats = require(Shared.Logic.Stats)
 local Value = require(Shared.Logic.Value)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
+local WorldMap = require(script.Parent.WorldMap)
 
 local InventoryService = {}
 
@@ -86,6 +87,9 @@ local function sell(player: Player, uList: unknown): any
 	if profile == nil then
 		return { ok = false, error = "loading" }
 	end
+	if not WorldMap.isAtKiosk(player, profile.site) then
+		return { ok = false, error = "far" }
+	end
 	local list = (uList :: any) :: { unknown }
 	if #list == 0 or #list > InventoryService.capacity(profile) then
 		return { ok = false, error = "invalid" }
@@ -107,6 +111,9 @@ local function sellAll(player: Player): any
 	local profile = ProfileOps.get(player)
 	if profile == nil then
 		return { ok = false, error = "loading" }
+	end
+	if not WorldMap.isAtKiosk(player, profile.site) then
+		return { ok = false, error = "far" }
 	end
 	local companion = profile.companion
 	return sellWhere(player, profile, function(caught: Types.CaughtAlien): boolean

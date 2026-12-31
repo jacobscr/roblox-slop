@@ -61,6 +61,7 @@ local siteRewards: { [string]: number } = {
 return Freeze.deep({
 	currencyName = "Stardust",
 	startStardust = 0,
+	kioskRange = 25, -- studs; selling and buying work only this close to a kiosk
 
 	sizes = { list = sizeList, byId = sizeById },
 	shiny = { chance = 1 / 40, valueMult = 3 },

@@ -1,0 +1,71 @@
+--!nonstrict
+-- Studio test helper, installed by tools/server_plan.py and removed afterwards.
+-- Lets the test client use StarPalsDebug and move its own character.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+
+assert(RunService:IsStudio(), "test helper outside Studio")
+
+local bridge = Instance.new("RemoteFunction")
+bridge.Name = "DevBridge"
+
+local extra: { [string]: (Player, ...any) -> any } = {
+	standAt = function(player, spotId)
+		for _, zone in CollectionService:GetTagged("CatchSpot") do
+			if zone:GetAttribute("SpotId") == spotId then
+				player.Character:PivotTo(CFrame.new(zone.Position - Vector3.new(0, 2, 0)) * CFrame.new(0, 0, 9))
+				return true
+			end
+		end
+		return false
+	end,
+	place = function(player, position)
+		player.Character:PivotTo(CFrame.new(position))
+		return true
+	end,
+	kiosk = function(player)
+		for _, kiosk in CollectionService:GetTagged("Kiosk") do
+			if (kiosk:GetPivot().Position - player.Character:GetPivot().Position).Magnitude < 1000 then
+				player.Character:PivotTo(kiosk:GetPivot() * CFrame.new(0, 4, -9))
+				return true
+			end
+		end
+		return false
+	end,
+	offset = function(_, seconds)
+		workspace:SetAttribute("SP_DebugTimeOffset", seconds)
+		return true
+	end,
+	sky = function(_, target)
+		workspace:SetAttribute("SP_DebugTimeOffset", target - workspace:GetServerTimeNow() % 3600)
+		return true
+	end,
+	kill = function(player)
+		player.Character:FindFirstChildOfClass("Humanoid").Health = 0
+		return true
+	end,
+	kickSoon = function(player)
+		task.delay(0.05, player.Kick, player, "test 5.8")
+		return true
+	end,
+	seat = function(player)
+		local seat = Instance.new("Seat")
+		seat.Anchored = true
+		seat.CFrame = player.Character:GetPivot() * CFrame.new(0, -1, -4)
+		seat.Parent = workspace
+		seat:Sit(player.Character:FindFirstChildOfClass("Humanoid"))
+		task.wait(0.5)
+		return player.Character:FindFirstChildOfClass("Humanoid").SeatPart ~= nil
+	end,
+}
+
+bridge.OnServerInvoke = function(player, action, ...)
+	if extra[action] then
+		return extra[action](player, ...)
+	end
+	return ServerStorage:WaitForChild("StarPalsDebug", 5):Invoke(action, player, ...)
+end
+bridge.Parent = ReplicatedStorage

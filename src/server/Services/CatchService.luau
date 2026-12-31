@@ -5,6 +5,7 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
@@ -71,6 +72,13 @@ local open: { [Player]: OpenCatch } = {}
 -- Dropping a catch early must not reroll faster than playing it: the next lure is stretched
 -- until this time. Otherwise a cheater would skip everything that is not legendary.
 local nextPeekAt: { [Player]: number } = {}
+local forced: { [Player]: { alien: string, size: Types.SizeId?, shiny: boolean?, variant: boolean? } } = {}
+
+-- Studio tests only: decides what the player's next lure brings.
+function CatchService.forceNext(player: Player, alienId: string, size: Types.SizeId?, shiny: boolean?, variant: boolean?)
+	assert(RunService:IsStudio() and Aliens.byId[alienId], "forceNext: Studio and a known alien only")
+	forced[player] = { alien = alienId, size = size, shiny = shiny, variant = variant }
+end
 
 function CatchService.isBusy(player: Player): boolean
 	return open[player] ~= nil
@@ -177,6 +185,12 @@ local function begin(player: Player, spotId: unknown): any
 		alienId, size, shiny, variant = Roll.firstCatch(rng, spotId)
 	else
 		alienId, size, shiny, variant = Roll.catch(rng, spotId, ctx)
+	end
+	local wanted = forced[player]
+	if wanted then
+		forced[player] = nil
+		alienId, size = wanted.alien, wanted.size or size
+		shiny, variant = wanted.shiny == true, wanted.variant == true
 	end
 	local alien = Aliens.byId[alienId]
 	local plan = CatchSim.plan(rng:NextInteger(1, MAX_SEED), alien.rarity, stats)
@@ -384,6 +398,7 @@ function CatchService.init()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		cancel(player, "cancelled")
 		nextPeekAt[player] = nil
+		forced[player] = nil
 	end)
 end
 

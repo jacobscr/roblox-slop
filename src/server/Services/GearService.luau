@@ -12,6 +12,7 @@ local Treats = require(Shared.Config.Treats)
 local Stats = require(Shared.Logic.Stats)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
+local WorldMap = require(script.Parent.WorldMap)
 
 local DOUBLE_TAP = 0.4 -- seconds; a double tap must not buy two tiers
 local MAX_TREATS_PER_BUY = 99
@@ -45,6 +46,9 @@ local function buyGear(player: Player, lineId: unknown): any
 	local profile = ProfileOps.get(player)
 	if profile == nil then
 		return { ok = false, error = "loading" }
+	end
+	if not WorldMap.isAtKiosk(player, profile.site) then
+		return { ok = false, error = "far" }
 	end
 	if os.clock() - (lastBuy[player] or -math.huge) < DOUBLE_TAP then
 		return { ok = false, error = "rate" }
@@ -80,6 +84,9 @@ local function buyTreat(player: Player, treatId: unknown, count: unknown): any
 	local profile = ProfileOps.get(player)
 	if profile == nil then
 		return { ok = false, error = "loading" }
+	end
+	if not WorldMap.isAtKiosk(player, profile.site) then
+		return { ok = false, error = "far" }
 	end
 	if not ProfileOps.trySpend(player, profile, treat.price * count) then
 		return { ok = false, error = "poor" }

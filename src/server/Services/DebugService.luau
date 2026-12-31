@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Defaults = require(Shared.Logic.Defaults)
+local CatchService = require(script.Parent.CatchService)
 local ProfileOps = require(script.Parent.ProfileOps)
 
 local DebugService = {}
@@ -43,6 +44,11 @@ local actions: { [string]: (Player, any, ...any) -> any } = {
 		ProfileOps.changed(player, "backpack")
 		return #profile.backpack
 	end,
+	-- next, alienId, size?, shiny?, variant?: what the next lure brings
+	next = function(player: Player, _profile: any, alienId: any, size: any, shiny: any, variant: any): any
+		CatchService.forceNext(player, alienId, size, shiny, variant)
+		return true
+	end,
 	-- gift: makes the next gift ready
 	gift = function(player: Player, profile: any): any
 		profile.gift.nextAt = profile.stats.playtime
@@ -56,6 +62,8 @@ local actions: { [string]: (Player, any, ...any) -> any } = {
 		for key in profile do
 			ProfileOps.changed(player, key)
 		end
+		ProfileOps.changed(player, "activeTreat") -- nil now, so the loop above misses them
+		ProfileOps.changed(player, "companion")
 		return true
 	end,
 }

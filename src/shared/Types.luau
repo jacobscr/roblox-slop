@@ -117,8 +117,11 @@ export type LightingPreset = {
 	colorCorrection: { brightness: number, contrast: number, saturation: number, tint: Color3 },
 	stars: number, -- StarCount of the Sky object
 	aurora: number, -- 0 to 1, strength of the aurora backdrop
+	colorShiftTop: Color3?,
+	colorShiftBottom: Color3?,
+	latitude: number?, -- turns the sun around the site
 }
-export type SiteLighting = { day: LightingPreset, night: LightingPreset }
+export type SiteLighting = { day: LightingPreset, night: LightingPreset, event: LightingPreset? }
 
 export type GearLineId = "beamer" | "scanner" | "pack" | "rocket"
 

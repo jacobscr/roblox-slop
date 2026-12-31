@@ -1,6 +1,6 @@
 # Testplan Server
 
-Für einen Agenten mit Studio-MCP. Noch nie ausgeführt. Nur im Place **Speichertest** (PlaceId 87060657048024), nie während des Playtests speichern.
+Für einen Agenten mit Studio-MCP. Ergebnisse: `docs/testergebnisse.md`. Nur im Place **Speichertest** (PlaceId 87060657048024), nie während des Playtests speichern.
 Fehlercodes und Antworten: `docs/TECHNIK.md`, Abschnitt 11. Jede Zeile einzeln als bestanden oder nicht bestanden protokollieren.
 
 ## 0. Vorbereitung
@@ -61,6 +61,7 @@ end
 | `debug("set", key, value)` | einen obersten Schlüssel ersetzen, z. B. `"stardust", 5000` |
 | `debug("gear", line, level)` | Werkzeugstufe setzen (Attribute folgen erst beim nächsten Kauf) |
 | `debug("fill", n, alienId?)` | n einfache Aliens in den Rucksack |
+| `debug("next", alienId, size?, shiny?, variant?)` | bestimmt, was das nächste Locken bringt |
 | `debug("gift")` | nächstes Geschenk sofort bereit |
 | `debug("reset")` | leeres Profil |
 

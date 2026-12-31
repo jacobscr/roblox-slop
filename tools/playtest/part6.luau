@@ -1,0 +1,8 @@
+-- 2.11 a catch nobody finishes expires (needs the real 70 seconds)
+fresh("meadow_flowers")
+experienced()
+local b = call("Catch.Begin", "meadow_flowers")
+task.wait(70)
+local n = call("Catch.Begin", "meadow_flowers")
+check("2.11", b.ok and n.ok and n.token ~= b.token, n)
+call("Catch.Finish", n.token, {})

@@ -7,7 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
+local Gear = require(Shared.Config.Gear)
 local Sites = require(Shared.Config.Sites)
+local Stats = require(Shared.Logic.Stats)
+local Value = require(Shared.Logic.Value)
 
 local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
@@ -82,9 +85,29 @@ local function kioskTarget(siteId: string): Target?
 	return nil
 end
 
+-- What step 5 needs next: buy a tool, sell first, or catch more because even that is not enough.
+local function buyTextKey(): string
+	local cheapest = math.huge
+	for _, line in Gear.list do
+		local tier = Stats.nextTier(State.getGear(), line.id)
+		if tier then
+			cheapest = math.min(cheapest, tier.price)
+		end
+	end
+	local profile = State.getProfile()
+	if profile == nil or profile.stardust >= cheapest then
+		return "guide.5"
+	elseif profile.stardust + Value.total(profile.backpack) >= cheapest or State.isBackpackFull() then
+		return "guide.4"
+	end
+	return "guide.more"
+end
+
 local function chooseTarget(): Target?
 	local siteId = State.getSite()
 	if step >= STEP_WALK and step <= STEP_HOLD then
+		return spotTarget(siteId)
+	elseif step == STEP_BUY and buyTextKey() == "guide.more" then
 		return spotTarget(siteId)
 	elseif step == STEP_SELL or step == STEP_BUY then
 		return kioskTarget(siteId)
@@ -145,6 +168,11 @@ end
 
 function GuideController.getStep(): number
 	return step
+end
+
+-- Strings key for Pip's bubble. In step 5 it changes with the player's money, so ask again after State.changed.
+function GuideController.getTextKey(): string
+	return if step == STEP_BUY and buyTextKey() == "guide.more" then "guide.more" else "guide." .. step
 end
 
 function GuideController.isRunning(): boolean

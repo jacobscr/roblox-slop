@@ -88,7 +88,6 @@ local function createChildren()
 	end)
 
 	Lighting.GlobalShadows = true
-	Lighting.PrioritizeLightingQuality = false
 	Lighting.EnvironmentDiffuseScale = 0.6
 	Lighting.EnvironmentSpecularScale = 0.3
 	Lighting.ShadowSoftness = 0.4
@@ -129,12 +128,14 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		return
 	end
 	local weather = if weatherId then Conditions.weather.byId[weatherId] else nil
-	local eventPreset: Types.LightingPreset? = (set :: any).event
-	local useEvent = weather ~= nil and eventPreset ~= nil
+	local eventPreset: Types.LightingPreset? = set.event
+	-- A daytime event preset must not switch the sun on at night; then the weather only tints the night.
+	local useEvent = weather ~= nil
+		and eventPreset ~= nil
+		and (not night or eventPreset.clockTime == set.night.clockTime)
 	local preset: Types.LightingPreset = if useEvent
 		then eventPreset :: Types.LightingPreset
 		else (if night then set.night else set.day)
-	local extra: any = preset
 
 	local tint = preset.colorCorrection.tint
 	local saturation = preset.colorCorrection.saturation
@@ -161,9 +162,9 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		OutdoorAmbient = preset.outdoorAmbient,
 		Brightness = preset.brightness,
 		ExposureCompensation = preset.exposure,
-		ColorShift_Top = extra.colorShiftTop or Color3.new(0, 0, 0),
-		ColorShift_Bottom = extra.colorShiftBottom or Color3.new(0, 0, 0),
-		GeographicLatitude = extra.latitude or Lighting.GeographicLatitude,
+		ColorShift_Top = preset.colorShiftTop or Color3.new(0, 0, 0),
+		ColorShift_Bottom = preset.colorShiftBottom or Color3.new(0, 0, 0),
+		GeographicLatitude = preset.latitude or Lighting.GeographicLatitude,
 	}, seconds)
 	apply(atmosphere, {
 		Density = preset.atmosphere.density,

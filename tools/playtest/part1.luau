@@ -1,0 +1,55 @@
+-- 1 start and data, 2 catching (first half)
+local r = call("Data.Request") -- before any reset: a profile that was just created
+check("1.1", r.ok and r.profile.tutorial == 1 and r.profile.site == "pompom_meadow" and #r.profile.quests.list == 3 and r.conditions.phaseLeft > 0, { ok = r.ok, tutorial = r.ok and r.profile.tutorial, quests = r.ok and #r.profile.quests.list })
+fresh("meadow_flowers")
+fire("Settings.Set", "autoCatch", true)
+check("1.3a", debug("get").settings.autoCatch == false)
+fire("Settings.Set", "hack", true)
+check("1.4", debug("get").settings.hack == nil)
+
+local f, b = play("meadow_flowers")
+local p = debug("get")
+check("2.1", b.rarity == "common" and b.lureTime == 1 and b.quick == false and f.ok and f.caught.z == "normal" and f.isNew and f.perfect and f.bonus == Value.perfectBonus(f.caught), f)
+check("2.2", p.stats.catches == 1 and #p.backpack == 1 and p.index[f.caught.a].n == 1 and p.stardust == f.bonus, { stardust = p.stardust })
+check("2.4", call("Catch.Finish", b.token, {}).error == "expired" and #debug("get").backpack == 1)
+
+b = call("Catch.Begin", "meadow_flowers")
+local inputs = perfectInputs(b.plan)
+local early = Net.call("Catch.Finish", b.token, inputs)
+local late = finish(b, inputs)
+check("2.3", early.error == "early" and early.wait > 0 and late.ok and not late.fled, early)
+
+b = call("Catch.Begin", "meadow_flowers")
+local again = call("Catch.Begin", "meadow_flowers")
+check("2.5", again.error == "busy" and again.token == b.token, again)
+check("2.9a", call("Catch.Finish", b.token, { 3, 1 }).error == "invalid")
+check("2.9b", call("Catch.Finish", b.token, { 0 / 0 }).error == "invalid")
+check("2.9c", call("Catch.Finish", b.token, { -1 }).error == "invalid")
+check("2.9d", call("Catch.Begin", "meadow_flowers").error == "busy", "still open")
+check("2.8", call("Catch.Begin", "quatsch").error == "invalid" and call("Catch.Finish", "falsch", {}).error == "expired")
+if not b.quick then
+	check("2.15", call("Catch.Quick", b.token).error == "locked")
+end
+call("Catch.Finish", b.token, {})
+
+debug("place", Vector3.new(-13, 4, 136 + 90))
+task.wait(0.5)
+check("2.6", call("Catch.Begin", "meadow_flowers").error == "far")
+check("2.7a", call("Catch.Begin", "dunes_oasis").error == "far")
+me.Character:PivotTo(CFrame.new(2994, 6, 8)) -- like a teleport cheat
+task.wait(1)
+check("2.7b", call("Catch.Begin", "dunes_oasis").error == "far")
+
+fresh("meadow_flowers")
+debug("fill", 15)
+check("2.10", call("Catch.Begin", "meadow_flowers").error == "full")
+
+fresh("meadow_flowers")
+experienced()
+b = call("Catch.Begin", "meadow_flowers")
+Net.call("Catch.Finish", b.token, {})
+task.wait(0.1)
+local second = Net.call("Catch.Begin", "meadow_flowers")
+p = debug("get")
+check("2.12", second.ok and second.lureTime > b.lureTime + 5 and p.stats.flees == 0 and p.fleeStreak == 0, { first = b.lureTime, second = second.lureTime })
+Net.call("Catch.Finish", second.token, {})

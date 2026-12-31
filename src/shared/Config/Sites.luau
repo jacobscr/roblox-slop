@@ -91,32 +91,55 @@ local spotList: { Types.SpotDef } = {
 
 -- Start values follow the vault recipes quoted in docs/recherche/geraet-inventar.md 4f.
 -- Night is shown through colour, not darkness.
+local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
+
 local lighting: { [string]: Types.SiteLighting } = {
-	-- "Bright cartoon", moved to golden hour
+	-- Numbers from docs/welt/pompom_meadow.md, section 3
 	pompom_meadow = {
 		day = {
-			clockTime = 17.2,
-			ambient = rgb(120, 110, 118),
-			outdoorAmbient = rgb(165, 150, 152),
-			brightness = 2.5,
+			clockTime = 16.3,
+			ambient = rgb(122, 108, 122),
+			outdoorAmbient = rgb(168, 150, 160),
+			brightness = 2.4,
 			exposure = 0,
-			atmosphere = { density = 0.25, offset = 0.1, color = rgb(255, 226, 205), decay = rgb(255, 190, 170), glare = 0.3, haze = 0.5 },
-			bloom = { intensity = 0.5, size = 24, threshold = 1.2 },
-			colorCorrection = { brightness = 0.02, contrast = 0.05, saturation = 0.15, tint = rgb(255, 246, 236) },
+			atmosphere = { density = 0.27, offset = 0.15, color = rgb(255, 214, 204), decay = rgb(255, 176, 160), glare = 0.2, haze = 0.8 },
+			bloom = { intensity = 0.45, size = 24, threshold = 1.3 },
+			colorCorrection = { brightness = 0.02, contrast = 0.06, saturation = 0.12, tint = rgb(255, 248, 240) },
 			stars = 300,
 			aurora = 0,
+			colorShiftTop = rgb(255, 214, 170),
+			colorShiftBottom = rgb(90, 120, 130),
+			latitude = MEADOW_LATITUDE,
 		},
 		night = {
-			clockTime = 21,
-			ambient = rgb(70, 78, 118),
-			outdoorAmbient = rgb(92, 106, 150),
+			clockTime = 0,
+			ambient = rgb(66, 76, 116),
+			outdoorAmbient = rgb(92, 108, 150),
 			brightness = 0.8,
-			exposure = 0.15,
-			atmosphere = { density = 0.3, offset = 0.1, color = rgb(72, 86, 140), decay = rgb(60, 60, 110), glare = 0, haze = 0.5 },
-			bloom = { intensity = 0.8, size = 24, threshold = 0.95 },
-			colorCorrection = { brightness = 0.03, contrast = 0.05, saturation = 0.12, tint = rgb(232, 238, 255) },
-			stars = 3000,
+			exposure = 0,
+			atmosphere = { density = 0.28, offset = 0.1, color = rgb(70, 104, 140), decay = rgb(44, 66, 110), glare = 0, haze = 0.5 },
+			bloom = { intensity = 0.75, size = 24, threshold = 1 },
+			colorCorrection = { brightness = 0.03, contrast = 0.05, saturation = 0.1, tint = rgb(226, 238, 255) },
+			stars = 2500,
 			aurora = 0,
+			colorShiftTop = rgb(150, 190, 255),
+			colorShiftBottom = rgb(40, 50, 90),
+			latitude = MEADOW_LATITUDE,
+		},
+		event = {
+			clockTime = 16.3,
+			ambient = rgb(124, 116, 138),
+			outdoorAmbient = rgb(164, 158, 184),
+			brightness = 2.1,
+			exposure = 0,
+			atmosphere = { density = 0.32, offset = 0.15, color = rgb(226, 206, 255), decay = rgb(170, 190, 255), glare = 0.3, haze = 1.2 },
+			bloom = { intensity = 0.6, size = 28, threshold = 1.2 },
+			colorCorrection = { brightness = 0.03, contrast = 0.04, saturation = 0.18, tint = rgb(250, 242, 255) },
+			stars = 300,
+			aurora = 0,
+			colorShiftTop = rgb(255, 206, 236),
+			colorShiftBottom = rgb(90, 120, 150),
+			latitude = MEADOW_LATITUDE,
 		},
 	},
 	-- "Bright cartoon", warm peach

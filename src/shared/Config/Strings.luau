@@ -164,7 +164,7 @@ local texts: { [string]: string } = {
 
 	-- Errors. error.<code> matches the codes returned by the server.
 	["error.full"] = "Backpack full! Sell at the kiosk.",
-	["error.far"] = "Go closer to the glowing spot!",
+	["error.far"] = "You are too far away. Go closer!",
 	["error.busy"] = "One alien at a time!",
 	["error.locked"] = "You can't do that yet.",
 	["error.poor"] = "Not enough Stardust yet.",
