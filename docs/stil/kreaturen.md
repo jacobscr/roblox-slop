@@ -82,11 +82,11 @@ Werkzeug: `tools/model/kit.py` (Blender ohne Fenster, 1 Einheit = 1 Stud, vorn i
 - **Giant ist dreifach:** Breite und lange Arten werden dann bis zu 21 Studs groß. Auf der Karte und an engen Fangstellen (Radius 11 bis 14) die Haltung „scheu“ oder eingerollt zeigen.
 
 ### Wichtig für den Kopf: Zahl der Uploads
-Nach den Teilelisten unten braucht es **358 einzelne Modelle**, dazu rund 10 für die Augen. Angefragt sind bei Jacob 200 Uploads für alles zusammen. Es gibt drei Wege:
+Nach den Teilelisten unten braucht es **358 einzelne Modelle**, dazu rund 10 für die Augen. Jacobs frühere Karte nannte 200 Modelle. Seit dem 31.12.2026 gilt laut `CLAUDE.md` die breitere Freigabe für selbst gemachte Assets. Weniger Modelle heißt trotzdem weniger Arbeit und weniger Ladezeit. Es gibt drei Wege:
 
 | Weg | Modelle für alle 62 Arten | Folge |
 |---|---|---|
-| A: getrennte Teile | rund 368 | geht mit dem heutigen Code, sprengt aber die 200 |
+| A: getrennte Teile | rund 368 | einfachste Technik, aber sichtbare Nähte und viele Dateien. `tools/upload_models.py` hört heute bei 200 auf |
 | **B: ein Netz mit Knochen je Art**, Leuchtteile extra (Vorschlag) | rund 108 | weiche Gelenke ohne Nähte. Muss zuerst an einem Tier getestet werden |
 | C: erst nur Bubble Meadow, getrennte Teile | 53 plus 10 | reicht für die erste Vorführung |
 

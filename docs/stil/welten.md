@@ -48,7 +48,7 @@ Zwei Handschriften, die man sofort trennt:
 - **Dämmerung ist neu.** Der Code kennt heute nur Tag, Nacht und Wetter. Vorschlag: die letzten 120 Sekunden des Tages. Dazu gehört dieselbe Zeit, in der in den Dünen die Mirage Isle erscheint. Ohne Umbau lässt man die Spalte weg.
 - **Fest für alle Orte:** `LightingStyle` Realistic, `ShadowSoftness` 0,4, `EnvironmentDiffuseScale` 0,6, `EnvironmentSpecularScale` 0,3. Die beiden letzten entsprechen dem heutigen Code.
 - **Bloom** ist schwach. Leuchten entsteht durch dunkle Umgebung, nicht durch Schein.
-- **Neue Himmelsbilder nötig:** Die jetzigen Bilder sind in den alten Farben gemalt. Je Ort Tag, Dämmerung, Nacht, je sechs Seiten. Hochladen nur mit Jacobs Ja.
+- **Neue Himmelsbilder nötig:** Die jetzigen Bilder sind in den alten Farben gemalt. Je Ort Tag, Dämmerung, Nacht, je sechs Seiten. Für das Hochladen gilt die Regel in `CLAUDE.md`.
 - **Prüfung:** dieselben drei Kameras je Ort bei allen Zuständen, einmal mit niedrigster Grafikstufe. Der Boden muss nachts mindestens 25 % hell im Bild sein.
 
 ## 2. Bubble Meadow (`pompom_meadow`)
