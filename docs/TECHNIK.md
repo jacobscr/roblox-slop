@@ -207,3 +207,93 @@ Format.luck(l) "+35%" ; Format.time(s) "01:15"
 - Erstes Upgrade nach 3 bis 4 Fängen (rund 3 Minuten) ist gewollt. Die „5 Minuten“ in KONZEPT 7 sind damit überholt.
 - Aus den Bauplänen: Fallschaden aus. Kulissen fremder Orte blendet der Client aus. Nach der Landung Kamera leicht nach unten neigen.
   Gold ist für Benutzbares reserviert. „Giant ×3“ betrifft den Wert; die sichtbare Größe ist Tiny 0,7, Normal 1, Big 1,35, Giant 1,8.
+
+## 11. Server-API (Ist-Stand)
+Quelle: `src/server/`. Geschrieben ohne Luau-Laufzeit, also **noch nie gelaufen**. Prüfablauf: `docs/test-plan-server.md`.
+
+**Start.** `Main.server` lädt `Ports.DataPort` und `Ports.NetPort` und ruft dort `init()` und `start()` auf, falls es sie gibt (ohne Argumente). Danach `init()` aller Dienste,
+dann `start()` aller Dienste, `DataService` zuletzt. Fehler eines Dienstes werden gemeldet, die übrigen laufen weiter (außer sie brauchen ihn).
+Zusätzliche Module in `Services/`: `ProfileOps` (einziger Nutzer von DataPort), `WorldMap` (Orte und Abstände), `DebugService` (nur in Studio).
+Neu in Shared: `Signal`, `Logic/Defaults` (`Defaults.profile()` = frisches Profil, `Defaults.fill(profile)` ergänzt fehlende Schlüssel).
+
+### 11.1 Was der Server von den Ports erwartet
+- `DataPort.get(player)` liefert die **lebende, veränderbare** Tabelle, immer dieselbe je Sitzung. `DataPort.changed(player, key)` **darf nicht warten (yield)** und liest den
+  Wert selbst aus dem Profil; der Wert kann `nil` sein (`companion`, `activeTreat`). Vorlage für neue Profile: `Defaults.profile()`.
+- `DataPort.onLoaded` und `onReleasing` haben `:Connect(fn(player, profile))`. `onReleasing` feuert **vor** dem letzten Speichern, die Verbindungen müssen synchron
+  durchlaufen sein (kein `task.defer`), sonst fehlt das zurückgegebene Leckerli im Spielstand.
+- `NetPort.on(name, handler)`: bei `kind = "function"` ist der Rückgabewert die Antwort, bei `kind = "event"` wird er ignoriert. Abgelehnte Aufrufe beantwortet NetPort selbst mit
+  `{ ok = false, error = "rate" }` oder `{ ok = false, error = "invalid" }`. Handler dürfen warten (nur `Data.Request` und `Travel.Go` tun das).
+
+### 11.2 Antworten
+Jede Antwort ist `{ ok = true, ... }` oder `{ ok = false, error = code }`; Text dazu: `Strings "error.<code>"`. Überall möglich: `invalid`, `loading`, `rate`.
+`stardust` ist immer der neue Kontostand. Beträge sind ganze Zahlen.
+
+| Remote | Antwort bei Erfolg | Eigene Fehler |
+|---|---|---|
+| `Catch.Begin(spotId)` | `token, lureTime, rarity, plan, quick: boolean, isNew: boolean, treat: string?` | `flying`, `busy` (+ `token` des offenen Fangs), `far`, `full` |
+| `Catch.Finish(token, inputs)` | Erfolg: `caught, value, isNew, isRecord, fled = false, perfect, bonus, stardust`. Flucht: `fled = true, value = 0, isNew = false, treatBack: string?` | `expired`, `early` (+ `wait` in Sekunden, Fang bleibt offen) |
+| `Catch.Quick(token)` | wie Finish-Erfolg, `perfect = false, bonus = 0` | `expired`, `locked`, `early` (+ `wait`) |
+| `Inv.Sell(uList)` | `sold` (Anzahl), `amount, stardust` | `none` |
+| `Inv.SellAll()` | wie `Inv.Sell`, ohne den Begleiter | `none` |
+| `Gear.Buy(line)` | `line, level, stardust, site: string?` (nur Rakete: neu freigeschalteter Ort) | `maxed`, `poor` |
+| `Treat.Buy(id, n)` | `id, count` (neuer Vorrat), `stardust` | `poor` |
+| `Treat.Use(id?)` | `id: string?` | `none` |
+| `Travel.Go(siteId)` | `site`, erst nach der Landung (bis rund 7 s) | `locked`, `here`, `flying`, `closed` (Ort fehlt im Workspace) |
+| `Index.Claim(key)` | `key, amount, luck, stardust` | `locked` (nicht vollständig), `claimed` |
+| `Quest.Claim(id)` | `id, amount, stardust` | `none` (heute nicht dabei), `locked`, `claimed` |
+| `Gift.Claim()` | `amount, treat: string?, count, left, stardust` | `locked` (+ `left` in Sekunden) |
+| `Data.Request()` | `profile: Profile, conditions: ConditionsState` | wartet bis 20 s auf das Laden |
+
+Ohne Antwort (Events): `Companion.Set(u?)` und `Settings.Set(key, value)` melden den gültigen Wert immer über `Data.Sync` zurück, auch nach Ablehnung.
+`settings.autoCatch` geht erst ab 25 Fängen an. `Guide.Reached(step)` wirkt nur bei Schritt 1 und nur in einer Fangzone. `Guide.Skip()` setzt `tutorial = 6`.
+
+Server an Client: `World.Conditions(ConditionsState)` beim Beitritt und bei jedem Wechsel (der Client zählt `phaseLeft` und `left` selbst herunter);
+`Announce.Catch({ player = Anzeigename, userId, alien, rarity, z, sh, wv })` 1,2 s nach dem Fang; `Guide.Step(n)` nach jedem Schritt und nach `Data.Request`, `0` = ausblenden.
+**Chatzeile:** `TextChannel:DisplaySystemMessage` geht laut Doku nur im LocalScript. Der Client schreibt sie beim Empfang von `Announce.Catch`.
+
+### 11.3 Regeln, die über die Abschnitte 4 bis 10 hinausgehen
+- **Abbrechen („Back“):** `Catch.Finish(token, {})`. Zählt nicht für `flees` und `fleeStreak`. Danach dauert das nächste Locken länger, falls das alte noch nicht vorbei wäre
+  (bis Lockzeit + 5 s). Sonst könnte man Gewöhnliche wegwerfen, bis Legendär kommt. `lureTime` in der Antwort enthält das schon.
+- Ein offener Fang endet auch bei Abflug, Tod, Verlassen und nach Ablauf (Lockzeit + 15 s + Geduld + 15 s). Das Leckerli kommt immer zurück. `Catch.Finish` antwortet dann `expired`.
+- Der erste Fang verbraucht kein Leckerli. Ist das letzte Leckerli verbraucht, wird `activeTreat` nach dem Fang `nil`.
+- Quest- und Geschenk-Stardust × `rocketMult`, wie in der Simulation. Geschenke sammeln sich nicht an. `gift.day` = Tag der letzten Abholung, `gift.count` = Anzahl insgesamt.
+- Tag, Nacht und Wetter hängen an der globalen Serveruhr, also auf allen Servern gleich. Tagesaufgaben wechseln um 00:00 UTC, nicht Abgeholtes verfällt.
+- Tutorial 6 = fertig. Flieht das Alien in Schritt 3, geht es zurück zu 2. Jeder Werkzeugkauf zählt für Schritt 5.
+- `stats.playtime` läuft jede Sekunde, wird aber nur etwa jede Minute gesendet. Der Client zählt dazwischen selbst.
+
+### 11.4 Spieler-Attribute (Server schreibt, alle Clients lesen)
+`BeamerLevel`, `ScannerLevel`, `PackLevel`, `RocketLevel` (Zahl). `CompanionAlien` (Arten-ID), `CompanionSize`, `CompanionShiny`, `CompanionVariant`, `CompanionId`.
+`CompanionId` wird als Letztes gesetzt: auf `GetAttributeChangedSignal("CompanionId")` hören. `nil` = kein Begleiter.
+
+### 11.5 Workspace
+- `Workspace.World.<siteId>.Spawn`: **BasePart** (auch SpawnLocation), Vorderseite −Z. Der Server setzt Figuren 3,5 Studs über die Oberkante, ±3 Studs versetzt. Fehlt er: `closed`.
+- Fangzone: Part mit Tag **`CatchSpot`** und Attribut `SpotId`, optional `Radius`. Der Tag darf auch am Model sitzen, dann heißt das Part darin `Zone`. Ohne Tag sucht der Server
+  `World.<siteId>.Spots.<spotId>.Zone`. Erlaubt: waagerecht `Radius` + 6, senkrecht ±20 Studs zur Mitte der Zone.
+- Nur für Tests in Studio: `Workspace`-Attribut `SP_DebugTimeOffset` (Sekunden) verschiebt die Uhr; `ServerStorage.StarPalsDebug` ist eine BindableFunction.
+
+### 11.6 Öffentliche Funktionen und Signale
+```lua
+ProfileOps      get(player) ; waitFor(player, timeout) ; changed(player, key) ; addStardust(player, profile, n) ; trySpend(player, profile, n): boolean
+                addTreat(player, profile, id, n) ; ready(player, profile) ; releasing(player, profile)      -- die letzten beiden sind Signale
+WorldMap        siteFolder(siteId) ; spawnPart(siteId) ; zone(spotId) ; root(player) ; isAtSpot(player, spotId): boolean
+ConditionService getState(): ConditionsState ; getContext(player | siteId): { night, weather? }
+                Signale nightChanged(night), weatherStarted(weatherId, planetId), weatherEnded(weatherId, planetId)
+TravelService   isFlying(player) ; isUnlocked(profile, siteId) ; Signale departing(player, siteId), arrived(player, siteId)
+InventoryService capacity(profile) ; isFull(profile) ; find(profile, u) ; add(player, profile, caught) ; Signale sold(player, count, amount), companionLost(player)
+GearService     Signale bought(player, line, level), siteUnlocked(player, siteId)
+CatchService    isBusy(player) ; Signale begun(player, spotId), caught(player, CaughtInfo), lost(player, "fled"|"missed"|"expired"|"cancelled")
+IndexService    Signal claimed(player, key)          DataService    Signal requested(player)
+```
+
+## 12. Weitere Entscheidungen des Kopfes (31.12.2026, abends)
+- **Kiosk-Nähe:** `Inv.Sell`, `Inv.SellAll`, `Gear.Buy` und `Treat.Buy` gehen nur innerhalb von 25 Studs um einen `Kiosk` des eigenen Landeplatzes
+  (Fehlercode `far`). `Treat.Use`, Buch und Einstellungen gehen überall. So hat der Kiosk einen Sinn, der Weg ist höchstens 8 Sekunden.
+- **Aufgaben** verfallen um 00:00 UTC, auch wenn sie fertig, aber nicht abgeholt sind. Das UI zeigt die Restzeit.
+- **Licht:** Die Tabellen in `docs/welt/<site>.md` gelten. Beim Bau jedes Landeplatzes wird `Config/Sites` daran angepasst und per Screenshot nachgestellt.
+- **Welt-Tags:** Jede Fangzone trägt den Tag `CatchSpot` mit Attributen `SpotId` und `Radius`. Jeder `Backdrop`-Ordner trägt `SP_Backdrop`.
+  `Spawn` ist ein BasePart. Jeder `Kiosk` trägt den Tag `Kiosk`.
+- **AlienBuilder:** Vorderseite ist −Z. Augen-Teile heißen mit „Eye“, „Pupil“ oder „Glint“ im Namen. Der Client bewegt die Modelle selbst
+  (`Util/Motion`), `AlienBuilder.animate` wird nur für Galerie und Buch-Vorschau genutzt.
+- **Studio-Einstellung:** `Workspace.PlayerScriptsUseInputActionSystem = Enabled`.
+- **Ton:** Alle Klang-IDs sind noch leer. Klänge werden in der Feinschliff-Etappe gewählt (nur Roblox-eigene oder lizenzfreie Quellen).
+- Client-Schnittstellen stehen in `docs/client-api.md`, Server in Abschnitt 11, Testplan in `docs/test-plan-server.md`.

@@ -53,6 +53,9 @@ export type CaughtAlien = { u: string, a: string, z: SizeId, sh: boolean?, wv: b
 export type GearLevels = { beamer: number, scanner: number, pack: number, rocket: number }
 export type IndexEntry = { n: number, best: SizeId, sh: boolean?, wv: boolean? }
 
+-- One of today's tasks; goal and reward come from Economy.quests.byId[id].
+export type QuestProgress = { id: string, progress: number, claimed: boolean }
+
 export type Profile = {
 	version: number,
 	stardust: number,
@@ -67,6 +70,13 @@ export type Profile = {
 	tutorial: number,
 	site: string,
 	settings: { tapToggle: boolean, autoCatch: boolean, leftHanded: boolean },
+	fleeStreak: number, -- aliens that fled in a row
+	gift: {
+		nextAt: number, -- ready when stats.playtime reaches this (play time in seconds)
+		day: number, -- UTC day of the last claim
+		count: number, -- gifts claimed so far; picks the next entry of Economy.gift.list
+	},
+	quests: { day: number, list: { QuestProgress } }, -- day = UTC day number the list belongs to
 }
 
 -- Config types -------------------------------------------------------------

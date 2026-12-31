@@ -172,6 +172,12 @@ local texts: { [string]: string } = {
 	["error.none"] = "You don't have that.",
 	["error.invalid"] = "That didn't work. Try again!",
 	["error.rate"] = "Slow down a little!",
+	["error.early"] = "Too fast! Give it a moment.",
+	["error.expired"] = "It already left. Try again!",
+	["error.here"] = "You are already here!",
+	["error.flying"] = "Hold on, you are flying!",
+	["error.closed"] = "This place isn't open yet.",
+	["error.claimed"] = "You already got this one!",
 	["error.loading"] = "Still loading. One moment!",
 }
 

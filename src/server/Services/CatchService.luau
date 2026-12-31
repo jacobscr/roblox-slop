@@ -1,0 +1,418 @@
+--!strict
+-- Catching. The server draws everything at Begin and replays the player's inputs at Finish.
+-- One open catch per player. Handlers never yield, so two calls cannot interleave.
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Types = require(Shared.Types)
+local Signal = require(Shared.Signal)
+local Aliens = require(Shared.Config.Aliens)
+local Economy = require(Shared.Config.Economy)
+local Sites = require(Shared.Config.Sites)
+local CatchSim = require(Shared.Logic.CatchSim)
+local Index = require(Shared.Logic.Index)
+local Luck = require(Shared.Logic.Luck)
+local Roll = require(Shared.Logic.Roll)
+local Stats = require(Shared.Logic.Stats)
+local Value = require(Shared.Logic.Value)
+local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
+local ConditionService = require(script.Parent.ConditionService)
+local InventoryService = require(script.Parent.InventoryService)
+local ProfileOps = require(script.Parent.ProfileOps)
+local TravelService = require(script.Parent.TravelService)
+local WorldMap = require(script.Parent.WorldMap)
+
+local MAX_SEED = 2 ^ 31 - 1
+local SWEEP_TIME = 5
+
+type OpenCatch = {
+	token: string,
+	profile: Types.Profile,
+	spot: string,
+	plan: Types.Plan,
+	startedAt: number, -- os.clock
+	lureTime: number,
+	expiresAt: number,
+	alien: string,
+	size: Types.SizeId,
+	shiny: boolean,
+	variant: boolean,
+	night: boolean,
+	quick: boolean,
+	treat: string?, -- used up at Begin, given back unless the catch succeeds
+}
+
+export type CaughtInfo = {
+	caught: Types.CaughtAlien,
+	rarity: Types.RarityId,
+	spot: string,
+	night: boolean,
+	perfect: boolean,
+	quick: boolean,
+	isNew: boolean,
+	value: number,
+}
+
+local CatchService = {}
+
+local begun: Signal.Signal<Player, string> = Signal.new() -- spot id
+local caughtSignal: Signal.Signal<Player, CaughtInfo> = Signal.new()
+-- reason: "fled" (played and lost), "missed" (never held, or Back), "expired", "cancelled"
+local lost: Signal.Signal<Player, string> = Signal.new()
+CatchService.begun = begun
+CatchService.caught = caughtSignal
+CatchService.lost = lost
+
+local rng = Random.new()
+local open: { [Player]: OpenCatch } = {}
+-- Dropping a catch early must not reroll faster than playing it: the next lure is stretched
+-- until this time. Otherwise a cheater would skip everything that is not legendary.
+local nextPeekAt: { [Player]: number } = {}
+
+function CatchService.isBusy(player: Player): boolean
+	return open[player] ~= nil
+end
+
+local function buddyNear(player: Player): boolean
+	local root = WorldMap.root(player)
+	if root == nil then
+		return false
+	end
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			local otherRoot = WorldMap.root(other)
+			if otherRoot and (otherRoot.Position - root.Position).Magnitude <= Economy.luck.buddyRange then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Ends an open catch without success and gives the treat back. earlyUntil = see nextPeekAt.
+local function giveUp(player: Player, reason: string, earlyUntil: number)
+	local current = open[player]
+	if current == nil then
+		return
+	end
+	open[player] = nil
+	nextPeekAt[player] = earlyUntil
+	-- current.profile, not get(): on leaving, the port may already have let go of the player.
+	if current.treat then
+		ProfileOps.addTreat(player, current.profile, current.treat, 1)
+	end
+	lost:Fire(player, reason)
+end
+
+local function cancel(player: Player, reason: string)
+	local current = open[player]
+	if current then
+		giveUp(player, reason, current.startedAt + current.lureTime + Economy.catch.greetTime)
+	end
+end
+
+-- The treat to use for this catch, or nil. Clears an active treat that ran out.
+local function treatFor(player: Player, profile: Types.Profile): string?
+	local active = profile.activeTreat
+	if active == nil then
+		return nil
+	end
+	if (profile.treats[active] or 0) >= 1 then
+		return active
+	end
+	profile.activeTreat = nil
+	ProfileOps.changed(player, "activeTreat")
+	return nil
+end
+
+local function begin(player: Player, spotId: unknown): any
+	if type(spotId) ~= "string" then
+		return { ok = false, error = "invalid" }
+	end
+	local spot = Sites.spots.byId[spotId]
+	if spot == nil then
+		return { ok = false, error = "invalid" }
+	end
+	local profile = ProfileOps.get(player)
+	if profile == nil then
+		return { ok = false, error = "loading" }
+	end
+	if TravelService.isFlying(player) then
+		return { ok = false, error = "flying" }
+	end
+	local now = os.clock()
+	local current = open[player]
+	if current and now >= current.expiresAt then
+		cancel(player, "expired")
+	elseif current then
+		-- The token lets a client that lost track close the old catch with Finish(token, {}).
+		return { ok = false, error = "busy", token = current.token }
+	end
+	if profile.site ~= spot.site or not WorldMap.isAtSpot(player, spotId) then
+		return { ok = false, error = "far" }
+	end
+	if InventoryService.isFull(profile) then
+		return { ok = false, error = "full" }
+	end
+
+	-- The first catch is plain and quick, so a treat would be wasted on it.
+	local isFirst = profile.stats.catches == 0
+	local treat: string? = nil
+	if not isFirst then
+		treat = treatFor(player, profile)
+	end
+
+	local stats = Stats.withFleeStreak(Stats.of(profile.gear, treat), profile.fleeStreak)
+	local conditions = ConditionService.getContext(spot.site)
+	local luck = Luck.total(
+		Luck.sources(stats, conditions.weather, buddyNear(player), Index.completedSites(profile.claimed))
+	)
+	local ctx: Types.CatchContext = { luck = luck, night = conditions.night, weather = conditions.weather }
+
+	local alienId: string, size: Types.SizeId, shiny: boolean, variant: boolean
+	if isFirst then
+		alienId, size, shiny, variant = Roll.firstCatch(rng, spotId)
+	else
+		alienId, size, shiny, variant = Roll.catch(rng, spotId, ctx)
+	end
+	local alien = Aliens.byId[alienId]
+	local plan = CatchSim.plan(rng:NextInteger(1, MAX_SEED), alien.rarity, stats)
+	local lureTime = CatchSim.lureTime(rng, stats, isFirst) + math.max(0, (nextPeekAt[player] or 0) - now)
+
+	local entry = profile.index[alienId]
+	local quick = entry ~= nil
+		and entry.n >= Economy.quickCatch.speciesCatches
+		and table.find(Economy.quickCatch.rarities, alien.rarity) ~= nil
+
+	local token = HttpService:GenerateGUID(false)
+	open[player] = {
+		token = token,
+		profile = profile,
+		spot = spotId,
+		plan = plan,
+		startedAt = now,
+		lureTime = lureTime,
+		-- Auto Catch may wait `callWait` for the player, which is longer than the greeting.
+		expiresAt = now
+			+ lureTime
+			+ math.max(Economy.catch.greetTime, Economy.autoCatch.callWait)
+			+ plan.patience
+			+ Economy.catch.expireMargin,
+		alien = alienId,
+		size = size,
+		shiny = shiny,
+		variant = variant,
+		night = conditions.night,
+		quick = quick,
+		treat = treat,
+	}
+	if treat then
+		profile.treats[treat] -= 1
+		ProfileOps.changed(player, "treats")
+	end
+	begun:Fire(player, spotId)
+	return {
+		ok = true,
+		token = token,
+		lureTime = lureTime,
+		rarity = alien.rarity,
+		plan = plan,
+		quick = quick,
+		isNew = entry == nil,
+		treat = treat,
+	}
+end
+
+-- Marks the species in the alien book. Returns isNew, isRecord.
+local function record(profile: Types.Profile, caught: Types.CaughtAlien): (boolean, boolean)
+	local entry = profile.index[caught.a]
+	if entry == nil then
+		profile.index[caught.a] = { n = 1, best = caught.z, sh = caught.sh, wv = caught.wv }
+		return true, false
+	end
+	entry.n += 1
+	entry.sh = entry.sh or caught.sh
+	entry.wv = entry.wv or caught.wv
+	if Economy.sizes.byId[caught.z].order > Economy.sizes.byId[entry.best].order then
+		entry.best = caught.z
+		return false, true
+	end
+	return false, false
+end
+
+local function succeed(player: Player, current: OpenCatch, perfect: boolean, quick: boolean): any
+	open[player] = nil
+	nextPeekAt[player] = nil
+	local profile = current.profile
+	local caught: Types.CaughtAlien = {
+		u = HttpService:GenerateGUID(false),
+		a = current.alien,
+		z = current.size,
+		sh = if current.shiny then true else nil,
+		wv = if current.variant then true else nil,
+		t = os.time(),
+	}
+	InventoryService.add(player, profile, caught)
+	local isNew, isRecord = record(profile, caught)
+	ProfileOps.changed(player, "index")
+	profile.stats.catches += 1
+	ProfileOps.changed(player, "stats")
+	if profile.fleeStreak ~= 0 then
+		profile.fleeStreak = 0
+		ProfileOps.changed(player, "fleeStreak")
+	end
+	if current.treat and profile.activeTreat == current.treat and (profile.treats[current.treat] or 0) < 1 then
+		profile.activeTreat = nil
+		ProfileOps.changed(player, "activeTreat")
+	end
+	local bonus = if perfect then Value.perfectBonus(caught) else 0
+	ProfileOps.addStardust(player, profile, bonus)
+
+	local value = Value.of(caught)
+	caughtSignal:Fire(player, {
+		caught = caught,
+		rarity = current.plan.rarity,
+		spot = current.spot,
+		night = current.night,
+		perfect = perfect,
+		quick = quick,
+		isNew = isNew,
+		value = value,
+	})
+	return {
+		ok = true,
+		caught = caught,
+		value = value,
+		isNew = isNew,
+		isRecord = isRecord,
+		fled = false,
+		perfect = perfect,
+		bonus = bonus,
+		stardust = profile.stardust,
+	}
+end
+
+-- Returns the open catch that belongs to the token, or an error code.
+local function claim(player: Player, token: unknown): (OpenCatch?, string)
+	if type(token) ~= "string" then
+		return nil, "invalid"
+	end
+	local profile = ProfileOps.get(player)
+	if profile == nil then
+		return nil, "loading"
+	end
+	local current = open[player]
+	if current == nil or current.token ~= token then
+		return nil, "expired"
+	end
+	if os.clock() >= current.expiresAt or current.profile ~= profile then
+		cancel(player, "expired")
+		return nil, "expired"
+	end
+	return current, ""
+end
+
+-- "early" keeps the catch open; `wait` is the number of seconds until the same call can work.
+local function tooEarly(current: OpenCatch, playTime: number): any
+	local wait = current.startedAt + current.lureTime + playTime - Economy.catch.timeTolerance - os.clock()
+	if wait > 0 then
+		return { ok = false, error = "early", wait = wait }
+	end
+	return nil
+end
+
+local function finish(player: Player, token: unknown, inputs: unknown): any
+	if type(inputs) ~= "table" then
+		return { ok = false, error = "invalid" }
+	end
+	local current, problem = claim(player, token)
+	if current == nil then
+		return { ok = false, error = problem }
+	end
+	local result = CatchSim.evaluate(current.plan, inputs :: any)
+	if not result.valid then
+		return { ok = false, error = "invalid" }
+	end
+	if result.success then
+		local early = tooEarly(current, result.finishTime)
+		if early then
+			return early
+		end
+		return succeed(player, current, result.perfect, false)
+	end
+
+	local played = #(inputs :: any) > 0
+	if played then
+		local profile = current.profile
+		profile.stats.flees += 1
+		profile.fleeStreak += 1
+		ProfileOps.changed(player, "stats")
+		ProfileOps.changed(player, "fleeStreak")
+		giveUp(player, "fled", current.startedAt + current.lureTime + result.finishTime)
+	else
+		cancel(player, "missed")
+	end
+	return { ok = true, fled = true, value = 0, isNew = false, treatBack = current.treat }
+end
+
+local function quickCatch(player: Player, token: unknown): any
+	local current, problem = claim(player, token)
+	if current == nil then
+		return { ok = false, error = problem }
+	end
+	if not current.quick then
+		return { ok = false, error = "locked" }
+	end
+	local early = tooEarly(current, Economy.quickCatch.time)
+	if early then
+		return early
+	end
+	return succeed(player, current, false, true) -- full value, no perfect bonus
+end
+
+function CatchService.init()
+	TravelService.departing:Connect(function(player: Player, _siteId: string)
+		cancel(player, "cancelled")
+	end)
+	-- Runs before the save, so the treat is back in the profile.
+	ProfileOps.releasing:Connect(function(player: Player, _profile: Types.Profile)
+		cancel(player, "cancelled")
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		cancel(player, "cancelled")
+		nextPeekAt[player] = nil
+	end)
+end
+
+function CatchService.start()
+	NetPort.on("Catch.Begin", begin)
+	NetPort.on("Catch.Finish", finish)
+	NetPort.on("Catch.Quick", quickCatch)
+
+	local function watch(player: Player)
+		player.CharacterRemoving:Connect(function()
+			cancel(player, "cancelled")
+		end)
+	end
+	Players.PlayerAdded:Connect(watch)
+	for _, player in Players:GetPlayers() do
+		watch(player)
+	end
+
+	task.spawn(function()
+		while true do
+			task.wait(SWEEP_TIME)
+			local now = os.clock()
+			for player, current in table.clone(open) do
+				if now >= current.expiresAt then
+					cancel(player, "expired")
+				end
+			end
+		end
+	end)
+end
+
+return table.freeze(CatchService)

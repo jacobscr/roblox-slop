@@ -1,0 +1,301 @@
+--!strict
+-- The ONLY script that writes Lighting. Shows the preset of the current site (Config/Sites.lighting),
+-- blends on day/night and weather changes, switches at once when the player lands somewhere else,
+-- and hides the backdrops of the other sites.
+--
+-- Optional data it already understands (all missing today, see docs/client-api.md):
+--   Sites.lighting[key].event        LightingPreset for the weather event; without it the look is derived
+--   preset.colorShiftTop / colorShiftBottom / latitude
+--   Sites.skies[key].day|night|event { bk, dn, ft, lf, rt, up } = asset ids of the pack skies
+
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Types = require(Shared.Types)
+local Signal = require(Shared.Signal)
+local Conditions = require(Shared.Config.Conditions)
+local Sites = require(Shared.Config.Sites)
+
+local State = require(script.Parent.Parent.State)
+
+export type Mood = { site: string, night: boolean, weather: string?, aurora: number }
+type SkyIds = { bk: string, dn: string, ft: string, lf: string, rt: string, up: string }
+
+local BLEND_TIME = 6
+local BACKDROP_TAG = "SP_Backdrop"
+local WEATHER_TINT = 0.12
+local WEATHER_AIR = 0.25
+
+-- HOOK for the pack skies: fill Sites.skies once the images are uploaded. Until then the default sky is
+-- used and Atmosphere plus ColorCorrection give the colour.
+local SKIES: { [string]: { [string]: SkyIds } }? = (Sites :: any).skies
+
+local LightingController = {}
+
+-- For world effects such as the aurora ribbon; fires after every change of site, day/night or weather.
+LightingController.moodChanged = Signal.new() :: Signal.Signal<Mood>
+
+local started = false
+local atmosphere: Atmosphere
+local bloom: BloomEffect
+local colorCorrection: ColorCorrectionEffect
+local sky: Sky
+local clock: NumberValue -- runs past 24 while blending over midnight
+
+local shownKey = ""
+local shownSite = ""
+local settled = false
+local blendId = 0
+local activeTweens: { Tween } = {}
+local mood: Mood = { site = Sites.startSite, night = false, weather = nil, aurora = 0 }
+
+local function own<T>(className: string, name: string): T
+	local instance = Instance.new(className :: any)
+	instance.Name = name
+	return (instance :: any) :: T
+end
+
+local function createChildren()
+	-- Effects saved in the place would fight with ours. Only this client's copy goes away.
+	for _, child in Lighting:GetChildren() do
+		if
+			child:IsA("Sky")
+			or child:IsA("Atmosphere")
+			or child:IsA("BloomEffect")
+			or child:IsA("ColorCorrectionEffect")
+		then
+			child:Destroy()
+		end
+	end
+	atmosphere = own("Atmosphere", "StarPalsAtmosphere")
+	bloom = own("BloomEffect", "StarPalsBloom")
+	colorCorrection = own("ColorCorrectionEffect", "StarPalsColor")
+	sky = own("Sky", "StarPalsSky")
+	sky.SunAngularSize = 14
+	sky.MoonAngularSize = 0
+	atmosphere.Parent = Lighting
+	bloom.Parent = Lighting
+	colorCorrection.Parent = Lighting
+	sky.Parent = Lighting
+
+	clock = Instance.new("NumberValue")
+	clock.Value = Lighting.ClockTime
+	clock.Changed:Connect(function(value: number)
+		Lighting.ClockTime = value % 24
+	end)
+
+	Lighting.GlobalShadows = true
+	Lighting.PrioritizeLightingQuality = false
+	Lighting.EnvironmentDiffuseScale = 0.6
+	Lighting.EnvironmentSpecularScale = 0.3
+	Lighting.ShadowSoftness = 0.4
+end
+
+-- Moves an instance to its goals, blended or at once.
+local function apply(instance: Instance, goals: { [string]: any }, seconds: number)
+	if seconds <= 0 then
+		for property, value in goals do
+			(instance :: any)[property] = value
+		end
+		return
+	end
+	local info = TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+	local tween = TweenService:Create(instance, info, goals)
+	table.insert(activeTweens, tween)
+	tween:Play()
+end
+
+local function setSky(ids: SkyIds?, stars: number)
+	sky.StarCount = math.floor(stars)
+	if ids == nil then
+		return
+	end
+	sky.SkyboxBk = ids.bk
+	sky.SkyboxDn = ids.dn
+	sky.SkyboxFt = ids.ft
+	sky.SkyboxLf = ids.lf
+	sky.SkyboxRt = ids.rt
+	sky.SkyboxUp = ids.up
+end
+
+local function show(siteId: string, night: boolean, weatherId: string?, seconds: number)
+	local site = Sites.byId[siteId]
+	local set = site and Sites.lighting[site.lighting]
+	if site == nil or set == nil then
+		warn(`[StarPals] no lighting for site {siteId}`)
+		return
+	end
+	local weather = if weatherId then Conditions.weather.byId[weatherId] else nil
+	local eventPreset: Types.LightingPreset? = (set :: any).event
+	local useEvent = weather ~= nil and eventPreset ~= nil
+	local preset: Types.LightingPreset = if useEvent
+		then eventPreset :: Types.LightingPreset
+		else (if night then set.night else set.day)
+	local extra: any = preset
+
+	local tint = preset.colorCorrection.tint
+	local saturation = preset.colorCorrection.saturation
+	local air = preset.atmosphere.color
+	local aurora = preset.aurora
+	if weather and not useEvent then
+		tint = tint:Lerp(weather.color, WEATHER_TINT)
+		air = air:Lerp(weather.color, WEATHER_AIR)
+		saturation += 0.05
+		if weather.id == "aurora" then
+			aurora = 1
+		end
+	end
+
+	for _, tween in activeTweens do
+		tween:Cancel()
+	end
+	table.clear(activeTweens)
+	blendId += 1
+	local id = blendId
+
+	apply(Lighting, {
+		Ambient = preset.ambient,
+		OutdoorAmbient = preset.outdoorAmbient,
+		Brightness = preset.brightness,
+		ExposureCompensation = preset.exposure,
+		ColorShift_Top = extra.colorShiftTop or Color3.new(0, 0, 0),
+		ColorShift_Bottom = extra.colorShiftBottom or Color3.new(0, 0, 0),
+		GeographicLatitude = extra.latitude or Lighting.GeographicLatitude,
+	}, seconds)
+	apply(atmosphere, {
+		Density = preset.atmosphere.density,
+		Offset = preset.atmosphere.offset,
+		Color = air,
+		Decay = preset.atmosphere.decay,
+		Glare = preset.atmosphere.glare,
+		Haze = preset.atmosphere.haze,
+	}, seconds)
+	apply(bloom, {
+		Intensity = preset.bloom.intensity,
+		Size = preset.bloom.size,
+		Threshold = preset.bloom.threshold,
+	}, seconds)
+	apply(colorCorrection, {
+		Brightness = preset.colorCorrection.brightness,
+		Contrast = preset.colorCorrection.contrast,
+		Saturation = saturation,
+		TintColor = tint,
+	}, seconds)
+
+	-- The short way around the clock: 21:00 -> 00:00 runs forward over midnight.
+	local from = clock.Value % 24
+	local delta = (preset.clockTime - from + 12) % 24 - 12
+	clock.Value = from
+	apply(clock, { Value = from + delta }, seconds)
+
+	local skies = if SKIES then SKIES[site.lighting] else nil
+	local skyIds: SkyIds? = nil
+	if skies then
+		skyIds = (if useEvent then skies.event else nil) or (if night then skies.night else skies.day)
+	end
+	if seconds <= 0 then
+		setSky(skyIds, preset.stars)
+	else
+		-- A skybox cannot blend; swap it in the middle, when the colours are between both states.
+		task.delay(seconds / 2, function()
+			if id == blendId then
+				setSky(skyIds, preset.stars)
+			end
+		end)
+	end
+
+	mood = { site = siteId, night = night, weather = weatherId, aurora = aurora }
+	LightingController.moodChanged:Fire(mood)
+end
+
+-- Backdrops are persistent models. They stay in place and only become invisible on this client.
+local function setBackdropVisible(backdrop: Instance, visible: boolean)
+	local modifier = if visible then 0 else 1
+	for _, descendant in backdrop:GetDescendants() do
+		if descendant:IsA("BasePart") or descendant:IsA("Decal") then
+			descendant.LocalTransparencyModifier = modifier
+		elseif
+			descendant:IsA("Beam")
+			or descendant:IsA("ParticleEmitter")
+			or descendant:IsA("Light")
+			or descendant:IsA("SurfaceGui")
+			or descendant:IsA("BillboardGui")
+		then
+			(descendant :: any).Enabled = visible
+		end
+	end
+end
+
+local function backdropSite(backdrop: Instance): string?
+	local parent = backdrop.Parent
+	return if parent and Sites.byId[parent.Name] then parent.Name else nil
+end
+
+local function refreshBackdrops()
+	local siteId = State.getSite()
+	local world = workspace:FindFirstChild("World")
+	if world == nil then
+		return
+	end
+	for _, site in Sites.list do
+		local folder = world:FindFirstChild(site.id)
+		local backdrop = folder and folder:FindFirstChild("Backdrop")
+		if backdrop then
+			setBackdropVisible(backdrop, site.id == siteId)
+		end
+	end
+end
+
+local function refresh()
+	local siteId = State.getSite()
+	local night = State.isNight()
+	local weather = State.getWeather(siteId)
+	local key = `{siteId}|{night}|{weather or ""}`
+	local wasSettled = settled
+	settled = settled or (State.isReady() and State.getConditions() ~= nil)
+	if key == shownKey then
+		return
+	end
+	local sameSite = siteId == shownSite
+	local blend = sameSite and wasSettled -- no blending while the first data comes in
+	shownKey = key
+	shownSite = siteId
+	show(siteId, night, weather, if blend then BLEND_TIME else 0)
+	if not sameSite then
+		refreshBackdrops()
+	end
+end
+
+function LightingController.getMood(): Mood
+	return mood
+end
+
+function LightingController.start()
+	if started then
+		return
+	end
+	started = true
+	createChildren()
+	State.changed:Connect(function(key: string)
+		if key == "site" or key == "conditions" or key == "profile" then
+			refresh()
+		end
+	end)
+	refresh()
+
+	-- Backdrops can arrive after us.
+	CollectionService:GetInstanceAddedSignal(BACKDROP_TAG):Connect(function(backdrop: Instance)
+		task.defer(function()
+			local siteId = backdropSite(backdrop)
+			if siteId then
+				setBackdropVisible(backdrop, siteId == State.getSite())
+			end
+		end)
+	end)
+	workspace.PersistentLoaded:Connect(refreshBackdrops)
+end
+
+return LightingController

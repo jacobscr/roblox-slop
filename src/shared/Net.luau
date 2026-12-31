@@ -31,7 +31,7 @@ local list: { Types.RemoteDef } = {
 		name = "Catch.Quick",
 		kind = "function",
 		direction = "C2S",
-		args = { { name = "spotId", type = "string", maxLength = MAX_ID_LENGTH } },
+		args = { { name = "token", type = "string", maxLength = MAX_ID_LENGTH } }, -- only if Begin said quick = true
 		rate = { calls = 4, per = 2 },
 	},
 	{
@@ -104,6 +104,41 @@ local list: { Types.RemoteDef } = {
 		rate = { calls = 8, per = 2 },
 	},
 	{
+		name = "Data.Request",
+		kind = "function",
+		direction = "C2S",
+		args = {},
+		rate = { calls = 3, per = 10 },
+	},
+	{
+		name = "Guide.Reached",
+		kind = "event",
+		direction = "C2S",
+		args = { { name = "step", type = "integer", min = 1, max = 6 } },
+		rate = { calls = 4, per = 2 },
+	},
+	{
+		name = "Guide.Skip",
+		kind = "event",
+		direction = "C2S",
+		args = {},
+		rate = { calls = 2, per = 2 },
+	},
+	{
+		name = "Gift.Claim",
+		kind = "function",
+		direction = "C2S",
+		args = {},
+		rate = { calls = 3, per = 2 },
+	},
+	{
+		name = "Quest.Claim",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "id", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 5, per = 2 },
+	},
+	{
 		name = "Data.Sync",
 		kind = "event",
 		direction = "S2C",
@@ -122,13 +157,13 @@ local list: { Types.RemoteDef } = {
 		name = "Announce.Catch",
 		kind = "event",
 		direction = "S2All",
-		args = { { name = "info", type = "table" } }, -- { player, alien, rarity, z, sh, wv }
+		args = { { name = "info", type = "table" } }, -- { player, userId, alien, rarity, z, sh, wv }
 	},
 	{
 		name = "Guide.Step",
 		kind = "event",
 		direction = "S2C",
-		args = { { name = "n", type = "integer", min = 0 } },
+		args = { { name = "n", type = "integer", min = 0 } }, -- 0 = hide the guide
 	},
 }
 

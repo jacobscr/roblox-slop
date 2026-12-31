@@ -1,0 +1,111 @@
+--!strict
+-- Finds places in Workspace.World and measures distances. Conventions: docs/TECHNIK.md section 11.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Economy = require(Shared.Config.Economy)
+local Sites = require(Shared.Config.Sites)
+
+local SPOT_TAG = "CatchSpot"
+
+local WorldMap = {}
+
+local zones: { [string]: BasePart } = {}
+
+function WorldMap.siteFolder(siteId: string): Instance?
+	local world = Workspace:FindFirstChild("World")
+	return if world then world:FindFirstChild(siteId) else nil
+end
+
+function WorldMap.spawnPart(siteId: string): BasePart?
+	local folder = WorldMap.siteFolder(siteId)
+	local spawnPart = if folder then folder:FindFirstChild("Spawn") else nil
+	if spawnPart and spawnPart:IsA("BasePart") then
+		return spawnPart
+	end
+	return nil
+end
+
+local function findZone(spotId: string): BasePart?
+	local world = Workspace:FindFirstChild("World")
+	if world == nil then
+		return nil
+	end
+	for _, tagged in CollectionService:GetTagged(SPOT_TAG) do
+		-- Tagged is either the zone itself or a model that contains it.
+		local zone = if tagged:IsA("BasePart") then tagged else tagged:FindFirstChild("Zone")
+		if zone and zone:IsA("BasePart") and tagged:IsDescendantOf(world) then
+			if (tagged:GetAttribute("SpotId") or zone:GetAttribute("SpotId")) == spotId then
+				return zone
+			end
+		end
+	end
+	-- Fallback without the tag: World/<site>/Spots/<spotId>/Zone
+	local spot = Sites.spots.byId[spotId]
+	local site = if spot then world:FindFirstChild(spot.site) else nil
+	local spots = if site then site:FindFirstChild("Spots") else nil
+	local model = if spots then spots:FindFirstChild(spotId) else nil
+	local zone = if model then model:FindFirstChild("Zone") else nil
+	if zone and zone:IsA("BasePart") then
+		return zone
+	end
+	return nil
+end
+
+function WorldMap.zone(spotId: string): BasePart?
+	local cached = zones[spotId]
+	if cached and cached:IsDescendantOf(Workspace) then
+		return cached
+	end
+	local found = findZone(spotId)
+	if found then
+		zones[spotId] = found
+	end
+	return found
+end
+
+local function zoneRadius(zone: BasePart): number
+	local radius = zone:GetAttribute("Radius")
+	if radius == nil and zone.Parent then
+		radius = zone.Parent:GetAttribute("Radius")
+	end
+	if type(radius) == "number" and radius > 0 then
+		return radius
+	end
+	-- An upright cylinder has its height on X.
+	if zone:IsA("Part") and zone.Shape == Enum.PartType.Cylinder then
+		return math.max(zone.Size.Y, zone.Size.Z) / 2
+	end
+	return math.max(zone.Size.X, zone.Size.Z) / 2
+end
+
+-- Root part of a living character.
+function WorldMap.root(player: Player): BasePart?
+	local character = player.Character
+	if character == nil or not character:IsDescendantOf(Workspace) then
+		return nil
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if humanoid == nil or humanoid.Health <= 0 or root == nil or not root:IsA("BasePart") then
+		return nil
+	end
+	return root
+end
+
+-- Is the player's living character at this catch spot?
+function WorldMap.isAtSpot(player: Player, spotId: string): boolean
+	local root = WorldMap.root(player)
+	local zone = WorldMap.zone(spotId)
+	if root == nil or zone == nil then
+		return false
+	end
+	local offset = root.Position - zone.Position
+	local flat = Vector2.new(offset.X, offset.Z).Magnitude
+	return flat <= zoneRadius(zone) + Economy.catch.spotSlack and math.abs(offset.Y) <= Economy.catch.spotHeight
+end
+
+return table.freeze(WorldMap)

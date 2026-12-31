@@ -11,7 +11,25 @@ local Treats = require(Shared.Config.Treats)
 local Net = require(Shared.Net)
 local Stats = require(Shared.Logic.Stats)
 
-local ERROR_CODES = { "full", "far", "busy", "locked", "poor", "maxed", "none", "invalid", "rate", "loading" }
+local ERROR_CODES = {
+	"full",
+	"far",
+	"busy",
+	"locked",
+	"poor",
+	"maxed",
+	"none",
+	"invalid",
+	"rate",
+	"loading",
+	"early",
+	"expired",
+	"here",
+	"flying",
+	"closed",
+	"claimed",
+}
+local PROFILE_REMOTES = { "Data.Request", "Guide.Reached", "Guide.Skip", "Gift.Claim", "Quest.Claim" }
 
 local function contains(list: any, value: any): boolean
 	return table.find(list, value) ~= nil
@@ -212,6 +230,11 @@ return function(t: any)
 			t.eq(remote.direction, "C2S", remote.name .. " functions go to the server")
 		end
 	end
+	for _, name in PROFILE_REMOTES do
+		t.ok(Net.byName[name] ~= nil and Net.byName[name].direction == "C2S", "remote exists: " .. name)
+	end
+	t.eq(Net.byName["Catch.Quick"].args[1].name, "token", "quick catch finishes an open catch")
+	t.ok(#Economy.quests.list >= Economy.quests.perDay, "enough quests for one day")
 	t.eq(Net.byName["Catch.Finish"].args[2].maxLength, Economy.catch.maxInputs, "input limit matches")
 	t.eq(Net.byName["Inv.Sell"].args[1].maxLength, Stats.of({ beamer = 0, scanner = 0, pack = 5, rocket = 0 }, nil).capacity, "sell limit matches")
 end
