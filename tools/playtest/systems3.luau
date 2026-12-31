@@ -14,11 +14,19 @@ local function lure()
 		task.wait(0.4)
 		dev:Invoke("lure")
 	end
+	-- the wait for an alien is random, so the time counts from its greeting to the result
 	local t = os.clock()
+	local seen, done
 	repeat
-		task.wait(0.1)
+		task.wait(0.05)
+		local phase = dev:Invoke("phase")
+		if phase == "Greeting" or phase == "Beaming" then
+			seen = seen or os.clock()
+		elseif phase == "Result" then
+			done = done or os.clock()
+		end
 	until (dev:Invoke("phase") == "Idle" and os.clock() - t > 1.5) or os.clock() - t > 40
-	return dev:Invoke("log"), os.clock() - t
+	return dev:Invoke("log"), (done or os.clock()) - (seen or t)
 end
 dev:Invoke("pilot", "perfect")
 debug("set", "index", { tuftle = { n = 4, best = "normal" }, hummbo = { n = 9, best = "normal" } })

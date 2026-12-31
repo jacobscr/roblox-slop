@@ -19,7 +19,8 @@ local CLOSE_SECONDS = 0.35
 local COUNT_SECONDS = 1.05 -- the rocket shakes on the ground
 local RISE_SECONDS = 1.2
 local OPEN_SECONDS = 0.45
-local ROCKET = 180
+local ROCKET, ROCKET_SMALL = 320, 150
+local SMOKE = 9
 
 local TravelFade = {}
 
@@ -55,15 +56,46 @@ function TravelFade.start()
 	})
 	Kit.fit(rocketSlot)
 	Kit.onLayout(function()
-		rocketSlot.Size = UDim2.fromOffset(if Kit.isSmall() then 130 else ROCKET, if Kit.isSmall() then 130 else ROCKET)
+		local size = if Kit.isSmall() then ROCKET_SMALL else ROCKET
+		rocketSlot.Size = UDim2.fromOffset(size, size)
 	end)
-	local rocket = Kit.glyph(rocketSlot, "Glyph", Kit.iconGlyph("rocket"), ROCKET)
+	local rocket = Kit.picture(rocketSlot, "Rocket", "rocket")
 	rocket.AnchorPoint = Vector2.new(0.5, 0.5)
 	rocket.Position = UDim2.fromScale(0.5, 0.5)
-	Kit.onLayout(function()
-		rocket.TextSize = if Kit.isSmall() then 110 else ROCKET * 0.85
-	end)
 	rocket.Rotation = -45 -- the picture points to the upper right
+
+	-- Soft clouds that swell under the engine and stay on the ground.
+	local ground = Kit.box(front, {
+		name = "Smoke",
+		size = UDim2.fromOffset(ROCKET, ROCKET),
+		position = UDim2.fromScale(0.5, 0.62),
+		anchor = Vector2.new(0.5, 0),
+		z = 0,
+	})
+	Kit.fit(ground)
+	local puffs: { Frame } = {}
+	for index = 1, SMOKE do
+		puffs[index] = Kit.box(ground, {
+			name = "Puff",
+			anchor = Vector2.new(0.5, 0.5),
+			color = Color3.fromRGB(255, 246, 252),
+			radius = UDim.new(0.5, 0),
+		})
+	end
+	local function smoke()
+		local size = if Kit.isSmall() then ROCKET_SMALL else ROCKET
+		for index, puff in puffs do
+			local side = (index - (SMOKE + 1) / 2) / ((SMOKE - 1) / 2) -- -1 to 1
+			local big = size * (0.55 - 0.22 * math.abs(side)) * (if index % 2 == 0 then 1.15 else 0.9)
+			puff.Size = UDim2.new()
+			puff.Position = UDim2.new(0.5, 0, 0, size * 0.42)
+			puff.BackgroundTransparency = 0.06
+			Kit.move(puff, COUNT_SECONDS + RISE_SECONDS * 0.6, Enum.EasingStyle.Quart, {
+				Size = UDim2.fromOffset(big, big),
+				Position = UDim2.new(0.5, side * size * 0.85, 0, size * (0.46 + 0.05 * math.abs(side))),
+			})
+		end
+	end
 	local words = Kit.box(front, {
 		name = "Words",
 		size = UDim2.fromOffset(640, 100),
@@ -92,6 +124,7 @@ function TravelFade.start()
 		art.GroupTransparency = 1
 		Kit.fade(art, CLOSE_SECONDS, { GroupTransparency = 0 })
 		AudioController.play("travel.launch")
+		smoke()
 
 		-- A short tremble before the start, not with reduced motion.
 		local started = os.clock()

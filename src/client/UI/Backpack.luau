@@ -29,7 +29,7 @@ local SORT_HEIGHT = 48
 local SORT_CAPTION = 54
 local GAP = 8
 -- Short words for the corner of a card; "Normal" says nothing.
-local SIZE_COLOR = { tiny = Kit.Color.textMid, big = Kit.Color.good, giant = Kit.Color.curious } :: { [string]: Color3 }
+local SIZE_COLOR = { tiny = Kit.Color.textMid, big = Kit.Color.textHi, giant = Kit.Color.curious } :: { [string]: Color3 }
 
 type SortId = "value" | "rarity" | "new"
 local SORTS: { SortId } = { "value", "rarity", "new" }
@@ -110,7 +110,7 @@ local function drawPane()
 		},
 		if follows
 			then { glyph = "💗", text = Strings.get("kiosk.companion"), color = Kit.Color.good }
-			else { glyph = Kit.iconGlyph("map"), text = Strings.get("pack.sellHint") },
+			else { glyph = Kit.iconGlyph("sell"), text = Strings.get("pack.sellHint") },
 	}
 	if not Kit.isSmall() then
 		table.insert(lines, { glyph = "💬", text = alien.blurb })

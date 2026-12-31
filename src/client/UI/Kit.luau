@@ -7,6 +7,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -65,7 +66,7 @@ Kit.Order = {
 Kit.TextSize = { small = 15, body = 17, number = 22, title = 26, hint = 32 }
 
 -- Every icon has an emoji glyph; the ones painted by tools/paint/icons.py (Config/PaintIds.icons) are shown as pictures
--- wherever an icon stands alone. Inside a sentence the glyph stays, because text cannot hold pictures.
+-- wherever an icon stands alone, and in one-line texts of Kit.text and Kit.button (see inlineArt).
 local GLYPHS: { [string]: string } = {
 	stardust = "✨",
 	pack = "🎒",
@@ -96,6 +97,15 @@ local GLYPHS: { [string]: string } = {
 	tap = "👆",
 	left = "👈",
 	auto = "🤖",
+	click = "🖱️",
+	check = "✅",
+	clock = "⏰",
+	hand = "✋",
+	sell = "🏷️",
+	leaf = "🌿",
+	drop = "💧",
+	gem = "💎",
+	skull = "💀",
 }
 for name, glyph in GLYPHS do
 	Icons.Fallbacks[name] = { glyph = glyph, shape = "none", color = Color3.new(1, 1, 1) }
@@ -122,7 +132,7 @@ Icons.Fallbacks.kiosk = { glyph = "", shape = "none", color = Color3.new(1, 1, 1
 
 -- "dot" is missing on purpose: the character is tiny, so the chip draws a disc.
 local RARITY_GLYPHS: { [string]: string } = {
-	leaf = "🍃",
+	leaf = "🌿",
 	drop = "💧",
 	gem = "💎",
 	star = "⭐",
@@ -184,7 +194,7 @@ function Kit.getArea(): Vector2
 	return if reference then reference.AbsoluteSize else Vector2.zero
 end
 
-Kit.MENU_WIDTH = 120 -- units: the block of menu buttons in the top left corner on phones, with its gap
+Kit.MENU_WIDTH = 134 -- units: the block of menu buttons in the top left corner on phones, with its gap
 Kit.HUD_HEIGHT = 96 -- units: both rows in the top right corner
 
 -- Pixels between the HUD and the edges of the safe area.
@@ -298,6 +308,121 @@ export type TextProps = {
 	z: number?,
 }
 
+local EM = "\u{2003}" -- a space as wide as the text is high: the room for a picture inside a text
+local ART_SIZE = 1.08 -- picture height in text heights
+local widths: { [string]: number } = {} -- of a text at size 100
+
+local function widthOf(font: Font, text: string): number?
+	if text == "" then
+		return 0
+	end
+	local key = `{font.Family}{font.Weight.Name}{text}`
+	if widths[key] == nil then
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text = text
+		params.Font = font
+		params.Size = 100
+		params.Width = 1e5
+		local fine, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+		if not fine then
+			return nil
+		end
+		widths[key] = bounds.X
+	end
+	return widths[key]
+end
+
+local function findGlyph(text: string): (string?, number, number)
+	if string.find(text, "[\226-\240]") then
+		for glyph in ART do
+			local first, last = string.find(text, glyph, 1, true)
+			if first and last then
+				return glyph, first, last
+			end
+		end
+	end
+	return nil, 0, 0
+end
+
+-- "✨ 300": swaps the first glyph of a one-line text for its picture. The glyph gives way to a wide space and the
+-- picture lies on top of it, in shares of the label, so it follows every size and scale. Texts that wrap must not
+-- carry a glyph.
+local function inlineArt(label: TextLabel)
+	local art: ImageLabel? = nil
+	local before, written = "", ""
+	local token = 0
+
+	local function place()
+		local picture = art
+		if picture == nil or not picture.Visible then
+			return
+		end
+		token += 1
+		local mine = token
+		local total = widthOf(label.FontFace, label.Text)
+		local start = widthOf(label.FontFace, before)
+		local gap = widthOf(label.FontFace, before .. EM .. "x")
+		local tail = widthOf(label.FontFace, "x")
+		local size, bounds = label.AbsoluteSize, label.TextBounds
+		if mine ~= token or not (total and start and gap and tail) or total <= 0 or size.X <= 0 or size.Y <= 0 then
+			return
+		end
+		local em = bounds.X / total * 100 -- the real text height on the screen, also with TextScaled
+		local free = size.X - bounds.X
+		local left = if label.TextXAlignment == Enum.TextXAlignment.Left
+			then 0
+			elseif label.TextXAlignment == Enum.TextXAlignment.Right then free
+			else free / 2
+		local middle = left + (start + (gap - tail - start) / 2) / 100 * em
+		local top = if label.TextYAlignment == Enum.TextYAlignment.Top
+			then bounds.Y / 2
+			elseif label.TextYAlignment == Enum.TextYAlignment.Bottom then size.Y - bounds.Y / 2
+			else size.Y / 2
+		picture.Position = UDim2.fromScale(middle / size.X, top / size.Y)
+		picture.Size = UDim2.fromScale(em * ART_SIZE / size.X, em * ART_SIZE / size.Y)
+	end
+
+	local function read()
+		local text = label.Text
+		if text == written and art and art.Visible then
+			return
+		end
+		local glyph, first, last = findGlyph(text)
+		if glyph == nil then
+			if art then
+				art.Visible = false
+			end
+			return
+		end
+		local picture = art
+		if picture == nil then
+			picture = Instance.new("ImageLabel")
+			picture.Name = "Art"
+			picture.BackgroundTransparency = 1
+			picture.AnchorPoint = Vector2.new(0.5, 0.5)
+			picture.ScaleType = Enum.ScaleType.Fit
+			picture.ZIndex = label.ZIndex
+			picture.ImageTransparency = label.TextTransparency
+			picture.Parent = label
+			art = picture
+			for _, property in { "TextBounds", "AbsoluteSize", "TextXAlignment" } do
+				label:GetPropertyChangedSignal(property):Connect(place)
+			end
+			label:GetPropertyChangedSignal("TextTransparency"):Connect(function()
+				picture.ImageTransparency = label.TextTransparency
+			end)
+		end
+		picture.Image = ART[glyph]
+		picture.Visible = true
+		before = string.sub(text, 1, first - 1)
+		written = before .. EM .. string.sub(text, last + 1)
+		label.Text = written
+		task.spawn(place)
+	end
+	label:GetPropertyChangedSignal("Text"):Connect(read)
+	read()
+end
+
 function Kit.text(parent: Instance, props: TextProps): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = props.name
@@ -333,6 +458,7 @@ function Kit.text(parent: Instance, props: TextProps): TextLabel
 		stroke.LineJoinMode = Enum.LineJoinMode.Round
 		stroke.Parent = label
 	end
+	inlineArt(label)
 	label.Parent = parent
 	return label
 end
@@ -377,6 +503,18 @@ function Kit.glyph(parent: Instance, name: string, glyph: string, size: number, 
 	addArt(label)
 	label.Parent = parent
 	return label
+end
+
+-- A painted icon of any size (text sizes end at 100), without a glyph behind it.
+function Kit.picture(parent: Instance, name: string, icon: string): ImageLabel
+	local art = Instance.new("ImageLabel")
+	art.Name = name
+	art.BackgroundTransparency = 1
+	art.Size = UDim2.fromScale(1, 1)
+	art.ScaleType = Enum.ScaleType.Fit
+	art.Image = ART[GLYPHS[icon] or ""] or ""
+	art.Parent = parent
+	return art
 end
 
 function Kit.iconGlyph(name: string): string
@@ -495,6 +633,9 @@ function Kit.growCaption(button: Components.Button)
 	end)
 end
 
+-- For labels that Kit does not make itself.
+Kit.inlineArt = inlineArt
+
 -- A slab button of the kit with our click sound. setEnabled(false) needs a matching role (locked or done).
 function Kit.button(props: Components.ButtonProps): Components.Button
 	local onActivated = props.onActivated
@@ -512,6 +653,7 @@ function Kit.button(props: Components.ButtonProps): Components.Button
 	if props.textStyle == "small" then
 		Kit.growCaption(button)
 	end
+	inlineArt(button.label)
 	return button
 end
 

@@ -91,3 +91,30 @@ Playtest in Studio (Speichertest) am 31.12.2026, ausgeführt mit `python tools/s
 | Flucht (Legendary, dauernd gehalten) | 0 | PASS, flieht | 8,3 s |
 
 **Offene Frage zur Balance:** Laut Konzept muss man ab „Episch“ loslassen. Gerechnet reicht Dauerhalten bei Episch schon mit Beamer 0 in rund 63 % der Fälle und ab Beamer 1 immer, bei Legendär ab Beamer 3 fast immer. Loslassen ist nur schneller. Nichts geändert.
+
+## Etappe 3a: Systeme und Menüs (31.12.2026)
+
+`python tools/server_plan.py systems1 systems1b systems2 systems3` und `python tools/menu_input.py`, ein Spieler, nach den letzten größeren
+Änderungen an den Menüs noch einmal gelaufen (`systems1b` nur davor). Unit-Tests: 10.308 bestanden, 0 Fehler.
+
+| Test | Ergebnis | Gemessen |
+|---|---|---|
+| Rakete kaufen, danach fliegen | PASS | ohne Geld `poor`; nach dem Kauf 50 übrig |
+| Flug zu Pink Dunes und zurück | PASS | hin 8,9 s, zurück 2,8 s. Hin so lang, weil dem Gerüst die Landeplattform fehlt und der Vorhang bis zur Zeitgrenze darauf wartet |
+| Tag und Nacht | PASS | Licht wechselt (Umgebungslicht 0,66/0,59/0,63 → 0,36/0,42/0,59) |
+| Nachtaktive Art | PASS | Noctulip tags 0 %, nachts 4,0 % |
+| Bubble Rain, Glück | PASS | Glück 0 → 0,35, Hummbo 10,4 % → 13,0 % |
+| Wettervariante, echt gewürfelt | PASS | erster Fang im Regen war eine Variante, Wert 43 (ein einziger Fall, die Quote prüft `Roll.spec`) |
+| Auftrag | PASS | zu früh `locked`, dann 300, zweites Mal `claimed` |
+| Geschenk | PASS | 100 und ein Speedy Snack, danach 598 s Wartezeit, zweites Mal `locked` |
+| Buch-Belohnung | PASS | Fangstelle 300, Ort 1.000 und Glück +5 %, unvollständig `locked` |
+| Begleiter | PASS | läuft in 5,2 Studs Abstand, normal 2,2 Studs hoch, Giant 4,0 |
+| Ansage | PASS | eigener legendärer Fang: Chatzeile, kein Banner (die große Karte ist schon da). Banner über die Vorschau geprüft |
+| Schnellfang | PASS | Auftauchen bis Ergebnis: fünfter Fang 2,7 s, sechster 0,9 s; seltene Arten nie |
+| Auto-Fang | PASS | bei 24 Fängen abgelehnt, ab 25 drei Fänge in 35 s, bei Epic ruft er und wartet |
+| Tasten 1 bis 4, Q, Klicks auf alle vier Knöpfe | PASS | |
+| Fokus in Buch, Bag, Aufgaben, Einstellungen | PASS | bleibt im Fenster; mit Pfeiltasten geprüft, dazu Belohnung mit Enter abgeholt |
+| Begleiter wählen, Schalter, „Less motion“, Abflug aus der Karte | PASS | |
+
+**Nicht geprüft:** ein echtes Gamepad (Studio meldet simulierte Pad-Tasten als Tastatur: Öffnen mit Steuerkreuz und Schließen mit B sind offen),
+Kumpel-Bonus und Banner mit einem echten zweiten Spieler, echtes Handy, Musik (es gibt noch kein Lied).

@@ -191,7 +191,7 @@ local PREVIEWS: { [string]: () -> () } = {
 	tasks = Tasks.open,
 	settings = SettingsMenu.open,
 	party = function()
-		Celebrate.show({ glyph = "gift", title = "Your gift!", text = "✨ 50  +  🥨 Speedy Snack ×3" })
+		Celebrate.show({ glyph = "gift", title = "Your gift!", items = { { glyph = "stardust", text = "50" }, { glyph = "speedy_snack", text = "Speedy Snack ×3" } } })
 	end,
 	travel = function()
 		TravelFade.out("pompom_dunes")

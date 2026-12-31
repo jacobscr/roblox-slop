@@ -135,7 +135,7 @@ local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 	-- The pill with "Lure" or "Backpack full!" uses the lower edge too, so the line moves above it.
 	local function place()
 		local pill = InputController.kind() ~= "touch" or CatchView.get().stage == "full" or State.isBackpackFull()
-		root.Position = UDim2.new(0, CatchButton.centreFor(LINE.X), 1, if pill then -80 * Kit.getScale() else -8)
+		root.Position = UDim2.new(0, CatchButton.centreFor(LINE.X), 1, if pill then -80 * Kit.getScale() else -16)
 	end
 	place()
 	CatchButton.moved:Connect(place)

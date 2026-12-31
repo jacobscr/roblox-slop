@@ -29,10 +29,11 @@ local NAME = "Book"
 local TAB_HEIGHT = 48
 local GAP = 8
 local CLAIM_WIDTH = 126
+local BAR_WIDTH = 220
 
 local Book = {}
 
-type Reward = { root: Frame, title: TextLabel, note: TextLabel, button: any, key: string }
+type Reward = { root: Frame, bar: any, title: TextLabel, note: TextLabel, button: any, key: string }
 type Section = { reward: Reward, grid: Frame, cards: { AlienCard.Card } }
 type Pick = { alien: string, spot: string }
 
@@ -140,9 +141,12 @@ end
 local function layoutReward(reward: Reward)
 	local flat = Kit.isSmall() and not reward.button.root.Visible
 	reward.root.Size = UDim2.new(1, 0, 0, if flat then 26 else 52)
-	reward.title.Size = if flat then UDim2.new(0.5, 0, 0, 25) else UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 25)
-	reward.note.Size = if flat then UDim2.new(0.5, -8, 0, 25) else UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 21)
-	reward.note.Position = if flat then UDim2.new(0.5, 4, 0, 2) else UDim2.fromOffset(4, 27)
+	-- Phones have no room for bars; the numbers beside the name say the same.
+	reward.bar.root.Visible = not Kit.isSmall() and not reward.button.root.Visible
+	reward.bar.root.Position = UDim2.new(1, -6, 0, 20)
+	reward.title.Size = if flat then UDim2.new(0.43, 0, 0, 25) else UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 25)
+	reward.note.Size = if flat then UDim2.new(0.57, -8, 0, 25) else UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 21)
+	reward.note.Position = if flat then UDim2.new(0.43, 4, 0, 2) else UDim2.fromOffset(4, 27)
 	reward.note.TextXAlignment = if flat then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
 end
 
@@ -164,6 +168,8 @@ local function newReward(parent: Instance, name: string, order: number, height: 
 		box = UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 21),
 		position = UDim2.fromOffset(4, 27),
 	})
+	local bar = C.ProgressBar({ name = "Progress", role = "info", size = UDim2.fromOffset(BAR_WIDTH, 14), parent = root })
+	bar.root.AnchorPoint = Vector2.new(1, 0)
 	local reward: Reward
 	local button = Kit.button({
 		name = "Claim",
@@ -178,7 +184,7 @@ local function newReward(parent: Instance, name: string, order: number, height: 
 			claim(reward.key)
 		end,
 	})
-	reward = { root = root, title = title, note = note, button = button, key = "" }
+	reward = { root = root, bar = bar, title = title, note = note, button = button, key = "" }
 	-- Phones: one line, unless there is something to claim. Every line counts there.
 	Kit.onLayout(function()
 		layoutReward(reward)
@@ -206,6 +212,7 @@ local function drawReward(reward: Reward, key: string, name: string, found: numb
 	reward.key = key
 	reward.title.Text = `{name}  {found} / {total}`
 	reward.note.Text = note
+	reward.bar.setValue(if total > 0 then found / total else 0)
 	local claimed = profile ~= nil and profile.claimed[key] == true
 	local ready = not claimed and total > 0 and found >= total
 	reward.note.TextColor3 = if ready then Kit.Color.good else Kit.Color.textMid
@@ -214,6 +221,9 @@ local function drawReward(reward: Reward, key: string, name: string, found: numb
 	reward.button.setRole(if claimed then "done" elseif waiting then "locked" else "go")
 	reward.button.setEnabled(ready and not waiting)
 	layoutReward(reward)
+	if reward == siteReward then
+		reward.root.LayoutOrder = if Kit.isSmall() and not reward.button.root.Visible then 100 else 1
+	end
 end
 
 local function chanceLine(alien: Types.AlienDef, spotId: string): AlienPane.Line
@@ -462,7 +472,12 @@ local function build()
 	local holder = Kit.box(left, { name = "Holder", size = UDim2.new(1, 0, 1, -(TAB_HEIGHT + 8)), position = UDim2.fromOffset(0, TAB_HEIGHT + 8) })
 	local scroller = Kit.scroller(holder, "Species")
 	list = scroller
-	siteReward = newReward(scroller, "Site", 100, 52)
+	local whole = newReward(scroller, "Site", 1, 52)
+	siteReward = whole
+	-- The biggest reward of the site stands first. Phones show the cards first, unless it can be claimed.
+	Kit.onLayout(function()
+		whole.root.LayoutOrder = if Kit.isSmall() and not whole.button.root.Visible then 100 else 1
+	end)
 	for index = 1, 2 do
 		sections[index] = newSection(scroller, index * 10)
 	end

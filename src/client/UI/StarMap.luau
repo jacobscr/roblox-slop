@@ -80,7 +80,7 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 			fly(site)
 		end,
 	})
-	local check = Kit.glyph(root, "Check", "✅", 40)
+	local check = Kit.glyph(root, "Check", Kit.iconGlyph("check"), 40)
 	check.AnchorPoint = Vector2.new(1, 0.5)
 	check.Position = UDim2.new(1, -48, 0.5, 0)
 	return { site = site, root = root, note = note, button = button, check = check }
@@ -159,18 +159,17 @@ local function draw()
 			row.note.TextColor3 = Kit.Color.textMid
 		else
 			local tier = Gear.byId.rocket.tiers[site.rocketTier + 1]
-			local isNext = site.rocketTier == rocket + 1
-			local afford = isNext and State.getStardust() >= tier.price
-			row.note.Text = if isNext
-				then Strings.get("map.buyRocket", { name = tier.name, price = Kit.price(tier.price) })
-				else Strings.get("map.needRocket", { name = tier.name, price = Kit.price(tier.price) })
+			local afford = site.rocketTier == rocket + 1 and State.getStardust() >= tier.price
+			row.note.Text = Strings.get("map.buyRocket", { name = tier.name })
 			row.note.TextColor3 = if afford then Kit.Color.gold else Kit.Color.textMid
 		end
 		-- Where the player already is, there is nothing to press.
 		row.button.root.Visible = not here
 		row.check.Visible = here
 		row.button.setIcon(if open then "rocket" else "lock")
-		row.button.setText(Strings.get(if open then "map.fly" else "common.locked"))
+		row.button.setText(if open
+			then Strings.get("map.fly")
+			else Kit.price(Gear.byId.rocket.tiers[site.rocketTier + 1].price))
 		row.button.setRole(if open then "go" else "locked")
 		row.button.setEnabled(open and not here)
 		if open and not here then

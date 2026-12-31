@@ -1,5 +1,5 @@
 --!strict
--- Short party for a gift, a finished task or a complete book page: rays, a big picture and one line of text.
+-- Short party for a gift, a finished task or a complete book page: rays, a big picture and what the player got.
 -- It never takes input, so the player can go on right away.
 
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
@@ -10,11 +10,12 @@ local SHOW_SECONDS = 2.4
 local CONFETTI = 14
 local COLORS = { Kit.Color.gold, Kit.Color.curious, Kit.Color.shy, Kit.Color.good, Kit.Color.variant }
 
-export type Party = { glyph: string, title: string, text: string }
+export type Party = { glyph: string, title: string, text: string?, items: { { glyph: string, text: string } }? }
 
 local Celebrate = {}
 
-type View = { gui: ScreenGui, card: Frame, motion: UIScale, glyph: TextLabel, title: TextLabel, text: TextLabel, spinner: Frame, bits: { Frame } }
+type Tile = { root: Frame, glyph: TextLabel, text: TextLabel }
+type View = { gui: ScreenGui, dim: Frame, tiles: { Tile }, card: Frame, motion: UIScale, glyph: TextLabel, title: TextLabel, text: TextLabel, spinner: Frame, bits: { Frame } }
 
 local view: View? = nil
 local token = 0
@@ -23,6 +24,11 @@ local stopLeaving = function() end
 local function build(): View
 	local gui = Kit.screen("Celebrate", Kit.Order.toast)
 	gui.Enabled = false
+	-- Everything behind steps back while the card shows. No input: the player can go on.
+	-- A screen of its own, because this one ends at the safe area of phones.
+	local shade = Kit.screen("CelebrateDim", Kit.Order.toast - 1, Enum.ScreenInsets.None)
+	local dim = Kit.box(shade, { name = "Dim", color = Kit.Color.ink })
+	dim.BackgroundTransparency = 1
 	local slot = Kit.box(gui, {
 		name = "Slot",
 		size = UDim2.fromOffset(380, 210),
@@ -31,8 +37,8 @@ local function build(): View
 	})
 	Kit.fit(slot)
 	Kit.onLayout(function()
-		slot.Size = UDim2.fromOffset(if Kit.isSmall() then 330 else 400, 200)
-		slot.Position = UDim2.fromScale(if Kit.isSmall() then 0.46 else 0.5, if Kit.isSmall() then 0.56 else 0.42)
+		slot.Size = UDim2.fromOffset(if Kit.isSmall() then 340 else 400, 214)
+		slot.Position = UDim2.fromScale(0.5, if Kit.isSmall() then 0.56 else 0.42)
 	end)
 	local card = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = UDim.new(0, 26), stroke = 4, strokeColor = Kit.Color.gold })
 	local rays = C.Sunburst({
@@ -53,7 +59,7 @@ local function build(): View
 		name = "Title",
 		size = 26,
 		box = UDim2.new(1, -24, 0, 34),
-		position = UDim2.new(0.5, 0, 0, 114),
+		position = UDim2.new(0.5, 0, 0, 112),
 		anchor = Vector2.new(0.5, 0),
 		z = 3,
 	})
@@ -65,6 +71,33 @@ local function build(): View
 		anchor = Vector2.new(0.5, 0),
 		z = 3,
 	})
+	local row = Kit.box(card, {
+		name = "Items",
+		size = UDim2.new(1, -24, 0, 44),
+		position = UDim2.new(0.5, 0, 1, -14),
+		anchor = Vector2.new(0.5, 1),
+		z = 3,
+	})
+	C.list(row, Enum.FillDirection.Horizontal, 10)
+	local tiles: { Tile } = {}
+	for index = 1, 2 do
+		local tile = Kit.box(row, {
+			name = "Item" .. index,
+			size = UDim2.fromOffset(0, 44),
+			order = index,
+			color = Kit.Color.sunken,
+			radius = UDim.new(0, 14),
+			stroke = 2.5,
+		})
+		tile.AutomaticSize = Enum.AutomaticSize.X
+		C.pad(tile, 0, 12, 0, 8)
+		C.list(tile, Enum.FillDirection.Horizontal, 5)
+		tiles[index] = {
+			root = tile,
+			glyph = Kit.glyph(tile, "Icon", "", 36, 1),
+			text = Kit.text(tile, { name = "Word", size = 20, order = 2 }),
+		}
+	end
 	local bits: { Frame } = {}
 	for index = 1, CONFETTI do
 		local bit = Kit.box(slot, {
@@ -74,11 +107,11 @@ local function build(): View
 			color = COLORS[index % #COLORS + 1],
 			radius = UDim.new(if index % 2 == 0 then 0.5 else 0.25, 0),
 			stroke = 2,
-			z = 5,
+			z = 0, -- they fly out from behind the card and never cover what it says
 		})
 		table.insert(bits, bit)
 	end
-	return { gui = gui, card = card, motion = Kit.motionScale(card), glyph = glyph, title = title, text = text, spinner = rays.spinner, bits = bits }
+	return { gui = gui, dim = dim, tiles = tiles, card = card, motion = Kit.motionScale(card), glyph = glyph, title = title, text = text, spinner = rays.spinner, bits = bits }
 end
 
 function Celebrate.show(party: Party)
@@ -89,7 +122,16 @@ function Celebrate.show(party: Party)
 	stopLeaving()
 	v.glyph.Text = Kit.iconGlyph(party.glyph)
 	v.title.Text = party.title
-	v.text.Text = party.text
+	v.text.Text = party.text or ""
+	for index, tile in v.tiles do
+		local item = if party.items then party.items[index] else nil
+		tile.root.Visible = item ~= nil
+		if item then
+			tile.glyph.Text = Kit.iconGlyph(item.glyph)
+			tile.text.Text = item.text
+		end
+	end
+	Kit.fade(v.dim, 0.2, { BackgroundTransparency = 0.45 })
 	v.gui.Enabled = true
 	Kit.bump(v.motion, 0.6)
 	AudioController.play("ui.coins")
@@ -117,6 +159,7 @@ function Celebrate.show(party: Party)
 		if mine ~= token then
 			return
 		end
+		Kit.fade(v.dim, 0.2, { BackgroundTransparency = 1 })
 		stopLeaving = Kit.leave(v.card.Parent :: Frame, v.motion, function()
 			v.gui.Enabled = false
 		end)

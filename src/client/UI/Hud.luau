@@ -107,7 +107,7 @@ function Hud.start()
 		name = "Chances",
 		text = Strings.get("hud.chances"),
 		icon = "chances",
-		role = "info",
+		role = "neutral",
 		textStyle = "small",
 		depth = 4,
 		size = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT),

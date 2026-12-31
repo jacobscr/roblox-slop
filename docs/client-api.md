@@ -1,6 +1,6 @@
 # Client-API von Star Pals
 
-Quelle: `src/client/`. Stand 31.12.2026. **Noch nichts davon ist in Studio gelaufen.** Verträge mit dem Server: `docs/TECHNIK.md`.
+Quelle: `src/client/`. Stand 31.12.2026. Verträge mit dem Server: `docs/TECHNIK.md`.
 Alle Module liegen in `StarterPlayerScripts.StarPals`. Die UI liest Zustand und Signale und ruft nur die hier genannten Funktionen auf.
 
 ## 1. Aufbau und Start
@@ -35,10 +35,11 @@ Signale: `signal:Connect(fn)` liefert eine Verbindung mit `:Disconnect()`.
 | `getStardust()`, `getGear()`, `getStats()` | Zahl / Stufen / `GearStats` |
 | `getBackpackCount()`, `getBackpackCapacity()`, `isBackpackFull()` | |
 | `isKnown(alienId)`, `isAutoCatchUnlocked()`, `getTutorialStep()` | |
-| `getSetting(key)`, `setSetting(key, value)` | `tapToggle`, `autoCatch`, `leftHanded`. Wirkt sofort und meldet es dem Server |
+| `getSetting(key)`, `setSetting(key, value)` | `tapToggle`, `autoCatch`, `leftHanded`, `music`, `sounds`, `calm`. Wirkt sofort und meldet es dem Server |
 | `getLuckSources(siteId?)`, `getLuck(siteId?)` | Glück. Kumpel-Bonus ist hier eine Schätzung |
 | `getOdds(spotId?)` | `OddsTable`, ohne Angabe für die aktuelle Fangstelle, sonst `nil` |
 | `isNight()`, `getPhaseLeft()`, `getWeather(siteId?)` | `getWeather` liefert `id?, Restsekunden` |
+| `getNextWeather(siteId?)`, `getGiftLeft()` | Sekunden bis zum nächsten Wetter / bis zum nächsten Geschenk |
 | `getSite()`, `getSpot()`, `isBuddyNear()` | |
 | `showToast(kind, key, values?)`, `showError(code?)` | löst `State.toast` aus |
 
@@ -57,6 +58,7 @@ Signale: `signal:Connect(fn)` liefert eine Verbindung mit `:Disconnect()`.
 - `kind()` ist `"touch"`, `"keyboard"` oder `"gamepad"`. `hintKey(action)` liefert den `KeyCode` für den Hinweis, bei Touch `nil`.
 - `isPrimaryDown()` ist der Zustand **nach** „Antippen statt Halten“.
 - `setMenuOpen(id, open)`: Pflicht für jedes offene Menü (auch Kiosk, Sternkarte, große Enthüllungskarte). Solange pausiert die Spieleingabe.
+- `isMenuOpen()`: Ist irgendein Menü offen? Der Auto-Fang wartet so lange.
 - Intern für den CatchController: `setArmed`, `setCatchActive`, `setHoldPhase`, `setTapToggle`.
 - `interact` und ProximityPrompts nutzen dieselben Tasten. Für Kiosk, Rakete, Buch und Quoten bitte `ProximityPrompt.Triggered` nehmen.
 - Eingaben werden nur während eines Fangs geschluckt. An der Fangstelle ohne laufenden Fang lockt die Leertaste **und** springt.
@@ -96,7 +98,7 @@ Toasts kommen schon von hier: Fehlercodes, `catch.fled`, `catch.missed`, `catch.
 | LightingController | `moodChanged({ site, night, weather?, aurora })` | `getMood()`. Einziges Skript, das Lighting ändert |
 | GuideController | `stepChanged(step)`, `targetChanged(target?)` | `getStep()`, `isRunning()`, `getTarget()` → `{ kind = "spot"/"kiosk", id, position }?`, `skip()` |
 | CompanionController | – | `getModel(player)` |
-| AudioController | – | `play(cue, { volume?, speed? }?)`, `startLoop`, `setLoopSpeed`, `stopLoop`, `setVolume(0..1)`, `rarityCue(rarity)`, `haptic("tick"/"warning"/"success")` |
+| AudioController | – | `play(cue, { volume?, speed? }?)`, `startLoop`, `setLoopSpeed`, `stopLoop`, `setVolume(0..1)`, `rarityCue(rarity)`, `setMusic(on)`, `hasMusic()` (falsch, solange `MUSIC_ID` leer ist), `haptic("tick"/"warning"/"success")` |
 | AlienPresenter | – | nur `start()` |
 | RemoteCatchController | – | nur `start()`, wartet auf Server-Attribute (Abschnitt 7) |
 
@@ -149,4 +151,15 @@ Nach den eingestellten Mengen leben höchstens rund 45 Partikel gleichzeitig (ge
 
 `PlayerGui:SetAttribute("StarPalsPreview", name)` zeigt im Playtest einen Zustand der Oberfläche: `touch`, `ready`, `full`, `curious`, `warning`,
 `shy`, `shyWait`, `line`, `lineSpecial`, `lineFull`, `new`, `legendary`, `mythic`, `sell`, `upgrade`, `odds`, `treats`, `toasts`, `catchToasts`,
-`announce`, `travel`, `off`. Damit arbeitet `tools/shots.py`.
+`announce`, `travel`, `travelGlimmer`, `book`, `pack`, `map`, `tasks`, `settings`, `party`, `off`. Damit arbeitet `tools/shots.py`.
+
+## 10. Symbole und Menüfenster (Etappe 3a)
+
+- **Symbole** stehen in `UI/Kit` (`GLYPHS`), die gemalten Bilder in `Config/PaintIds.icons`. `Kit.glyph` zeigt das Bild, wo ein Symbol allein steht.
+  `Kit.text` und `Kit.button` tauschen das erste Symbol einer **einzeiligen** Zeile gegen sein Bild (`Kit.price(300)` → Stern und 300). In Texten, die
+  umbrechen, keine Symbole benutzen. `Kit.picture` ist für große Bilder, weil Textgrößen bei 100 enden.
+- **Neues Symbol:** Funktion in `tools/paint/icons.py`, Name in `GLYPHS`, dann `python tools/upload_paints.py icons ORDNER` (dauerhaft, nur mit Jacobs Ja).
+- **Fenster:** `Book`, `Backpack`, `StarMap`, `Tasks`, `SettingsMenu`, jeweils `open()` und `toggle()`; `HudMenu` zeichnet die vier Knöpfe und die Geschenk-Uhr.
+- **`Celebrate.show({ glyph, title, text?, items? })`:** kurze Feier ohne Eingabe, `items` sind bis zu zwei Belohnungen mit Symbol.
+- **`VirtualGrid`** hält für lange Listen nur die sichtbaren Karten.
+- Prüfen: `python tools/shots.py ORDNER iphone_14 menu`, `python tools/menu_input.py`.

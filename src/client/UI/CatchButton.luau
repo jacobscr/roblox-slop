@@ -48,7 +48,7 @@ local RELEASE: Look = {
 	top = Color3.fromRGB(170, 210, 255),
 	bottom = Kit.Color.shy,
 	shade = Color3.fromRGB(30, 78, 160),
-	symbol = "✋",
+	symbol = Kit.iconGlyph("hand"),
 	outlined = true,
 }
 

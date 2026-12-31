@@ -81,7 +81,7 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		stroke = 2.5,
 		z = 3,
 	})
-	local spark = Kit.glyph(shiny, "Icon", "✨", 22)
+	local spark = Kit.glyph(shiny, "Icon", Kit.iconGlyph("stardust"), 22)
 	spark.AnchorPoint = Vector2.new(0.5, 0.5)
 	spark.Position = UDim2.fromScale(0.5, 0.5)
 
@@ -116,7 +116,7 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	local function paint()
 		button.BackgroundColor3 = if selected then Kit.Theme.Palette.duskRaisedHi else Kit.Theme.Palette.duskRaised
 		border.Color = if selected then Color3.new(1, 1, 1) else color
-		border.Thickness = if selected then 4 else 3
+		border.Thickness = if selected then 5.5 else 3
 	end
 
 	button.Activated:Connect(function()
@@ -136,9 +136,7 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		show = function(look: Look)
 			local def = Rarities.byId[look.alien.rarity]
 			selected = look.selected
-			color = if look.shiny
-				then Kit.Color.shiny
-				elseif look.known then def.color:Lerp(Kit.Color.ink, 0.25) else Kit.Theme.Palette.line
+			color = if look.known then def.color:Lerp(Kit.Color.ink, 0.25) else Kit.Theme.Palette.line
 			thumb.show(look.alien, look.known, look.shiny, look.variant, true)
 			rarity.set(look.alien.rarity)
 			label.Text = look.text

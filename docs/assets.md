@@ -78,7 +78,7 @@ Gemalt mit `tools/paint/icons.py`, privat hochgeladen mit `python tools/upload_p
 Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel der drei anderen Orte, Menüsymbole, Bodenbilder). Im Spiel über
 `Config/PaintIds.icons`, gezeigt von `UI/Kit`.
 
-**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **22 von 100**.
+**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **37 von 100**.
 
 | Zweck | ID |
 |---|---|
@@ -104,3 +104,20 @@ Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel de
 | Symbol Sternenstaub | 72933515533373 |
 | Symbol Aufgaben | 120269426389025 |
 | Symbol Leckerli | 119147483960728 |
+| Symbol Tippen | 130901760461780 |
+| Symbol Klicken (Maus) | 98294304840407 |
+| Symbol Knopf links | 118576718246739 |
+| Symbol Auto-Fang (Pip) | 78509649833877 |
+| Symbol Töne | 125465042548454 |
+| Symbol Weniger Bewegung (Feder) | 103183405865935 |
+| Symbol Alien | 112267085971362 |
+| Symbol Wecker | 132342648263314 |
+| Symbol Haken | 121206623395978 |
+| Symbol Loslassen (Hand) | 92691226187746 |
+| Symbol Verkaufen (Preisschild) | 120245741072200 |
+| Symbol Uncommon (Blatt) | 88538914400569 |
+| Symbol Rare (Tropfen) | 96022060972839 |
+| Symbol Epic (Edelstein) | 123029559518914 |
+| Symbol Mythic (Schädel) | 76551242050772 |
+
+Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar) und leerer Stern (`medal_star_empty`).

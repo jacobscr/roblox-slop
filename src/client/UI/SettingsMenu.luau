@@ -10,6 +10,7 @@ local Types = require(Shared.Types)
 
 local State = require(script.Parent.Parent.State)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local Kit = require(script.Parent.Kit)
 local Windows = require(script.Parent.Windows)
@@ -30,7 +31,7 @@ local ROWS: { RowDef } = {
 
 local SettingsMenu = {}
 
-type Row = { id: Types.SettingId, toggle: any, note: TextLabel, hit: TextButton }
+type Row = { id: Types.SettingId, root: Frame, toggle: any, glyph: TextLabel, title: TextLabel, note: TextLabel, hit: TextButton }
 
 local window: Windows.Window? = nil
 local rows: { Row } = {}
@@ -46,7 +47,15 @@ local function apply()
 end
 
 local function draw()
+	local touch = InputController.kind() == "touch"
 	for _, row in rows do
+		-- Only what does something here: the round button is for fingers, and without a song there is nothing to switch.
+		row.root.Visible = not (row.id == "leftHanded" and not touch) and not (row.id == "music" and not AudioController.hasMusic())
+		local words = if row.id == "tapToggle" and not touch then "clickToggle" else row.id
+		row.title.Text = Strings.get("settings." .. words)
+		if row.id == "tapToggle" then
+			row.glyph.Text = Kit.iconGlyph(if touch then "tap" else "click")
+		end
 		row.toggle.set(State.getSetting(row.id), true)
 		local locked = row.id == "autoCatch" and not State.isAutoCatchUnlocked()
 		row.toggle.root.Visible = not locked
@@ -56,8 +65,7 @@ local function draw()
 				count = if profile then profile.stats.catches else 0,
 				goal = Economy.autoCatch.totalCatches,
 			})}`
-			elseif row.id == "music" and not AudioController.hasMusic() then Strings.get("settings.noMusic")
-			else Strings.get("settings." .. row.id .. ".note")
+			else Strings.get("settings." .. words .. ".note")
 	end
 end
 
@@ -67,9 +75,8 @@ local function newRow(parent: Instance, def: RowDef, order: number): Row
 	local glyph = Kit.glyph(content, "Icon", Kit.iconGlyph(def.glyph), 38)
 	glyph.AnchorPoint = Vector2.new(0, 0.5)
 	glyph.Position = UDim2.new(0, 14, 0.5, 0)
-	Kit.text(content, {
+	local title = Kit.text(content, {
 		name = "Title",
-		text = Strings.get("settings." .. def.id),
 		size = 21,
 		align = Enum.TextXAlignment.Left,
 		box = UDim2.new(1, -180, 0, 27),
@@ -112,7 +119,7 @@ local function newRow(parent: Instance, def: RowDef, order: number): Row
 		toggle.set(not toggle.get())
 	end)
 	hit.Parent = content
-	return { id = def.id, toggle = toggle, note = note, hit = hit }
+	return { id = def.id, root = card.root, glyph = glyph, title = title, toggle = toggle, note = note, hit = hit }
 end
 
 local function build()
@@ -121,7 +128,7 @@ local function build()
 		title = Strings.get("settings.title"),
 		theme = "neutral",
 		icon = "settings",
-		size = Vector2.new(720, 590),
+		size = Vector2.new(720, 450),
 		onChanged = function() end,
 	})
 	window = created
@@ -153,6 +160,11 @@ function SettingsMenu.toggle()
 end
 
 function SettingsMenu.start()
+	InputController.kindChanged:Connect(function()
+		if Windows.isOpen(NAME) then
+			draw()
+		end
+	end)
 	State.changed:Connect(function(key: string)
 		if key == "settings" or key == "profile" then
 			apply()

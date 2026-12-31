@@ -245,6 +245,9 @@ Jede Antwort ist `{ ok = true, ... }` oder `{ ok = false, error = code }`; Text 
 | `Data.Request()` | `profile: Profile, conditions: ConditionsState` | wartet bis 20 s auf das Laden |
 
 Ohne Antwort (Events): `Companion.Set(u?)` und `Settings.Set(key, value)` melden den gültigen Wert immer über `Data.Sync` zurück, auch nach Ablehnung.
+
+Seit Etappe 3a: `Settings` kennt zusätzlich `music`, `sounds` und `calm` (Standard an, an, aus). Die Bedingungen für den Client enthalten
+`nextWeather` je Planet. `Logic/Index.stars(entry)` liefert die drei Sterne des Buchs (gefangen, groß, Shiny oder Wettervariante).
 `settings.autoCatch` geht erst ab 25 Fängen an. `Guide.Reached(step)` wirkt nur bei Schritt 1 und nur in einer Fangzone. `Guide.Skip()` setzt `tutorial = 6`.
 
 Server an Client: `World.Conditions(ConditionsState)` beim Beitritt und bei jedem Wechsel (der Client zählt `phaseLeft` und `left` selbst herunter);
