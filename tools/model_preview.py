@@ -2,6 +2,7 @@
 
   python tools/model_preview.py show MODEL_DIR OUT_DIR name [name ...]     lines them up on a stage and takes pictures
   python tools/model_preview.py show MODEL_DIR OUT_DIR name --beside Tree  with an old part-built model next to them
+  python tools/model_preview.py stock MODEL_DIR [names]     puts them into ServerStorage.StarPalsModels for world/Models.luau
   python tools/model_preview.py clear                                      always before save_place
 """
 
@@ -42,8 +43,9 @@ for i, f in data.f do
 end
 local part = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromObject(mesh))
 part.Name = data.name part.Anchored = true part.Color = Color3.new(1, 1, 1) part.Material = Enum.Material.SmoothPlastic
-part.CFrame = CFrame.new(%f, %f, %f) * CFrame.new(middle)
-part.Parent = workspace.ModelPreview
+part.PivotOffset = CFrame.new(-middle)
+part:PivotTo(CFrame.new(%f, %f, %f))
+part.Parent = %s
 return string.format("%%s: %%d triangles, %%d refused, size %%s", data.name, #data.f, bad, tostring(part.Size))
 """
 BESIDE = """
@@ -61,7 +63,13 @@ local box, now = model:GetBoundingBox()
 model:PivotTo(CFrame.new(Vector3.new(%f, %f + now.Y / 2, %f) - box.Position) * model:GetPivot())
 return "old " .. name .. " " .. tostring(now)
 """
-CLEAR = 'local s = workspace:FindFirstChild("ModelPreview") if s then s:Destroy() end return "preview cleared"'
+STOCK = """
+local stock = game.ServerStorage:FindFirstChild("StarPalsModels") or Instance.new("Folder")
+stock.Name = "StarPalsModels" stock.Parent = game.ServerStorage
+for _, name in game:GetService("HttpService"):JSONDecode([==[%s]==]) do local old = stock:FindFirstChild(name) if old then old:Destroy() end end
+return "stock"
+"""
+CLEAR = 'local m = game.ServerStorage:FindFirstChild("StarPalsModels") if m then m:Destroy() end local s = workspace:FindFirstChild("ModelPreview") if s then s:Destroy() end return "preview cleared"'
 
 
 def main() -> None:
@@ -72,6 +80,13 @@ def main() -> None:
             print(studio.run(CLEAR))
             return
         arguments = sys.argv[2:]
+        if sys.argv[1] == "stock":
+            folder = Path(arguments[0])
+            names = arguments[1:] or sorted(p.stem for p in folder.glob("*.json"))
+            studio.run(STOCK % json.dumps(names))
+            for name in names:
+                print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
+            return
         beside = []
         if "--beside" in arguments:
             at = arguments.index("--beside")
@@ -85,7 +100,7 @@ def main() -> None:
             points = json.loads(text)["v"]
             wide = max(p[0] for p in points) - min(p[0] for p in points)
             tall = max(p[1] for p in points)
-            print(studio.run(MESH % (text, x + wide / 2, AT[1], AT[2])))
+            print(studio.run(MESH % (text, x + wide / 2, AT[1], AT[2], "workspace.ModelPreview")))
             spots.append((name, x + wide / 2, tall))
             x, tallest = x + wide * 1.15, max(tallest, tall)
         for name in beside:

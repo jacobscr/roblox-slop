@@ -2,6 +2,13 @@
 
 Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 
+## 31.12.2026, Gelände und Modelle
+- **Aus Kugeln und Zylindern wird kein gutes Modell.** Jacob: „die ganzen assets sind nicht gut“. Seitdem in Blender modellieren (`tools/model`), ohne Fenster,
+  mit gemaltem Licht in den Vertexfarben. Ansehen ohne Upload: `python tools/model_preview.py show` (EditableMesh, nur im Bearbeitungsmodus, wird nicht gespeichert).
+- **Ein `EditableMesh` dreht sich um seine Mitte.** Punkte vorher um die Mitte verschieben, sonst schwebt das Modell.
+- **Gelände lädt fein nur um die echte Kamera.** Vor `screen_capture` die Studio-Kamera hinstellen und einige Sekunden warten (`tools/lab.py`).
+- **Das Testfeld nie mitspeichern.** Vor `save_place`: `python tools/lab.py clear` und `python tools/model_preview.py clear`.
+
 ## 31.12.2026, Etappe 2
 - **Vorschläge des Prüfers sind nicht getestet.** Von zwölf übernommenen machten zwei etwas Neues schlechter (Blumen zeigten die Kante, eine Kerbe im
   Trittstein). Nach jeder Änderung dieselben Bilder noch einmal ansehen.
