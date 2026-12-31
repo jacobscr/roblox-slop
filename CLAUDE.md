@@ -18,7 +18,10 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
 - Vor jedem System: LihFolk-Vault durchsuchen (`vault.py`) und `get_best_practices` fragen. Fertige LihFolk-Module nutzen, wo es passt,
   aber erst in Studio testen (sie sind laut Skill ungetestet).
 - LihFolk-Code, Vault-Texte und Pack-Dateien nie ins Git (Lizenz, das Repo ist öffentlich). Nur eigene Adapter und Asset-IDs.
-- Uploads auf Jacobs Roblox-Konto nur als private Assets und nur aus dem von ihm freigegebenen Ordner. Zuerst ein einzelnes Testmodell.
+- Uploads auf Jacobs Roblox-Konto: Jacob schrieb am 31.12.2026, 23:51 wörtlich „du darfst immer hochladen“ (davor Karten: 100 Bilder, 200 Modelle).
+  Lesart des Kopfes: selbst gemachte Bilder und Modelle für dieses Spiel dürfen ohne neue Frage hochgeladen werden. Weiter gilt: nur privat, nur fertige
+  Fassungen, bei neuem Weg zuerst ein Testmodell, jede ID mit Zähler in `docs/assets.md`. Nicht gedeckt: LihFolk-Dateien, Veröffentlichen des Place,
+  alles Öffentliche, Käufe. „Enable Mesh / Image APIs“ und den Upload-Ordner in Studio nicht anfassen, Sperren nie umgehen.
 - Der Server entscheidet alles mit Wert. Dem Client nie trauen. Eine Stelle für Remotes.
 - Nichts als fertig melden, was nicht im Playtest lief. Ungeprüftes ausdrücklich nennen.
 - Jede Lieferung geht durch das Qualitätstor in `docs/TECHNIK.md`, Abschnitt 8.
