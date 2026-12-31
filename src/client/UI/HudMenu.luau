@@ -2,7 +2,9 @@
 -- The four menu buttons and the gift clock. Phones: a small block in the top left corner. Computers: a column on the
 -- left edge. Keys 1 to 4 and the D-pad open the same menus.
 
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Strings = require(Shared.Config.Strings)
@@ -10,6 +12,7 @@ local Format = require(Shared.Logic.Format)
 
 local State = require(script.Parent.Parent.State)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
+local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local Backpack = require(script.Parent.Backpack)
 local Book = require(script.Parent.Book)
@@ -20,7 +23,7 @@ local SettingsMenu = require(script.Parent.SettingsMenu)
 local Tasks = require(script.Parent.Tasks)
 
 local C = Kit.C
-local SMALL_SIZE, LARGE_SIZE = 48, 62
+local SMALL_SIZE, LARGE_SIZE = 51, 62
 local LARGE_LABEL = 20
 local GAP = 8
 local GIFT_HEIGHT = 44
@@ -46,7 +49,7 @@ local HudMenu = {}
 type Item = { entry: Entry, root: Frame, button: any, label: TextLabel, glyph: TextLabel, badge: Frame, key: Kit.KeyCap }
 
 local function mayOpen(): boolean
-	return State.isReady() and not CatchView.isCatching(CatchView.get().stage)
+	return State.isReady() and not TravelController.isTravelling() and not CatchView.isCatching(CatchView.get().stage)
 end
 
 -- Opening a menu with a key: only in the open world, because the D-pad moves the focus inside a window.
@@ -65,6 +68,10 @@ local function bindKeys()
 			binding.Parent = action
 		end
 		action.Pressed:Connect(function()
+			-- Typing in the chat, or walking through the HUD buttons with the D-pad.
+			if UserInputService:GetFocusedTextBox() or GuiService.SelectedObject then
+				return
+			end
 			if mayOpen() and not Menus.isAnyOpen() then
 				entry.toggle()
 			end
@@ -118,6 +125,7 @@ function HudMenu.start()
 			anchor = Vector2.new(0.5, 1),
 		})
 		label.TextWrapped = false
+		label.ZIndex = 12
 		label.TextTruncate = Enum.TextTruncate.None
 		local badge = Kit.badge(slot, "Badge", 20)
 		badge.set("!", Kit.Color.gold)
@@ -164,14 +172,20 @@ function HudMenu.start()
 		grid.Size = UDim2.fromOffset(width, height)
 		root.Size = UDim2.fromOffset(width, height + GAP + GIFT_HEIGHT)
 		root.AnchorPoint = Vector2.new(0, if small then 0 else 0.5)
-		root.Position = if small then UDim2.fromOffset(margin, margin) else UDim2.new(0, margin, 0.46, 0)
+		root.Position = if small then UDim2.fromOffset(margin, margin) else UDim2.new(0, margin + 4, 0.46, 0)
 		for _, item in items do
 			item.button.root.Size = UDim2.fromOffset(size, size)
-			item.label.Visible = not small
-			item.glyph.TextSize = size * 0.58
+			-- Phones: the word sits inside the button.
+			item.label.Text = Strings.get((if small then "menu.short." else "menu.") .. item.entry.id)
+			item.label.TextSize = if small then 14 else 15
+			item.label.Position = if small then UDim2.new(0.5, 0, 1, -5) else UDim2.fromScale(0.5, 1)
+			item.label.Size = UDim2.new(1, if small then 0 else 20, 0, if small then 15 else LARGE_LABEL)
+			item.glyph.TextSize = size * (if small then 0.46 else 0.58)
+			item.glyph.Position = UDim2.new(0.5, 0, 0.5, if small then -9 else -2)
 		end
 		gift.root.Size = UDim2.fromOffset(if small then width else width + 14, GIFT_HEIGHT)
-		gift.root.Position = UDim2.fromOffset(0, height + GAP)
+		gift.root.AnchorPoint = Vector2.new(0.5, 0)
+		gift.root.Position = UDim2.fromOffset(width / 2, height + GAP)
 	end)
 
 	local function drawKeys()

@@ -59,7 +59,7 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 
 	local corner = Kit.text(button, {
 		name = "Corner",
-		size = 16,
+		size = 17,
 		position = UDim2.new(1, -7, 0, 5),
 		anchor = Vector2.new(1, 0),
 		z = 3,
@@ -70,9 +70,24 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	follow.root.Position = UDim2.new(0.5, PICTURE / 2 + 6, 0, 7 + PICTURE)
 	follow.root.ZIndex = 3
 
+	-- Shiny ones must stand out in the grid, not only once they are picked.
+	local shiny = Kit.box(button, {
+		name = "Shiny",
+		size = UDim2.fromOffset(26, 26),
+		position = UDim2.new(0.5, -PICTURE / 2 - 6, 0, 7 + PICTURE),
+		anchor = Vector2.new(0, 1),
+		color = Kit.Color.shiny,
+		radius = UDim.new(0.5, 0),
+		stroke = 2.5,
+		z = 3,
+	})
+	local spark = Kit.glyph(shiny, "Icon", "✨", 22)
+	spark.AnchorPoint = Vector2.new(0.5, 0.5)
+	spark.Position = UDim2.fromScale(0.5, 0.5)
+
 	local label = Kit.text(button, {
 		name = "Text",
-		size = 17,
+		size = 18,
 		box = UDim2.new(1, -8, 0, 22),
 		position = UDim2.new(0.5, 0, 0, 7 + PICTURE + 2),
 		anchor = Vector2.new(0.5, 0),
@@ -91,7 +106,7 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 
 	local price = Kit.text(button, {
 		name = "Price",
-		size = 16,
+		size = 17,
 		position = UDim2.new(0.5, 0, 1, -4),
 		anchor = Vector2.new(0.5, 1),
 	})
@@ -121,7 +136,9 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		show = function(look: Look)
 			local def = Rarities.byId[look.alien.rarity]
 			selected = look.selected
-			color = if look.known then def.color:Lerp(Kit.Color.ink, 0.25) else Kit.Theme.Palette.line
+			color = if look.shiny
+				then Kit.Color.shiny
+				elseif look.known then def.color:Lerp(Kit.Color.ink, 0.25) else Kit.Theme.Palette.line
 			thumb.show(look.alien, look.known, look.shiny, look.variant, true)
 			rarity.set(look.alien.rarity)
 			label.Text = look.text
@@ -129,6 +146,7 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 			corner.Text = look.corner or ""
 			corner.TextColor3 = look.cornerColor or Kit.Color.textHi
 			follow.root.Visible = look.follows == true
+			shiny.Visible = look.shiny == true
 			price.Text = look.price or ""
 			local count = look.stars
 			starRow.Visible = count ~= nil

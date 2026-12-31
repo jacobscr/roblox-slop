@@ -19,7 +19,7 @@ local Windows = require(script.Parent.Windows)
 
 local C = Kit.C
 local NAME = "Tasks"
-local ROW_HEIGHT = 72
+local ROW_HEIGHT, SMALL_ROW = 72, 51 -- four rows fit on a phone without scrolling
 local CLAIM_WIDTH = 132
 local SECONDS_PER_DAY = 86400
 
@@ -34,6 +34,7 @@ local giftButton: any = nil
 local footer: TextLabel? = nil
 local rows: { Row } = {}
 local waiting = false
+local loop = 0 -- only the newest clock runs, also after a quick close and reopen
 
 local draw: () -> ()
 
@@ -154,6 +155,16 @@ local function newRow(parent: Instance, name: string, order: number, onClaim: ()
 	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph("star"), 38)
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
 	glyph.Position = UDim2.fromScale(0.5, 0.5)
+	Kit.onLayout(function()
+		local small = Kit.isSmall()
+		card.root.Size = UDim2.new(1, 0, 0, if small then SMALL_ROW else ROW_HEIGHT)
+		title.Position = UDim2.fromOffset(72, if small then 1 else 7)
+		reward.Position = UDim2.new(1, -(CLAIM_WIDTH + 24), 0, if small then 1 else 7)
+		bar.root.Position = UDim2.fromOffset(72, if small then 28 else 38)
+		bar.root.Size = UDim2.new(1, -(CLAIM_WIDTH + 96), 0, if small then 22 else 26)
+		button.root.Size = UDim2.fromOffset(CLAIM_WIDTH, if small then 46 else 54)
+		plate.Size = if small then UDim2.fromOffset(44, 44) else UDim2.fromOffset(52, 52)
+	end)
 	return card.root, title, bar, reward, button
 end
 
@@ -175,7 +186,7 @@ local function drawRow(row: Row, quest: Types.QuestProgress)
 	end
 	local ready = done and not quest.claimed
 	row.button.setText(Strings.get(if quest.claimed then "quest.claimed" elseif done then "book.claim" else "quest.going"))
-	row.button.setRole(if quest.claimed then "done" elseif ready and not waiting then "go" else "locked")
+	row.button.setRole(if ready and not waiting then "go" else "locked")
 	row.button.setEnabled(ready and not waiting)
 end
 
@@ -190,7 +201,7 @@ local function drawTimes()
 		giftBar.setText(if ready then "" else Strings.get("gift.next", { time = Format.time(left) }))
 	end
 	if giftButton then
-		giftButton.setText(Strings.get(if ready then "book.claim" else "quest.wait"))
+		giftButton.setText(Strings.get(if ready then "book.claim" else "quest.going"))
 		giftButton.setRole(if ready and not waiting then "go" else "locked")
 		giftButton.setEnabled(ready and not waiting)
 	end
@@ -208,7 +219,7 @@ draw = function()
 	local focus: GuiObject? = if State.getGiftLeft() <= 0 then giftButton.hit else nil
 	local shown = 0
 	-- Around midnight the old list may still be here for a moment; its tasks are over.
-	local list = if profile.quests.day == today() then profile.quests.list else {}
+	local list = if profile.quests.day >= today() then profile.quests.list else {}
 	for _, quest in list do
 		if Economy.quests.byId[quest.id] and rows[shown + 1] then
 			shown += 1
@@ -220,10 +231,13 @@ draw = function()
 	end
 	for index = shown + 1, #rows do
 		rows[index].root.Visible = false
+		rows[index].button.setEnabled(false)
 	end
 	drawTimes()
 	window.defaultSelection = focus
-	Windows.keepFocus(window)
+	if not waiting then
+		Windows.keepFocus(window)
+	end
 end
 
 local function build()
@@ -232,10 +246,13 @@ local function build()
 		title = Strings.get("quest.title"),
 		theme = "shop",
 		icon = "kiosk",
-		size = Vector2.new(780, 540),
+		size = Vector2.new(820, 470),
 		onChanged = function() end,
 	})
 	window = created
+	footer = Windows.headerPill(created, "⏰", 236, -3)
+	footer.TextSize = 19
+	Windows.shortenTitle(created, 236 + 52 + 20)
 	local icon = created.header:FindFirstChild("Icon_kiosk", true)
 	if icon and icon:IsA("GuiObject") then
 		local pip = Pip.new(icon, 50)
@@ -259,7 +276,6 @@ local function build()
 		row = { root = rowRoot, title = rowTitle, bar = rowBar, reward = rowReward, button = rowButton, id = "" }
 		rows[index] = row
 	end
-	footer = Kit.text(list, { name = "Footer", size = 18, calm = true, color = Kit.Color.textMid, order = 100 })
 end
 
 function Tasks.open()
@@ -272,12 +288,16 @@ function Tasks.open()
 	end
 	draw()
 	Windows.open(NAME)
+	loop += 1
+	local mine = loop
 	task.spawn(function()
 		local wasReady = State.getGiftLeft() <= 0
-		while Windows.isOpen(NAME) do
+		local day = today()
+		while mine == loop and Windows.isOpen(NAME) do
 			local ready = State.getGiftLeft() <= 0
-			if ready ~= wasReady then
+			if ready ~= wasReady or today() ~= day then
 				wasReady = ready
+				day = today()
 				draw()
 			else
 				drawTimes()

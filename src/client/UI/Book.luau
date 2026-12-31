@@ -157,7 +157,7 @@ local function newReward(parent: Instance, name: string, order: number, height: 
 	})
 	local note = Kit.text(root, {
 		name = "Note",
-		size = 17,
+		size = 18,
 		calm = true,
 		color = Kit.Color.textMid,
 		align = Enum.TextXAlignment.Left,
@@ -267,7 +267,9 @@ local function drawPane()
 				.. " · "
 				.. Strings.get("book.best", { size = Economy.sizes.byId[entry.best].name }),
 		})
+		-- The three stars of the card, in the same order.
 		local star = Kit.iconGlyph("star")
+		table.insert(lines, { glyph = star, text = Strings.get("book.star.found"), color = Kit.Color.good })
 		table.insert(lines, { glyph = star, text = Strings.get("book.star.big"), dim = not big, color = if big then Kit.Color.good else nil })
 		table.insert(lines, {
 			glyph = star,
@@ -276,7 +278,7 @@ local function drawPane()
 			color = if special then Kit.Color.good else nil,
 		})
 		if not Kit.isSmall() then
-			table.insert(lines, { text = alien.blurb })
+			table.insert(lines, { glyph = "💬", text = alien.blurb })
 		end
 	else
 		table.insert(lines, { glyph = Kit.iconGlyph("map"), text = Strings.get("book.hint.spot", { spot = Sites.spots.byId[chosen.spot].name }) })
@@ -359,7 +361,7 @@ draw = function()
 		end
 	end
 	if progress then
-		progress.Text = `{found} / {#Aliens.list}`
+		progress.Text = Strings.get("book.found", { found = found, total = #Aliens.list })
 	end
 	for id, tab in tabs do
 		tab.setRole(if id == site then "done" else "neutral")
@@ -378,8 +380,17 @@ draw = function()
 		drawSection(sections[index], spotId)
 	end
 	drawPane()
-	window.defaultSelection = sections[1].cards[1].button
-	Windows.keepFocus(window)
+	-- The focus belongs on the picked card: gaining it picks a card, so any other place would change the choice.
+	for index, spotId in def.spots do
+		for order, alien in sortedPool(spotId) do
+			if pick and pick.spot == spotId and pick.alien == alien.id then
+				window.defaultSelection = sections[index].cards[order].button
+			end
+		end
+	end
+	if not waiting then
+		Windows.keepFocus(window)
+	end
 end
 
 local function showSite(id: string)
@@ -429,12 +440,12 @@ local function build()
 		title = Strings.get("book.title"),
 		theme = "rebirth",
 		icon = "book",
-		size = Vector2.new(980, 640),
+		size = Vector2.new(1090, 660),
 		onChanged = function() end,
 	})
 	window = created
-	progress = Windows.headerPill(created, Kit.iconGlyph("star"), 130, -3)
-	Windows.shortenTitle(created, 130 + 52 + 20)
+	progress = Windows.headerPill(created, Kit.iconGlyph("alien"), 176, -3)
+	Windows.shortenTitle(created, 176 + 52 + 20)
 
 	local left = Kit.box(created.body, { name = "Left" })
 	local right = Kit.box(created.body, { name = "Right", anchor = Vector2.new(1, 0), position = UDim2.fromScale(1, 0) })

@@ -19,7 +19,7 @@ local CLOSE_SECONDS = 0.35
 local COUNT_SECONDS = 1.05 -- the rocket shakes on the ground
 local RISE_SECONDS = 1.2
 local OPEN_SECONDS = 0.45
-local ROCKET = 120
+local ROCKET = 180
 
 local TravelFade = {}
 
@@ -37,12 +37,12 @@ function TravelFade.start()
 	-- Built for the first flight: nobody needs these shapes before.
 	local arts: { [string]: CanvasGroup } = {}
 	local scene = Kit.box(curtain, { name = "Scene" })
-	local function showArt(planetId: string)
-		if arts[planetId] == nil then
-			arts[planetId] = PlanetArt.new(scene, planetId, UDim.new(0, 0))
+	local function showArt(site: any)
+		if arts[site.id] == nil then
+			arts[site.id] = PlanetArt.new(scene, site.planet, UDim.new(0, 0), site.id)
 		end
 		for id, art in arts do
-			art.Visible = id == planetId
+			art.Visible = id == site.id
 		end
 	end
 
@@ -54,24 +54,32 @@ function TravelFade.start()
 		anchor = Vector2.new(0.5, 0.5),
 	})
 	Kit.fit(rocketSlot)
+	Kit.onLayout(function()
+		rocketSlot.Size = UDim2.fromOffset(if Kit.isSmall() then 130 else ROCKET, if Kit.isSmall() then 130 else ROCKET)
+	end)
 	local rocket = Kit.glyph(rocketSlot, "Glyph", Kit.iconGlyph("rocket"), ROCKET)
+	rocket.AnchorPoint = Vector2.new(0.5, 0.5)
+	rocket.Position = UDim2.fromScale(0.5, 0.5)
+	Kit.onLayout(function()
+		rocket.TextSize = if Kit.isSmall() then 110 else ROCKET * 0.85
+	end)
 	rocket.Rotation = -45 -- the picture points to the upper right
 	local words = Kit.box(front, {
 		name = "Words",
-		size = UDim2.fromOffset(520, 90),
-		position = UDim2.fromScale(0.5, 0.16),
+		size = UDim2.fromOffset(640, 100),
+		position = UDim2.fromScale(0.5, 0.12),
 		anchor = Vector2.new(0.5, 0),
 	})
 	Kit.fit(words)
-	local target = Kit.text(words, { name = "Target", size = 34, box = UDim2.new(1, 0, 0, 44) })
-	local count = Kit.text(words, { name = "Count", size = 24, box = UDim2.new(1, 0, 0, 34), position = UDim2.fromOffset(0, 48) })
+	local target = Kit.text(words, { name = "Target", size = 46, box = UDim2.new(1, 0, 0, 58) })
+	local count = Kit.text(words, { name = "Count", size = 26, box = UDim2.new(1, 0, 0, 34), position = UDim2.fromOffset(0, 60) })
 
 	local flight = 0
 	TravelFade.out = function(siteId: string)
 		flight += 1
 		local mine = flight
 		local site = Sites.byId[siteId]
-		showArt(site.planet)
+		showArt(site)
 		target.Text = Strings.get("map.nextStop", { name = site.name })
 		count.Text = Strings.get("map.flying")
 		scene.Visible = true
@@ -80,7 +88,7 @@ function TravelFade.start()
 		gui.Enabled = true
 		curtain.BackgroundTransparency = 1
 		Kit.fade(curtain, CLOSE_SECONDS, { BackgroundTransparency = 0 })
-		local art = arts[site.planet]
+		local art = arts[site.id]
 		art.GroupTransparency = 1
 		Kit.fade(art, CLOSE_SECONDS, { GroupTransparency = 0 })
 		AudioController.play("travel.launch")

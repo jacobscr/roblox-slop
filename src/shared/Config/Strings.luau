@@ -83,6 +83,7 @@ local texts: { [string]: string } = {
 	["pack.full"] = "Backpack full!\nSell at the kiosk.",
 	["pack.empty"] = "No aliens yet. Go catch some!",
 	["pack.sellHint"] = "Sell it at Pip's kiosk.",
+	["pack.sort"] = "Sort:",
 	["pack.sort.value"] = "Value",
 	["pack.sort.rarity"] = "Rarity",
 	["pack.sort.new"] = "Newest",
@@ -128,6 +129,8 @@ local texts: { [string]: string } = {
 	["book.found"] = "{found} / {total} found",
 	["book.unknown"] = "???",
 	["book.chance"] = "Chance now: {chance} · {one}",
+	["book.found"] = "{found} / {total} found",
+	["book.star.found"] = "Catch one",
 	["book.star.big"] = "Catch a Big or Giant one",
 	["book.star.special"] = "Catch a Shiny or {variant} one",
 	["book.reward"] = "Reward: {reward}",
@@ -157,6 +160,8 @@ local texts: { [string]: string } = {
 	["luck.treat"] = "Treat",
 	["luck.weather"] = "Weather",
 	["luck.buddy"] = "Buddy nearby",
+	["hud.dayIn"] = "Day in {time}",
+	["hud.nightIn"] = "Night in {time}",
 	["hud.buddy"] = "Buddy nearby! {luck} luck",
 	["luck.index"] = "Alien Book",
 
@@ -170,7 +175,7 @@ local texts: { [string]: string } = {
 	["map.weatherNow"] = "{name} now! {time}",
 	["map.weatherNext"] = "{name} in {time}",
 	["map.nextStop"] = "Next stop: {name}",
-	["map.needRocket"] = "Needs the {name}",
+	["map.needRocket"] = "{name}, {price}",
 	["map.flying"] = "3... 2... 1... Lift off!",
 	["map.welcome"] = "Welcome to {name}!",
 
@@ -228,6 +233,10 @@ local texts: { [string]: string } = {
 	["settings.calm.note"] = "No shaking, bouncing or flying things.",
 
 	-- Menu buttons
+	["menu.short.book"] = "Book",
+	["menu.short.pack"] = "Bag",
+	["menu.short.tasks"] = "Tasks",
+	["menu.short.settings"] = "Setup",
 	["menu.book"] = "Book",
 	["menu.pack"] = "Backpack",
 	["menu.tasks"] = "Tasks",

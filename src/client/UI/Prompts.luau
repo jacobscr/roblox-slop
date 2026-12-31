@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Sites = require(Shared.Config.Sites)
 
 local State = require(script.Parent.Parent.State)
+local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local Book = require(script.Parent.Book)
 local CatchView = require(script.Parent.CatchView)
 local Kiosk = require(script.Parent.Kiosk)
@@ -73,7 +74,7 @@ function Prompts.start()
 		local action = ACTIONS[normalise(prompt.Name)]
 			or ACTIONS[normalise(prompt.ActionText)]
 			or ACTIONS[normalise(prompt.ObjectText)]
-		if action and not CatchView.isCatching(CatchView.get().stage) then
+		if action and not TravelController.isTravelling() and not CatchView.isCatching(CatchView.get().stage) then
 			action(prompt)
 		end
 	end)

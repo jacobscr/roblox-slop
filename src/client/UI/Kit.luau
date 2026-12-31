@@ -90,6 +90,7 @@ local GLYPHS: { [string]: string } = {
 	music = "🎵",
 	sounds = "🔊",
 	calm = "🍃",
+	alien = "👽",
 	tap = "👆",
 	left = "👈",
 	auto = "🤖",
@@ -165,7 +166,7 @@ function Kit.getArea(): Vector2
 	return if reference then reference.AbsoluteSize else Vector2.zero
 end
 
-Kit.MENU_WIDTH = 114 -- units: the block of menu buttons in the top left corner on phones, with its gap
+Kit.MENU_WIDTH = 120 -- units: the block of menu buttons in the top left corner on phones, with its gap
 Kit.HUD_HEIGHT = 96 -- units: both rows in the top right corner
 
 -- Pixels between the HUD and the edges of the safe area.

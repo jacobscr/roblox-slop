@@ -26,9 +26,10 @@ local Windows = require(script.Parent.Windows)
 local C = Kit.C
 local NAME = "Backpack"
 local SORT_HEIGHT = 48
+local SORT_CAPTION = 54
 local GAP = 8
 -- Short words for the corner of a card; "Normal" says nothing.
-local SIZE_COLOR = { tiny = Kit.Color.textMid, big = Kit.Color.good, giant = Kit.Color.gold } :: { [string]: Color3 }
+local SIZE_COLOR = { tiny = Kit.Color.textMid, big = Kit.Color.good, giant = Kit.Color.curious } :: { [string]: Color3 }
 
 type SortId = "value" | "rarity" | "new"
 local SORTS: { SortId } = { "value", "rarity", "new" }
@@ -112,7 +113,7 @@ local function drawPane()
 			else { glyph = Kit.iconGlyph("map"), text = Strings.get("pack.sellHint") },
 	}
 	if not Kit.isSmall() then
-		table.insert(lines, { text = alien.blurb })
+		table.insert(lines, { glyph = "💬", text = alien.blurb })
 	end
 	view.show({
 		key = `{caught.a}:{caught.z}:{caught.sh}:{caught.wv}`,
@@ -215,7 +216,7 @@ local function build()
 		title = Strings.get("pack.title"),
 		theme = "daily",
 		icon = "pack",
-		size = Vector2.new(980, 640),
+		size = Vector2.new(1090, 660),
 		onChanged = function() end,
 	})
 	window = created
@@ -231,13 +232,14 @@ local function build()
 	end)
 	local row = Kit.box(left, { name = "Sort", size = UDim2.new(1, 0, 0, SORT_HEIGHT + 4) })
 	C.list(row, Enum.FillDirection.Horizontal, 6)
+	Kit.text(row, { name = "Caption", text = Strings.get("pack.sort"), size = 19, order = 0, box = UDim2.new(0, SORT_CAPTION, 1, 0) })
 	for index, id in SORTS do
 		sortButtons[id] = Kit.button({
 			name = "Sort_" .. id,
 			text = Strings.get("pack.sort." .. id),
 			textStyle = "small",
 			depth = 4,
-			size = UDim2.new(1 / #SORTS, -6, 0, SORT_HEIGHT),
+			size = UDim2.new(1 / #SORTS, -(6 + math.ceil(SORT_CAPTION / #SORTS)), 0, SORT_HEIGHT),
 			layoutOrder = index,
 			parent = row,
 			onActivated = function()

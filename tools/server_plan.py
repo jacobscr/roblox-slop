@@ -39,7 +39,11 @@ def play(studio: Studio, start: bool) -> None:
 def warnings(studio: Studio) -> list:
     text = studio.call("get_console_output", {"studio_id": studio.studio_id})
     noise = ("[StarPals] ", )
-    return [l for l in text.splitlines() if l.strip() and not (l.startswith(noise) and l.endswith(("ready", "started")))]
+    lines = [l for l in text.splitlines() if l.strip() and not (l.startswith(noise) and l.endswith(("ready", "started")))]
+    counts = {}
+    for line in lines:
+        counts[line] = counts.get(line, 0) + 1  # an error in a frame loop would fill the log
+    return [f"{line} (x{count})" if count > 1 else line for line, count in counts.items()]
 
 
 def run_part(studio: Studio, name: str) -> None:

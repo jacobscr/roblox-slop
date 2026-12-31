@@ -11,7 +11,7 @@ local Portrait = require(script.Parent.Portrait)
 
 local C = Kit.C
 local BUTTON_HEIGHT = 52
-local LINE_HEIGHT = 21
+local LINE_HEIGHT = 22
 
 local AlienPane = {}
 
@@ -109,7 +109,7 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 		local row = Kit.box(facts, { name = "Line", size = UDim2.new(1, 0, 0, LINE_HEIGHT), order = order })
 		row.AutomaticSize = Enum.AutomaticSize.Y
 		local glyph = Kit.glyph(row, "Glyph", "", 19)
-		local label = Kit.text(row, { name = "Text", size = 17, calm = true, align = Enum.TextXAlignment.Left, position = UDim2.fromOffset(25, 0) })
+		local label = Kit.text(row, { name = "Text", size = 18, calm = true, align = Enum.TextXAlignment.Left, position = UDim2.fromOffset(25, 0) })
 		label.TextWrapped = true
 		label.AutomaticSize = Enum.AutomaticSize.Y
 		label.Size = UDim2.new(1, -25, 0, 0)

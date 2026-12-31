@@ -7,22 +7,29 @@ local Kit = require(script.Parent.Kit)
 local rgb = Color3.fromRGB
 local ROUND = UDim.new(0.5, 0)
 
-type Hill = { x: number, y: number, width: number, height: number, color: Color3 } -- parts of the picture; y = top edge
+-- Hills are big circles, so their tops are really round. x = middle, y = top edge, size = share of the picture's width.
+type Hill = { x: number, y: number, size: number, color: Color3 }
 
 local HILLS: { [string]: { Hill } } = {
 	pompom = {
-		{ x = 0.16, y = 0.5, width = 0.75, height = 1, color = rgb(214, 150, 214) },
-		{ x = 0.84, y = 0.46, width = 0.7, height = 1, color = rgb(232, 160, 200) },
-		{ x = 0.42, y = 0.64, width = 0.9, height = 1, color = rgb(84, 200, 186) },
-		{ x = 1, y = 0.72, width = 0.8, height = 1, color = rgb(60, 176, 170) },
-		{ x = 0, y = 0.78, width = 0.7, height = 1, color = rgb(48, 158, 158) },
+		{ x = 0.16, y = 0.52, size = 0.6, color = rgb(214, 150, 214) },
+		{ x = 0.84, y = 0.47, size = 0.62, color = rgb(232, 160, 200) },
+		{ x = 0.45, y = 0.64, size = 1.3, color = rgb(84, 200, 186) },
+		{ x = 1, y = 0.72, size = 0.8, color = rgb(60, 176, 170) },
+		{ x = 0, y = 0.78, size = 0.7, color = rgb(48, 158, 158) },
 	},
 	glimmer = {
-		{ x = 0.2, y = 0.56, width = 0.8, height = 1, color = rgb(72, 52, 132) },
-		{ x = 0.8, y = 0.52, width = 0.8, height = 1, color = rgb(84, 62, 150) },
-		{ x = 0.5, y = 0.7, width = 1.1, height = 1, color = rgb(52, 40, 104) },
-		{ x = 1, y = 0.8, width = 0.8, height = 1, color = rgb(40, 32, 84) },
+		{ x = 0.2, y = 0.58, size = 0.7, color = rgb(72, 52, 132) },
+		{ x = 0.8, y = 0.53, size = 0.7, color = rgb(84, 62, 150) },
+		{ x = 0.5, y = 0.68, size = 1.5, color = rgb(62, 48, 120) },
+		{ x = 1, y = 0.78, size = 0.8, color = rgb(48, 38, 98) },
+		{ x = 0, y = 0.82, size = 0.7, color = rgb(40, 32, 84) },
 	},
+}
+-- The three nearest hills, from far to near.
+local GROUND: { [string]: { Color3 } } = {
+	pompom_dunes = { rgb(250, 178, 190), rgb(240, 150, 172), rgb(226, 128, 158) },
+	glimmer_lake = { rgb(150, 206, 240), rgb(112, 170, 224), rgb(86, 138, 204) },
 }
 local SKIES: { [string]: ColorSequence } = {
 	pompom = ColorSequence.new({
@@ -73,8 +80,12 @@ end
 
 local function glimmer(root: Instance)
 	local random = Random.new(7)
-	for _ = 1, 26 do
-		circle(root, "Star", random:NextNumber(), random:NextNumber(0, 0.5), random:NextNumber(0.012, 0.026), rgb(255, 250, 225), random:NextNumber(0, 0.4))
+	for _ = 1, 40 do
+		local x, y = random:NextNumber(), random:NextNumber(0, 0.5)
+		if y < 0.36 and x < 0.72 then
+			continue -- names and titles stand there; a star would read as a dot
+		end
+		circle(root, "Star", x, y, random:NextNumber(0.012, 0.026), rgb(255, 250, 225), random:NextNumber(0, 0.4))
 	end
 	for index, band in { { 0.24, 0.14, -9 }, { 0.36, 0.1, -5 } } do
 		local ribbon = Kit.box(root, {
@@ -118,7 +129,8 @@ local function crystals(root: Instance)
 end
 
 -- Fills the parent. radius rounds the corners of the whole picture.
-function PlanetArt.new(parent: Instance, planetId: string, radius: UDim): CanvasGroup
+-- siteId paints the ground in the colours of one landing site.
+function PlanetArt.new(parent: Instance, planetId: string, radius: UDim, siteId: string?): CanvasGroup
 	local root = Instance.new("CanvasGroup")
 	root.Name = "Art_" .. planetId
 	root.Size = UDim2.fromScale(1, 1)
@@ -136,18 +148,20 @@ function PlanetArt.new(parent: Instance, planetId: string, radius: UDim): Canvas
 	else
 		glimmer(root)
 	end
-	for index, hill in HILLS[planetId] or HILLS.glimmer do
+	local hills = HILLS[planetId] or HILLS.glimmer
+	local ground = if siteId then GROUND[siteId] else nil
+	for index, hill in hills do
 		if index == 3 and planetId ~= "pompom" then
 			crystals(root)
 		end
 		Kit.box(root, {
 			name = "Hill" .. index,
-			size = UDim2.fromScale(hill.width, hill.height),
+			size = UDim2.fromScale(hill.size, hill.size),
 			position = UDim2.fromScale(hill.x, hill.y),
 			anchor = Vector2.new(0.5, 0),
-			color = hill.color,
+			color = if index > #hills - 3 and ground then ground[index - #hills + 3] else hill.color,
 			radius = ROUND,
-		})
+		}).SizeConstraint = Enum.SizeConstraint.RelativeXX
 	end
 	root.Parent = parent
 	return root

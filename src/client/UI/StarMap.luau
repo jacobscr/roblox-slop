@@ -27,12 +27,14 @@ local BUTTON_WIDTH = 118
 
 local StarMap = {}
 
-type SiteRow = { site: Types.SiteDef, root: Frame, note: TextLabel, button: any }
+type SiteRow = { site: Types.SiteDef, root: Frame, note: TextLabel, button: any, check: TextLabel }
 type PlanetCard = { planet: Types.PlanetDef, weather: Types.WeatherDef, tag: Frame, tagText: TextLabel }
 
 local window: Windows.Window? = nil
+local money: TextLabel? = nil
 local rows: { SiteRow } = {}
 local cards: { PlanetCard } = {}
+local loop = 0 -- only the newest clock runs, also after a quick close and reopen
 
 local function fly(site: Types.SiteDef)
 	Windows.close(NAME)
@@ -68,6 +70,7 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 	local button = Kit.button({
 		name = "Fly",
 		text = "",
+		icon = "rocket",
 		textStyle = "small",
 		size = UDim2.fromOffset(BUTTON_WIDTH, 54),
 		anchor = Vector2.new(1, 0.5),
@@ -77,7 +80,10 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 			fly(site)
 		end,
 	})
-	return { site = site, root = root, note = note, button = button }
+	local check = Kit.glyph(root, "Check", "✅", 40)
+	check.AnchorPoint = Vector2.new(1, 0.5)
+	check.Position = UDim2.new(1, -48, 0.5, 0)
+	return { site = site, root = root, note = note, button = button, check = check }
 end
 
 local function newPlanet(parent: Instance, planet: Types.PlanetDef, order: number)
@@ -136,6 +142,9 @@ local function draw()
 		return
 	end
 	local rocket = State.getStats().rocketTier
+	if money then
+		money.Text = Format.commas(State.getStardust())
+	end
 	local focus: GuiObject? = nil
 	for _, row in rows do
 		local site = row.site
@@ -154,12 +163,15 @@ local function draw()
 			local afford = isNext and State.getStardust() >= tier.price
 			row.note.Text = if isNext
 				then Strings.get("map.buyRocket", { name = tier.name, price = Kit.price(tier.price) })
-				else Strings.get("map.needRocket", { name = tier.name })
+				else Strings.get("map.needRocket", { name = tier.name, price = Kit.price(tier.price) })
 			row.note.TextColor3 = if afford then Kit.Color.gold else Kit.Color.textMid
 		end
-		row.button.setIcon(if here then "check" elseif open then "rocket" else "lock")
-		row.button.setText(Strings.get(if here then "map.hereShort" elseif open then "map.fly" else "common.locked"))
-		row.button.setRole(if here then "done" elseif open then "go" else "locked")
+		-- Where the player already is, there is nothing to press.
+		row.button.root.Visible = not here
+		row.check.Visible = here
+		row.button.setIcon(if open then "rocket" else "lock")
+		row.button.setText(Strings.get(if open then "map.fly" else "common.locked"))
+		row.button.setRole(if open then "go" else "locked")
 		row.button.setEnabled(open and not here)
 		if open and not here then
 			focus = focus or row.button.hit
@@ -180,6 +192,8 @@ local function build()
 		onChanged = function() end,
 	})
 	window = created
+	money = Windows.headerPill(created, Kit.iconGlyph("stardust"), 140, -3)
+	Windows.shortenTitle(created, 140 + 52 + 20)
 	for index, planet in Sites.planets.list do
 		newPlanet(created.body, planet, index)
 	end
@@ -195,8 +209,10 @@ function StarMap.open()
 	end
 	draw()
 	Windows.open(NAME)
+	loop += 1
+	local mine = loop
 	task.spawn(function()
-		while Windows.isOpen(NAME) do
+		while mine == loop and Windows.isOpen(NAME) do
 			drawWeather()
 			task.wait(1)
 		end

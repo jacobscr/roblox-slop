@@ -77,7 +77,7 @@ local function newRow(parent: Instance, def: RowDef, order: number): Row
 	})
 	local note = Kit.text(content, {
 		name = "Note",
-		size = 17,
+		size = 18,
 		calm = true,
 		color = Kit.Color.textMid,
 		align = Enum.TextXAlignment.Left,
@@ -121,7 +121,7 @@ local function build()
 		title = Strings.get("settings.title"),
 		theme = "neutral",
 		icon = "settings",
-		size = Vector2.new(700, 560),
+		size = Vector2.new(720, 590),
 		onChanged = function() end,
 	})
 	window = created
