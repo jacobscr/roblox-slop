@@ -1,0 +1,104 @@
+"""Shows models from tools/model in Studio without uploading anything: an EditableMesh in the edit session, gone on clear.
+
+  python tools/model_preview.py show MODEL_DIR OUT_DIR name [name ...]     lines them up on a stage and takes pictures
+  python tools/model_preview.py show MODEL_DIR OUT_DIR name --beside Tree  with an old part-built model next to them
+  python tools/model_preview.py clear                                      always before save_place
+"""
+
+import json
+import sys
+import time
+from pathlib import Path
+
+from edit_shots import capture
+from sync import Studio
+
+AT = (0, 600, -1500)
+STAGE = """
+local old = workspace:FindFirstChild("ModelPreview") if old then old:Destroy() end
+local stage = Instance.new("Folder") stage.Name = "ModelPreview" stage.Parent = workspace
+local floor = Instance.new("Part") floor.Name = "Floor" floor.Anchored = true floor.Size = Vector3.new(600, 1, 600)
+floor.Color = Color3.fromRGB(110, 214, 190) floor.Material = Enum.Material.Grass floor.Position = Vector3.new(%d, %d - 0.5, %d) floor.Parent = stage
+return "stage"
+"""
+MESH = """
+local data = game:GetService("HttpService"):JSONDecode([==[%s]==])
+local mesh = game:GetService("AssetService"):CreateEditableMesh()
+local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
+for _, p in data.v do local q = Vector3.new(p[1], p[2], p[3]) low = low:Min(q) high = high:Max(q) end
+local middle = (low + high) / 2 -- a mesh part turns around its own middle
+local v, c, n = {}, {}, {}
+for i, p in data.v do v[i] = mesh:AddVertex(Vector3.new(p[1], p[2], p[3]) - middle) end
+for i, p in data.c do c[i] = mesh:AddColor(Color3.fromRGB(p[1], p[2], p[3]), 1) end
+for i, p in data.n do n[i] = mesh:AddNormal(Vector3.new(p[1], p[2], p[3])) end
+local bad = 0
+for i, f in data.f do
+	local a, b, d = f[1] + 1, f[2] + 1, f[3] + 1
+	local ok, face = pcall(mesh.AddTriangle, mesh, v[a], v[b], v[d])
+	if ok and face then
+		mesh:SetFaceColors(face, { c[a], c[b], c[d] })
+		mesh:SetFaceNormals(face, { n[f[4] + 1], n[f[5] + 1], n[f[6] + 1] })
+	else bad += 1 end
+end
+local part = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromObject(mesh))
+part.Name = data.name part.Anchored = true part.Color = Color3.new(1, 1, 1) part.Material = Enum.Material.SmoothPlastic
+part.CFrame = CFrame.new(%f, %f, %f) * CFrame.new(middle)
+part.Parent = workspace.ModelPreview
+return string.format("%%s: %%d triangles, %%d refused, size %%s", data.name, #data.f, bad, tostring(part.Size))
+"""
+BESIDE = """
+local name = "%s"
+local world, templates = workspace:FindFirstChild("World"), game.ServerStorage:FindFirstChild("StarPalsTemplates")
+local source = templates and templates:FindFirstChild(name) or world and world:FindFirstChild(name, true)
+if not source then return "missing" end
+local copy = source:Clone()
+for _, tag in copy:GetTags() do copy:RemoveTag(tag) end
+for _, d in copy:GetDescendants() do for _, tag in d:GetTags() do d:RemoveTag(tag) end if d:IsA("BasePart") then d.Anchored = true end end
+local model = Instance.new("Model") copy.Parent = model model.Name = "Old_" .. name model.Parent = workspace.ModelPreview
+local _, size = model:GetBoundingBox()
+model:ScaleTo(%f / size.Y)
+local box, now = model:GetBoundingBox()
+model:PivotTo(CFrame.new(Vector3.new(%f, %f + now.Y / 2, %f) - box.Position) * model:GetPivot())
+return "old " .. name .. " " .. tostring(now)
+"""
+CLEAR = 'local s = workspace:FindFirstChild("ModelPreview") if s then s:Destroy() end return "preview cleared"'
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    studio = Studio()
+    try:
+        if sys.argv[1] == "clear":
+            print(studio.run(CLEAR))
+            return
+        arguments = sys.argv[2:]
+        beside = []
+        if "--beside" in arguments:
+            at = arguments.index("--beside")
+            beside, arguments = arguments[at + 1 :], arguments[:at]
+        folder, out, names = Path(arguments[0]), Path(arguments[1]), arguments[2:]
+        out.mkdir(parents=True, exist_ok=True)
+        print(studio.run(STAGE % AT))
+        x, tallest, spots = AT[0], 0, []
+        for name in names:
+            text = (folder / f"{name}.json").read_text()
+            points = json.loads(text)["v"]
+            wide = max(p[0] for p in points) - min(p[0] for p in points)
+            tall = max(p[1] for p in points)
+            print(studio.run(MESH % (text, x + wide / 2, AT[1], AT[2])))
+            spots.append((name, x + wide / 2, tall))
+            x, tallest = x + wide * 1.15, max(tallest, tall)
+        for name in beside:
+            print(studio.run(BESIDE % (name, tallest, x + tallest * 0.45, AT[1], AT[2])))
+            x += tallest
+        time.sleep(1)
+        middle, wide = AT[0] + (x - AT[0]) / 2, max(x - AT[0], tallest)
+        for shot, eye in {"front": (0, 0.22, -1), "quarter": (-0.6, 0.45, -0.8)}.items():
+            place = [middle + eye[0] * wide * 0.62, AT[1] + tallest * 0.45 + eye[1] * wide * 0.5, AT[2] + eye[2] * wide * 0.62]
+            (out / f"{shot}.jpg").write_bytes(capture(studio, shot, place, [middle, AT[1] + tallest * 0.45, AT[2]]))
+    finally:
+        studio.close()
+
+
+if __name__ == "__main__":
+    main()
