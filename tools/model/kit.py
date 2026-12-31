@@ -265,14 +265,14 @@ def export(ob, path, info=None):
     mesh = ob.data
     mesh.calc_loop_triangles()
     layer = mesh.color_attributes["Col"]
-    positions = [[round(v.co.x, 3), round(v.co.z, 3), round(-v.co.y, 3)] for v in mesh.vertices]
+    positions = [[round(-v.co.x, 3), round(v.co.z, 3), round(v.co.y, 3)] for v in mesh.vertices]
     colors = [[round(x * 255) for x in d.color[:3]] for d in layer.data]
     normals, lookup, corners, faces = [], {}, mesh.corner_normals, []
     for tri in mesh.loop_triangles:
         row = list(tri.vertices)
         for loop in tri.loops:
             n = corners[loop].vector
-            key = (round(n.x, 2), round(n.z, 2), round(-n.y, 2))
+            key = (round(-n.x, 2), round(n.z, 2), round(n.y, 2))
             if key not in lookup:
                 lookup[key] = len(normals)
                 normals.append(list(key))

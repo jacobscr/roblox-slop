@@ -101,8 +101,15 @@ function Lab.models(context: any)
 	local folder = context.container.Landscape
 	context.ceiling = 180
 	for _, item in {
-		{ "cloud_tree", -80, 96, 1, 20 }, { "cloud_tree_lilac", -104, 84, 1, 140 }, { "cloud_tree", -60, 110, 0.8, 250 }, { "cloud_tree_lilac", 60, 90, 1.1, 70 },
-		{ "cloud_tree", 84, 104, 0.9, 200 }, { "cloud_tree", 4, -20, 0.9, 30 }, { "cloud_tree_lilac", 46, 44, 0.7, 10 }, { "cloud_tree", 100, -66, 1, 300 }, { "cloud_tree_lilac", 62, 22, 0.8, 120 },
+		{ "cloud_tree", -80, 96, 1, 20 }, { "cloud_tree_lilac", -104, 84, 1, 140 }, { "cloud_tree", -52, 128, 0.8, 250 }, { "cloud_tree_lilac", 54, 96, 1.1, 70 },
+		{ "cloud_tree", 4, -20, 0.9, 30 }, { "cloud_tree_lilac", 46, 44, 0.7, 10 }, { "cloud_tree", 100, -66, 1, 300 }, { "cloud_tree_lilac", 62, 22, 0.8, 120 },
+		{ "cloud_tree", 152, 62, 1, 40 }, { "cloud_tree_lilac", 66, 148, 0.9, 200 },
+		-- a village around the hill top; yaw = where the door looks
+		{ "town_clock", 104, 106, 1, 0 }, { "teapot_house", 132, 84, 1, 235 }, { "mushroom_house", 78, 82, 1, 130 }, { "pod_house", 78, 128, 1, 45 },
+		{ "kiosk", 134, 124, 1, 300 }, { "windmill", 106, 62, 1, 180 }, { "lighthouse", 146, 150, 1, 320 }, { "well", 106, 134, 1, 0 },
+		{ "market_stall", 116, 80, 1, 200 }, { "bench", 94, 96, 1, 130 }, { "bench", 114, 118, 1, 320 }, { "street_lamp", 92, 114, 1, 30 }, { "street_lamp", 118, 94, 1, 210 },
+		{ "signpost", 98, 86, 1, 160 }, { "barrel", 122, 116, 1, 0 }, { "crate", 126, 112, 1, 20 }, { "flower_tub", 108, 92, 1, 0 }, { "flower_tub", 90, 104, 1, 0 },
+		{ "mailbox", 90, 92, 1, 130 }, { "pennant_pole", 120, 104, 1, 0 }, { "fence", 88, 142, 1, 180 }, { "fence", 96, 144, 1, 190 },
 	} do
 		local name, x, z, scale, yaw = table.unpack(item :: any)
 		if Models.has(name) then
