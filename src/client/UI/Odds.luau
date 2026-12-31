@@ -25,7 +25,7 @@ local ROW_HEIGHT = 58
 local ROW_GAP = 6
 
 -- Fixed order of the luck sources; the texts are Strings "luck.<id>".
-local SOURCES = { "scanner", "treat", "weather", "buddy", "index" }
+local SOURCES = { "scanner", "treat", "weather", "buddy", "index", "hidden" }
 
 local Odds = {}
 
@@ -136,9 +136,9 @@ local function sortedPool(spot: Types.SpotDef): { Types.AlienDef }
 	return pool
 end
 
-local function drawLuck(site: string)
-	local sources: { [string]: number? } = State.getLuckSources(site) :: any
-	local luck = Luck.total(State.getLuckSources(site))
+local function drawLuck(site: string, spot: string)
+	local sources: { [string]: number? } = State.getLuckSources(site, spot) :: any
+	local luck = Luck.total(State.getLuckSources(site, spot))
 	if head then
 		head.Visible = luck > 0
 	end
@@ -162,7 +162,7 @@ local function draw()
 		return
 	end
 	window.setTitle(Strings.get("odds.titleAt", { name = spot.name }))
-	drawLuck(spot.site)
+	drawLuck(spot.site, spot.id)
 	local pool = sortedPool(spot)
 	for index, alien in pool do
 		local row = rows[index]

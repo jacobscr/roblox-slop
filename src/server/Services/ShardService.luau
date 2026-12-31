@@ -330,7 +330,7 @@ local function collect(player: Player, ids: unknown): any
 	if #got == 0 then
 		return { ok = false, error = problem, got = got, missed = missed }
 	end
-	local amount = base * Economy.rocketMult[Stats.of(profile.gear, nil).rocketTier + 1]
+	local amount = math.floor(base * Economy.worldMult[Stats.of(profile.gear, nil).rocketTier + 1] + 0.5)
 	ProfileOps.addStardust(player, profile, amount)
 	collected:Fire(player, #got, amount)
 	return { ok = true, got = got, missed = missed, amount = amount, stardust = profile.stardust }
@@ -371,7 +371,7 @@ local function collectCapsule(player: Player, slot: unknown): any
 	ProfileOps.changed(player, "capsules")
 	local found = Shards.countSlots(mask)
 	local reward = N.capsuleRewards[math.min(found, #N.capsuleRewards)]
-	local amount = reward.stardust * Economy.rocketMult[Stats.of(profile.gear, nil).rocketTier + 1]
+	local amount = math.floor(reward.stardust * Economy.worldMult[Stats.of(profile.gear, nil).rocketTier + 1] + 0.5)
 	ProfileOps.addStardust(player, profile, amount)
 	ProfileOps.addTreat(player, profile, reward.treat, reward.count)
 	capsuleFound:Fire(player, site, found)
@@ -445,6 +445,8 @@ local function rescanSoon()
 		syncAll()
 	end)
 end
+
+ShardService.sync = sync
 
 function ShardService.init()
 	DataService.requested:Connect(sync)

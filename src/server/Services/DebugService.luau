@@ -11,7 +11,10 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Defaults = require(Shared.Logic.Defaults)
 local CatchService = require(script.Parent.CatchService)
+local MeteorService = require(script.Parent.MeteorService)
 local ProfileOps = require(script.Parent.ProfileOps)
+local ShardService = require(script.Parent.ShardService)
+local SightingService = require(script.Parent.SightingService)
 
 local DebugService = {}
 
@@ -47,6 +50,28 @@ local actions: { [string]: (Player, any, ...any) -> any } = {
 	-- next, alienId, size?, shiny?, variant?: what the next lure brings
 	next = function(player: Player, _profile: any, alienId: any, size: any, shiny: any, variant: any): any
 		CatchService.forceNext(player, alienId, size, shiny, variant)
+		return true
+	end,
+	-- sighting, alienId?: starts one at the player's site now
+	sighting = function(_player: Player, profile: any, alienId: any): any
+		return SightingService.force(profile.site, alienId)
+	end,
+	-- meteor: a shower at the player's site, first impact after the normal warning
+	meteor = function(_player: Player, profile: any): any
+		return MeteorService.force(profile.site)
+	end,
+	-- cluster, count?: star shards in front of the player
+	cluster = function(player: Player, profile: any, count: any): any
+		local character = player.Character
+		if character == nil then
+			return 0
+		end
+		local place = character:GetPivot() * Vector3.new(0, 0, -14)
+		return ShardService.spawnCluster(profile.site, place, count or 8)
+	end,
+	-- resync: sends the shards and capsules of the site again
+	resync = function(player: Player, _profile: any): any
+		ShardService.sync(player)
 		return true
 	end,
 	-- gift: makes the next gift ready

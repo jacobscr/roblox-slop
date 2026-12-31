@@ -84,7 +84,7 @@ end
 
 -- Stardust for finishing, scaled like gifts and Pip's tasks.
 function ResidentQuests.reward(quest: Quest, rocketTier: number): number
-	return quest.stardust * (Economy.rocketMult[rocketTier + 1] or 1)
+	return math.floor(quest.stardust * (Economy.worldMult[rocketTier + 1] or 1) + 0.5)
 end
 
 -- Which QuestItem place (attribute Place, 1..places) holds the item for this accepted quest.

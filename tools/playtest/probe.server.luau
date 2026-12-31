@@ -26,14 +26,31 @@ local extra: { [string]: (Player, ...any) -> any } = {
 		player.Character:PivotTo(CFrame.new(position))
 		return true
 	end,
-	kiosk = function(player)
+	kiosk = function(player, bot)
 		for _, kiosk in CollectionService:GetTagged("Kiosk") do
-			if (kiosk:GetPivot().Position - player.Character:GetPivot().Position).Magnitude < 1000 then
+			if ((kiosk:GetAttribute("KioskKind") == "bot") == (bot == true)) and (kiosk:GetPivot().Position - player.Character:GetPivot().Position).Magnitude < 1000 then
 				player.Character:PivotTo(kiosk:GetPivot() * CFrame.new(0, 4, -9))
 				return true
 			end
 		end
 		return false
+	end,
+	-- Positions of everything with a tag, so that a test finds its way without knowing the world.
+	tagged = function(_, tag, attribute)
+		local list = {}
+		for _, instance in CollectionService:GetTagged(tag) do
+			local at = if instance:IsA("Attachment") then instance.WorldCFrame else instance:GetPivot()
+			table.insert(list, { name = instance.Name, position = at.Position, value = attribute and instance:GetAttribute(attribute) })
+		end
+		return list
+	end,
+	setTag = function(_, name, attribute, value)
+		for _, instance in workspace.World:GetDescendants() do
+			if instance.Name == name then
+				instance:SetAttribute(attribute, value)
+			end
+		end
+		return true
 	end,
 	offset = function(_, seconds)
 		workspace:SetAttribute("SP_DebugTimeOffset", seconds)

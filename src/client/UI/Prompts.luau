@@ -18,16 +18,17 @@ local StarMap = require(script.Parent.StarMap)
 
 local Prompts = {}
 
-local function kioskPosition(prompt: ProximityPrompt): Vector3?
+-- Where the kiosk stands, and whether it is one of the small robots that only buy aliens.
+local function kioskOf(prompt: ProximityPrompt): (Vector3?, boolean)
 	local node: Instance? = prompt.Parent
 	while node and node ~= workspace do
-		if node.Name == "Kiosk" and node:IsA("PVInstance") then
-			return node:GetPivot().Position -- the server measures from here as well
+		if node:HasTag("Kiosk") and node:IsA("PVInstance") then
+			return node:GetPivot().Position, node:GetAttribute("KioskKind") == "bot" -- the server measures from here as well
 		end
 		node = node.Parent
 	end
 	local parent = prompt.Parent
-	return if parent and parent:IsA("BasePart") then parent.Position else nil
+	return if parent and parent:IsA("BasePart") then parent.Position else nil, false
 end
 
 local function spotOf(prompt: ProximityPrompt): string?
@@ -46,10 +47,11 @@ end
 
 local ACTIONS: { [string]: (prompt: ProximityPrompt) -> () } = {
 	sell = function(prompt: ProximityPrompt)
-		Kiosk.open("sell", kioskPosition(prompt))
+		local position, onlySells = kioskOf(prompt)
+		Kiosk.open("sell", position, onlySells)
 	end,
 	upgrade = function(prompt: ProximityPrompt)
-		Kiosk.open("upgrade", kioskPosition(prompt))
+		Kiosk.open("upgrade", (kioskOf(prompt)))
 	end,
 	odds = function(prompt: ProximityPrompt)
 		local spotId = spotOf(prompt)

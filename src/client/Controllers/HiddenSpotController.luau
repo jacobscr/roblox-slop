@@ -65,6 +65,10 @@ local function applyMark(instance: Instance)
 	local visible = HiddenSpotController.isDiscovered(spotId)
 	if instance:IsA("BasePart") or instance:IsA("Decal") then
 		(instance :: any).LocalTransparencyModifier = if visible then 0 else 1
+		-- MarkSolid = true: something to stand on, for this player only once the spot is found.
+		if instance:IsA("BasePart") and instance:GetAttribute("MarkSolid") == true then
+			instance.CanCollide = visible
+		end
 	elseif
 		instance:IsA("LayerCollector")
 		or instance:IsA("Beam")

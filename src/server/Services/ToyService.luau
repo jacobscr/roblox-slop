@@ -19,6 +19,8 @@ local RULES: { [string]: { Rule } } = {
 	},
 	Slide = { { attribute = "MaxSpeed", min = 20, max = 60, default = 42 } },
 	SpeedPath = { { attribute = "Boost", min = 1.1, max = 2, default = 1.6 } },
+	ZipLine = { { attribute = "MaxSpeed", min = 12, max = 60, default = 34 } },
+	Glider = { { attribute = "Seconds", min = 3, max = 15, default = 10 } },
 	LaunchFlower = { { attribute = "Arc", min = 4, max = 40, default = 10 } },
 }
 local MAX_LAUNCH = 220 -- studs

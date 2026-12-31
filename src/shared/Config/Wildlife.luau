@@ -21,13 +21,14 @@ local roamers: { [Types.RarityId]: boolean } = { common = true, uncommon = true 
 
 local data = {
 	tag = "WildZone",
-	maxActive = 12,
-	maxActiveLow = 6, -- weak devices and reduced motion
+	maxActive = 28,
+	maxActiveLow = 12, -- weak devices and reduced motion
 	defaultCount = 3, -- aliens per zone without the attribute Count
 	defaultRadius = 24,
-	spawnRange = 130, -- distance to the edge of a zone at which it wakes up
-	cullRange = 160, -- farther away an alien goes home
-	nightShare = 0.6, -- at night part of the day species is asleep somewhere
+	spawnRange = 105, -- distance to the edge of a zone at which it wakes up
+	cullRange = 150, -- farther away an alien goes home
+	makeRoom = 90, -- beyond this one goes home when a nearer zone is empty
+	nightShare = 0.8, -- at night part of the day species is asleep somewhere
 	sizes = { { id = "tiny", chance = 0.2 }, { id = "normal", chance = 0.7 }, { id = "big", chance = 0.1 } },
 
 	notice = 16, -- studs; it looks at you
@@ -39,12 +40,64 @@ local data = {
 	followGap = 6,
 	anchorClear = 10, -- studs around an AlienAnchor that stay free for the real catch
 
+	-- What a zone does together (attribute Act). "roam" is every alien for itself.
+	herdRadius = 7, -- a herd stays this close together
+	herdSeconds = { 8, 14 }, -- between two moves of the herd
+	tagSeconds = 16, -- a round of tag, then a short break
+	tagBreak = 4,
+	tagReach = 2.6,
+	swimSpeed = 4,
+	floatSpeed = 2.4,
+	floatHeight = { 4, 9 }, -- over the ground, in a glass bubble
+	pathSpeed = 15, -- down a slide; the attribute Speed wins
+
 	gaits = gaits,
 	-- Extra visitors after dark, one at a time, besides common and uncommon species marked `night`.
 	nightGuests = { pompom_meadow = "noctulip", pompom_dunes = "duskaboo", glimmer_hollow = "starloom", glimmer_lake = "lunafin" } :: { [string]: string },
 }
 
 local Wildlife = Freeze.deep(data)
+
+export type Act = "roam" | "herd" | "tag" | "swim" | "sit" | "float" | "path"
+local ACTS: { [string]: boolean } = { roam = true, herd = true, tag = true, swim = true, sit = true, float = true, path = true }
+
+local function act(value: any): Act
+	return if type(value) == "string" and ACTS[value] then value :: Act else "roam"
+end
+
+export type Way = { points: { Vector3 }, starts: { number }, length: number }
+
+-- "x,y,z;x,y,z" -> the way along these points, or nil with fewer than two of them.
+local function way(text: any): Way?
+	if type(text) ~= "string" then
+		return nil
+	end
+	local result: Way = { points = {}, starts = {}, length = 0 }
+	for x, y, z in string.gmatch(text, "(-?[%d%.]+),(-?[%d%.]+),(-?[%d%.]+)") do
+		local point = Vector3.new(tonumber(x) or 0, tonumber(y) or 0, tonumber(z) or 0)
+		local last = result.points[#result.points]
+		if last then
+			result.length += (point - last).Magnitude
+		end
+		table.insert(result.points, point)
+		table.insert(result.starts, result.length)
+	end
+	return if #result.points >= 2 and result.length > 1 then result else nil
+end
+
+-- Place and direction after `distance` studs on a way.
+local function along(line: Way, distance: number): (Vector3, Vector3)
+	local reach = math.clamp(distance, 0, line.length)
+	for index = 2, #line.points do
+		if reach <= line.starts[index] or index == #line.points then
+			local a, b = line.points[index - 1], line.points[index]
+			local span = b - a
+			local share = if span.Magnitude > 0 then (reach - line.starts[index - 1]) / span.Magnitude else 0
+			return a + span * math.clamp(share, 0, 1), if span.Magnitude > 0 then span.Unit else Vector3.zAxis
+		end
+	end
+	return line.points[1], Vector3.zAxis
+end
 
 -- "tuftle, blibbo" -> { "tuftle", "blibbo" }; unknown names are dropped.
 local function parse(list: string): { string }
@@ -99,4 +152,4 @@ local function pick(list: { { id: string, chance: number } }, roll: number): str
 	return list[#list].id
 end
 
-return table.freeze({ numbers = Wildlife, species = species, guest = guest, pick = pick })
+return table.freeze({ numbers = Wildlife, species = species, guest = guest, pick = pick, act = act, way = way, along = along })

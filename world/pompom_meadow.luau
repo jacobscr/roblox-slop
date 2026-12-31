@@ -9,6 +9,8 @@ local CollectionService = game:GetService("CollectionService")
 
 local Big = require(script.Parent.Big)
 local Kit = require(script.Parent.Kit)
+local MeadowBustle = require(script.Parent.MeadowBustle)
+local MeadowLife = require(script.Parent.MeadowLife)
 local MeadowOutskirts = require(script.Parent.MeadowOutskirts)
 local Plan = require(script.Parent.MeadowPlan)
 
@@ -665,6 +667,7 @@ function Site.build(options: Options): Kit.Stats
 	local context: Context = Kit.begin(SITE_ID, ORIGIN)
 	local rules = newRules()
 	MeadowOutskirts.reserve(rules)
+	MeadowLife.reserve(rules)
 	-- Every step has its own random numbers, so that a change in one never moves the pieces of another.
 	local function random(step: number): Random
 		return Random.new(SEED + step)
@@ -705,6 +708,8 @@ function Site.build(options: Options): Kit.Stats
 		end
 	end
 	MeadowOutskirts.build(context, geometry, spots, rules, random)
+	MeadowLife.build(context, context.container)
+	MeadowBustle.build(context, context.container, rules, (context.container :: any).Life.Wild, random(80))
 	return Kit.stats(context)
 end
 

@@ -109,15 +109,16 @@ function WorldMap.isAtSpot(player: Player, spotId: string): boolean
 	return flat <= zoneRadius(zone) + Economy.catch.spotSlack and math.abs(offset.Y) <= Economy.catch.spotHeight
 end
 
--- Is the player's living character next to a kiosk of this site?
-function WorldMap.isAtKiosk(player: Player, siteId: string): boolean
+-- Is the player's living character next to a kiosk of this site? Small robots (KioskKind = "bot") only buy
+-- aliens, so whoever wants to sell something to the player asks with `full`.
+function WorldMap.isAtKiosk(player: Player, siteId: string, full: boolean?): boolean
 	local root = WorldMap.root(player)
 	local folder = WorldMap.siteFolder(siteId)
 	if root == nil or folder == nil then
 		return false
 	end
 	for _, kiosk in CollectionService:GetTagged(KIOSK_TAG) do
-		if kiosk:IsA("PVInstance") and kiosk:IsDescendantOf(folder) then
+		if kiosk:IsA("PVInstance") and kiosk:IsDescendantOf(folder) and not (full and kiosk:GetAttribute("KioskKind") == "bot") then
 			if (kiosk:GetPivot().Position - root.Position).Magnitude <= Economy.kioskRange then
 				return true
 			end

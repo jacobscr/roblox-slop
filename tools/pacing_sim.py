@@ -43,6 +43,23 @@ SITES = [
 ]
 SLOT_TIER = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 5]
 SPOT_SLOTS = [[0, 1, 3, 5, 7, 9], [1, 2, 4, 6, 8, 9, 10]]  # spot A, spot B
+# Bubble Meadow: slot -> home weight per spot (MEADOW_WEIGHTS in Config/Sites.luau). The last two are hidden.
+MEADOW = [
+    {0: .25, 1: .75, 3: 1, 5: .75, 7: .75, 9: 1},
+    {1: .25, 2: .75, 4: 1, 6: .75, 8: .75, 9: 1},
+    {0: .75, 1: .25, 3: .75, 5: 1.25, 7: .75, 9: 1},
+    {0: .5, 1: .5, 3: .5, 4: .5, 5: .5, 6: .5, 7: 1.25, 9: 1},
+    {0: .5, 1: .5, 3: .75, 5: .75, 7: .5, 8: .5, 9: 1.5},
+    {1: .5, 2: .5, 4: .75, 6: 1.25, 8: 1.25, 9: 1},
+]
+# The open world, everything times WORLD_MULT except the discoveries
+# (world/MeadowLife.luau, Config/Shards, WorldEvents, Residents).
+WORLD_MULT = [1, 1.5, 2, 3]
+SHARD_SUPPLY, SHARD_RESPAWN = 54 + 36 + 36, 720   # clusters + singles + trails, worth of one full round
+METEOR_PERIOD, METEOR_WORTH = 900, 12 * 4 * 2     # impacts, shards each, value
+CAPSULES = [10, 10, 10, 10, 30]                   # per day
+RESIDENTS = [80, 70, 60, 60, 150, 60]           # once per player
+DISCOVERIES = [150, 400, 1000, 2000]              # per hidden spot, two per site
 
 BEAMER = [(1.0, 0.40, 1.0), (1.1, 0.44, 1.18), (1.2, 0.48, 1.36),
           (1.35, 0.52, 1.67), (1.55, 0.56, 1.82), (1.8, 0.60, 2.21)]  # power, grace, drainMult
@@ -57,6 +74,7 @@ PRICES = {
 TREATS = {"speedy_snack": (10, 0, 0.5), "star_candy": (10, 0.2, 1), "moon_cake": (25, 0.5, 1)}
 
 SPOT_REWARD = [300, 800, 2000, 4000]
+MEADOW_REWARD = [300, 300, 150, 150]
 SITE_REWARD = [1000, 2500, 6000, 12000]
 GIFT_INTERVAL = 600
 GIFTS = [50, 100, 50, 150, 100]
@@ -75,6 +93,14 @@ SELL_TRIP = (25, 45)         # walk to the kiosk, sell, walk back
 BUY_TIME = 8.0
 TRAVEL, EXPLORE_NEW_SITE = 15.0, 60.0
 PERFECT_SHARE = 0.6
+# Share of the open world a player takes. "casual" picks up what lies on the way, "keen" does everything they can find.
+# The other sites are counted as if they were already as rich as Bubble Meadow.
+WORLD = {
+    #          shards, star showers, capsules, residents done after (minutes each), hidden spots found
+    "none": (0, 0, 0, None, 0),
+    "casual": (0.25, 0.25, 2, 12, 0),
+    "keen": (0.6, 0.6, 5, 5, 2),
+}
 SESSION = 2700               # one real-life day of play = one set of daily quests
 DT = 1 / 60
 
@@ -118,16 +144,17 @@ def build_beam_table(rng, samples=150):
 def odds(site, spot, night, weather, luck):
     """Mirror of Luck.odds: list of (slot, chance)."""
     factors, night_slot = SITES[site]
-    members = {}
-    for slot in SPOT_SLOTS[spot]:
+    members, shares = {}, MEADOW[spot] if site == 0 else None
+    for slot in shares or SPOT_SLOTS[spot]:
         if slot >= len(factors) or (slot == night_slot and not night):
             continue
         if slot == 10 and not (night if site == 1 else weather):
             continue
         members.setdefault(SLOT_TIER[slot], []).append(slot)
+    part = {t: [shares[s] if shares else 1 / len(m) for s in m] for t, m in members.items()}
     weights = {t: BASE_WEIGHT[t] * (1 + luck * LUCK_SHARE[t]) for t in members}
-    total = sum(weights.values())
-    return tuple((s, weights[t] / total / len(m)) for t, m in members.items() for s in m)
+    total = sum(weights[t] * sum(part[t]) for t in members)
+    return tuple((s, weights[t] * p / total) for t, m in members.items() for s, p in zip(m, part[t]))
 
 
 MEAN_MULT = sum(c * m for c, m in SIZES) * (1 + SHINY[0] * (SHINY[1] - 1))
@@ -138,7 +165,7 @@ def expected_value(site, luck, night=False):
                for spot in (0, 1) for s, p in odds(site, spot, night, False, luck)) / 2 * MEAN_MULT
 
 
-def play(rng, beams, max_hours=40):
+def play(rng, beams, max_hours=40, world="none"):
     t, dust, value_in_pack, in_pack = 0.0, 0.0, 0.0, 0
     level = {"beamer": 0, "scanner": 0, "pack": 0, "rocket": 0}
     site = spot = 0
@@ -146,6 +173,10 @@ def play(rng, beams, max_hours=40):
     marks, bought_at_catch = {}, None
     catches = gifts = quest_days = 0
     side_income = 0.0
+    shard_share, meteor_share, capsules, resident_minutes, secrets = WORLD[world]
+    caught = world_income = seen = 0.0
+    arrived, quests_done, found, day = 0.0, 0, 0, -1
+    ledger = {}  # time -> (worth of all catches, stardust from the open world)
     t += rng.uniform(*FIRST_WALK)
 
     def next_goal():
@@ -196,22 +227,25 @@ def play(rng, beams, max_hours=40):
                 mult *= WEATHER_VARIANT[1]
             value = round(BASE_VALUE[tier] * SITES[site][0][slot] * mult)
             value_in_pack += value
+            caught += value
             in_pack += 1
             if perfect:
                 dust += round(value * PERFECT_BONUS)
+                caught += round(value * PERFECT_BONUS)
         if catches <= LEARN_CATCHES:
             t += LEARN_EXTRA
         t += rng.expovariate(1 / IDLE)
         if rng.random() < 0.05:  # wander off; 5 % of catches, sized to match BREAK_SHARE
             t += rng.expovariate(1 / (BREAK_SHARE / (1 - BREAK_SHARE) * 11 / 0.05))
-            spot = 1 - spot
+            spot = rng.choice([s for s in range(4 if site == 0 else 2) if s != spot])
 
         # book, gifts, quests
-        for s in (0, 1):
-            if ("spot", site, s) not in claimed and all((site, k) in counts for k in SPOT_SLOTS[s] if k != 10):
+        for s in range(4 if site == 0 else 2):  # without the hidden ones
+            if ("spot", site, s) not in claimed and all((site, k) in counts for k in (MEADOW if site == 0 else SPOT_SLOTS)[s] if k != 10):
                 claimed.add(("spot", site, s))
-                side_income += SPOT_REWARD[site]
-                dust += SPOT_REWARD[site]
+                reward = MEADOW_REWARD[s] if site == 0 else SPOT_REWARD[site]
+                side_income += reward
+                dust += reward
         if ("site", site) not in claimed and all((site, k) in counts for k in range(10)):
             claimed.add(("site", site))
             done_sites += 1
@@ -227,6 +261,24 @@ def play(rng, beams, max_hours=40):
             quest_days += 1
             dust += amount
             side_income += amount
+
+        # the open world
+        mult, before = WORLD_MULT[level["rocket"]], world_income
+        world_income += (t - seen) * mult * (shard_share * SHARD_SUPPLY / SHARD_RESPAWN + meteor_share * METEOR_WORTH / METEOR_PERIOD)
+        seen = t
+        if int(t // SESSION) > day:
+            day = int(t // SESSION)
+            world_income += mult * sum(CAPSULES[:capsules])
+        if resident_minutes and quests_done < len(RESIDENTS) and t - arrived > (quests_done + 1) * resident_minutes * 60:
+            world_income += mult * RESIDENTS[quests_done]
+            quests_done += 1
+        if found < secrets and t - arrived > (found + 1) * 600:
+            world_income += DISCOVERIES[site]
+            found += 1
+        dust += world_income - before
+        for minute in (15, 45, 120, 600):
+            if t >= minute * 60 and minute not in ledger:
+                ledger[minute] = (caught, world_income)
 
         # sell and buy
         goal = next_goal()
@@ -249,13 +301,14 @@ def play(rng, beams, max_hours=40):
                     marks[["Pink Dunes", "Crystal Hollow", "Frost Lake"][level["rocket"] - 1]] = t
                     site, spot = level["rocket"], 0
                     t += TRAVEL + EXPLORE_NEW_SITE
+                    arrived, quests_done, found = t, 0, 0
                 goal = next_goal()
             if goal is None:
                 marks["all gear max"] = t
                 break
     book = t if len(counts) >= 42 else None
     return marks, {"catches": catches, "species": len(counts), "book": book, "first buy after catches": bought_at_catch,
-                   "side income": side_income, "hours": t / 3600}
+                   "side income": side_income, "hours": t / 3600, "ledger": ledger}
 
 
 TARGETS = [  # name, low, high in seconds (docs/KONZEPT.md section 7)
@@ -294,6 +347,16 @@ def main():
     print(f"\nfirst buy after {med('first buy after catches'):.0f} catches; at max gear: {med('catches'):.0f} catches, "
           f"{med('species'):.0f}/42 species, {med('side income'):.0f} Stardust from book/gifts/quests, "
           f"total prices {sum(map(sum, PRICES.values()))}")
+
+    print("\nopen world, share of what catching brings in the same time (aim: about 25 % at most, also for keen players)")
+    for world in ("casual", "keen"):
+        sample = [play(rng, beams, world=world) for _ in range(max(20, args.runs // 4))]
+        cells = []
+        for minute in (15, 45, 120, 600):
+            shares = [r[1]["ledger"][minute][1] / r[1]["ledger"][minute][0] for r in sample if minute in r[1]["ledger"]]
+            cells.append(f"{minute} min {statistics.median(shares) * 100:3.0f} %")
+        marks = [statistics.median(r[0].get(name, 9e9) for r in sample) for name in ("Pink Dunes", "Crystal Hollow", "Frost Lake", "all gear max")]
+        print(f"  {world:7} " + "  ".join(cells) + "   sites after " + " / ".join(map(clock, marks)))
 
     print("\nexpected value per catch (day, no weather):")
     for site in range(4):

@@ -16,6 +16,7 @@ local Sites = require(Shared.Config.Sites)
 local State = require(script.Parent.Parent.State)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local AudioController = require(script.Parent.AudioController)
 local GuideController = require(script.Parent.GuideController)
 local LightingController = require(script.Parent.LightingController)
@@ -1381,7 +1382,7 @@ function AmbientController.start()
 	end)
 	LightingController.moodChanged:Connect(onMood)
 	onMood(LightingController.getMood())
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Ambient", onFrame))
 end
 
 return AmbientController

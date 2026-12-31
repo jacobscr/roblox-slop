@@ -20,10 +20,12 @@ local CatchButton = require(script.Parent.CatchButton)
 local CatchHud = require(script.Parent.CatchHud)
 local CatchView = require(script.Parent.CatchView)
 local Celebrate = require(script.Parent.Celebrate)
+local Dialogue = require(script.Parent.Dialogue)
 local Hud = require(script.Parent.Hud)
 local HudMenu = require(script.Parent.HudMenu)
 local Kiosk = require(script.Parent.Kiosk)
 local Loading = require(script.Parent.Loading)
+local Marker = require(script.Parent.Marker)
 local Odds = require(script.Parent.Odds)
 local PipGuide = require(script.Parent.PipGuide)
 local Prompts = require(script.Parent.Prompts)
@@ -35,6 +37,7 @@ local Tasks = require(script.Parent.Tasks)
 local Toasts = require(script.Parent.Toasts)
 local TravelFade = require(script.Parent.TravelFade)
 local TreatMenu = require(script.Parent.TreatMenu)
+local WorldHud = require(script.Parent.WorldHud)
 
 -- Listeners before senders: CatchView comes after everything that draws it.
 local PARTS: { { name: string, start: () -> () } } = {
@@ -47,6 +50,9 @@ local PARTS: { { name: string, start: () -> () } } = {
 	{ name = "CatchButton", start = CatchButton.start },
 	{ name = "RevealCard", start = RevealCard.start },
 	{ name = "PipGuide", start = PipGuide.start },
+	{ name = "Marker", start = Marker.start },
+	{ name = "WorldHud", start = WorldHud.start },
+	{ name = "Dialogue", start = Dialogue.start },
 	{ name = "Kiosk", start = Kiosk.start },
 	{ name = "Odds", start = Odds.start },
 	{ name = "Book", start = Book.start },

@@ -11,7 +11,13 @@ local Economy = require(script.Parent.Parent.Config.Economy)
 local Luck = {}
 
 -- Builds the source list from game state. completedSites = number of claimed "site:" rewards.
-function Luck.sources(stats: Types.GearStats, weatherId: string?, buddyNear: boolean, completedSites: number): Types.LuckSources
+function Luck.sources(
+	stats: Types.GearStats,
+	weatherId: string?,
+	buddyNear: boolean,
+	completedSites: number,
+	spotLuck: number?
+): Types.LuckSources
 	local weatherLuck = 0
 	if weatherId then
 		local weather = Conditions.weather.byId[weatherId]
@@ -25,6 +31,7 @@ function Luck.sources(stats: Types.GearStats, weatherId: string?, buddyNear: boo
 		weather = weatherLuck,
 		buddy = if buddyNear then Economy.luck.buddy else 0,
 		index = completedSites * Economy.luck.perCompletedSite,
+		hidden = spotLuck or 0,
 	}
 end
 
@@ -35,6 +42,7 @@ function Luck.total(sources: Types.LuckSources): number
 		+ (sources.weather or 0)
 		+ (sources.buddy or 0)
 		+ (sources.index or 0)
+		+ (sources.hidden or 0)
 	return math.clamp(sum, 0, Economy.luck.cap)
 end
 
@@ -58,7 +66,8 @@ function Luck.tierWeight(rarity: Types.RarityDef, luck: number): number
 end
 
 -- Tiers without an available alien drop out; normalising hands their share to the others.
--- Inside a tier all available aliens are equally likely.
+-- Without spot.weights a tier keeps its full weight and is split evenly between its available aliens.
+-- With them every alien brings its own share of the tier's weight.
 function Luck.odds(spotId: string, ctx: Types.CatchContext): Types.OddsTable
 	local spot = Sites.spots.byId[spotId]
 	assert(spot ~= nil, "Luck.odds: unknown spot " .. tostring(spotId))
@@ -68,7 +77,9 @@ function Luck.odds(spotId: string, ctx: Types.CatchContext): Types.OddsTable
 	local aliens: { [string]: number } = {}
 	local list: { Types.OddsEntry } = {}
 
+	local shares = spot.weights
 	local membersByTier: { [string]: { string } } = {}
+	local shareByTier: { [string]: number } = {}
 	for _, alienId in spot.pool do
 		aliens[alienId] = 0
 		local alien = Aliens.byId[alienId]
@@ -79,14 +90,18 @@ function Luck.odds(spotId: string, ctx: Types.CatchContext): Types.OddsTable
 				membersByTier[alien.rarity] = members
 			end
 			table.insert(members, alienId)
+			shareByTier[alien.rarity] = (shareByTier[alien.rarity] or 0) + (if shares then shares[alienId] else 0)
 		end
 	end
 
+	local function weightOf(rarity: Types.RarityDef): number
+		return Luck.tierWeight(rarity, luck) * (if shares then shareByTier[rarity.id] else 1)
+	end
 	local totalWeight = 0
 	for _, rarity in Rarities.list do
 		tiers[rarity.id] = 0
 		if membersByTier[rarity.id] then
-			totalWeight += Luck.tierWeight(rarity, luck)
+			totalWeight += weightOf(rarity)
 		end
 	end
 	assert(totalWeight > 0, "Luck.odds: no alien available at " .. spotId)
@@ -94,10 +109,10 @@ function Luck.odds(spotId: string, ctx: Types.CatchContext): Types.OddsTable
 	for _, rarity in Rarities.list do
 		local members = membersByTier[rarity.id]
 		if members then
-			local tierChance = Luck.tierWeight(rarity, luck) / totalWeight
-			local each = tierChance / #members
+			local tierChance = weightOf(rarity) / totalWeight
 			tiers[rarity.id] = tierChance
 			for _, alienId in members do
+				local each = tierChance * (if shares then shares[alienId] / shareByTier[rarity.id] else 1 / #members)
 				aliens[alienId] = each
 				table.insert(list, { alien = alienId, rarity = rarity.id, chance = each })
 			end

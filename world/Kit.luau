@@ -1704,6 +1704,19 @@ local function signPost(model: Model, at: CFrame, title: string, accent: Color3)
 	Kit.setPivot(post, base, at)
 end
 
+-- Everything in the model stays invisible for a player until they have found the hidden spot.
+function Kit.hiddenMark(model: Instance, spotId: string)
+	for _, item in model:GetDescendants() do
+		if item:IsA("BasePart") or item:IsA("Decal") or item:IsA("LayerCollector") or item:IsA("Light") or item:IsA("ProximityPrompt") then
+			item:SetAttribute("SpotId", spotId)
+			CollectionService:AddTag(item, "HiddenMark")
+			if item:IsA("BasePart") and item.CanCollide then
+				item:SetAttribute("MarkSolid", true)
+			end
+		end
+	end
+end
+
 -- Zone, anchor, ring, beacon and sign. Returns the model with an empty folder "Habitat" for the site's own decor.
 function Kit.spot(context: Context, parent: Instance, spec: SpotSpec): (Model, Folder)
 	local ground = Kit.stand(context, spec.id, spec.x, spec.y, spec.z, 0)
@@ -1737,6 +1750,9 @@ function Kit.spot(context: Context, parent: Instance, spec: SpotSpec): (Model, F
 	end
 	local sign = Kit.stand(context, spec.id .. " sign", spec.sign.x, spec.sign.y, spec.sign.z, spec.sign.yaw)
 	signPost(model, sign, spec.name, spec.accent)
+	if spec.hidden then
+		Kit.hiddenMark(model:FindFirstChild("SignPost") :: Instance, spec.id)
+	end
 	return model, Kit.folder(model, "Habitat")
 end
 

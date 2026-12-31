@@ -43,9 +43,6 @@ function Outskirts.reserve(rules: Rules)
 	for _, bot in Plan.BOTS do
 		keep(bot.x, bot.z, 8)
 	end
-	for _, resident in Plan.RESIDENTS do
-		keep(resident.x, resident.z, 4)
-	end
 	for _, launch in Plan.LAUNCHES do
 		keep(launch.from.X, launch.from.Z, 7)
 		keep(launch.to.X, launch.to.Z, 5)
@@ -174,12 +171,12 @@ local function buildToys(context: Context, parent: Folder)
 		end
 	end
 	for _, item in Plan.LIFTS do
-		Big.bubbleLift(context, parent, item.id, item.from, item.to, item.deck)
+		Big.bubbleLift(context, parent, item.id, item.from, item.to, item.deck, item.secret)
 	end
 	for _, item in Plan.SLIDES do
 		Big.slide(context, parent, item.id, item.points, item.width, item.lanes, item.color)
 	end
-	Big.zip(context, parent, "ZB-01", Plan.ZIP)
+	Big.zip(context, parent, "ZB-01", Plan.ZIP_START, Plan.ZIP)
 	Big.gliderFlower(context, parent, "DG-01", v3(215, 14, 215))
 	Big.gliderFlower(context, parent, "DG-02", v3(-214, 53.4, -48))
 end
@@ -188,10 +185,6 @@ local function buildPeople(context: Context, parent: Folder)
 	for index, bot in Plan.BOTS do
 		local accent = ({ C.lilac, C.raspberry, C.water })[index]
 		Big.pipBot(context, parent, bot.id, Kit.stand(context, bot.id, bot.x, bot.y, bot.z, bot.yaw), accent)
-	end
-	for _, resident in Plan.RESIDENTS do
-		local at = Kit.at(context.origin + v3(resident.x, resident.y, resident.z), resident.yaw)
-		Kit.part(parent, "Resident_" .. resident.id, "Egg", v3(3.6, 5, 3.6), at * CFrame.new(0, 2.3, 0), C.cream)
 	end
 	for _, small in Plan.SMALL do
 		local ground: Vector3 = Kit.ground(context, small.x, small.z)

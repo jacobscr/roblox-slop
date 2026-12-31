@@ -157,7 +157,7 @@ return function(t: any)
 	local gardener = Residents.byId.sprinkles
 	local fisher = Residents.byId.captain_gill
 	local sleeper = Residents.byId.snorri
-	local dancer = Residents.byId.twirly
+	local dancer = Residents.byId.dot
 	local professor = Residents.byId.professor_cap
 	t.eq(ResidentQuests.dayOf(86400 * 3 + 5), 3, "day number")
 	t.eq(ResidentQuests.view(gardener.quest, nil, 10), "offer", "new quest")
@@ -199,7 +199,7 @@ return function(t: any)
 	t.eq(ResidentQuests.view(professor.quest, search, 999), "done", "one-time quest stays done")
 	t.eq(ResidentQuests.accept(professor.quest, 1, 4).progress, professor.quest.goal, "found before counts, but is capped")
 	t.eq(ResidentQuests.reward(gardener.quest, 0), gardener.quest.stardust, "reward at the first rocket")
-	t.eq(ResidentQuests.reward(gardener.quest, 3), gardener.quest.stardust * Economy.rocketMult[4], "reward scales with the rocket")
+	t.eq(ResidentQuests.reward(gardener.quest, 3), gardener.quest.stardust * Economy.worldMult[4], "reward scales with the rocket")
 
 	-- Integration ------------------------------------------------------------
 	for _, name in REMOTES do

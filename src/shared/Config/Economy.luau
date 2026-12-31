@@ -43,6 +43,10 @@ local gifts: { Types.GiftDef } = {
 local spotRewards: { [string]: number } = {
 	meadow_flowers = 300,
 	meadow_pond = 300,
+	meadow_pinwheel = 150,
+	meadow_mushroom = 150,
+	meadow_crown = 200,
+	meadow_grotto = 200,
 	dunes_oasis = 800,
 	dunes_rocks = 800,
 	hollow_garden = 2000,
@@ -125,6 +129,9 @@ return Freeze.deep({
 	gift = { interval = 600, list = gifts },
 	quests = { perDay = 3, list = questList, byId = questById },
 	rocketMult = { 1, 2, 4, 6 },
+	-- The open world (shards, star showers, capsules, residents) grows more slowly, so that catching stays the main
+	-- income: at most about a quarter on top, also for players who collect everything (tools/pacing_sim.py).
+	worldMult = { 1, 1.5, 2, 3 },
 
 	-- Words that AlienBuilder must understand in Look.extras.
 	lookExtras = {

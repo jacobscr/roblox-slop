@@ -57,6 +57,25 @@ local CUES: { [string]: Cue } = {
 	["travel.land"] = cue(0.6, 0),
 	["guide.step"] = cue(1.2, 0.03),
 	["guide.done"] = cue(0.9, 0),
+
+	["world.shard"] = cue(0.4, 0.02, 4), -- pitch rises along a trail
+	["world.capsule"] = cue(0.8, 0),
+	["world.bounce"] = cue(0.6, 0.05, 2),
+	["world.lift"] = cue(0.5, 0.04),
+	["world.pop"] = cue(0.7, 0.1, 2),
+	["world.launch"] = cue(0.6, 0.04),
+	["world.slide"] = cue(0.5, 0.04),
+	["world.speed"] = cue(0.35, 0.06),
+	["world.bell"] = cue(0.5, 0, 4), -- no random pitch, bells have notes
+	["world.splash"] = cue(0.6, 0.12, 2),
+	["world.rustle"] = cue(0.5, 0.15, 2),
+	["world.lantern"] = cue(0.3, 0.1, 2),
+	["world.hello"] = cue(0.7, 0.1, 2), -- a wild alien notices the player
+	["world.hop"] = cue(0.6, 0.12, 2),
+	["world.talk"] = cue(0.5, 0.06, 2),
+	["world.quest"] = cue(0.8, 0.02),
+	["world.questDone"] = cue(0.8, 0),
+	["world.item"] = cue(0.6, 0.04),
 }
 
 -- >>> FILL IN LATER: listen in the Creator Store first, then write cue = "rbxassetid://<number>". <<<
@@ -96,6 +115,24 @@ local ASSET_IDS: { [string]: string } = {
 	["travel.land"] = "rbxassetid://15674975792",
 	["guide.step"] = "rbxassetid://9116394876",
 	["guide.done"] = "rbxassetid://15675016548",
+	["world.shard"] = "rbxassetid://15675062723",
+	["world.capsule"] = "rbxassetid://15675016548",
+	["world.bounce"] = "rbxassetid://15675055424",
+	["world.lift"] = "rbxassetid://15675012262",
+	["world.pop"] = "rbxassetid://9114176192",
+	["world.launch"] = "rbxassetid://15675028888",
+	["world.slide"] = "rbxassetid://15675028888",
+	["world.speed"] = "rbxassetid://15675012262",
+	["world.bell"] = "rbxassetid://17208204604",
+	["world.splash"] = "rbxassetid://9114176192",
+	["world.rustle"] = "rbxassetid://9114518077",
+	["world.lantern"] = "rbxassetid://15675059323",
+	["world.hello"] = "rbxassetid://9116394876",
+	["world.hop"] = "rbxassetid://15675055424",
+	["world.talk"] = "rbxassetid://9116394876",
+	["world.quest"] = "rbxassetid://15675037413",
+	["world.questDone"] = "rbxassetid://15675043410",
+	["world.item"] = "rbxassetid://9112752910",
 }
 
 for name, id in ASSET_IDS do

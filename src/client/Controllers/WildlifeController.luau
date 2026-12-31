@@ -2,6 +2,11 @@
 -- Wild aliens that hop around near their home, only on this client and only as decor: no Humanoid, no
 -- collisions, not catchable. Zones are parts tagged "WildZone" in the current site, numbers in Config/Wildlife.
 -- At most Wildlife.numbers.maxActive live at once; far ones move less often and lose their small face parts.
+-- The attribute Act of a zone says what its aliens do together:
+--   roam   everyone for itself (default)        swim   on the water; the zone lies at the surface
+--   herd   they wander as a group               float  they ride in glass bubbles over the ground
+--   tag    they chase each other                path   one after another along the attribute Path (a slide)
+--   sit    they stay where they are, on hats and decks: the zone lies up there
 -- Start it after SpotController and LightingController.
 
 local CollectionService = game:GetService("CollectionService")
@@ -18,6 +23,7 @@ local State = require(script.Parent.Parent.State)
 local AlienModels = require(script.Parent.Parent.Util.AlienModels)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local AudioController = require(script.Parent.AudioController)
 local SpotController = require(script.Parent.SpotController)
 
@@ -30,8 +36,14 @@ local DETAIL_RANGE = 55 -- farther away cheeks, glints and teeth are hidden
 local GROUND_EVERY = 0.16
 local STEP_UP, STEP_DOWN = 2.6, 4 -- studs; more is a wall or an edge
 local FLAT_ENOUGH = 0.6 -- Y of the ground normal
-local SPAWN_CLEAR = 26 -- never pops up in plain sight closer than this
+local SPAWN_CLEAR = 26 -- never pops up closer than this
+local SPAWN_SEEN = 48 -- in front of the camera only beyond this, it rises out of the ground there
+local SETTLE_SECONDS = 5 -- after a landing or a long jump the place fills up at once
+local SETTLE_CLEAR = 13
+local RETRY_SECONDS = 1.5 -- a zone without a free place waits
 local SPARE_PER_SPECIES = 2
+local FILL_SECONDS = 0.15 -- between two scans while the neighbourhood is still empty
+local BUBBLE = Color3.fromRGB(206, 240, 255)
 local HELLO_EVERY = 1.5 -- seconds between two voices, whoever they belong to
 local SLOW_FRAME, FAST_FRAME = 1 / 35, 1 / 45
 local TURN_SPEED = 7
@@ -41,10 +53,28 @@ local DETAILS: { [string]: boolean } = {
 	Medal = true, Bud = true, ScarfStripe = true, EarInner = true,
 }
 
-type Mood = "idle" | "walk" | "look" | "wave" | "follow" | "flee"
+type Mood = "idle" | "hop" | "walk" | "look" | "wave" | "follow" | "flee"
 type Piece = { part: BasePart, offset: CFrame, size: Vector3, eye: boolean, arm: boolean, hinge: Vector3 }
 type Body = { species: string, model: Model, pieces: { Piece }, parts: { BasePart }, details: { BasePart }, lift: number, height: number, hasArm: boolean }
-type Zone = { part: BasePart, center: Vector3, radius: number, count: number, spotId: string?, listed: string?, distance: number, living: number }
+type Zone = {
+	part: BasePart,
+	center: Vector3,
+	radius: number,
+	count: number,
+	spotId: string?,
+	listed: string?,
+	act: Wildlife.Act,
+	way: Wildlife.Way?,
+	speed: number?,
+	distance: number,
+	living: number,
+	herd: Vector3, -- where the herd grazes now
+	herdUntil: number,
+	chaser: any, -- the Wild that is "it"
+	safeUntil: number, -- nobody can be caught before
+	roundEnds: number,
+	retryAt: number,
+}
 type Wild = {
 	body: Body,
 	motion: string,
@@ -67,6 +97,8 @@ type Wild = {
 	blinkAt: number,
 	closed: boolean,
 	detailed: boolean,
+	bubble: Part?,
+	travelled: number, -- studs along the way of its zone
 }
 
 local localPlayer = Players.LocalPlayer :: Player
@@ -84,10 +116,15 @@ local slow = false
 local calm = false
 local building = false
 local viewer = Vector3.zero
+local lastViewer = Vector3.zero
+local settleUntil = 0
 local hasBody = false
 local serial = 0
 local wilds: { Wild } = {}
 local zones: { Zone } = {}
+local known: { [BasePart]: Zone } = {}
+local knownSite = ""
+local bubbles: { Part } = {} -- spare ones
 local anchors: { Vector3 } = {}
 local spare: { [string]: { Body } } = {}
 local moveParts: { BasePart } = {}
@@ -185,6 +222,14 @@ local function remove(index: number)
 	setBlink(wild, false)
 	setDetails(wild, true)
 	wild.body.model.Parent = nil
+	if wild.bubble then
+		wild.bubble.Parent = nil
+		table.insert(bubbles, wild.bubble)
+		wild.bubble = nil
+	end
+	if wild.zone.chaser == wild then
+		wild.zone.chaser = nil
+	end
 	local pool = spare[wild.body.species]
 	if pool == nil then
 		pool = {}
@@ -237,15 +282,41 @@ local function isWatched(position: Vector3): boolean
 	return offset.Magnitude > 0.1 and offset.Unit:Dot(camera.CFrame.LookVector) > 0.4
 end
 
+-- Is there water under this point of a swimming zone? Its centre lies at the surface.
+local function isWet(zone: Zone, x: number, z: number): boolean
+	return workspace:Raycast(Vector3.new(x, zone.center.Y + 3, z), Vector3.new(0, -4.4, 0), groundParams) == nil
+end
+
+-- Height at which an alien of this zone stands, swims or floats at a point.
+local function levelAt(zone: Zone, x: number, z: number): number?
+	if zone.act == "swim" then
+		return if isWet(zone, x, z) then zone.center.Y else nil
+	elseif zone.act == "sit" then
+		return groundAt(x, zone.center.Y, z, 9, 5)
+	end
+	local y = groundAt(x, zone.center.Y, z, 14, 26)
+	if y and zone.act == "float" then
+		return y + random:NextNumber(N.floatHeight[1], N.floatHeight[2])
+	end
+	return y
+end
+
 -- A place in the zone to appear at, or nil if none was found this time.
 local function birthplace(zone: Zone): Vector3?
+	if zone.way then
+		local start = zone.way.points[1]
+		return if (start - viewer).Magnitude > 12 or not isWatched(start) then start else nil
+	end
 	for _ = 1, 6 do
 		local x, z = randomIn(zone)
-		local y = groundAt(x, zone.center.Y, z, 14, 26)
+		if zone.act == "herd" then -- the others wait there
+			x, z = zone.herd.X + random:NextNumber(-1, 1) * N.herdRadius, zone.herd.Z + random:NextNumber(-1, 1) * N.herdRadius
+		end
+		local y = levelAt(zone, x, z)
 		if y and isFree(x, z, nil) then
 			local position = Vector3.new(x, y, z)
 			local distance = (position - viewer).Magnitude
-			if distance > SPAWN_CLEAR and (distance > MIDDLE or not isWatched(position)) then
+			if distance > (if clock < settleUntil then SETTLE_CLEAR else SPAWN_CLEAR) and (clock < settleUntil or distance > SPAWN_SEEN or not isWatched(position)) then
 				return position
 			end
 		end
@@ -279,12 +350,58 @@ local function setMood(wild: Wild, mood: Mood, seconds: number)
 end
 
 local function rest(wild: Wild)
-	setMood(wild, "idle", random:NextNumber(1.4, 5))
+	setMood(wild, "idle", if wild.zone.act == "roam" then random:NextNumber(1.2, 4) else random:NextNumber(0.6, 2.6))
+end
+
+-- Over water or in the air nothing is in the way but the shore.
+local function drift(wild: Wild): boolean
+	local zone = wild.zone
+	for _ = 1, 4 do
+		local x, z = randomIn(zone)
+		local goal = Vector3.new(x, wild.position.Y, z)
+		local free = isFree(x, z, wild)
+		if free and zone.act == "swim" then
+			local delta = goal - wild.position
+			for step = 1, 4 do
+				local point = wild.position + delta * (step / 4)
+				free = free and isWet(zone, point.X, point.Z)
+			end
+		elseif free then
+			free = wayTo(wild, x, z) ~= nil
+		end
+		if free then
+			wild.goal = goal
+			setMood(wild, "walk", 14)
+			return true
+		end
+	end
+	return false
 end
 
 local function wander(wild: Wild)
+	local zone = wild.zone
+	if zone.act == "sit" then
+		-- Turns a little and hops for joy.
+		wild.yaw = wrapAngle(wild.yaw + random:NextNumber(-0.5, 0.5))
+		setMood(wild, if random:NextNumber() < 0.35 then "hop" else "idle", random:NextNumber(1.5, 4))
+		return
+	elseif zone.act == "swim" or zone.act == "float" then
+		if not drift(wild) then
+			rest(wild)
+		end
+		return
+	end
+	if zone.act == "herd" and clock >= zone.herdUntil then
+		local x, z = randomIn(zone)
+		zone.herd = Vector3.new(x, zone.center.Y, z)
+		zone.herdUntil = clock + random:NextNumber(N.herdSeconds[1], N.herdSeconds[2])
+	end
 	for _ = 1, 3 do
-		local x, z = randomIn(wild.zone)
+		local x, z = randomIn(zone)
+		if zone.act == "herd" then
+			local angle, reach = random:NextNumber(0, 2 * math.pi), N.herdRadius * math.sqrt(random:NextNumber())
+			x, z = zone.herd.X + math.sin(angle) * reach, zone.herd.Z + math.cos(angle) * reach
+		end
 		if isFree(x, z, wild) then
 			local goal = wayTo(wild, x, z)
 			if goal then
@@ -332,6 +449,17 @@ local function notice(wild: Wild)
 		return
 	end
 	local distance = flatDistance(wild.position, viewer)
+	local act = wild.zone.act
+	if act == "path" or (act == "tag" and distance >= N.shy) then
+		return -- too busy
+	elseif act == "sit" or act == "swim" or act == "float" then
+		if distance < N.notice and clock >= wild.reactAt then
+			wild.reactAt = clock + N.reactEvery * random:NextNumber(0.6, 1.2)
+			setMood(wild, "wave", 2.6)
+			say(wild, "world.hello", 0.7)
+		end
+		return
+	end
 	if distance < N.shy and wild.mood ~= "flee" then
 		flee(wild, viewer)
 	elseif distance < N.notice and clock >= wild.reactAt and (wild.mood == "idle" or wild.mood == "walk") then
@@ -371,6 +499,11 @@ local function goTo(wild: Wild, target: Vector3, speed: number, deltaTime: numbe
 	end
 	local step = delta.Unit * math.min(left, speed * deltaTime)
 	local x, z = wild.position.X + step.X, wild.position.Z + step.Z
+	local act = wild.zone.act
+	if act == "swim" or act == "float" then
+		wild.position = Vector3.new(x, wild.position.Y, z)
+		return true
+	end
 	if clock >= wild.groundAt then
 		wild.groundAt = clock + GROUND_EVERY
 		local ahead = delta.Unit * math.min(left, 0.8)
@@ -385,16 +518,120 @@ local function goTo(wild: Wild, target: Vector3, speed: number, deltaTime: numbe
 	return true
 end
 
+-- Down the slide, away for a moment, and again from the top.
+local function slideAlong(wild: Wild, line: Wildlife.Way, deltaTime: number): number
+	if wild.travelled >= line.length then
+		wild.shown = math.max(0, wild.shown - deltaTime * 6)
+		if wild.shown <= 0 and clock >= wild.moodUntil then
+			wild.travelled = 0
+			wild.position = line.points[1]
+		end
+		return 1
+	end
+	wild.travelled += (wild.zone.speed or N.pathSpeed) * (if calm then 0.6 else 1) * deltaTime
+	local position, direction = Wildlife.along(line, wild.travelled)
+	wild.position = position
+	wild.yaw = math.atan2(-direction.X, -direction.Z)
+	if wild.travelled >= line.length then
+		setMood(wild, "idle", random:NextNumber(0.5, 3))
+	end
+	return 1.4
+end
+
+local function inZone(wild: Wild, x: number, z: number): (number, number)
+	local center = wild.zone.center
+	local dx, dz = x - center.X, z - center.Z
+	local reach = math.sqrt(dx * dx + dz * dz)
+	if reach > wild.zone.radius then
+		dx, dz = dx / reach * wild.zone.radius, dz / reach * wild.zone.radius
+	end
+	return center.X + dx, center.Z + dz
+end
+
+-- One is "it" and runs after the nearest, the others run away. Returns the liveliness, or nil during a break.
+local function playTag(wild: Wild, gait: Wildlife.Gait, deltaTime: number): number?
+	local zone = wild.zone
+	if clock >= zone.roundEnds then
+		if clock < zone.roundEnds + N.tagBreak then
+			return nil
+		end
+		zone.roundEnds = clock + N.tagSeconds
+		zone.safeUntil = clock + 1
+		zone.chaser = wild
+	end
+	if zone.chaser == nil then
+		zone.chaser = wild
+	end
+	if zone.chaser == wild then
+		local prey: Wild? = nil
+		local best = math.huge
+		for _, other in wilds do
+			local distance = if other ~= wild and other.zone == zone then flatDistance(other.position, wild.position) else math.huge
+			if distance < best then
+				prey, best = other, distance
+			end
+		end
+		if prey == nil then
+			return nil
+		end
+		if clock < zone.safeUntil then
+			faceTo(wild, prey.position, deltaTime)
+			return 1.6 -- hops on the spot: "I am it!"
+		end
+		if best < N.tagReach then
+			zone.chaser = prey
+			zone.safeUntil = clock + 1.2
+			if (wild.position - viewer).Magnitude < 40 then
+				say(prey, "world.hop", 0.5)
+			end
+			return 1.6
+		end
+		goTo(wild, prey.position, gait.flee * 0.75, deltaTime)
+		return gait.bob * 1.3
+	end
+	local chaser = zone.chaser :: Wild
+	local distance = flatDistance(chaser.position, wild.position)
+	if distance > 13 then
+		faceTo(wild, chaser.position, deltaTime)
+		return 1.2
+	end
+	if clock >= wild.moodUntil or flatDistance(wild.goal, wild.position) < 1 then
+		wild.moodUntil = clock + 0.7
+		local away = Vector3.new(wild.position.X - chaser.position.X, 0, wild.position.Z - chaser.position.Z)
+		away = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
+		local turned = CFrame.Angles(0, random:NextNumber(-0.9, 0.9), 0) * away
+		local x, z = inZone(wild, wild.position.X + turned.X * 10, wild.position.Z + turned.Z * 10)
+		wild.goal = Vector3.new(x, wild.position.Y, z)
+	end
+	if not goTo(wild, wild.goal, gait.flee * 0.68, deltaTime) then
+		local x, z = randomIn(zone)
+		wild.goal = Vector3.new(x, wild.position.Y, z)
+		wild.moodUntil = clock + 0.7
+	end
+	return gait.bob * 1.3
+end
+
 -- One step of the state machine. Returns how lively it moves right now.
 local function behave(wild: Wild, deltaTime: number): number
 	local gait = N.gaits[wild.motion] or N.gaits.wobble
+	local act = wild.zone.act
+	if act == "path" and wild.zone.way then
+		return slideAlong(wild, wild.zone.way, deltaTime)
+	end
 	if not wild.leaving then
 		notice(wild)
+	end
+	if act == "tag" and wild.mood ~= "flee" and not wild.leaving then
+		local lively = playTag(wild, gait, deltaTime)
+		if lively then
+			return lively
+		end
 	end
 	local over = clock >= wild.moodUntil
 	local mood = wild.mood
 	if mood == "walk" then
-		if over or not goTo(wild, wild.goal, gait.walk, deltaTime) then
+		local speed = if act == "swim" then N.swimSpeed elseif act == "float" then N.floatSpeed else gait.walk
+		if over or not goTo(wild, wild.goal, speed, deltaTime) then
 			rest(wild)
 			return 0.7
 		end
@@ -427,7 +664,7 @@ local function behave(wild: Wild, deltaTime: number): number
 	if over then
 		wander(wild)
 	end
-	return 0.7
+	return if mood == "hop" then 1.7 else 0.7
 end
 
 -- Drawing -----------------------------------------------------------------------------------
@@ -451,6 +688,18 @@ local function draw(wild: Wild)
 		root *= CFrame.Angles(0, 0, 0.12) -- a still, friendly tilt
 	end
 	root *= CFrame.new(0, body.lift, 0)
+	local act = wild.zone.act
+	if act == "swim" then
+		root *= CFrame.new(0, -body.height * 0.3 + (if calm then 0 else math.sin(time * 1.7) * 0.18), 0)
+	elseif act == "float" then
+		local rise = if calm then 0 else math.sin(time * 0.6) * 1.1
+		root = CFrame.new(0, rise, 0) * root
+		local bubble = wild.bubble
+		if bubble then
+			table.insert(moveParts, bubble)
+			table.insert(moveFrames, CFrame.new(wild.position + Vector3.new(0, rise + body.height * 0.5, 0)))
+		end
+	end
 	local stretch = Vector3.new(2 - squash, squash, 2 - squash)
 	for _, piece in body.pieces do
 		local offset = piece.offset
@@ -467,10 +716,42 @@ end
 
 -- Population --------------------------------------------------------------------------------
 
+local function readZone(part: BasePart): Zone
+	local radius = part:GetAttribute("Radius")
+	local count = part:GetAttribute("Count")
+	local spotId, listed = part:GetAttribute("SpotId"), part:GetAttribute("Species")
+	local speed = part:GetAttribute("Speed")
+	local act = Wildlife.act(part:GetAttribute("Act"))
+	local line = if act == "path" then Wildlife.way(part:GetAttribute("Path")) else nil
+	return {
+		part = part,
+		center = part.Position,
+		radius = if type(radius) == "number" then math.clamp(radius, 3, 80) else N.defaultRadius,
+		count = if type(count) == "number" then math.clamp(math.floor(count), 0, 8) else N.defaultCount,
+		spotId = if type(spotId) == "string" then spotId else nil,
+		listed = if type(listed) == "string" and listed ~= "" then listed else nil,
+		act = if act == "path" and line == nil then "roam" else act,
+		way = line,
+		speed = if type(speed) == "number" then speed else nil,
+		distance = 0,
+		living = 0,
+		herd = part.Position,
+		herdUntil = 0,
+		chaser = nil,
+		safeUntil = 0,
+		roundEnds = 0,
+		retryAt = 0,
+	}
+end
+
 local function readZones()
 	table.clear(zones)
 	table.clear(anchors)
 	local siteId = State.getSite()
+	if siteId ~= knownSite then
+		knownSite = siteId
+		table.clear(known)
+	end
 	local site = Sites.byId[siteId]
 	local world = workspace:FindFirstChild("World")
 	local folder = world and world:FindFirstChild(siteId)
@@ -482,20 +763,14 @@ local function readZones()
 		if not part:IsA("BasePart") or not part:IsDescendantOf(folder) then
 			continue
 		end
-		local radius = part:GetAttribute("Radius")
-		local count = part:GetAttribute("Count")
-		local spotId, listed = part:GetAttribute("SpotId"), part:GetAttribute("Species")
-		local reach = if type(radius) == "number" then math.clamp(radius, 6, 80) else N.defaultRadius
-		table.insert(zones, {
-			part = part,
-			center = part.Position,
-			radius = reach,
-			count = if type(count) == "number" then math.clamp(math.floor(count), 0, 6) else N.defaultCount,
-			spotId = if type(spotId) == "string" then spotId else nil,
-			listed = if type(listed) == "string" and listed ~= "" then listed else nil,
-			distance = math.max(0, flatDistance(part.Position, viewer) - reach),
-			living = 0,
-		})
+		local zone = known[part]
+		if zone == nil then
+			zone = readZone(part)
+			known[part] = zone
+		end
+		zone.distance = math.max(0, flatDistance(zone.center, viewer) - zone.radius)
+		zone.living = 0
+		table.insert(zones, zone)
 	end
 	table.sort(zones, function(a: Zone, b: Zone): boolean
 		return a.distance < b.distance
@@ -514,6 +789,7 @@ local function spawnWild(zone: Zone, species: string, isGuest: boolean)
 	local body = if position then makeBody(species) else nil
 	building = false
 	if position == nil or body == nil then
+		zone.retryAt = clock + RETRY_SECONDS
 		return
 	end
 	serial += 1
@@ -539,9 +815,23 @@ local function spawnWild(zone: Zone, species: string, isGuest: boolean)
 		blinkAt = clock + random:NextNumber(1, 4),
 		closed = false,
 		detailed = true,
+		bubble = nil,
+		travelled = 0,
 	}
+	if zone.act == "float" then
+		local bubble = table.remove(bubbles) or Fx.ball("WildBubble", 1, BUBBLE, Enum.Material.Glass)
+		bubble.Size = Vector3.one * body.height * 1.75
+		bubble.Transparency = 0.7
+		bubble.Parent = Fx.folder()
+		wild.bubble = bubble
+	elseif zone.way then
+		-- Waits out of sight, so that they do not all start at once.
+		wild.moodUntil = clock + random:NextNumber(0, 4)
+		wild.travelled = zone.way.length
+	end
 	table.insert(wilds, wild)
 	draw(wild)
+	body.model:AddTag("SP_Living") -- counted by tools/liveliness.py
 	body.model.Parent = Fx.folder()
 end
 
@@ -550,8 +840,47 @@ local function readSpeed()
 	calm = Motion.isReduced()
 end
 
+local function wantedIn(zone: Zone, night: boolean): number
+	return if night then math.ceil(zone.count * N.nightShare) else zone.count
+end
+
+-- Everybody is out: the farthest one goes home when a zone right here is still empty.
+local function makeRoom(night: boolean)
+	local lacking = false
+	for _, zone in zones do
+		if zone.distance > N.makeRoom / 2 then
+			break
+		end
+		lacking = lacking or zone.living < wantedIn(zone, night)
+	end
+	if not lacking then
+		return
+	end
+	local farthest: Wild? = nil
+	local best = N.makeRoom
+	for _, wild in wilds do
+		if wild.leaving then
+			return -- one at a time
+		end
+		local distance = (wild.position - viewer).Magnitude
+		if distance > best then
+			farthest, best = wild, distance
+		end
+	end
+	if farthest then
+		farthest.leaving = true
+	end
+end
+
 local function scan()
 	readSpeed()
+	if (viewer - lastViewer).Magnitude > 50 then
+		settleUntil = clock + SETTLE_SECONDS
+		for _, zone in zones do
+			zone.retryAt = 0
+		end
+	end
+	lastViewer = viewer
 	readZones()
 	local night = State.isNight()
 	local siteId = State.getSite()
@@ -559,18 +888,11 @@ local function scan()
 
 	local living, guests = 0, 0
 	for _, wild in wilds do
-		-- The list of zones is new on every scan; the part tells which one it is.
-		local zone: Zone? = nil
-		for _, candidate in zones do
-			if candidate.part == wild.zone.part then
-				zone = candidate
-			end
-		end
-		if zone == nil or (wild.position - viewer).Magnitude > N.cullRange then
+		local zone = wild.zone
+		if known[zone.part] ~= zone or not zone.part:IsDescendantOf(workspace) or (wild.position - viewer).Magnitude > N.cullRange then
 			wild.leaving = true
 			continue
 		end
-		wild.zone = zone
 		local welcome = if wild.guest
 			then Wildlife.guest(siteId, zone.spotId, night) == wild.body.species
 			else table.find(Wildlife.species(siteId, zone.spotId, zone.listed, night), wild.body.species) ~= nil
@@ -588,20 +910,26 @@ local function scan()
 	end
 
 	-- One new alien per scan at most, for the nearest zone that lacks one.
-	if building or #wilds >= limit then
+	if building then
 		return
 	end
+	if #wilds >= limit then
+		makeRoom(night)
+		return
+	end
+	nextScan = clock + (if clock < settleUntil then 0 else FILL_SECONDS)
 	for _, zone in zones do
 		if zone.distance > N.spawnRange then
 			break
+		elseif clock < zone.retryAt then
+			continue
 		end
 		local visitor = if guests == 0 then Wildlife.guest(siteId, zone.spotId, night) else nil
 		if visitor then
 			task.spawn(spawnWild, zone, visitor, true)
 			return
 		end
-		local wanted = if night then math.ceil(zone.count * N.nightShare) else zone.count
-		if zone.living < wanted then
+		if zone.living < wantedIn(zone, night) then
 			local list = Wildlife.species(siteId, zone.spotId, zone.listed, night)
 			if #list > 0 then
 				task.spawn(spawnWild, zone, list[random:NextInteger(1, #list)], false)
@@ -690,7 +1018,7 @@ function WildlifeController.start()
 		return
 	end
 	started = true
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Wildlife", onFrame))
 end
 
 return WildlifeController

@@ -2,6 +2,8 @@
 
   python tools/shots.py OUT_DIR DEVICE ui      every UI preview           (DEVICE: default or a simulator id such as iphone_14)
   python tools/shots.py OUT_DIR DEVICE menu[:a,b]   the menus with a well-filled test profile
+  python tools/shots.py OUT_DIR DEVICE event[:a,b] the displays of world events, residents, capsules and secret spots, all
+                                               set off by the real server
   python tools/shots.py OUT_DIR DEVICE world   the check shots of docs/welt/pompom_meadow.md
   python tools/shots.py OUT_DIR DEVICE world:night   the same at night (day, night, event)
 """
@@ -44,6 +46,48 @@ local day = math.floor(workspace:GetServerTimeNow() / 86400)
 dev:InvokeServer("set", "quests", { day = day, list = { { id = "catch_20", progress = 17, claimed = false }, { id = "rare_3", progress = 3, claimed = false }, { id = "sell_20", progress = 20, claimed = true } } })
 return "seeded " .. #backpack
 """
+# Each one is run on the client; the sentence it returns is printed. `press` uses the button a player would use.
+EVENT_LIB = """
+local RS = game.ReplicatedStorage
+local dev, client = RS:WaitForChild("DevBridge", 10), RS:WaitForChild("DevClient", 10)
+local me = game.Players.LocalPlayer
+local function debug(...) return dev:InvokeServer(...) end
+local function call(...) return client:Invoke("call", ...) end
+local function go(position, seconds)
+	me:RequestStreamAroundAsync(position, 3)
+	debug("place", position) task.wait(seconds or 1.5)
+end
+local function beside(id)
+	for _, item in debug("tagged", "Resident", "ResidentId") do
+		if item.value == id then go(item.position + Vector3.new(5, 2, 0), 2) return end
+	end
+	error("no resident " .. id)
+end
+-- The pill itself is not in the pictures: screen_capture leaves out billboards that are always on top.
+local function press()
+	for _, prompt in workspace:GetDescendants() do
+		if prompt:IsA("ProximityPrompt") and prompt.Name == "Talk" and prompt.Parent:IsA("Attachment")
+			and (prompt.Parent.WorldPosition - me.Character:GetPivot().Position).Magnitude < 9 then
+			prompt:InputHoldBegin() task.wait(0.1) prompt:InputHoldEnd() task.wait(0.8)
+			return
+		end
+	end
+	error("nobody to talk to")
+end
+"""
+EVENTS = {
+    "meteor": 'go(Vector3.new(0, 5, 78)) debug("meteor") task.wait(1.2) local v = call("Controllers/MeteorController", "getView") return v and v.phase or "NO SHOWER"',
+    "falling": 'task.wait(20) local v = call("Controllers/MeteorController", "getView") return v and v.phase or "NO SHOWER"',
+    "sighting": 'go(Vector3.new(0, 5, 78)) debug("sighting", "hummbo") task.wait(1.2) local v = call("Controllers/SightingController", "getActive") return v and v.district or "NO SIGHTING"',
+    "offer": 'debug("set", "residents", {}) beside("sprinkles") press() return "offer"',
+    "accepted": 'local gui = me.PlayerGui.StarPals_Dialogue call("UI/Dialogue", "confirm") task.wait(1.5) return "open " .. tostring(gui.Enabled)',
+    "running": 'press() return "running"',
+    "ready": 'call("UI/Dialogue", "close") task.wait(0.4) local r = debug("get").residents r.sprinkles.progress = 3 debug("set", "residents", r) task.wait(0.6) press() return "ready"',
+    "claimed": 'call("UI/Dialogue", "confirm") task.wait(1.5) return "claimed " .. tostring(debug("get").residents.sprinkles.claimed)',
+    "pip": 'beside("captain_gill") press() return "captain"',
+    "capsule": 'call("UI/Dialogue", "close") local list require(me.PlayerScripts.StarPals.Net).on("Shard.Sync", function(_, _, open) list = open end) debug("resync") task.wait(1) go(list[1].position + Vector3.new(0, 3, 0), 1.3) return #list .. " capsules"',
+    "secret": 'task.wait(2) debug("set", "stamps", {}) debug("standAt", "meadow_grotto") task.wait(1.6) return tostring(debug("get").stamps.meadow_grotto)',
+}
 CAMERAS = {
     "arrival": ([-1.5, 9.5, 91.9], [8, 14, 0]),
     "pond": ([29, 8, -13], [66, 2, -23]),
@@ -126,6 +170,12 @@ def main() -> None:
                 if name in WINDOWS:
                     client(f'game.ReplicatedStorage:WaitForChild("DevClient"):Invoke("call", "UI/Windows", "close", "{WINDOWS[name]}")')
                 time.sleep(0.6 if name not in ("new", "legendary") else 2.5)
+        elif kind == "event":
+            client(EVENT_LIB + 'call("Controllers/GuideController", "skip") task.wait(1) debug("set", "stardust", 740) debug("set", "stats", { catches = 17, flees = 2, playtime = 1000, sold = 9 })')
+            time.sleep(1)
+            for name in option.split(",") if option else EVENTS:
+                print(name, "->", client(EVENT_LIB + EVENTS[name]))
+                camera.shoot(name)
         else:
             client(bridge + f'dev:InvokeServer("sky", {SKY[option or "day"]})')
             time.sleep(12 if option in ("night", "event") else 5)

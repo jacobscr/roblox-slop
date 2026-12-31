@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
 local LightingController = require(script.Parent.LightingController)
@@ -588,7 +589,7 @@ function ReactiveController.start()
 	end
 	LightingController.moodChanged:Connect(onMood)
 	onMood(LightingController.getMood())
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Reactive", onFrame))
 end
 
 return ReactiveController

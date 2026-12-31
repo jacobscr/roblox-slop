@@ -18,6 +18,7 @@ local Types = require(Shared.Types)
 
 local State = require(script.Parent.Parent.State)
 local Request = require(script.Parent.Parent.Util.Request)
+local HiddenSpotController = require(script.Parent.Parent.Controllers.HiddenSpotController)
 local AlienCard = require(script.Parent.AlienCard)
 local AlienPane = require(script.Parent.AlienPane)
 local Celebrate = require(script.Parent.Celebrate)
@@ -328,8 +329,10 @@ local function drawSection(section: Section, spotId: string)
 	local spot = Sites.spots.byId[spotId]
 	local found, total = Index.spotProgress(profile.index, spotId)
 	local reward = Strings.get("book.reward.short", { amount = Format.commas(Economy.indexRewards.spots[spotId]) })
-	drawReward(section.reward, "spot:" .. spotId, spot.name, found, total, Strings.get("book.reward", { reward = reward }))
-	local pool = sortedPool(spotId)
+	local secret = not HiddenSpotController.shouldMark(spotId)
+	local name = if secret then Strings.get("hidden.unknown") else spot.name
+	drawReward(section.reward, "spot:" .. spotId, name, found, total, Strings.get("book.reward", { reward = reward }))
+	local pool = if secret then {} else sortedPool(spotId)
 	for order, alien in pool do
 		local card = section.cards[order]
 		if card == nil then
@@ -386,8 +389,13 @@ draw = function()
 		})
 		drawReward(siteReward, "site:" .. site, def.name, siteFound, siteTotal, Strings.get("book.reward", { reward = reward }))
 	end
-	for index, spotId in def.spots do
-		drawSection(sections[index], spotId)
+	for index, section in sections do
+		local spotId = def.spots[index]
+		section.reward.root.Visible = spotId ~= nil
+		section.grid.Visible = spotId ~= nil and HiddenSpotController.shouldMark(spotId)
+		if spotId then
+			drawSection(section, spotId)
+		end
 	end
 	drawPane()
 	-- The focus belongs on the picked card: gaining it picks a card, so any other place would change the choice.
@@ -478,8 +486,10 @@ local function build()
 	Kit.onLayout(function()
 		whole.root.LayoutOrder = if Kit.isSmall() and not whole.button.root.Visible then 100 else 1
 	end)
-	for index = 1, 2 do
-		sections[index] = newSection(scroller, index * 10)
+	for _, def in Sites.list do
+		for index = #sections + 1, #def.spots do
+			sections[index] = newSection(scroller, index * 10)
+		end
 	end
 	pane = AlienPane.new(right, false, function() end)
 end
@@ -506,7 +516,7 @@ end
 
 function Book.start()
 	State.changed:Connect(function(key: string)
-		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "odds" or key == "conditions") then
+		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "odds" or key == "conditions") then
 			draw()
 		end
 	end)

@@ -1,0 +1,140 @@
+"""Is something going on everywhere? Measures the rule of docs/KONZEPT.md ("Lebendigkeits-Regel") in a playtest.
+
+  python tools/liveliness.py            all points of the 60 stud grid (several minutes)
+  python tools/liveliness.py quick      every third point
+  python tools/liveliness.py paths      every 40 studs along the paths instead of the grid
+  python tools/liveliness.py --write    also writes the table into docs/testergebnisse.md
+
+A point is fine with 5 living beings in sight within 70 studs, 8 other moving things in sight and something that
+answers to the player within 30 studs.
+"""
+
+import json
+import re
+import sys
+import time
+
+from server_plan import CLEAN, HELPERS, PROFILE, warnings
+from sync import ROOT, Studio, push, read
+
+STEP, WAIT, CHUNK = 60, 3.4, 12
+MARK = ("<!-- liveliness -->", "<!-- /liveliness -->")
+# Grid points on which a player can walk, from the built world. The same test as MeadowBustle.walkable.
+WALKABLE = """
+local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
+local good, text = pcall(function()
+	local Kit, Plan = require(copy.Kit), require(copy.MeadowPlan)
+	local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.FilterDescendantsInstances = { workspace.Terrain }
+	local list = {}
+	local function try(x, z)
+		if Kit.borderDistance(Plan.BORDER, x, z) > -9 then return end
+		local hit = workspace:Raycast(Vector3.new(x, 120, z), Vector3.new(0, -200, 0), params)
+		if hit and hit.Normal.Y >= 0.82 and hit.Position.Y >= Plan.WATER_TOP + 0.4 then table.insert(list, { math.round(x), math.round(z) }) end
+	end
+	if MODE == "paths" then
+		for _, path in Plan.PATHS do
+			local left = 0
+			for index = 1, #path.points - 1 do
+				local a, b = path.points[index], path.points[index + 1]
+				local t = left
+				while t < (b - a).Magnitude do local p = a + (b - a).Unit * t try(p.X, p.Y) t += 40 end
+				left = t - (b - a).Magnitude
+			end
+		end
+	else
+		for column = -5, 5 do for row = -5, 5 do
+			try(column * 60, (if column % 2 == 0 then row else -row) * 60) -- a snake, so that every step is short
+		end end
+	end
+	return game:GetService("HttpService"):JSONEncode(list)
+end)
+copy:Destroy()
+return text
+"""
+
+
+def district(x: float, z: float) -> str:
+    if x > 110 and -185 < z < 125:
+        return "Sugar Lake"
+    if x > 100 and z <= -120:
+        return "Bubble Falls"
+    if z < -120:
+        return "Pompom Forest"
+    if z > 128:
+        return "Pinwheel Fields"
+    return "Mushroom Hill" if x < -105 else "Village"
+
+
+def problems(p: dict) -> list:
+    found = []
+    if p["livingSeen"] < 5:
+        found.append(f"{p['livingSeen']} Lebewesen (nah {p['living']})")
+    if p["movingSeen"] < 8:
+        found.append(f"{p['movingSeen']} bewegt (nah {p['moving']})")
+    if p["answer"] > 30:
+        found.append(f"{p['answer']} Studs bis {p['kind']}")
+    return found
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    mode = next((a for a in sys.argv[1:] if not a.startswith("--")), "grid")
+    studio = Studio()
+    points, costs, log = [], [], []
+    try:
+        grid = json.loads(studio.run(f'local MODE = "{mode}"\n' + WALKABLE))
+        if mode == "quick":
+            grid = grid[::3]
+        push(studio, HELPERS, [])
+        studio.run(f'game.ServerStorage:SetAttribute("TestProfileKey", "{PROFILE}")')
+        studio.call("start_stop_play", {"is_start": True, "studio_id": studio.studio_id})
+        time.sleep(9)
+        for start in range(0, len(grid), CHUNK):
+            part = grid[start : start + CHUNK]
+            head = f"local WAIT = {WAIT}\nlocal POINTS = {{{','.join('{%s,%s}' % tuple(p) for p in part)}}}\n"
+            answer = json.loads(studio.run(head + read(ROOT / "tools" / "playtest" / "liveliness.luau"), "Client", 200))
+            points += answer["points"]
+            costs.append(answer["cost"])
+        log = [line for line in warnings(studio) if "[StarPals]" not in line or "error" in line.lower()]
+    finally:
+        studio.call("start_stop_play", {"is_start": False, "studio_id": studio.studio_id})
+        time.sleep(1)
+        print(studio.run(CLEAN))
+        studio.close()
+
+    text = [f"{len(points)} Prüfpunkte ({mode}), Regel: 5 Lebewesen in Sicht (70 Studs), 8 bewegte Dinge in Sicht, 30 Studs bis zur nächsten Reaktion.", ""]
+    text += ["| Viertel | Punkte | erfüllt | Lebewesen (Mittel, min) | Bewegtes (Mittel, min) | weitester Weg zu einer Reaktion |", "|---|---|---|---|---|---|"]
+    groups = {}
+    for p in points:
+        groups.setdefault(district(p["x"], p["z"]), []).append(p)
+    for name, group in sorted(groups.items()):
+        living, moving = [p["livingSeen"] for p in group], [p["movingSeen"] for p in group]
+        good = sum(not problems(p) for p in group)
+        text.append(
+            f"| {name} | {len(group)} | {good} | {sum(living) / len(living):.1f}, {min(living)} "
+            f"| {sum(moving) / len(moving):.1f}, {min(moving)} | {max(p['answer'] for p in group):.0f} |"
+        )
+    names = sorted({name for cost in costs for name in cost})
+    average = {n: sum(c[n]["average"] for c in costs) / len(costs) for n in names}
+    worst = {n: max(c[n]["worst"] for c in costs) for n in names}
+    text += ["", "Skriptzeit je Bild am PC: " + ", ".join(f"{n} {average[n]:.2f} ms (Spitze {worst[n]:.1f})" for n in names)
+             + f". **Zusammen {sum(average.values()):.2f} ms** (Grenze 4 ms)."]
+    bad = [p for p in points if problems(p)]
+    text += ["", "Unter der Regel: " + ("nichts." if not bad else "")]
+    text += [f"- ({p['x']}, {p['z']}) {district(p['x'], p['z'])}: {', '.join(problems(p))}" for p in bad]
+    print("\n".join(text))
+    for line in log:
+        print("console:", line)
+    if "--write" in sys.argv:
+        target = ROOT / "docs" / "testergebnisse.md"
+        old = target.read_text(encoding="utf-8")
+        block = MARK[0] + "\n" + "\n".join(text) + "\n" + MARK[1]
+        if MARK[0] in old:
+            new = re.sub(re.escape(MARK[0]) + ".*?" + re.escape(MARK[1]), lambda _: block, old, flags=re.S)
+        else:
+            new = old.rstrip() + "\n\n## Lebendigkeits-Regel, gemessen (tools/liveliness.py)\n" + block + "\n"
+        target.write_text(new, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

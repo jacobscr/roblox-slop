@@ -16,6 +16,7 @@ local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Request = require(script.Parent.Parent.Util.Request)
 local AudioController = require(script.Parent.AudioController)
 
@@ -87,6 +88,7 @@ local asking = false
 local askingCapsule = false
 local combo, comboUntil = 0, 0
 local popupWanted = true
+local capsuleToast = true
 
 local shardPool: { { BasePart } } = {}
 local capsulePool: { { BasePart } } = {}
@@ -448,13 +450,15 @@ local function openCapsule(item: Item)
 		AudioController.play("world.capsule")
 		AudioController.haptic("success")
 		local treat = Treats.byId[reply.treat]
-		State.showToast("success", "world.capsule", {
-			found = reply.found,
-			total = reply.total,
-			count = reply.count,
-			name = if treat then treat.name else "",
-		})
-		addPopup(reply.amount, getRoot())
+		if capsuleToast then
+			State.showToast("success", "world.capsule", {
+				found = reply.found,
+				total = reply.total,
+				count = reply.count,
+				name = if treat then treat.name else "",
+			})
+			addPopup(reply.amount, getRoot())
+		end
 		ShardController.capsuleFound:Fire({
 			treat = reply.treat,
 			count = reply.count,
@@ -619,6 +623,11 @@ function ShardController.setPopupEnabled(enabled: boolean)
 	end
 end
 
+-- false = the UI celebrates a capsule itself (capsuleFound).
+function ShardController.setCapsuleToast(enabled: boolean)
+	capsuleToast = enabled
+end
+
 function ShardController.start()
 	if started then
 		return
@@ -630,7 +639,7 @@ function ShardController.start()
 		addInfos(list)
 		nextScan = 0
 	end)
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Shard", onFrame))
 end
 
 return ShardController

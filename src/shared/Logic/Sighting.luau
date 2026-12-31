@@ -179,7 +179,7 @@ end
 
 -- Stardust for touching one impact when no ShardService hands out shards.
 function Sighting.meteorDust(shards: number, rocketTier: number): number
-	return shards * WorldEvents.meteor.dustPerShard * (Economy.rocketMult[rocketTier + 1] or 1)
+	return math.floor(shards * WorldEvents.meteor.dustPerShard * (Economy.worldMult[rocketTier + 1] or 1) + 0.5)
 end
 
 -- Hidden spots ----------------------------------------------------------------

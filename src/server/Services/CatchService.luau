@@ -74,6 +74,27 @@ local open: { [Player]: OpenCatch } = {}
 local nextPeekAt: { [Player]: number } = {}
 local forced: { [Player]: { alien: string, size: Types.SizeId?, shiny: boolean?, variant: boolean? } } = {}
 
+-- Rules of other services for single spots (sightings, hidden spots). None of these functions may yield.
+export type SpotRule = {
+	allow: ((player: Player, spotId: string) -> string?)?, -- an error code refuses the lure
+	luck: ((player: Player, spotId: string) -> number)?, -- added to the luck as source "hidden"
+	odds: ((player: Player, spotId: string, base: Types.OddsTable) -> Types.OddsTable?)?, -- nil = unchanged
+	-- last word on what was drawn; not asked for the very first catch of a player
+	settle: ((
+		player: Player,
+		spotId: string,
+		alien: string,
+		size: Types.SizeId,
+		shiny: boolean,
+		variant: boolean
+	) -> (string, Types.SizeId, boolean, boolean))?,
+}
+local rules: { SpotRule } = {}
+
+function CatchService.addRule(rule: SpotRule)
+	table.insert(rules, rule)
+end
+
 -- Studio tests only: decides what the player's next lure brings.
 function CatchService.forceNext(player: Player, alienId: string, size: Types.SizeId?, shiny: boolean?, variant: boolean?)
 	assert(RunService:IsStudio() and Aliens.byId[alienId], "forceNext: Studio and a known alien only")
@@ -162,6 +183,14 @@ local function begin(player: Player, spotId: unknown): any
 	if profile.site ~= spot.site or not WorldMap.isAtSpot(player, spotId) then
 		return { ok = false, error = "far" }
 	end
+	local spotLuck = 0
+	for _, rule in rules do
+		local refused = if rule.allow then rule.allow(player, spotId) else nil
+		if refused then
+			return { ok = false, error = refused }
+		end
+		spotLuck += if rule.luck then rule.luck(player, spotId) else 0
+	end
 	if InventoryService.isFull(profile) then
 		return { ok = false, error = "full" }
 	end
@@ -176,7 +205,7 @@ local function begin(player: Player, spotId: unknown): any
 	local stats = Stats.withFleeStreak(Stats.of(profile.gear, treat), profile.fleeStreak)
 	local conditions = ConditionService.getContext(spot.site)
 	local luck = Luck.total(
-		Luck.sources(stats, conditions.weather, buddyNear(player), Index.completedSites(profile.claimed))
+		Luck.sources(stats, conditions.weather, buddyNear(player), Index.completedSites(profile.claimed), spotLuck)
 	)
 	local ctx: Types.CatchContext = { luck = luck, night = conditions.night, weather = conditions.weather }
 
@@ -184,7 +213,16 @@ local function begin(player: Player, spotId: unknown): any
 	if isFirst then
 		alienId, size, shiny, variant = Roll.firstCatch(rng, spotId)
 	else
-		alienId, size, shiny, variant = Roll.catch(rng, spotId, ctx)
+		local odds = Luck.odds(spotId, ctx)
+		for _, rule in rules do
+			odds = if rule.odds then rule.odds(player, spotId, odds) or odds else odds
+		end
+		alienId, size, shiny, variant = Roll.withOdds(rng, odds, ctx)
+		for _, rule in rules do
+			if rule.settle then
+				alienId, size, shiny, variant = rule.settle(player, spotId, alienId, size, shiny, variant)
+			end
+		end
 	end
 	local wanted = forced[player]
 	if wanted then
