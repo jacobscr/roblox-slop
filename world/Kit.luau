@@ -59,8 +59,24 @@ export type TerrainSpec = {
 	shapes: { Shape },
 	border: { BorderPoint },
 	-- slot 23..63 of the terrain, never shared between sites. The path look is for Kit.paths, see there.
-	slots: { ground: TerrainLook, path: TerrainLook, slope: TerrainLook },
+	-- cave: the walls of `caves`. Other names are for `zones`.
+	slots: { [string]: TerrainLook },
+	-- Only for large sites:
+	half: number?, -- half width of the terrain box, default 160
+	top: number?, -- highest voxel, default 48
+	steep: number?, -- slopes from here on look like cliffs at any height; default: only far down at the cloud edge
+	zones: { TerrainZone }?, -- other ground tones, later ones win
+	caves: { Cave }?,
 }
+-- An ellipse with a frayed edge, or everything lower than `below`.
+export type TerrainZone =
+	{ slot: string, x: number, z: number, rx: number, rz: number, edge: number }
+	| { slot: string, below: number }
+-- Hollows in the ground. Heights are those of the floor.
+export type Cave =
+	{ kind: "dome", x: number, z: number, floor: number, rx: number, ry: number, rz: number }
+	| { kind: "tunnel", points: { Vector3 }, width: number, height: number }
+	| { kind: "shaft", x: number, z: number, radius: number, from: number, to: number }
 export type Context = {
 	origin: Vector3,
 	container: Folder,
@@ -68,6 +84,7 @@ export type Context = {
 	rayParams: RaycastParams,
 	contacts: Folder, -- see Kit.contact
 	pending: number, -- instances created since the last task.wait()
+	ceiling: number, -- local height from which Kit.ground looks down; lower it to build inside a cave
 }
 export type SpotSpec = {
 	id: string,
@@ -80,6 +97,7 @@ export type SpotSpec = {
 	anchorYaw: number,
 	sign: { x: number, y: number, z: number, yaw: number },
 	accent: Color3,
+	hidden: boolean?, -- no light column; players have to find it
 }
 export type Circle = { x: number, z: number, radius: number }
 export type Rules = {
@@ -282,9 +300,9 @@ end
 
 -- Uses up `parts`. The first one gives the result its axes, so it must not be turned by anything but right angles.
 -- `precise` keeps all triangles at any distance.
-local function combine(operation: Operation, parts: { BasePart }, precise: boolean?): BasePart
+local function combine(operation: Operation, parts: { BasePart }, precise: boolean?, hull: boolean?): BasePart
 	local options = {
-		CollisionFidelity = Enum.CollisionFidelity.Box,
+		CollisionFidelity = if hull then Enum.CollisionFidelity.Hull else Enum.CollisionFidelity.Box,
 		RenderFidelity = if precise then Enum.RenderFidelity.Precise else Enum.RenderFidelity.Automatic,
 		SplitApart = false,
 	}
@@ -477,6 +495,10 @@ define("HalfBall", 40, function(): BasePart
 	return combine("subtract", { rawBall(2, 0, 0, 0), raw("Block", Vector3.new(3, 2, 3), CFrame.new(0, -1, 0)) })
 end)
 
+define("SolidDome", 40, function(): BasePart -- the same, but players can walk on it
+	return combine("subtract", { rawBall(2, 0, 0, 0), raw("Block", Vector3.new(3, 2, 3), CFrame.new(0, -1, 0)) }, false, true)
+end)
+
 -- Hollow at the top. Radius 1, the rim of the hole at 0.89.
 define("Vent", 40, function(): BasePart
 	return combine("subtract", { rawBall(2, 0, 0, 0), raw("Upright", Vector3.new(0.9, 1, 0.9), CFrame.new(0, 0.8, 0)) })
@@ -599,7 +621,7 @@ function Kit.begin(siteId: string, origin: Vector3): Context
 	params.IgnoreWater = true
 	params.FilterDescendantsInstances = { Workspace.Terrain :: Instance }
 	local contacts = Kit.folder(container, "Contacts")
-	return { origin = origin, container = container, warnings = {}, rayParams = params, contacts = contacts, pending = 0 }
+	return { origin = origin, container = container, warnings = {}, rayParams = params, contacts = contacts, pending = 0, ceiling = 120 }
 end
 
 function Kit.warn(context: Context, message: string)
@@ -623,7 +645,7 @@ end
 
 -- Ground below local (x, z): world position and surface normal.
 function Kit.ground(context: Context, x: number, z: number): (Vector3, Vector3)
-	local from = context.origin + Vector3.new(x, 120, z)
+	local from = context.origin + Vector3.new(x, context.ceiling, z)
 	local hit = Workspace:Raycast(from, Vector3.new(0, -260, 0), context.rayParams)
 	if hit == nil then
 		Kit.warn(context, `no ground at {math.round(x)}, {math.round(z)}`)
@@ -743,25 +765,75 @@ end
 
 local SLOPE_BELOW = -2 -- the cliff look belongs to the cloud edge; on hills it leaves blurred spots
 
+local SLOPE_FAR = 1.7 -- hills reach about 1.2 plus noise, the cloud edge 2.5
+local CAVE_SHELL = 6 -- studs of rock around a cave
+local CAVE_GROW = 1.5 -- the rendered walls come out that much closer than the written ones
+
+-- Distance to the wall of the nearest cave, negative inside.
+local function caveDistance(caves: { Cave }, x: number, y: number, z: number): number
+	local nearest = math.huge
+	for _, cave in caves do
+		local distance = math.huge
+		if cave.kind == "dome" then
+			local dx, dy, dz = (x - cave.x) / cave.rx, (y - cave.floor) / cave.ry, (z - cave.z) / cave.rz
+			local wall = (math.sqrt(dx * dx + dy * dy + dz * dz) - 1) * math.min(cave.rx, cave.ry, cave.rz)
+			distance = math.max(wall, cave.floor - y)
+		elseif cave.kind == "shaft" then
+			local wall = math.sqrt((x - cave.x) ^ 2 + (z - cave.z) ^ 2) - cave.radius
+			distance = math.max(wall, cave.from - y, y - cave.to)
+		else
+			for index = 1, #cave.points - 1 do
+				local a, b = cave.points[index], cave.points[index + 1]
+				local side, t = segmentDistance(x, z, a.X, a.Z, b.X, b.Z)
+				local floor = a.Y + (b.Y - a.Y) * t
+				local radius = cave.width / 2
+				local over = math.max(y - floor - (cave.height - radius), 0) -- above this height the walls bend to an arch
+				local wall = math.sqrt(side * side + over * over) - radius
+				distance = math.min(distance, math.max(wall, floor - y))
+			end
+		end
+		nearest = math.min(nearest, distance)
+	end
+	return nearest
+end
+
+local function groundSlot(spec: TerrainSpec, x: number, z: number, height: number): number
+	local slot = spec.slots.ground.slot
+	for _, zone in spec.zones or {} do
+		if zone.below then
+			if height < zone.below then
+				slot = spec.slots[zone.slot].slot
+			end
+		else
+			local d = math.sqrt(((x - zone.x) / zone.rx) ^ 2 + ((z - zone.z) / zone.rz) ^ 2)
+			local outside = (d - 1) * math.min(zone.rx, zone.rz)
+			if outside < math.noise(x / 9, z / 9, spec.seed + 0.5) * zone.edge then
+				slot = spec.slots[zone.slot].slot
+			end
+		end
+	end
+	return slot
+end
+
 local function surfaceMaterial(spec: TerrainSpec, x: number, z: number, height: number): number
-	if height >= SLOPE_BELOW then
-		return spec.slots.ground.slot
+	if height >= SLOPE_BELOW and spec.steep == nil then
+		return groundSlot(spec, x, z, height)
 	end
 	local alongX = math.abs((Kit.heightAt(spec, x + 2, z)) - height)
 	local alongZ = math.abs((Kit.heightAt(spec, x, z + 2)) - height)
-	if math.max(alongX, alongZ) / 2 > 1.7 then -- hills reach about 1.2 plus noise, the cloud edge 2.5
+	if math.max(alongX, alongZ) / 2 > (spec.steep or SLOPE_FAR) then
 		return spec.slots.slope.slot
 	end
-	return spec.slots.ground.slot
+	return groundSlot(spec, x, z, height)
 end
 
--- Overwrites the whole terrain box of the site (x, z -160..160), so nothing has to be cleared before.
+-- Overwrites the whole terrain box of the site, so nothing has to be cleared before.
 function Kit.terrain(context: Context, spec: TerrainSpec)
 	local terrain = Workspace.Terrain :: Terrain
 	terrain.Decoration = false -- grass blades would hide rings, flowers and small aliens
 	-- Every site owns its slots, so one site can never recolour another. The variants carry the painted
 	-- textures (Config/PaintIds, private images); without them the plain material shows in the same tint.
-	for _, look in { spec.slots.ground, spec.slots.path, spec.slots.slope } do
+	for _, look in spec.slots do
 		local variant = MaterialService:FindFirstChild(look.variant)
 		if variant == nil then
 			local new = Instance.new("MaterialVariant")
@@ -775,14 +847,16 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 		(variant :: any).ColorMapContent = if image then Content.fromUri(image) else Content.none
 		terrain:SetMaterialSlot(look.slot, look.material, look.variant, look.color)
 	end
+	local halfWidth, caves = spec.half or HALF_WIDTH, spec.caves
+	local rockBelow = if spec.steep then math.huge else SLOPE_BELOW
 	local bottom = math.floor((spec.discY - 8) / VOXEL) * VOXEL
-	local sizeX, sizeY = HALF_WIDTH * 2 // VOXEL, (TOP - bottom) // VOXEL
+	local sizeX, sizeY = halfWidth * 2 // VOXEL, ((spec.top or TOP) - bottom) // VOXEL
 
-	for stripe = 0, HALF_WIDTH * 2 // (VOXEL * STRIPE) - 1 do
-		local fromZ = -HALF_WIDTH + stripe * STRIPE * VOXEL
+	for stripe = 0, halfWidth * 2 // (VOXEL * STRIPE) - 1 do
+		local fromZ = -halfWidth + stripe * STRIPE * VOXEL
 		local materials, occupancy = newGrid(sizeX, sizeY), newGrid(sizeX, sizeY)
 		for i = 1, sizeX do
-			local x = -HALF_WIDTH + (i - 0.5) * VOXEL
+			local x = -halfWidth + (i - 0.5) * VOXEL
 			for k = 1, STRIPE do
 				local z = fromZ + (k - 0.5) * VOXEL
 				local height = Kit.heightAt(spec, x, z)
@@ -791,15 +865,23 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 				for j = 1, sizeY do
 					local low = bottom + (j - 1) * VOXEL
 					local fill = math.clamp((raw - low) / VOXEL, 0, 1)
-					occupancy[i][j][k] = fill
-					materials[i][j][k] = if fill <= 0
+					local material = if fill <= 0
 						then 0
-						elseif low + VOXEL < math.min(raw - 6, SLOPE_BELOW) then spec.slots.slope.slot
+						elseif low + VOXEL < math.min(raw - 6, rockBelow) then spec.slots.slope.slot
 						else surface
+					if caves and fill > 0 then
+						local wall = caveDistance(caves, x, low + VOXEL / 2, z) - CAVE_GROW
+						if wall < CAVE_SHELL then
+							fill = math.min(fill, math.clamp(wall / VOXEL + 0.5, 0, 1))
+							material = if fill <= 0 then 0 elseif height > 4 then spec.slots.cave.slot else material
+						end
+					end
+					occupancy[i][j][k] = fill
+					materials[i][j][k] = material
 				end
 			end
 		end
-		local corner = context.origin + Vector3.new(-HALF_WIDTH, bottom, fromZ)
+		local corner = context.origin + Vector3.new(-halfWidth, bottom, fromZ)
 		local region = Region3.new(corner, corner + Vector3.new(sizeX, sizeY, STRIPE) * VOXEL)
 		terrain:WriteVoxelChannels(region, VOXEL, { SolidMaterialIndex = materials, SolidOccupancy = occupancy })
 		task.wait()
@@ -1102,15 +1184,13 @@ end
 
 -- Border and backdrop --------------------------------------------------------
 
-local WALL_HEIGHT = 90
-local WALL_CENTER = 25
-
-function Kit.borderWalls(context: Context, parent: Instance, border: { BorderPoint })
+function Kit.borderWalls(context: Context, parent: Instance, border: { BorderPoint }, low: number?, high: number?)
+	local bottom, top = low or -20, high or 70
 	for index, point in border do
 		local after = border[index % #border + 1]
-		local from = context.origin + Vector3.new(point.x, WALL_CENTER, point.z)
-		local to = context.origin + Vector3.new(after.x, WALL_CENTER, after.z)
-		local size = Vector3.new(2, WALL_HEIGHT, (to - from).Magnitude + 2)
+		local from = context.origin + Vector3.new(point.x, (bottom + top) / 2, point.z)
+		local to = context.origin + Vector3.new(after.x, (bottom + top) / 2, after.z)
+		local size = Vector3.new(2, top - bottom, (to - from).Magnitude + 2)
 		local frame = CFrame.lookAt((from + to) / 2, to)
 		local wall = Kit.carrier(parent, string.format("BorderWall_%02d", index), frame, size)
 		wall.CanCollide = true
@@ -1156,7 +1236,9 @@ local RIM_CLOUDS = { -- one of four equal quarters
 }
 local RIM_CLOUD_LIFT = 30 -- height of their middle above the disc
 
-function Kit.rimClouds(context: Context, model: Model, discY: number, colors: { Color3 })
+function Kit.rimClouds(context: Context, model: Model, discY: number, colors: { Color3 }, discRadius: number?)
+	local radius = discRadius or DISC_RADIUS
+	local grow = radius / DISC_RADIUS
 	local total = 0
 	for _, size in RIM_CLOUDS do
 		total += size.X
@@ -1169,17 +1251,24 @@ function Kit.rimClouds(context: Context, model: Model, discY: number, colors: { 
 			passed += size.X
 			local frame = CFrame.new(context.origin + Vector3.new(0, discY + RIM_CLOUD_LIFT, 0))
 				* CFrame.Angles(0, angle, 0)
-				* CFrame.new(0, 0, -(DISC_RADIUS - 20))
+				* CFrame.new(0, 0, -(radius - 20))
 			local color = colors[number % #colors + 1]
 			local name = string.format("RimCloud_%02d", number)
-			farPart(model, name, "Egg", Vector3.new(size.X, size.Y, size.X * 0.6), frame, color)
+			farPart(model, name, "Egg", Vector3.new(size.X, size.Y, size.X * 0.6) * grow, frame, color)
 		end
 	end
 end
 
-function Kit.groundDisc(context: Context, model: Model, discY: number, color: Color3)
+function Kit.groundDisc(context: Context, model: Model, discY: number, color: Color3, discRadius: number?)
 	local center = context.origin + Vector3.new(0, discY - 2, 0)
 	local disc = farPart(model, "GroundDisc", "Upright", Vector3.new(2 * DISC_RADIUS, 4, 2 * DISC_RADIUS), CFrame.new(center), color)
+	if discRadius and discRadius > DISC_RADIUS then
+		-- Parts end at 2048 studs, a mesh on top of one does not.
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Cylinder
+		mesh.Scale = Vector3.new(1, discRadius / DISC_RADIUS, discRadius / DISC_RADIUS)
+		mesh.Parent = disc
+	end
 	Kit.setPivot(model, disc, CFrame.new(context.origin))
 end
 
@@ -1641,7 +1730,11 @@ function Kit.spot(context: Context, parent: Instance, spec: SpotSpec): (Model, F
 		local dash = Kit.carved(ring, string.format("RingDash_%02d", index), "Dash", Vector3.one, frame, DASH, { material = NEON })
 		dash:SetAttribute("NightColor", DASH_NIGHT)
 	end
-	beacon(model, ground, spec.name)
+	if spec.hidden then
+		zone:SetAttribute("Hidden", true)
+	else
+		beacon(model, ground, spec.name)
+	end
 	local sign = Kit.stand(context, spec.id .. " sign", spec.sign.x, spec.sign.y, spec.sign.z, spec.sign.yaw)
 	signPost(model, sign, spec.name, spec.accent)
 	return model, Kit.folder(model, "Habitat")
@@ -1810,6 +1903,31 @@ TEMPLATES.T_PompomTreeTall = {
 	foot = 1.15,
 	contact = 4,
 	hillSink = 0.3,
+	lean = 3,
+}
+
+TEMPLATES.T_PompomGiant = { -- the tall trees of the forest and of the rim
+	pieces = {
+		solidPiece("Trunk", "Upright", Vector3.new(3.4, 26, 3.4), CFrame.new(0, 10, 0), "trunk"),
+		ballPiece("CrownBig", 15, 0, 25, 0, "crown"),
+		ballPiece("CrownLow", 9.5, 5, 19.5, 1.5, "crownDark"),
+	},
+	width = 15,
+	align = 0,
+	foot = 1.7,
+	contact = 6,
+	hillSink = 0.6,
+	lean = 3,
+}
+TEMPLATES.T_PompomGiantPlain = { -- one ball less, for the second row
+	pieces = {
+		solidPiece("Trunk", "Upright", Vector3.new(3.4, 26, 3.4), CFrame.new(0, 10, 0), "trunk"),
+		ballPiece("CrownBig", 16, 0, 24, 0, "crown"),
+	},
+	width = 14,
+	align = 0,
+	foot = 1.7,
+	hillSink = 0.6,
 	lean = 3,
 }
 

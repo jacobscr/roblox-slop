@@ -22,7 +22,7 @@ local FADE_TIMEOUT = 4 -- a fade (with launch sequence) may take this long
 local ARRIVE_TIMEOUT = 8
 local STREAM_TIMEOUT = 6
 local SPAWN_TIMEOUT = 5
-local ARRIVE_RADIUS = 250 -- studs around the site origin; sites are 3000 apart
+local ARRIVE_RADIUS = 470 -- studs around the site origin; sites are 3000 apart
 local CAMERA_DISTANCE = 12.5
 local CAMERA_PITCH = math.rad(-5) -- docs/welt/README.md, section 9
 

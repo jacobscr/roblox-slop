@@ -14,7 +14,7 @@ local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
 local WorldMap = require(script.Parent.WorldMap)
 
-local ON_SITE_RANGE = 400 -- farther than this from the spawn means "not at this site"
+local ON_SITE_RANGE = 600 -- farther than this from the spawn means "not at this site"
 local SPAWN_JITTER = 3 -- studs, so friends do not land inside each other
 local ROOT_HEIGHT = 3.5 -- root part above the top of the spawn
 
