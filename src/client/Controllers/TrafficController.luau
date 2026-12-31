@@ -22,6 +22,7 @@ local Route = require(Shared.Logic.Route)
 local State = require(script.Parent.Parent.State)
 local CastBody = require(script.Parent.Parent.Util.CastBody)
 local Fx = require(script.Parent.Parent.Util.Fx)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local AudioController = require(script.Parent.AudioController)
 local CatchController = require(script.Parent.CatchController)
@@ -207,6 +208,7 @@ local function build(name: string, items: { Item }): Vehicle
 		table.insert(vehicle.parts, part)
 		table.insert(vehicle.offsets, item.at)
 	end
+	vehicle.parts[1]:AddTag("SP_Moving") -- counted by tools/liveliness.py
 	return vehicle
 end
 
@@ -1137,7 +1139,7 @@ function TrafficController.start()
 	localPlayer.CharacterRemoving:Connect(function()
 		endRide(false)
 	end)
-	RunService.PreSimulation:Connect(onStep)
+	RunService.PreSimulation:Connect(Cost.wrap("Traffic", onStep))
 end
 
 return TrafficController

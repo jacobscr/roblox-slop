@@ -1,5 +1,11 @@
 # Integration: Lebendige Welt (wilde Aliens, Splitter, Kapseln, Bewohner, Spielzeug, Kleinigkeiten)
 
+> **Nachtrag 31.12.2026 (eingebaut, Etappe 4.2a).** Es gilt der Code. Abweichungen von diesem Entwurf:
+> - `Wildlife.maxActive` 28, `maxActiveLow` 12. `WildZone.Count` bis 8, neues Attribut `Act` = roam, herd, tag, swim, sit, float, path, dazu `Path` und `Speed`.
+> - Neue Marken: `SP_Move` (Attribute `Motion` spin, swing, bob, flag, orbit, dazu `Axis`, `Speed`, `Amount`, `Seconds`), `SwarmZone` (`Kind`, `Count`, `Radius`), `TownRoute` (`Walker`, `Points`, `Acts`).
+> - Mess-Marken für `tools/liveliness.py`: `SP_Living`, `SP_Moving`, `SP_Reacts`.
+> - Zahlen der Wirtschaft stehen in `Config/Shards`, `Config/Quests` und `Economy.worldMult`. Die 480 s, `rocketMult`, 156 Stardust und +120 unten sind überholt.
+
 Stand 31.12.2026. Neue Dateien, **noch nie gelaufen** (hier gibt es kein Luau). Bestehende Dateien wurden nicht angefasst.
 Reihenfolge: Abschnitte 1 bis 5 einbauen, Sync, `tools/run_tests.luau`, Teile setzen (8), Playtest (10). Die UI (7) kann später kommen, bis dahin
 laufen Aufträge über die Sprechblase und Meldungen über Toasts.

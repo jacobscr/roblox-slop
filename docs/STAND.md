@@ -1,6 +1,6 @@
 # Stand
 
-Zuletzt aktualisiert: 31.12.2026, 22:00 (Wien), von Jacobs PC (Etappe 4.1 fertig).
+Zuletzt aktualisiert: 31.12.2026, 23:30 (Wien), von Jacobs PC (Etappe 4.2a und 4.2b fertig).
 
 ## Fertig
 - Recherche: Fisch und Fangmechanik, UI-Regeln, KI-Arbeitsweise, @momentumcash, Geräte-Inventar (`docs/recherche/`).
@@ -63,11 +63,23 @@ aber noch nicht neu gezählt.
   zählt die Messung womöglich nicht mit, die Bilder zeigen den Baum frei.
 - **Bilder:** `docs/bilder/gross-1` bis `gross-5`. Prüfbilder ohne Playtest: `python tools/edit_shots.py ORDNER`.
 - 879.682 Dreiecke am ganzen Ort, je Ausschnitt noch nicht gemessen. Das Dorf ist noch nicht auf 200.000 gesenkt.
-- **Noch ohne Funktion:** Spielzeug, neue Fangstellen, Verkaufsroboter, Bewohner.
+
+## Etappe 4.2: Leben überall (fertig, Gelände noch Graubau)
+- **4.2 Systeme:** Spielzeug, Lifte, Rutschen, Splitter, Kapseln, sechs Bewohner mit Aufträgen, Verkaufsroboter, wilde Aliens.
+- **4.2a:** bis zu 28 wilde Aliens in Gruppen (Herde, Fangen, Schwimmen, Sitzen, Rutschen, Blasen), neun Dorfbewohner mit Tageswegen, Falter, Fische,
+  Vögel, Glühwürmchen, Windräder, Fahnen, Wolken, Blumen mit Gesicht.
+- **4.2b (Code aus der Cloud, eingebaut):** Szenen mit bis zu 60 Aliens, Bodenhüpfer, Pollen, Blasen, Spatzen, zwei Bubble Trams zum Mitfahren,
+  Besucherrakete, Boot, Ballons, Lieferbots. Seine Falter, Glühwürmchen und Fische sind aus, die gab es schon.
+- **Gemessen** (`python tools/liveliness.py`): **69 von 69 Rasterpunkten** erfüllen die Lebendigkeits-Regel. Alle Lebens-Systeme zusammen 2,05 ms
+  je Bild auf Jacobs PC (Grenze 4), einzelne Spitzen bis 4,5 ms (Traffic).
+- **Im Playtest belegt:** alle 13 Sprünge, 5 Lifte, eine ganze Tram-Runde (höchstens 1,4 Studs neben dem Sitz), Abspringen, Raketenlandung mit Gästen,
+  Nachtbesetzung, weniger Bewegung, Splitter. Keine Fehlermeldung in der Konsole.
+- **Bilder:** `docs/bilder/leben-1` bis `leben-6` (jpg und gif, `python tools/life_shots.py ORDNER`), `zwischen-1` bis `zwischen-5`.
+- **Was noch fehlt:** Requisiten der Szenen (Trommeln, Lagerfeuer, Bojen, Tram-Schilder) stehen noch nicht, weil Fassung 3 des Geländes alles verschiebt.
+  Dann müssen auch die Punkte in `Config/Scenes`, `Critters`, `Traffic`, `world/MeadowTown` und `world/MeadowLife` mit.
 
 ## Danach
-- **Etappe 4: Bubble Meadow groß und lebendig** (`docs/welt/pompom_meadow_gross.md`): 4.2 neue Systeme einbauen, 4.3 Viertel für Viertel,
-  4.4 ganzer Durchlauf. Die neuen Cloud-Systeme sind im Repo, aber noch nicht verdrahtet; 23 ihrer Prüfungen schlagen in Studio noch fehl.
+- **Etappe 4:** Gelände Fassung 3 (Konzept, Abschnitt 12, Entwurf kommt aus der Cloud), dann 4.3 Viertel für Viertel, 4.4 ganzer Durchlauf.
 - Die Entwürfe der drei anderen Orte bleiben liegen und werden später größer gebaut. `Workspace.World.pompom_dunes` ist nur ein Gerüst für Reisetests.
 
 ## Wartet auf Jacob
@@ -75,6 +87,7 @@ aber noch nicht neu gezählt.
 
 ## Nicht geprüft
 - Alle Zahlen des Minispiels und der Wirtschaft sind simuliert, nicht mit Menschen getestet. Das Minispiel ist seit Etappe 3a nachgeschärft.
-- Zwei Spieler gleichzeitig (Testplan 8.6 und 8.8), Sitzungssperre und Ladefehler.
+- Zwei Spieler gleichzeitig (Testplan 8.6 und 8.8), auch zu zweit in der Tram, Sitzungssperre und Ladefehler.
+- Bilder je Sekunde mit allem Leben auf einem echten Handy. Tram beim Fangen, Sterben und Abfliegen.
 - Echtes Handy und Tablet (Leistung, Aussehen), echtes Gamepad, Linkshänder.
 - Aliens als Wettervariante in echter Beleuchtung.

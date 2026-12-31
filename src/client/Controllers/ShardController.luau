@@ -40,10 +40,10 @@ local GLINT_EVERY, GLINT_RADIUS = 0.22, 60
 local COMBO_SECONDS, COMBO_STEP, COMBO_MAX = 1.6, 0.05, 10
 local POPUP_SECONDS = 1.3
 
-local SHARD_FRONT, SHARD_BACK = rgb(188, 244, 255), rgb(214, 198, 255)
+local SHARD_FRONT, SHARD_BACK = rgb(255, 206, 74), rgb(255, 226, 130) -- like the stardust icon; no Neon, it burned out to white
 local GOLD, CREAM, INK = rgb(255, 214, 90), rgb(255, 250, 240), rgb(74, 62, 112)
-local PLATE = Vector3.new(1.05, 1.05, 0.42)
-local DIAGONAL = CFrame.Angles(0, 0, math.rad(45))
+local PLATE = Vector3.new(0.72, 2.3, 0.5) -- two crossed drops make a star with four points
+local DIAGONAL = CFrame.Angles(0, 0, math.pi / 2)
 local LEAN = CFrame.Angles(0, 0, math.rad(12))
 local CAPSULE_TOP, CAPSULE_LOW = CFrame.new(0, 0.42, 0), CFrame.new(0, -0.42, 0)
 local CAPSULE_BAND = CFrame.Angles(0, 0, math.rad(90))
@@ -109,9 +109,7 @@ end
 -- Looks --------------------------------------------------------------------------
 
 local function plate(name: string, color: Color3): Part
-	local part = Fx.ball(name, 1, color, Enum.Material.Neon)
-	part.Shape = Enum.PartType.Block
-	return part
+	return Fx.egg(name, PLATE, color, Enum.Material.SmoothPlastic)
 end
 
 local function newShard(): { BasePart }

@@ -438,7 +438,7 @@ Alle Sprünge laufen als **geführter Bogen** (Client, feste Flugzeit, sichere L
 
 | ID | Spielzeug | Start (x, y, z) | Ziel | Dauer |
 |---|---|---|---|---|
-| BM-01 | Hüpfpilz „Hello Hop“ | (−110, 0, −24) | Pilzterrasse (−128, 10, −52) | 0,9 s |
+| BM-01 | Hüpfpilz „Hello Hop“ | (−89, 0, −26) | Pilzterrasse (−128, 10, −52) | 0,9 s |
 | BM-02 | Hüpfpilz | (−172, 22, −66) | Gipfel (−186, 34, −42) | 1,0 s |
 | BM-03 | Hüpfpilz | (−178, 34, −34) | Hut von Big Cap (−194, 54, −40) | 1,2 s |
 | BM-04 | Hüpfpilz | (−36, 20, −205) | Baumhaus 1 (−34, 34, −182) | 1,1 s |
@@ -446,8 +446,8 @@ Alle Sprünge laufen als **geführter Bogen** (Client, feste Flugzeit, sichere L
 | BM-06 | Hüpfpilz | (−70, 10, −180) | oberer Wald (−50, 20, −218) | 1,1 s |
 | BM-07 | Hüpfpilz | (250, 0, 150) | Osthügel (222, 9,5, 195) | 1,2 s |
 | BM-08 | Hüpfpilz | (76, −2, 192) | über die Hecke ins Labyrinth (88, −3, 203) | 1,1 s |
-| BL-01 | Blasenlift am Strand | (252, 0, −172) | Klippe (252, 36, −196) | 3,5 s |
-| BL-02 | Blasenschacht in der Grotte | (222, −2, −224) | Klippe (232, 36, −220) | 3,5 s |
+| BL-01 | Blasenlift am Strand | (252, 0, −171) | Klippe (252, 36, −196) | 3,5 s |
+| BL-02 | Blasenschacht in der Grotte | (220,5, −1, −222) | Klippe (232, 36, −220) | 3,5 s |
 | BL-03 | Dream Lift, erst nach Fund des Nests sichtbar | (34, 0,8, −92) | Crown Nest (24, 72, −78) | 5 s |
 | BL-04 | Blasenlift | (−118, 0, −78) | Terrasse 2 (−150, 22, −48) | 3 s |
 | BL-05 | Blase im Leuchtturm | (222, 3, −25) | Balkon (222, 29, −34) | 2,5 s |
@@ -456,7 +456,7 @@ Alle Sprünge laufen als **geführter Bogen** (Client, feste Flugzeit, sichere L
 | SL-03 | Tulip Slide mit Türmchen | (206, 22, 214) | über (168, 9, 212) ins Labyrinth (130, −2, 206) | rund 2,5 s |
 | ZB-01 | Dream Zip, Seifenblase am Seil | Crown Nest (31, 73, −60) | über (120, 42, −49) zur Insel (208, 6, −36) | 6 s |
 | PC-01 | Puff Cannon | (122, 0, 132) | Insel (222, 3, −8) | 2,6 s |
-| LP-01 bis 04 | Seerosen zum Hüpfen | (126, −48), (146, −56), (166, −54), (184, −44) | jeweils die nächste, zuletzt Insel (200, 3, −32) | je 0,7 s |
+| LP-01 bis 04 | Seerosen zum Hüpfen | (134, −50), (146, −56), (166, −54), (184, −44) | jeweils die nächste, zuletzt Insel (200, 3, −32) | je 0,7 s |
 | DG-01, 02 | Pusteblumen-Gleiter | Osthügel (215, 14, 215), Big Cap (−214, 54, −48) | 10 s gleiten, Tempo 24, sinken 5/s | frei |
 
 **Schnellwege „Breeze Lanes“** (Tempo ×1,75, helle Pfeile im Boden, 4 s Nachwirkung):

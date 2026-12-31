@@ -173,6 +173,7 @@ function CastBody.take(species: string, size: string?): Body?
 	local built = AlienModels.build(def.look, { size = wanted })
 	built.model.Name = "Cast"
 	built.model:SetAttribute("Size", wanted)
+	built.model:AddTag("SP_Living") -- counted by tools/liveliness.py
 	local body: Body = {
 		species = species,
 		motion = def.look.motion,
