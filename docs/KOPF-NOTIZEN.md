@@ -37,3 +37,9 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - **Beim Koordinator angefragt:** zwei eigene Threads (Weltraum-Systeme fertig schreiben; Stilbibel für Kreaturen und Welten). Deren Branches mergen.
 - **Lehre:** Ein Agent-Aufruf blockiert den Kopf rund 30 Minuten, Jacob schreibt in der Zeit ins Leere. Große Wellen nur starten, wenn gerade nichts auf Antwort wartet,
   sonst eigene Threads über den Koordinator. Graubau und Zwischenstände im alten Stil nicht mehr als Vorschau zeigen.
+
+## Nachtrag 01.01.2027, 00:20 (Kopf)
+- Eingemergt: `docs/stil/kreaturen.md`, `docs/stil/welten.md` (Thread B, Branch ql17io) und der Weltraum-Code (Thread A, Branch y7hmuu): Einstieg
+  `docs/integration/weltraum-reihenfolge.md`, Änderungen an bestehenden Dateien als `docs/integration/weltraum.patch`. Nichts davon lief in Studio.
+- Jacob: „du darfst immer hochladen“ (Regel in CLAUDE.md). Karte 200 Modelle: Ja.
+- Offen für den PC zu klären: Aliens als getrennte Teile oder ein Netz mit Knochen (Upload-Zahl).
