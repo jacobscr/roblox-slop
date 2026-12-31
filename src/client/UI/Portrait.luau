@@ -13,19 +13,43 @@ local Kit = require(script.Parent.Kit)
 
 export type Portrait = {
 	frame: ViewportFrame,
-	show: (caught: Types.CaughtAlien) -> (), -- may yield the very first time
+	-- May yield the very first time. keep = copy a stored model, for the many small pictures in lists.
+	show: (caught: Types.CaughtAlien, keep: boolean?) -> (),
 	setDark: (dark: boolean, seconds: number) -> (),
 	clear: () -> (),
 }
 
 local FIELD_OF_VIEW = 30
-local ROOM = 1.12 -- air around the alien
+local ROOM = 1.12 -- air around the alien; below 1 it fills the frame up to the edges
 local TURN = math.rad(18) -- a little from the side looks rounder than straight on
 local TILT = math.rad(-6)
 
 local Portrait = {}
 
-function Portrait.new(parent: Instance): Portrait
+local stored: { [string]: AlienModels.Built } = {}
+
+local function build(alien: Types.AlienDef, caught: Types.CaughtAlien): AlienModels.Built
+	local site = Sites.byId[alien.site]
+	return AlienModels.build(alien.look, {
+		size = caught.z,
+		shiny = caught.sh == true,
+		weatherVariant = if caught.wv and site then site.weather else nil,
+	})
+end
+
+local function copyStored(alien: Types.AlienDef, caught: Types.CaughtAlien): AlienModels.Built
+	local key = `{caught.a}:{caught.z}:{caught.sh == true}:{caught.wv == true}`
+	local original = stored[key]
+	if original == nil then
+		original = build(alien, caught)
+		stored[key] = original
+	end
+	local copy = table.clone(original)
+	copy.model = original.model:Clone()
+	return copy
+end
+
+function Portrait.new(parent: Instance, room: number?): Portrait
 	local frame = Instance.new("ViewportFrame")
 	frame.Name = "Portrait"
 	frame.BackgroundTransparency = 1
@@ -61,19 +85,14 @@ function Portrait.new(parent: Instance): Portrait
 				frame.ImageColor3 = color
 			end
 		end,
-		show = function(caught: Types.CaughtAlien)
+		show = function(caught: Types.CaughtAlien, keep: boolean?)
 			clear()
 			local token = request
 			local alien = Aliens.byId[caught.a]
 			if alien == nil then
 				return
 			end
-			local site = Sites.byId[alien.site]
-			local built = AlienModels.build(alien.look, {
-				size = caught.z,
-				shiny = caught.sh == true,
-				weatherVariant = if caught.wv and site then site.weather else nil,
-			})
+			local built = if keep then copyStored(alien, caught) else build(alien, caught)
 			if token ~= request then
 				built.model:Destroy() -- another alien was asked for while this one was being built
 				return
@@ -83,7 +102,7 @@ function Portrait.new(parent: Instance): Portrait
 			-- Every size fills the frame; the card names the size in words.
 			local box = built.model:GetBoundingBox()
 			local reach = math.max(built.size.X, built.size.Y, built.size.Z) / 2
-			local distance = reach * ROOM / math.tan(math.rad(FIELD_OF_VIEW / 2)) + built.size.Z / 2
+			local distance = reach * (room or ROOM) / math.tan(math.rad(FIELD_OF_VIEW / 2)) + built.size.Z / 2
 			-- Models look along -Z, so the camera stands there and looks back.
 			camera.CFrame = CFrame.new(box.Position)
 				* CFrame.Angles(0, math.pi + TURN, 0)

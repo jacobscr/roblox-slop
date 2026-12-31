@@ -1,19 +1,14 @@
 --!strict
--- A flat little alien face made of a few frames. Used in the trust ring, the lists and for Pip.
+-- A flat little alien face made of a few frames: in the trust ring, and with "?" for species never caught.
 -- Only properties change after building.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Kit = require(script.Parent.Kit)
-
-local Shared = ReplicatedStorage.StarPals.Shared
-local Types = require(Shared.Types)
 
 export type Mood = "happy" | "curious" | "warning" | "shy" | "unknown"
 export type Face = {
 	root: Frame,
 	setMood: (mood: Mood) -> (),
 	setColors: (body: Color3, detail: Color3) -> (),
-	setLook: (look: Types.Look, known: boolean) -> (), -- unknown species become a dark shape with "?"
 }
 
 local Face = {}
@@ -103,19 +98,12 @@ function Face.new(parent: Instance, size: number, order: number?): Face
 		end
 	end
 
-	setMood("happy")
+	setColors(SHADOW, SHADOW)
+	setMood("unknown")
 	return {
 		root = root,
 		setMood = setMood,
 		setColors = setColors,
-		setLook = function(look: Types.Look, known: boolean)
-			if known then
-				setColors(look.primary, look.accent)
-			else
-				setColors(SHADOW, SHADOW)
-			end
-			setMood(if known then "happy" else "unknown")
-		end,
 	}
 end
 

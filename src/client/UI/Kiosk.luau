@@ -14,6 +14,7 @@ local State = require(script.Parent.Parent.State)
 local Kit = require(script.Parent.Kit)
 local KioskSell = require(script.Parent.KioskSell)
 local KioskUpgrade = require(script.Parent.KioskUpgrade)
+local Pip = require(script.Parent.Pip)
 local Windows = require(script.Parent.Windows)
 
 local C = Kit.C
@@ -21,6 +22,14 @@ local NAME = "Kiosk"
 local POLL_SECONDS = 0.25
 local TAB_WIDTH = 116
 local BALANCE_WIDTH = 136
+-- The closed tab: a dark part of the orange header, but still a raised button with bright text.
+local CLOSED_TAB = {
+	top = Color3.fromHex("#B9480A"),
+	bottom = Color3.fromHex("#A03D07"),
+	shade = Color3.fromHex("#6E2904"),
+	text = Color3.new(1, 1, 1),
+	textStroke = Kit.Color.ink,
+}
 
 export type Tab = "sell" | "upgrade"
 
@@ -51,8 +60,11 @@ local function showTab(tab: Tab)
 		page.root.Visible = id == tab
 	end
 	for id, button in tabButtons do
-		-- The open tab is the pale, pressed-in one; the other keeps the raised look of a button.
-		button.setRole(if id == tab then "done" else "neutral")
+		if id == tab then
+			button.setRole("done") -- pale: this is where you are
+		else
+			button.setSwatch(CLOSED_TAB)
+		end
 	end
 	draw()
 end
@@ -109,6 +121,13 @@ local function buildHeader(created: Windows.Window)
 				showTab(tab.id)
 			end,
 		})
+	end
+
+	local icon = created.header:FindFirstChild("Icon_kiosk", true)
+	if icon and icon:IsA("GuiObject") then
+		local pip = Pip.new(icon, 50)
+		pip.root.AnchorPoint = Vector2.new(0.5, 0.5)
+		pip.root.Position = UDim2.fromScale(0.5, 0.5)
 	end
 
 	local title = created.header:FindFirstChild("Title", true)

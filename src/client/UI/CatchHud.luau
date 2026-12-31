@@ -10,6 +10,7 @@ local Rarities = require(Shared.Config.Rarities)
 
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
+local CatchButton = require(script.Parent.CatchButton)
 local CatchView = require(script.Parent.CatchView)
 local Face = require(script.Parent.Face)
 local Kit = require(script.Parent.Kit)
@@ -22,14 +23,19 @@ local PILL = UDim.new(0.5, 0)
 local PANEL = Vector2.new(284, 100)
 local RING = 88 -- outer diameter
 local RING_WIDTH = 10
-local BAR_WIDTH = 160
+local BAR_WIDTH = 142
+local LOW_TIME = 0.25 -- the last quarter turns red
+local TEXT_X = 104
+
+local READY_WIDTH = 270
+local READY_TEXT = 200
 
 -- Mood = colour + symbol + word + face.
 type MoodLook = { color: Color3, symbol: string, word: string }
 local MOODS: { [string]: MoodLook } = {
-	curious = { color = Kit.Color.curious, symbol = "💖", word = "catch.curious" },
-	warning = { color = Kit.Color.warning, symbol = "❗", word = "catch.careful" },
-	shy = { color = Kit.Color.shy, symbol = "💤", word = "catch.shy" },
+	curious = { color = Kit.Color.curious, symbol = "heart", word = "catch.curious" },
+	warning = { color = Kit.Color.warning, symbol = "!", word = "catch.careful" },
+	shy = { color = Kit.Color.shy, symbol = "z", word = "catch.shy" },
 }
 
 local CatchHud = {}
@@ -96,6 +102,28 @@ local function newRing(parent: Frame): Ring
 	}
 end
 
+-- White dial with two hands, so the time bar is not mistaken for a second trust display.
+local function newClock(parent: Frame, position: UDim2)
+	local dial = Kit.box(parent, {
+		name = "Clock",
+		size = UDim2.fromOffset(15, 15),
+		position = position,
+		anchor = Vector2.new(0, 0.5),
+		color = WHITE,
+		radius = PILL,
+		stroke = 2,
+	})
+	for name, size in { Minute = UDim2.fromOffset(2, 6), Hour = UDim2.fromOffset(5, 2) } do
+		Kit.box(dial, {
+			name = name,
+			size = size,
+			position = UDim2.fromScale(0.5, 0.5),
+			anchor = if name == "Minute" then Vector2.new(0.5, 1) else Vector2.new(0, 0.5),
+			color = Kit.Color.ink,
+		})
+	end
+end
+
 function CatchHud.start()
 	local gui = Kit.screen("Catch", Kit.Order.catch)
 
@@ -103,11 +131,13 @@ function CatchHud.start()
 	local panel = Kit.box(gui, {
 		name = "CatchPanel",
 		size = UDim2.fromOffset(PANEL.X, PANEL.Y),
-		position = UDim2.new(0.5, 0, 1, -8),
 		anchor = Vector2.new(0.5, 1),
 	})
 	panel.Visible = false
 	Kit.fit(panel)
+	Kit.onLayout(function()
+		panel.Position = UDim2.new(0.5, 0, 1, if Kit.isSmall() then -8 else -14)
+	end)
 	local plate = Kit.box(panel, {
 		name = "Plate",
 		position = UDim2.fromScale(0.5, 0.5),
@@ -130,31 +160,39 @@ function CatchHud.start()
 	face.root.AnchorPoint = Vector2.new(0.5, 0.5)
 	face.root.Position = UDim2.fromScale(0.5, 0.5)
 	face.root.ZIndex = 3
+	local trust = Kit.badge(ringFrame, "Trust", 18)
+	trust.root.AnchorPoint = Vector2.new(0.5, 0.5)
+	trust.root.Position = UDim2.fromScale(0.93, 0.93)
+	trust.root.ZIndex = 4
+	trust.set("heart", Kit.Color.curious)
 
 	local hint = Kit.text(plate, {
 		name = "Hint",
 		size = Kit.TextSize.hint,
 		align = Enum.TextXAlignment.Left,
 		box = UDim2.fromOffset(172, 42),
-		position = UDim2.fromOffset(104, 14),
+		position = UDim2.fromOffset(TEXT_X, 14),
 	})
-	local moodRow = Kit.box(plate, { name = "Mood", size = UDim2.fromOffset(172, 20), position = UDim2.fromOffset(104, 57) })
+	local moodRow = Kit.box(plate, { name = "Mood", size = UDim2.fromOffset(172, 20), position = UDim2.fromOffset(TEXT_X, 54) })
 	C.list(moodRow, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left)
-	local moodSymbol = Kit.glyph(moodRow, "Symbol", "", 20, 1)
+	local moodSymbol = Kit.badge(moodRow, "Symbol", 20, 1)
 	local moodWord = Kit.text(moodRow, { name = "Word", size = Kit.TextSize.body, order = 2 })
 
-	local bar = Kit.box(plate, {
+	local timeRow = Kit.box(plate, { name = "Time", size = UDim2.fromOffset(172, 16), position = UDim2.fromOffset(TEXT_X, 78) })
+	newClock(timeRow, UDim2.new(0, 2, 0.5, 0))
+	local bar = Kit.box(timeRow, {
 		name = "TimeLeft",
 		size = UDim2.fromOffset(BAR_WIDTH, 8),
-		position = UDim2.fromOffset(104, 82),
+		position = UDim2.new(0, 24, 0.5, 0),
+		anchor = Vector2.new(0, 0.5),
 		color = Kit.Color.sunken,
 		radius = PILL,
 	})
-	local fill = Kit.box(bar, { name = "Fill", color = WHITE, radius = PILL })
+	local fill = Kit.box(bar, { name = "Fill", color = Kit.Color.calm, radius = PILL })
 
 	-- Tags on the upper edge: rarity on the left, key for "Back" on the right.
 	local chip = Kit.rarityChip(plate)
-	chip.root.Position = UDim2.fromOffset(104, -14)
+	chip.root.Position = UDim2.fromOffset(TEXT_X, -14)
 	chip.root.ZIndex = 4
 	local backTag = Kit.box(plate, {
 		name = "BackHint",
@@ -181,37 +219,51 @@ function CatchHud.start()
 		radius = PILL,
 		stroke = 3,
 	})
-	ready.AutomaticSize = Enum.AutomaticSize.X
+	ready.AutomaticSize = Enum.AutomaticSize.XY
 	ready.Visible = false
 	Kit.glass(ready, 0.15)
 	Kit.fit(ready)
-	C.pad(ready, 0, 18, 0, 12)
+	C.pad(ready, 7, 18, 7, 12)
 	C.list(ready, Enum.FillDirection.Horizontal, 8)
 	local readyKey = Kit.keyCap(ready, 30, 1)
 	local readyIcon = Kit.glyph(ready, "Icon", Kit.iconGlyph("pack"), 28, 2)
-	local readyText = Kit.text(ready, { name = "Word", size = Kit.TextSize.number, order = 3 })
+	local readyText = Kit.text(ready, { name = "Word", size = 20, maxWidth = READY_TEXT, order = 3 })
 
 	-- Drawing -------------------------------------------------------------------
 	local shownStage = ""
 	local lastHint = ""
 	local barTween: Tween? = nil
+	local barToken = 0
 
 	local function startBar(seconds: number?)
 		if barTween then
 			barTween:Cancel()
 			barTween = nil
 		end
-		bar.Visible = seconds ~= nil and seconds > 0
+		barToken += 1
+		timeRow.Visible = seconds ~= nil and seconds > 0
 		fill.Size = UDim2.fromScale(1, 1)
+		fill.BackgroundColor3 = Kit.Color.calm
 		if seconds and seconds > 0 then
 			barTween = Kit.fade(fill, seconds, { Size = UDim2.fromScale(0, 1) }, Enum.EasingStyle.Linear)
+			local token = barToken
+			task.delay(seconds * (1 - LOW_TIME), function()
+				if token == barToken then
+					fill.BackgroundColor3 = Kit.Color.bad
+				end
+			end)
 		end
+	end
+
+	local function placeReady()
+		ready.Position = UDim2.new(0, CatchButton.centreFor(READY_WIDTH), 1, -14)
 	end
 
 	local function drawReady(view: CatchView.View)
 		local touch = InputController.kind() == "touch"
 		local full = view.stage == "full"
 		ready.Visible = not Menus.isAnyOpen() and (full or (view.stage == "ready" and not touch))
+		placeReady()
 		readyIcon.Visible = full
 		readyKey.set(if full then nil else InputController.hintKey("primary"))
 		readyText.Text = Strings.get(view.hint)
@@ -231,10 +283,9 @@ function CatchHud.start()
 		hint.TextSize = if waiting then Kit.TextSize.body else (if #hint.Text > 8 then 22 else Kit.TextSize.hint)
 		hint.TextColor3 = if view.act then Kit.Color.gold else Kit.Color.textHi
 		moodRow.Visible = not waiting
-		moodSymbol.Text = look.symbol
+		moodSymbol.set(look.symbol, look.color)
 		moodWord.Text = Strings.get(look.word)
 		moodWord.TextColor3 = look.color:Lerp(WHITE, 0.35)
-		fill.BackgroundColor3 = color
 
 		local rarity = if waiting then nil else view.rarity
 		chip.root.Visible = rarity ~= nil
@@ -277,6 +328,7 @@ function CatchHud.start()
 		shownStage = view.stage
 	end
 
+	CatchButton.moved:Connect(placeReady)
 	CatchView.changed:Connect(draw)
 	CatchController.progressChanged:Connect(function(progress: number)
 		ring.setProgress(progress)

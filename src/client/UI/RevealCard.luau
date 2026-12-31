@@ -15,21 +15,24 @@ local Strings = require(Shared.Config.Strings)
 local Format = require(Shared.Logic.Format)
 local Types = require(Shared.Types)
 
+local State = require(script.Parent.Parent.State)
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
+local CatchButton = require(script.Parent.CatchButton)
 local CatchView = require(script.Parent.CatchView)
-local Face = require(script.Parent.Face)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 local Portrait = require(script.Parent.Portrait)
+local Thumb = require(script.Parent.Thumb)
 
 local C = Kit.C
 local WHITE = Color3.new(1, 1, 1)
 local MENU_ID = "reveal"
 
 local BIG_FROM = Rarities.byId.legendary.order
-local CARD = Vector2.new(480, 262)
+local CARD = Vector2.new(480, 280)
 local PICTURE = 200
+local HERO_ROOM = 0.92 -- the alien fills the picture
 local SUSPENSE = 0.35 -- seconds of dark shape
 local SUSPENSE_RARE = 0.9
 local INPUT_LOCK = 0.35 -- the player was still pressing for the catch
@@ -37,25 +40,28 @@ local STAY = 4
 local STAY_RARE = 5.5
 local STAY_AUTO = 2.3 -- auto catch goes on after 2.5 s
 local LINE_STAY = 2.2
+local LINE = Vector2.new(300, 72)
+local LINE_TAGS = 2 -- beside the rarity
 
-local SHINY = Color3.fromRGB(255, 240, 180)
-local VARIANT = Color3.fromRGB(140, 230, 255)
+local CONFIRM_KEYS: { [string]: Enum.KeyCode } = { keyboard = Enum.KeyCode.Space, gamepad = Enum.KeyCode.ButtonA }
 
 local RevealCard = {}
 
 type Tags = { size: Frame, sizeText: TextLabel, shiny: Frame, variant: Frame, variantText: TextLabel, record: Frame }
 
+-- The most special one comes first.
 local function newTags(parent: Instance, order: number): Tags
-	local size, sizeText = Kit.tag(parent, "Size", Kit.Color.calm, order)
-	local record, recordText = Kit.tag(parent, "Record", Kit.Color.good, order + 1)
-	local shiny, shinyText = Kit.tag(parent, "Shiny", SHINY, order + 2)
-	local variant, variantText = Kit.tag(parent, "Variant", VARIANT, order + 3)
+	local shiny, shinyText = Kit.tag(parent, "Shiny", Kit.Color.shiny, order, true)
+	local variant, variantText = Kit.tag(parent, "Variant", Kit.Color.variant, order + 1)
+	local record, recordText = Kit.tag(parent, "Record", Kit.Color.good, order + 2)
+	local size, sizeText = Kit.tag(parent, "Size", Kit.Color.calm, order + 3)
 	recordText.Text = Strings.get("reveal.record")
 	shinyText.Text = Strings.get("reveal.shiny")
 	return { size = size, sizeText = sizeText, shiny = shiny, variant = variant, variantText = variantText, record = record }
 end
 
-local function drawTags(tags: Tags, info: CatchController.CatchInfo, alien: Types.AlienDef)
+-- Shows at most `limit` of them.
+local function drawTags(tags: Tags, info: CatchController.CatchInfo, alien: Types.AlienDef, limit: number)
 	local caught = info.caught
 	local size = Economy.sizes.byId[caught.z]
 	tags.sizeText.Text = if size then size.name else ""
@@ -67,57 +73,108 @@ local function drawTags(tags: Tags, info: CatchController.CatchInfo, alien: Type
 	tags.variantText.Text = if weather then weather.variantName else ""
 	-- The first of a species is always its biggest, so that is no news.
 	tags.record.Visible = info.isRecord and not info.isNew
+
+	local left = limit
+	for _, tag in { tags.shiny, tags.variant, tags.record, tags.size } do
+		if tag.Visible then
+			tag.Visible = left > 0
+			left -= 1
+		end
+	end
 end
 
 -- Small line -----------------------------------------------------------------
 
+-- Two rows, narrow enough to stay clear of the catch button: picture, name and value, below them the tags.
 local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 	local gui = Kit.screen("RevealLine", Kit.Order.catch)
 	local root = Kit.box(gui, {
 		name = "Line",
-		size = UDim2.fromOffset(0, 54),
-		position = UDim2.new(0.5, 0, 1, -68), -- above the "Lure" pill
+		size = UDim2.fromOffset(LINE.X, LINE.Y),
 		anchor = Vector2.new(0.5, 1),
 	})
-	root.AutomaticSize = Enum.AutomaticSize.X
 	root.Visible = false
 	Kit.fit(root)
-	local plate = Kit.box(root, { name = "Plate", size = UDim2.fromOffset(0, 54), color = Kit.Color.dusk, radius = UDim.new(0.5, 0) })
-	plate.AutomaticSize = Enum.AutomaticSize.X
+	local plate = Kit.box(root, {
+		name = "Plate",
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Kit.Color.dusk,
+		radius = UDim.new(0, 20),
+	})
 	Kit.glass(plate, 0.12)
 	local border = C.outline(plate, 3)
 	local motion = Kit.motionScale(plate)
-	C.pad(plate, 0, 18, 0, 8)
-	C.list(plate, Enum.FillDirection.Horizontal, 8)
-	local face = Face.new(plate, 40, 1)
-	local name = Kit.text(plate, { name = "Name", size = Kit.TextSize.number, order = 2 })
-	local chip = Kit.rarityChip(plate, 3)
-	local tags = newTags(plate, 4)
-	local value = Kit.text(plate, { name = "Value", size = Kit.TextSize.number, order = 8 })
-	local bonus = Kit.text(plate, { name = "Bonus", size = Kit.TextSize.body, color = Kit.Color.good, order = 9 })
+	local thumb = Thumb.new(plate, 34)
+	thumb.root.Position = UDim2.fromOffset(10, 5)
+	local name = Kit.text(plate, {
+		name = "Name",
+		size = Kit.TextSize.number,
+		align = Enum.TextXAlignment.Left,
+		box = UDim2.new(1, -176, 0, 30),
+		position = UDim2.fromOffset(52, 7),
+	})
+	local worth = Kit.box(plate, {
+		name = "Worth",
+		size = UDim2.fromOffset(120, 30),
+		position = UDim2.new(1, -12, 0, 7),
+		anchor = Vector2.new(1, 0),
+	})
+	C.list(worth, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Right)
+	local value = Kit.text(worth, { name = "Value", size = Kit.TextSize.number, order = 1 })
+	local bonus = Kit.text(worth, { name = "Bonus", size = Kit.TextSize.body, color = Kit.Color.good, order = 2 })
+	local tagRow = Kit.box(plate, { name = "Tags", size = UDim2.new(1, -20, 0, 26), position = UDim2.fromOffset(10, 41) })
+	C.list(tagRow, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
+	local chip = Kit.rarityChip(tagRow, 1)
+	local tags = newTags(tagRow, 2)
 
 	local token = 0
-	return function(info: CatchController.CatchInfo?)
+	local showing = false
+	local stopLeaving = function() end
+
+	-- The pill with "Lure" or "Backpack full!" uses the lower edge too, so the line moves above it.
+	local function place()
+		local pill = InputController.kind() ~= "touch" or CatchView.get().stage == "full" or State.isBackpackFull()
+		root.Position = UDim2.new(0, CatchButton.centreFor(LINE.X), 1, if pill then -80 * Kit.getScale() else -8)
+	end
+	place()
+	CatchButton.moved:Connect(place)
+	CatchView.changed:Connect(place)
+
+	local function hide()
 		token += 1
+		if showing then
+			showing = false
+			stopLeaving = Kit.leave(plate, motion, function()
+				root.Visible = false
+			end)
+		end
+	end
+
+	return function(info: CatchController.CatchInfo?)
 		local alien = if info then Aliens.byId[info.caught.a] else nil
 		if info == nil or alien == nil then
-			root.Visible = false
+			hide()
 			return
 		end
-		face.setLook(alien.look, true)
+		token += 1
+		stopLeaving()
+		thumb.show(alien, true, info.caught.sh, info.caught.wv)
 		name.Text = alien.name
 		chip.set(alien.rarity)
 		border.Color = Rarities.byId[alien.rarity].color
-		drawTags(tags, info, alien)
-		value.Text = `{Kit.iconGlyph("stardust")} {Format.compact(info.value)}`
-		bonus.Text = if info.bonus > 0 then Strings.get("reveal.perfect", { amount = Format.compact(info.bonus) }) else ""
+		drawTags(tags, info, alien, LINE_TAGS)
+		value.Text = Kit.price(info.value)
+		bonus.Text = `+{Format.compact(info.bonus)}`
 		bonus.Visible = info.bonus > 0
+		place()
+		showing = true
 		root.Visible = true
 		Kit.bump(motion, 0.8)
 		local mine = token
 		task.delay(LINE_STAY, function()
 			if mine == token then
-				root.Visible = false
+				hide()
 			end
 		end)
 	end
@@ -128,15 +185,15 @@ end
 local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	local back = Kit.screen("RevealBack", Kit.Order.reveal, Enum.ScreenInsets.None)
 	back.Enabled = false
-	local dim = Instance.new("TextButton")
-	dim.Name = "Dim"
-	dim.Text = ""
-	dim.AutoButtonColor = false
-	dim.Selectable = false
-	dim.BackgroundColor3 = Kit.Theme.Palette.backdrop
-	dim.BorderSizePixel = 0
-	dim.Size = UDim2.fromScale(1, 1)
-	dim.Parent = back
+	local dim = Kit.box(back, { name = "Dim", color = Kit.Theme.Palette.backdrop })
+	local catcher = Instance.new("TextButton")
+	catcher.Name = "Press"
+	catcher.Text = ""
+	catcher.AutoButtonColor = false
+	catcher.Selectable = false
+	catcher.BackgroundTransparency = 1
+	catcher.Size = UDim2.fromScale(1, 1)
+	catcher.Parent = back
 
 	local gui = Kit.screen("Reveal", Kit.Order.reveal + 1)
 	gui.Enabled = false
@@ -169,9 +226,9 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	local pictureColor = Instance.new("UIGradient")
 	pictureColor.Rotation = 90
 	pictureColor.Parent = picture
-	local subject = Kit.box(picture, { name = "Subject", position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) })
+	local subject = Kit.box(picture, { name = "Subject", position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5), z = 2 })
 	local subjectMotion = Kit.motionScale(subject)
-	local portrait = Portrait.new(subject)
+	local portrait = Portrait.new(subject, HERO_ROOM)
 
 	local stamp = Kit.box(picture, {
 		name = "New",
@@ -219,8 +276,32 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	skip.AutomaticSize = Enum.AutomaticSize.X
 	C.list(skip, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
 	local skipKey = Kit.keyCap(skip, 22, 1)
-	Kit.text(skip, { name = "Word", text = Strings.get("reveal.keep"), size = Kit.TextSize.small, calm = true, color = Kit.Color.textMid, order = 2 })
+	local skipWord = Kit.text(skip, { name = "Word", size = Kit.TextSize.small, calm = true, color = Kit.Color.textMid, order = 2 })
 
+	-- Turning rays behind the alien, one set per rarity from legendary up. They stand still with reduced motion.
+	local bursts: { [string]: any } = {}
+	local function showBurst(rarity: Types.RarityDef?)
+		if rarity and bursts[rarity.id] == nil then
+			bursts[rarity.id] = C.Sunburst({
+				size = UDim2.fromScale(1, 1),
+				color = rarity.color,
+				transparency = 0.15,
+				zIndex = 1,
+				parent = picture,
+			})
+		end
+		for id, burst in bursts do
+			local on = rarity ~= nil and rarity.id == id
+			burst.root.Visible = on
+			if burst.loop and on then
+				burst.loop:Play()
+			elseif burst.loop then
+				burst.loop:Pause()
+			end
+		end
+	end
+
+	local stopLeaving = function() end
 	local token = 0
 	local openedAt = 0
 	local shown: CatchController.CatchInfo? = nil -- nil = closed
@@ -232,10 +313,20 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		end
 		shown = nil
 		token += 1
-		back.Enabled = false
-		gui.Enabled = false
-		portrait.clear()
+		-- The world gets its input back at once, only the picture needs a moment to leave.
+		catcher.Visible = false
 		Menus.closed(MENU_ID)
+		local stopCard = Kit.leave(plate, motion, function()
+			back.Enabled = false
+			gui.Enabled = false
+			portrait.clear()
+			showBurst(nil)
+		end)
+		local dimTween = Kit.fade(dim, 0.13, { BackgroundTransparency = 1 })
+		stopLeaving = function()
+			dimTween:Cancel()
+			stopCard()
+		end
 	end
 
 	local function pop()
@@ -264,13 +355,14 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 			pop()
 		end
 	end
-	dim.Activated:Connect(press)
+	catcher.Activated:Connect(press)
 
 	return function(info: CatchController.CatchInfo)
 		local alien = Aliens.byId[info.caught.a]
 		if alien == nil then
 			return
 		end
+		stopLeaving()
 		token += 1
 		local mine = token
 		local rarity = Rarities.byId[alien.rarity]
@@ -280,16 +372,27 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		openedAt = os.clock()
 
 		chip.set(alien.rarity)
-		drawTags(tags, info, alien)
+		chip.setBig(rare)
+		drawTags(tags, info, alien, 4)
 		border.Color = rarity.color
-		pictureColor.Color = ColorSequence.new(rarity.color, rarity.colorDark)
+		-- A dark stage for the rays; without them the bright one shows the rarity better.
+		if rarity.id == "mythic" then
+			-- Its dark colour is almost black and would swallow the alien.
+			pictureColor.Color = ColorSequence.new(rarity.color:Lerp(Kit.Color.ink, 0.45), Kit.Color.ink)
+		elseif rare then
+			pictureColor.Color = ColorSequence.new(rarity.colorDark, Kit.Color.ink)
+		else
+			pictureColor.Color = ColorSequence.new(rarity.color, rarity.colorDark)
+		end
+		showBurst(if rare then rarity else nil)
 		name.Text = Strings.get("book.unknown")
 		blurb.Text = alien.blurb
 		value.Text = `{Kit.iconGlyph("stardust")} {Strings.get("reveal.value", { amount = Format.compact(info.value) })}`
 		bonus.Text = if info.bonus > 0 then Strings.get("catch.perfect", { amount = Format.compact(info.bonus) }) else ""
 		bonus.Visible = info.bonus > 0
-		local kind = InputController.kind()
-		skipKey.set(if kind == "keyboard" then Enum.KeyCode.Space elseif kind == "gamepad" then Enum.KeyCode.ButtonA else nil)
+		local key = CONFIRM_KEYS[InputController.kind()]
+		skipKey.set(key)
+		skipWord.Text = Strings.get(if key then "reveal.keepKey" else "reveal.keep")
 		details.Visible = false
 		stamp.Visible = false
 
@@ -300,6 +403,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		dim.BackgroundTransparency = 1
 		Kit.fade(dim, 0.18, { BackgroundTransparency = 0.45 })
 		Kit.bump(motion, 0.7)
+		catcher.Visible = true
 		back.Enabled = true
 		gui.Enabled = true
 		Menus.opened(MENU_ID, press, press)
@@ -337,12 +441,26 @@ function RevealCard.start()
 		end
 	end
 
+	-- The alien in the world still hides for `suspense` seconds, and the UI must not tell first.
+	local waiting: CatchController.CatchInfo? = nil
 	CatchController.result:Connect(function(info: CatchController.CatchInfo)
-		RevealCard.show(info)
+		if info.suspense <= 0 then
+			waiting = nil
+			RevealCard.show(info)
+			return
+		end
+		waiting = info
+		task.delay(info.suspense, function()
+			if waiting == info then
+				waiting = nil
+				RevealCard.show(info)
+			end
+		end)
 	end)
 	-- The catch panel uses the same place, so the line leaves when the next catch begins.
 	CatchView.changed:Connect(function(view: CatchView.View)
 		if CatchView.isCatching(view.stage) then
+			waiting = nil
 			showLine(nil)
 		end
 	end)

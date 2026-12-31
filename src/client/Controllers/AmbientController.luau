@@ -75,13 +75,17 @@ local POP_DISTANCE = 2.2 -- from the middle of the body to the skin of the bubbl
 local RAIN_BUBBLES, RAIN_EVERY = 16, 0.4
 local RAIN_HEIGHT, RAIN_RADIUS, RAIN_REST = 35, 45, 2
 
+-- The large glass bubbles from the world file, always there, only slowly rising.
+local DRIFT_RADIUS = 160
+local DRIFT_SPEED = 0.7
+local DRIFT_FADE = 3 -- studs over which they grow at the bottom and shrink at the top
+
 local BEE_RADIUS = 90
 local BEE_SHY = 6
 
 local SYMBOL_HIDE = 25
 local MARKER_STEP = 1 / 12
 local RING_IDLE = 0.2 -- transparency of the dashes outside the ring
-local COLUMN_CLEAR = 0.55 -- same as Kit
 
 local EYES_EVERY, EYES_SECONDS = 10, 0.8
 
@@ -124,10 +128,11 @@ type Landmark = {
 	seconds: number,
 	parts: { { part: BasePart, size: Vector3, frame: CFrame } },
 }
+type Column = { beam: Beam, look: NumberSequence }
 type Marker = {
 	id: string,
 	carrier: BasePart,
-	column: Beam?,
+	columns: { Column }, -- nested beams with the look Kit gave them
 	symbol: BillboardGui?,
 	nameTag: BillboardGui?,
 	light: Light?,
@@ -150,6 +155,7 @@ type Floater = {
 	floor: number,
 	landed: number?, -- age at which it touched the ground
 }
+type Drifter = { part: BasePart, home: CFrame, size: Vector3, low: number, high: number, phase: number, shown: number }
 type Bee = { body: Part, head: Part, phase: number, speed: number, reach: number, height: number, dodge: Vector3 }
 type Scene = {
 	siteId: string,
@@ -159,6 +165,7 @@ type Scene = {
 	landmark: Landmark?,
 	pip: PipRig?,
 	markers: { Marker },
+	drifters: { Drifter },
 }
 
 local localPlayer = Players.LocalPlayer
@@ -246,22 +253,19 @@ end
 
 local function wakePlant(instance: Instance): Plant?
 	local parts: { BasePart } = {}
-	local pivot = CFrame.identity
-	local floats = instance:GetAttribute("Sway") == "float"
 	if instance:IsA("BasePart") then
 		table.insert(parts, instance)
-		pivot = CFrame.new(instance.Position)
-	elseif instance:IsA("Model") then
-		pivot = instance:GetPivot()
+	else
 		for _, descendant in instance:GetDescendants() do
 			if descendant:IsA("BasePart") then
 				table.insert(parts, descendant)
 			end
 		end
 	end
-	if #parts == 0 then
+	if #parts == 0 or not instance:IsA("PVInstance") then
 		return nil
 	end
+	local pivot = instance:GetPivot() -- on the ground, also for a plant that is a single part
 	local offsets: { CFrame } = {}
 	for _, part in parts do
 		table.insert(offsets, pivot:ToObjectSpace(part.CFrame))
@@ -270,7 +274,7 @@ local function wakePlant(instance: Instance): Plant?
 		parts = parts,
 		offsets = offsets,
 		pivot = pivot,
-		floats = floats,
+		floats = instance:GetAttribute("Sway") == "float",
 		turns = instance:GetAttribute("Turn") == true,
 		phase = random:NextNumber(0, 2 * math.pi),
 		speed = 2 * math.pi / random:NextNumber(2, 3),
@@ -646,6 +650,61 @@ local function updateFloaters(deltaTime: number)
 	end
 end
 
+-- Drifting glass bubbles ---------------------------------------------------------
+
+local function findDrifters(folder: Instance, known: { Drifter }): { Drifter }
+	local drifters: { Drifter } = {}
+	for _, part in CollectionService:GetTagged("SP_DriftBubble") do
+		if not part:IsA("BasePart") or not part:IsDescendantOf(folder) then
+			continue
+		end
+		local drifter: Drifter? = nil
+		for _, old in known do
+			if old.part == part then
+				drifter = old
+			end
+		end
+		if drifter == nil then
+			local low, high = part:GetAttribute("DriftLow"), part:GetAttribute("DriftHigh")
+			if type(low) ~= "number" or type(high) ~= "number" or high <= low then
+				continue
+			end
+			drifter = {
+				part = part,
+				home = part.CFrame,
+				size = part.Size,
+				low = low,
+				high = high,
+				phase = part.Position.X + part.Position.Z, -- any fixed number that differs
+				shown = 1,
+			}
+		end
+		table.insert(drifters, drifter :: Drifter)
+	end
+	return drifters
+end
+
+-- The height follows from the clock alone, so every bubble returns to its place after a pause.
+local function updateDrifters(drifters: { Drifter })
+	for _, drifter in drifters do
+		local home = drifter.home.Position
+		if flatDistance(home, viewer) > DRIFT_RADIUS then
+			continue
+		end
+		local height, sideways, shown = home.Y, Vector3.zero, 1
+		if not calm then
+			height = drifter.low + (home.Y - drifter.low + clock * DRIFT_SPEED) % (drifter.high - drifter.low)
+			sideways = Vector3.new(math.sin(clock * 0.31 + drifter.phase), 0, math.cos(clock * 0.23 + drifter.phase)) * 0.8
+			shown = math.clamp(math.min(height - drifter.low, drifter.high - height) / DRIFT_FADE, 0.05, 1)
+		end
+		if shown ~= drifter.shown then
+			drifter.shown = shown
+			drifter.part.Size = drifter.size * shown
+		end
+		move(drifter.part, CFrame.new(home.X, height, home.Z) + sideways)
+	end
+end
+
 local function nearVents(vents: { BasePart }): { BasePart }
 	local list: { BasePart } = {}
 	for _, vent in vents do
@@ -950,6 +1009,28 @@ local function childOf(parent: Instance, name: string, className: string): any
 	return if child and child:IsA(className) then child else nil
 end
 
+local function columnsOf(carrier: Instance): { Column }
+	local columns: { Column } = {}
+	for _, child in carrier:GetChildren() do
+		if child:IsA("Beam") then
+			table.insert(columns, { beam = child, look = child.Transparency })
+		end
+	end
+	return columns
+end
+
+-- `fade` 0 = as Kit built it, 1 = gone.
+local function fadeColumns(marker: Marker, fade: number)
+	for _, column in marker.columns do
+		local points: { NumberSequenceKeypoint } = {}
+		for _, point in column.look.Keypoints do
+			table.insert(points, NumberSequenceKeypoint.new(point.Time, point.Value + (1 - point.Value) * fade))
+		end
+		column.beam.Transparency = NumberSequence.new(points)
+		column.beam.Enabled = fade < 1
+	end
+end
+
 local function findMarkers(siteId: string, known: { Marker }): { Marker }
 	local markers: { Marker } = {}
 	local site = Sites.byId[siteId]
@@ -978,7 +1059,7 @@ local function findMarkers(siteId: string, known: { Marker }): { Marker }
 			marker = {
 				id = spotId,
 				carrier = carrier,
-				column = childOf(carrier, "Column", "Beam"),
+				columns = columnsOf(carrier),
 				symbol = childOf(carrier, "Symbol", "BillboardGui"),
 				nameTag = childOf(carrier, "NameTag", "BillboardGui"),
 				light = light,
@@ -990,6 +1071,9 @@ local function findMarkers(siteId: string, known: { Marker }): { Marker }
 			}
 		end
 		local current = marker :: Marker
+		if #current.columns == 0 then -- they may stream in after their carrier
+			current.columns = columnsOf(carrier)
+		end
 		if #dashes ~= #current.dashes then -- the ring streams in piece by piece
 			table.sort(dashes, function(a, b): boolean
 				return a.Name < b.Name
@@ -1036,19 +1120,17 @@ local function updateMarkers(markers: { Marker }, deltaTime: number)
 		local inside = SpotController.getCurrent() == marker.id
 		local before = marker.fade
 		marker.fade = math.clamp(before + (if inside then deltaTime else -deltaTime) / 0.5, 0, 1)
-		local column = marker.column
-		if column then
-			if marker.fade ~= before then
-				column.Transparency = NumberSequence.new(COLUMN_CLEAR + (1 - COLUMN_CLEAR) * marker.fade, 1)
-				column.Enabled = marker.fade < 1
-			end
-			column.Brightness = if weather then 1.3 else 1
+		if marker.fade ~= before then
+			fadeColumns(marker, marker.fade)
+		end
+		for _, column in marker.columns do
+			column.beam.Brightness = if weather then 1.3 else 1
 		end
 		if marker.symbol then
 			marker.symbol.Enabled = not inside and flatDistance(marker.carrier.Position, viewer) > SYMBOL_HIDE
 		end
 		if marker.nameTag then
-			marker.nameTag.Enabled = not inside
+			marker.nameTag.Enabled = not inside -- in the ring it would hang behind the catch buttons
 		end
 		if marker.light then
 			marker.light.Brightness = marker.lightBase * (1 + 0.6 * marker.fade)
@@ -1064,9 +1146,9 @@ local function restoreMarker(marker: Marker)
 	marker.fade = 0
 	marker.lit = true
 	paintRing(marker, false)
-	if marker.column then
-		marker.column.Transparency = NumberSequence.new(COLUMN_CLEAR, 1)
-		marker.column.Enabled = true
+	fadeColumns(marker, 0)
+	if marker.nameTag then
+		marker.nameTag.Enabled = true
 	end
 	if marker.light then
 		marker.light.Brightness = marker.lightBase
@@ -1113,6 +1195,7 @@ local function findScene(): Scene?
 		landmark = findLandmark(folder, if old then old.landmark else nil),
 		pip = findPip(folder, if old then old.pip else nil),
 		markers = findMarkers(siteId, if old then old.markers else {}),
+		drifters = findDrifters(folder, if old then old.drifters else {}),
 	}
 end
 
@@ -1136,11 +1219,26 @@ local function readQuality()
 	calm = Motion.isReduced()
 end
 
+-- What was measured from the world must find it unchanged when the player comes back.
+local function putBack(site: Scene)
+	for _, item in if site.landmark then site.landmark.parts else {} do
+		item.part.Size = item.size
+		move(item.part, item.frame)
+	end
+	for _, drifter in site.drifters do
+		drifter.part.Size = drifter.size
+		move(drifter.part, drifter.home)
+	end
+end
+
 local function scan()
 	readQuality()
 	local found = findScene()
 	if (if scene then scene.folder else nil) ~= (if found then found.folder else nil) then
 		clearFloaters() -- nothing travels along to another site
+		if scene then
+			putBack(scene)
+		end
 	end
 	for _, marker in if scene then scene.markers else {} do
 		if found == nil or table.find(found.markers, marker) == nil then
@@ -1160,6 +1258,7 @@ end
 
 local function updateScene(site: Scene, deltaTime: number)
 	updateMarkers(site.markers, deltaTime)
+	updateDrifters(site.drifters)
 	if site.pip then
 		updatePip(site.pip, deltaTime)
 	end

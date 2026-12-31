@@ -13,6 +13,7 @@ local State = require(script.Parent.Parent.State)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local CatchView = require(script.Parent.CatchView)
 local Kit = require(script.Parent.Kit)
+local Menus = require(script.Parent.Menus)
 local Odds = require(script.Parent.Odds)
 local TreatMenu = require(script.Parent.TreatMenu)
 
@@ -62,12 +63,12 @@ function Hud.start()
 	local gui = Kit.screen("Hud", Kit.Order.hud)
 	local root = Kit.box(gui, {
 		name = "TopRight",
-		size = UDim2.fromOffset(320, ROW_HEIGHT + 8 + BUTTON_HEIGHT),
+		size = UDim2.fromOffset(320, Kit.HUD_HEIGHT),
 		anchor = Vector2.new(1, 0),
 	})
 	Kit.fit(root)
 	Kit.onLayout(function()
-		local margin = if Kit.isSmall() then 6 else 14
+		local margin = Kit.hudMargin()
 		root.Position = UDim2.new(1, -margin, 0, margin)
 	end)
 
@@ -79,7 +80,8 @@ function Hud.start()
 	local buttons = Kit.box(root, {
 		name = "Buttons",
 		size = UDim2.new(1, 0, 0, BUTTON_HEIGHT),
-		position = UDim2.fromOffset(0, ROW_HEIGHT + 8),
+		position = UDim2.fromScale(0, 1),
+		anchor = Vector2.new(0, 1),
 	})
 	C.list(buttons, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
 	local chances = Kit.button({
@@ -171,8 +173,17 @@ function Hud.start()
 		treat.root.Visible = totalTreats() > 0 or active ~= nil
 	end
 
+	-- On phones a window or the big card fills the screen, and the HUD and Pip would stick out behind it.
+	local function drawVisible()
+		local covered = Kit.isSmall() and Menus.isAnyOpen() and not TreatMenu.isOpen()
+		root.Visible = State.isReady() and not covered
+		Kit.topStack().Visible = not covered
+	end
+	Menus.changed:Connect(drawVisible)
+	Kit.onLayout(drawVisible)
+
 	local function drawAll()
-		root.Visible = State.isReady()
+		drawVisible()
 		drawStardust(false)
 		drawPack()
 		drawTreat()

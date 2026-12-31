@@ -67,8 +67,9 @@ local function sample(rarity: Types.RarityId): Types.AlienDef
 	return Aliens.list[1]
 end
 
-local function reveal(rarity: Types.RarityId, isNew: boolean, shiny: boolean)
-	local caught: Types.CaughtAlien = { u = "preview", a = sample(rarity).id, z = "big", sh = shiny, t = 0 }
+local function reveal(rarity: Types.RarityId, isNew: boolean, special: boolean)
+	local caught: Types.CaughtAlien =
+		{ u = "preview", a = sample(rarity).id, z = "big", sh = special, wv = special and not isNew, t = 0 }
 	RevealCard.show({
 		catchId = 0,
 		spotId = Sites.startSpot,
@@ -80,6 +81,7 @@ local function reveal(rarity: Types.RarityId, isNew: boolean, shiny: boolean)
 		bonus = Value.perfectBonus(caught),
 		quick = false,
 		auto = false,
+		suspense = 0,
 	})
 end
 
@@ -90,6 +92,7 @@ end
 
 local PREVIEWS: { [string]: () -> () } = {
 	off = function()
+		TreatMenu.close()
 		CatchButton.forceTouch(false)
 		CatchView.endPreview()
 	end,
@@ -113,6 +116,20 @@ local PREVIEWS: { [string]: () -> () } = {
 	end,
 	line = function()
 		reveal("uncommon", false, false)
+	end,
+	-- The widest line: longest rarity word, Shiny and a weather variant.
+	lineSpecial = function()
+		reveal("uncommon", false, true)
+	end,
+	lineFull = function()
+		CatchView.preview("full", "curious", false)
+		reveal("uncommon", false, false)
+	end,
+	shyWait = function()
+		beam("shy", false, 0.7)
+	end,
+	mythic = function()
+		reveal("mythic", true, false)
 	end,
 	new = function()
 		reveal("rare", true, true)

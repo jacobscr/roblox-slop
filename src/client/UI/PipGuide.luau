@@ -13,29 +13,77 @@ local AudioController = require(script.Parent.Parent.Controllers.AudioController
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local GuideController = require(script.Parent.Parent.Controllers.GuideController)
 local CatchView = require(script.Parent.CatchView)
-local Face = require(script.Parent.Face)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
+local Pip = require(script.Parent.Pip)
 
 local C = Kit.C
 
 local STEP_HOLD = 3
 local STEP_DONE = 6
 local DONE_SECONDS = 6
-local PIP_BODY = Color3.fromRGB(140, 232, 226)
-local PIP_DETAIL = Color3.fromRGB(255, 176, 92)
+local ASK_SECONDS = 3 -- "Sure?" stays this long
+local ASK_LOCK = 0.4 -- a double tap must not skip the tutorial
 
 local LOOP_NAME = "StarPalsGuideMarker"
 local MARKER = 46
-local LIFT: { [string]: number } = { spot = 5, kiosk = 9 } -- studs above the target
+local LIFT: { [string]: number } = { spot = 2.5, kiosk = 9 } -- studs above the target
 local ARRIVED = 14 -- studs; at the spot the marker is only in the way
 -- Units kept free at the edges: HUD above, thumbs below.
 local EDGE = { side = 40, top = 120, bottom = 125 }
 
--- Strings key by profile key: these change what step 5 asks for.
-local MOVES_TEXT: { [string]: boolean } = { stardust = true, backpack = true, gear = true }
+-- State keys that can change Pip's sentence within a step.
+local MOVES_TEXT: { [string]: boolean } = { stardust = true, backpack = true, gear = true, settings = true }
 
 local PipGuide = {}
+
+-- Quiet on purpose: Pip's sentence matters, leaving does not. The first tap only asks.
+local function newSkip(parent: Frame): TextButton
+	local skip = Instance.new("TextButton")
+	skip.Name = "Skip"
+	skip.BackgroundTransparency = 1
+	skip.AnchorPoint = Vector2.new(1, 0.5)
+	skip.Position = UDim2.new(1, -6, 0.5, 0)
+	skip.Size = UDim2.fromOffset(60, 48)
+	skip.FontFace = Kit.Theme.Fonts.body
+	skip.TextSize = Kit.TextSize.body
+	skip.Parent = parent
+
+	local askedAt: number? = nil
+	local function draw()
+		skip.Text = Strings.get(if askedAt then "common.sure" else "common.skip")
+		skip.TextColor3 = if askedAt then Kit.Color.warning else Kit.Color.textMid
+	end
+	skip.MouseButton1Down:Connect(function()
+		skip.TextTransparency = 0.4
+	end)
+	skip.MouseButton1Up:Connect(function()
+		skip.TextTransparency = 0
+	end)
+	skip.MouseLeave:Connect(function()
+		skip.TextTransparency = 0
+	end)
+	skip.Activated:Connect(function()
+		AudioController.play("ui.click")
+		local now = os.clock()
+		if askedAt == nil then
+			askedAt = now
+			draw()
+			task.delay(ASK_SECONDS, function()
+				if askedAt == now then
+					askedAt = nil
+					draw()
+				end
+			end)
+		elseif now - askedAt >= ASK_LOCK then
+			askedAt = nil
+			draw()
+			GuideController.skip()
+		end
+	end)
+	draw()
+	return skip
+end
 
 local function startBubble()
 	local root = Kit.box(Kit.topStack(), {
@@ -49,10 +97,9 @@ local function startBubble()
 	root.Visible = false
 	Kit.glass(root, 0.08)
 	local motion = Kit.motionScale(root)
-	local face = Face.new(root, 48)
-	face.root.AnchorPoint = Vector2.new(0, 0.5)
-	face.root.Position = UDim2.new(0, 8, 0.5, 0)
-	face.setColors(PIP_BODY, PIP_DETAIL)
+	local pip = Pip.new(root, 52)
+	pip.root.AnchorPoint = Vector2.new(0, 0.5)
+	pip.root.Position = UDim2.new(0, 7, 0.5, 0)
 	local label = Kit.text(root, {
 		name = "Text",
 		size = 19,
@@ -61,18 +108,7 @@ local function startBubble()
 		position = UDim2.new(0, 64, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
 	})
-	local skip = Kit.button({
-		name = "Skip",
-		text = Strings.get("common.skip"),
-		role = "neutral",
-		textStyle = "small",
-		depth = 4,
-		size = UDim2.fromOffset(64, 48),
-		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -8, 0.5, 0),
-		parent = root,
-		onActivated = GuideController.skip,
-	})
+	local skip = newSkip(root)
 
 	local shownKey = ""
 	local mood: CatchView.Mood = "curious"
@@ -81,7 +117,7 @@ local function startBubble()
 	local function draw()
 		local step = GuideController.getStep()
 		local key = GuideController.getTextKey()
-		if step == STEP_HOLD and CatchController.getPhase() == "Beaming" and mood ~= "curious" then
+		if step == STEP_HOLD and CatchController.getPhase() == "Beaming" and mood == "shy" then
 			key = "guide.release"
 		end
 		if step <= 0 then
@@ -94,8 +130,8 @@ local function startBubble()
 		end
 		shownKey = key
 		label.Text = Strings.get(key)
-		face.setMood(if key == "guide.release" then "warning" else "happy")
-		skip.root.Visible = step < STEP_DONE
+		pip.setMood(if key == "guide.release" then "alert" else "happy")
+		skip.Visible = step < STEP_DONE
 		root.Visible = true
 		Kit.bump(motion, 1.1)
 	end
@@ -138,8 +174,9 @@ local function startBubble()
 end
 
 local function startMarker()
-	-- Edge to edge, so its coordinates are those of the camera. The safe layer only tells where the edges are.
-	local gui = Kit.screen("Marker", Kit.Order.marker, Enum.ScreenInsets.None)
+	-- The camera counts its viewport points from the device safe area (without the notch), so this layer does too.
+	-- The other layer only tells where the Roblox buttons leave room.
+	local gui = Kit.screen("Marker", Kit.Order.marker, Enum.ScreenInsets.DeviceSafeInsets)
 	local safe = Kit.screen("MarkerArea", Kit.Order.marker)
 	local root = Kit.box(gui, { name = "Marker", size = UDim2.fromOffset(MARKER, MARKER), anchor = Vector2.new(0.5, 0.5) })
 	root.Visible = false

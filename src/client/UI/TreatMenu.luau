@@ -21,20 +21,36 @@ local C = Kit.C
 local MENU_ID = "treats"
 
 local WIDTH = 330
-local ROW_HEIGHT = 58
-local TOP = 108 -- units below the top edge: right under the HUD buttons
+local ROW_HEIGHT = 52
+local TITLE_HEIGHT = 22
+local HUD_GAP = 10 -- the lip and the key cap of the treat button stay visible
 
 local TreatMenu = {}
 
+TreatMenu.WIDTH = WIDTH -- units; toasts keep to the left of it
 TreatMenu.KEYS = { keyboard = Enum.KeyCode.T, gamepad = Enum.KeyCode.ButtonY } :: { [string]: Enum.KeyCode }
 
-type Row = { treat: Types.TreatDef, root: Frame, border: UIStroke, count: TextLabel, button: any }
+type Row = { treat: Types.TreatDef, root: Frame, border: UIStroke, name: TextLabel, note: TextLabel, button: any }
 
 local gui: ScreenGui? = nil
+local slot: Frame? = nil
+local panel: Frame? = nil
+local outside: TextButton? = nil
 local rows: { Row } = {}
 local motion: UIScale? = nil
 local isOpen = false
 local waiting = false
+local stopLeaving = function() end
+
+local function place()
+	if slot then
+		local scale = Kit.getScale()
+		local margin = Kit.hudMargin()
+		local top = margin + (Kit.HUD_HEIGHT + HUD_GAP) * scale
+		local lowest = Kit.getArea().Y - slot.Size.Y.Offset * scale - 8
+		slot.Position = UDim2.new(1, -margin, 0, math.max(0, math.min(top, lowest)))
+	end
+end
 
 local function owned(treatId: string): number
 	local profile = State.getProfile()
@@ -54,10 +70,12 @@ local function draw()
 	for _, row in rows do
 		local count = owned(row.treat.id)
 		local inUse = active == row.treat.id
-		row.count.Text = if inUse
-			then `{Strings.get("kiosk.using")} · {Strings.get("kiosk.treatLeft", { count = count })}`
-			else Strings.get("kiosk.treatLeft", { count = count })
-		row.count.TextColor3 = if inUse then Kit.Color.good else Kit.Color.textMid
+		row.name.Text = `{row.treat.name} ×{count}`
+		row.note.Text = if inUse
+			then Strings.get("kiosk.using")
+			elseif count == 0 then Strings.get("treats.getMore")
+			else row.treat.blurb
+		row.note.TextColor3 = if inUse then Kit.Color.good else Kit.Color.textMid
 		row.border.Color = if inUse then Kit.Color.good else Kit.Color.ink
 		local usable = inUse or count > 0
 		row.button.setText(Strings.get(if inUse then "treats.stop" else "kiosk.use"))
@@ -67,7 +85,7 @@ local function draw()
 end
 
 local function choose(treat: Types.TreatDef)
-	if waiting then
+	if waiting or not isOpen then
 		return
 	end
 	waiting = true
@@ -94,29 +112,20 @@ local function buildRow(parent: Frame, treat: Types.TreatDef, order: number): Ro
 	local icon = Kit.glyph(root, "Icon", Kit.iconGlyph(treat.id), 34)
 	icon.AnchorPoint = Vector2.new(0, 0.5)
 	icon.Position = UDim2.new(0, 8, 0.5, 0)
-	Kit.text(root, {
+	local name = Kit.text(root, {
 		name = "Name",
-		text = treat.name,
 		size = Kit.TextSize.body,
 		align = Enum.TextXAlignment.Left,
-		position = UDim2.fromOffset(50, 4),
+		position = UDim2.fromOffset(50, 6),
 	})
-	Kit.text(root, {
-		name = "Blurb",
-		text = treat.blurb,
+	local note = Kit.text(root, {
+		name = "Note",
 		size = Kit.TextSize.small,
 		calm = true,
 		color = Kit.Color.textMid,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.fromOffset(176, 17),
-		position = UDim2.fromOffset(50, 22),
-	})
-	local count = Kit.text(root, {
-		name = "Count",
-		size = Kit.TextSize.small,
-		calm = true,
-		align = Enum.TextXAlignment.Left,
-		position = UDim2.fromOffset(50, 38),
+		box = UDim2.fromOffset(176, 18),
+		position = UDim2.fromOffset(50, 27),
 	})
 	local button = Kit.button({
 		name = "Use",
@@ -131,7 +140,7 @@ local function buildRow(parent: Frame, treat: Types.TreatDef, order: number): Ro
 			choose(treat)
 		end,
 	})
-	return { treat = treat, root = root, border = border, count = count, button = button }
+	return { treat = treat, root = root, border = border, name = name, note = note, button = button }
 end
 
 function TreatMenu.close()
@@ -139,8 +148,15 @@ function TreatMenu.close()
 		return
 	end
 	isOpen = false
-	if gui then
-		gui.Enabled = false
+	-- The world gets its input back at once, only the picture needs a moment to leave.
+	if outside then
+		outside.Visible = false
+	end
+	if gui and panel and motion then
+		local screen = gui
+		stopLeaving = Kit.leave(panel, motion, function()
+			screen.Enabled = false
+		end)
 	end
 	AudioController.play("ui.close")
 	Menus.closed(MENU_ID)
@@ -154,8 +170,13 @@ function TreatMenu.open()
 		return
 	end
 	isOpen = true
+	stopLeaving()
 	draw()
+	place()
 	gui.Enabled = true
+	if outside then
+		outside.Visible = true
+	end
 	if motion then
 		Kit.bump(motion, 0.86)
 	end
@@ -170,6 +191,10 @@ function TreatMenu.open()
 			end
 		end
 	end
+end
+
+function TreatMenu.isOpen(): boolean
+	return isOpen
 end
 
 function TreatMenu.toggle()
@@ -208,28 +233,28 @@ function TreatMenu.start()
 	gui = screen
 
 	-- Tapping anywhere else closes the chooser.
-	local outside = Instance.new("TextButton")
-	outside.Name = "Outside"
-	outside.Text = ""
-	outside.AutoButtonColor = false
-	outside.BackgroundTransparency = 1
-	outside.Size = UDim2.fromScale(1, 1)
-	outside.Selectable = false
-	outside.Parent = screen
-	outside.Activated:Connect(TreatMenu.close)
+	local catcher = Instance.new("TextButton")
+	catcher.Name = "Outside"
+	catcher.Text = ""
+	catcher.AutoButtonColor = false
+	catcher.BackgroundTransparency = 1
+	catcher.Size = UDim2.fromScale(1, 1)
+	catcher.Selectable = false
+	catcher.Parent = screen
+	catcher.Activated:Connect(TreatMenu.close)
+	outside = catcher
 
 	local count = #Treats.list
-	local slot = Kit.box(screen, {
+	local holder = Kit.box(screen, {
 		name = "Slot",
-		size = UDim2.fromOffset(WIDTH, 40 + count * (ROW_HEIGHT + 6) + 6),
+		size = UDim2.fromOffset(WIDTH, TITLE_HEIGHT + 12 + count * (ROW_HEIGHT + 6) + 6),
 		anchor = Vector2.new(1, 0),
 		z = 2,
 	})
-	Kit.fit(slot)
-	Kit.onLayout(function()
-		slot.Position = UDim2.new(1, -8, 0, math.min(TOP * Kit.getScale(), math.max(0, screen.AbsoluteSize.Y - slot.Size.Y.Offset * Kit.getScale() - 8)))
-	end)
-	local panel = Kit.box(slot, {
+	slot = holder
+	Kit.fit(holder)
+	Kit.onLayout(place)
+	local plate = Kit.box(holder, {
 		name = "Panel",
 		color = Kit.Color.dusk,
 		radius = UDim.new(0, 20),
@@ -237,19 +262,20 @@ function TreatMenu.start()
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 	})
-	panel.InputSink = Enum.InputSink.All
-	panel.Active = true
-	panel.SelectionGroup = true
-	panel.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
-	panel.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
-	panel.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
-	panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
-	motion = Kit.motionScale(panel)
-	C.pad(panel, 6, 8, 6, 8)
-	C.list(panel, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
-	Kit.text(panel, { name = "Title", text = Strings.get("treats.title"), size = 20, box = UDim2.new(1, 0, 0, 28), order = 0 })
+	plate.InputSink = Enum.InputSink.All
+	plate.Active = true
+	plate.SelectionGroup = true
+	plate.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+	plate.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+	plate.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+	plate.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	panel = plate
+	motion = Kit.motionScale(plate)
+	C.pad(plate, 6, 8, 6, 8)
+	C.list(plate, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
+	Kit.text(plate, { name = "Title", text = Strings.get("treats.title"), size = 20, box = UDim2.new(1, 0, 0, TITLE_HEIGHT), order = 0 })
 	for index, treat in Treats.list do
-		table.insert(rows, buildRow(panel, treat, index))
+		table.insert(rows, buildRow(plate, treat, index))
 	end
 
 	State.changed:Connect(function(key: string)

@@ -41,3 +41,33 @@ Ausgewählt nach Messung im Playtest (Länge, Einsatz, Lautstärke, Klangfarbe),
 | travel.land | 15674975792 | Whoosh_03 | Roblox |
 | guide.step | 9116394876 | Magic Glows | Pro Sound Effects |
 | guide.done | 15675016548 | Piano_Hello | Roblox |
+
+## Selbst gemalte Bilder (31.12.2026)
+
+Von mir berechnet (`tools/paint`), hochgeladen mit `tools/upload_paints.py`, privat auf Jacobs Konto. Erlaubt durch seine Antwort auf der
+Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stammt aus dem LihFolk-Pack. Im Spiel über `Config/PaintIds`.
+
+| Zweck | ID |
+|---|---|
+| Boden Wiese, Bubble Meadow | 116261716213627 |
+| Himmel Bubble Meadow Tag, Back | 73147558793550 |
+| Himmel Bubble Meadow Tag, Down | 138922677385272 |
+| Himmel Bubble Meadow Tag, Front | 110124520506572 |
+| Himmel Bubble Meadow Tag, Left | 113803364811807 |
+| Himmel Bubble Meadow Tag, Right | 106757545616421 |
+| Himmel Bubble Meadow Tag, Up | 71023782252983 |
+| Himmel Bubble Meadow Blasenregen, Back | 97985514843144 |
+| Himmel Bubble Meadow Blasenregen, Down | 126298456966437 |
+| Himmel Bubble Meadow Blasenregen, Front | 77227246797181 |
+| Himmel Bubble Meadow Blasenregen, Left | 93967177066857 |
+| Himmel Bubble Meadow Blasenregen, Right | 131715244949390 |
+| Himmel Bubble Meadow Blasenregen, Up | 134018433720229 |
+| Himmel Bubble Meadow Nacht, Back | 136295436330173 |
+| Himmel Bubble Meadow Nacht, Down | 113186792118810 |
+| Himmel Bubble Meadow Nacht, Front | 122567308912477 |
+| Himmel Bubble Meadow Nacht, Left | 70947073478990 |
+| Himmel Bubble Meadow Nacht, Right | 119336259225140 |
+| Himmel Bubble Meadow Nacht, Up | 124186879150416 |
+
+Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
+Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.

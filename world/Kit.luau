@@ -3,24 +3,31 @@
 -- these functions with its own numbers. Measurements: docs/welt/README.md.
 --
 -- WHAT THE CLIENT MOVES (src/client/Controllers/AmbientController.luau). Nothing here is animated by the server.
---   Tag SP_Sway           Model or part of a plant. Attribute Sway = "plant" (swings around its pivot) or "float"
+--   Tag SP_Sway           Model or part, also a union. Attribute Sway = "plant" (swings around its pivot) or "float"
 --                         (bobs on water). Attribute Turn = true: the plant turns towards the player.
 --   Tag SP_Glow           BasePart that becomes Neon at night and during weather. Attribute NightColor (Color3).
 --   Tag SP_LandmarkMove   BasePart of the landmark that breathes. Model attributes on Landmark:
 --                         BreathHeight (studs above the pivot), BreathAmount (0.02 = 2 %), BreathSeconds.
 --   Tag SP_BubbleVent     BasePart, bubbles rise from its top.
+--   Tag SP_DriftBubble    Large glass bubble that rises slowly from DriftLow to DriftHigh (attributes, world height)
+--                         and starts again at the bottom.
 --   Tag SP_Backdrop       Model Backdrop; LightingController hides it while another site is shown.
 --   Kiosk/Pip             Model. Parts with the attribute PipHead = true turn to the player together,
 --                         EyeLeft and EyeRight blink. The pivot is on the ground, front is -Z.
 --   Spots/<id>/Ring       RingDash_01 .. in running order.
---   Spots/<id>/Beacon     Beam "Column", BillboardGui "Symbol" and "NameTag", PointLight "SpotLight".
+--   Spots/<id>/Beacon     Beams "Column_01" .. "Column_03", nested; BillboardGui "Symbol" and "NameTag" (hidden while
+--                         the player stands in the ring); PointLight "SpotLight".
 --   AmbientZones/*        invisible parts with the attributes AmbientId and Radius, for looping sounds.
 --   Rocket/Visual         the look of one rocket level (attribute RocketLevel); Hitbox and PromptPart stay.
 --   IndexBoard/PageRight/PageGui/Progress and PageLeft/PageGui/Grid   text the UI may fill per player.
 
 local CollectionService = game:GetService("CollectionService")
+local GeometryService = game:GetService("GeometryService")
 local MaterialService = game:GetService("MaterialService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+
+local PaintIds = require(ReplicatedStorage.StarPals.Shared.Config.PaintIds)
 
 local rgb = Color3.fromRGB
 
@@ -33,12 +40,7 @@ export type Look = {
 }
 export type Palette = { [string]: Color3 }
 export type BorderPoint = { x: number, z: number, kind: string, top: number } -- the side runs to the next point
-export type Path = {
-	name: string,
-	width: number,
-	points: { Vector2 },
-	lamps: { first: number, every: number, count: number }?,
-}
+export type Path = { name: string, width: number, points: { Vector2 } }
 export type Shape =
 	{ kind: "mound", x: number, z: number, rx: number, rz: number, height: number }
 	| { kind: "plateau", x: number, z: number, rx: number, rz: number, top: number, edge: number }
@@ -50,8 +52,7 @@ export type TerrainSpec = {
 	seed: number,
 	shapes: { Shape },
 	border: { BorderPoint },
-	paths: { Path },
-	-- slot 23..63 of the terrain, never shared between sites
+	-- slot 23..63 of the terrain, never shared between sites. The path look is for Kit.paths, see there.
 	slots: { ground: TerrainLook, path: TerrainLook, slope: TerrainLook },
 }
 export type Context = {
@@ -84,6 +85,7 @@ export type Rules = {
 export type Group = {
 	name: string,
 	template: string,
+	alternate: string?, -- template of every third piece, starting with the second
 	x: number,
 	z: number,
 	radius: number,
@@ -103,6 +105,8 @@ export type Stats = {
 	meshes: number,
 	lights: number,
 	effects: number,
+	unions: number,
+	unionTriangles: number, -- measured, the other shapes are estimates
 	triangles: number,
 	trianglesByShape: { [string]: number },
 	warnings: { string },
@@ -177,7 +181,7 @@ function Kit.setPivot(model: Model, primary: BasePart, pivot: CFrame)
 	model.PrimaryPart = primary
 end
 
-local function styled(part: Part, name: string, size: Vector3, cframe: CFrame, color: Color3, look: Look): Part
+local function styled(part: BasePart, name: string, size: Vector3, cframe: CFrame, color: Color3, look: Look): Part
 	local solid = look.collide == true
 	local material = look.material or SMOOTH
 	local transparency = look.transparency or 0
@@ -200,6 +204,28 @@ local function styled(part: Part, name: string, size: Vector3, cframe: CFrame, c
 	return part
 end
 
+-- Turns `part` into the shape and returns the size and frame Roblox needs for it.
+local function form(part: Part, shape: ShapeName, size: Vector3, cframe: CFrame): (Vector3, CFrame)
+	if shape == "Ball" then
+		part.Shape = Enum.PartType.Ball
+	elseif shape == "Wedge" then
+		part.Shape = Enum.PartType.Wedge
+	elseif shape == "Upright" then
+		part.Shape = Enum.PartType.Cylinder
+		return Vector3.new(size.Y, size.X, size.Z), cframe * UPRIGHT
+	elseif shape == "Front" then
+		part.Shape = Enum.PartType.Cylinder
+		return Vector3.new(size.Z, size.Y, size.X), cframe * FRONT
+	elseif shape == "Side" then
+		part.Shape = Enum.PartType.Cylinder
+	elseif shape == "Egg" then
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = part
+	end
+	return size, cframe
+end
+
 -- `size` is always given as seen: Upright = (diameter, height, diameter), Front = (diameter, diameter, depth),
 -- Side = (length, diameter, diameter).
 function Kit.part(
@@ -212,31 +238,223 @@ function Kit.part(
 	look: Look?
 ): Part
 	local part = Instance.new("Part")
-	local realSize = size
-	local realFrame = cframe
-	if shape == "Ball" then
-		part.Shape = Enum.PartType.Ball
-	elseif shape == "Wedge" then
-		part.Shape = Enum.PartType.Wedge
-	elseif shape == "Upright" then
-		part.Shape = Enum.PartType.Cylinder
-		realSize = Vector3.new(size.Y, size.X, size.Z)
-		realFrame = cframe * UPRIGHT
-	elseif shape == "Front" then
-		part.Shape = Enum.PartType.Cylinder
-		realSize = Vector3.new(size.Z, size.Y, size.X)
-		realFrame = cframe * FRONT
-	elseif shape == "Side" then
-		part.Shape = Enum.PartType.Cylinder
-	elseif shape == "Egg" then
-		local mesh = Instance.new("SpecialMesh")
-		mesh.MeshType = Enum.MeshType.Sphere
-		mesh.Parent = part
-	end
+	local realSize, realFrame = form(part, shape, size, cframe)
 	styled(part, name, realSize, realFrame, color, look or {})
 	part.Parent = parent
 	return part
 end
+
+-- Carved shapes ----------------------------------------------------------------
+-- One union replaces several parts. Every shape is made once per build and then cloned with its own size and
+-- colour, so all copies share one mesh. Eggs cannot be carved, their SpecialMesh is ignored.
+
+type Operation = "union" | "subtract" | "intersect"
+type Carving = {
+	smooth: number, -- edges flatter than this many degrees are shaded round
+	build: () -> BasePart,
+}
+
+local CARVINGS: { [string]: Carving } = {}
+local masters: { [string]: PartOperation } = {}
+
+local function raw(shape: ShapeName, size: Vector3, cframe: CFrame): Part
+	local part = Instance.new("Part")
+	part.Anchored = true
+	part.Size, part.CFrame = form(part, shape, size, cframe)
+	return part
+end
+
+local function rawBall(diameter: number, x: number, y: number, z: number): Part
+	return raw("Ball", Vector3.one * diameter, CFrame.new(x, y, z))
+end
+
+-- Uses up `parts`. The first one gives the result its axes, so it must not be turned by anything but right angles.
+-- `precise` keeps all triangles at any distance.
+local function combine(operation: Operation, parts: { BasePart }, precise: boolean?): BasePart
+	local options = {
+		CollisionFidelity = Enum.CollisionFidelity.Box,
+		RenderFidelity = if precise then Enum.RenderFidelity.Precise else Enum.RenderFidelity.Automatic,
+		SplitApart = false,
+	}
+	-- With the first part at the origin, world space and the space of that part are the same. So it does not
+	-- matter which of the two the result comes back in.
+	local first = parts[1]
+	local home = first.CFrame
+	for _, part in parts do
+		part.CFrame = home:ToObjectSpace(part.CFrame)
+	end
+	local others = table.clone(parts)
+	table.remove(others, 1)
+
+	local result: BasePart? = nil
+	if operation == "union" then
+		result = (GeometryService:UnionAsync(first, others, options) :: any)[1]
+	elseif operation == "subtract" then
+		result = (GeometryService:SubtractAsync(first, others, options) :: any)[1]
+	else
+		result = first
+		for _, other in others do -- one at a time: several would be joined before the cut
+			result = (GeometryService:IntersectAsync(result :: BasePart, { other }, options) :: any)[1]
+		end
+	end
+	assert(result, `{operation} left nothing over`)
+	for _, part in parts do
+		part:Destroy()
+	end
+	result.CFrame = home * result.CFrame
+	return result
+end
+
+local function define(key: string, smooth: number, build: () -> BasePart): string
+	if CARVINGS[key] == nil then
+		CARVINGS[key] = { smooth = smooth, build = build }
+	end
+	return key
+end
+
+local function master(key: string): PartOperation
+	local known = masters[key]
+	if known then
+		return known
+	end
+	local carving = CARVINGS[key]
+	assert(carving, `unknown carved shape {key}`)
+	local made = carving.build() :: PartOperation
+	made.UsePartColor = true
+	made.SmoothingAngle = carving.smooth
+	masters[key] = made
+	return made
+end
+
+-- Copy of a carved shape. `scale` stretches it along the axes it was drawn in; 1, 1, 1 is the original.
+function Kit.carved(
+	parent: Instance,
+	name: string,
+	key: string,
+	scale: Vector3,
+	at: CFrame,
+	color: Color3,
+	look: Look?
+): PartOperation
+	local original = master(key)
+	local part = original:Clone()
+	local turned = original.CFrame.Rotation
+	-- The first part may lie on its side (cylinders do), then the axes of the size are swapped too.
+	local size = original.Size * turned:VectorToObjectSpace(scale):Abs()
+	styled(part, name, size, at * CFrame.new(original.CFrame.Position * scale) * turned, color, look or {})
+	part.Parent = parent
+	return part
+end
+
+-- Board with rounded corners, front is -Z.
+function Kit.board(width: number, height: number, depth: number, radius: number): string
+	return define(`Board {width} {height} {depth} {radius}`, 60, function(): BasePart
+		local parts: { BasePart } = {
+			raw("Block", Vector3.new(width - 2 * radius, height, depth), CFrame.identity),
+			raw("Block", Vector3.new(width, height - 2 * radius, depth), CFrame.identity),
+		}
+		for _, x in { -1, 1 } do
+			for _, y in { -1, 1 } do
+				local corner = CFrame.new(x * (width / 2 - radius), y * (height / 2 - radius), 0)
+				table.insert(parts, raw("Front", Vector3.new(2 * radius, 2 * radius, depth), corner))
+			end
+		end
+		return combine("union", parts)
+	end)
+end
+
+-- Lying ring. With `from` or `to` only the piece between these two z values stays.
+function Kit.ring(outer: number, inner: number, height: number, from: number?, to: number?, precise: boolean?): string
+	local key = `Ring {outer} {inner} {height} {from or "-"} {to or "-"}`
+	return define(key, 60, function(): BasePart
+		local parts: { BasePart } = {
+			raw("Upright", Vector3.new(outer, height, outer), CFrame.identity),
+			raw("Upright", Vector3.new(inner, height * 2, inner), CFrame.identity),
+		}
+		local half = Vector3.new(outer * 2, height * 2, outer)
+		if from then
+			table.insert(parts, raw("Block", half, CFrame.new(0, 0, from - outer / 2)))
+		end
+		if to then
+			table.insert(parts, raw("Block", half, CFrame.new(0, 0, to + outer / 2)))
+		end
+		return combine("subtract", parts, precise)
+	end)
+end
+
+local LEAF_HEIGHT = 1.88
+
+-- Pointed leaf, 0.8 wide, centre in its middle.
+local function rawLeaf(at: CFrame): BasePart
+	local disc = Vector3.new(2.6, 2.6, 0.4)
+	local leaf = combine("intersect", { raw("Front", disc, CFrame.new(-0.9, 0, 0)), raw("Front", disc, CFrame.new(0.9, 0, 0)) })
+	leaf.CFrame = at * leaf.CFrame
+	return leaf
+end
+
+define("Leaf", 60, function(): BasePart
+	return rawLeaf(CFrame.identity)
+end)
+
+local function onCircle(radius: number, degrees: number): CFrame
+	local angle = math.rad(degrees)
+	return CFrame.new(-radius * math.sin(angle), 0, -radius * math.cos(angle))
+end
+
+-- One upright leaf and two that lean out, a third of them below the ground.
+define("Tuft", 60, function(): BasePart
+	local parts = { rawLeaf(CFrame.new(0, LEAF_HEIGHT / 6, 0)) }
+	for _, side in { -1, 1 } do
+		local lean = CFrame.Angles(0, math.rad(50 * side), 0) * CFrame.Angles(0, 0, math.rad(-32 * side))
+		table.insert(parts, rawLeaf(CFrame.new(0, -LEAF_HEIGHT / 3, 0) * lean * CFrame.new(0, LEAF_HEIGHT / 2, 0)))
+	end
+	return combine("union", parts)
+end)
+
+-- Flower heads lie flat, looking up. Balls look best but cost ten times as much, so only giant flowers have them.
+define("FlowerHead", 80, function(): BasePart
+	local parts: { BasePart } = {}
+	for index = 1, 5 do
+		table.insert(parts, raw("Upright", Vector3.new(1.25, 0.35, 1.25), onCircle(0.82, index * 72)))
+	end
+	return combine("union", parts)
+end)
+define("GiantFlowerHead", 40, function(): BasePart
+	local parts: { BasePart } = {}
+	for index = 1, 5 do
+		table.insert(parts, raw("Ball", Vector3.one * 1.5, onCircle(0.85, index * 72)))
+	end
+	return combine("union", parts)
+end)
+
+define("BushBody", 40, function(): BasePart
+	return combine("union", { rawBall(4, 0, 0.9, 0), rawBall(3, 1.9, 0.5, 0.6), rawBall(2.6, -1.6, 0.45, -0.5) })
+end)
+define("TreeTrunk", 60, function(): BasePart
+	return combine("union", { rawBall(2.8, 0, 0.2, 0), raw("Upright", Vector3.new(2, 7, 2), CFrame.new(0, 2.5, 0)) })
+end)
+define("TreeSkirt", 40, function(): BasePart
+	return combine("union", { rawBall(5, 2.6, 7.6, 0.5), rawBall(4.4, -2.4, 8, -0.6) })
+end)
+
+define("Capsule", 40, function(): BasePart -- 1.7 long
+	local middle = raw("Side", Vector3.new(0.9, 0.8, 0.8), CFrame.identity)
+	return combine("union", { middle, rawBall(0.8, -0.45, 0, 0), rawBall(0.8, 0.45, 0, 0) })
+end)
+
+-- Radius 1, flat side down at y 0. Stretch it into any dome.
+define("HalfBall", 40, function(): BasePart
+	return combine("subtract", { rawBall(2, 0, 0, 0), raw("Block", Vector3.new(3, 2, 3), CFrame.new(0, -1, 0)) })
+end)
+
+-- Twelve round flaps in a circle, the edge of a round roof 14 wide.
+define("Scallops", 60, function(): BasePart
+	local parts: { BasePart } = {}
+	for index = 1, 12 do
+		table.insert(parts, raw("Upright", Vector3.new(3.4, 1, 3.4), onCircle(5.2, index * 30)))
+	end
+	return combine("union", parts)
+end)
 
 -- Invisible carrier for prompts, lights, attachments and zones.
 function Kit.carrier(parent: Instance, name: string, cframe: CFrame, size: Vector3?): Part
@@ -311,6 +529,11 @@ function Kit.sign(part: BasePart, guiName: string, labelName: string, text: stri
 	return gui
 end
 
+-- Same, but on its own invisible block just in front of a carved board.
+local function textBlock(parent: Instance, name: string, width: number, height: number, cframe: CFrame): Part
+	return Kit.carrier(parent, name, cframe, Vector3.new(width, height, 0.05))
+end
+
 -- Context --------------------------------------------------------------------
 
 -- Creates Workspace.World.<siteId> from scratch. Only the previous build of the same site goes away.
@@ -325,6 +548,10 @@ function Kit.begin(siteId: string, origin: Vector3): Context
 	end
 	local container = Kit.folder(world :: Instance, siteId)
 	container:SetAttribute("SiteId", siteId)
+	for _, old in masters do
+		old:Destroy()
+	end
+	table.clear(masters)
 
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -415,20 +642,6 @@ local function pathDistance(path: Path, x: number, z: number): number
 	return nearest
 end
 
--- Point after `distance` studs along a path, and the direction there.
-local function alongPath(path: Path, distance: number): (Vector2?, Vector2?)
-	local left = distance
-	for index = 1, #path.points - 1 do
-		local a, b = path.points[index], path.points[index + 1]
-		local length = (b - a).Magnitude
-		if left <= length then
-			return a:Lerp(b, left / length), (b - a).Unit
-		end
-		left -= length
-	end
-	return nil, nil
-end
-
 -- Terrain --------------------------------------------------------------------
 
 local VOXEL = 4
@@ -489,15 +702,8 @@ end
 local function surfaceMaterial(spec: TerrainSpec, x: number, z: number, height: number): number
 	local alongX = math.abs((Kit.heightAt(spec, x + 2, z)) - height)
 	local alongZ = math.abs((Kit.heightAt(spec, x, z + 2)) - height)
-	if math.max(alongX, alongZ) / 2 > 1.35 then
+	if math.max(alongX, alongZ) / 2 > 1.7 then -- hills reach about 1.2 plus noise, the cloud edge 2.5
 		return spec.slots.slope.slot
-	end
-	local wobble = math.noise(x / 9, z / 9, spec.seed + 0.5) * 1.5
-	for _, path in spec.paths do
-		-- Narrow paths keep at least a voxel of width, otherwise they fall apart.
-		if pathDistance(path, x, z) < math.max(path.width / 2 + wobble, 2.4) then
-			return spec.slots.path.slot
-		end
 	end
 	return spec.slots.ground.slot
 end
@@ -507,7 +713,7 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 	local terrain = Workspace.Terrain
 	terrain.Decoration = false -- grass blades would hide rings, flowers and small aliens
 	-- Every site owns its slots, so one site can never recolour another. The variants carry the painted
-	-- textures (PaintService fills them at run time); without them the plain material shows in the same tint.
+	-- textures (Config/PaintIds, private images); without them the plain material shows in the same tint.
 	for _, look in spec.slots do
 		local variant = MaterialService:FindFirstChild(look.variant)
 		if variant == nil then
@@ -518,6 +724,8 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 		end
 		(variant :: MaterialVariant).BaseMaterial = look.material;
 		(variant :: MaterialVariant).StudsPerTile = look.studsPerTile
+		local image = PaintIds.textures[look.variant];
+		(variant :: any).ColorMapContent = if image then Content.fromUri(image) else Content.none
 		terrain:SetMaterialSlot(look.slot, look.material, look.variant, look.color)
 	end
 	local bottom = math.floor((spec.discY - 8) / VOXEL) * VOXEL
@@ -551,6 +759,59 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 	end
 end
 
+-- Paths ------------------------------------------------------------------------
+
+local PATH_STEP = 0.53 -- distance between two plates as a share of the path width; the rest is overlap
+local PATH_RIM = 0.5
+local PATH_LIFT = 0.12
+local PATH_LAYERS = 7
+
+-- How far the ground around the plate rises above its plane.
+local function bulge(context: Context, frame: CFrame, radius: number): number
+	local highest = 0
+	for index = 1, 8 do
+		local angle = index / 8 * 2 * math.pi
+		local edge = frame * Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius)
+		local position = Kit.ground(context, edge.X - context.origin.X, edge.Z - context.origin.Z)
+		highest = math.max(highest, position.Y - edge.Y)
+	end
+	return highest
+end
+
+-- Overlapping round plates with a darker rim. Terrain can only change its material every 4 studs, which leaves a
+-- zigzag along every path; the plates have the same soft scalloped edge at every graphics quality.
+function Kit.paths(context: Context, parent: Instance, paths: { Path }, look: TerrainLook, rimColor: Color3, rng: Random)
+	local number = 0
+	local function plate(name: string, diameter: number, frame: CFrame, top: number, color: Color3): Part
+		local size = Vector3.new(diameter, 1.2, diameter)
+		local part = Kit.part(parent, name, "Upright", size, frame * CFrame.new(0, top - 0.6, 0), color)
+		part.CastShadow = false
+		return part
+	end
+	for _, path in paths do
+		for index = 1, #path.points - 1 do
+			local from, to = path.points[index], path.points[index + 1]
+			local steps = math.max(math.round((to - from).Magnitude / (path.width * PATH_STEP)), 1)
+			-- The next stretch begins with this end point, so only the last one adds it.
+			for step = 0, if index == #path.points - 1 then steps else steps - 1 do
+				number += 1
+				local place = from:Lerp(to, step / steps)
+				local position, normal = Kit.ground(context, place.X, place.Y)
+				local frame = Kit.alignUp(position, normal, 0)
+				local diameter = path.width * rng:NextNumber(0.98, 1.1)
+				local lift = PATH_LIFT + math.min(bulge(context, frame, diameter / 2) * 0.8, 0.4)
+				-- Neighbours lie at slightly different heights, otherwise their tops would flicker.
+				local layer = number % PATH_LAYERS
+				plate(string.format("PathRim_%02d", number), diameter + 2 * PATH_RIM, frame, lift - 0.08 + layer * 0.004, rimColor)
+				local top = plate(string.format("PathPlate_%02d", number), diameter, frame, lift + layer * 0.012, look.color)
+				top.Material = look.material
+				top.MaterialVariant = look.variant
+			end
+		end
+	end
+	Kit.breathe(context, number * 2)
+end
+
 -- Border and backdrop --------------------------------------------------------
 
 local WALL_HEIGHT = 90
@@ -569,7 +830,7 @@ function Kit.borderWalls(context: Context, parent: Instance, border: { BorderPoi
 end
 
 export type Silhouette = { x: number, y: number, z: number, diameter: number }
-export type Cloud = { x: number, y: number, z: number, size: Vector3, color: Color3 }
+export type Cloud = { x: number, y: number, z: number } -- centre of a cluster
 
 function Kit.backdropModel(context: Context): Model
 	local model = Kit.model(context.container, "Backdrop")
@@ -592,9 +853,25 @@ local function farPart(
 	return part
 end
 
+local DISC_RADIUS = 900
+
+-- Round clouds on the edge of the ground disc. The edge lies 3 degrees below the horizon; without them a strip of
+-- bare sky shows there. Tops reach 1.3 to 1.7 degrees above the horizon, the gaps between them stay above it too.
+function Kit.rimClouds(context: Context, model: Model, discY: number, colors: { Color3 })
+	local count = 56
+	for index = 1, count do
+		local angle = index / count * 2 * math.pi
+		local offset = Vector3.new(math.sin(angle), 0, math.cos(angle)) * (DISC_RADIUS - 20)
+		local diameter = if index % 2 == 0 then 144 else 132
+		local position = context.origin + offset + Vector3.new(0, discY, 0)
+		local color = colors[index % #colors + 1]
+		farPart(model, string.format("RimCloud_%02d", index), "Ball", Vector3.one * diameter, CFrame.new(position), color)
+	end
+end
+
 function Kit.groundDisc(context: Context, model: Model, discY: number, color: Color3)
 	local center = context.origin + Vector3.new(0, discY - 2, 0)
-	local disc = farPart(model, "GroundDisc", "Upright", Vector3.new(1800, 4, 1800), CFrame.new(center), color)
+	local disc = farPart(model, "GroundDisc", "Upright", Vector3.new(2 * DISC_RADIUS, 4, 2 * DISC_RADIUS), CFrame.new(center), color)
 	Kit.setPivot(model, disc, CFrame.new(context.origin))
 end
 
@@ -610,27 +887,43 @@ function Kit.silhouettes(context: Context, model: Model, list: { Silhouette }, c
 	end
 end
 
-function Kit.clouds(context: Context, model: Model, list: { Cloud })
+-- Three balls side by side, as seen from the middle of the site.
+local CLOUD_PUFFS = {
+	{ diameter = 70, along = 0, back = 0 },
+	{ diameter = 50, along = 44, back = -6 },
+	{ diameter = 40, along = -42, back = 4 },
+}
+
+function Kit.clouds(context: Context, model: Model, list: { Cloud }, colors: { Color3 })
 	for index, item in list do
-		local position = context.origin + Vector3.new(item.x, item.y, item.z)
-		farPart(model, string.format("Cloud_%02d", index), "Egg", item.size, CFrame.new(position), item.color, 0.1)
+		local outward = Vector3.new(item.x, 0, item.z).Unit
+		local along = outward:Cross(Vector3.yAxis) * (if index % 2 == 0 then -1 else 1)
+		local center = context.origin + Vector3.new(item.x, item.y, item.z)
+		for puffIndex, puff in CLOUD_PUFFS do
+			local name = string.format("Cloud_%02d_%d", index, puffIndex)
+			local position = center + along * puff.along + outward * puff.back
+			local color = colors[(index + puffIndex) % #colors + 1]
+			farPart(model, name, "Ball", Vector3.one * puff.diameter, CFrame.new(position), color)
+		end
 	end
 end
 
--- "Mama Pompom". `tilt` in degrees around Z; its sign decides whether the ring opens towards the player.
-function Kit.ringPlanet(context: Context, model: Model, center: Vector3, diameter: number, tilt: number)
+export type PlanetLook = { ball: Color3, band: Color3, ring: Color3 }
+
+-- `tilt` in degrees around Z; its sign decides whether the ring opens towards the player.
+function Kit.ringPlanet(context: Context, model: Model, center: Vector3, diameter: number, tilt: number, look: PlanetLook)
 	local frame = CFrame.new(context.origin + center) * CFrame.Angles(0, 0, math.rad(tilt))
-	farPart(model, "PlanetBall", "Ball", Vector3.one * diameter, frame, rgb(255, 176, 190))
+	farPart(model, "PlanetBall", "Ball", Vector3.one * diameter, frame, look.ball)
 	local radius = diameter / 2
 	for index, height in { 0.26, -0.42 } do
 		-- A band is only as wide as the ball is at its height.
 		local inner = math.abs(height * radius) - 0.04 * diameter
 		local width = 2 * math.sqrt(radius * radius - inner * inner) * 1.004
 		local size = Vector3.new(width, 0.08 * diameter, width)
-		farPart(model, `PlanetBand_0{index}`, "Upright", size, frame * CFrame.new(0, height * radius, 0), rgb(255, 206, 196))
+		farPart(model, `PlanetBand_0{index}`, "Upright", size, frame * CFrame.new(0, height * radius, 0), look.band)
 	end
-	local ring = Vector3.new(1.9 * diameter, 2, 1.9 * diameter)
-	farPart(model, "PlanetRing", "Upright", ring, frame, rgb(255, 232, 200), 0.35)
+	local key = Kit.ring(1.95 * diameter, 1.4 * diameter, 3, nil, nil, true)
+	Kit.carved(model, "PlanetRing", key, Vector3.one, frame, look.ring).CastShadow = false
 end
 
 -- Rocket ---------------------------------------------------------------------
@@ -658,7 +951,8 @@ function Kit.rocketVisual(parent: Instance, at: CFrame, level: number): Model
 
 	local body = add("Body", "Egg", Vector3.new(6.4, 9.6, 6.4), CFrame.new(0, 7.4, 0), CREAM)
 	add("Belt", "Upright", Vector3.new(6.3, 0.6, 6.3), CFrame.new(0, 6, 0), main)
-	add("Nose", "Egg", Vector3.new(4.6, 3.6, 4.6), CFrame.new(0, 11.2, 0), main)
+	-- Hugs the body, so that its edge is a soft step and no overhang.
+	add("Nose", "Egg", Vector3.new(5.1, 4.6, 5.1), CFrame.new(0, 10.55, 0), main)
 	add("AntennaRod", "Upright", Vector3.new(0.3, 0.8, 0.3), CFrame.new(0, 13.2, 0), INK)
 	add("AntennaBall", "Ball", Vector3.one * 0.8, CFrame.new(0, 13.6, 0), tip, { material = if level >= 3 then NEON else SMOOTH })
 	add("WindowFrame", "Front", Vector3.new(2.8, 2.8, 0.6), CFrame.new(0, 8, -3), INK)
@@ -667,12 +961,12 @@ function Kit.rocketVisual(parent: Instance, at: CFrame, level: number): Model
 	add("Nozzle", "Upright", Vector3.new(2.8, 1.4, 2.8), CFrame.new(0, 2.1, 0), INK)
 	for _, side in { -1, 1 } do
 		local suffix = if side < 0 then "Left" else "Right"
-		add("Cheek" .. suffix, "Egg", Vector3.new(0.9, 0.6, 0.4), CFrame.new(1.9 * side, 6.7, -2.55), rgb(255, 170, 180))
+		add("Cheek" .. suffix, "Egg", Vector3.new(1.3, 0.85, 0.5), CFrame.new(1.95 * side, 6.8, -2.5), rgb(255, 170, 180))
 	end
 	for index = 1, 3 do -- the front stays free
 		local turn = CFrame.Angles(0, math.rad(index * 90), 0)
 		local fin = turn * CFrame.new(0, 3.4, -3.2) * CFrame.Angles(math.rad(18), 0, 0)
-		add(`Fin_0{index}`, "Egg", Vector3.new(0.9, 4.4, 2.8), fin, main)
+		add(`Fin_0{index}`, "Egg", Vector3.new(1.5, 4.4, 2.8), fin, main)
 		add(`Foot_0{index}`, "Ball", Vector3.one * 1.4, turn * CFrame.new(0, 0.7, -4.1), CREAM)
 	end
 	if level >= 1 then
@@ -714,11 +1008,14 @@ Kit.PAD_TOP = 1
 function Kit.landingPad(context: Context, parent: Instance, at: CFrame, rampYaw: number, planet: Color3): Model
 	local model = Kit.model(parent, "LandingPad")
 	local solid: Look = { collide = true }
-	-- Rim and deck reach a stud into the ground, so no gap shows on uneven terrain.
-	local rim = Kit.part(model, "Rim", "Upright", Vector3.new(28, 1.6, 28), at * CFrame.new(0, -0.2, 0), INK, solid)
+	-- All steps reach about a stud into the ground, so no gap shows on uneven terrain.
+	local step = Kit.part(model, "Step", "Upright", Vector3.new(30.4, 1.1, 30.4), at * CFrame.new(0, -0.25, 0), INK, solid)
+	Kit.markGround(context, step)
+	local rimColor, deckColor = rgb(96, 78, 150), rgb(206, 200, 226)
+	local rim = Kit.part(model, "Rim", "Upright", Vector3.new(28, 1.6, 28), at * CFrame.new(0, -0.2, 0), rimColor, solid)
 	rim:SetAttribute("LF_Asset", "Materials/scifi_panels/scifi_panels_navy_003")
 	local deckLook: Look = { collide = true, material = Enum.Material.Metal }
-	local deck = Kit.part(model, "Deck", "Upright", Vector3.new(25, 2, 25), at, rgb(236, 234, 246), deckLook)
+	local deck = Kit.part(model, "Deck", "Upright", Vector3.new(25, 2, 25), at, deckColor, deckLook)
 	deck:SetAttribute("LF_Asset", "Materials/scifi_panels/scifi_panels_white_000")
 	Kit.markGround(context, rim)
 	Kit.markGround(context, deck)
@@ -740,7 +1037,7 @@ function Kit.landingPad(context: Context, parent: Instance, at: CFrame, rampYaw:
 	end
 	-- A wedge is high at its back (+Z), so its front points away from the pad.
 	local ramp = Kit.at(at.Position, rampYaw) * CFrame.new(0, 0.5, -14.7)
-	Kit.part(model, "Ramp", "Wedge", Vector3.new(8, 1, 5), ramp, rgb(236, 234, 246), solid)
+	Kit.part(model, "Ramp", "Wedge", Vector3.new(8, 1, 5), ramp, deckColor, solid)
 	local lamp = Kit.carrier(model, "PadLight", at * CFrame.new(0, 5, 0))
 	Kit.light(lamp, "Light", 24, 0.8, bright)
 	Kit.setPivot(model, deck, at)
@@ -790,38 +1087,47 @@ function Kit.kiosk(context: Context, parent: Instance, at: CFrame): Model
 
 	local floor = add("Floor", "Upright", Vector3.new(14, 1.6, 14), Vector3.new(0, -0.2, 0), INK, solid)
 	Kit.markGround(context, floor)
-	add("Counter", "Block", Vector3.new(9, 3.2, 2), Vector3.new(0, 2.2, -3.2), CREAM, solid)
-	add("CounterTop", "Block", Vector3.new(10, 0.5, 2.8), Vector3.new(0, 4.05, -3.2), GOLD)
-	add("BackWall", "Block", Vector3.new(9, 7, 1), Vector3.new(0, 4.1, 3.2), rgb(255, 170, 180), solid)
-	add("PostLeft", "Upright", Vector3.new(0.8, 8, 0.8), Vector3.new(-4.6, 4.6, -2.4), CREAM)
-	add("PostRight", "Upright", Vector3.new(0.8, 8, 0.8), Vector3.new(4.6, 4.6, -2.4), CREAM)
+	-- Counter and wall are arcs. What stops the player are simple blocks along them.
+	local shopColor = rgb(244, 222, 204)
+	Kit.carved(model, "Counter", Kit.ring(12.4, 8.8, 3.2, nil, -1.2), Vector3.one, at * CFrame.new(0, 2.2, 0), shopColor)
+	Kit.carved(model, "CounterTop", Kit.ring(13.2, 8, 0.6, nil, -1), Vector3.one, at * CFrame.new(0, 4.1, 0), GOLD)
+	Kit.carved(model, "BackWall", Kit.ring(11, 9.4, 7, 1.5), Vector3.one, at * CFrame.new(0, 4.1, 0), rgb(255, 150, 170))
+	for index = 1, 3 do
+		local turn = math.rad((index - 2) * 50)
+		local front = at * CFrame.Angles(0, turn, 0) * CFrame.new(0, 2.2, -5.3)
+		Kit.part(model, `CounterSolid_0{index}`, "Block", Vector3.new(5, 3.8, 1.8), front, WHITE, { transparency = 1, collide = true })
+		local back = at * CFrame.Angles(0, math.pi + turn, 0) * CFrame.new(0, 4.1, -5.1)
+		Kit.part(model, `WallSolid_0{index}`, "Block", Vector3.new(4.7, 7, 0.8), back, WHITE, { transparency = 1, collide = true })
+	end
+	add("PostLeft", "Upright", Vector3.new(0.9, 8.6, 0.9), Vector3.new(-4.6, 4.9, -2.4), shopColor)
+	add("PostRight", "Upright", Vector3.new(0.9, 8.6, 0.9), Vector3.new(4.6, 4.9, -2.4), shopColor)
 
-	-- The ceiling hides the lower half of the roof egg, which would hang into the room.
-	add("Ceiling", "Upright", Vector3.new(8.2, 1.2, 8.2), Vector3.new(0, 7.8, 0), CREAM)
-	add("RoofDisc", "Upright", Vector3.new(12.4, 0.6, 12.4), Vector3.new(0, 8.6, 0), CREAM)
-	local roofCenter, roofSize = Vector3.new(0, 9.5, 0), Vector3.new(13, 4.4, 12)
-	add("Roof", "Egg", roofSize, roofCenter, rgb(255, 138, 158))
+	local roofBase, roofRadii = Vector3.new(0, 8.9, 0), Vector3.new(7, 4.8, 7)
+	Kit.carved(model, "Roof", "HalfBall", roofRadii, at * CFrame.new(roofBase), rgb(255, 138, 158))
+	Kit.carved(model, "RoofEdge", "Scallops", Vector3.one, at * CFrame.new(0, 8.6, 0), CREAM)
 	for index = 1, 5 do
 		local angle = math.rad(index * 90 - 45)
-		local direction = if index == 5 then Vector3.yAxis else Vector3.new(math.sin(angle) * 3.6, 1.8, math.cos(angle) * 3.6)
-		local spot = Kit.onEgg(roofCenter, roofSize / 2, direction)
-		Kit.part(model, `RoofDot_0{index}`, "Egg", Vector3.new(2, 0.5, 2), at * spot, rgb(255, 250, 244))
+		local direction = if index == 5 then Vector3.yAxis else Vector3.new(math.sin(angle) * 4.4, 2.9, math.cos(angle) * 4.4)
+		local spot = Kit.onEgg(roofBase, roofRadii, direction)
+		Kit.part(model, `RoofDot_0{index}`, "Egg", Vector3.new(2.4, 0.5, 2.4), at * spot, rgb(255, 250, 244))
 	end
-	add("AntennaRod", "Upright", Vector3.new(0.3, 1, 0.3), Vector3.new(0, 12.2, 0), INK)
-	add("AntennaBall", "Ball", Vector3.one * 0.8, Vector3.new(0, 12.7, 0), MINT)
+	add("AntennaRod", "Upright", Vector3.new(0.4, 1.2, 0.4), Vector3.new(0, 14.2, 0), INK)
+	add("AntennaBall", "Ball", Vector3.one, Vector3.new(0, 15, 0), MINT)
 
-	add("Shelf", "Block", Vector3.new(7, 0.3, 1.2), Vector3.new(0, 4.6, 2.2), CREAM)
+	Kit.carved(model, "Shelf", Kit.ring(9.6, 6.6, 0.3, 2.2), Vector3.one, at * CFrame.new(0, 4.6, 0), CREAM)
 	local candies = { rgb(255, 138, 176), rgb(122, 226, 196), rgb(190, 150, 255), rgb(120, 190, 255) }
 	for index, candy in candies do
-		add(`Jar_0{index}`, "Ball", Vector3.one * 1.2, Vector3.new(-4 + index * 1.6, 5.35, 2.2), candy)
+		local jar = CFrame.Angles(0, math.rad((index - 2.5) * 26), 0) * CFrame.new(0, 5.35, 4)
+		Kit.part(model, `Jar_0{index}`, "Ball", Vector3.one * 1.2, at * jar, candy)
 	end
-	local plate = add("SignPlate", "Block", Vector3.new(6, 1.8, 0.4), Vector3.new(0, 7.4, -4.4), INK)
-	Kit.sign(plate, "SignGui", "Title", "SHOP", WHITE)
+	local plate = at * CFrame.new(0, 9.8, -7.15) * CFrame.Angles(math.rad(10), 0, 0)
+	Kit.carved(model, "SignBoard", Kit.board(7, 2.4, 0.6, 0.6), Vector3.one, plate, INK)
+	Kit.sign(textBlock(model, "SignPlate", 7, 2.4, plate * CFrame.new(0, 0, -0.33)), "SignGui", "Title", "SHOP", WHITE)
 
 	-- Two prompts side by side: different keys, so both stay visible and usable.
-	local sell = Kit.carrier(model, "SellPrompt", at * CFrame.new(-2, 4, -5))
+	local sell = Kit.carrier(model, "SellPrompt", at * CFrame.new(-2, 4, -6.8))
 	Kit.prompt(sell, { name = "Sell", action = "Sell", object = "Pip's Kiosk", distance = 12 })
-	local upgrade = Kit.carrier(model, "UpgradePrompt", at * CFrame.new(2, 4, -5))
+	local upgrade = Kit.carrier(model, "UpgradePrompt", at * CFrame.new(2, 4, -6.8))
 	Kit.prompt(upgrade, {
 		name = "Upgrade",
 		action = "Upgrade",
@@ -831,8 +1137,8 @@ function Kit.kiosk(context: Context, parent: Instance, at: CFrame): Model
 		gamepad = Enum.KeyCode.ButtonY,
 	})
 	local lamp = Kit.carrier(model, "KioskLight", at * CFrame.new(0, 6.6, -1))
-	Kit.light(lamp, "Light", 20, 0.9, rgb(255, 220, 190))
-	Kit.pip(model, at * CFrame.new(3.8, 0, -6.4))
+	Kit.light(lamp, "Light", 20, 0.4, rgb(255, 220, 190))
+	Kit.pip(model, at * CFrame.new(4.6, 0, -7.4))
 	Kit.setPivot(model, floor, at)
 	return model
 end
@@ -842,33 +1148,30 @@ end
 function Kit.indexBoard(parent: Instance, at: CFrame): Model
 	local model = Kit.model(parent, "IndexBoard")
 	local base = Kit.part(model, "Base", "Upright", Vector3.new(6, 1.6, 6), at * CFrame.new(0, -0.2, 0), INK, { collide = true })
-	local book = at * CFrame.new(0, 6, 0) * CFrame.Angles(math.rad(12), 0, 0) -- leans back
-	Kit.part(model, "Spine", "Upright", Vector3.new(0.9, 6.8, 0.9), book * CFrame.new(0, 0, 0.55), INK)
+	local book = at * CFrame.new(0, 6.4, 0) * CFrame.Angles(math.rad(12), 0, 0) -- leans back
+	Kit.part(model, "Spine", "Upright", Vector3.new(1.4, 7.2, 1.4), book * CFrame.new(0, 0, 0.8), INK)
 
 	-- Seen by a reader in front of the book, right is -X.
+	local coverKey, paperKey = Kit.board(6.4, 7.6, 0.8, 0.8), Kit.board(5.4, 6.6, 0.9, 0.5)
 	for _, side in { -1, 1 } do
 		local suffix = if side < 0 then "Right" else "Left"
-		Kit.part(model, "Post" .. suffix, "Upright", Vector3.new(0.8, 4, 0.8), at * CFrame.new(1.6 * side, 2.6, 0.45), INK)
-		local cover = book * CFrame.new(2.8 * side, 0, 0.2) * CFrame.Angles(0, math.rad(10 * side), 0)
-		Kit.part(model, "Cover" .. suffix, "Block", Vector3.new(5.8, 6.8, 0.5), cover, rgb(176, 130, 255), { collide = true })
-		local page = Kit.part(model, "Page" .. suffix, "Block", Vector3.new(5.2, 6.2, 0.5), cover * CFrame.new(0, 0, -0.35), PAPER)
-		for _, corner in { -1, 1 } do
-			local offset = CFrame.new(2.6 * side, 3.1 * corner, -0.05)
-			local name = "Corner" .. suffix .. (if corner < 0 then "Bottom" else "Top")
-			Kit.part(model, name, "Block", Vector3.new(0.9, 0.9, 0.7), cover * offset, PAPER)
-		end
+		Kit.part(model, "Post" .. suffix, "Upright", Vector3.new(1.2, 4.2, 1.2), at * CFrame.new(1.6 * side, 2.5, 0.5), INK)
+		local cover = book * CFrame.new(3.3 * side, 0, 0.2) * CFrame.Angles(0, math.rad(10 * side), 0)
+		Kit.carved(model, "Cover" .. suffix, coverKey, Vector3.one, cover, rgb(128, 92, 214), { collide = true })
+		Kit.carved(model, "Paper" .. suffix, paperKey, Vector3.one, cover * CFrame.new(0, 0, -0.35), rgb(240, 228, 214))
+		local page = textBlock(model, "Page" .. suffix, 5.4, 6.6, cover * CFrame.new(0, 0, -0.83))
 		if side > 0 then
-			Kit.sign(page, "PageGui", "Grid", "? ? ?\n? ? ?\n? ? ?", Kit.mix(INK, WHITE, 0.35))
+			Kit.sign(page, "PageGui", "Grid", "? ? ?\n? ? ?\n? ? ?", INK)
 		else
 			local gui = Kit.sign(page, "PageGui", "Title", "ALIEN BOOK", INK)
 			local title = gui:FindFirstChild("Title") :: TextLabel
 			title.Position = UDim2.fromScale(0.08, 0.08)
 			title.Size = UDim2.fromScale(0.84, 0.28)
-			local progress = textLabel("Progress", "10 to find", rgb(176, 130, 255))
-			progress.Position = UDim2.fromScale(0.08, 0.46)
-			progress.Size = UDim2.fromScale(0.84, 0.3)
+			local progress = textLabel("Progress", "10 to find", INK)
+			progress.Position = UDim2.fromScale(0.08, 0.44)
+			progress.Size = UDim2.fromScale(0.84, 0.28)
 			progress.Parent = gui
-			Kit.part(model, "Bookmark", "Block", Vector3.new(0.9, 3, 0.2), cover * CFrame.new(-1.6, -2.7, -0.68), GOLD)
+			Kit.part(model, "Bookmark", "Block", Vector3.new(0.9, 2.6, 0.3), cover * CFrame.new(-1.7, -3, -0.84), GOLD)
 		end
 	end
 	local promptPart = Kit.carrier(model, "PromptPart", at * CFrame.new(0, 3, -3))
@@ -883,6 +1186,14 @@ local ZONE_HEIGHT = 16
 local COLUMN_HEIGHT = 24
 local SYMBOL_HEIGHT = 13
 local LIGHT_HEIGHT = 4
+local COLUMN_WIDTHS = { 2, 4.5, 7 }
+local COLUMN_FADE = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1),
+	NumberSequenceKeypoint.new(0.1, 0.75),
+	NumberSequenceKeypoint.new(0.4, 0.8),
+	NumberSequenceKeypoint.new(1, 1),
+})
+local DASH = rgb(214, 178, 74) -- Neon makes it as bright as our gold
 
 local function billboard(parent: Part, name: string, size: UDim2, height: number, maxDistance: number): BillboardGui
 	local gui = Instance.new("BillboardGui")
@@ -912,19 +1223,22 @@ local function beacon(model: Model, ground: CFrame, title: string)
 	high.Position = Vector3.new(0, COLUMN_HEIGHT - LIGHT_HEIGHT, 0)
 	high.Parent = carrier
 
-	local column = Instance.new("Beam")
-	column.Name = "Column"
-	column.Attachment0 = low
-	column.Attachment1 = high
-	column.Width0 = 6
-	column.Width1 = 6
-	column.FaceCamera = true
-	column.LightEmission = 1
-	column.LightInfluence = 0
-	column.Segments = 4
-	column.Color = ColorSequence.new(GOLD)
-	column.Transparency = NumberSequence.new(0.55, 1)
-	column.Parent = carrier
+	-- Three nested beams: together they are brightest in the middle and have no hard edge.
+	for index, width in COLUMN_WIDTHS do
+		local column = Instance.new("Beam")
+		column.Name = `Column_0{index}`
+		column.Attachment0 = low
+		column.Attachment1 = high
+		column.Width0 = width
+		column.Width1 = width
+		column.FaceCamera = true
+		column.LightEmission = 1
+		column.LightInfluence = 0
+		column.Segments = 10 -- the transparency is only sampled at the segments
+		column.Color = ColorSequence.new(GOLD)
+		column.Transparency = COLUMN_FADE
+		column.Parent = carrier
+	end
 	Kit.light(carrier, "SpotLight", 18, 1, GOLD)
 
 	local symbol = billboard(carrier, "Symbol", UDim2.fromOffset(40, 40), SYMBOL_HEIGHT, 170)
@@ -937,7 +1251,7 @@ local function beacon(model: Model, ground: CFrame, title: string)
 	outlined(star, INK, 1.5)
 	star.Parent = symbol
 
-	local tag = billboard(carrier, "NameTag", UDim2.fromOffset(150, 28), SYMBOL_HEIGHT - 3.2, 60)
+	local tag = billboard(carrier, "NameTag", UDim2.fromOffset(150, 28), SYMBOL_HEIGHT - 3.2, 45)
 	local label = textLabel("Title", title, WHITE)
 	outlined(label, INK, 2)
 	label.Parent = tag
@@ -945,16 +1259,17 @@ end
 
 local function signPost(model: Model, at: CFrame, title: string, accent: Color3)
 	local post = Kit.model(model, "SignPost")
-	local base = Kit.part(post, "Base", "Upright", Vector3.new(2, 1, 2), at, INK, { collide = true })
-	Kit.part(post, "Post", "Upright", Vector3.new(0.8, 5, 0.8), at * CFrame.new(0, 3, 0), INK, { collide = true })
-	Kit.part(post, "Frame", "Block", Vector3.new(7.4, 4, 0.4), at * CFrame.new(0, 6, -0.35), INK)
-	local panel = Kit.part(post, "Panel", "Block", Vector3.new(6.8, 3.4, 0.5), at * CFrame.new(0, 6, -0.45), PAPER)
-	Kit.sign(panel, "SignGui", "Title", title, INK)
-	Kit.part(post, "TopBall", "Ball", Vector3.one, at * CFrame.new(0, 8.3, -0.35), accent)
-	Kit.part(post, "OddsRing", "Front", Vector3.new(2.6, 2.6, 0.3), at * CFrame.new(0, 2.6, -0.5), INK)
-	Kit.part(post, "OddsButton", "Front", Vector3.new(2.2, 2.2, 0.5), at * CFrame.new(0, 2.6, -0.55), GOLD)
+	local base = Kit.part(post, "Base", "Egg", Vector3.new(2.6, 1.2, 2.6), at * CFrame.new(0, 0.2, 0), INK)
+	Kit.part(post, "Post", "Upright", Vector3.new(1.1, 6, 1.1), at * CFrame.new(0, 2.6, 0), INK, { collide = true })
+	local board = at * CFrame.new(0, 5.4, -0.45)
+	Kit.carved(post, "Frame", Kit.board(6.4, 3.4, 0.6, 0.8), Vector3.one, board, INK)
+	Kit.carved(post, "Panel", Kit.board(5.8, 2.8, 0.6, 0.6), Vector3.one, board * CFrame.new(0, 0, -0.12), PAPER)
+	Kit.sign(textBlock(post, "PanelText", 5.8, 2.8, board * CFrame.new(0, 0, -0.45)), "SignGui", "Title", title, INK)
+	Kit.part(post, "TopBall", "Ball", Vector3.one * 1.2, at * CFrame.new(0, 7.4, -0.45), accent)
+	Kit.part(post, "OddsRing", "Front", Vector3.new(2.6, 2.6, 0.3), at * CFrame.new(0, 2.3, -0.62), INK)
+	Kit.part(post, "OddsButton", "Front", Vector3.new(2.2, 2.2, 0.5), at * CFrame.new(0, 2.3, -0.67), GOLD)
 	-- The text sits on its own thin block: a SurfaceGui on the end of a cylinder is hard to orient.
-	local label = Kit.carrier(post, "OddsPrompt", at * CFrame.new(0, 2.6, -0.82), Vector3.new(1.7, 1.7, 0.05))
+	local label = Kit.carrier(post, "OddsPrompt", at * CFrame.new(0, 2.3, -0.95), Vector3.new(1.7, 1.7, 0.05))
 	Kit.sign(label, "OddsGui", "Symbol", "%", INK)
 	Kit.prompt(label, { name = "Odds", action = "Odds", object = title, distance = 8 })
 	Kit.setPivot(post, base, at)
@@ -982,8 +1297,8 @@ function Kit.spot(context: Context, parent: Instance, spec: SpotSpec): (Model, F
 		local angle = (index - 1) / count * 2 * math.pi
 		local x, z = spec.x + math.sin(angle) * spec.radius, spec.z - math.cos(angle) * spec.radius
 		local position = Kit.ground(context, x, z)
-		local frame = CFrame.new(position + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, -angle, 0)
-		Kit.part(ring, string.format("RingDash_%02d", index), "Block", Vector3.new(2.4, 0.3, 0.7), frame, GOLD, { material = NEON })
+		local frame = CFrame.new(position) * CFrame.Angles(0, -angle, 0) -- half in the ground
+		Kit.carved(ring, string.format("RingDash_%02d", index), "Capsule", Vector3.one, frame, DASH, { material = NEON })
 	end
 	beacon(model, ground, spec.name)
 	local sign = Kit.stand(context, spec.id .. " sign", spec.sign.x, spec.sign.y, spec.sign.z, spec.sign.yaw)
@@ -1001,36 +1316,95 @@ function Kit.seat(parent: Instance, name: string, size: Vector3, cframe: CFrame,
 	return seat
 end
 
--- A lying log with two seats and a small lantern. Front (-Z) is the view.
-function Kit.hideout(parent: Instance, at: CFrame, log: Color3, lantern: Color3): Model
+export type HideoutLook = { log: Color3, lantern: Color3, cushions: { Color3 }, petals: Color3, stem: Color3 }
+
+-- A lying log with two cushions, a giant flower as parasol and a small lantern. Front (-Z) is the view.
+function Kit.hideout(parent: Instance, at: CFrame, look: HideoutLook): Model
 	local model = Kit.model(parent, "Hideout")
-	local trunk = Kit.part(model, "Log", "Side", Vector3.new(9, 2, 2), at * CFrame.new(0, 0.75, 0), log, { collide = true })
-	for _, side in { -1, 1 } do
+	local trunk = Kit.part(model, "Log", "Side", Vector3.new(9, 2, 2), at * CFrame.new(0, 0.75, 0), look.log, { collide = true })
+	for index, side in { -1, 1 } do
 		local suffix = if side < 0 then "Left" else "Right"
-		local seatAt = at * CFrame.new(1.7 * side, 1.7, 0)
-		Kit.seat(model, "Seat" .. suffix, Vector3.new(2.6, 0.3, 1.6), seatAt, Kit.mix(log, WHITE, 0.45))
-		Kit.part(model, "Cut" .. suffix, "Side", Vector3.new(0.2, 1.7, 1.7), at * CFrame.new(4.5 * side, 0.75, 0), Kit.mix(log, WHITE, 0.6))
+		local place = at * CFrame.new(1.7 * side, 0, 0)
+		Kit.part(model, "Cushion" .. suffix, "Egg", Vector3.new(3, 1.2, 2.6), place * CFrame.new(0, 1.75, 0), look.cushions[index])
+		local seat = Kit.seat(model, "Seat" .. suffix, Vector3.new(2.6, 0.5, 1.6), place * CFrame.new(0, 1.95, 0), look.cushions[index])
+		seat.Transparency = 1
+		seat.CastShadow = false
+		local cut = at * CFrame.new(4.5 * side, 0.75, 0)
+		Kit.part(model, "Cut" .. suffix, "Side", Vector3.new(0.2, 1.7, 1.7), cut, Kit.mix(look.log, WHITE, 0.6))
 	end
+
+	-- Raised a little at the front, so it never cuts into the view.
+	Kit.part(model, "ParasolStem", "Upright", Vector3.new(1, 9.5, 1), at * CFrame.new(0, 4, 2.1), look.stem)
+	local head = at * CFrame.new(0, 8.6, 2.1) * CFrame.Angles(math.rad(12), 0, 0) * CFrame.new(0, 0, -1)
+	Kit.carved(model, "ParasolPetals", "GiantFlowerHead", Vector3.new(3, 1.2, 3), head, look.petals)
+	Kit.part(model, "ParasolCenter", "Ball", Vector3.one * 3, head * CFrame.new(0, 0.5, 0), rgb(255, 188, 150))
+
 	local lampAt = at * CFrame.new(6.4, 0, 0.6)
-	Kit.part(model, "LanternPost", "Upright", Vector3.new(0.4, 4, 0.4), lampAt * CFrame.new(0, 1.6, 0), INK)
-	local ball = Kit.part(model, "LanternBall", "Ball", Vector3.one * 1.6, lampAt * CFrame.new(0, 4, 0), lantern)
-	Kit.glowsAtNight(ball, lantern)
-	Kit.light(ball, "Light", 16, 0.6, lantern)
+	Kit.part(model, "LanternPost", "Upright", Vector3.new(0.7, 4, 0.7), lampAt * CFrame.new(0, 1.6, 0), INK)
+	local ball = Kit.part(model, "LanternBall", "Ball", Vector3.one * 1.8, lampAt * CFrame.new(0, 4, 0), look.lantern)
+	Kit.glowsAtNight(ball, look.lantern)
+	Kit.light(ball, "Light", 16, 0.6, look.lantern)
 	Kit.setPivot(model, trunk, at)
 	return model
+end
+
+-- Water ------------------------------------------------------------------------
+
+export type PondSpec = {
+	x: number,
+	z: number,
+	top: number, -- height of the surface
+	diameter: number, -- of the water; wider than the pond, its edge ends inside the shore
+	foamOuter: number, -- the foam lies on the line where terrain and water meet and hides its steps
+	foamInner: number,
+	deep: number,
+	color: Color3,
+	deepColor: Color3,
+	foamColor: Color3,
+}
+
+function Kit.pond(context: Context, parent: Instance, spec: PondSpec)
+	local folder = Kit.folder(parent, "Water")
+	local surface = CFrame.new(context.origin + Vector3.new(spec.x, spec.top, spec.z))
+	local glass = { material = Enum.Material.Glass, transparency = 0.35 }
+	local size = Vector3.new(spec.diameter, 0.3, spec.diameter)
+	local water = Kit.part(folder, "PondWater", "Upright", size, surface * CFrame.new(0, -0.15, 0), spec.color, glass)
+	water:SetAttribute("LF_Asset", "Materials/water_caustics/water_caustics_cyan_000")
+	local deepSize = Vector3.new(spec.deep, 0.1, spec.deep)
+	local deep = Kit.part(folder, "PondDeep", "Upright", deepSize, surface * CFrame.new(0, -0.9, 0), spec.deepColor)
+	local foamKey = Kit.ring(spec.foamOuter, spec.foamInner, 0.6)
+	local foam = Kit.carved(folder, "PondFoam", foamKey, Vector3.one, surface * CFrame.new(0, 0.18, 0), spec.foamColor)
+	for _, part in { water, deep, foam } :: { BasePart } do
+		part.CastShadow = false
+	end
+end
+
+export type Bubble = { x: number, y: number, z: number, diameter: number }
+
+-- Large glass bubbles that hang over a place at any time. The client lets them drift between `low` and `high`.
+function Kit.bubbles(context: Context, parent: Instance, list: { Bubble }, low: number, high: number, color: Color3)
+	local folder = Kit.folder(parent, "Bubbles")
+	for index, item in list do
+		local position = context.origin + Vector3.new(item.x, item.y, item.z)
+		local look = { material = Enum.Material.Glass, transparency = 0.45 }
+		local part = Kit.part(folder, `Bubble_0{index}`, "Ball", Vector3.one * item.diameter, CFrame.new(position), color, look)
+		part.CastShadow = false
+		part:SetAttribute("DriftLow", context.origin.Y + low)
+		part:SetAttribute("DriftHigh", context.origin.Y + high)
+		CollectionService:AddTag(part, "SP_DriftBubble")
+	end
 end
 
 -- Decor templates ------------------------------------------------------------
 
 type Piece = {
 	name: string,
-	shape: ShapeName,
-	size: Vector3,
+	shape: string, -- ShapeName or the key of a carved shape
+	size: Vector3, -- for a carved shape how much it is stretched
 	at: CFrame,
 	color: string, -- key of the palette
 	collide: boolean?,
 	night: string?, -- palette key of the colour at night
-	minScale: number?, -- left out on smaller copies, where nobody would miss it
 }
 type Template = {
 	pieces: { Piece },
@@ -1039,71 +1413,79 @@ type Template = {
 	foot: number, -- radius of what touches the ground; decides how deep it sinks on slopes
 	collideFrom: number?, -- pieces marked `collide` are solid from this scale on
 	sway: boolean?,
+	lean: number?, -- random tilt in degrees, default 4
 }
 
 local TEMPLATES: { [string]: Template } = {}
 
-local function piece(name: string, shape: ShapeName, size: Vector3, at: CFrame, color: string): Piece
+local function piece(name: string, shape: string, size: Vector3, at: CFrame, color: string): Piece
 	return { name = name, shape = shape, size = size, at = at, color = color }
 end
-local function solidPiece(name: string, shape: ShapeName, size: Vector3, at: CFrame, color: string): Piece
+local function solidPiece(name: string, shape: string, size: Vector3, at: CFrame, color: string): Piece
 	return { name = name, shape = shape, size = size, at = at, color = color, collide = true }
 end
 local function ballPiece(name: string, diameter: number, x: number, y: number, z: number, color: string): Piece
 	return piece(name, "Ball", Vector3.one * diameter, CFrame.new(x, y, z), color)
 end
 
+local HERE = CFrame.identity
+
+-- Two kinds of tree with the same trunk: broad, and tall with two balls on top of each other.
 TEMPLATES.T_PompomTree = {
 	pieces = {
-		solidPiece("Trunk", "Upright", Vector3.new(1.4, 7, 1.4), CFrame.new(0, 2.5, 0), "trunk"),
+		solidPiece("Trunk", "TreeTrunk", Vector3.one, HERE, "trunk"),
+		piece("CrownLow", "TreeSkirt", Vector3.one, HERE, "crownDark"),
 		ballPiece("CrownBig", 7, 0, 9, 0, "crown"),
-		ballPiece("CrownMedium", 5, 2.6, 7.6, 0.5, "crown2"),
-		ballPiece("CrownSmall", 4.4, -2.4, 8, -0.6, "crown3"),
 	},
 	width = 9,
 	align = 0,
-	foot = 0.7,
+	foot = 1.4,
+	lean = 3,
+}
+TEMPLATES.T_PompomTreeTall = {
+	pieces = {
+		solidPiece("Trunk", "TreeTrunk", Vector3.one, HERE, "trunk"),
+		ballPiece("CrownLow", 6.4, 0, 7.5, 0, "crownDark"),
+		ballPiece("CrownTop", 4.4, 0, 11.4, 0, "crown"),
+	},
+	width = 6.8,
+	align = 0,
+	foot = 1.4,
+	lean = 3,
 }
 
--- Bushes are the largest share of the triangles, so small ones make do with two balls.
 TEMPLATES.T_PuffBush = {
 	pieces = {
-		ballPiece("PuffBig", 4, 0, 1.2, 0, "leaf"),
-		ballPiece("PuffMedium", 3, 1.9, 0.8, 0.6, "leaf2"),
-		ballPiece("PuffSmall", 2.6, -1.6, 0.7, -0.5, "leaf3"),
+		piece("Body", "BushBody", Vector3.one, HERE, "leaf"),
+		ballPiece("Tip", 2.2, 0.5, 2.5, -0.3, "tip"),
 	},
 	width = 6.3,
 	align = 0.9,
-	foot = 0.5,
+	foot = 1.6,
 }
-TEMPLATES.T_PuffBush.pieces[3].minScale = 1.15
 
-do
-	-- The head leans 35 degrees to the front: seen from eye height a flat flower would only show its edge.
-	local head = CFrame.new(0, 2.6, 0) * CFrame.Angles(math.rad(-35), 0, 0)
-	local pieces = {
-		piece("Stem", "Upright", Vector3.new(0.3, 3, 0.3), CFrame.new(0, 1.1, 0), "stem"),
-	}
-	for index = 1, 5 do
-		local petal = head * CFrame.Angles(0, math.rad(index * 72), 0) * CFrame.new(0, 0.1, -0.8) * CFrame.Angles(math.rad(12), 0, 0)
-		table.insert(pieces, piece(`Petal_0{index}`, "Upright", Vector3.new(1.2, 0.3, 1.2), petal, "petal"))
-	end
-	local center = piece("Center", "Ball", Vector3.one * 0.9, head * CFrame.new(0, 0.2, 0), "center")
+-- The head leans 35 degrees to the front: seen from eye height a flat flower would only show its edge.
+local function flower(head: string, stretch: Vector3, width: number): Template
+	local at = CFrame.new(0, 2.6, 0) * CFrame.Angles(math.rad(-35), 0, 0)
+	local center = piece("Center", "Ball", Vector3.one * 1.1, at * CFrame.new(0, 0.25, 0), "center")
 	center.night = "center"
-	table.insert(pieces, center)
-	TEMPLATES.T_LoopFlower = { pieces = pieces, width = 2.8, align = 0.4, foot = 0.2, sway = true }
+	local pieces = {
+		piece("Stem", "Upright", Vector3.new(0.5, 3, 0.5), CFrame.new(0, 1.1, 0), "stem"),
+		piece("Head", head, stretch, at, "petal"),
+		center,
+	}
+	return { pieces = pieces, width = width, align = 0.4, foot = 0.2, sway = true }
 end
+TEMPLATES.T_LoopFlower = flower("FlowerHead", Vector3.one, 2.9)
+TEMPLATES.T_GiantFlower = flower("GiantFlowerHead", Vector3.new(1, 0.45, 1), 3.2)
 
-do
-	-- Three blades of different height, leaning outwards, the tallest in front.
-	local pieces = {}
-	for index, height in { 1.7, 1.35, 1.1 } do
-		local turn = CFrame.Angles(0, math.rad((index - 1) * 120), 0)
-		local blade = turn * CFrame.new(0, height / 2 - 0.15, -0.32) * CFrame.Angles(math.rad(-12), 0, 0)
-		table.insert(pieces, piece(`Blade_0{index}`, "Wedge", Vector3.new(0.35, height, 0.7), blade, "blade"))
-	end
-	TEMPLATES.T_GrassTuft = { pieces = pieces, width = 1.6, align = 0.8, foot = 0.3, sway = true }
-end
+TEMPLATES.T_GrassTuft = {
+	pieces = { piece("Tuft", "Tuft", Vector3.one, HERE, "blade") },
+	width = 2,
+	align = 0.8,
+	foot = 0.3,
+	sway = true,
+}
 
 TEMPLATES.T_RoundRock = {
 	pieces = { solidPiece("Rock", "Ball", Vector3.one * 5, CFrame.new(0, 0.6, 0), "rock") },
@@ -1173,10 +1555,11 @@ TEMPLATES.T_PuffCactus = {
 
 TEMPLATES.T_Reed = {
 	pieces = {
-		piece("Stem", "Upright", Vector3.new(0.3, 5, 0.3), CFrame.new(0, 1.5, 0), "stem"),
-		piece("Head", "Egg", Vector3.new(0.6, 1.6, 0.6), CFrame.new(0, 3.8, 0), "head"),
+		piece("Stem", "Upright", Vector3.new(0.5, 5, 0.5), CFrame.new(0, 1.5, 0), "stem"),
+		piece("Head", "Egg", Vector3.new(1, 2.2, 1), CFrame.new(0, 4.2, 0), "head"),
+		piece("Leaf", "Leaf", Vector3.new(1, 2, 1), CFrame.new(0.55, 1.2, 0) * CFrame.Angles(0, 0, math.rad(-16)), "stem"),
 	},
-	width = 1.2,
+	width = 1.6,
 	align = 0,
 	foot = 0.2,
 	sway = true,
@@ -1202,10 +1585,10 @@ TEMPLATES.T_SnowPile = {
 }
 
 do
-	local ball = piece("Lamp", "Ball", Vector3.one * 2, CFrame.new(0, 5.2, 0), "lamp")
-	ball.night = "lampNight"
-	local post = piece("Post", "Upright", Vector3.new(0.4, 6, 0.4), CFrame.new(0, 2, 0), "post")
-	TEMPLATES.T_PathLamp = { pieces = { post, ball }, width = 2, align = 0, foot = 0.2 }
+	local cap = piece("Lamp", "Egg", Vector3.new(2.6, 2, 2.6), CFrame.new(0, 2.9, 0), "lamp")
+	cap.night = "lampNight"
+	local post = piece("Post", "Upright", Vector3.new(1, 3.4, 1), CFrame.new(0, 1.1, 0), "post")
+	TEMPLATES.T_PathLamp = { pieces = { post, cap }, width = 2.6, align = 0, foot = 0.5, lean = 0 }
 end
 
 -- One piece of decor with its pivot at `at`. A template with a single piece becomes a bare part.
@@ -1224,38 +1607,37 @@ function Kit.prop(
 	assert(template, `unknown template {templateName}`)
 	local single = #template.pieces == 1
 	local model = if single then nil else Kit.model(parent, name)
-	local first: Part? = nil
+	local first: BasePart? = nil
 	local solid = not ghost and scale >= (template.collideFrom or 0)
 	for _, item in template.pieces do
-		if scale < (item.minScale or 0) then
-			continue
-		end
 		local color = palette[item.color]
 		assert(color, `{templateName} needs the colour {item.color}`)
-		local part = Kit.part(
-			model or parent,
-			if single then name else item.name,
-			item.shape,
-			item.size * scale,
-			at * CFrame.new(item.at.Position * scale) * item.at.Rotation,
-			color,
-			{ collide = solid and item.collide == true }
-		)
+		local home = model or parent
+		local pieceName = if single then name else item.name
+		local size = item.size * scale
+		local frame = at * CFrame.new(item.at.Position * scale) * item.at.Rotation
+		local look: Look = { collide = solid and item.collide == true }
+		local part: BasePart = if CARVINGS[item.shape]
+			then Kit.carved(home, pieceName, item.shape, size, frame, color, look)
+			else Kit.part(home, pieceName, item.shape :: ShapeName, size, frame, color, look)
 		if item.night then
 			Kit.glowsAtNight(part, palette[item.night])
 		end
 		first = first or part
 	end
 	Kit.breathe(context, #template.pieces * 2)
-	if model == nil then
-		return first :: Part
+	local primary = first :: BasePart
+	if model then
+		Kit.setPivot(model, primary, at)
+	else
+		primary.PivotOffset = primary.CFrame:ToObjectSpace(at)
 	end
-	Kit.setPivot(model, first :: Part, at)
+	local whole: Instance = model or primary
 	if template.sway then
-		model:SetAttribute("Sway", "plant")
-		CollectionService:AddTag(model, "SP_Sway")
+		whole:SetAttribute("Sway", "plant")
+		CollectionService:AddTag(whole, "SP_Sway")
 	end
-	return model
+	return whole
 end
 
 -- Frame for a template at local (x, z): on the ground, sunk on slopes, leaning with them if it may.
@@ -1263,10 +1645,10 @@ function Kit.propFrame(context: Context, templateName: string, x: number, z: num
 	local template = TEMPLATES[templateName]
 	local position, normal = Kit.ground(context, x, z)
 	local up = Vector3.yAxis:Lerp(normal, template.align)
-	local lean = math.sin(math.rad(4)) * (if templateName == "T_PathLamp" then 0 else 1)
+	local lean = math.sin(math.rad(template.lean or 4)) / math.sqrt(2) -- both axes together reach the angle
 	up += Vector3.new(rng:NextNumber(-lean, lean), 0, rng:NextNumber(-lean, lean))
 	local steepness = math.sqrt(1 / math.max(normal.Y, 0.3) ^ 2 - 1)
-	local sink = 0.05 + math.min(steepness * template.foot * scale * (1 - template.align * 0.5), 1.5)
+	local sink = 0.05 + math.min(steepness * template.foot * scale * (1 - template.align * 0.5), 2.2)
 	return Kit.alignUp(position - Vector3.new(0, sink, 0), up, yaw)
 end
 
@@ -1367,7 +1749,8 @@ function Kit.scatter(context: Context, parent: Instance, group: Group, rules: Ru
 
 	local missing = 0
 	for index, scale in group.scales or sizes(rng, group.count, group.scaleMin, group.scaleMax) do
-		local footprint = Kit.footprint(group.template, scale)
+		local template = if group.alternate and index % 3 == 2 then group.alternate else group.template
+		local footprint = Kit.footprint(template, scale)
 		local home = centers[(index - 1) % clumps + 1]
 		local done = false
 		for try = 1, TRIES do
@@ -1384,9 +1767,9 @@ function Kit.scatter(context: Context, parent: Instance, group: Group, rules: Ru
 				and hasRoom(rules, x, z, footprint)
 				and Kit.isFree(rules, x, z, math.min(footprint, 2.5), group.spotId)
 			then
-				local frame = Kit.propFrame(context, group.template, x, z, scale, rng:NextNumber(0, 2 * math.pi), rng)
+				local frame = Kit.propFrame(context, template, x, z, scale, rng:NextNumber(0, 2 * math.pi), rng)
 				local palette = Kit.shade(group.palettes[(index - 1) % #group.palettes + 1], rng)
-				Kit.prop(context, parent, group.template, string.format("%s_%02d", group.name, index), frame, scale, palette)
+				Kit.prop(context, parent, template, string.format("%s_%02d", group.name, index), frame, scale, palette)
 				Kit.occupy(rules, x, z, footprint)
 				done = true
 				break
@@ -1401,7 +1784,7 @@ function Kit.scatter(context: Context, parent: Instance, group: Group, rules: Ru
 	end
 end
 
--- Border decor: clusters of one large, two medium and four small pieces along all sides of one kind.
+-- Border decor along all sides of one kind: small clusters in even steps, and a few groups of large pieces.
 export type EdgeLayer = {
 	template: string,
 	perCluster: number,
@@ -1412,12 +1795,25 @@ export type EdgeLayer = {
 	palettes: { Palette },
 }
 
-local CLUSTER_SPACING = 14
+export type EdgeGroups = {
+	template: string,
+	alternate: string, -- the second piece of every group
+	count: number, -- groups
+	lowTop: number, -- sides with a border hill up to this height get the sizes `low`, higher ones `high`
+	low: { number },
+	high: { number },
+	from: number,
+	to: number,
+	palettes: { Palette },
+}
+
 local CLUSTER_RADIUS = 6
+local GROUP_RADIUS = 9
 
-type Side = { from: Vector2, to: Vector2, outward: Vector2, length: number }
+type Side = { from: Vector2, to: Vector2, outward: Vector2, length: number, top: number }
+type Edge = { kind: string, sides: { Side }, total: number, numbers: { [string]: number } }
 
-local function sidesOf(border: { BorderPoint }, kind: string): ({ Side }, number)
+local function edgeOf(border: { BorderPoint }, kind: string): Edge
 	local sides: { Side } = {}
 	local total = 0
 	for index, point in border do
@@ -1431,56 +1827,86 @@ local function sidesOf(border: { BorderPoint }, kind: string): ({ Side }, number
 				outward = -outward
 			end
 			local length = (to - from).Magnitude
-			table.insert(sides, { from = from, to = to, outward = outward, length = length })
+			table.insert(sides, { from = from, to = to, outward = outward, length = length, top = point.top })
 			total += length
 		end
 	end
-	return sides, total
+	return { kind = kind, sides = sides, total = total, numbers = {} }
 end
 
-local function pointOnSides(sides: { Side }, distance: number, out: number): Vector2
+-- The side at this distance along the edge, and how far along the side it is.
+local function sideAt(edge: Edge, distance: number): (Side, number)
 	local left = distance
-	for index, side in sides do
-		if left <= side.length or index == #sides then
-			return side.from + (side.to - side.from).Unit * left + side.outward * out
+	for index, side in edge.sides do
+		if left <= side.length or index == #edge.sides then
+			return side, left
 		end
 		left -= side.length
 	end
 	error("a border kind without sides")
 end
 
-function Kit.edge(context: Context, parent: Instance, border: { BorderPoint }, kind: string, layers: { EdgeLayer }, rules: Rules, rng: Random)
-	local sides, total = sidesOf(border, kind)
-	local clusters = math.round(total / CLUSTER_SPACING)
-	local spacing = total / clusters
-	local numbers: { [string]: number } = {}
+type EdgePiece = {
+	template: string,
+	scale: number,
+	center: number, -- distance along the edge
+	spread: number,
+	from: number,
+	to: number,
+	palettes: { Palette },
+	palette: number?, -- default: in turn
+}
+
+local function placeOnEdge(context: Context, parent: Instance, edge: Edge, item: EdgePiece, rules: Rules, rng: Random): boolean
+	local footprint = Kit.footprint(item.template, item.scale)
+	for _ = 1, TRIES do
+		local along = math.clamp(item.center + rng:NextNumber(-item.spread, item.spread), 0, edge.total)
+		local out = rng:NextNumber(item.from, item.to)
+		local side, distance = sideAt(edge, along)
+		local point = side.from + (side.to - side.from).Unit * distance + side.outward * out
+		if hasRoom(rules, point.X, point.Y, footprint) and Kit.isFree(rules, point.X, point.Y, math.min(footprint, 2.5)) then
+			local number = (edge.numbers[item.template] or 0) + 1
+			edge.numbers[item.template] = number
+			local name = string.format("%s_%s_%02d", edge.kind, string.sub(item.template, 3), number)
+			local yaw = rng:NextNumber(0, 2 * math.pi)
+			local frame = Kit.propFrame(context, item.template, point.X, point.Y, item.scale, yaw, rng)
+			local palette = item.palettes[((item.palette or number) - 1) % #item.palettes + 1]
+			Kit.prop(context, parent, item.template, name, frame, item.scale, Kit.shade(palette, rng), out > 0)
+			Kit.occupy(rules, point.X, point.Y, footprint)
+			return true
+		end
+	end
+	return false
+end
+
+function Kit.edge(
+	context: Context,
+	parent: Instance,
+	border: { BorderPoint },
+	kind: string,
+	clusterSpacing: number,
+	layers: { EdgeLayer },
+	rules: Rules,
+	rng: Random
+)
+	local edge = edgeOf(border, kind)
+	local clusters = math.round(edge.total / clusterSpacing)
+	local spacing = edge.total / clusters
 	local missing = 0
 	for cluster = 1, clusters do
 		local center = (cluster - 0.5 + rng:NextNumber(-0.28, 0.28)) * spacing
-		local family = rng:NextInteger(1, 60)
 		for layerIndex, layer in layers do
-			for item = 1, layer.perCluster do
-				local scale = layer.scaleMin + (layer.scaleMax - layer.scaleMin) * rng:NextNumber() ^ 1.4
-				local footprint = Kit.footprint(layer.template, scale)
-				local done = false
-				for _ = 1, TRIES do
-					local spread = if layerIndex == 1 and item == 1 then 1 else CLUSTER_RADIUS
-					local along = math.clamp(center + rng:NextNumber(-spread, spread), 0, total)
-					local out = rng:NextNumber(layer.from, layer.to)
-					local point = pointOnSides(sides, along, out)
-					if hasRoom(rules, point.X, point.Y, footprint) and Kit.isFree(rules, point.X, point.Y, math.min(footprint, 2.5)) then
-						local number = (numbers[layer.template] or 0) + 1
-						numbers[layer.template] = number
-						local name = string.format("%s_%s_%02d", kind, string.sub(layer.template, 3), number)
-						local frame = Kit.propFrame(context, layer.template, point.X, point.Y, scale, rng:NextNumber(0, 2 * math.pi), rng)
-						local palette = Kit.shade(layer.palettes[(family + item) % #layer.palettes + 1], rng)
-						Kit.prop(context, parent, layer.template, name, frame, scale, palette, out > 0)
-						Kit.occupy(rules, point.X, point.Y, footprint)
-						done = true
-						break
-					end
-				end
-				if not done then
+			for index = 1, layer.perCluster do
+				local item: EdgePiece = {
+					template = layer.template,
+					scale = layer.scaleMin + (layer.scaleMax - layer.scaleMin) * rng:NextNumber() ^ 1.4,
+					center = center,
+					spread = if layerIndex == 1 and index == 1 then 1 else CLUSTER_RADIUS,
+					from = layer.from,
+					to = layer.to,
+					palettes = layer.palettes,
+				}
+				if not placeOnEdge(context, parent, edge, item, rules, rng) then
 					missing += 1
 				end
 			end
@@ -1491,38 +1917,49 @@ function Kit.edge(context: Context, parent: Instance, border: { BorderPoint }, k
 	end
 end
 
--- Lamps beside the paths, alternating sides; the other side when one is blocked.
-function Kit.pathLamps(context: Context, parent: Instance, paths: { Path }, palette: Palette, rules: Rules, rng: Random): number
-	local built = 0
-	local side = 1
-	for _, path in paths do
-		local lamps = path.lamps
-		for index = 1, if lamps then lamps.count else 0 do
-			local spot, direction = alongPath(path, (lamps :: any).first + (index - 1) * (lamps :: any).every)
-			if spot == nil or direction == nil then
-				Kit.warn(context, `{path.name}: lamp {index} lies behind the end of the path`)
-				continue
-			end
-			local sideways = Vector2.new(direction.Y, -direction.X) * (path.width / 2 + 2.5)
-			local placed = false
-			for _, sign in { side, -side } do
-				local point = spot + sideways * sign
-				if Kit.isFree(rules, point.X, point.Y, 0.3) and hasRoom(rules, point.X, point.Y, 1) then
-					built += 1
-					local frame = Kit.propFrame(context, "T_PathLamp", point.X, point.Y, 1, 0, rng)
-					Kit.prop(context, parent, "T_PathLamp", string.format("PathLamp_%02d", built), frame, 1, palette)
-					Kit.occupy(rules, point.X, point.Y, 1.5)
-					side = -sign
-					placed = true
-					break
-				end
-			end
-			if not placed then
-				Kit.warn(context, `{path.name}: no room for lamp {index}`)
+-- Groups of large, medium and small pieces with wide gaps between them. Call it before Kit.edge.
+function Kit.edgeGroups(
+	context: Context,
+	parent: Instance,
+	border: { BorderPoint },
+	kind: string,
+	spec: EdgeGroups,
+	rules: Rules,
+	rng: Random
+)
+	local edge = edgeOf(border, kind)
+	local spacing = edge.total / spec.count
+	for group = 1, spec.count do
+		local center = (group - 0.5 + rng:NextNumber(-0.08, 0.08)) * spacing
+		local side = sideAt(edge, center)
+		for index, scale in if side.top <= spec.lowTop then spec.low else spec.high do
+			local item: EdgePiece = {
+				template = if index == 2 then spec.alternate else spec.template,
+				scale = scale,
+				center = center,
+				spread = if index == 1 then 1 else GROUP_RADIUS,
+				from = spec.from,
+				to = spec.to,
+				palettes = spec.palettes,
+				palette = group + (if index == 3 then 1 else 0), -- two of one colour, the smallest in the next
+			}
+			if not placeOnEdge(context, parent, edge, item, rules, rng) then
+				Kit.warn(context, `{kind}: no room for piece {index} of group {group}`)
 			end
 		end
 	end
-	return built
+end
+
+-- Lamps at fixed places beside the paths. Call it before scattering.
+function Kit.pathLamps(context: Context, parent: Instance, places: { Vector2 }, palette: Palette, rules: Rules, rng: Random)
+	for index, place in places do
+		if not Kit.isFree(rules, place.X, place.Y, 0.5) then
+			Kit.warn(context, `path lamp {index} stands in the way`)
+		end
+		local frame = Kit.propFrame(context, "T_PathLamp", place.X, place.Y, 1, 0, rng)
+		Kit.prop(context, parent, "T_PathLamp", string.format("PathLamp_%02d", index), frame, 1, palette)
+		Kit.occupy(rules, place.X, place.Y, 1.5)
+	end
 end
 
 -- Ambient zones and stats ----------------------------------------------------
@@ -1549,6 +1986,8 @@ function Kit.stats(context: Context): Stats
 		meshes = 0,
 		lights = 0,
 		effects = 0,
+		unions = 0,
+		unionTriangles = 0,
 		triangles = 0,
 		trianglesByShape = {},
 		warnings = context.warnings,
@@ -1566,7 +2005,11 @@ function Kit.stats(context: Context): Stats
 			if not instance.Anchored then
 				Kit.warn(context, `{instance:GetFullName()} is not anchored`)
 			end
-			if instance.Transparency < 1 then
+			if instance:IsA("PartOperation") then
+				stats.unions += 1
+				stats.unionTriangles += instance.TriangleCount
+				stats.triangles += instance.TriangleCount
+			elseif instance.Transparency < 1 then
 				local shape = "Block"
 				if instance:FindFirstChildOfClass("SpecialMesh") then
 					shape = "Egg"

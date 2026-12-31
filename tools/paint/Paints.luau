@@ -12,7 +12,7 @@ export type Sky = {
 	-- A ribbon of nebula across the sky, around the plane with this normal.
 	nebula: { normal: Vector3, width: number, strength: number, inner: Color3, outer: Color3 },
 	-- Heaps of balls low over the horizon; count 0 turns them off.
-	clouds: { count: number, strength: number, sunAzimuth: number, light: Color3, shade: Color3 },
+	clouds: { count: number, strength: number, sunAzimuth: number, keepClear: { number }, light: Color3, shade: Color3 },
 	stars: { count: number, from: number, size: number, sparkles: number, color: Color3 },
 }
 export type Texture = {
@@ -39,8 +39,8 @@ local meadow: { [string]: Sky } = {
 	day = {
 		seed = 11,
 		stops = {
-			{ up = -0.12, color = rgb(255, 220, 204) },
-			{ up = 0.03, color = rgb(255, 218, 202) },
+			{ up = -0.12, color = rgb(255, 210, 200) },
+			{ up = 0.03, color = rgb(255, 208, 196) },
 			{ up = 0.09, color = rgb(255, 236, 216) }, -- cream between peach and aqua, or the mix turns grey
 			{ up = 0.17, color = rgb(196, 238, 232) },
 			{ up = 0.34, color = rgb(116, 204, 230) },
@@ -48,7 +48,7 @@ local meadow: { [string]: Sky } = {
 			{ up = 1, color = rgb(98, 92, 190) },
 		},
 		nebula = { normal = meadowRibbon, width = 0.32, strength = 0.8, inner = rgb(255, 200, 238), outer = rgb(176, 140, 250) },
-		clouds = { count = 13, sunAzimuth = 252, strength = 0.95, light = rgb(255, 252, 248), shade = rgb(208, 204, 240) },
+		clouds = { count = 13, sunAzimuth = 252, keepClear = { 6, 32 }, strength = 0.95, light = rgb(248, 252, 255), shade = rgb(208, 204, 240) },
 		stars = { count = 520, from = 0.3, size = 0.2, sparkles = 14, color = rgb(255, 252, 240) },
 	},
 	night = {
@@ -61,7 +61,7 @@ local meadow: { [string]: Sky } = {
 			{ up = 1, color = rgb(42, 34, 98) },
 		},
 		nebula = { normal = meadowRibbon, width = 0.36, strength = 0.8, inner = rgb(120, 226, 222), outer = rgb(124, 92, 214) },
-		clouds = { count = 13, sunAzimuth = 252, strength = 0.92, light = rgb(104, 134, 196), shade = rgb(68, 92, 158) },
+		clouds = { count = 13, sunAzimuth = 252, keepClear = { 6, 32 }, strength = 0.92, light = rgb(104, 134, 196), shade = rgb(68, 92, 158) },
 		stars = { count = 1500, from = 0.12, size = 0.22, sparkles = 20, color = rgb(240, 246, 255) },
 	},
 	event = {
@@ -74,7 +74,7 @@ local meadow: { [string]: Sky } = {
 			{ up = 1, color = rgb(112, 96, 206) },
 		},
 		nebula = { normal = meadowRibbon, width = 0.36, strength = 0.9, inner = rgb(190, 255, 240), outer = rgb(226, 160, 250) },
-		clouds = { count = 13, sunAzimuth = 252, strength = 0.92, light = rgb(255, 240, 255), shade = rgb(204, 180, 240) },
+		clouds = { count = 13, sunAzimuth = 252, keepClear = { 6, 32 }, strength = 0.92, light = rgb(255, 240, 255), shade = rgb(204, 180, 240) },
 		stars = { count = 520, from = 0.22, size = 0.21, sparkles = 24, color = rgb(255, 255, 255) },
 	},
 }

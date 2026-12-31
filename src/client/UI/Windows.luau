@@ -12,13 +12,23 @@ local Theme = require(LihFolk.LihFolkUITheme)
 
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
+local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 
 export type Window = Components.Window
-type Entry = { window: Window, size: Vector2, onChanged: (isOpen: boolean) -> () }
+type Chrome = { header: UDim2, position: UDim2, body: UDim2 } -- header size, body position, body size
+type Entry = { window: Window, size: Vector2, normal: Chrome, onChanged: (isOpen: boolean) -> () }
 
 -- Below this scale 18-unit text would get too small, so the window becomes shorter and scrolls instead.
 local MIN_SCALE = 0.9
+local LARGE_SCALE = 1.3 -- on computers and TVs, so windows are as large as the HUD
+
+-- On phones the header and the margins shrink, so the list shows one more row.
+local SMALL: Chrome = {
+	header = UDim2.new(1, -16, 0, 60),
+	position = UDim2.fromOffset(10, 72),
+	body = UDim2.new(1, -20, 1, -80),
+}
 
 local Windows = {}
 
@@ -33,9 +43,14 @@ local function refit()
 	local margin = Theme.Size.screenMargin * 2
 	local limit = (gui.AbsoluteSize - Vector2.new(margin, margin)) / MIN_SCALE
 	for _, entry in entries do
-		entry.window.designSize = Vector2.new(math.min(entry.size.X, limit.X), math.min(entry.size.Y, limit.Y))
+		local window = entry.window
+		local frame = if Kit.isSmall() then SMALL else entry.normal
+		window.designSize = Vector2.new(math.min(entry.size.X, limit.X), math.min(entry.size.Y, limit.Y))
+		window.header.Size = frame.header
+		window.body.Position = frame.position
+		window.body.Size = frame.body
 	end
-	Controller.refresh()
+	Controller.setPlayerScale(if Kit.isSmall() then 1 else LARGE_SCALE) -- also lays out all windows again
 end
 
 local function onChanged(name: string, isOpen: boolean)
@@ -65,6 +80,7 @@ local function start()
 	if gui then
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
 	end
+	Kit.onLayout(refit) -- the display class can change without a new size
 end
 
 export type WindowProps = {
@@ -95,7 +111,12 @@ function Windows.create(props: WindowProps): Window
 	panel.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
-	entries[props.name] = { window = window, size = props.size, onChanged = props.onChanged }
+	entries[props.name] = {
+		window = window,
+		size = props.size,
+		normal = { header = window.header.Size, position = window.body.Position, body = window.body.Size },
+		onChanged = props.onChanged,
+	}
 	Controller.register(window)
 	refit()
 	return window

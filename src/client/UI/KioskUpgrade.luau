@@ -18,14 +18,15 @@ local AudioController = require(script.Parent.Parent.Controllers.AudioController
 local Kit = require(script.Parent.Kit)
 
 local C = Kit.C
-local GEAR_HEIGHT = 92
+local GEAR_HEIGHT = 84
 local TREAT_HEIGHT = 76
 local PRICE_WIDTH = 150
 local PACK_OF = 5
 
 local KioskUpgrade = {}
 
-type GearRow = { line: Types.GearLine, title: TextLabel, pips: { Frame }, stats: TextLabel, button: any, short: TextLabel }
+type GearRow = { line: Types.GearLine, title: TextLabel, pips: { Pip }, stats: TextLabel, button: any, short: TextLabel }
+type Pip = { dot: Frame, ring: UIStroke } -- one level
 type TreatRow = { treat: Types.TreatDef, count: TextLabel, one: any, many: any }
 
 local gearRows: { GearRow } = {}
@@ -40,15 +41,16 @@ local function share(value: number): string
 	return string.format("%d%%", math.floor(value * 100 + 0.5))
 end
 
-type Stat = { key: string, text: (tier: Types.GearTier) -> string }
+type Stat = { key: string, text: (tier: Types.GearTier) -> string } -- "" = nothing to show
 local STATS: { [string]: { Stat } } = {
 	beamer = {
 		{ key = "stat.power", text = function(tier: Types.GearTier): string
 			return share(tier.power or 1)
 		end },
-		-- Half the trust loss counts as twice as gentle.
+		-- Half the trust loss counts as twice as calm. The first beamer is the measure, so it shows nothing.
 		{ key = "stat.gentle", text = function(tier: Types.GearTier): string
-			return share(1 / (tier.drainMult or 1))
+			local calmer = 1 / (tier.drainMult or 1) - 1
+			return if calmer > 0 then "+" .. share(calmer) else ""
 		end },
 	},
 	scanner = {
@@ -67,6 +69,7 @@ local STATS: { [string]: { Stat } } = {
 	},
 }
 
+-- One line: the numbers now and after buying.
 local function statText(line: Types.GearLine, now: Types.GearTier?, nextTier: Types.GearTier?): string
 	if line.id == "rocket" then
 		local site = nextTier and nextTier.site and Sites.byId[nextTier.site]
@@ -74,16 +77,20 @@ local function statText(line: Types.GearLine, now: Types.GearTier?, nextTier: Ty
 	end
 	local parts: { string } = {}
 	for _, stat in STATS[line.id] do
-		local text = Strings.get(stat.key)
-		if now then
-			text ..= " " .. stat.text(now)
+		local values: { string } = {}
+		local function add(tier: Types.GearTier?)
+			local value = if tier then stat.text(tier) else ""
+			if value ~= "" then
+				table.insert(values, value)
+			end
 		end
-		if nextTier then
-			text ..= " → " .. stat.text(nextTier)
+		add(now)
+		add(nextTier)
+		if #values > 0 then
+			table.insert(parts, `{Strings.get(stat.key)} {table.concat(values, " → ")}`)
 		end
-		table.insert(parts, text)
 	end
-	return table.concat(parts, "\n")
+	return table.concat(parts, "   ")
 end
 
 -- Buying ----------------------------------------------------------------------
@@ -141,29 +148,28 @@ end
 
 local function newGearRow(parent: Instance, line: Types.GearLine, order: number): GearRow
 	local content = newCard(parent, line.id, line.id, GEAR_HEIGHT, order)
-	local head = Kit.box(content, { name = "Head", size = UDim2.new(1, -260, 0, 28), position = UDim2.fromOffset(82, 9) })
-	C.list(head, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left)
+	local head = Kit.box(content, { name = "Head", size = UDim2.new(1, -260, 0, 28), position = UDim2.fromOffset(82, 7) })
+	C.list(head, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
 	local title = Kit.text(head, { name = "Title", size = 22, order = 0 })
-	Kit.box(head, { name = "Gap", size = UDim2.fromOffset(4, 1), order = 1 })
-	local pips: { Frame } = {}
+	local pips: { Pip } = {}
 	for level = 1, line.maxTier do
-		table.insert(pips, Kit.box(head, {
+		local dot = Kit.box(head, {
 			name = "Level" .. level,
 			size = UDim2.fromOffset(13, 13),
-			order = level + 1,
+			order = level,
 			color = Kit.Color.sunken,
 			radius = UDim.new(0.5, 0),
-			stroke = 2,
-		}))
+		})
+		table.insert(pips, { dot = dot, ring = C.outline(dot, 2) })
 	end
 	local stats = Kit.text(content, {
 		name = "Stats",
-		size = 18,
+		size = 17,
 		calm = true,
 		color = Kit.Color.textMid,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -260, 0, 44),
-		position = UDim2.fromOffset(82, 40),
+		box = UDim2.new(1, -260, 0, 40),
+		position = UDim2.fromOffset(82, 37),
 	})
 	stats.TextYAlignment = Enum.TextYAlignment.Top
 	local button = Kit.button({
@@ -173,7 +179,7 @@ local function newGearRow(parent: Instance, line: Types.GearLine, order: number)
 		role = "go",
 		size = UDim2.fromOffset(PRICE_WIDTH, 54),
 		anchor = Vector2.new(1, 0),
-		position = UDim2.new(1, -12, 0, 9),
+		position = UDim2.new(1, -12, 0, 5),
 		parent = content,
 		onActivated = function()
 			buyGear(line)
@@ -185,7 +191,7 @@ local function newGearRow(parent: Instance, line: Types.GearLine, order: number)
 		calm = true,
 		color = Kit.Color.bad,
 		box = UDim2.fromOffset(PRICE_WIDTH + 30, 18),
-		position = UDim2.new(1, 3, 1, -7),
+		position = UDim2.new(1, 3, 1, -4),
 		anchor = Vector2.new(1, 1),
 	})
 	return { line = line, title = title, pips = pips, stats = stats, button = button, short = short }
@@ -218,11 +224,11 @@ local function newTreatRow(parent: Instance, treat: Types.TreatDef, order: numbe
 		align = Enum.TextXAlignment.Left,
 		position = UDim2.fromOffset(82, 50),
 	})
-	local function button(name: string, amount: number, offset: number): any
+	local function button(name: string, amount: number, offset: number, icon: string?): any
 		return Kit.button({
 			name = name,
 			text = "",
-			icon = "stardust",
+			icon = icon,
 			textStyle = "small",
 			depth = 4,
 			size = UDim2.fromOffset(136, 52),
@@ -234,7 +240,7 @@ local function newTreatRow(parent: Instance, treat: Types.TreatDef, order: numbe
 			end,
 		})
 	end
-	return { treat = treat, count = count, one = button("BuyOne", 1, 156), many = button("BuyMany", PACK_OF, 12) }
+	return { treat = treat, count = count, one = button("BuyOne", 1, 156, "stardust"), many = button("BuyMany", PACK_OF, 12) }
 end
 
 -- Drawing -------------------------------------------------------------------------
@@ -253,11 +259,12 @@ local function drawGear(row: GearRow)
 	row.title.Text = row.line.name
 	for index, pip in row.pips do
 		local reached = index <= level
-		pip.BackgroundColor3 = if reached then Kit.Color.good else Kit.Color.sunken
-		-- Reached levels are bigger as well, so the row reads without colour.
-		pip.Size = UDim2.fromOffset(if reached then 16 else 11, if reached then 16 else 11)
+		-- Reached = filled, still to come = an empty ring.
+		pip.dot.BackgroundColor3 = if reached then Kit.Color.good else Kit.Color.sunken
+		pip.ring.Color = if reached then Kit.Color.ink else Kit.Theme.Palette.textLow
 	end
-	row.stats.Text = statText(row.line, now, nextTier)
+	local stats = statText(row.line, now, nextTier)
+	row.stats.Text = if nextTier then `{Strings.get("kiosk.next", { name = nextTier.name })}\n{stats}` else stats
 	if nextTier == nil then
 		row.button.setIcon("check")
 		row.button.setText(Strings.get("common.max"))
@@ -280,7 +287,7 @@ local function drawTreat(row: TreatRow)
 	row.count.Text = if inUse then `{left} · {Strings.get("kiosk.using")}` else left
 	row.count.TextColor3 = if inUse then Kit.Color.good else Kit.Color.textMid
 	drawPrice(row.one, Format.compact(row.treat.price), stardust >= row.treat.price)
-	drawPrice(row.many, `×{PACK_OF}  {Format.compact(row.treat.price * PACK_OF)}`, stardust >= row.treat.price * PACK_OF)
+	drawPrice(row.many, `×{PACK_OF}  {Kit.price(row.treat.price * PACK_OF)}`, stardust >= row.treat.price * PACK_OF)
 end
 
 draw = function()
@@ -294,7 +301,11 @@ end
 
 function KioskUpgrade.build(body: Instance): { root: ScrollingFrame, draw: () -> (), first: () -> GuiObject? }
 	local list = Kit.scroller(body, "Upgrade")
-	C.SectionHeader(Strings.get("kiosk.tools"), "shop", 0, list)
+	-- On phones the tab says enough, and the row of the backpack needs the room.
+	local tools = C.SectionHeader(Strings.get("kiosk.tools"), "shop", 0, list)
+	Kit.onLayout(function()
+		tools.Visible = not Kit.isSmall()
+	end)
 	for index, line in Gear.list do
 		table.insert(gearRows, newGearRow(list, line, index))
 	end

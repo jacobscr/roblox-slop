@@ -1,5 +1,5 @@
 --!strict
--- Short messages (at most three, equal ones are counted), the banner for legendary and mythic catches of other
+-- Short messages (at most three, on phones two; equal ones are counted), the banner for legendary and mythic catches of other
 -- players, and the two "unlocked" messages for Quick Catch and Auto Catch.
 
 local Players = game:GetService("Players")
@@ -13,22 +13,26 @@ local Strings = require(Shared.Config.Strings)
 
 local State = require(script.Parent.Parent.State)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
-local Face = require(script.Parent.Face)
+local CatchView = require(script.Parent.CatchView)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
+local Thumb = require(script.Parent.Thumb)
+local TreatMenu = require(script.Parent.TreatMenu)
 
 local C = Kit.C
 local MAX_TOASTS = 3
+local MAX_SMALL = 2 -- on phones the catch button starts below the second one
 local TOAST_SECONDS = 2.5
-local LEAVE_SECONDS = 0.15
 local TOAST_TOP = 112 -- units: below the HUD buttons
+local TOAST_TOP_CATCH = 50 -- phones during a catch: the HUD buttons are gone, but "Stop" needs the room below
 local BANNER_SECONDS = 5
+local BANNER_PAUSE = 0.3 -- between two of them, longer than the exit
 local BANNER_QUEUE = 3
 
-local LOOKS: { [string]: { icon: string, color: Color3 } } = {
-	info = { icon = "⭐", color = Kit.Color.calm },
-	success = { icon = "✔", color = Kit.Color.good },
-	error = { icon = "❗", color = Kit.Color.bad },
+local LOOKS: { [string]: { symbol: string, color: Color3 } } = {
+	info = { symbol = "i", color = Kit.Color.calm },
+	success = { symbol = "✓", color = Kit.Color.good },
+	error = { symbol = "!", color = Kit.Color.bad },
 }
 
 local Toasts = {}
@@ -36,13 +40,14 @@ local Toasts = {}
 type Slot = {
 	root: Frame,
 	border: UIStroke,
-	icon: TextLabel,
+	badge: Kit.Badge,
 	label: TextLabel,
 	motion: UIScale,
 	text: string, -- "" = free
 	count: number,
 	token: number,
 	order: number,
+	stopLeaving: () -> (),
 }
 
 local function newSlot(parent: Frame): Slot
@@ -53,9 +58,20 @@ local function newSlot(parent: Frame): Slot
 	local border = C.outline(root, 3)
 	C.pad(root, 8, 14, 8, 10)
 	C.list(root, Enum.FillDirection.Horizontal, 7)
-	local icon = Kit.glyph(root, "Icon", "", 22, 1)
+	local badge = Kit.badge(root, "Badge", 22, 1)
 	local label = Kit.text(root, { name = "Text", size = Kit.TextSize.body, align = Enum.TextXAlignment.Left, maxWidth = 260, order = 2 })
-	return { root = root, border = border, icon = icon, label = label, motion = Kit.motionScale(root), text = "", count = 0, token = 0, order = 0 }
+	return {
+		root = root,
+		border = border,
+		badge = badge,
+		label = label,
+		motion = Kit.motionScale(root),
+		text = "",
+		count = 0,
+		token = 0,
+		order = 0,
+		stopLeaving = function() end,
+	}
 end
 
 local function startToasts()
@@ -65,14 +81,24 @@ local function startToasts()
 	Kit.fit(stack)
 	local layout = C.list(stack, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Top)
 
-	-- With a window open the HUD corner is covered, so messages move to the lower edge.
+	-- With a window open the HUD corner is covered, so messages move to the lower edge. The treat chooser is only
+	-- a column on the right, so they stay beside it.
 	local function place()
+		if TreatMenu.isOpen() then
+			stack.AnchorPoint = Vector2.new(1, 1)
+			stack.Position = UDim2.new(1, -(TreatMenu.WIDTH + 20) * Kit.getScale(), 1, -10)
+			layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+			return
+		end
 		local open = Menus.isAnyOpen()
+		local catching = Kit.isSmall() and CatchView.isCatching(CatchView.get().stage)
+		local top = if catching then TOAST_TOP_CATCH else TOAST_TOP
 		stack.AnchorPoint = if open then Vector2.new(0.5, 1) else Vector2.new(1, 0)
-		stack.Position = if open then UDim2.new(0.5, 0, 1, -10) else UDim2.new(1, -8, 0, TOAST_TOP * Kit.getScale())
+		stack.Position = if open then UDim2.new(0.5, 0, 1, -10) else UDim2.new(1, -8, 0, top * Kit.getScale())
 		layout.HorizontalAlignment = if open then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Right
 	end
 	Menus.changed:Connect(place)
+	CatchView.changed:Connect(place)
 	Kit.onLayout(place)
 
 	local slots: { Slot } = {}
@@ -84,9 +110,11 @@ local function startToasts()
 	-- The same message again, otherwise a free slot, otherwise the oldest one.
 	local function pick(text: string): Slot
 		local best = slots[1]
-		for _, slot in slots do
+		for index, slot in slots do
 			if slot.text == text then
 				return slot
+			elseif index > MAX_SMALL and Kit.isSmall() then
+				break
 			end
 			if (slot.text == "" and best.text ~= "") or (slot.text ~= "" and best.text ~= "" and slot.order < best.order) then
 				best = slot
@@ -108,8 +136,9 @@ local function startToasts()
 			slot.order = counter
 			slot.root.LayoutOrder = counter
 		end
+		slot.stopLeaving()
 		slot.border.Color = look.color
-		slot.icon.Text = look.icon
+		slot.badge.set(look.symbol, look.color)
 		slot.label.Text = if slot.count > 1 then `{text} ×{slot.count}` else text
 		slot.root.Visible = true
 		Kit.bump(slot.motion, if again then 1.08 else 0.7)
@@ -125,12 +154,10 @@ local function startToasts()
 			if token ~= slot.token then
 				return
 			end
-			Kit.move(slot.motion, LEAVE_SECONDS, Enum.EasingStyle.Quad, { Scale = 0.5 }, Enum.EasingDirection.In)
-			task.wait(LEAVE_SECONDS)
-			if token == slot.token then
+			slot.stopLeaving = Kit.leave(slot.root, slot.motion, function()
 				slot.root.Visible = false
 				slot.text = ""
-			end
+			end)
 		end)
 	end)
 end
@@ -149,8 +176,8 @@ local function startBanner()
 	local border = C.outline(root, 3)
 	local motion = Kit.motionScale(root)
 	C.pad(root, 8, 12)
-	C.list(root, Enum.FillDirection.Horizontal, 8)
-	local face = Face.new(root, 38, 1)
+	C.list(root, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
+	local thumb = Thumb.new(root, 40, 1)
 	local label = Kit.text(root, { name = "Text", size = Kit.TextSize.body, align = Enum.TextXAlignment.Left, maxWidth = 262, order = 2 })
 
 	local queue: { State.AnnounceInfo } = {}
@@ -163,14 +190,17 @@ local function startBanner()
 			local alien = Aliens.byId[info.alien]
 			local rarity = Rarities.byId[info.rarity]
 			if alien and rarity then
-				face.setLook(alien.look, State.isKnown(alien.id))
+				thumb.show(alien, State.isKnown(alien.id))
 				label.Text = Strings.get("announce." .. rarity.id, { player = info.player, name = alien.name })
 				border.Color = rarity.color
 				root.Visible = true
 				Kit.bump(motion, 0.7)
 				AudioController.play("ui.toast")
 				task.wait(BANNER_SECONDS)
-				root.Visible = false
+				Kit.leave(root, motion, function()
+					root.Visible = false
+				end)
+				task.wait(BANNER_PAUSE)
 			end
 		end
 		running = false

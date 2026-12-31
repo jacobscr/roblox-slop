@@ -1,12 +1,13 @@
 --!strict
 -- Touch only: the big round catch button next to the jump button (or on the left for left-handed players)
--- and a small "Back" button above it. Keys and gamepad go through InputController directly.
+-- and a small "Stop" button above it. Keys and gamepad go through InputController directly.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local Signal = require(Shared.Signal)
 local Strings = require(Shared.Config.Strings)
 
 local State = require(script.Parent.Parent.State)
@@ -23,32 +24,52 @@ local LIP = 8
 local BACK_WIDTH = 72
 local BACK_HEIGHT = 48
 local GAP = 12
+local BACK_GAP = 28 -- the big button is pressed again and again, so "Stop" keeps its distance
+local JUMP_GAP = 20
 local JUMP_FALLBACK = Vector2.new(95, 90) -- from the lower right corner, until the real button is found
 local JUMP_FALLBACK_SIZE = 70
 
-type Look = { top: Color3, bottom: Color3, shade: Color3, symbol: string }
+type Look = { top: Color3, bottom: Color3, shade: Color3, symbol: string, outlined: boolean }
 local ACT: Look = {
 	top = Color3.fromRGB(255, 236, 160),
 	bottom = Kit.Color.gold,
 	shade = Kit.Color.goldDark,
 	symbol = "",
+	outlined = false, -- white on gold is unreadable, so the text is ink
 }
 local REST: Look = {
 	top = Kit.Theme.Roles.locked.top,
 	bottom = Kit.Theme.Roles.locked.bottom,
 	shade = Kit.Theme.Roles.locked.shade,
 	symbol = "",
+	outlined = true,
 }
 local RELEASE: Look = {
 	top = Color3.fromRGB(170, 210, 255),
 	bottom = Kit.Color.shy,
 	shade = Color3.fromRGB(30, 78, 160),
 	symbol = "✋",
+	outlined = true,
 }
 
 local CatchButton = {}
 
+CatchButton.moved = Signal.new() :: Signal.Signal<> -- centreFor may give a new answer
+
 local forced = false -- Studio screenshots
+local leftEdge: number? = nil -- pixels; nil while the button is on the left side of the screen
+
+-- Where the middle of something at the bottom centre belongs (pixels): the middle of the screen, or further left
+-- if it would come too close to the catch button.
+function CatchButton.centreFor(widthInUnits: number): number
+	local scale = Kit.getScale()
+	local centre = Kit.getArea().X / 2
+	local onTouch = forced or InputController.kind() == "touch"
+	if leftEdge and onTouch then
+		centre = math.min(centre, leftEdge - (GAP + widthInUnits / 2) * scale)
+	end
+	return math.max(centre, widthInUnits / 2 * scale + 4)
+end
 
 function CatchButton.forceTouch(on: boolean)
 	forced = on
@@ -111,9 +132,25 @@ function CatchButton.start()
 
 	-- Press ---------------------------------------------------------------------
 	local touch: InputObject? = nil
+	local look = ACT
+	local holding = false
+	local pressed = false
 
-	local function settle(pressed: boolean)
-		top.Position = UDim2.fromOffset(0, if pressed then LIP - 2 else 0)
+	local function paint()
+		-- Pressed = sunk in and without the bright upper edge.
+		gradient.Color = ColorSequence.new(if pressed then look.bottom else look.top, look.bottom)
+		body.BackgroundColor3 = look.shade
+	end
+
+	-- Stays down as long as the beam is on, also with "tap instead of hold".
+	local function settle()
+		local down = touch ~= nil or holding
+		if down == pressed then
+			return
+		end
+		pressed = down
+		paint()
+		top.Position = UDim2.fromOffset(0, if pressed then LIP - 1 else 0)
 		if pressed then
 			Kit.move(motion, 0.08, Enum.EasingStyle.Quad, { Scale = 0.94 })
 		else
@@ -125,7 +162,7 @@ function CatchButton.start()
 		if touch then
 			touch = nil
 			InputController.pressPrimary(false)
-			settle(false)
+			settle()
 		end
 	end
 
@@ -133,7 +170,7 @@ function CatchButton.start()
 		local kind = input.UserInputType
 		if touch == nil and (kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.MouseButton1) then
 			touch = input
-			settle(true)
+			settle()
 			InputController.pressPrimary(true)
 		end
 	end)
@@ -177,15 +214,17 @@ function CatchButton.start()
 				corner = jump.AbsolutePosition - gui.AbsolutePosition
 				size = jump.AbsoluteSize.Y
 			end
-			x, y = corner.X - GAP * scale - half, corner.Y + size - half
+			x, y = corner.X - JUMP_GAP * scale - half, corner.Y + size - half
 		end
 		x = math.clamp(x, half, math.max(half, area.X - half))
 		y = math.clamp(y, half, math.max(half, area.Y - half - 4))
 		root.Position = UDim2.fromOffset(x, y)
-		-- "Back" sits above the button; on the left side Pip's bubble is there, so it moves beside it.
+		leftEdge = if leftHanded then nil else x - half
+		-- "Stop" sits above the button; on the left side Pip's bubble is there, so it moves beside it.
 		back.root.Position = if leftHanded
-			then UDim2.fromOffset(x + half + (GAP + BACK_WIDTH / 2) * scale, y)
-			else UDim2.fromOffset(x, y - half - (GAP + BACK_HEIGHT / 2) * scale)
+			then UDim2.fromOffset(x + half + (BACK_GAP + BACK_WIDTH / 2) * scale, y)
+			else UDim2.fromOffset(x, y - half - (BACK_GAP + BACK_HEIGHT / 2) * scale)
+		CatchButton.moved:Fire()
 	end
 
 	-- Look ------------------------------------------------------------------------
@@ -199,30 +238,34 @@ function CatchButton.start()
 			place()
 			Kit.bump(motion, 0.7)
 		end
+		holding = visible and view.holding
 		root.Visible = visible
 		back.root.Visible = visible and view.canCancel
 		if not visible then
 			release()
+			settle()
 			return
 		end
 
 		local key = if view.stage == "done" then "catch.lure" else view.hint
-		local look = REST
+		look = REST
 		if view.stage == "beam" and view.mood == "shy" and view.act then
 			look = RELEASE
-		elseif view.act or view.stage == "done" or view.stage == "beam" then
+		elseif view.act or view.holding or view.stage == "done" or (view.stage == "beam" and view.hint ~= "catch.wait") then
 			look = ACT
 		end
 		if view.stage == "wait" or view.stage == "full" then
 			key = "catch.wait"
 		end
-		gradient.Color = ColorSequence.new(look.top, look.bottom)
-		body.BackgroundColor3 = look.shade
+		settle()
+		paint()
+		Kit.setOutlined(label, look.outlined)
 		symbol.Text = if view.stage == "full" then Kit.iconGlyph("pack") else look.symbol
 		symbol.Visible = symbol.Text ~= ""
 		label.Text = Strings.get(if view.stage == "full" then "hud.packFull" else key)
-		label.TextSize = if #label.Text > 8 then 17 else 24
-		if view.hint ~= lastHint and view.act and touch == nil then
+		-- Two words go on two lines.
+		label.TextSize = if #label.Text > 11 then 20 elseif #label.Text > 8 then 22 else 24
+		if view.hint ~= lastHint and view.act and not pressed then
 			Kit.bump(motion, 1.12)
 		end
 		lastHint = view.hint

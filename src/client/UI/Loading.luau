@@ -7,8 +7,8 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Strings = require(Shared.Config.Strings)
 
 local State = require(script.Parent.Parent.State)
-local Face = require(script.Parent.Face)
 local Kit = require(script.Parent.Kit)
+local Pip = require(script.Parent.Pip)
 
 local SLOW_SECONDS = 12
 local FADE_SECONDS = 0.3
@@ -31,14 +31,13 @@ function Loading.start()
 	})
 	Kit.C.list(content, Enum.FillDirection.Vertical, 10)
 	Kit.fit(content)
-	local face = Face.new(content, 84, 1)
-	face.setColors(Color3.fromRGB(140, 232, 226), Color3.fromRGB(255, 176, 92))
+	local pip = Pip.new(content, 92, 1)
 	Kit.text(content, { name = "Title", text = Strings.get("game.title"), size = 38, order = 2 })
 	local status = Kit.text(content, { name = "Status", text = Strings.get("common.loading"), size = 20, calm = true, order = 3 })
 
 	task.delay(SLOW_SECONDS, function()
 		status.Text = Strings.get("error.loading")
-		face.setMood("curious")
+		pip.setMood("alert")
 	end)
 	task.spawn(function()
 		State.waitReady()

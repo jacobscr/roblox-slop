@@ -21,6 +21,7 @@ export type View = {
 	seconds: number?, -- length of the stage; set only when it has just begun
 	quick: boolean,
 	canCancel: boolean,
+	holding: boolean, -- the beam is on, or the finger already waits for it
 }
 
 local CatchView = {}
@@ -32,6 +33,7 @@ local mood: Mood = "curious"
 local info: CatchController.PhaseInfo = CatchController.getInfo()
 local auto = false -- the player can take over in the middle of a phase
 local frozen = false -- a preview for screenshots is on screen
+local frozenHolding = false
 
 local function hintFor(holding: boolean): (string, boolean)
 	local toggle = InputController.isTapToggle()
@@ -46,6 +48,9 @@ local function hintFor(holding: boolean): (string, boolean)
 	elseif auto and not info.call then
 		return "catch.auto", false
 	elseif stage == "greet" then
+		if holding then
+			return "catch.keep", false
+		end
 		return if toggle then "catch.tap" else "catch.hold", true
 	elseif mood == "shy" then
 		if holding then
@@ -54,14 +59,23 @@ local function hintFor(holding: boolean): (string, boolean)
 		return "catch.wait", false
 	elseif holding then
 		if mood == "warning" then
-			return "catch.ready", true
+			return "catch.ready", false -- a heads-up, nothing to do yet
 		end
-		return if toggle then "catch.good" else "catch.hold", false
+		return if toggle then "catch.good" else "catch.keep", false
 	end
 	if mood == "warning" then
 		return "catch.wait", false
 	end
 	return if toggle then "catch.tap" else "catch.hold", true
+end
+
+local function isHolding(): boolean
+	if frozen then
+		return frozenHolding
+	elseif stage == "greet" then
+		return not InputController.isTapToggle() and InputController.isPrimaryDown()
+	end
+	return CatchController.isHolding()
 end
 
 local function build(seconds: number?, holding: boolean): View
@@ -74,13 +88,14 @@ local function build(seconds: number?, holding: boolean): View
 		rarity = info.rarity,
 		seconds = seconds,
 		quick = info.quick,
-		canCancel = stage == "wait" or stage == "greet" or stage == "beam",
+		canCancel = CatchView.isCatching(stage),
+		holding = holding,
 	}
 end
 
 local function fire(seconds: number?)
 	if not frozen then
-		CatchView.changed:Fire(build(seconds, CatchController.isHolding()))
+		CatchView.changed:Fire(build(seconds, isHolding()))
 	end
 end
 
@@ -121,12 +136,13 @@ function CatchView.isCatching(value: Stage): boolean
 end
 
 function CatchView.get(): View
-	return build(nil, CatchController.isHolding())
+	return build(nil, isHolding())
 end
 
 -- Studio screenshots only: shows a made-up moment until endPreview.
 function CatchView.preview(previewStage: Stage, previewMood: Mood, holding: boolean)
 	frozen = true
+	frozenHolding = holding
 	stage = previewStage
 	mood = previewMood
 	info = { catchId = 0, rarity = "epic", quick = false, auto = false, call = false }
@@ -155,6 +171,13 @@ function CatchView.start()
 	InputController.primaryDown:Connect(function()
 		if stage == "beam" and auto then
 			auto = false
+			fire(nil)
+		elseif stage == "greet" then
+			fire(nil)
+		end
+	end)
+	InputController.primaryUp:Connect(function()
+		if stage == "greet" then
 			fire(nil)
 		end
 	end)

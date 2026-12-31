@@ -118,6 +118,54 @@ local function makeClouds(sky: Paints.Sky): { Heap }
 		end
 		table.insert(heaps, heap)
 	end
+
+	-- The small ones get their own shape: one clear hump instead of a row of equal balls, and a place where
+	-- they do not sit on the tree or the ring planet in the first view of the site.
+	local own = Random.new(sky.seed + 200)
+	table.clear(taken)
+	for index = 3, spec.count, 3 do
+		local half = own:NextNumber(3.5, 8)
+		local tall = half * own:NextNumber(0.42, 0.56) * 1.15
+		local base = own:NextNumber(11, 22)
+		local azimuth = 0
+		for _ = 1, 60 do
+			azimuth = own:NextNumber(0, 360)
+			local free = turnBetween(azimuth, spec.sunAzimuth) > 16 + half
+			for _, blocked in spec.keepClear do
+				free = free and turnBetween(azimuth, blocked) > 14 + half
+			end
+			for _, other in taken do
+				free = free and turnBetween(azimuth, other) > 35
+			end
+			if free then
+				break
+			end
+		end
+		table.insert(taken, azimuth)
+		local heap: Heap = {
+			azimuth = azimuth,
+			base = base,
+			top = base + tall * 1.8,
+			soft = tall * 0.3,
+			reach = half * 1.35,
+			biggest = 0,
+			balls = {},
+		}
+		local peak = (if own:NextNumber() < 0.5 then -1 else 1) * own:NextNumber(0.15, 0.4)
+		for step = 0, 4 do
+			local along = step / 2 - 1
+			local hump = math.max(0, 1 - math.abs(along - peak * (1 - along * along)) ^ 1.5)
+			local radius = tall * (0.26 + 0.62 * hump) * own:NextNumber(0.92, 1.08)
+			heap.biggest = math.max(heap.biggest, radius)
+			table.insert(heap.balls, {
+				x = half * 0.78 * math.sin(along * math.pi / 2),
+				y = base + radius * 0.62 + hump * tall * 0.2,
+				radius = radius,
+				near = own:NextNumber(0, radius * 0.4),
+			})
+		end
+		heaps[index] = heap
+	end
 	return heaps
 end
 
@@ -223,7 +271,7 @@ local function paintFace(sky: Paints.Sky, face: string, size: number, heaps: { H
 								r += (shade.R + (light.R - shade.R) * tone - r) * a
 								g += (shade.G + (light.G - shade.G) * tone - g) * a
 								b += (shade.B + (light.B - shade.B) * tone - b) * a
-								open *= 1 - a
+								open *= math.max(0, 1 - a * 1.3)
 							end
 						end
 					end

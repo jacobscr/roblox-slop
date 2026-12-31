@@ -15,13 +15,14 @@ local Luck = require(Shared.Logic.Luck)
 local Types = require(Shared.Types)
 
 local State = require(script.Parent.Parent.State)
-local Face = require(script.Parent.Face)
 local Kit = require(script.Parent.Kit)
+local Thumb = require(script.Parent.Thumb)
 local Windows = require(script.Parent.Windows)
 
 local C = Kit.C
 local NAME = "Odds"
-local ROW_HEIGHT = 62
+local ROW_HEIGHT = 58
+local ROW_GAP = 6
 
 -- Fixed order of the luck sources; the texts are Strings "luck.<id>".
 local SOURCES = { "scanner", "treat", "weather", "buddy", "index" }
@@ -30,7 +31,7 @@ local Odds = {}
 
 type Row = {
 	root: Frame,
-	face: Face.Face,
+	thumb: Thumb.Thumb,
 	name: TextLabel,
 	chip: Kit.RarityChip,
 	note: TextLabel,
@@ -40,47 +41,58 @@ type Row = {
 
 local window: Windows.Window? = nil
 local scroll: ScrollingFrame? = nil
+local head: Frame? = nil
+local cells: Frame? = nil
 local total: TextLabel? = nil
 local tags: { [string]: { root: Frame, label: TextLabel } } = {}
 local rows: { Row } = {}
 local spotId: string? = nil
 
+-- Narrow enough for two columns on a phone: name and rarity on the left, chance or reason on the right.
 local function newRow(parent: Instance, order: number): Row
 	local card = C.Card({ name = "Row", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
-	local face = Face.new(content, 46)
-	face.root.AnchorPoint = Vector2.new(0, 0.5)
-	face.root.Position = UDim2.new(0, 10, 0.5, 0)
+	local thumb = Thumb.new(content, 46)
+	thumb.root.AnchorPoint = Vector2.new(0, 0.5)
+	thumb.root.Position = UDim2.new(0, 7, 0.5, 0)
 	local name = Kit.text(content, {
 		name = "Name",
 		size = 21,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -260, 0, 26),
-		position = UDim2.fromOffset(68, 5),
+		box = UDim2.new(1, -176, 0, 25),
+		position = UDim2.fromOffset(62, 3),
 	})
-	local line = Kit.box(content, { name = "Line", size = UDim2.new(1, -230, 0, 26), position = UDim2.fromOffset(68, 32) })
-	C.list(line, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
-	local chip = Kit.rarityChip(line, 1)
-	local note = Kit.text(line, { name = "Note", size = 17, calm = true, color = Kit.Color.textMid, order = 2 })
+	local chip = Kit.rarityChip(content, nil, Kit.TextSize.body)
+	chip.root.Position = UDim2.fromOffset(62, 29)
+	local note = Kit.text(content, {
+		name = "Note",
+		size = 16,
+		calm = true,
+		color = Kit.Color.textMid,
+		align = Enum.TextXAlignment.Right,
+		box = UDim2.fromOffset(130, 44),
+		position = UDim2.new(1, -10, 0.5, 0),
+		anchor = Vector2.new(1, 0.5),
+	})
 	local percent = Kit.text(content, {
 		name = "Percent",
-		size = 26,
+		size = 24,
 		align = Enum.TextXAlignment.Right,
-		box = UDim2.fromOffset(150, 30),
-		position = UDim2.new(1, -14, 0, 4),
+		box = UDim2.fromOffset(110, 28),
+		position = UDim2.new(1, -10, 0, 3),
 		anchor = Vector2.new(1, 0),
 	})
 	local oneIn = Kit.text(content, {
 		name = "OneIn",
-		size = 18,
+		size = 17,
 		calm = true,
 		color = Kit.Color.textMid,
 		align = Enum.TextXAlignment.Right,
-		box = UDim2.fromOffset(150, 22),
-		position = UDim2.new(1, -14, 0, 35),
+		box = UDim2.fromOffset(110, 20),
+		position = UDim2.new(1, -10, 0, 32),
 		anchor = Vector2.new(1, 0),
 	})
-	return { root = card.root, face = face, name = name, chip = chip, note = note, percent = percent, oneIn = oneIn }
+	return { root = card.root, thumb = thumb, name = name, chip = chip, note = note, percent = percent, oneIn = oneIn }
 end
 
 -- Why an alien cannot come right now.
@@ -100,13 +112,12 @@ end
 local function drawRow(row: Row, alien: Types.AlienDef, chance: number)
 	local known = State.isKnown(alien.id)
 	local here = chance > 0
-	row.face.setLook(alien.look, known)
+	row.thumb.show(alien, known)
 	row.name.Text = if known then alien.name else Strings.get("book.unknown")
 	row.chip.set(alien.rarity)
 	row.note.Text = if here then "" else hintFor(alien)
-	row.percent.Text = if here then Format.percent(chance) else "–"
-	row.percent.TextColor3 = if here then Kit.Color.textHi else Kit.Color.textMid
-	row.oneIn.Text = if here then Format.oneIn(chance) else Strings.get("odds.none")
+	row.percent.Text = if here then Format.percent(chance) else ""
+	row.oneIn.Text = if here then Format.oneIn(chance) else ""
 	row.root.Visible = true
 end
 
@@ -127,8 +138,12 @@ end
 
 local function drawLuck(site: string)
 	local sources: { [string]: number? } = State.getLuckSources(site) :: any
+	local luck = Luck.total(State.getLuckSources(site))
+	if head then
+		head.Visible = luck > 0
+	end
 	if total then
-		total.Text = Strings.get("odds.luck", { luck = Format.luck(Luck.total(State.getLuckSources(site))) })
+		total.Text = Strings.get("odds.luck", { luck = Format.luck(luck) })
 	end
 	for _, id in SOURCES do
 		local value = sources[id] or 0
@@ -139,14 +154,14 @@ local function drawLuck(site: string)
 end
 
 local function draw()
-	local list = scroll
+	local list = cells
 	local id = spotId
 	local spot = if id then Sites.spots.byId[id] else nil
 	local odds = if spot then State.getOdds(spot.id) else nil
 	if list == nil or window == nil or spot == nil or odds == nil then
 		return
 	end
-	window.setTitle(spot.name)
+	window.setTitle(Strings.get("odds.titleAt", { name = spot.name }))
 	drawLuck(spot.site)
 	local pool = sortedPool(spot)
 	for index, alien in pool do
@@ -168,7 +183,7 @@ local function build(): Windows.Window
 		title = Strings.get("odds.title"),
 		theme = "codes",
 		icon = "chances",
-		size = Vector2.new(680, 600),
+		size = Vector2.new(760, 600),
 		onChanged = function(isOpen: boolean)
 			if not isOpen then
 				spotId = nil
@@ -179,15 +194,31 @@ local function build(): Windows.Window
 	list.Selectable = true -- there is nothing else to focus, so the stick scrolls the list
 	created.defaultSelection = list
 
-	local head = Kit.box(list, { name = "Luck", size = UDim2.new(1, 0, 0, 0), order = -1 })
-	head.AutomaticSize = Enum.AutomaticSize.Y
-	local layout = C.list(head, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
+	local luckRow = Kit.box(list, { name = "Luck", size = UDim2.new(1, 0, 0, 0), order = -1 })
+	luckRow.AutomaticSize = Enum.AutomaticSize.Y
+	local layout = C.list(luckRow, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
 	layout.Wraps = true
-	total = Kit.text(head, { name = "Total", size = 22, order = 0 })
+	total = Kit.text(luckRow, { name = "Total", size = 22, order = 0 })
 	for index, id in SOURCES do
-		local root, label = Kit.tag(head, id, Kit.Color.good, index)
+		local root, label = Kit.tag(luckRow, id, Kit.Color.good, index)
+		label.TextSize = Kit.TextSize.body
 		tags[id] = { root = root, label = label }
 	end
+	head = luckRow
+
+	local rowsFrame = Kit.box(list, { name = "Rows", size = UDim2.new(1, 0, 0, 0), order = 0 })
+	rowsFrame.AutomaticSize = Enum.AutomaticSize.Y
+	local grid = Instance.new("UIGridLayout")
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.CellPadding = UDim2.fromOffset(ROW_GAP, ROW_GAP)
+	grid.Parent = rowsFrame
+	Kit.onLayout(function()
+		grid.CellSize = if Kit.isSmall()
+			then UDim2.new(0.5, -ROW_GAP / 2, 0, ROW_HEIGHT)
+			else UDim2.new(1, 0, 0, ROW_HEIGHT)
+	end)
+	cells = rowsFrame
+
 	Kit.text(list, {
 		name = "Rounded",
 		text = Strings.get("odds.rounded"),

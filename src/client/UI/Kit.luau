@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Rarities = require(Shared.Config.Rarities)
+local Format = require(Shared.Logic.Format)
 
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 
@@ -41,6 +42,8 @@ Kit.Color = {
 	warning = rgb(255, 140, 70),
 	shy = rgb(110, 170, 255),
 	calm = rgb(190, 184, 226),
+	shiny = rgb(255, 240, 180),
+	variant = rgb(140, 230, 255),
 }
 
 -- DisplayOrder of every layer. The windows of the LihFolk controller use 40 (dimmer) and 41.
@@ -71,7 +74,6 @@ local GLYPHS: { [string]: string } = {
 	speedy_snack = "🥨",
 	star_candy = "🍬",
 	moon_cake = "🥮",
-	kiosk = "🤖",
 	lock = "🔒",
 	star = "⭐",
 }
@@ -79,8 +81,11 @@ for name, glyph in GLYPHS do
 	Icons.Fallbacks[name] = { glyph = glyph, shape = "none", color = Color3.new(1, 1, 1) }
 end
 
+-- Empty on purpose: the kiosk puts Pip's portrait there.
+Icons.Fallbacks.kiosk = { glyph = "", shape = "none", color = Color3.new(1, 1, 1) }
+
+-- "dot" is missing on purpose: the character is tiny, so the chip draws a disc.
 local RARITY_GLYPHS: { [string]: string } = {
-	dot = "•",
 	leaf = "🍃",
 	drop = "💧",
 	gem = "💎",
@@ -136,6 +141,18 @@ end
 
 function Kit.getScale(): number
 	return scale
+end
+
+-- Pixels of the safe area. A disabled ScreenGui reports an old size, so nobody should ask their own.
+function Kit.getArea(): Vector2
+	return if reference then reference.AbsoluteSize else Vector2.zero
+end
+
+Kit.HUD_HEIGHT = 96 -- units: both rows in the top right corner
+
+-- Pixels between the HUD and the edges of the safe area.
+function Kit.hudMargin(): number
+	return if Kit.isSmall() then 6 else 14
 end
 
 -- Gives an anchored module its layout UIScale. Never tween this one.
@@ -302,6 +319,98 @@ function Kit.iconGlyph(name: string): string
 	return GLYPHS[name] or "?"
 end
 
+-- "✨ 300": an amount of Stardust inside a text.
+function Kit.price(amount: number): string
+	return `{GLYPHS.stardust} {Format.compact(amount)}`
+end
+
+-- Dark text on a bright surface needs no outline, white text does.
+function Kit.setOutlined(label: TextLabel, outlined: boolean)
+	local stroke = label:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Enabled = outlined
+	end
+	label.TextColor3 = if outlined then Kit.Color.textHi else Kit.Color.ink
+end
+
+-- State badge: an ink symbol on a disc in the colour of the state, readable on every surface.
+export type Badge = { root: Frame, set: (symbol: string, color: Color3) -> () }
+
+local CHECK = "✓" -- not part of the display font
+local CHECK_FONT = Font.fromEnum(Enum.Font.SourceSansBold)
+
+-- A heart made of a turned square and two discs, because the heart character is a red emoji.
+local function newHeart(parent: Instance, size: number): Frame
+	local root = Kit.box(parent, {
+		name = "Heart",
+		size = UDim2.fromOffset(size, size),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+	})
+	local function piece(name: string, x: number, y: number, radius: UDim?): Frame
+		return Kit.box(root, {
+			name = name,
+			size = UDim2.fromScale(0.5, 0.5),
+			position = UDim2.fromScale(x, y),
+			anchor = Vector2.new(0.5, 0.5),
+			color = Kit.Color.ink,
+			radius = radius,
+		})
+	end
+	piece("Tip", 0.5, 0.55).Rotation = 45
+	piece("Left", 0.323, 0.373, Theme.Radius.pill)
+	piece("Right", 0.677, 0.373, Theme.Radius.pill)
+	return root
+end
+
+-- symbol: one character of the display font, "✓" or "heart".
+function Kit.badge(parent: Instance, name: string, size: number, order: number?): Badge
+	local root = Kit.box(parent, {
+		name = name,
+		size = UDim2.fromOffset(size, size),
+		order = order,
+		color = Kit.Color.calm,
+		radius = Theme.Radius.pill,
+		stroke = 2,
+	})
+	local label = Kit.glyph(root, "Symbol", "", size)
+	label.Size = UDim2.fromScale(1, 1)
+	label.TextColor3 = Kit.Color.ink
+	local heart = newHeart(root, size * 0.72)
+	return {
+		root = root,
+		set = function(symbol: string, color: Color3)
+			root.BackgroundColor3 = color
+			heart.Visible = symbol == "heart"
+			label.Visible = symbol ~= "heart"
+			label.Text = symbol
+			label.FontFace = if symbol == CHECK then CHECK_FONT else Theme.Fonts.display
+		end,
+	}
+end
+
+-- The kit gives the text all the room beside the icon and centres it there, which pulls the two apart.
+-- Here the text is only as wide as itself, so icon and text sit in the middle as one group.
+local function centreContent(button: Components.Button)
+	local label = button.label
+	label.TextScaled = false
+	label.TextWrapped = false
+	label.AutomaticSize = Enum.AutomaticSize.X
+	local function shrink()
+		label.Size = UDim2.fromScale(0, 1)
+	end
+	local setText, setIcon = button.setText, button.setIcon
+	button.setText = function(text: string)
+		setText(text)
+		shrink()
+	end
+	button.setIcon = function(name: string?)
+		setIcon(name)
+		shrink()
+	end
+	shrink()
+end
+
 -- A slab button of the kit with our click sound. setEnabled(false) needs a matching role (locked or done).
 function Kit.button(props: Components.ButtonProps): Components.Button
 	local onActivated = props.onActivated
@@ -312,7 +421,38 @@ function Kit.button(props: Components.ButtonProps): Components.Button
 			onActivated()
 		end
 	end
-	return Components.Button(own)
+	local button = Components.Button(own)
+	if props.icon then
+		centreContent(button)
+	end
+	return button
+end
+
+-- Touch screens fade the engine's scroll bar out, so nobody sees that a list goes on. On phones this one stays.
+local function addScrollMark(parent: Instance, list: ScrollingFrame)
+	local mark = Kit.box(parent, {
+		name = list.Name .. "ScrollMark",
+		anchor = Vector2.new(1, 0),
+		color = Theme.Palette.textLow,
+		radius = Theme.Radius.pill,
+		z = 5,
+	})
+	local function draw()
+		local window, canvas = list.AbsoluteWindowSize.Y, list.AbsoluteCanvasSize.Y
+		local small = Kit.isSmall()
+		list.ScrollBarImageTransparency = if small then 1 else 0
+		mark.Visible = small and list.Visible and window > 0 and canvas > window + 1
+		if mark.Visible then
+			local share = window / canvas
+			local place = math.clamp(list.CanvasPosition.Y / canvas, 0, 1 - share)
+			mark.Size = UDim2.new(0, 6, share, 0)
+			mark.Position = UDim2.new(1, -1, place, 0)
+		end
+	end
+	for _, property in { "AbsoluteWindowSize", "AbsoluteCanvasSize", "CanvasPosition", "Visible" } do
+		list:GetPropertyChangedSignal(property):Connect(draw)
+	end
+	Kit.onLayout(draw)
 end
 
 function Kit.scroller(parent: Instance, name: string): ScrollingFrame
@@ -329,17 +469,22 @@ function Kit.scroller(parent: Instance, name: string): ScrollingFrame
 	frame.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
 	frame.Selectable = false
 	Components.pad(frame, 6, 10, 6, 6)
-	Components.list(frame, Enum.FillDirection.Vertical, 10, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
+	local layout = Components.list(frame, Enum.FillDirection.Vertical, 10, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
+	Kit.onLayout(function()
+		layout.Padding = UDim.new(0, if Kit.isSmall() then 6 else 10)
+	end)
 	frame.Parent = parent
+	addScrollMark(parent, frame)
 	return frame
 end
 
 -- Rarity -------------------------------------------------------------------
 
-export type RarityChip = { root: Frame, set: (rarityId: string) -> () }
+export type RarityChip = { root: Frame, set: (rarityId: string) -> (), setBig: (big: boolean) -> () }
 
 -- Colour, symbol and word together, always.
-function Kit.rarityChip(parent: Instance, order: number?): RarityChip
+function Kit.rarityChip(parent: Instance, order: number?, textSize: number?): RarityChip
+	local wordSize = textSize or Kit.TextSize.small
 	local root = Kit.box(parent, {
 		name = "Rarity",
 		size = UDim2.fromOffset(0, 26),
@@ -352,7 +497,15 @@ function Kit.rarityChip(parent: Instance, order: number?): RarityChip
 	Components.pad(root, 0, 10, 0, 6)
 	Components.list(root, Enum.FillDirection.Horizontal, 4)
 	local symbol = Kit.glyph(root, "Symbol", "", 20, 1)
-	local word = Kit.text(root, { name = "Word", size = Kit.TextSize.small, order = 2 })
+	local dot = Kit.box(symbol, {
+		name = "Dot",
+		size = UDim2.fromScale(0.5, 0.5),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Kit.Color.textHi,
+		radius = Theme.Radius.pill,
+	})
+	local word = Kit.text(root, { name = "Word", size = wordSize, order = 2 })
 	return {
 		root = root,
 		set = function(rarityId: string)
@@ -362,24 +515,33 @@ function Kit.rarityChip(parent: Instance, order: number?): RarityChip
 			end
 			root.BackgroundColor3 = rarity.colorDark:Lerp(Theme.Palette.ink, 0.55)
 			border.Color = rarity.color
-			symbol.Text = RARITY_GLYPHS[rarity.symbol] or "•"
-			symbol.TextColor3 = if rarity.symbol == "dot" then rarity.color else Color3.new(1, 1, 1)
+			local glyph = RARITY_GLYPHS[rarity.symbol]
+			symbol.Text = glyph or ""
+			dot.Visible = glyph == nil
+			dot.BackgroundColor3 = rarity.color
 			word.Text = rarity.name
 			word.TextColor3 = rarity.color:Lerp(Color3.new(1, 1, 1), 0.3)
+		end,
+		setBig = function(big: boolean)
+			local icon = if big then 30 else 20
+			root.Size = UDim2.fromOffset(0, if big then 38 else 26)
+			symbol.Size = UDim2.fromOffset(icon, icon)
+			symbol.TextSize = icon * 0.85
+			word.TextSize = if big then Kit.TextSize.title else wordSize
 		end,
 	}
 end
 
--- Small tag such as "Shiny" or "Big". Returned label holds the text.
-function Kit.tag(parent: Instance, name: string, color: Color3, order: number): (Frame, TextLabel)
+-- Small tag such as "Shiny" or "Big". Returned label holds the text. A loud tag is filled with its colour.
+function Kit.tag(parent: Instance, name: string, color: Color3, order: number, loud: boolean?): (Frame, TextLabel)
 	local root = Kit.box(parent, {
 		name = name,
 		size = UDim2.fromOffset(0, 26),
 		order = order,
-		color = color:Lerp(Theme.Palette.ink, 0.72),
+		color = if loud then color else color:Lerp(Theme.Palette.ink, 0.72),
 		radius = Theme.Radius.pill,
 		stroke = 2,
-		strokeColor = color,
+		strokeColor = if loud then Kit.Color.ink else color,
 	})
 	root.AutomaticSize = Enum.AutomaticSize.X
 	Components.pad(root, 0, 10, 0, 10)
@@ -389,6 +551,9 @@ function Kit.tag(parent: Instance, name: string, color: Color3, order: number): 
 		position = UDim2.fromScale(0, 0.5),
 		anchor = Vector2.new(0, 0.5),
 	})
+	if loud then
+		Kit.setOutlined(label, false)
+	end
 	return root, label
 end
 
@@ -476,6 +641,63 @@ end
 function Kit.bump(motion: UIScale, from: number)
 	motion.Scale = if Kit.isCalm() then 1 else from
 	Kit.move(motion, 0.25, Enum.EasingStyle.Back, { Scale = 1 })
+end
+
+local LEAVE_SECONDS = 0.13
+
+-- Every transparency that makes an instance visible.
+local function fadeProperties(item: Instance): { string }
+	local properties: { string } = {}
+	if item:IsA("GuiObject") then
+		table.insert(properties, "BackgroundTransparency")
+	end
+	if item:IsA("TextLabel") or item:IsA("TextButton") then
+		table.insert(properties, "TextTransparency")
+	elseif item:IsA("ImageLabel") or item:IsA("ViewportFrame") then
+		table.insert(properties, "ImageTransparency")
+	elseif item:IsA("UIStroke") then
+		table.insert(properties, "Transparency")
+	end
+	return properties
+end
+
+-- Exit: shrinks a little and fades, then calls hide. The returned function ends it early and brings everything
+-- back to normal, for something that is shown again while it is still leaving. Calling it later does nothing.
+function Kit.leave(root: GuiObject, motion: UIScale, hide: () -> ()): () -> ()
+	local saved: { { item: any, property: string, value: number, tween: Tween } } = {}
+	local items: { Instance } = root:GetDescendants()
+	table.insert(items, root)
+	for _, item in items do
+		for _, property in fadeProperties(item) do
+			local value = (item :: any)[property]
+			if value < 1 then
+				table.insert(saved, { item = item, property = property, value = value, tween = Kit.fade(item, LEAVE_SECONDS, { [property] = 1 }) })
+			end
+		end
+	end
+	if not Kit.isCalm() then
+		Kit.move(motion, LEAVE_SECONDS, Enum.EasingStyle.Quad, { Scale = 0.9 }, Enum.EasingDirection.In)
+	end
+
+	local over = false
+	local function restore()
+		if over then
+			return
+		end
+		over = true
+		for _, entry in saved do
+			entry.tween:Cancel()
+			entry.item[entry.property] = entry.value
+		end
+		Kit.move(motion, 0, Enum.EasingStyle.Quad, { Scale = 1 })
+	end
+	task.delay(LEAVE_SECONDS, function()
+		if not over then
+			hide()
+			restore()
+		end
+	end)
+	return restore
 end
 
 -- Shared stack at the top for Pip and announcements ------------------------------

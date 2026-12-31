@@ -18,12 +18,15 @@ local Types = require(Shared.Types)
 local State = require(script.Parent.Parent.State)
 local Request = require(script.Parent.Parent.Util.Request)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
-local Face = require(script.Parent.Face)
 local Kit = require(script.Parent.Kit)
+local Thumb = require(script.Parent.Thumb)
 
 local C = Kit.C
-local ROW_HEIGHT = 72
+local ROW_HEIGHT = 60
+local BUTTON_WIDTH = 132
+local WARNING_TEXT = Kit.Color.warning:Lerp(Color3.new(1, 1, 1), 0.35) -- readable at small sizes
 local CONFIRM_SECONDS = 3
+local CONFIRM_LOCK = 0.6 -- the second half of a double tap is no answer
 local CONFIRM_FROM = Rarities.byId.epic.order -- from here on selling asks once more
 
 local KioskSell = {}
@@ -39,7 +42,7 @@ type Group = {
 }
 type Row = {
 	root: Frame,
-	face: Face.Face,
+	thumb: Thumb.Thumb,
 	name: TextLabel,
 	chip: Kit.RarityChip,
 	shiny: Frame,
@@ -59,6 +62,7 @@ local rows: { Row } = {}
 local waiting = false
 local confirmKey: string? = nil -- which button currently asks "Sure?"
 local confirmToken = 0
+local confirmAt = 0
 
 local draw: () -> ()
 
@@ -148,10 +152,13 @@ end
 
 -- Rare treasures: the first tap only asks, the second one within 3 s sells.
 local function confirmed(key: string, needed: boolean): boolean
-	if not needed or confirmKey == key then
+	if not needed then
 		return true
+	elseif confirmKey == key then
+		return os.clock() - confirmAt >= CONFIRM_LOCK
 	end
 	confirmKey = key
+	confirmAt = os.clock()
 	confirmToken += 1
 	local token = confirmToken
 	draw()
@@ -186,33 +193,35 @@ end
 local function newRow(parent: Instance, order: number): Row
 	local card = C.Card({ name = "Group", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
-	local face = Face.new(content, 52)
-	face.root.AnchorPoint = Vector2.new(0, 0.5)
-	face.root.Position = UDim2.new(0, 10, 0.5, 0)
+	local thumb = Thumb.new(content, 48)
+	thumb.root.AnchorPoint = Vector2.new(0, 0.5)
+	thumb.root.Position = UDim2.new(0, 8, 0.5, 0)
 	local name = Kit.text(content, {
 		name = "Name",
 		size = 22,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -350, 0, 28),
-		position = UDim2.fromOffset(74, 7),
+		box = UDim2.new(1, -(BUTTON_WIDTH * 2 + 96), 0, 26),
+		position = UDim2.fromOffset(66, 3),
 	})
-	local line = Kit.box(content, { name = "Line", size = UDim2.new(1, -350, 0, 26), position = UDim2.fromOffset(74, 38) })
+	local line = Kit.box(content, { name = "Line", size = UDim2.new(1, -(BUTTON_WIDTH * 2 + 96), 0, 26), position = UDim2.fromOffset(66, 30) })
 	C.list(line, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
-	local chip = Kit.rarityChip(line, 1)
-	local shiny, shinyText = Kit.tag(line, "Shiny", Color3.fromRGB(255, 240, 180), 2)
+	local chip = Kit.rarityChip(line, 1, Kit.TextSize.body)
+	local shiny, shinyText = Kit.tag(line, "Shiny", Kit.Color.shiny, 2, true)
 	shinyText.Text = Strings.get("reveal.shiny")
-	local variant, variantText = Kit.tag(line, "Variant", Color3.fromRGB(140, 230, 255), 3)
+	shinyText.TextSize = Kit.TextSize.body
+	local variant, variantText = Kit.tag(line, "Variant", Kit.Color.variant, 3)
+	variantText.TextSize = Kit.TextSize.body
 	local note = Kit.text(line, { name = "Note", size = 17, calm = true, color = Kit.Color.textMid, order = 4 })
 
 	local row: Row
-	local function button(id: string, offset: number, width: number, everything: boolean): any
+	local function button(id: string, offset: number, everything: boolean): any
 		return Kit.button({
 			name = id,
 			text = "",
 			role = "neutral",
 			textStyle = "small",
 			depth = 4,
-			size = UDim2.fromOffset(width, 52),
+			size = UDim2.fromOffset(BUTTON_WIDTH, 52),
 			anchor = Vector2.new(1, 0.5),
 			position = UDim2.new(1, -offset, 0.5, 0),
 			parent = content,
@@ -223,15 +232,15 @@ local function newRow(parent: Instance, order: number): Row
 	end
 	row = {
 		root = card.root,
-		face = face,
+		thumb = thumb,
 		name = name,
 		chip = chip,
 		shiny = shiny,
 		variant = variant,
 		variantText = variantText,
 		note = note,
-		one = button("SellOne", 142, 124, false),
-		all = button("SellGroup", 10, 124, true),
+		one = button("SellOne", BUTTON_WIDTH + 20, false),
+		all = button("SellGroup", 8, true),
 		group = nil,
 	}
 	return row
@@ -239,7 +248,7 @@ end
 
 local function drawButton(button: any, key: string, text: string)
 	local asking = confirmKey == key
-	button.setText(if asking then Strings.get("kiosk.sure") else text)
+	button.setText(if asking then Strings.get("common.sure") else text)
 	button.setRole(if waiting then "locked" elseif asking then "danger" else "neutral")
 	button.setEnabled(not waiting)
 end
@@ -249,7 +258,7 @@ local function drawRow(row: Row, group: Group)
 	local count = #group.list
 	row.group = group
 	row.root.Visible = true
-	row.face.setLook(group.alien.look, true)
+	row.thumb.show(group.alien, true, group.shiny, group.variant)
 	row.name.Text = if count > 1 then `{group.alien.name} ×{count}` else group.alien.name
 	row.chip.set(group.alien.rarity)
 	row.shiny.Visible = group.shiny
@@ -269,12 +278,12 @@ local function drawRow(row: Row, group: Group)
 	end
 	local asking = confirmKey == group.key .. ":one" or confirmKey == group.key .. ":all"
 	row.note.Text = if asking then Strings.get("kiosk.sellRare", { rarity = rarity.name }) else sizeNote(group.list)
-	row.note.TextColor3 = if asking then Kit.Color.bad else Kit.Color.textMid
+	row.note.TextColor3 = if asking then WARNING_TEXT else Kit.Color.textMid
 	-- A single alien keeps its button at the right edge, where the thumb expects it.
-	row.one.root.Position = UDim2.new(1, if count > 1 then -142 else -10, 0.5, 0)
-	local cheapest = Format.compact(Value.of(group.list[1]))
+	row.one.root.Position = UDim2.new(1, if count > 1 then -(BUTTON_WIDTH + 20) else -8, 0.5, 0)
+	local cheapest = Kit.price(Value.of(group.list[1]))
 	drawButton(row.one, group.key .. ":one", Strings.get(if count > 1 then "kiosk.sellOne" else "kiosk.sellSingle", { amount = cheapest }))
-	drawButton(row.all, group.key .. ":all", Strings.get("kiosk.sellGroup", { count = count, amount = Format.compact(group.total) }))
+	drawButton(row.all, group.key .. ":all", Strings.get("kiosk.sellGroup", { count = count, amount = Kit.price(group.total) }))
 end
 
 local function drawSummary(groups: { Group })
@@ -295,9 +304,15 @@ local function drawSummary(groups: { Group })
 	view.root.Visible = count > 0
 	local asking = confirmKey == "everything"
 	view.title.Text = Strings.get("kiosk.inPack", { count = State.getBackpackCount(), max = State.getBackpackCapacity() })
-	view.note.Text = if precious > 0 then Strings.get("kiosk.precious", { count = precious }) else Strings.get("kiosk.sellHint")
-	view.note.TextColor3 = if asking then Kit.Color.bad else Kit.Color.textMid
-	view.button.setText(if asking then Strings.get("kiosk.sure") else Strings.get("kiosk.sellAll", { amount = Format.compact(total) }))
+	local note = "kiosk.sellHint"
+	if asking then
+		note = if precious == 1 then "kiosk.sureOne" else "kiosk.sureAll"
+	elseif precious > 0 then
+		note = "kiosk.precious"
+	end
+	view.note.Text = Strings.get(note, { count = precious })
+	view.note.TextColor3 = if precious > 0 then WARNING_TEXT else Kit.Color.textMid
+	view.button.setText(if asking then Strings.get("common.sure") else Strings.get("kiosk.sellAll", { amount = Kit.price(total) }))
 	view.button.setRole(if waiting then "locked" elseif asking then "danger" else "go")
 	view.button.setEnabled(not waiting)
 	view.button.setCallback(function()
@@ -344,7 +359,7 @@ end
 function KioskSell.build(body: Instance): { root: ScrollingFrame, draw: () -> (), first: () -> GuiObject? }
 	local list = Kit.scroller(body, "Sell")
 	scroll = list
-	local card = C.Card({ name = "Summary", size = UDim2.new(1, 0, 0, 72), layout = "none", padding = 0, layoutOrder = 0, parent = list })
+	local card = C.Card({ name = "Summary", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = 0, parent = list })
 	summary = {
 		root = card.root,
 		title = Kit.text(card.content, {
@@ -352,7 +367,7 @@ function KioskSell.build(body: Instance): { root: ScrollingFrame, draw: () -> ()
 			size = 22,
 			align = Enum.TextXAlignment.Left,
 			box = UDim2.new(1, -270, 0, 28),
-			position = UDim2.fromOffset(16, 8),
+			position = UDim2.fromOffset(16, 4),
 		}),
 		note = Kit.text(card.content, {
 			name = "Note",
@@ -360,14 +375,14 @@ function KioskSell.build(body: Instance): { root: ScrollingFrame, draw: () -> ()
 			calm = true,
 			align = Enum.TextXAlignment.Left,
 			box = UDim2.new(1, -270, 0, 22),
-			position = UDim2.fromOffset(16, 38),
+			position = UDim2.fromOffset(16, 32),
 		}),
 		button = Kit.C.Button({
 			name = "SellAll",
 			text = "",
 			role = "go",
 			textStyle = "small",
-			size = UDim2.fromOffset(236, 56),
+			size = UDim2.fromOffset(236, 52),
 			anchor = Vector2.new(1, 0.5),
 			position = UDim2.new(1, -10, 0.5, 0),
 			parent = card.content,

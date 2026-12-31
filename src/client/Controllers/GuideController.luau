@@ -1,6 +1,6 @@
 --!strict
 -- Pip's tutorial, without visuals: which step is on, where the arrow should point, and telling the server
--- when the player has arrived. Steps: 1 walk to the spot, 2 lure, 3 hold, 4 sell, 5 buy, 6 done, 0 hidden.
+-- when the player has arrived. A full backpack points to the kiosk, also after the tutorial. Steps: 1 walk to the spot, 2 lure, 3 hold, 4 sell, 5 buy, 6 done, 0 hidden.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +23,7 @@ local STEP_HOLD = 3
 local STEP_SELL = 4
 local STEP_BUY = 5
 local STEP_DONE = 6
+local MOVES_FULL: { [string]: boolean } = { profile = true, site = true, backpack = true, stats = true }
 local POLL_SECONDS = 0.3
 local REPORT_EVERY = 1.5 -- repeat, in case the server measured the distance a moment too early
 
@@ -42,6 +43,11 @@ local lastReport = 0
 
 local function isActive(): boolean
 	return step >= STEP_WALK and step <= STEP_BUY
+end
+
+-- Is there something to point at?
+local function needsTarget(): boolean
+	return isActive() or State.isBackpackFull()
 end
 
 local function rootPosition(): Vector3?
@@ -105,7 +111,9 @@ end
 
 local function chooseTarget(): Target?
 	local siteId = State.getSite()
-	if step >= STEP_WALK and step <= STEP_HOLD then
+	if State.isBackpackFull() then
+		return kioskTarget(siteId)
+	elseif step >= STEP_WALK and step <= STEP_HOLD then
 		return spotTarget(siteId)
 	elseif step == STEP_BUY and buyTextKey() == "guide.more" then
 		return spotTarget(siteId)
@@ -145,12 +153,13 @@ local function poll()
 		return
 	end
 	polling = true
-	while isActive() do
+	while needsTarget() do
 		refreshTarget()
 		reportArrival()
 		task.wait(POLL_SECONDS)
 	end
 	polling = false
+	refreshTarget() -- takes the arrow away
 end
 
 local function setStep(new: number)
@@ -161,7 +170,7 @@ local function setStep(new: number)
 	lastReport = 0
 	GuideController.stepChanged:Fire(new)
 	refreshTarget()
-	if isActive() then
+	if needsTarget() then
 		task.spawn(poll)
 	end
 end
@@ -170,13 +179,20 @@ function GuideController.getStep(): number
 	return step
 end
 
--- Strings key for Pip's bubble. In step 5 it changes with the player's money, so ask again after State.changed.
+-- Strings key for Pip's bubble. In step 5 it changes with the player's money and in step 3 with the setting
+-- "tap instead of hold", so ask again after State.changed.
 function GuideController.getTextKey(): string
-	return if step == STEP_BUY and buyTextKey() == "guide.more" then "guide.more" else "guide." .. step
+	if step == STEP_BUY and buyTextKey() == "guide.more" then
+		return "guide.more"
+	elseif step == STEP_HOLD and State.getSetting("tapToggle") then
+		return "guide.3.tap"
+	end
+	return "guide." .. step
 end
 
+-- True during the tutorial, and as long as a full backpack has to be sold.
 function GuideController.isRunning(): boolean
-	return isActive()
+	return needsTarget()
 end
 
 function GuideController.getTarget(): Target?
@@ -203,12 +219,15 @@ function GuideController.start()
 	SpotController.spotEntered:Connect(reportArrival)
 	-- The profile holds the step too, in case Guide.Step was sent before we listened.
 	State.changed:Connect(function(key: string)
-		if key ~= "profile" then
-			return
-		end
 		local saved = State.getTutorialStep()
-		if saved >= STEP_WALK and saved < STEP_DONE then
+		if key == "profile" and saved >= STEP_WALK and saved < STEP_DONE then
 			setStep(saved)
+		end
+		if MOVES_FULL[key] then
+			refreshTarget()
+			if needsTarget() then
+				task.spawn(poll)
+			end
 		end
 	end)
 end
