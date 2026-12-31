@@ -73,7 +73,7 @@ local BUBBLE_RADIUS = 110 -- how near a vent must be
 local BUBBLE_EVERY = 1.1
 local BIG_BUBBLE_EVERY = 12
 local POP_DISTANCE = 2.2 -- from the middle of the body to the skin of the bubble
-local RAIN_BUBBLES, RAIN_EVERY = 16, 0.4
+local RAIN_BUBBLES, RAIN_EVERY = 28, 0.25
 local RAIN_HEIGHT, RAIN_RADIUS, RAIN_REST = 35, 45, 2
 
 -- The large glass bubbles from the world file, always there, only slowly rising.
@@ -97,7 +97,7 @@ local GIANT_CHANGE = 0.25 -- of the transparency per step
 local EYES_EVERY, EYES_SECONDS = 10, 0.8
 
 local RAINBOW = { rgb(255, 150, 176), rgb(255, 200, 170), rgb(168, 240, 200), rgb(150, 206, 255), rgb(200, 164, 255) }
-local RAINBOW_RADIUS, RAINBOW_WIDTH = 160, 7
+local RAINBOW_RADIUS, RAINBOW_STEP, RAINBOW_WIDTH = 160, 6.5, 9.5 -- wider than the step: no gaps from the side
 local RAINBOW_BEHIND, RAINBOW_SINK = 90, 30
 local RAINBOW_CLEAR = 0.5
 
@@ -591,17 +591,18 @@ local function countKind(kind: FloaterKind): number
 	return count
 end
 
-local LOOKS: { [string]: { color: Color3, transparency: number, reflectance: number } } = {
-	rise = { color = BUBBLE, transparency = 0.55, reflectance = 0.1 },
-	big = { color = BUBBLE, transparency = 0.6, reflectance = 0.1 },
-	fall = { color = rgb(236, 214, 255), transparency = 0.55, reflectance = 0.1 },
-	fluff = { color = rgb(255, 196, 204), transparency = 0.1, reflectance = 0 },
+local LOOKS: { [string]: { color: Color3, transparency: number, reflectance: number, material: Enum.Material } } = {
+	rise = { color = BUBBLE, transparency = 0.55, reflectance = 0.1, material = Enum.Material.SmoothPlastic },
+	big = { color = BUBBLE, transparency = 0.6, reflectance = 0.1, material = Enum.Material.SmoothPlastic },
+	fall = { color = rgb(226, 214, 255), transparency = 0.4, reflectance = 0.1, material = Enum.Material.Glass },
+	fluff = { color = rgb(255, 196, 204), transparency = 0.1, reflectance = 0, material = Enum.Material.SmoothPlastic },
 }
 
 local function addFloater(kind: FloaterKind, position: Vector3, diameter: number, speed: number, life: number, floor: number)
 	local part = table.remove(sparePool) or Fx.ball("Floater", 1, BUBBLE, Enum.Material.SmoothPlastic)
 	local look = LOOKS[kind]
 	part.Color = look.color
+	part.Material = look.material
 	part.Transparency = look.transparency
 	part.Reflectance = look.reflectance
 	part.Size = Vector3.one * diameter * 0.2
@@ -817,12 +818,10 @@ local function dropFluff(landmark: Landmark)
 	addFloater("fluff", from, 1, -1.5, FLUFF_SECONDS, landmark.pivot.Position.Y - 2)
 end
 
--- Air: pollen by day, fireflies by night, bubble rain -------------------------
+-- Air: pollen by day, fireflies by night --------------------------------------
 
 local air: ParticleEmitter? = nil
-local rain: ParticleEmitter? = nil
 local AIR_SIZE = Vector3.new(40, 8, 40)
-local RAIN_SIZE = Vector3.new(60, 1, 60)
 
 local function boxEmitter(name: string, size: Vector3): ParticleEmitter
 	local carrier = Fx.carrier(name)
@@ -867,36 +866,9 @@ local function setAir(life: SiteLife?)
 	emitter.Rate = half(look.rate)
 end
 
-local function setRain(on: boolean)
-	if not on then
-		if rain then
-			rain.Rate = 0
-		end
-		return
-	end
-	local emitter: ParticleEmitter = rain or boxEmitter("BubbleRain", RAIN_SIZE)
-	if rain == nil then
-		emitter.EmissionDirection = Enum.NormalId.Bottom
-		emitter.SpreadAngle = Vector2.new(12, 12)
-		emitter.Speed = NumberRange.new(4, 6)
-		emitter.Lifetime = NumberRange.new(7)
-		emitter.Color = ColorSequence.new(rgb(226, 214, 255), rgb(190, 236, 255))
-		emitter.Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1.1, 0.5),
-			NumberSequenceKeypoint.new(1, 1.1, 0.5),
-		})
-		rain = emitter
-	end
-	emitter.Rate = half(24)
-end
-
 local function followAir()
 	if air and air.Rate > 0 then
 		move(air.Parent :: BasePart, CFrame.new(viewer + Vector3.new(0, 3, 0)))
-	end
-	local camera = workspace.CurrentCamera
-	if rain and rain.Rate > 0 and camera then
-		move(rain.Parent :: BasePart, CFrame.new(camera.CFrame.Position + Vector3.new(0, RAIN_HEIGHT, 0)))
 	end
 end
 
@@ -911,7 +883,7 @@ local function buildRainbow()
 	local carrier = Fx.carrier("Rainbow")
 	rainbowCarrier = carrier
 	for index, color in RAINBOW do
-		local radius = RAINBOW_RADIUS - (index - 1) * RAINBOW_WIDTH * 0.95
+		local radius = RAINBOW_RADIUS - (index - 1) * RAINBOW_STEP
 		local left, right = Instance.new("Attachment"), Instance.new("Attachment")
 		-- Both ends point straight up; 4/3 of the radius makes the curve a half circle.
 		left.CFrame = CFrame.new(-radius, 0, 0) * CFrame.Angles(0, 0, math.rad(90))
@@ -1317,7 +1289,6 @@ local function scan()
 	choosePlants(found)
 	local life = if found then found.life else nil
 	setAir(life)
-	setRain(found ~= nil and weather == "bubble_rain")
 	beeHome = beeCenter(found)
 	setBees(if life and beeHome then half(life.puffbees) else 0)
 end
@@ -1384,7 +1355,7 @@ end
 local function onMood(mood: LightingController.Mood)
 	night = mood.night
 	weather = mood.weather
-	nextScan = 0 -- air, rain and bees follow in the next frame
+	nextScan = 0 -- air and bees follow in the next frame
 	for _, marker in if scene then scene.markers else {} do
 		marker.lit = true -- the ring has other colours at night
 	end

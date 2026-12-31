@@ -62,15 +62,15 @@ local BORDER: { Kit.BorderPoint } = {
 
 local v2 = Vector2.new
 local PATHS: { Kit.Path } = {
-	{ name = "Main", width = 10, points = { v2(0, 78), v2(4, 54), v2(10, 30), v2(12, 0), v2(15, -49) } },
+	{ name = "Main", width = 10, points = { v2(0, 78), v2(4, 54), v2(10, 30), v2(12, 0), v2(13.4, -24), v2(15, -49) } },
 	{ name = "KioskArm", width = 8, points = { v2(5, 52), v2(28, 52) } },
 	{ name = "PadArm", width = 8, points = { v2(0, 72), v2(-24, 62), v2(-42, 37) } },
-	{ name = "PondArm", width = 6, stones = true, points = { v2(12, 2), v2(28, -10), v2(35, -17) } },
+	{ name = "PondArm", width = 8, points = { v2(12, 4), v2(27, -9), v2(41, -16) } },
 	{ name = "NookArm", width = 6, stones = true, points = { v2(12, -4), v2(-20, -22), v2(-57, -42) } },
 }
 -- None at the arms to the kiosk and the pad: there they would stand in front of what they lead to.
 local LAMPS =
-	{ v2(9.7, 65.4), v2(18, 31), v2(4.5, 14), v2(23.6, 0.8), v2(6, -24), v2(29.5, -19), v2(-20, -15), v2(-44, -29) }
+	{ v2(9.7, 65.4), v2(18, 31), v2(4.5, 14), v2(26, 2.5), v2(6, -24), v2(29.5, -19), v2(-20, -15), v2(-44, -29) }
 
 local TERRAIN: Kit.TerrainSpec = {
 	base = 0,
@@ -87,7 +87,7 @@ local TERRAIN: Kit.TerrainSpec = {
 	},
 	border = BORDER,
 	slots = {
-		ground = { slot = 23, material = Enum.Material.Grass, variant = "SP_MeadowLawn", studsPerTile = 26, color = GRASS },
+		ground = { slot = 23, material = Enum.Material.Grass, variant = "SP_MeadowLawn", studsPerTile = 14, color = GRASS },
 		path = { slot = 24, material = Enum.Material.Sand, variant = "SP_MeadowPath", studsPerTile = 20, color = PATH_SAND },
 		slope = { slot = 25, material = Enum.Material.Limestone, variant = "SP_MeadowCliff", studsPerTile = 34, color = STONE },
 	},
@@ -114,7 +114,7 @@ local POND: Kit.SpotSpec = {
 	radius = 22,
 	anchorY = -0.9,
 	anchorYaw = 148,
-	sign = { x = 52.6, y = 0, z = 1.2, yaw = 115 },
+	sign = { x = 38, y = 0, z = -4, yaw = 135 },
 	accent = PINK,
 }
 
@@ -567,6 +567,8 @@ local function buildTree(context: Context)
 			* CFrame.new(0, 0, -ROOT_START)
 			* CFrame.Angles(math.rad(-root.dip), 0, 0)
 		Kit.part(model, `Root_0{index}`, "Egg", size, place, TREE_BARK)
+		local hidden: Kit.Look = { transparency = 1, collide = true }
+		Kit.part(model, `RootSolid_0{index}`, "Block", size * Vector3.new(0.7, 0.7, 0.8), place, TREE_BARK, hidden)
 	end
 	buildFace(model, at)
 	for _, ball in CROWN do
@@ -590,7 +592,7 @@ local function buildWater(context: Context, geometry: Folder)
 		diameter = 34,
 		foamOuter = 34.5,
 		foamInner = 32,
-		deep = 20,
+		deep = 18,
 		color = WATER,
 		deepColor = rgb(70, 190, 220),
 		foamColor = rgb(236, 250, 246),

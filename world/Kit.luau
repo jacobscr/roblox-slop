@@ -16,7 +16,7 @@
 --   Kiosk/Pip             Model. Parts with the attribute PipHead = true turn to the player together,
 --                         EyeLeft and EyeRight blink. The pivot is on the ground, front is -Z.
 --   Spots/<id>/Ring       RingDash_01 .. in running order, always Neon. Attribute NightColor.
---   Spots/<id>/Beacon     Beams "Column_01" .. "Column_06", nested; BillboardGui "Symbol" (smaller on low screens) and
+--   Spots/<id>/Beacon     Beams "Column_01" .. "Column_10", nested; BillboardGui "Symbol" (smaller on low screens) and
 --                         "NameTag" (both hidden while the player stands in the ring); PointLight "SpotLight".
 --   AmbientZones/*        invisible parts with the attributes AmbientId and Radius, for looping sounds.
 --   Rocket/Visual         the look of one rocket level (attribute RocketLevel); Hitbox and PromptPart stay.
@@ -126,7 +126,7 @@ export type Stats = {
 local Kit = {}
 
 Kit.GOLD = rgb(255, 214, 90) -- only for things the player can use
-Kit.GOLD_NIGHT = rgb(190, 140, 60) -- the same gold as Neon
+Kit.GOLD_NIGHT = rgb(170, 120, 45) -- the same gold as Neon
 Kit.INK = rgb(74, 62, 112)
 Kit.CREAM = rgb(255, 246, 232)
 Kit.PAPER = rgb(255, 250, 240)
@@ -401,15 +401,12 @@ function Kit.ring(outer: number, inner: number, height: number, from: number?, t
 end
 
 -- An egg for a fraction of the triangles: crossed cylinders, their creases are shaded away. From above it is a square
--- with soft corners, which nobody sees on a blade; `round` cuts them off.
-local function rawPuff(size: Vector3, at: CFrame, round: boolean?): BasePart
+-- with soft corners, which nobody sees on a blade.
+local function rawPuff(size: Vector3, at: CFrame): BasePart
 	local parts: { BasePart } = {
 		raw("Front", Vector3.new(1, 1, 1.4), CFrame.identity),
 		raw("Side", Vector3.new(1.4, 1, 1), CFrame.identity),
 	}
-	if round then
-		table.insert(parts, raw("Upright", Vector3.new(1, 1.4, 1), CFrame.identity))
-	end
 	local puff = combine("intersect", parts)
 	puff.Size *= puff.CFrame:VectorToObjectSpace(size):Abs()
 	puff.CFrame = at * puff.CFrame.Rotation
@@ -460,10 +457,6 @@ end)
 
 define("BushBody", 40, function(): BasePart
 	return combine("union", { rawBall(4, 0, 0.9, 0), rawBall(3.2, 2, 0.5, 0.5) })
-end)
-define("TreeTrunk", 60, function(): BasePart
-	local foot = rawPuff(Vector3.one * 2.8, CFrame.new(0, 0.2, 0), true)
-	return combine("union", { raw("Upright", Vector3.new(2, 7, 2), CFrame.new(0, 2.5, 0)), foot })
 end)
 define("TreeSkirt", 40, function(): BasePart
 	return combine("union", { rawBall(5, 2.6, 7.6, 0.5), rawBall(4.4, -2.4, 8, -0.6) })
@@ -819,15 +812,16 @@ local PATH_SPACING = 0.35 -- distance between two plates as a share of the path 
 local PATH_GROUP = 8 -- plates in one union
 local PATH_BEND = 0.9 -- how far before and after a corner the bend begins, as a share of the path width
 local PATH_BEND_STEPS = 6
-local PATH_FLAT = 0.35 -- a union is one plane; it ends where the ground leaves that plane by more than this
+local PATH_FLAT = 0.2 -- a union is one plane; it ends where the ground leaves that plane by more than this
 local PATH_RIM = 0.5
 local PATH_RIM_DROP = 0.08
 local PATH_LIFT = 0.12
-local PATH_LAYER = 0.006 -- each union lies this much higher than the one before, otherwise their tops would flicker
+local PATH_LIFT_FLAT = 0.02 -- on level ground: above the highest bump, small bumps need no higher plate
 local STONE_MIN, STONE_MAX = 4.5, 5.5
 local STONE_GAP_MIN, STONE_GAP_MAX = 1.5, 2
 local STONE_WOBBLE = 0.4
 local CONTACT_HEIGHT = 0.06
+local CONTACT_FLAT = 0.94
 local CONTACT_COLOR = rgb(74, 176, 158)
 
 type Plane = { x: number, y: number, z: number, slopeX: number, slopeZ: number, high: number, low: number }
@@ -989,7 +983,9 @@ local function closedPath(
 		end
 		first = last + 1
 		number += 1
-		local top = plane.high + PATH_LIFT + number * PATH_LAYER
+		-- Overlapping tops lie at the same height: they look the same, so nothing flickers. A step would show as a line.
+		local flat = math.abs(plane.slopeX) + math.abs(plane.slopeZ) < 0.02
+		local top = if flat then math.max(plane.high + PATH_LIFT_FLAT, PATH_LIFT) else plane.high + PATH_LIFT
 		local rim = joinedPlates(context, group, plane, top - PATH_RIM_DROP, 2 * PATH_RIM)
 		styled(rim, string.format("PathRim_%02d", number), rim.Size, rim.CFrame, rimColor, {})
 		rim.CastShadow = false
@@ -1047,7 +1043,7 @@ local function steppingStones(
 		local spot = place + Vector2.new(-along.Y, along.X) * rng:NextNumber(-STONE_WOBBLE, STONE_WOBBLE)
 		local position, normal = Kit.ground(context, spot.X, spot.Y)
 		local frame = Kit.alignUp(position, normal, 0)
-		local top = PATH_LIFT + math.min(bulge(context, frame, diameter / 2), 0.35)
+		local top = PATH_LIFT + math.min(bulge(context, frame, diameter / 2 + PATH_RIM * 0.7), 0.6)
 		roundPlate(parent, string.format("StoneRim_%02d", number), diameter + 2 * PATH_RIM * 0.7, frame, top - PATH_RIM_DROP, rimColor)
 		local stone = roundPlate(parent, string.format("PathStone_%02d", number), diameter, frame, top, look.color)
 		stone.Material = look.material
@@ -1081,6 +1077,9 @@ end
 -- A flat darker disc under something that stands on the ground. It ties the thing to the lawn like a soft shadow.
 function Kit.contact(context: Context, x: number, z: number, diameter: number)
 	local position, normal = Kit.ground(context, x, z)
+	if normal.Y < CONTACT_FLAT then
+		return -- on a hillside it looks like a hole
+	end
 	local frame = Kit.alignUp(position, normal, 0)
 	local top = CONTACT_HEIGHT + math.min(bulge(context, frame, diameter / 2), 0.12)
 	local name = string.format("Contact_%02d", #context.contacts:GetChildren() + 1)
@@ -1384,15 +1383,15 @@ function Kit.kiosk(context: Context, parent: Instance, at: CFrame): Model
 	Kit.markGround(context, floor)
 	-- Counter and wall are arcs. What stops the player are simple blocks along them.
 	local shopColor = rgb(244, 222, 204)
-	Kit.carved(model, "Counter", Kit.ring(12.4, 8.8, 3.2, nil, -1.2), Vector3.one, at * CFrame.new(0, 2.2, 0), shopColor)
-	local top = Kit.carved(model, "CounterTop", Kit.ring(13.2, 8, 0.6, nil, -1), Vector3.one, at * CFrame.new(0, 4.1, 0), GOLD)
+	Kit.carved(model, "Counter", Kit.ring(12.4, 8.8, 2.3, nil, -1.2), Vector3.one, at * CFrame.new(0, 1.75, 0), shopColor)
+	local top = Kit.carved(model, "CounterTop", Kit.ring(13.2, 8, 0.6, nil, -1), Vector3.one, at * CFrame.new(0, 3.2, 0), GOLD)
 	Kit.glowsAtNight(top, GOLD_NIGHT)
 	-- Reaches into the roof, so nothing shows through between them.
 	Kit.carved(model, "BackWall", Kit.ring(11, 9.4, 8.6, 1.5), Vector3.one, at * CFrame.new(0, 4.9, 0), rgb(255, 150, 170))
 	for index = 1, 3 do
 		local turn = math.rad((index - 2) * 50)
-		local front = at * CFrame.Angles(0, turn, 0) * CFrame.new(0, 2.2, -5.3)
-		Kit.part(model, `CounterSolid_0{index}`, "Block", Vector3.new(5, 3.8, 1.8), front, WHITE, { transparency = 1, collide = true })
+		local front = at * CFrame.Angles(0, turn, 0) * CFrame.new(0, 1.75, -5.3)
+		Kit.part(model, `CounterSolid_0{index}`, "Block", Vector3.new(5, 2.9, 1.8), front, WHITE, { transparency = 1, collide = true })
 		local back = at * CFrame.Angles(0, math.pi + turn, 0) * CFrame.new(0, 4.9, -5.1)
 		Kit.part(model, `WallSolid_0{index}`, "Block", Vector3.new(4.7, 8.6, 0.8), back, WHITE, { transparency = 1, collide = true })
 	end
@@ -1493,12 +1492,12 @@ local ZONE_HEIGHT = 16
 local COLUMN_HEIGHT = 24
 local SYMBOL_HEIGHT = 13
 local LIGHT_HEIGHT = 4
-local COLUMN_WIDTHS = { 1.5, 2.6, 3.7, 4.8, 5.9, 7 }
+local COLUMN_BEAMS, COLUMN_WIDTH = 10, 7.5
 local COLUMN_FADE = NumberSequence.new({
 	NumberSequenceKeypoint.new(0, 1),
 	NumberSequenceKeypoint.new(0.125, 1), -- the lowest 3 studs stay clear, no hard line on the ground
-	NumberSequenceKeypoint.new(0.3, 0.89),
-	NumberSequenceKeypoint.new(0.5, 0.91),
+	NumberSequenceKeypoint.new(0.3, 0.92),
+	NumberSequenceKeypoint.new(0.5, 0.94),
 	NumberSequenceKeypoint.new(1, 1),
 })
 local DASH, DASH_NIGHT = rgb(200, 148, 74), rgb(170, 120, 45) -- Neon makes them as bright as our gold
@@ -1532,15 +1531,16 @@ local function beacon(model: Model, ground: CFrame, title: string)
 	high.Parent = carrier
 
 	-- Nested beams: together they are brightest in the middle and have no hard edge.
-	for index, width in COLUMN_WIDTHS do
+	for index = 1, COLUMN_BEAMS do
+		local width = COLUMN_WIDTH * math.sin(index / COLUMN_BEAMS * math.pi / 2) -- closer together outside: soft, no stripes
 		local column = Instance.new("Beam")
-		column.Name = `Column_0{index}`
+		column.Name = string.format("Column_%02d", index)
 		column.Attachment0 = low
 		column.Attachment1 = high
 		column.Width0 = width
 		column.Width1 = width
 		column.FaceCamera = true
-		column.LightEmission = 1
+		column.LightEmission = 0.5 -- pure light would vanish in front of the pale sky
 		column.LightInfluence = 0
 		column.Segments = 20 -- the transparency is only sampled at the segments
 		column.Color = ColorSequence.new(GOLD)
@@ -1669,7 +1669,7 @@ function Kit.hideout(parent: Instance, at: CFrame, look: HideoutLook): Model
 	Kit.part(model, "ParasolCenter", "Ball", Vector3.one * 3, head * CFrame.new(0, 0.5, 0), look.center)
 
 	local lampAt = at * CFrame.new(6.4, 0, 0.6)
-	Kit.part(model, "LanternPost", "Upright", Vector3.new(0.7, 4, 0.7), lampAt * CFrame.new(0, 1.6, 0), INK)
+	Kit.part(model, "LanternPost", "Upright", Vector3.new(0.7, 5.4, 0.7), lampAt * CFrame.new(0, 0.9, 0), INK)
 	local ball = Kit.part(model, "LanternBall", "Ball", Vector3.one * 1.8, lampAt * CFrame.new(0, 4, 0), look.lantern)
 	Kit.glowsAtNight(ball, look.lanternNight)
 	Kit.light(ball, "Light", 16, 0.6, look.lantern)
@@ -1695,12 +1695,12 @@ export type PondSpec = {
 function Kit.pond(context: Context, parent: Instance, spec: PondSpec)
 	local folder = Kit.folder(parent, "Water")
 	local surface = CFrame.new(context.origin + Vector3.new(spec.x, spec.top, spec.z))
-	local glass: Look = { material = Enum.Material.Glass, transparency = 0.35 }
+	local glass: Look = { material = Enum.Material.Glass, transparency = 0.2 }
 	local size = Vector3.new(spec.diameter, 0.3, spec.diameter)
 	local water = Kit.part(folder, "PondWater", "Upright", size, surface * CFrame.new(0, -0.15, 0), spec.color, glass)
 	water:SetAttribute("LF_Asset", "Materials/water_caustics/water_caustics_cyan_000")
 	local deepSize = Vector3.new(spec.deep, 0.1, spec.deep)
-	local deep = Kit.part(folder, "PondDeep", "Upright", deepSize, surface * CFrame.new(0, -0.9, 0), spec.deepColor)
+	local deep = Kit.part(folder, "PondDeep", "Upright", deepSize, surface * CFrame.new(0, -0.55, 0), spec.deepColor)
 	local foamKey = Kit.ring(spec.foamOuter, spec.foamInner, 0.6, nil, nil, true)
 	local foam = Kit.carved(folder, "PondFoam", foamKey, Vector3.one, surface * CFrame.new(0, 0.18, 0), spec.foamColor)
 	for _, part in { water, deep, foam } :: { BasePart } do
@@ -1764,28 +1764,28 @@ local HERE = CFrame.identity
 -- Two kinds of tree with the same trunk: broad, and tall with two balls on top of each other.
 TEMPLATES.T_PompomTree = {
 	pieces = {
-		solidPiece("Trunk", "TreeTrunk", Vector3.one, HERE, "trunk"),
+		solidPiece("Trunk", "Upright", Vector3.new(2.3, 8.5, 2.3), CFrame.new(0, 1.75, 0), "trunk"),
 		piece("CrownLow", "TreeSkirt", Vector3.one, HERE, "crownDark"),
 		ballPiece("CrownBig", 7, 0, 9, 0, "crown"),
 	},
 	width = 9,
 	align = 0,
-	foot = 1.4,
-	contact = 4.4,
-	hillSink = 0.7,
+	foot = 1.15,
+	contact = 4,
+	hillSink = 0.3,
 	lean = 3,
 }
 TEMPLATES.T_PompomTreeTall = {
 	pieces = {
-		solidPiece("Trunk", "TreeTrunk", Vector3.one, HERE, "trunk"),
+		solidPiece("Trunk", "Upright", Vector3.new(2.3, 8.5, 2.3), CFrame.new(0, 1.75, 0), "trunk"),
 		ballPiece("CrownLow", 6.4, 0, 7.5, 0, "crownDark"),
 		ballPiece("CrownTop", 4.4, 0, 11.4, 0, "crown"),
 	},
 	width = 6.8,
 	align = 0,
-	foot = 1.4,
-	contact = 4.4,
-	hillSink = 0.7,
+	foot = 1.15,
+	contact = 4,
+	hillSink = 0.3,
 	lean = 3,
 }
 
@@ -1843,7 +1843,7 @@ TEMPLATES.T_RoundRock = {
 	pieces = { solidPiece("Rock", "Ball", Vector3.one * 5, CFrame.new(0, 0.6, 0), "rock") },
 	width = 5,
 	align = 0,
-	foot = 0.8,
+	foot = 1.8,
 	contact = 5.6,
 	collideFrom = 0.5, -- smaller ones would only trip people
 }
@@ -2003,6 +2003,19 @@ function Kit.propFrame(context: Context, templateName: string, x: number, z: num
 	local steepness = math.sqrt(1 / math.max(normal.Y, 0.3) ^ 2 - 1)
 	local sink = 0.05 + math.min(steepness * template.foot * scale * (1 - template.align * 0.5), 2.2)
 	sink += (template.hillSink or 0) * scale * math.clamp(steepness / 0.3, 0, 1)
+	if template.align > 0.5 then
+		-- It lies on the slope: where the ground curves away under its edge, it goes down with it.
+		local flat = Kit.alignUp(position, up, yaw)
+		local radius = template.width / 2 * scale * 0.8
+		local gap = 0
+		for index = 1, 8 do
+			local angle = index / 8 * 2 * math.pi
+			local edge = flat * Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius)
+			local below = Kit.ground(context, edge.X - context.origin.X, edge.Z - context.origin.Z)
+			gap = math.max(gap, edge.Y - below.Y)
+		end
+		sink += math.min(gap, 1.5)
+	end
 	return Kit.alignUp(position - Vector3.new(0, sink, 0), up, yaw)
 end
 

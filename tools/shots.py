@@ -16,7 +16,7 @@ from sync import Studio, push
 UI = ["touch", "ready", "full", "curious", "warning", "shy", "line", "new", "legendary", "sell", "upgrade", "odds", "treats", "toasts", "announce"]
 CAMERAS = {
     "arrival": ([-1.5, 9.5, 91.9], [8, 14, 0]),
-    "pond": ([34, 8, -2], [66, 3, -26]),
+    "pond": ([29, 8, -13], [66, 2, -23]),
     "overview": ([0, 125, 165], [0, 0, -10]),
     "flowers": ([-2, 7, 62], [-13, 3, 36]),
     "kiosk": ([8, 7, 62], [30, 5, 46]),
