@@ -8,7 +8,7 @@ import sys
 
 from sync import ROOT, Studio, push, read
 
-PARTS = {"pompom_meadow": ("Big", "MeadowPlan", "MeadowOutskirts", "MeadowLife", "Lively", "MeadowBustle", "MeadowTown"), "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"), "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs")}  # modules a site needs besides Kit
+PARTS = {"meadow_highland": ("Look", "MeadowPlan", "Relief3", "Meadow3Plan", "Landforms", "Highland"), "pompom_meadow": ("Big", "MeadowPlan", "MeadowOutskirts", "MeadowLife", "Lively", "MeadowBustle", "MeadowTown"), "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"), "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs")}  # modules a site needs besides Kit
 
 
 def main() -> None:

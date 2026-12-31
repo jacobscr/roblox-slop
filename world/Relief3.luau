@@ -49,7 +49,11 @@ export type Shape =
 
 export type Spiral = { kind: "spiral", x: number, z: number, r1: number, r2: number, y1: number, y2: number, turns: number, start: number, width: number, cliff: number }
 export type BorderPoint = { x: number, z: number, kind: string, top: number }
-export type Spec = { base: number, discY: number, seed: number, shapes: { Shape }, border: { BorderPoint } }
+-- With `nature` the drawn shapes get what a real highland has: bent outlines, terraces that run out into slopes, soft
+-- bumps. Ways keep their exact height, and so does everything inside the `keep` circles. The Python check knows only
+-- the drawn shapes.
+export type Nature = { keep: { { x: number, z: number, radius: number } } }
+export type Spec = { base: number, discY: number, seed: number, shapes: { Shape }, border: { BorderPoint }, nature: Nature? }
 
 -- Rock that hangs in the air. With `parts` it is built from parts and stampSolids leaves it out. `top` and the points are heights of the walkable surface.
 export type Solid =
@@ -138,7 +142,7 @@ local function lower(height: number, target: number, amount: number): number
 	return height + math.min(target - height, 0) * amount
 end
 
-local function evaluate(shape: Shape, height: number, x: number, z: number): number
+local function evaluate(shape: Shape, height: number, x: number, z: number, soft: number?): number
 	if shape.kind == "mound" then
 		return height + shape.height * (1 - smoothstep(0, 1, ellipse(x, z, shape.x, shape.z, shape.rx, shape.rz)))
 	elseif shape.kind == "plateau" then
@@ -156,8 +160,10 @@ local function evaluate(shape: Shape, height: number, x: number, z: number): num
 		local out = side - shape.radius + (shape.wobble or 0) * swing(x, z)
 		local rise = (top - shape.foot) / shape.count
 		local target = top
+		-- `soft` 1 = the terraces melt into one long slope
+		local cliff = shape.cliff + (shape.tread * 1.15 - shape.cliff) * (soft or 0)
 		for step = 1, shape.count do
-			target -= rise * smoothstep(step * shape.tread - shape.cliff, step * shape.tread, out)
+			target -= rise * smoothstep(step * shape.tread - cliff, step * shape.tread, out)
 		end
 		local reach = shape.count * shape.tread
 		return raise(height, target, 1 - smoothstep(reach, reach + shape.cliff, out))
@@ -236,17 +242,65 @@ local function boxOf(shape: Shape): Box
 	end
 end
 
+-- How far the outline of a kind follows the bending of the land. The path mountain stays exact, its path is its shape.
+local BEND: { [string]: number } = { mound = 1, ridge = 0.9, steps = 1.3, plateau = 0.5, river = 0.45, basin = 0.7, spire = 0.5, spiral = 0, ramp = 0, road = 0 }
+
+local function wave(x: number, z: number, size: number, seed: number): number
+	return math.clamp(math.noise(x / size, z / size, seed), -1, 1)
+end
+
+-- 0 inside the circles, 1 away from them.
+local function free(nature: Nature, x: number, z: number): number
+	local most = 1
+	for _, circle in nature.keep do
+		local dx, dz = x - circle.x, z - circle.z
+		local reach = circle.radius + 14
+		if math.abs(dx) < reach and math.abs(dz) < reach then
+			most = math.min(most, smoothstep(circle.radius, reach, math.sqrt(dx * dx + dz * dz)))
+		end
+	end
+	return most
+end
+
+-- Where a river, lake or anything else has to follow the bent land: the place to look up for a kind of shape.
+function Relief3.bent(spec: Spec, kind: string, x: number, z: number): (number, number)
+	local nature = spec.nature
+	if not nature then
+		return x, z
+	end
+	local much = BEND[kind] * free(nature, x, z)
+	return x + (wave(x, z, 44, spec.seed + 0.3) * 13 + wave(x, z, 17, spec.seed + 4.3) * 4) * much,
+		z + (wave(x, z, 44, spec.seed + 8.7) * 13 + wave(x, z, 17, spec.seed + 12.7) * 4) * much
+end
+
 -- Height of the ground and distance outside the border (0 inside). The border part is the one of Kit.heightAt.
 function Relief3.heightAt(spec: Spec, x: number, z: number): (number, number)
 	local height = spec.base
+	local nature = spec.nature
+	local bendX, bendZ, soft, open = 0, 0, 0, 0
+	if nature then
+		bendX, bendZ = Relief3.bent(spec, "mound", x, z)
+		bendX -= x
+		bendZ -= z
+		open = free(nature, x, z)
+		soft = smoothstep(-0.05, 0.4, wave(x, z, 62, spec.seed + 21)) * open
+	end
+	local bumped = false
 	for _, shape in spec.shapes do
 		local box = boxes[shape]
 		if box == nil then
 			box = boxOf(shape)
 			boxes[shape] = box
 		end
-		if x >= box.x1 and x <= box.x2 and z >= box.z1 and z <= box.z2 then
-			height = evaluate(shape, height, x, z)
+		if nature and shape.kind == "road" and not bumped then
+			-- all landforms are done: bumps now, the beds of the ways on top of them
+			bumped = true
+			height += (wave(x, z, 33, spec.seed + 30) * 4.2 + wave(x, z, 14, spec.seed + 31) * 1.7) * open * smoothstep(-24, -8, height)
+		end
+		local much = if nature then BEND[shape.kind] else 0
+		local px, pz = x + bendX * much, z + bendZ * much
+		if px >= box.x1 and px <= box.x2 and pz >= box.z1 and pz <= box.z2 then
+			height = evaluate(shape, height, px, pz, soft)
 		end
 	end
 	if insideBorder(spec.border, x, z) then

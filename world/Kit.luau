@@ -832,6 +832,8 @@ local function caveDistance(caves: { Cave }, x: number, y: number, z: number): n
 	return nearest
 end
 
+Kit.caveDistance = caveDistance
+
 local function groundSlot(spec: TerrainSpec, x: number, z: number, height: number): number
 	local slot = spec.slots.ground.slot
 	for _, zone in spec.zones or {} do
