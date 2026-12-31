@@ -24,3 +24,16 @@ Stand 31.12.2026, etwa 21:45 (Wien).
   Die kleinen Entwürfe (`world/*.luau`, `docs/welt/ENTWURF-HINWEISE.md`) werden der Kern. Detail-Baupläne je Ort zuerst in der Cloud entwerfen lassen.
 - 6: Reisen, Tag und Nacht, Wetter auf allen Orten, Töne und Musik, Leistung auf echten Handys, zwei Spieler gleichzeitig, Gamepad.
 - Offen für Jacob: einmal selbst spielen (Gefühl des Fangens), Blick in die Skriptanalyse am PC.
+
+## Stand 31.12.2026, 23:55 (Kopf)
+- **Jacobs Richtung seit 22:30:** Welt nicht flach und überall etwas los; Weltraum als Meer mit freiem Flug und Landung wie No Man's Sky; viel mehr Opus parallel;
+  Modelle selbst modellieren; **kein Niedlichkeits-Kitsch** („die ganzen assets sind nicht gut“). Verbindlich: `docs/STIL.md` (Fassung 2), KONZEPT §12 (Fassung 3) und §13.
+- **Läuft auf dem PC:** Stilprobe (150 × 150, Blender-Modelle, zwei Farbfassungen, Bilder `stilprobe-*.jpg`). Danach grauer Flugtest nach `docs/integration/flight.md` §5.
+  Ausrollen auf Bubble Meadow erst nach Jacobs Ja zum Stil.
+- **Offene Karte an Jacob:** bis zu 200 selbst gemachte 3D-Modelle privat hochladen (Weg: `tools/upload_models.py`, EditableMesh, kein Upload-Ordner). Ohne sein Ja nichts hochladen.
+  Antwort wörtlich an den PC weitergeben.
+- **Cloud-Welle 2 liegt im Repo, nie in Studio gelaufen:** `world/Meadow3Plan.luau` und `world/Relief3.luau` (Lage und Höhen, gebaut wird mit `world/Landforms.luau` vom PC),
+  `world/meadow3/*` und `world/space/*` (nur Maßvorlagen, alter Stil), Weltraum-Daten und Flug-Code, Fassung-3-Baupläne für Dunes, Hollow, Lake (Namen noch zu zuckrig).
+- **Beim Koordinator angefragt:** zwei eigene Threads (Weltraum-Systeme fertig schreiben; Stilbibel für Kreaturen und Welten). Deren Branches mergen.
+- **Lehre:** Ein Agent-Aufruf blockiert den Kopf rund 30 Minuten, Jacob schreibt in der Zeit ins Leere. Große Wellen nur starten, wenn gerade nichts auf Antwort wartet,
+  sonst eigene Threads über den Koordinator. Graubau und Zwischenstände im alten Stil nicht mehr als Vorschau zeigen.
