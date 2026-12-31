@@ -56,6 +56,8 @@ def press() -> None:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) < 3 or sys.argv[1].startswith("-"):
+        raise SystemExit(__doc__)
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
     head = (PLAY / "lib.luau").read_text(encoding="utf-8")

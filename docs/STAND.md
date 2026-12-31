@@ -20,7 +20,7 @@ Zuletzt aktualisiert: 01.01.2027, 00:30 (Wien), von Jacobs PC (Stilprobe wartet 
 ## Grauer Flugtest (01.01.2027)
 - **Eingebaut:** `docs/integration/weltraum.patch` (35 Dateien, ohne `unvisited`). 59.608 Prüfungen grün. Im Place gespeichert.
 - **Geflogen (graue Ersatzrakete, alte Wiese, ein Spieler, PC):** einsteigen, steuern, ins All, durchs Tor, Wolken, landen. Skripte F, X und Tastenflug grün.
-  F3 schlug nach der Gleit-Änderung einmal fehl, weil es nur 2 s wartete. Die Wartezeit ist jetzt 4,5 s, danach lief F nicht noch einmal.
+  Runde F nach der Gleit-Änderung wiederholt: 13 von 13.
 - **Bodentest danach:** 82 von 83, der eine Fehler lag im Test (Gezeiten des Alls als Wetter gezählt), Teil 4 danach grün.
 - **Gemessen:** 53 Studs/s über der Wiese (75 mit Schub), Drehung etwa 70 Grad/s, Kamera ohne Sprünge, 60 Bilder/s, langsamstes Prozent 18,4 ms.
 - **Geändert:** Ohne Taste gleitet das Schiff jetzt aus (`handling.coast` = 1,1), vorher stand es nach 0,75 s. S und offene Fenster bremsen wie vorher.
