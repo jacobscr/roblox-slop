@@ -12,6 +12,7 @@ local Kit = require(script.Parent.Kit)
 local MeadowBustle = require(script.Parent.MeadowBustle)
 local MeadowLife = require(script.Parent.MeadowLife)
 local MeadowOutskirts = require(script.Parent.MeadowOutskirts)
+local MeadowTown = require(script.Parent.MeadowTown)
 local Plan = require(script.Parent.MeadowPlan)
 
 type Context = Kit.Context
@@ -709,6 +710,7 @@ function Site.build(options: Options): Kit.Stats
 	end
 	MeadowOutskirts.build(context, geometry, spots, rules, random)
 	MeadowLife.build(context, context.container)
+	MeadowTown.build(context, context.container)
 	MeadowBustle.build(context, context.container, rules, (context.container :: any).Life.Wild, random(80))
 	return Kit.stats(context)
 end
