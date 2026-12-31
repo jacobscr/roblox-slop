@@ -87,6 +87,7 @@ local asking = false
 local askingCapsule = false
 local combo, comboUntil = 0, 0
 local popupWanted = true
+local capsuleToast = true
 
 local shardPool: { { BasePart } } = {}
 local capsulePool: { { BasePart } } = {}
@@ -448,13 +449,15 @@ local function openCapsule(item: Item)
 		AudioController.play("world.capsule")
 		AudioController.haptic("success")
 		local treat = Treats.byId[reply.treat]
-		State.showToast("success", "world.capsule", {
-			found = reply.found,
-			total = reply.total,
-			count = reply.count,
-			name = if treat then treat.name else "",
-		})
-		addPopup(reply.amount, getRoot())
+		if capsuleToast then
+			State.showToast("success", "world.capsule", {
+				found = reply.found,
+				total = reply.total,
+				count = reply.count,
+				name = if treat then treat.name else "",
+			})
+			addPopup(reply.amount, getRoot())
+		end
 		ShardController.capsuleFound:Fire({
 			treat = reply.treat,
 			count = reply.count,
@@ -617,6 +620,11 @@ function ShardController.setPopupEnabled(enabled: boolean)
 	if not enabled and popup then
 		popup.Enabled = false
 	end
+end
+
+-- false = the UI celebrates a capsule itself (capsuleFound).
+function ShardController.setCapsuleToast(enabled: boolean)
+	capsuleToast = enabled
 end
 
 function ShardController.start()

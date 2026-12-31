@@ -8,6 +8,7 @@ local Kit = require(script.Parent.Kit)
 local C = Kit.C
 local SHOW_SECONDS = 2.4
 local CONFETTI = 14
+local HEIGHT, TALL = 214, 246 -- tall: a line of text and the items below it
 local COLORS = { Kit.Color.gold, Kit.Color.curious, Kit.Color.shy, Kit.Color.good, Kit.Color.variant }
 
 export type Party = { glyph: string, title: string, text: string?, items: { { glyph: string, text: string } }? }
@@ -15,7 +16,7 @@ export type Party = { glyph: string, title: string, text: string?, items: { { gl
 local Celebrate = {}
 
 type Tile = { root: Frame, glyph: TextLabel, text: TextLabel }
-type View = { gui: ScreenGui, dim: Frame, tiles: { Tile }, card: Frame, motion: UIScale, glyph: TextLabel, title: TextLabel, text: TextLabel, spinner: Frame, bits: { Frame } }
+type View = { gui: ScreenGui, slot: Frame, dim: Frame, tiles: { Tile }, card: Frame, motion: UIScale, glyph: TextLabel, title: TextLabel, text: TextLabel, spinner: Frame, bits: { Frame } }
 
 local view: View? = nil
 local token = 0
@@ -31,13 +32,13 @@ local function build(): View
 	dim.BackgroundTransparency = 1
 	local slot = Kit.box(gui, {
 		name = "Slot",
-		size = UDim2.fromOffset(380, 210),
+		size = UDim2.fromOffset(380, HEIGHT),
 		position = UDim2.fromScale(0.5, 0.46),
 		anchor = Vector2.new(0.5, 0.5),
 	})
 	Kit.fit(slot)
 	Kit.onLayout(function()
-		slot.Size = UDim2.fromOffset(if Kit.isSmall() then 340 else 400, 214)
+		slot.Size = UDim2.new(0, if Kit.isSmall() then 340 else 400, slot.Size.Y.Scale, slot.Size.Y.Offset)
 		slot.Position = UDim2.fromScale(0.5, if Kit.isSmall() then 0.56 else 0.42)
 	end)
 	local card = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = UDim.new(0, 26), stroke = 4, strokeColor = Kit.Color.gold })
@@ -111,7 +112,7 @@ local function build(): View
 		})
 		table.insert(bits, bit)
 	end
-	return { gui = gui, dim = dim, tiles = tiles, card = card, motion = Kit.motionScale(card), glyph = glyph, title = title, text = text, spinner = rays.spinner, bits = bits }
+	return { gui = gui, slot = slot, dim = dim, tiles = tiles, card = card, motion = Kit.motionScale(card), glyph = glyph, title = title, text = text, spinner = rays.spinner, bits = bits }
 end
 
 function Celebrate.show(party: Party)
@@ -123,6 +124,9 @@ function Celebrate.show(party: Party)
 	v.glyph.Text = Kit.iconGlyph(party.glyph)
 	v.title.Text = party.title
 	v.text.Text = party.text or ""
+	local both = party.text ~= nil and party.items ~= nil
+	v.slot.Size = UDim2.new(v.slot.Size.X, UDim.new(0, if both then TALL else HEIGHT))
+	v.text.Size = UDim2.new(1, -24, 0, if both then 28 else 50)
 	for index, tile in v.tiles do
 		local item = if party.items then party.items[index] else nil
 		tile.root.Visible = item ~= nil
