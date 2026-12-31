@@ -38,4 +38,30 @@ PaintIds.skies = {
 	},
 } :: { [string]: Faces }
 
+-- name of an icon in UI/Kit -> image
+PaintIds.icons = {
+	aurora = "rbxassetid://89033693275195&version=1",
+	beamer = "rbxassetid://128669521249613&version=1",
+	book = "rbxassetid://134133750758557&version=1",
+	bubble_rain = "rbxassetid://99157947596215&version=1",
+	buddy = "rbxassetid://113745736573728&version=1",
+	chances = "rbxassetid://114166631106872&version=1",
+	day = "rbxassetid://113654670950066&version=1",
+	gift = "rbxassetid://106023517519634&version=1",
+	lock = "rbxassetid://94474974578629&version=1",
+	map = "rbxassetid://119512056767442&version=1",
+	moon_cake = "rbxassetid://89892405543253&version=1",
+	night = "rbxassetid://110733369045439&version=1",
+	pack = "rbxassetid://70907300636191&version=1",
+	rocket = "rbxassetid://92027627295083&version=1",
+	scanner = "rbxassetid://84792555630329&version=1",
+	settings = "rbxassetid://89124056313960&version=1",
+	speedy_snack = "rbxassetid://95254676231180&version=1",
+	star = "rbxassetid://88072529349471&version=1",
+	star_candy = "rbxassetid://129920459350020&version=1",
+	stardust = "rbxassetid://72933515533373&version=1",
+	tasks = "rbxassetid://120269426389025&version=1",
+	treat = "rbxassetid://119147483960728&version=1",
+} :: { [string]: string }
+
 return PaintIds

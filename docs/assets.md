@@ -71,3 +71,36 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
+
+### Menüsymbole (31.12.2026)
+
+Gemalt mit `tools/paint/icons.py`, privat hochgeladen mit `python tools/upload_paints.py icons ORDNER`. Erlaubt durch Jacobs Antwort auf der
+Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel der drei anderen Orte, Menüsymbole, Bodenbilder). Im Spiel über
+`Config/PaintIds.icons`, gezeigt von `UI/Kit`.
+
+**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **22 von 100**.
+
+| Zweck | ID |
+|---|---|
+| Symbol Polarlicht | 89033693275195 |
+| Symbol Beamer | 128669521249613 |
+| Symbol Alien-Buch | 134133750758557 |
+| Symbol Blasenregen | 99157947596215 |
+| Symbol Kumpel-Bonus | 113745736573728 |
+| Symbol Chancen (Würfel) | 114166631106872 |
+| Symbol Tag | 113654670950066 |
+| Symbol Geschenk | 106023517519634 |
+| Symbol Schloss | 94474974578629 |
+| Symbol Sternkarte | 119512056767442 |
+| Symbol Mondkuchen | 89892405543253 |
+| Symbol Nacht | 110733369045439 |
+| Symbol Rucksack | 70907300636191 |
+| Symbol Rakete | 92027627295083 |
+| Symbol Scanner | 84792555630329 |
+| Symbol Einstellungen | 89124056313960 |
+| Symbol Flitzesnack | 95254676231180 |
+| Symbol Stern | 88072529349471 |
+| Symbol Sternbonbon | 129920459350020 |
+| Symbol Sternenstaub | 72933515533373 |
+| Symbol Aufgaben | 120269426389025 |
+| Symbol Leckerli | 119147483960728 |

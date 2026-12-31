@@ -54,6 +54,7 @@ local pendingSync: { { key: string, value: any } } = {} -- syncs that beat the f
 
 local conditions: Types.ConditionsState? = nil
 local conditionsAt = 0 -- os.clock() when they arrived
+local playtimeAt = 0 -- os.clock() when the play time arrived
 local spotId: string? = nil
 local buddyNear = false
 
@@ -72,6 +73,9 @@ local function applyKey(key: string, value: any)
 		return
 	end
 	(current :: any)[key] = value
+	if key == "stats" then
+		playtimeAt = os.clock()
+	end
 	if MOVES_STATS[key] then
 		cachedStats = nil
 	end
@@ -121,6 +125,7 @@ function State.start()
 			if reply.ok and type(reply.profile) == "table" then
 				profile = reply.profile :: any
 				cachedStats = nil
+				playtimeAt = os.clock()
 				-- For every key the last sync is at least as new as the snapshot.
 				local late = pendingSync
 				pendingSync = {}
@@ -167,15 +172,13 @@ function State.getGear(): Types.GearLevels
 	return if profile then profile.gear else DEFAULT_GEAR
 end
 
-function State.getSetting(key: "tapToggle" | "autoCatch" | "leftHanded"): boolean
-	if profile == nil then
-		return false
-	end
-	return (profile.settings :: any)[key] == true
+function State.getSetting(key: Types.SettingId): boolean
+	local value = if profile then (profile.settings :: any)[key] else nil
+	return if value == nil then key == "music" or key == "sounds" else value == true
 end
 
 -- Changes a setting right away and tells the server; it answers with Data.Sync("settings").
-function State.setSetting(key: "tapToggle" | "autoCatch" | "leftHanded", value: boolean)
+function State.setSetting(key: Types.SettingId, value: boolean)
 	local current = profile
 	if current == nil or State.getSetting(key) == value then
 		return
@@ -275,6 +278,16 @@ function State.mayBeNew(forSpot: string, rarity: Types.RarityId): boolean
 	return false
 end
 
+-- Gift ---------------------------------------------------------------------
+
+-- Seconds of play time until the next gift, counted on locally. 0 = ready.
+function State.getGiftLeft(): number
+	if profile == nil then
+		return math.huge
+	end
+	return math.max(0, profile.gift.nextAt - profile.stats.playtime - (os.clock() - playtimeAt))
+end
+
 -- Conditions ---------------------------------------------------------------
 
 function State.getConditions(): Types.ConditionsState?
@@ -304,6 +317,13 @@ function State.getWeather(siteId: string?): (string?, number)
 		return nil, 0
 	end
 	return weather.id, math.max(0, weather.left - (os.clock() - conditionsAt))
+end
+
+-- Seconds until the next weather event on the planet of a site, or nil while nothing is known.
+function State.getNextWeather(siteId: string): number?
+	local site = Sites.byId[siteId]
+	local seconds = if conditions and site then conditions.nextWeather[site.planet] else nil
+	return if seconds then math.max(0, seconds - (os.clock() - conditionsAt)) else nil
 end
 
 -- Place --------------------------------------------------------------------

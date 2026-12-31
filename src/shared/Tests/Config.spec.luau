@@ -165,7 +165,7 @@ return function(t: any)
 	for level = 1, 5 do
 		local stats = Stats.of({ beamer = level, scanner = level, pack = level, rocket = math.min(level, 3) }, nil)
 		t.ok(stats.power > previous.power and stats.grace > previous.grace, "beamer " .. level)
-		t.ok(stats.drainMult < previous.drainMult, "beamer gentleness " .. level)
+		t.ok(stats.drainMult > previous.drainMult, "beamer " .. level .. " startles more, or holding on would win")
 		t.ok(stats.luck > previous.luck and stats.lureSpeed > previous.lureSpeed, "scanner " .. level)
 		t.ok(stats.capacity > previous.capacity, "pack " .. level)
 		previous = stats

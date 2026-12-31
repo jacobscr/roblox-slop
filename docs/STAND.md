@@ -41,6 +41,11 @@ aber noch nicht neu gezählt.
   356.330 Dreiecke. Die Randwände wurden in der dritten Fassung geprüft und seither nicht verändert.
 - **Bilder:** `docs/bilder/meadow-1` bis `meadow-4` (Tag, Teich, Nacht, Blasenregen), `ui-fang`, `ui-karte`, `ui-kiosk`, `ui-handy`.
 
+## Etappe 3a: Minispiel, Menüs, Systeme (in Arbeit)
+- **Minispiel nachgeschärft** (Tabelle in `docs/TECHNIK.md`, Abschnitt 13). Nie loslassen klappt bei Episch zu 64, 71, 82, 90, 100, 100 % (Beamer 0 bis 5),
+  bei Legendär zu 0, 0, 0, 0, 50, 92 %, bei Mythisch nie. Perfekt-Bonus 15 %. Hilfe nach zwei Fluchten halbiert (+0,1 s).
+  Loslassen ist bei Episch mit Beamer 4 und 5 nur 1,9- und 1,7-mal so schnell, das Ziel war doppelt.
+
 ## Danach
 - 3. Buch, Sternkarte, Rucksack-Ansicht, Einstellungen, Aufträge, Geschenk.
 - 4. Die drei anderen Landeplätze, Reisen, Wetter. `Workspace.World.pompom_dunes` ist bisher nur ein Gerüst für Reisetests.
@@ -51,8 +56,7 @@ aber noch nicht neu gezählt.
 - Später eine gesammelte Frage zu weiteren Uploads (Himmel der drei anderen Orte, eigene Symbole). Aus dem LihFolk-Pack wird nichts hochgeladen.
 
 ## Nicht geprüft
-- Alle Zahlen des Minispiels und der Wirtschaft sind simuliert, nicht mit Menschen getestet. Auffällig: Durchgehendes Halten gewinnt Episch ab Beamer 1
-  immer und Legendär ab Beamer 3 fast immer, Loslassen ist nur schneller.
+- Alle Zahlen des Minispiels und der Wirtschaft sind simuliert, nicht mit Menschen getestet. Das Minispiel ist seit Etappe 3a nachgeschärft.
 - Zwei Spieler gleichzeitig (Testplan 8.6 und 8.8), Sitzungssperre und Ladefehler.
 - Echtes Handy und Tablet (Leistung, Aussehen), Gamepad, reduzierte Bewegung, Linkshänder.
 - Aliens als Wettervariante in echter Beleuchtung.

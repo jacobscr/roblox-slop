@@ -14,10 +14,14 @@ local Value = require(Shared.Logic.Value)
 local Types = require(Shared.Types)
 
 local State = require(script.Parent.Parent.State)
+local Backpack = require(script.Parent.Backpack)
+local Book = require(script.Parent.Book)
 local CatchButton = require(script.Parent.CatchButton)
 local CatchHud = require(script.Parent.CatchHud)
 local CatchView = require(script.Parent.CatchView)
+local Celebrate = require(script.Parent.Celebrate)
 local Hud = require(script.Parent.Hud)
+local HudMenu = require(script.Parent.HudMenu)
 local Kiosk = require(script.Parent.Kiosk)
 local Loading = require(script.Parent.Loading)
 local Odds = require(script.Parent.Odds)
@@ -25,6 +29,9 @@ local PipGuide = require(script.Parent.PipGuide)
 local Prompts = require(script.Parent.Prompts)
 local PromptView = require(script.Parent.PromptView)
 local RevealCard = require(script.Parent.RevealCard)
+local SettingsMenu = require(script.Parent.SettingsMenu)
+local StarMap = require(script.Parent.StarMap)
+local Tasks = require(script.Parent.Tasks)
 local Toasts = require(script.Parent.Toasts)
 local TravelFade = require(script.Parent.TravelFade)
 local TreatMenu = require(script.Parent.TreatMenu)
@@ -42,6 +49,12 @@ local PARTS: { { name: string, start: () -> () } } = {
 	{ name = "PipGuide", start = PipGuide.start },
 	{ name = "Kiosk", start = Kiosk.start },
 	{ name = "Odds", start = Odds.start },
+	{ name = "Book", start = Book.start },
+	{ name = "Backpack", start = Backpack.start },
+	{ name = "StarMap", start = StarMap.start },
+	{ name = "Tasks", start = Tasks.start },
+	{ name = "SettingsMenu", start = SettingsMenu.start },
+	{ name = "HudMenu", start = HudMenu.start },
 	{ name = "Prompts", start = Prompts.start },
 	{ name = "PromptView", start = PromptView.start },
 	{ name = "CatchView", start = CatchView.start },
@@ -168,8 +181,20 @@ local PREVIEWS: { [string]: () -> () } = {
 		local alien = sample("legendary")
 		State.announced:Fire({ player = (Players.LocalPlayer :: Player).DisplayName, alien = alien.id, rarity = alien.rarity, z = "normal" })
 	end,
+	travelGlimmer = function()
+		TravelFade.out("glimmer_lake")
+		TravelFade.back()
+	end,
+	book = Book.open,
+	pack = Backpack.open,
+	map = StarMap.open,
+	tasks = Tasks.open,
+	settings = SettingsMenu.open,
+	party = function()
+		Celebrate.show({ glyph = "gift", title = "Your gift!", text = "✨ 50  +  🥨 Speedy Snack ×3" })
+	end,
 	travel = function()
-		TravelFade.out()
+		TravelFade.out("pompom_dunes")
 		TravelFade.back()
 	end,
 }

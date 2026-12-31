@@ -4,14 +4,19 @@ signed in to Studio. PERMANENT: only run it for images Jacob has approved by him
   python tools/upload_paints.py --list
   python tools/upload_paints.py SP_MeadowLawn                 one texture
   python tools/upload_paints.py pompom_meadow_day             the six faces of one sky
+  python tools/upload_paints.py icons FOLDER                  menu icons painted by tools/paint/icons.py
 
 Images that already have an id in src/shared/Config/PaintIds.luau are skipped, so a stopped run can go on.
 Afterwards: python tools/sync.py, and list the ids in docs/assets.md.
 """
 
+import base64
 import json
 import re
 import sys
+from pathlib import Path
+
+from PIL import Image
 
 from paint_preview import push_painters
 from sync import ROOT, Studio
@@ -46,6 +51,55 @@ if good then return "OK " .. answer end
 return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpService"):JSONEncode(answer) else tostring(answer))
 """
 
+ICONS = (  # file name; the name in UI/Kit.luau is the same unless ICON_NAMES says otherwise
+    "book backpack tasks settings gift starmap rocket stardust chances treat speedy_snack star_candy moon_cake "
+    "day night bubble_rain aurora lock buddy beamer scanner medal_star"
+).split()
+ICON_NAMES = {"backpack": "pack", "starmap": "map", "medal_star": "star"}
+UPLOAD_ICON = """
+local AssetService, EncodingService = game:GetService("AssetService"), game:GetService("EncodingService")
+local good, answer = pcall(function()
+	local pixels = EncodingService:Base64Decode(buffer.fromstring("%s"))
+	local extent = Vector2.new(%d, %d)
+	assert(buffer.len(pixels) == extent.X * extent.Y * 4, "size")
+	local image = AssetService:CreateEditableImage({ Size = extent })
+	image:WritePixelsBuffer(Vector2.zero, extent, pixels)
+	local content = AssetService:CreatePlatformContentAsync(image, Enum.AssetType.Image, { Name = "StarPals icon %s", Description = "Self-painted for Star Pals" })
+	image:Destroy()
+	return content.Uri
+end)
+if good then return "OK " .. answer end
+return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpService"):JSONEncode(answer) else tostring(answer))
+"""
+
+
+def known_icons() -> dict:
+    text = IDS.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return dict(re.findall(r'^\t(\w+) = "([^"]+)",$', text.partition("PaintIds.icons")[2], re.M))
+
+
+def upload_icons(folder: Path) -> None:
+    ids = known_icons()
+    studio = Studio()
+    try:
+        for file in ICONS:
+            name = ICON_NAMES.get(file, file)
+            if name in ids:
+                print("already there:", name, ids[name])
+                continue
+            picture = Image.open(folder / f"{file}.png").convert("RGBA")
+            answer = studio.run(UPLOAD_ICON % (base64.b64encode(picture.tobytes()).decode(), *picture.size, name))
+            print(name, answer[:300], flush=True)
+            if not answer.startswith("OK "):
+                break  # never retry by itself: a second try could leave a second copy
+            ids[name] = answer[3:].strip()
+            rows = "".join(f'\t{key} = "{uri}",\n' for key, uri in sorted(ids.items()))
+            text = IDS.read_text(encoding="utf-8").replace("\r\n", "\n")
+            text = re.sub(r"PaintIds\.icons = \{.*?\} ::", lambda _: "PaintIds.icons = {\n" + rows + "} ::", text, flags=re.S)
+            IDS.write_text(text, encoding="utf-8", newline="\n")
+    finally:
+        studio.close()
+
 
 def save(ids: dict) -> None:
     textures = "".join(f'\t{name} = "{uri}",\n' for (name, face), uri in sorted(ids.items()) if not face)
@@ -70,6 +124,9 @@ def known() -> dict:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:2] == ["icons"]:
+        upload_icons(Path(sys.argv[2]))
+        return
     ids = known()
     if sys.argv[1:] == ["--list"]:
         print(json.dumps({" ".join(key).strip(): uri for key, uri in ids.items()}, indent=1))

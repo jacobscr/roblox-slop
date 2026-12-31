@@ -47,10 +47,10 @@ local STATS: { [string]: { Stat } } = {
 		{ key = "stat.power", text = function(tier: Types.GearTier): string
 			return "+" .. share((tier.power or 1) - 1)
 		end },
-		-- Half the trust loss counts as twice as calm. The first beamer is the measure, so it shows nothing.
+		-- How much later you may let go. The first beamer is the measure, so it shows nothing.
 		{ key = "stat.gentle", text = function(tier: Types.GearTier): string
-			local calmer = 1 / (tier.drainMult or 1) - 1
-			return if calmer > 0 then "+" .. share(calmer) else ""
+			local more = (tier.grace or 0) / (Gear.byId.beamer.tiers[1].grace or 1) - 1
+			return if more > 0 then "+" .. share(more) else ""
 		end },
 	},
 	scanner = {

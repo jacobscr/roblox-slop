@@ -154,7 +154,8 @@ local function autoWanted(): boolean
 	return State.isAutoCatchUnlocked() and State.getSetting("autoCatch") and not autoPaused
 end
 
-local function scheduleAuto(delaySeconds: number)
+local scheduleAuto: (delaySeconds: number) -> ()
+scheduleAuto = function(delaySeconds: number)
 	autoToken += 1
 	local token = autoToken
 	if not autoWanted() then
@@ -165,6 +166,10 @@ local function scheduleAuto(delaySeconds: number)
 			return
 		end
 		if SpotController.getCurrent() == nil or not isAlive() then
+			return
+		end
+		if InputController.isMenuOpen() then
+			scheduleAuto(AUTO_REST_MIN) -- the player is reading; nothing may need an answer now
 			return
 		end
 		if State.isBackpackFull() then
@@ -699,6 +704,7 @@ function CatchController.start()
 		CatchController.cancel("respawn")
 	end)
 
+	local autoBefore = State.getSetting("autoCatch")
 	State.changed:Connect(function(key: string)
 		if key == "settings" or key == "profile" then
 			InputController.setTapToggle(State.getSetting("tapToggle"))
@@ -706,10 +712,14 @@ function CatchController.start()
 		if key == "backpack" and not State.isBackpackFull() then
 			fullToastShown = false
 		end
-		if key == "settings" then
+		-- Only the switch itself starts a stopped Auto Catch again, not any other setting.
+		local autoOn = State.getSetting("autoCatch")
+		local switched = autoOn ~= autoBefore
+		autoBefore = autoOn
+		if switched then
 			autoPaused = false
 		end
-		if phase == "Idle" and (key == "settings" or key == "profile" or key == "backpack") then
+		if phase == "Idle" and (switched or key == "profile" or key == "backpack") then
 			scheduleAuto(AUTO_REST_MIN)
 		end
 	end)

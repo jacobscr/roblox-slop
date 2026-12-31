@@ -20,7 +20,7 @@ return function(t: any)
 	t.eq(Value.of(caught("razkorn", "normal")), 10000, "mythic")
 	t.eq(Value.of(caught("nobody", "normal")), 0, "unknown species is worth nothing")
 	t.eq(Value.total({ caught("tuftle", "normal"), caught("solmellow", "normal") }), 1508, "total")
-	t.eq(Value.perfectBonus(caught("solmellow", "normal")), 150, "perfect bonus is 10 %")
+	t.eq(Value.perfectBonus(caught("solmellow", "normal")), 225, "perfect bonus is 15 %")
 
 	t.eq(Format.compact(0), "0", "compact 0")
 	t.eq(Format.compact(999), "999", "compact 999")

@@ -3,6 +3,7 @@
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
@@ -219,7 +220,7 @@ local function bindKey()
 	end
 	action.Pressed:Connect(function()
 		local profile = State.getProfile()
-		if profile and next(profile.treats) ~= nil then
+		if profile and next(profile.treats) ~= nil and UserInputService:GetFocusedTextBox() == nil then
 			TreatMenu.toggle()
 		end
 	end)

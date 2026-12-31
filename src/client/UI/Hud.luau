@@ -5,6 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local Conditions = require(Shared.Config.Conditions)
+local Economy = require(Shared.Config.Economy)
 local Strings = require(Shared.Config.Strings)
 local Treats = require(Shared.Config.Treats)
 local Format = require(Shared.Logic.Format)
@@ -59,6 +61,22 @@ local function totalTreats(): number
 	return sum
 end
 
+-- Line under Pip while another player stands close: both have more luck.
+local function startBuddy()
+	local tag, label = Kit.tag(Kit.topStack(), "Buddy", Kit.Color.good, 3)
+	label.TextSize = Kit.TextSize.body
+	label.Text = `{Kit.iconGlyph("buddy")} {Strings.get("hud.buddy", { luck = Format.luck(Economy.luck.buddy) })}`
+	local function draw()
+		tag.Visible = State.isBuddyNear() and State.getSpot() ~= nil
+	end
+	State.changed:Connect(function(key: string)
+		if key == "buddy" or key == "spot" then
+			draw()
+		end
+	end)
+	draw()
+end
+
 function Hud.start()
 	local gui = Kit.screen("Hud", Kit.Order.hud)
 	local root = Kit.box(gui, {
@@ -74,6 +92,7 @@ function Hud.start()
 
 	local values = Kit.box(root, { name = "Values", size = UDim2.new(1, 0, 0, ROW_HEIGHT) })
 	C.list(values, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
+	local sky = newPill(values, "Sky", "", 0)
 	local pack = newPill(values, "Backpack", Kit.iconGlyph("pack"), 1)
 	local stardust = newPill(values, "Stardust", Kit.iconGlyph("stardust"), 2)
 
@@ -147,13 +166,35 @@ function Hud.start()
 	local function drawPack()
 		local full = State.isBackpackFull()
 		local text = Strings.get("pack.count", { count = State.getBackpackCount(), max = State.getBackpackCapacity() })
-		pack.label.Text = if full then `{text} {Strings.get("hud.packFull")}` else text
+		-- The row is short on phones, and the word says it all.
+		pack.label.Text = if not full then text elseif Kit.isSmall() then Strings.get("hud.packFull") else `{text} {Strings.get("hud.packFull")}`
 		pack.label.TextColor3 = if full then Kit.Color.bad else Kit.Color.textHi
 		pack.border.Color = if full then Kit.Color.bad else Kit.Color.ink
 		if full and not wasFull then
 			Kit.bump(pack.motion, 1.2)
 		end
 		wasFull = full
+	end
+
+	-- Day or night and the weather here, each with the time left. Newcomers on phones see it after the tutorial.
+	local skyIcon = sky.root:FindFirstChild("Icon") :: TextLabel
+	local function drawSky()
+		local weatherId, weatherLeft = State.getWeather()
+		local time = Format.time(State.getPhaseLeft())
+		-- One time only, with its picture. A computer has room to say what it means.
+		skyIcon.Text = Kit.iconGlyph(weatherId or (if State.isNight() then "night" else "day"))
+		if weatherId then
+			local left = Format.time(weatherLeft)
+			sky.label.Text = if Kit.isSmall() then left else `{Conditions.weather.byId[weatherId].name} {left}`
+		elseif Kit.isSmall() then
+			sky.label.Text = time
+		else
+			sky.label.Text = Strings.get(if State.isNight() then "hud.dayIn" else "hud.nightIn", { time = time })
+		end
+		sky.border.Color = if weatherId then Conditions.weather.byId[weatherId].color else Kit.Color.ink
+		local step = State.getTutorialStep()
+		local learning = step > 0 and step < 6
+		sky.root.Visible = State.getConditions() ~= nil and not (learning and Kit.isSmall())
 	end
 
 	local function drawTreat()
@@ -184,6 +225,7 @@ function Hud.start()
 
 	local function drawAll()
 		drawVisible()
+		drawSky()
 		drawStardust(false)
 		drawPack()
 		drawTreat()
@@ -197,6 +239,8 @@ function Hud.start()
 			drawStardust(true)
 		elseif key == "backpack" or key == "stats" then
 			drawPack()
+		elseif key == "conditions" or key == "tutorial" or key == "site" then
+			drawSky()
 		elseif key == "treats" or key == "activeTreat" then
 			drawTreat()
 		elseif key == "spot" then
@@ -214,6 +258,13 @@ function Hud.start()
 	end
 	InputController.kindChanged:Connect(drawKey)
 	drawKey()
+	startBuddy()
+	task.spawn(function()
+		while true do
+			drawSky()
+			task.wait(1)
+		end
+	end)
 	drawAll()
 end
 

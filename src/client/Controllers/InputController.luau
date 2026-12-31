@@ -265,6 +265,10 @@ function InputController.pressInteract()
 end
 
 -- Menus call this while they are open, each with its own id. Input for the world pauses meanwhile.
+function InputController.isMenuOpen(): boolean
+	return next(openMenus) ~= nil
+end
+
 function InputController.setMenuOpen(id: string, open: boolean)
 	if open then
 		openMenus[id] = true

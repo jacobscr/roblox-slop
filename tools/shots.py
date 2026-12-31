@@ -1,6 +1,7 @@
 """Screenshots of the running game. Starts and stops the playtest itself, with a fresh test profile.
 
   python tools/shots.py OUT_DIR DEVICE ui      every UI preview           (DEVICE: default or a simulator id such as iphone_14)
+  python tools/shots.py OUT_DIR DEVICE menu[:a,b]   the menus with a well-filled test profile
   python tools/shots.py OUT_DIR DEVICE world   the check shots of docs/welt/pompom_meadow.md
   python tools/shots.py OUT_DIR DEVICE world:night   the same at night (day, night, event)
 """
@@ -14,6 +15,35 @@ from server_plan import CLEAN, HELPERS, PROFILE
 from sync import Studio, push
 
 UI = ["touch", "ready", "full", "curious", "warning", "shy", "line", "new", "legendary", "sell", "upgrade", "odds", "treats", "toasts", "announce"]
+MENU = ["hud", "announce", "companion", "book", "pack", "map", "tasks", "settings", "party", "travel", "travelGlimmer"]
+WINDOWS = {"sell": "Kiosk", "upgrade": "Kiosk", "odds": "Odds", "book": "Book", "pack": "Backpack", "map": "StarMap", "tasks": "Tasks", "settings": "Settings"}
+# A player after about an hour: many species, sizes and variants, one spot complete, one task done, a rare companion.
+SEED = """
+local dev = game.ReplicatedStorage:WaitForChild("DevBridge", 10)
+local Shared = game.ReplicatedStorage.StarPals.Shared
+local Aliens = require(Shared.Config.Aliens)
+local random = Random.new(5)
+local backpack, index = {}, {}
+local sizes = { "normal", "normal", "normal", "big", "tiny", "normal", "giant" }
+for number, alien in Aliens.list do
+	local first = alien.site == "pompom_meadow"
+	if (first and alien.rarity ~= "legendary" and alien.rarity ~= "mythic") or (alien.site == "pompom_dunes" and number % 2 == 0) then
+		index[alien.id] = { n = random:NextInteger(1, 14), best = sizes[number % 7 + 1], sh = number % 5 == 0 or nil, wv = number % 4 == 0 or nil }
+		for copy = 1, 2 do
+			table.insert(backpack, { u = "seed" .. #backpack, a = alien.id, z = sizes[(number * copy) % 7 + 1], sh = (number + copy) % 7 == 0 or nil, wv = (number + copy) % 6 == 0 or nil, t = 1000 + #backpack })
+		end
+	end
+end
+dev:InvokeServer("standAt", "meadow_flowers")
+dev:InvokeServer("gear", "pack", 3) dev:InvokeServer("gear", "rocket", 1) dev:InvokeServer("gear", "beamer", 2)
+dev:InvokeServer("set", "backpack", backpack) dev:InvokeServer("set", "index", index)
+dev:InvokeServer("set", "stardust", 4370) dev:InvokeServer("set", "treats", { star_candy = 3 }) dev:InvokeServer("set", "tutorial", 6)
+dev:InvokeServer("set", "stats", { catches = 17, flees = 2, playtime = 1000, sold = 9 })
+dev:InvokeServer("set", "gift", { nextAt = 1000 + 263, day = 0, count = 1 })
+local day = math.floor(workspace:GetServerTimeNow() / 86400)
+dev:InvokeServer("set", "quests", { day = day, list = { { id = "catch_20", progress = 17, claimed = false }, { id = "rare_3", progress = 3, claimed = false }, { id = "sell_20", progress = 20, claimed = true } } })
+return "seeded " .. #backpack
+"""
 CAMERAS = {
     "arrival": ([-1.5, 9.5, 91.9], [8, 14, 0]),
     "pond": ([29, 8, -13], [66, 2, -23]),
@@ -59,7 +89,7 @@ def main() -> None:
     folder, device, (kind, _, option) = Path(sys.argv[1]), sys.argv[2], sys.argv[3].partition(":")
     folder.mkdir(parents=True, exist_ok=True)
     studio = Studio()
-    camera = Camera(studio, folder, f"{kind}{option if kind != 'ui' else ''}_{device}")
+    camera = Camera(studio, folder, f"{kind}{option if kind == 'world' else ''}_{device}")
     client = lambda code: studio.run(code, "Client", 60)
     try:
         push(studio, HELPERS, [])
@@ -68,7 +98,23 @@ def main() -> None:
         studio.call("start_stop_play", {"is_start": True, "studio_id": studio.studio_id})
         time.sleep(9)
         bridge = 'local dev = game.ReplicatedStorage:WaitForChild("DevBridge", 10) '
-        if kind == "ui":
+        if kind == "menu":
+            print(client(SEED))
+            time.sleep(1.5)
+            if device != "default":
+                client(bridge + 'dev:InvokeServer("sky", 60)')  # weather makes the HUD row longest
+                time.sleep(2)
+            for name in option.split(",") if option else MENU:
+                if name == "companion":
+                    client('game.ReplicatedStorage:WaitForChild("DevClient"):Invoke("call", "Net", "fire", "Companion.Set", "seed7") task.wait(2)')
+                elif name != "hud":
+                    client(f'game.Players.LocalPlayer.PlayerGui:SetAttribute("StarPalsPreview", "{name}")')
+                time.sleep(0.9 if name in ("party", "travel", "travelGlimmer") else 1.6)
+                camera.shoot(name)
+                if name in WINDOWS:
+                    client(f'game.ReplicatedStorage:WaitForChild("DevClient"):Invoke("call", "UI/Windows", "close", "{WINDOWS[name]}")')
+                time.sleep(2.6 if name in ("party", "travel", "travelGlimmer") else 0.5)
+        elif kind == "ui":
             camera.shoot("start")
             client(bridge + 'dev:InvokeServer("standAt", "meadow_flowers") dev:InvokeServer("fill", 5) dev:InvokeServer("fill", 2, "noctulip") dev:InvokeServer("set", "stardust", 740) dev:InvokeServer("set", "treats", { star_candy = 3 }) dev:InvokeServer("set", "tutorial", 6)')
             time.sleep(1.5)
@@ -77,8 +123,8 @@ def main() -> None:
                 time.sleep(3.4 if name in ("new", "legendary") else 1.3)
                 camera.shoot(name)
                 client('game.Players.LocalPlayer.PlayerGui:SetAttribute("StarPalsPreview", "off")')
-                if name in ("sell", "upgrade", "odds"):
-                    client(f'game.ReplicatedStorage:WaitForChild("DevClient"):Invoke("call", "UI/Windows", "close", "{"Odds" if name == "odds" else "Kiosk"}")')
+                if name in WINDOWS:
+                    client(f'game.ReplicatedStorage:WaitForChild("DevClient"):Invoke("call", "UI/Windows", "close", "{WINDOWS[name]}")')
                 time.sleep(0.6 if name not in ("new", "legendary") else 2.5)
         else:
             client(bridge + f'dev:InvokeServer("sky", {SKY[option or "day"]})')

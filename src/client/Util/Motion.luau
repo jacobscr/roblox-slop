@@ -6,8 +6,14 @@ local GuiService = game:GetService("GuiService")
 
 local Motion = {}
 
+local wanted = false -- the setting of our own menu
+
 function Motion.isReduced(): boolean
-	return GuiService.ReducedMotionEnabled
+	return wanted or GuiService.ReducedMotionEnabled
+end
+
+function Motion.setReduced(on: boolean)
+	wanted = on
 end
 
 -- Offset to apply on the right side of a standing pivot. amount 1 = normal, more = livelier.
