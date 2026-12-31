@@ -30,7 +30,8 @@ local simulator = game:GetService("StudioDeviceSimulatorService")
 if "%s" == "default" then
 	if simulator:GetDeviceAsync() ~= "default" then simulator:StopSimulationAsync() end
 else
-	simulator:SetDeviceAsync("%s") task.wait(0.3) simulator:SetOrientationAsync(Enum.ScreenOrientation.LandscapeRight)
+	simulator:SetDeviceAsync("%s") task.wait(0.3)
+	pcall(function() simulator:SetOrientationAsync(Enum.ScreenOrientation.LandscapeRight) end) -- desktops have none
 end
 task.wait(0.3)
 return simulator:GetDeviceAsync()
@@ -58,7 +59,7 @@ def main() -> None:
     folder, device, (kind, _, option) = Path(sys.argv[1]), sys.argv[2], sys.argv[3].partition(":")
     folder.mkdir(parents=True, exist_ok=True)
     studio = Studio()
-    camera = Camera(studio, folder, f"{kind}{option}_{device}")
+    camera = Camera(studio, folder, f"{kind}{option if kind != 'ui' else ''}_{device}")
     client = lambda code: studio.run(code, "Client", 60)
     try:
         push(studio, HELPERS, [])

@@ -4,10 +4,10 @@
 -- and hides the backdrops of the other sites.
 --
 -- Optional data: Sites.lighting[key].event (without it the look is derived from day or night).
--- Skies: the server paints one per site and mood into ReplicatedStorage.StarPalsSkies (PaintService). They arrive
--- a few seconds after the server started; until then, or if painting is not allowed, the default sky shows.
+-- Skies: Config/PaintIds holds six images per site and mood. A site without them shows the default sky.
 
 local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Conditions = require(Shared.Config.Conditions)
+local PaintIds = require(Shared.Config.PaintIds)
 local Sites = require(Shared.Config.Sites)
 
 local State = require(script.Parent.Parent.State)
@@ -27,7 +28,6 @@ local BACKDROP_TAG = "SP_Backdrop"
 local WEATHER_TINT = 0.12
 local WEATHER_AIR = 0.25
 
-local SKY_FOLDER = "StarPalsSkies"
 local FACES = { "Back", "Down", "Front", "Left", "Right", "Up" }
 
 local LightingController = {}
@@ -104,24 +104,19 @@ local function apply(instance: Instance, goals: { [string]: any }, seconds: numb
 	tween:Play()
 end
 
-local wantedSky = "" -- "<lighting>_<mood>"
-local skyFolder: Instance? = nil
-
-local function paintedSky(lighting: string, moodName: string): Sky?
-	local found = skyFolder and skyFolder:FindFirstChild(`{lighting}_{moodName}`)
-	return if found and found:IsA("Sky") then found else nil
+local function paintedSky(lighting: string, moodName: string): PaintIds.Faces?
+	return PaintIds.skies[`{lighting}_{moodName}`]
 end
 
 -- Falls back from event to day, and from a site without a painted sky to the default one.
 local function setSky(lighting: string, moodName: string, stars: number)
-	wantedSky = `{lighting}_{moodName}`
 	local painted = paintedSky(lighting, moodName) or (if moodName == "event" then paintedSky(lighting, "day") else nil)
 	sky.StarCount = if painted then 0 else math.floor(stars) -- the painted skies bring their own stars
 	sky.SunAngularSize = if painted and moodName == "night" then 0 else 9
 	for _, face in FACES do
 		local property = `Skybox{face}Content`
 		if painted then
-			(sky :: any)[property] = (painted :: any)[property]
+			(sky :: any)[property] = Content.fromUri(painted[face])
 		else
 			sky:ResetPropertyToDefault(property)
 		end
@@ -129,29 +124,24 @@ local function setSky(lighting: string, moodName: string, stars: number)
 end
 
 local refresh: () -> ()
+local loadedFor: { [string]: boolean } = {}
 
--- The folder is replaced when the server starts painting, and fills up afterwards.
-local function watchSkies()
-	-- Shows the mood again with everything that belongs to the painted sky, its clock time included.
-	local function arrived(child: Instance)
-		if child.Name == wantedSky and shownKey ~= "" then
-			shownKey = ""
-			refresh()
+-- The other moods of a site load in the background, so the sky does not flash when the evening comes.
+local function preload(lighting: string)
+	if loadedFor[lighting] then
+		return
+	end
+	loadedFor[lighting] = true
+	local images: { string } = {}
+	for _, moodName in { "day", "night", "event" } do
+		for _, image in paintedSky(lighting, moodName) or {} do
+			table.insert(images, image)
 		end
 	end
-	local function adopt(folder: Instance)
-		if folder.Name == SKY_FOLDER then
-			skyFolder = folder
-			folder.ChildAdded:Connect(arrived)
-			for _, child in folder:GetChildren() do
-				arrived(child)
-			end
-		end
-	end
-	ReplicatedStorage.ChildAdded:Connect(adopt)
-	local present = ReplicatedStorage:FindFirstChild(SKY_FOLDER)
-	if present then
-		adopt(present)
+	if #images > 0 then
+		task.spawn(function()
+			ContentProvider:PreloadAsync(images :: any)
+		end)
 	end
 end
 
@@ -242,6 +232,7 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		end)
 	end
 
+	preload(site.lighting)
 	mood = { site = siteId, night = night, weather = weatherId, aurora = aurora }
 	LightingController.moodChanged:Fire(mood)
 end
@@ -314,7 +305,6 @@ function LightingController.start()
 	end
 	started = true
 	createChildren()
-	watchSkies()
 	State.changed:Connect(function(key: string)
 		if key == "site" or key == "conditions" or key == "profile" then
 			refresh()

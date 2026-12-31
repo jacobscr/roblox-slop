@@ -3,7 +3,7 @@
 --!optimize 2
 -- Paints the seamless ground textures of Config/Paints: soft cartoon lawn, path and layered cliff.
 
-local Paints = require(script.Parent.Config.Paints)
+local Paints = require(script.Parent.Paints)
 
 local TexturePainter = {}
 
@@ -68,14 +68,21 @@ function TexturePainter.paint(texture: Paints.Texture, size: number): buffer
 			local u, v = column / size, row / size
 			local value
 			if texture.style == "cliff" then
-				-- wavy layers, 5 per tile
+				-- wavy layers, 3 per tile, each with a crisp lower edge
 				local wave = (tiled(u, v, 4, seed) - 0.5) * 0.16 + (tiled(u, v, 12, seed + 1) - 0.5) * 0.03
-				local layer = ((v + wave) * 5) % 1
-				value = 0.5 + (smooth(0, 0.14, layer) - smooth(0.62, 1, layer)) * 0.42 - 0.2
+				local layer = ((v + wave) * 3) % 1
+				value = 0.5 + (smooth(0, 0.14, layer) - smooth(0.86, 1, layer)) * 0.42 - 0.2
 				value += (tiled(u, v, 8, seed + 2) - 0.5) * 0.25
+			elseif texture.style == "lawn" then
+				-- the patches are bent, so nobody sees the square lattice
+				local wu, wv = (tiled(u, v, 6, seed + 4) - 0.5) * 0.1, (tiled(u, v, 6, seed + 5) - 0.5) * 0.1
+				value = tiled((u + wu) % 1, (v + wv) % 1, 5, seed) * 0.45
+					+ tiled((u + wv) % 1, (v + wu) % 1, 8, seed + 1) * 0.35
+					+ tiled(u, v, 24, seed + 2) * 0.2
+				value = 0.5 + (smooth(0.42, 0.58, value) - 0.5) * 0.34
 			else
 				value = tiled(u, v, 4, seed) * 0.62 + tiled(u, v, 9, seed + 1) * 0.28 + tiled(u, v, 24, seed + 2) * 0.1
-				value = 0.5 + (smooth(0.36, 0.64, value) - 0.5) * 0.7
+				value = 0.5 + (smooth(0.38, 0.62, value) - 0.5) * 0.26
 			end
 			local from, to, t = dark, base, value * 2
 			if value > 0.5 then
@@ -93,41 +100,58 @@ function TexturePainter.paint(texture: Paints.Texture, size: number): buffer
 		end
 	end
 
-	-- 2. a few hand-drawn looking marks, wrapped around the edges
+	-- 2. hand-drawn looking marks, wrapped around the edges
 	local rng = Random.new(seed)
-	local marks: { Mark } = {}
-	if texture.style == "lawn" then
-		marks = scatter(rng, 46, 0.018, 0.032)
-	elseif texture.style == "path" then
-		marks = scatter(rng, 22, 0.012, 0.034)
+	local function deeper(factor: number): Color3
+		return Color3.new(dark.R * factor, dark.G * factor, dark.B * factor)
 	end
-	for _, mark in marks do
-		local px, py, reach = mark.x * size, mark.y * size, mark.size * size
-		local color = if mark.light then light else dark
-		local extent = math.ceil(reach) + 1
-		for dy = -extent, extent do
-			for dx = -extent, extent do
-				local a = 0
-				if texture.style == "lawn" then
-					-- three short blades that meet at the bottom
+	local function plot(px: number, py: number, dx: number, dy: number, color: Color3, a: number)
+		if a > 0.01 then
+			local x, y = math.floor(px + dx) % size, math.floor(py + dy) % size
+			blend((y * size + x) * 4, color, a)
+		end
+	end
+	if texture.style == "lawn" then
+		local tuftDark = deeper(0.94)
+		for index, mark in scatter(rng, 130, 0.016, 0.03) do
+			local px, py, reach = mark.x * size, mark.y * size, mark.size * size
+			local color = if mark.light then light else tuftDark
+			local extent = math.ceil(reach) + 1
+			for dy = -extent, extent do
+				local t = (reach * 0.8 - dy) / (reach * 1.6) -- 0 bottom, 1 tip
+				for dx = -extent, extent do
+					local a = 0
 					for blade = -1, 1 do
-						local t = (reach * 0.8 - dy) / (reach * 1.6) -- 0 bottom, 1 tip
-						if t >= 0 and t <= 1 then
-							local tall = if blade == 0 then 1 else 0.72
-							local line = blade * reach * 0.62 * t + mark.turn * reach * t
-							local half = reach * 0.17 * (1 - t / tall)
+						local q = t / (if blade == 0 then 1 else 0.72)
+						if q >= 0 and q <= 1 then
+							local line = blade * reach * (0.1 + 0.55 * t) + mark.turn * reach * t
+							local half = reach * 0.17 * math.sqrt(1 - q) * (0.55 + 0.45 * smooth(0, 0.35, q))
 							a = math.max(a, 1 - smooth(half - 0.7, half + 0.7, math.abs(dx - line)))
 						end
 					end
-					a *= 0.6
-				else
-					-- flat round pebbles
-					local ex, ey = dx, dy * 1.35
-					a = (1 - smooth(reach * 0.8 - 1, reach * 0.8 + 1, math.sqrt(ex * ex + ey * ey))) * 0.7
+					plot(px, py, dx, dy, color, a * 0.75 * smooth(0, 0.12, t))
 				end
-				if a > 0.01 then
-					local x, y = math.floor(px + dx) % size, math.floor(py + dy) % size
-					blend((y * size + x) * 4, color, a)
+			end
+			if index % 40 == 0 then
+				task.wait()
+			end
+		end
+	elseif texture.style == "path" then
+		-- flat round pebbles: a darker foot, and the same disc moved up a little as its top
+		local foot = deeper(0.84)
+		for _, mark in scatter(rng, 70, 0, 1) do
+			local px, py = mark.x * size, mark.y * size
+			local reach = (0.009 + 0.026 * mark.size ^ 2) * size
+			local extent = math.ceil(reach) + 1
+			local function disc(dx: number, dy: number): number
+				local ey = dy * 1.35
+				return 1 - smooth(reach * 0.8 - 1, reach * 0.8 + 1, math.sqrt(dx * dx + ey * ey))
+			end
+			for dy = -extent, extent do
+				for dx = -extent, extent do
+					local a = disc(dx, dy)
+					plot(px, py, dx, dy, foot, a * 0.8)
+					plot(px, py, dx, dy, if mark.light then light else base, math.min(a, disc(dx, dy + 0.16 * reach)) * 0.9)
 				end
 			end
 		end

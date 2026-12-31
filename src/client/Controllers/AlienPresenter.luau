@@ -45,6 +45,7 @@ local NOTICE_TIME = 0.45 -- "!" this long before the alien appears
 local RUSTLE_EVERY = 1.1
 local REVEAL_TIME = 0.55
 local REVEAL_TIME_QUICK = 0.25
+local REVEAL_STAY = 0.8 -- share of the suspense added to the reveal, so rare aliens can be looked at
 local SHRINK_TIME = 0.2
 local FLIGHT_TIME = 0.45
 local LEAVE_TIME = 0.35
@@ -744,6 +745,10 @@ local function updateTreat(rig: Rig)
 end
 
 local revealColor = WHITE
+local suspense = 0 -- of the running reveal
+local sparkAt = 0
+local shownSuspense = 0 -- kept for the reveal after the tremble
+local showId = 0 -- counts throws, so a waiting reveal knows it is out of date
 
 local function updateMode(rig: Rig)
 	if mode == "treat" then
@@ -752,9 +757,20 @@ local function updateMode(rig: Rig)
 		poseAlien(rig, 0)
 	elseif mode == "celebrate" then
 		-- Still a silhouette: the server has not told the species yet.
-		poseAlien(rig, if calm then 0 else math.abs(math.sin(modeTime * 9)) * 0.7)
+		if suspense > 0 then
+			-- Trembles faster and faster, with sparks in the colour of what is coming.
+			local heat = math.clamp(modeTime / suspense, 0, 1)
+			poseAlien(rig, if calm then 0 else math.sin(modeTime * (30 + heat * 30)) * 0.05 * (1 + heat * 2))
+			size.target = 1 - heat * 0.14
+			if modeTime >= sparkAt then
+				sparkAt = modeTime + 0.16 - heat * 0.1
+				rig.sparkle:Emit(amount(2 + math.floor(heat * 4)))
+			end
+		else
+			poseAlien(rig, if calm then 0 else math.abs(math.sin(modeTime * 9)) * 0.7)
+		end
 	elseif mode == "reveal" then
-		local time = if quickMode then REVEAL_TIME_QUICK else REVEAL_TIME
+		local time = if quickMode then REVEAL_TIME_QUICK else REVEAL_TIME + shownSuspense * REVEAL_STAY
 		poseAlien(rig, if calm then 0 else math.abs(math.sin(modeTime * 11)) * 1.1)
 		if modeTime >= time then
 			setMode("capture")
@@ -831,6 +847,8 @@ local function clear()
 	dropBeam(rig)
 	removeAlien(rig)
 	luring = false
+	suspense = 0
+	showId += 1
 	setMode("none")
 end
 
@@ -1041,19 +1059,32 @@ local function onCaught(info: CatchController.CatchInfo)
 		shiny = info.caught.sh == true,
 		weatherVariant = if info.caught.wv and site then site.weather else nil,
 	})
-	if mode ~= "celebrate" then
+	local wanted, id = info.suspense, showId
+	if wanted > 0 and mode == "celebrate" then
+		suspense = wanted
+		sparkAt = 0
+		modeTime = 0
+		rig.sparkle.Color = ColorSequence.new(rarity.color, WHITE)
+		AudioController.haptic("warning")
+		task.wait(wanted)
+	end
+	if id == showId then
+		suspense = 0
+		shownSuspense = wanted
+	end
+	if mode ~= "celebrate" or id ~= showId then
 		real.model:Destroy() -- building yielded and something newer started
 		return
 	end
 	useModel(rig, real, false, rarity.color)
 	motionId = alien.look.motion
 	revealColor = rarity.color
-	size.value = 0.8
+	size.value = if wanted > 0 then 0.55 else 0.8 -- pops out of the crouch
 	size.target = 1
 	rig.emote.Enabled = false
 	setMode("reveal")
 	poseAlien(rig, 0)
-	rig.sparkle:Emit(amount(14))
+	rig.sparkle:Emit(amount(14 + math.floor(wanted * 30)))
 	if not info.quick then
 		AudioController.play(AudioController.rarityCue(alien.rarity))
 	end

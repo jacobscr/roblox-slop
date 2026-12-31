@@ -2,6 +2,25 @@
 
 Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 
+## 31.12.2026, Etappe 2
+- **Selbst gemalte Bilder brauchen im laufenden Spiel eine Erlaubnis.** `EditableImage` geht im Bearbeitungsmodus sofort, im Playtest und im
+  veröffentlichten Spiel erst mit „Enable Mesh / Image APIs“. Vorher im Playtest prüfen, nicht nur in der Vorschau. Inhalte aus
+  `CreateDataModelContentAsync` werden nicht mit dem Place gespeichert.
+- **Ein Himmel, der aus der Blickrichtung berechnet wird, hat keine Nähte.** Lage der Würfelseiten: Front = -Z, Left = +X, Back = +Z, Right = -X,
+  oben: Bildoberkante zeigt nach +X, linker Rand nach +Z. Roblox dunkelt den Himmel nachts ab, darum unter gemaltem Nachthimmel `ClockTime 15`.
+- **Der Materialgenerator war heute kaputt** (`MaterialGenTool:232`, auch bei der einfachsten Anfrage). Nicht wiederholen, anderen Weg nehmen.
+- **Ein dauerhafter Upload braucht Jacobs eigene Worte zu genau diesem Schritt.** Ein Brief des Kopfes, der ihn zitiert, reicht nicht.
+- **Vereinigte Formen (`GeometryService`) sparen Teile und machen runde Kanten:** ein Baum ist ein Teil statt vier. Kugeln darin kosten je rund 400 Dreiecke,
+  Zylinder deutlich weniger. Eine fertige Vereinigung lässt sich ungleichmäßig strecken.
+- **Erst das Tonmodell, dann Farbe.** Einfarbig sieht man sofort, was kantig, dünn oder leer ist (`tools/asset_sheet.py`).
+- **Kritiker brauchen Bilder UND Quelltext.** Dann nennen sie Datei, Zeile und Zahl, und die Liste lässt sich direkt abarbeiten.
+- **Auto-Fang des echten Clients stört Server-Tests.** Vor jedem Test einen offenen Fang abwarten.
+- **Ein `ProximityPrompt` reagiert erst, wenn er sichtbar ist.** Im Test nach dem Hinlaufen gut eine Sekunde warten.
+- **Die gezeichnete Bodenoberfläche liegt immer 2 Studs über der geschriebenen Füllhöhe.** `Terrain.Decoration` aus, sonst verdeckt hohes Gras die Ringe.
+- **Boden je Ort in eigenen Slots** (`Terrain:SetMaterialSlot`), sonst färbt ein Ort den anderen um.
+- **Es gibt hier keinen Luau-Prüfer.** Skripte von Helfern sofort in Studio laufen lassen, bevor darauf aufgebaut wird.
+- **Töne aus dem Store sind oft Kopien.** Nur Roblox-eigene oder klar freie nehmen, IDs in `docs/assets.md`.
+
 ## 31.12.2026, Etappe 1
 - **`execute_luau` hat eigene Modul-Kopien.** Im Playtest nie `NetPort` oder `DataPort` damit laden, das legt Remotes doppelt an.
   Besser ein kurzes Probe-Skript einspielen und danach wieder entfernen.

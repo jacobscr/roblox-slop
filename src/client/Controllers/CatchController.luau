@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Economy = require(Shared.Config.Economy)
+local Aliens = require(Shared.Config.Aliens)
 local Rarities = require(Shared.Config.Rarities)
 local CatchSim = require(Shared.Logic.CatchSim)
 local Value = require(Shared.Logic.Value)
@@ -49,6 +50,7 @@ export type CatchInfo = {
 	bonus: number, -- Stardust paid at once for a perfect catch, 0 otherwise
 	quick: boolean,
 	auto: boolean,
+	suspense: number, -- seconds the silhouette still trembles before it shows itself; the card waits as long
 }
 
 type Catch = {
@@ -79,6 +81,7 @@ local AUTO_REACTION = 0.2 -- auto catch lets go this late: inside every grace pe
 local AUTO_GREET = 0.5
 local SKIP_AFTER = 0.35 -- the result is visible at least this long before a press skips it
 local NEW_SPECIES_TIME = 2.5 -- auto catch leaves time for the reveal card
+local SUSPENSE = { 0, 0, 0.3, 0.5, 0.8, 1.1 } -- by rarity order
 local MAX_EARLY_RETRIES = 2
 local MAX_EARLY_WAIT = 5
 local AUTO_REST_MIN = 0.8
@@ -238,8 +241,11 @@ local function settle(catch: Catch, reply: Request.Reply, perfect: boolean)
 	if type(reply.perfect) == "boolean" then
 		perfect = reply.perfect
 	end
+	local alien = Aliens.byId[caught.a]
+	local rarity = alien and Rarities.byId[alien.rarity]
+	local suspense = if catch.quick or rarity == nil then 0 else SUSPENSE[rarity.order] or 0
 	catch.settled = true
-	catch.settledAt = os.clock()
+	catch.settledAt = os.clock() + suspense -- a press cannot skip the surprise itself
 	CatchController.result:Fire({
 		catchId = catch.id,
 		spotId = catch.spotId,
@@ -253,13 +259,14 @@ local function settle(catch: Catch, reply: Request.Reply, perfect: boolean)
 			else (if perfect then Value.perfectBonus(caught) else 0),
 		quick = catch.quick,
 		auto = catch.auto,
+		suspense = suspense,
 	})
 
 	local wait = if catch.quick then Economy.quickCatch.resultTime else Economy.catch.resultTime
 	if catch.auto and reply.isNew == true then
 		wait = NEW_SPECIES_TIME
 	end
-	task.wait(wait)
+	task.wait(wait + suspense * 2) -- rarer aliens also stay a little longer
 	if current == catch then
 		toIdle(catch, "done")
 	end

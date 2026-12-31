@@ -15,7 +15,10 @@ local function round(id, mode)
 	dev:Invoke("log")
 	debug("next", id, "normal")
 	local before = debug("get")
-	dev:Invoke("lure")
+	if dev:Invoke("lure") == "Idle" then
+		task.wait(0.4) -- the first press only closed the reveal card
+		dev:Invoke("lure")
+	end
 	local t = os.clock()
 	repeat
 		task.wait(0.2)

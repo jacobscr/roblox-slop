@@ -13,6 +13,7 @@ local Controllers = StarPals:WaitForChild("Controllers")
 local Catch = require(Controllers:WaitForChild("CatchController"))
 local Input = require(Controllers:WaitForChild("InputController"))
 local State = require(StarPals:WaitForChild("State"))
+local Menus = require(StarPals:WaitForChild("UI"):WaitForChild("Menus"))
 
 local pilot = "off"
 local log = {}
@@ -57,6 +58,11 @@ local actions = {
 		return pilot
 	end,
 	lure = function()
+		-- An open reveal card takes the press first; a player taps it away, here it closes by itself.
+		local limit = os.clock() + 8
+		while Menus.isAnyOpen() and os.clock() < limit do
+			task.wait(0.1)
+		end
 		Input.pressPrimary(true)
 		task.wait(0.05)
 		Input.pressPrimary(false)

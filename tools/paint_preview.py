@@ -7,7 +7,7 @@
 
 import sys
 
-from sync import Studio
+from sync import ROOT, Studio, push, read
 
 CLEAN = """
 local L, S = game:GetService("Lighting"), game:GetService("ServerStorage")
@@ -19,11 +19,10 @@ end
 return "clean"
 """
 PAINT = """
-local shared = game.ReplicatedStorage.StarPals.Shared:Clone()
-shared.Name = "PaintRun" shared.Parent = game.ServerStorage
+local shared = game.ServerStorage.PaintRun
 local good, message = xpcall(function()
 	local began = os.clock()
-	local Paints, Sky, Tex = require(shared.Config.Paints), require(shared.SkyPainter), require(shared.TexturePainter)
+	local Paints, Sky, Tex = require(shared.Paints), require(shared.SkyPainter), require(shared.TexturePainter)
 	local out = {}
 	for name, texture in Paints.textures do
 		local variant = game:GetService("MaterialService"):FindFirstChild(name)
@@ -47,12 +46,23 @@ return tostring(message)
 """
 
 
+
+def push_painters(studio: Studio) -> None:
+    """Into ServerStorage.PaintRun. Whoever calls this destroys the folder again."""
+    studio.run('local old = game.ServerStorage:FindFirstChild("PaintRun") if old then old:Destroy() end')
+    push(studio, [
+        {"path": ["ServerStorage", "PaintRun", name], "class": "ModuleScript", "source": read(ROOT / "tools" / "paint" / f"{name}.luau")}
+        for name in ("Paints", "SkyPainter", "TexturePainter")
+    ], [])
+
+
 def main() -> None:
     studio = Studio()
     try:
         if "--clean" in sys.argv:
             print(studio.run(CLEAN))
         else:
+            push_painters(studio)
             site, mood = (sys.argv[1:3] + ["", ""])[:2]
             print(studio.run(PAINT % (site, site, mood, mood)))
     finally:
