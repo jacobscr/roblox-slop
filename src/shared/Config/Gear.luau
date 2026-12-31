@@ -43,7 +43,7 @@ local list: { Types.GearLine } = {
 	},
 	{
 		id = "pack",
-		name = "Pack",
+		name = "Bag",
 		blurb = "Room for more aliens.",
 		maxTier = 5,
 		tiers = {

@@ -25,7 +25,7 @@ local SECONDS_PER_DAY = 86400
 
 local Tasks = {}
 
-type Row = { root: Frame, title: TextLabel, bar: any, reward: TextLabel, button: any, id: string }
+type Row = { root: Frame, title: TextLabel, bar: any, reward: TextLabel, button: any, check: TextLabel, id: string }
 
 local window: Windows.Window? = nil
 local giftNote: TextLabel? = nil
@@ -86,12 +86,12 @@ local function claimGift()
 			State.showError(reply.error)
 			return
 		end
-		local text = `{Kit.price(reply.amount or 0)}`
+		local items = { { glyph = "stardust", text = Format.commas(reply.amount or 0) } }
 		local treat = if reply.treat then Treats.byId[reply.treat] else nil
 		if treat then
-			text ..= `  +  {Kit.iconGlyph(treat.id)} {treat.name} ×{reply.count}`
+			table.insert(items, { glyph = treat.id, text = `{treat.name} ×{reply.count}` })
 		end
-		Celebrate.show({ glyph = "gift", title = Strings.get("gift.yours"), text = text })
+		Celebrate.show({ glyph = "gift", title = Strings.get("gift.yours"), items = items })
 	end)
 end
 
@@ -99,7 +99,7 @@ local function claimQuest(id: string)
 	send(function()
 		local reply = Request.call("Quest.Claim", id)
 		if reply.ok then
-			Celebrate.show({ glyph = "star", title = Strings.get("quest.doneShort"), text = `+{Kit.price(reply.amount or 0)}` })
+			Celebrate.show({ glyph = "star", title = Strings.get("quest.doneShort"), items = { { glyph = "stardust", text = `+{Format.commas(reply.amount or 0)}` } } })
 		else
 			State.showError(reply.error)
 		end
@@ -169,7 +169,7 @@ local function newRow(parent: Instance, name: string, order: number, onClaim: ()
 end
 
 -- One picture per kind of task.
-local KIND_GLYPH: { [string]: string } = { catch = "beamer", rare = "star", big = "scanner", sell = "stardust", perfect = "chances", night = "night" }
+local KIND_GLYPH: { [string]: string } = { catch = "beamer", rare = "drop", big = "scanner", sell = "stardust", perfect = "chances", night = "night" }
 
 local function drawRow(row: Row, quest: Types.QuestProgress)
 	local def = Economy.quests.byId[quest.id]
@@ -185,6 +185,12 @@ local function drawRow(row: Row, quest: Types.QuestProgress)
 		icon.Text = Kit.iconGlyph(KIND_GLYPH[def.kind] or "star")
 	end
 	local ready = done and not quest.claimed
+	-- A finished one steps back behind a green tick, so it never looks like a task that is still going.
+	row.check.Visible = quest.claimed
+	row.button.root.Visible = not quest.claimed
+	row.root.BackgroundTransparency = if quest.claimed then 0.5 else 0
+	row.title.TextTransparency = if quest.claimed then 0.35 else 0
+	row.reward.TextTransparency = if quest.claimed then 0.5 else 0
 	row.button.setText(Strings.get(if quest.claimed then "quest.claimed" elseif done then "book.claim" else "quest.going"))
 	row.button.setRole(if ready and not waiting then "go" else "locked")
 	row.button.setEnabled(ready and not waiting)
@@ -250,7 +256,7 @@ local function build()
 		onChanged = function() end,
 	})
 	window = created
-	footer = Windows.headerPill(created, "⏰", 236, -3)
+	footer = Windows.headerPill(created, Kit.iconGlyph("clock"), 236, -3)
 	footer.TextSize = 19
 	Windows.shortenTitle(created, 236 + 52 + 20)
 	local icon = created.header:FindFirstChild("Icon_kiosk", true)
@@ -262,8 +268,7 @@ local function build()
 	local list = Kit.scroller(created.body, "List")
 	local root, title, bar, reward, button = newRow(list, "Gift", 0, claimGift)
 	giftNote, giftBar, giftButton = title, bar, button
-	reward.Text = ""
-	title.Size = UDim2.new(1, -(CLAIM_WIDTH + 96), 0, 27)
+	reward.Text = Strings.get("gift.inside", { glyph = Kit.iconGlyph("stardust") })
 	local glyph = root:FindFirstChild("Icon", true)
 	if glyph and glyph:IsA("TextLabel") then
 		glyph.Text = Kit.iconGlyph("gift")
@@ -273,7 +278,10 @@ local function build()
 		local rowRoot, rowTitle, rowBar, rowReward, rowButton = newRow(list, "Task" .. index, index, function()
 			claimQuest(row.id)
 		end)
-		row = { root = rowRoot, title = rowTitle, bar = rowBar, reward = rowReward, button = rowButton, id = "" }
+		local check = Kit.glyph(rowButton.root.Parent, "Check", Kit.iconGlyph("check"), 40)
+		check.AnchorPoint = Vector2.new(0.5, 0.5)
+		check.Position = UDim2.new(1, -(10 + CLAIM_WIDTH / 2), 0.5, 0)
+		row = { root = rowRoot, title = rowTitle, bar = rowBar, reward = rowReward, button = rowButton, check = check, id = "" }
 		rows[index] = row
 	end
 end

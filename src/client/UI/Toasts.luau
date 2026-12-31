@@ -233,7 +233,7 @@ local function startBanner()
 			local alien = Aliens.byId[info.alien]
 			local rarity = Rarities.byId[info.rarity]
 			if alien and rarity then
-				thumb.show(alien, State.isKnown(alien.id))
+				thumb.show(alien, true) -- the line names it anyway
 				label.Text = Strings.get("announce." .. rarity.id, { player = info.player, name = alien.name })
 				border.Color = rarity.color
 				root.Visible = true

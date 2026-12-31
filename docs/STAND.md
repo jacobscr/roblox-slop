@@ -1,6 +1,6 @@
 # Stand
 
-Zuletzt aktualisiert: 31.12.2026, 20:25 (Wien), von Jacobs PC (Etappe 2 gebaut, wartet auf Jacobs Probespiel).
+Zuletzt aktualisiert: 31.12.2026, 21:45 (Wien), von Jacobs PC (Etappe 3a fertig).
 
 ## Fertig
 - Recherche: Fisch und Fangmechanik, UI-Regeln, KI-Arbeitsweise, @momentumcash, Geräte-Inventar (`docs/recherche/`).
@@ -41,22 +41,29 @@ aber noch nicht neu gezählt.
   356.330 Dreiecke. Die Randwände wurden in der dritten Fassung geprüft und seither nicht verändert.
 - **Bilder:** `docs/bilder/meadow-1` bis `meadow-4` (Tag, Teich, Nacht, Blasenregen), `ui-fang`, `ui-karte`, `ui-kiosk`, `ui-handy`.
 
-## Etappe 3a: Minispiel, Menüs, Systeme (in Arbeit)
+## Etappe 3a: Minispiel, Menüs, Systeme (fertig)
 - **Minispiel nachgeschärft** (Tabelle in `docs/TECHNIK.md`, Abschnitt 13). Nie loslassen klappt bei Episch zu 64, 71, 82, 90, 100, 100 % (Beamer 0 bis 5),
   bei Legendär zu 0, 0, 0, 0, 50, 92 %, bei Mythisch nie. Perfekt-Bonus 15 %. Hilfe nach zwei Fluchten halbiert (+0,1 s).
   Loslassen ist bei Episch mit Beamer 4 und 5 nur 1,9- und 1,7-mal so schnell, das Ziel war doppelt.
+- **Menüs:** Buch, Bag, Sternkarte, Aufgaben mit Geschenk, Einstellungen, Startsequenz, Ansagen, Kumpel-Schild, Tag/Nacht- und Wetteruhr.
+  Kritik (jedes Mal ein neuer Prüfer): erste Runde 5,5 bis 7,5, zweite 6 bis 8,5, dritte **PC 8,7, Handy 8,3** (Ziel 8,5 am Handy knapp verfehlt).
+  Danach noch kleine Handy-Korrekturen, die niemand mehr bewertet hat.
+- **Symbole:** 37 selbst gemalte sind hochgeladen und im Spiel, IDs und Zähler in `docs/assets.md`.
+- **Systeme im Playtest belegt:** siehe `docs/testergebnisse.md`, letzter Abschnitt.
+- **Bekannte Mängel:** Handy-Buch zeigt nur eine ganze Kartenreihe; auf dem Handy stehen Uhren ohne Wort; Kaufknöpfe im Kiosk zeigen nur den Preis;
+  Sprechblase und Herz in den Detailfenstern sind noch Emojis.
+- **Bilder:** `docs/bilder/ui-buch`, `ui-rucksack`, `ui-sternkarte`, `ui-aufgaben`, `ui-einstellungen`, `ui-reise`, `ui-hud-handy`, `ui-buch-handy`.
 
 ## Danach
-- 3. Buch, Sternkarte, Rucksack-Ansicht, Einstellungen, Aufträge, Geschenk.
-- 4. Die drei anderen Landeplätze, Reisen, Wetter. `Workspace.World.pompom_dunes` ist bisher nur ein Gerüst für Reisetests.
-- 5. Feinschliff: eigene Symbole statt Emojis, Leistung auf echten Handys.
+- **Etappe 4: Bubble Meadow groß und lebendig** (600 x 600 Studs, `docs/welt/pompom_meadow_gross.md` im Branch des Kopfes): Graubau, neue Systeme
+  einbauen, Viertel für Viertel, ganzer Durchlauf.
+- Die Entwürfe der drei anderen Orte bleiben liegen und werden später größer gebaut. `Workspace.World.pompom_dunes` ist nur ein Gerüst für Reisetests.
 
 ## Wartet auf Jacob
-- Nichts Dringendes. Hilfreich: einmal selbst spielen (Fühlt sich das Fangen gut an?).
-- Später eine gesammelte Frage zu weiteren Uploads (Himmel der drei anderen Orte, eigene Symbole). Aus dem LihFolk-Pack wird nichts hochgeladen.
+- Nichts Dringendes. Hilfreich: ein ruhiges Lied aussuchen (ich kann keine Musik anhören), und einmal selbst spielen.
 
 ## Nicht geprüft
 - Alle Zahlen des Minispiels und der Wirtschaft sind simuliert, nicht mit Menschen getestet. Das Minispiel ist seit Etappe 3a nachgeschärft.
 - Zwei Spieler gleichzeitig (Testplan 8.6 und 8.8), Sitzungssperre und Ladefehler.
-- Echtes Handy und Tablet (Leistung, Aussehen), Gamepad, reduzierte Bewegung, Linkshänder.
+- Echtes Handy und Tablet (Leistung, Aussehen), echtes Gamepad, Linkshänder.
 - Aliens als Wettervariante in echter Beleuchtung.

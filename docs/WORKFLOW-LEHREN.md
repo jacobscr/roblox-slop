@@ -38,6 +38,15 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Es gibt hier keinen Luau-Prüfer.** Skripte von Helfern sofort in Studio laufen lassen, bevor darauf aufgebaut wird.
 - **Töne aus dem Store sind oft Kopien.** Nur Roblox-eigene oder klar freie nehmen, IDs in `docs/assets.md`.
 
+- **Studio kennt kein simuliertes Gamepad.** Pad-Tasten kommen als Tastatur an, `PreferredInput` bleibt Tastatur. Den Fokus mit Pfeiltasten und
+  Enter prüfen, den Rest braucht ein echtes Pad.
+- **`TextSize` endet bei 100.** Große Symbole als Bild zeichnen, nicht als Zeichen.
+- **Ein FAIL kann ein falscher Test sein.** Zweimal war das Spiel richtig und die Erwartung falsch (Name des Fensters, Banner beim eigenen Fang).
+  Erst nachsehen, was das Konzept sagt.
+- **Zufällige Wartezeiten nicht mitmessen.** Der Schnellfang wirkte kaum schneller, weil das zufällige Locken in der Zeit steckte.
+- **Skripte mit `| head` abschneiden bricht sie mitten im Playtest ab.** Ausgabe in eine Datei schreiben und dann lesen.
+- **Emojis neben gemalten Symbolen fallen jedem Prüfer sofort auf.** Entweder alle malen oder keines.
+
 ## 31.12.2026, Etappe 1
 - **`execute_luau` hat eigene Modul-Kopien.** Im Playtest nie `NetPort` oder `DataPort` damit laden, das legt Remotes doppelt an.
   Besser ein kurzes Probe-Skript einspielen und danach wieder entfernen.

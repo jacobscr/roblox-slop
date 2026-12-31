@@ -66,6 +66,9 @@ def run_part(studio: Studio, name: str) -> None:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--help" in sys.argv:
+        print(__doc__)
+        return
     arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
     parts = [f"part{n}" if n.isdigit() else n for n in arguments] or [f"part{n}" for n in range(1, 8)] + ["rejoin1", "rejoin2"]
     studio = Studio()

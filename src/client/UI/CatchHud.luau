@@ -217,13 +217,12 @@ function CatchHud.start()
 	})
 	ready.AutomaticSize = Enum.AutomaticSize.XY
 	ready.Visible = false
-	Kit.glass(ready, 0.15)
 	Kit.fit(ready)
 	C.pad(ready, 7, 18, 7, 12)
 	C.list(ready, Enum.FillDirection.Horizontal, 8)
 	local readyKey = Kit.keyCap(ready, 30, 1)
 	local readyIcon = Kit.glyph(ready, "Icon", Kit.iconGlyph("pack"), 28, 2)
-	local readyText = Kit.text(ready, { name = "Word", size = 20, maxWidth = READY_TEXT, order = 3 })
+	local readyText = Kit.text(ready, { name = "Word", size = 24, maxWidth = READY_TEXT, order = 3 })
 
 	-- Drawing -------------------------------------------------------------------
 	local shownStage = ""
@@ -263,7 +262,12 @@ function CatchHud.start()
 		readyIcon.Visible = full
 		readyKey.set(if full then nil else InputController.hintKey("primary"))
 		readyText.Text = Strings.get(view.hint)
-		readyText.TextColor3 = if full then Kit.Color.bad else Kit.Color.gold
+		-- The main thing to do is a bright pill, as on phones; a full bag is only a message.
+		ready.BackgroundColor3 = if full then Kit.Color.dusk else Kit.Color.gold
+		Kit.setOutlined(readyText, full)
+		if full then
+			readyText.TextColor3 = Kit.Color.bad
+		end
 	end
 
 	local function drawCatch(view: CatchView.View)

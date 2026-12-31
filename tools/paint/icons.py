@@ -1,4 +1,4 @@
-"""Paints the menu icons of Star Pals: python tools/paint/icons.py OUTDIR [--silhouettes] [--only name,name]
+"""Paints the menu icons of Star Pals: python tools/paint/icons.py OUTDIR [--silhouettes] [--only name,name [--sheet]]
 
 Every icon is a function below that places rounded shapes on a 256 x 256 drawing board. The kit does the rest:
   * An outline is the same shape grown by INK on all sides (exact, so it is even everywhere).
@@ -566,6 +566,176 @@ def medal_star_empty(b):
     b.part(star(128, 128, 120, 74, 20), (HOLLOW[0], HOLLOW[2], HOLLOW[1]), shade=7, rim=13)
 
 
+# Hints, settings, rarity and kiosk ----------------------------------------
+
+
+@icon("tap", 0.9)
+def tap(b):
+    with b.turn(-24):
+        b.part(line(arc(112, 50, 54, 192, 348), 8), CYAN, shade=0, rim=3)
+        hand = line([(112, 52), (112, 170)], 21) + line([(150, 128), (150, 170)], 20) + line([(186, 142), (186, 176)], 19)
+        hand += line([(56, 152), (92, 200)], 18) + rrect(76, 130, 205, 240, 42)
+        b.part(hand, CREAM)
+        for x, y in ((131, 126), (168, 140)):
+            b.fill(line([(x, y - 20), (x, y + 32)], 5), INK_RGB)
+        b.gloss(105, 62, 16, 5, 90)
+
+
+@icon("click", 0.9)
+def click(b):
+    with b.turn(10):
+        b.part(line(smooth([(128, 60), (126, 26), (146, 4), (172, -2)], closed=False), 6), STEEL, shade=0, rim=0)
+        b.part(rrect(58, 36, 198, 242, 68), CREAM, shade=15)
+        b.fill(poly([(20, 0), (128, 0), (128, 124), (20, 124)]), GOLD[0])
+        b.fill(poly([(128, 0), (230, 0), (230, 124), (128, 124)]), CREAM[0])
+        b.fill(line([(20, 124), (236, 124)], 6), INK_RGB)
+        b.fill(line([(128, 20), (128, 124)], 6), INK_RGB)
+        body = b.last
+        b.part(rrect(116, 66, 140, 106, 12), CYAN, shade=5, rim=0)
+        b.last = body
+        b.gloss(86, 76, 18, 6, -55)
+
+
+@icon("left", 0.89)
+def left(b):
+    b.part(circle(128, 154, 104), (GOLD[1], rgb("D9782A"), GOLD[1]), shade=6, rim=0)
+    b.part(circle(128, 120, 104), GOLD, shade=12, rim=7)
+    b.fill(line([(80, 120), (180, 120)], 15) + line([(118, 76), (74, 120), (118, 164)], 15), INK_RGB)
+
+
+@icon("auto", 0.91)
+def auto(b):
+    b.part(line([(112, 70), (112, 22)], 6), STEEL, shade=0, rim=0)
+    b.part(circle(112, 14, 20), GOLD, shade=7, rim=4)
+    for side in (-1, 1):
+        b.part(rrect(112 + side * 106 - 22, 100, 112 + side * 106 + 22, 168, 20), GOLD, shade=7, rim=3)
+    b.part(ellipse(112, 134, 98, 80), CREAM, shade=12)
+    b.fill(rrect(32, 80, 192, 190, 50), rgb("2E2654"))
+    for side in (-1, 1):
+        b.fill(ellipse(112 + side * 36, 120, 14, 22), rgb("6FF3F0"))
+        b.fill(ellipse(112 + side * 56, 152, 12, 8), rgb("FF7FA8"))
+    b.fill(line(arc(112, 144, 17, 25, 155, 14), 5.5), rgb("6FF3F0"))
+    b.part(circle(206, 210, 40), GREEN, shade=7, rim=0)
+    b.fill(line(arc(206, 210, 20, 20, 290, 30), 6.5), WHITE)
+    b.fill(poly([(208, 178), (208, 204), (228, 191)], 3), WHITE)
+
+
+@icon("music", 0.89)
+def music(b):
+    note = ellipse(66, 204, 36, 28, -20) + ellipse(186, 180, 36, 28, -20)
+    note += line([(92, 200), (92, 56)], 10) + line([(212, 176), (212, 32)], 10)
+    note += poly([(92, 56), (212, 32), (212, 66), (92, 90)], 10)
+    b.part(note, PINK, shade=11)
+    b.gloss(56, 196, 14, 5.5, -25)
+
+
+@icon("sounds", 0.9)
+def sounds(b):
+    b.part(line(arc(128, 128, 100, -42, 42), 11), GOLD, shade=5, rim=3)
+    b.part(line(arc(128, 128, 56, -42, 42), 11), GOLD, shade=5, rim=3)
+    b.part(rrect(14, 88, 90, 168, 16), PURPLE, shade=10)
+    b.part(poly([(66, 92), (126, 42), (126, 214), (66, 164)], 12), CREAM, shade=13)
+    b.gloss(106, 74, 18, 5.5, -42)
+
+
+@icon("calm", 0.9)
+def calm(b):
+    sky, vein = (rgb("D3F3FF"), rgb("86CBF5"), WHITE), rgb("5AA6E2")
+    with b.turn(30):
+        b.part(line(smooth([(122, 190), (118, 226), (106, 262)], closed=False), 6), CREAM, shade=0, rim=0)
+        right = smooth([(138, -8), (166, 0), (188, 34), (194, 74), (188, 108)], closed=False)
+        low = smooth([(178, 146), (160, 184), (124, 214), (88, 196), (70, 158)], closed=False)
+        up = smooth([(64, 118), (62, 88), (68, 64)], closed=False)
+        tip = smooth([(76, 42), (102, 8), (138, -8)], closed=False)
+        b.part(poly(np.concatenate([right, [(142, 142)], low, [(106, 152)], up, [(102, 88)], tip]), 6), sky, shade=13)
+        b.fill(line(smooth([(146, 30), (134, 90), (126, 160), (118, 226)], closed=False), 5.5), vein)
+
+
+@icon("alien", 0.9)
+def alien(b):
+    for side in (-1, 1):
+        b.part(line([(128 + side * 40, 90), (128 + side * 58, 8)], 9) + circle(128 + side * 60, 2, 21), GREEN, shade=6, rim=4)
+    b.part(poly(smooth([(128, 60), (196, 76), (230, 132), (204, 194), (128, 226), (52, 194), (26, 132), (60, 76)])), GREEN, shade=15)
+    face(b, 128, 140, 2.15, gap=23)
+    b.gloss(74, 92, 18, 6.5, -38)
+
+
+@icon("clock", 0.9)
+def clock(b):
+    for side in (-1, 1):
+        b.part(line([(128 + side * 56, 200), (128 + side * 76, 232)], 11), STEEL, shade=0, rim=0)
+        b.part(ellipse(128 + side * 66, 42, 40, 28, side * 38), GOLD, shade=8, rim=4)
+    b.part(circle(128, 136, 98), RED)
+    b.fill(circle(128, 136, 72), CREAM[1])
+    b.fill(circle(130, 139, 69), CREAM[0])
+    b.fill(line([(128, 92), (128, 138), (160, 156)], 9.5), INK_RGB)
+
+
+@icon("check", 0.9)
+def check(b):
+    b.part(line([(46, 138), (102, 194), (212, 66)], 30), GREEN, shade=14, rim=7)
+    b.gloss(196, 68, 20, 6.5, -49)
+
+
+@icon("hand", 0.9)
+def hand(b):
+    palm = line([(88, 156), (48, 74)], 19) + line([(112, 140), (98, 28)], 19) + line([(148, 140), (158, 28)], 19)
+    palm += line([(170, 156), (212, 74)], 18) + line([(88, 204), (14, 160)], 19) + rrect(68, 124, 190, 244, 48)
+    b.part(palm, CREAM)
+    b.fill(ellipse(130, 190, 33, 26), PINK[2], 0.85)
+
+
+@icon("leaf", 0.92)
+def leaf(b):
+    with b.turn(42):
+        b.part(line([(128, 190), (128, 262)], 9), GREEN, shade=5, rim=0)
+        blade = np.concatenate([smooth([(128, -8), (184, 48), (202, 118), (178, 180), (128, 212)], closed=False), smooth([(128, 212), (78, 180), (54, 118), (72, 48), (128, -8)], closed=False)])
+        b.part(poly(blade, 5), GREEN, shade=16, rim=7)
+        b.fill(line([(128, 58), (128, 230)], 7), rgb("127A4C"))
+        for side in (-1, 1):
+            b.fill(line([(128, 158), (128 + side * 36, 122)], 6), rgb("127A4C"))
+
+
+@icon("drop", 0.92)
+def drop(b):
+    sides = np.concatenate([smooth([(128, 8), (160, 62), (196, 112), (210, 160)], closed=False), arc(128, 164, 82, 0, 180, 60), smooth([(46, 160), (60, 112), (96, 62), (128, 8)], closed=False)])
+    b.part(poly(sides, 6), BLUE, shade=17, rim=7)
+    b.gloss(86, 150, 34, 9, -68)
+
+
+@icon("gem", 0.92)
+def gem(b):
+    b.part(poly([(74, 40), (182, 40), (232, 102), (128, 226), (24, 102)], 9), PURPLE, shade=0, rim=0)
+    b.fill(poly([(0, 102), (74, 20), (100, 102)]), PURPLE[2])
+    b.fill(poly([(74, 20), (182, 20), (164, 102), (92, 102)]), rgb("E6D6FF"))
+    b.fill(poly([(182, 20), (256, 102), (164, 102)]), PURPLE[0])
+    b.fill(poly([(0, 102), (92, 102), (128, 250)]), PURPLE[0])
+    b.fill(poly([(92, 102), (164, 102), (128, 250)]), rgb("8A5BF2"))
+    b.fill(poly([(164, 102), (256, 102), (128, 250)]), rgb("5E34C4"))
+    b.gloss(74, 72, 22, 6, -50)
+
+
+@icon("skull", 0.92)
+def skull(b):
+    b.part(ellipse(128, 110, 106, 92) + rrect(78, 150, 178, 230, 22), CREAM, shade=15)
+    for side in (-1, 1):
+        b.fill(ellipse(128 + side * 45, 118, 30, 34, side * 8), rgb("A3183C"))
+        b.fill(ellipse(128 + side * 45, 124, 20, 23, side * 8), rgb("4A0A22"))
+        b.fill(circle(128 + side * 45 - 9, 104, 9.5), WHITE)
+        b.fill(line([(128 + side * 18, 208), (128 + side * 18, 260)], 5), INK_RGB)
+    b.fill(poly([(128, 158), (139, 173), (117, 173)], 4), INK_RGB)
+
+
+@icon("sell", 0.9)
+def sell(b):
+    with b.turn(-38):
+        b.part(poly([(56, 128), (102, 72), (232, 72), (232, 184), (102, 184)], 18), ORANGE, shade=14)
+        b.fill(circle(84, 128, 20), CREAM[0])
+        b.fill(circle(84, 128, 12), INK_RGB)
+        with b.turn(38, 174, 128):
+            b.fill(spark(174, 128, 54, 6, 0.6), WHITE)
+
+
 # Output -------------------------------------------------------------------
 
 
@@ -584,7 +754,7 @@ def paint(name):
 def contact_sheet(icons, path, grounds=("2D2852", "6E66B3", "3FA7E8", "25C773"), black=False):
     font = ImageFont.load_default(13)
     names, columns = list(icons), 6
-    cell_w, cell_h = 128 + 48 + 26 + 40, 150
+    cell_w, cell_h = 128 + 48 + 26 + 20 + 50, 150
     rows = math.ceil(len(names) / columns)
     sheet = Image.new("RGB", (cell_w * columns, cell_h * rows * len(grounds)))
     draw = ImageDraw.Draw(sheet)
@@ -596,7 +766,7 @@ def contact_sheet(icons, path, grounds=("2D2852", "6E66B3", "3FA7E8", "25C773"),
             pic = icons[name]
             if black:
                 pic = Image.merge("RGBA", [Image.new("L", pic.size, 0)] * 3 + [pic.getchannel("A")])
-            for size, ox, oy in ((128, 0, 0), (48, 138, 10), (26, 196, 21)):
+            for size, ox, oy in ((128, 0, 0), (48, 138, 10), (26, 196, 21), (20, 232, 24)):
                 small = pic.convert("RGBa").resize((size, size), Image.LANCZOS).convert("RGBA")
                 sheet.paste(small, (x + ox, y + oy), small)
             draw.text((x + 138, y + 100), name, fill=(0, 0, 0) if black else WHITE, font=font)
@@ -607,6 +777,7 @@ def main():
     args = argparse.ArgumentParser(description="Paint the Star Pals menu icons.")
     args.add_argument("outdir")
     args.add_argument("--only", help="comma separated icon names, writes no sheet")
+    args.add_argument("--sheet", action="store_true", help="write the sheet for --only as well")
     args.add_argument("--silhouettes", action="store_true", help="also write silhouettes.png")
     args = args.parse_args()
     os.makedirs(args.outdir, exist_ok=True)
@@ -615,7 +786,7 @@ def main():
     for name in args.only.split(",") if args.only else ICONS:
         icons[name] = paint(name)
         icons[name].save(os.path.join(args.outdir, name + ".png"))
-    if not args.only:
+    if args.sheet or not args.only:
         contact_sheet(icons, os.path.join(args.outdir, "sheet.png"))
     if args.silhouettes:
         contact_sheet(icons, os.path.join(args.outdir, "silhouettes.png"), ("FFFFFF",), True)

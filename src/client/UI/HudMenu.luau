@@ -24,8 +24,10 @@ local Tasks = require(script.Parent.Tasks)
 
 local C = Kit.C
 local SMALL_SIZE, LARGE_SIZE = 51, 62
+local SMALL_WIDTH = 56 -- phones: the word stands inside the button
 local LARGE_LABEL = 20
 local GAP = 8
+local SMALL_GAP = 11 -- the outlines take three of it
 local GIFT_HEIGHT = 44
 
 type Entry = {
@@ -147,7 +149,7 @@ function HudMenu.start()
 		role = "neutral",
 		textStyle = "small",
 		depth = 4,
-		size = UDim2.fromOffset(SMALL_SIZE * 2 + GAP, GIFT_HEIGHT),
+		size = UDim2.fromOffset(SMALL_WIDTH * 2 + GAP, GIFT_HEIGHT),
 		parent = root,
 		onActivated = function()
 			if mayOpen() then
@@ -160,22 +162,22 @@ function HudMenu.start()
 		local small = Kit.isSmall()
 		local margin = Kit.hudMargin()
 		local size = if small then SMALL_SIZE else LARGE_SIZE
-		local cell = if small then Vector2.new(size, size) else Vector2.new(size + 26, size + LARGE_LABEL + 2)
-		local gap = if small then GAP else 12
+		local cell = if small then Vector2.new(SMALL_WIDTH, size) else Vector2.new(size + 26, size + LARGE_LABEL + 2)
+		local gap = if small then SMALL_GAP else 12
+		local side = if small then SMALL_GAP else GAP
 		local columns = if small then 2 else 1
 		local rows = math.ceil(#ENTRIES / columns)
-		local width = columns * cell.X + (columns - 1) * GAP
+		local width = columns * cell.X + (columns - 1) * side
 		local height = rows * cell.Y + (rows - 1) * gap
-		layout.CellPadding = UDim2.fromOffset(GAP, gap)
+		layout.CellPadding = UDim2.fromOffset(side, gap)
 		layout.FillDirectionMaxCells = columns
 		layout.CellSize = UDim2.fromOffset(cell.X, cell.Y)
 		grid.Size = UDim2.fromOffset(width, height)
-		root.Size = UDim2.fromOffset(width, height + GAP + GIFT_HEIGHT)
+		root.Size = UDim2.fromOffset(width, height + gap + GIFT_HEIGHT)
 		root.AnchorPoint = Vector2.new(0, if small then 0 else 0.5)
 		root.Position = if small then UDim2.fromOffset(margin, margin) else UDim2.new(0, margin + 4, 0.46, 0)
 		for _, item in items do
-			item.button.root.Size = UDim2.fromOffset(size, size)
-			-- Phones: the word sits inside the button.
+			item.button.root.Size = UDim2.fromOffset(if small then SMALL_WIDTH else size, size)
 			item.label.Text = Strings.get((if small then "menu.short." else "menu.") .. item.entry.id)
 			item.label.TextSize = if small then 14 else 15
 			item.label.Position = if small then UDim2.new(0.5, 0, 1, -5) else UDim2.fromScale(0.5, 1)
@@ -185,7 +187,7 @@ function HudMenu.start()
 		end
 		gift.root.Size = UDim2.fromOffset(if small then width else width + 14, GIFT_HEIGHT)
 		gift.root.AnchorPoint = Vector2.new(0.5, 0)
-		gift.root.Position = UDim2.fromOffset(width / 2, height + GAP)
+		gift.root.Position = UDim2.fromOffset(width / 2, height + gap)
 	end)
 
 	local function drawKeys()

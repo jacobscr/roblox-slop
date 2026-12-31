@@ -62,12 +62,12 @@ local function circle(parent: Instance, name: string, x: number, y: number, size
 end
 
 local function pompom(root: Instance)
-	for _, cloud in { { 0.2, 0.2 }, { 0.72, 0.13 } } do
+	for _, cloud in { { 0.13, 0.36 }, { 0.87, 0.27 } } do
 		for index, puff in { { -0.05, 0.02, 0.12 }, { 0, -0.02, 0.17 }, { 0.055, 0.02, 0.13 } } do
 			circle(root, "Cloud" .. index, cloud[1] + puff[1], cloud[2] + puff[2], puff[3], rgb(255, 244, 248), 0.15)
 		end
 	end
-	for _, bubble in { { 0.35, 0.4, 0.09 }, { 0.62, 0.3, 0.13 }, { 0.9, 0.36, 0.07 }, { 0.08, 0.42, 0.06 } } do
+	for _, bubble in { { 0.33, 0.45, 0.08 }, { 0.7, 0.42, 0.11 }, { 0.93, 0.44, 0.06 }, { 0.05, 0.2, 0.06 } } do
 		local ball = circle(root, "Bubble", bubble[1], bubble[2], bubble[3], rgb(200, 245, 255), 0.65)
 		local ring = Instance.new("UIStroke")
 		ring.Color = rgb(255, 255, 255)
@@ -79,13 +79,17 @@ local function pompom(root: Instance)
 end
 
 local function glimmer(root: Instance)
+	-- An even net with a little disorder, so no two stars touch. The middle of the top belongs to the title.
 	local random = Random.new(7)
-	for _ = 1, 40 do
-		local x, y = random:NextNumber(), random:NextNumber(0, 0.5)
-		if y < 0.36 and x < 0.72 then
-			continue -- names and titles stand there; a star would read as a dot
+	for column = 0, 11 do
+		for row = 0, 4 do
+			local x = (column + random:NextNumber(0.15, 0.85)) / 12
+			local y = (row + random:NextNumber(0.15, 0.85)) / 5 * 0.5
+			if (y < 0.36 and x > 0.2 and x < 0.8) or random:NextNumber() < 0.3 then
+				continue
+			end
+			circle(root, "Star", x, y, random:NextNumber(0.006, 0.014), rgb(255, 252, 235), random:NextNumber(0, 0.25))
 		end
-		circle(root, "Star", x, y, random:NextNumber(0.012, 0.026), rgb(255, 250, 225), random:NextNumber(0, 0.4))
 	end
 	for index, band in { { 0.24, 0.14, -9 }, { 0.36, 0.1, -5 } } do
 		local ribbon = Kit.box(root, {
@@ -109,22 +113,42 @@ local function glimmer(root: Instance)
 	end
 end
 
+-- Pointed crystals: a column with a turned square as its tip. The foot is far below the edge of the hill in front.
 local function crystals(root: Instance)
-	for _, spec in { { 0.1, 0.66, 0.16, 12 }, { 0.17, 0.72, 0.11, -14 }, { 0.88, 0.62, 0.18, -10 }, { 0.8, 0.7, 0.1, 16 } } do
+	for _, spec in { { 0.1, 0.62, 0.075, 10 }, { 0.16, 0.7, 0.05, -14 }, { 0.055, 0.72, 0.045, -8 }, { 0.89, 0.57, 0.085, -9 }, { 0.82, 0.68, 0.05, 15 }, { 0.95, 0.7, 0.045, 9 } } do
+		local width = spec[3]
 		local crystal = Kit.box(root, {
 			name = "Crystal",
-			size = UDim2.fromScale(spec[3] * 0.42, spec[3] * 1.7),
+			size = UDim2.fromScale(width, 0.6),
 			position = UDim2.fromScale(spec[1], spec[2]),
-			anchor = Vector2.new(0.5, 0.5),
-			color = Color3.new(1, 1, 1),
-			radius = UDim.new(0.4, 0),
+			anchor = Vector2.new(0.5, 0),
 		})
 		crystal.SizeConstraint = Enum.SizeConstraint.RelativeYY
 		crystal.Rotation = spec[4]
-		local gradient = Instance.new("UIGradient")
-		gradient.Rotation = 70
-		gradient.Color = ColorSequence.new(rgb(214, 190, 255), rgb(120, 90, 220))
-		gradient.Parent = crystal
+		local function side(name: string, left: number, color: Color3)
+			local half = Kit.box(crystal, { name = name, size = UDim2.fromScale(0.5, 1), position = UDim2.fromScale(left, 0), color = color })
+			half.ZIndex = 2
+		end
+		local tip = Kit.box(crystal, {
+			name = "Tip",
+			size = UDim2.fromScale(math.sqrt(0.5), math.sqrt(0.5)),
+			position = UDim2.fromScale(0.5, 0),
+			anchor = Vector2.new(0.5, 0.5),
+			color = Color3.new(1, 1, 1),
+		})
+		tip.SizeConstraint = Enum.SizeConstraint.RelativeXX
+		tip.Rotation = 45
+		local split = Instance.new("UIGradient")
+		split.Rotation = -45 -- upright on the screen, light left and dark right like the column below
+		split.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, rgb(206, 182, 255)),
+			ColorSequenceKeypoint.new(0.499, rgb(206, 182, 255)),
+			ColorSequenceKeypoint.new(0.5, rgb(142, 112, 228)),
+			ColorSequenceKeypoint.new(1, rgb(142, 112, 228)),
+		})
+		split.Parent = tip
+		side("Light", 0, rgb(206, 182, 255))
+		side("Dark", 0.5, rgb(142, 112, 228))
 	end
 end
 

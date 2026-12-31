@@ -53,7 +53,8 @@ return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpServic
 
 ICONS = (  # file name; the name in UI/Kit.luau is the same unless ICON_NAMES says otherwise
     "book backpack tasks settings gift starmap rocket stardust chances treat speedy_snack star_candy moon_cake "
-    "day night bubble_rain aurora lock buddy beamer scanner medal_star"
+    "day night bubble_rain aurora lock buddy beamer scanner medal_star "
+    "tap click left auto sounds calm alien clock check hand sell leaf drop gem skull"
 ).split()
 ICON_NAMES = {"backpack": "pack", "starmap": "map", "medal_star": "star"}
 UPLOAD_ICON = """
