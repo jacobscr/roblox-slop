@@ -28,10 +28,10 @@ local list: { Types.RemoteDef } = {
 		rate = { calls = 4, per = 2 },
 	},
 	{
-		name = "Catch.Quick",
+		name = "Catch.Quick", -- finishes the open catch when Catch.Begin answered quick = true
 		kind = "function",
 		direction = "C2S",
-		args = { { name = "spotId", type = "string", maxLength = MAX_ID_LENGTH } },
+		args = { { name = "token", type = "string", maxLength = MAX_ID_LENGTH } },
 		rate = { calls = 4, per = 2 },
 	},
 	{
@@ -102,6 +102,41 @@ local list: { Types.RemoteDef } = {
 			{ name = "value", type = "boolean" },
 		},
 		rate = { calls = 8, per = 2 },
+	},
+	{
+		name = "Data.Request", -- whole profile + conditions, once when the client starts
+		kind = "function",
+		direction = "C2S",
+		args = {},
+		rate = { calls = 2, per = 5 },
+	},
+	{
+		name = "Guide.Reached",
+		kind = "event",
+		direction = "C2S",
+		args = { { name = "step", type = "integer", min = 0, max = 20 } },
+		rate = { calls = 4, per = 2 },
+	},
+	{
+		name = "Guide.Skip",
+		kind = "event",
+		direction = "C2S",
+		args = {},
+		rate = { calls = 2, per = 2 },
+	},
+	{
+		name = "Gift.Claim",
+		kind = "function",
+		direction = "C2S",
+		args = {},
+		rate = { calls = 3, per = 2 },
+	},
+	{
+		name = "Quest.Claim",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "id", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 4, per = 2 },
 	},
 	{
 		name = "Data.Sync",

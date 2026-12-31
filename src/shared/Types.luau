@@ -52,6 +52,8 @@ export type CaughtAlien = { u: string, a: string, z: SizeId, sh: boolean?, wv: b
 
 export type GearLevels = { beamer: number, scanner: number, pack: number, rocket: number }
 export type IndexEntry = { n: number, best: SizeId, sh: boolean?, wv: boolean? }
+export type GiftState = { nextAt: number, day: number, count: number } -- nextAt in seconds of playtime
+export type QuestState = { id: string, progress: number, claimed: boolean }
 
 export type Profile = {
 	version: number,
@@ -67,6 +69,9 @@ export type Profile = {
 	tutorial: number,
 	site: string,
 	settings: { tapToggle: boolean, autoCatch: boolean, leftHanded: boolean },
+	fleeStreak: number,
+	gift: GiftState,
+	quests: { day: number, list: { QuestState } },
 }
 
 -- Config types -------------------------------------------------------------

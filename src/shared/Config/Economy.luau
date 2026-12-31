@@ -8,7 +8,7 @@ local sizeList: { Types.SizeDef } = {
 	{ id = "tiny", order = 1, name = "Tiny", chance = 0.10, valueMult = 0.6, scale = 0.7 },
 	{ id = "normal", order = 2, name = "Normal", chance = 0.70, valueMult = 1, scale = 1 },
 	{ id = "big", order = 3, name = "Big", chance = 0.16, valueMult = 1.6, scale = 1.35 },
-	{ id = "giant", order = 4, name = "Giant", chance = 0.04, valueMult = 3, scale = 1.9 },
+	{ id = "giant", order = 4, name = "Giant", chance = 0.04, valueMult = 3, scale = 1.8 },
 }
 
 local sizeById: { [string]: Types.SizeDef } = {}

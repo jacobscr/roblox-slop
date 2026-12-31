@@ -212,6 +212,10 @@ return function(t: any)
 			t.eq(remote.direction, "C2S", remote.name .. " functions go to the server")
 		end
 	end
+	for _, name in { "Data.Request", "Guide.Reached", "Guide.Skip", "Gift.Claim", "Quest.Claim" } do
+		t.ok(Net.byName[name] ~= nil and Net.byName[name].direction == "C2S", "remote exists " .. name)
+	end
+	t.eq(Net.byName["Catch.Quick"].args[1].name, "token", "quick catch uses the token")
 	t.eq(Net.byName["Catch.Finish"].args[2].maxLength, Economy.catch.maxInputs, "input limit matches")
 	t.eq(Net.byName["Inv.Sell"].args[1].maxLength, Stats.of({ beamer = 0, scanner = 0, pack = 5, rocket = 0 }, nil).capacity, "sell limit matches")
 end
