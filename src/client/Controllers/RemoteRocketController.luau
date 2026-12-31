@@ -1,0 +1,279 @@
+--!strict
+-- The look of every flying rocket, own and foreign: flames at the thrusters, a trail in space, a puff of cloud where a
+-- friend disappears into or comes out of an entry. The movement of foreign ships is the engine's own interpolation of
+-- network owned parts; nothing here writes their CFrame.
+-- Flames are the model's own parts with the attribute Thrust (world/space/Forms): only their length changes, they are
+-- never moved, because half of each egg hides in its nozzle. Nothing here replicates. Only the nearest ships are drawn.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage.StarPals.Shared
+local Flight = require(Shared.Config.Flight)
+local FlightSim = require(Shared.Logic.FlightSim)
+
+local Fx = require(script.Parent.Parent.Util.Fx)
+local Motion = require(script.Parent.Parent.Util.Motion)
+
+type Flame = { part: BasePart, size: Vector3, thrust: number, clear: number }
+type Rocket = {
+	model: Model,
+	hull: BasePart,
+	isOwn: boolean,
+	flames: { Flame },
+	legs: { BasePart },
+	legsUp: number, -- eased: 0 = out, 1 = folded away
+	trail: Trail?,
+	power: number, -- eased 0 to 1
+	last: Vector3,
+	isShown: boolean,
+}
+type Puff = { part: BasePart, age: number, size: number, drift: Vector3 }
+
+local NEAR = 700 -- studs from the camera: flames
+local MOST = 8 -- ships with flames at the same time
+local JUMP = 400 -- studs in one frame = the server moved it
+local LEGS_SPEED = 30 -- faster than this the legs are folded away
+local PUFFS = 6
+local PUFF_TIME = 0.9
+local FLAME = Color3.fromRGB(255, 190, 120) -- trail
+local CORE = Color3.fromRGB(255, 244, 214)
+local CLOUD = Color3.fromRGB(255, 252, 255)
+
+local localPlayer = Players.LocalPlayer :: Player
+
+local RemoteRocketController = {}
+
+local started = false
+local rockets: { [Model]: Rocket } = {}
+local puffs: { Puff } = {}
+local clock = 0
+local frame: RBXScriptConnection? = nil
+
+local function puffAt(position: Vector3)
+	if Motion.isReduced() then
+		return
+	end
+	local camera = Workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - position).Magnitude > NEAR * 2 then
+		return
+	end
+	for index = 1, PUFFS do
+		local angle = index / PUFFS * 2 * math.pi
+		local direction = Vector3.new(math.cos(angle), math.sin(angle * 2) * 0.5, math.sin(angle))
+		local part = Fx.egg("RocketPuff", Vector3.new(8, 6, 8), CLOUD, Enum.Material.SmoothPlastic)
+		part.CFrame = CFrame.new(position + direction * 4)
+		part.Transparency = 0.15
+		part.Parent = Fx.folder()
+		table.insert(puffs, { part = part, age = 0, size = 8 + index % 3 * 2, drift = direction * 14 })
+	end
+end
+
+local function findParts(rocket: Rocket)
+	for _, part in rocket.model:GetDescendants() do
+		if part:IsA("BasePart") and part:GetAttribute("Thrust") ~= nil then
+			local thrust = part:GetAttribute("Thrust")
+			table.insert(rocket.flames, {
+				part = part,
+				size = part.Size,
+				thrust = if type(thrust) == "number" then math.clamp(thrust, 0.1, 3) else 1,
+				clear = part.Transparency,
+			})
+		end
+	end
+	local legs = rocket.model:FindFirstChild("Legs")
+	if legs then
+		for _, part in legs:GetDescendants() do
+			if part:IsA("BasePart") then
+				table.insert(rocket.legs, part)
+			end
+		end
+	end
+end
+
+-- 0 = off, 1 = the length the flame was built with.
+local function setFlames(rocket: Rocket, power: number, flicker: number)
+	for _, flame in rocket.flames do
+		if power < 0.05 then
+			flame.part.Transparency = 1
+		else
+			local length = math.max(0.1, flame.size.Z * power * flame.thrust * flicker)
+			flame.part.Transparency = flame.clear
+			flame.part.Size = Vector3.new(flame.size.X, flame.size.Y, length)
+		end
+	end
+end
+
+-- One wide, faint ribbon. A Trail needs two attachments on the hull; both are local.
+local function addTrail(rocket: Rocket)
+	local hull = rocket.hull
+	local left, right = Instance.new("Attachment"), Instance.new("Attachment")
+	left.Name, right.Name = "TrailLeft", "TrailRight"
+	left.Position = Vector3.new(-hull.Size.X * 0.25, 0, hull.Size.Z / 2)
+	right.Position = Vector3.new(hull.Size.X * 0.25, 0, hull.Size.Z / 2)
+	left.Parent, right.Parent = hull, hull
+	local trail = Instance.new("Trail")
+	trail.Name = "RocketTrail"
+	trail.Attachment0, trail.Attachment1 = left, right
+	trail.Lifetime = 0.9
+	trail.LightEmission = 0.6
+	trail.FaceCamera = true
+	trail.Color = ColorSequence.new(CORE, FLAME)
+	trail.Transparency = NumberSequence.new(0.55, 1)
+	trail.WidthScale = NumberSequence.new(1, 0.2)
+	trail.Enabled = false
+	trail.Parent = hull
+	rocket.trail = trail
+end
+
+local function hide(rocket: Rocket)
+	if rocket.isShown then
+		rocket.isShown = false
+		rocket.power = 0
+		rocket.legsUp = 0
+		for _, part in rocket.legs do
+			part.LocalTransparencyModifier = 0
+		end
+		setFlames(rocket, 0, 1)
+		if rocket.trail then
+			rocket.trail.Enabled = false
+		end
+	end
+end
+
+local function remove(model: Model)
+	rockets[model] = nil -- flames and trail belong to the model and go with it
+end
+
+local function draw(rocket: Rocket, deltaTime: number)
+	local hull = rocket.hull
+	local speed = hull.AssemblyLinearVelocity.Magnitude
+	local tier = rocket.model:GetAttribute("Tier")
+	local level: number = if type(tier) == "number" then tier else 0
+	local cruise = FlightSim.rocket(level).cruise
+	local wanted = if hull.Anchored then 0 else math.clamp(0.18 + speed / cruise * 0.8, 0.18, 1.5)
+	rocket.power += (wanted - rocket.power) * FlightSim.blend(6, deltaTime)
+	rocket.isShown = true
+	local flicker = if Motion.isReduced() then 1 else 1 + math.sin(clock * 38 + hull.Position.X) * 0.08
+	setFlames(rocket, rocket.power, flicker)
+	local folded = if not hull.Anchored and speed > LEGS_SPEED then 1 else 0
+	if folded ~= rocket.legsUp then
+		rocket.legsUp += math.clamp(folded - rocket.legsUp, -deltaTime * 4, deltaTime * 4)
+		for _, part in rocket.legs do
+			part.LocalTransparencyModifier = rocket.legsUp
+		end
+	end
+	if rocket.trail then
+		rocket.trail.Enabled = speed > cruise * 0.7 and not Motion.isReduced()
+	end
+end
+
+local function onFrame(deltaTime: number)
+	clock += deltaTime
+	local camera = Workspace.CurrentCamera
+	if camera == nil then
+		return
+	end
+	local eye = camera.CFrame.Position
+	local near: { Rocket } = {}
+	for _, rocket in rockets do
+		local position = rocket.hull.Position
+		if (position - rocket.last).Magnitude > JUMP then
+			if rocket.trail then
+				rocket.trail:Clear() -- otherwise a ribbon through half the galaxy
+			end
+			if not rocket.isOwn then
+				puffAt(rocket.last)
+				puffAt(position)
+			end
+		end
+		rocket.last = position
+		if rocket.model:GetAttribute("Parked") or (position - eye).Magnitude > NEAR then
+			hide(rocket)
+		else
+			table.insert(near, rocket)
+		end
+	end
+	if #near > MOST then
+		table.sort(near, function(a: Rocket, b: Rocket): boolean
+			return (a.last - eye).Magnitude < (b.last - eye).Magnitude
+		end)
+	end
+	for index, rocket in near do
+		if index <= MOST then
+			draw(rocket, deltaTime)
+		else
+			hide(rocket)
+		end
+	end
+	for index = #puffs, 1, -1 do
+		local puff = puffs[index]
+		puff.age += deltaTime
+		local share = puff.age / PUFF_TIME
+		if share >= 1 then
+			puff.part:Destroy()
+			table.remove(puffs, index)
+		else
+			local size = puff.size * (1 + share * 1.5)
+			puff.part.Size = Vector3.new(size, size * 0.75, size)
+			puff.part.Transparency = 0.15 + share * 0.85
+			puff.part.Position += puff.drift * deltaTime * (1 - share)
+		end
+	end
+	if next(rockets) == nil and #puffs == 0 and frame then
+		frame:Disconnect()
+		frame = nil
+	end
+end
+
+local function add(model: Instance)
+	if not model:IsA("Model") or rockets[model] then
+		return
+	end
+	-- The model is atomic: with the hull everything is there.
+	local hull = model:WaitForChild("Hull", 10)
+	if hull == nil or not hull:IsA("BasePart") or not model:IsDescendantOf(Workspace) or rockets[model] then
+		return
+	end
+	local rocket: Rocket = {
+		model = model,
+		hull = hull,
+		isOwn = model:GetAttribute("OwnerId") == localPlayer.UserId,
+		flames = {},
+		legs = {},
+		legsUp = 0,
+		trail = nil,
+		power = 0,
+		last = hull.Position,
+		isShown = true, -- so that a far or empty ship switches its flames off
+	}
+	findParts(rocket)
+	addTrail(rocket)
+	rockets[model] = rocket
+	if frame == nil then
+		frame = RunService.PreRender:Connect(onFrame)
+	end
+end
+
+function RemoteRocketController.start()
+	if started then
+		return
+	end
+	started = true
+	task.spawn(function()
+		local folder = Workspace:WaitForChild(Flight.folder)
+		folder.ChildAdded:Connect(add)
+		folder.ChildRemoved:Connect(function(child: Instance)
+			if child:IsA("Model") then
+				remove(child)
+			end
+		end)
+		for _, child in folder:GetChildren() do
+			task.spawn(add, child)
+		end
+	end)
+end
+
+return RemoteRocketController
