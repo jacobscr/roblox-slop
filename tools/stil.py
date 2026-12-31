@@ -17,12 +17,12 @@ AT = (-3000, 0, -3000)
 SHOTS = {
     "wide": ([-6, 34, 150], [4, 22, -40]),
     "eye1": ([-2, 13, 96], [6, 20, -40]),
-    "eye2": ([-30, 14, 52], [40, 13, -14]),
+    "eye2": ([-22, 11, 58], [36, 14, -14]),
     "fall": ([-10, 9, 2], [10, 20, -56]),
     "camp": ([30, 21, 58], [66, 17, 22]),
     "rocket": ([14, 13, 104], [50, 15, 66]),
-    "ridge": ([9, 12, 92], [20, 8, 78]),
-    "hoppers": ([26, 12.2, 68], [30.5, 10.6, 58]),
+    "ridge": ([10, 11, 88], [21.5, 9.8, 78]),
+    "hoppers": ([23, 11.8, 66], [30, 10.4, 59]),
     "gliders": ([-10, 14, 74], [4, 15.5, 55]),
     "top": ([0, 230, 170], [0, 0, 10]),
 }
@@ -44,7 +44,7 @@ local function add(class, values) local i = Instance.new(class) for k, v in valu
 L.LightingStyle = Enum.LightingStyle.Realistic
 L.GeographicLatitude = 38 L.ShadowSoftness = 0.35 L.EnvironmentDiffuseScale = 1 L.EnvironmentSpecularScale = 0.6
 if mood == "dusk" then
-	L.ClockTime = 17.93 L.Brightness = 1.4 L.ExposureCompensation = 0.45 L.Ambient = rgb(40, 52, 84) L.OutdoorAmbient = rgb(84, 106, 156)
+	L.ClockTime = 17.93 L.Brightness = 1.4 L.ExposureCompensation = 0.45 L.Ambient = rgb(58, 70, 100) L.OutdoorAmbient = rgb(112, 134, 184)
 	L.ColorShift_Top = rgb(40, 16, 0)
 	add("Atmosphere", { Density = 0.38, Offset = 0.2, Color = rgb(112, 132, 176), Decay = rgb(214, 128, 84), Glare = 1, Haze = 2.2 })
 	add("BloomEffect", { Intensity = 0.45, Size = 22, Threshold = 1.3 })
@@ -72,6 +72,14 @@ for _, p in if probe then probe:GetDescendants() else {} do
 		if string.find(p.Name, "_rock$") then continue end
 		p.Material = if mood == "dusk" then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		p.Color = if mood == "dusk" then rgb(140, 255, 236) else rgb(120, 170, 150)
+	end
+end
+-- Lamps and windows: amber glass by day, light by night.
+for _, p in if probe then probe:GetDescendants() else {} do
+	if p:IsA("MeshPart") and string.find(p.Name, "_glow$") and p:FindFirstChildOfClass("PointLight") and p.Name ~= "giant_glow" then
+		p.Material = if mood == "dusk" then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		p.Color = if mood == "dusk" then rgb(255, 196, 128) else rgb(226, 186, 150)
+		p:FindFirstChildOfClass("PointLight").Enabled = mood == "dusk"
 	end
 end
 return "look " .. mood
