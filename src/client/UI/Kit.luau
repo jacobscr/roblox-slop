@@ -3,6 +3,7 @@
 -- Owns: colours of our game on top of the kit theme, layer order, the one scale rule (docs/recherche/ui-regeln.md,
 -- section 1), text, icons, key caps and rarity chips. Sizes are "units": phone pixels at a safe area of 730 x 334.
 
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local PaintIds = require(Shared.Config.PaintIds)
 local Rarities = require(Shared.Config.Rarities)
 local Format = require(Shared.Logic.Format)
 
@@ -62,8 +64,8 @@ Kit.Order = {
 -- Text sizes in units. Nothing is smaller than `small`.
 Kit.TextSize = { small = 15, body = 17, number = 22, title = 26, hint = 32 }
 
--- Icons ship as emoji glyphs: the engine brings its own emoji font, so they look the same everywhere.
--- Icons.register(name, "rbxassetid://...") replaces any of them with real art later.
+-- Every icon has an emoji glyph; the ones painted by tools/paint/icons.py (Config/PaintIds.icons) are shown as pictures
+-- wherever an icon stands alone. Inside a sentence the glyph stays, because text cannot hold pictures.
 local GLYPHS: { [string]: string } = {
 	stardust = "✨",
 	pack = "🎒",
@@ -73,7 +75,7 @@ local GLYPHS: { [string]: string } = {
 	chances = "🎲",
 	treat = "🍬",
 	speedy_snack = "🥨",
-	star_candy = "🍬",
+	star_candy = "🍭",
 	moon_cake = "🥮",
 	lock = "🔒",
 	star = "⭐",
@@ -98,6 +100,22 @@ local GLYPHS: { [string]: string } = {
 for name, glyph in GLYPHS do
 	Icons.Fallbacks[name] = { glyph = glyph, shape = "none", color = Color3.new(1, 1, 1) }
 end
+
+local ART: { [string]: string } = {} -- glyph -> picture
+for name, uri in PaintIds.icons do
+	local plain = string.match(uri, "^rbxassetid://%d+")
+	if plain and GLYPHS[name] then
+		ART[GLYPHS[name]] = plain
+		Icons.register(name, plain)
+	end
+end
+task.spawn(function()
+	local list: { string } = {}
+	for _, uri in ART do
+		table.insert(list, uri)
+	end
+	ContentProvider:PreloadAsync(list :: any)
+end)
 
 -- Empty on purpose: the kiosk puts Pip's portrait there.
 Icons.Fallbacks.kiosk = { glyph = "", shape = "none", color = Color3.new(1, 1, 1) }
@@ -320,6 +338,32 @@ function Kit.text(parent: Instance, props: TextProps): TextLabel
 end
 
 -- An emoji or symbol without an outline, centred in a square.
+-- Shows the painted picture in place of the glyph. The label stays in charge: its Text, TextSize and TextTransparency
+-- also drive the picture, so callers need not know which icons have one.
+local function addArt(label: TextLabel)
+	local art = Instance.new("ImageLabel")
+	art.Name = "Art"
+	art.BackgroundTransparency = 1
+	art.AnchorPoint = Vector2.new(0.5, 0.5)
+	art.Position = UDim2.fromScale(0.5, 0.5)
+	art.ScaleType = Enum.ScaleType.Fit
+	local function draw()
+		local picture = ART[label.Text]
+		art.Visible = picture ~= nil
+		art.Image = picture or ""
+		art.ImageTransparency = label.TextTransparency
+		art.ZIndex = label.ZIndex
+		local size = label.TextSize / 0.82
+		art.Size = UDim2.fromOffset(size, size)
+		label.MaxVisibleGraphemes = if picture then 0 else -1
+	end
+	for _, property in { "Text", "TextSize", "TextTransparency", "ZIndex" } do
+		label:GetPropertyChangedSignal(property):Connect(draw)
+	end
+	draw()
+	art.Parent = label
+end
+
 function Kit.glyph(parent: Instance, name: string, glyph: string, size: number, order: number?): TextLabel
 	local label = Instance.new("TextLabel")
 	label.Name = name
@@ -330,6 +374,7 @@ function Kit.glyph(parent: Instance, name: string, glyph: string, size: number, 
 	label.Size = UDim2.fromOffset(size, size)
 	label.Text = glyph
 	label.LayoutOrder = order or 0
+	addArt(label)
 	label.Parent = parent
 	return label
 end

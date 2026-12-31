@@ -181,16 +181,15 @@ function Hud.start()
 	local function drawSky()
 		local weatherId, weatherLeft = State.getWeather()
 		local time = Format.time(State.getPhaseLeft())
-		skyIcon.Text = Kit.iconGlyph(if State.isNight() then "night" else "day")
-		if not Kit.isSmall() then
-			sky.label.Text = if weatherId
-				then `{Kit.iconGlyph(weatherId)} {Conditions.weather.byId[weatherId].name} {Format.time(weatherLeft)}`
-				else Strings.get(if State.isNight() then "hud.dayIn" else "hud.nightIn", { time = time })
-		elseif weatherId then
-			-- Pip's line ends right beside this row: only the time that matters more.
-			sky.label.Text = `{Kit.iconGlyph(weatherId)} {Format.time(weatherLeft)}`
-		else
+		-- One time only, with its picture. A computer has room to say what it means.
+		skyIcon.Text = Kit.iconGlyph(weatherId or (if State.isNight() then "night" else "day"))
+		if weatherId then
+			local left = Format.time(weatherLeft)
+			sky.label.Text = if Kit.isSmall() then left else `{Conditions.weather.byId[weatherId].name} {left}`
+		elseif Kit.isSmall() then
 			sky.label.Text = time
+		else
+			sky.label.Text = Strings.get(if State.isNight() then "hud.dayIn" else "hud.nightIn", { time = time })
 		end
 		sky.border.Color = if weatherId then Conditions.weather.byId[weatherId].color else Kit.Color.ink
 		local step = State.getTutorialStep()

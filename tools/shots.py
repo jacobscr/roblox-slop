@@ -15,7 +15,7 @@ from server_plan import CLEAN, HELPERS, PROFILE
 from sync import Studio, push
 
 UI = ["touch", "ready", "full", "curious", "warning", "shy", "line", "new", "legendary", "sell", "upgrade", "odds", "treats", "toasts", "announce"]
-MENU = ["hud", "announce", "book", "pack", "map", "tasks", "settings", "party", "travel", "travelGlimmer"]
+MENU = ["hud", "announce", "companion", "book", "pack", "map", "tasks", "settings", "party", "travel", "travelGlimmer"]
 WINDOWS = {"sell": "Kiosk", "upgrade": "Kiosk", "odds": "Odds", "book": "Book", "pack": "Backpack", "map": "StarMap", "tasks": "Tasks", "settings": "Settings"}
 # A player after about an hour: many species, sizes and variants, one spot complete, one task done, a rare companion.
 SEED = """
@@ -105,7 +105,9 @@ def main() -> None:
                 client(bridge + 'dev:InvokeServer("sky", 60)')  # weather makes the HUD row longest
                 time.sleep(2)
             for name in option.split(",") if option else MENU:
-                if name != "hud":
+                if name == "companion":
+                    client('game.ReplicatedStorage:WaitForChild("DevClient"):Invoke("call", "Net", "fire", "Companion.Set", "seed7") task.wait(2)')
+                elif name != "hud":
                     client(f'game.Players.LocalPlayer.PlayerGui:SetAttribute("StarPalsPreview", "{name}")')
                 time.sleep(0.9 if name in ("party", "travel", "travelGlimmer") else 1.6)
                 camera.shoot(name)
