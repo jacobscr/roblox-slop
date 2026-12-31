@@ -20,8 +20,9 @@ local rgb = Color3.fromRGB
 local Bustle = {}
 
 local GRID = 60 -- the same raster as the measurement
-local REACT_STEP, REACT_NEAR = 38, 23
+local REACT_STEP, REACT_NEAR = 30, 25
 local MIN_WILD, WILD_NEAR = 8, 46 -- aliens that belong within this distance of every grid point
+local MORE = 5 -- among trees and hills, where half of them stand behind something
 
 local PETALS = { rgb(255, 172, 198), rgb(206, 174, 255), rgb(255, 214, 150), rgb(255, 250, 244), rgb(255, 150, 150) }
 local LANTERNS: { Kit.Palette } = {
@@ -143,14 +144,15 @@ end
 local function fillWild(context: Context, parent: Instance, rules: Rules, rng: Random, known: { BasePart })
 	local number = 0
 	for _, point in grid(context, rules, GRID, 0) do
-		for _ = 1, 3 do
+		local rough = point.Z < context.origin.Z - 105 or point.X < context.origin.X - 130
+		for _ = 1, 4 do
 			local around = 0
 			for _, zone in known do
 				if flat(zone.Position, point.X, point.Z) < WILD_NEAR and math.abs(zone.Position.Y - point.Y) < 16 then
 					around += zone:GetAttribute("Count") :: number
 				end
 			end
-			if around >= MIN_WILD then
+			if around >= MIN_WILD + (if rough then MORE else 0) then
 				break
 			end
 			local x, z = point.X - context.origin.X, point.Z - context.origin.Z

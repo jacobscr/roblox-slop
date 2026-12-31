@@ -30,6 +30,7 @@ local ORDER = {
 	"ToyController", -- asks CatchController and TravelController
 	"ShardController",
 	"ResidentController",
+	"TownsfolkController",
 	"WildlifeController",
 	"ReactiveController", -- listens to LightingController
 }

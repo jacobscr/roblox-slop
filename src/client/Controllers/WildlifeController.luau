@@ -316,7 +316,7 @@ local function birthplace(zone: Zone): Vector3?
 		if y and isFree(x, z, nil) then
 			local position = Vector3.new(x, y, z)
 			local distance = (position - viewer).Magnitude
-			if distance > (if clock < settleUntil then SETTLE_CLEAR else SPAWN_CLEAR) and (clock < settleUntil or distance > SPAWN_SEEN or not isWatched(position)) then
+			if distance > (if clock >= settleUntil then SPAWN_CLEAR elseif zone.radius <= 8 then 5 else SETTLE_CLEAR) and (clock < settleUntil or distance > SPAWN_SEEN or not isWatched(position)) then
 				return position
 			end
 		end
@@ -844,11 +844,11 @@ local function wantedIn(zone: Zone, night: boolean): number
 	return if night then math.ceil(zone.count * N.nightShare) else zone.count
 end
 
--- Everybody is out: the farthest one goes home when a zone right here is still empty.
+-- Everybody is out: the farthest ones go home when a zone right here is still empty.
 local function makeRoom(night: boolean)
 	local lacking = false
 	for _, zone in zones do
-		if zone.distance > N.makeRoom / 2 then
+		if zone.distance > N.makeRoom * 0.6 then
 			break
 		end
 		lacking = lacking or zone.living < wantedIn(zone, night)
@@ -856,18 +856,24 @@ local function makeRoom(night: boolean)
 	if not lacking then
 		return
 	end
-	local farthest: Wild? = nil
-	local best = N.makeRoom
+	local free = N.makeRoomCount
 	for _, wild in wilds do
 		if wild.leaving then
-			return -- one at a time
-		end
-		local distance = (wild.position - viewer).Magnitude
-		if distance > best then
-			farthest, best = wild, distance
+			free -= 1
 		end
 	end
-	if farthest then
+	for _ = 1, free do
+		local farthest: Wild? = nil
+		local best = N.makeRoom
+		for _, wild in wilds do
+			local distance = if wild.leaving then 0 else (wild.position - viewer).Magnitude
+			if distance > best then
+				farthest, best = wild, distance
+			end
+		end
+		if farthest == nil then
+			return
+		end
 		farthest.leaving = true
 	end
 end

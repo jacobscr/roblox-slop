@@ -25,9 +25,10 @@ local data = {
 	maxActiveLow = 12, -- weak devices and reduced motion
 	defaultCount = 3, -- aliens per zone without the attribute Count
 	defaultRadius = 24,
-	spawnRange = 105, -- distance to the edge of a zone at which it wakes up
-	cullRange = 150, -- farther away an alien goes home
-	makeRoom = 90, -- beyond this one goes home when a nearer zone is empty
+	spawnRange = 95, -- distance to the edge of a zone at which it wakes up
+	cullRange = 125, -- farther away an alien goes home
+	makeRoom = 68, -- beyond this some go home when a nearer zone is empty
+	makeRoomCount = 4, -- at the same time
 	nightShare = 0.8, -- at night part of the day species is asleep somewhere
 	sizes = { { id = "tiny", chance = 0.2 }, { id = "normal", chance = 0.7 }, { id = "big", chance = 0.1 } },
 

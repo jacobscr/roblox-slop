@@ -16,6 +16,7 @@ local Townsfolk = require(Shared.Config.Townsfolk)
 local AlienModels = require(script.Parent.Parent.Util.AlienModels)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
 
@@ -1149,7 +1150,7 @@ function TownsfolkController.start()
 	for _, instance in CollectionService:GetTagged(N.tag) do
 		addRoute(instance)
 	end
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Townsfolk", onFrame))
 end
 
 return TownsfolkController
