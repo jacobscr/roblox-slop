@@ -16,13 +16,14 @@ from sync import Studio
 AT = (-3000, 0, -3000)
 SHOTS = {
     "wide": ([-6, 34, 150], [4, 22, -40]),
-    "eye1": ([-2, 13, 96], [6, 20, -40]),
-    "eye2": ([-22, 11, 58], [36, 14, -14]),
-    "fall": ([-10, 9, 2], [10, 20, -56]),
+    "hero": ([33, 22, 112], [33, 20, 75]),
+    "eye1": ([-4, 14, 106], [7, 19, -40]),
+    "eye2": ([-17, 10.5, 60], [30, 15, -20]),
+    "fall": ([-6, 8.5, 4], [6, 19, -56]),
     "camp": ([30, 21, 58], [66, 17, 22]),
     "rocket": ([14, 13, 104], [50, 15, 66]),
     "ridge": ([10, 11, 88], [21.5, 9.8, 78]),
-    "hoppers": ([23, 11.8, 66], [30, 10.4, 59]),
+    "hoppers": ([24.8, 11.4, 66.5], [31, 10.6, 57.5]),
     "gliders": ([-10, 14, 74], [4, 15.5, 55]),
     "top": ([0, 230, 170], [0, 0, 10]),
 }
@@ -56,9 +57,9 @@ else
 	L.ColorShift_Top = rgb(56, 30, 0)
 	add("Atmosphere", { Density = 0.4, Offset = 0.08, Color = rgb(214, 216, 208), Decay = rgb(150, 160, 164), Glare = 0.35, Haze = 2.4 })
 	add("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.8 })
-	add("ColorCorrectionEffect", { Contrast = 0.08, Saturation = if strong then 0.22 else 0.02 })
+	add("ColorCorrectionEffect", { Contrast = 0.08, Saturation = if strong then 0.15 else 0.02 })
 	add("SunRaysEffect", { Intensity = 0.05, Spread = 0.6 })
-	T.WaterColor = if strong then rgb(26, 82, 84) else rgb(38, 66, 60)
+	T.WaterColor = if strong then rgb(34, 66, 62) else rgb(38, 66, 60)
 end
 pcall(function() L:FindFirstChildOfClass("Atmosphere").StartDistance = 70 end)
 add("Sky", { SunAngularSize = 14, MoonAngularSize = 9, StarCount = 4000 })
@@ -74,11 +75,22 @@ for _, p in if probe then probe:GetDescendants() else {} do
 		p.Color = if mood == "dusk" then rgb(140, 255, 236) else rgb(120, 170, 150)
 	end
 end
+T:SetMaterialSlot(43, Enum.Material.Sandstone, "", if mood == "B" then rgb(118, 106, 92) else rgb(150, 118, 84))
+T:SetMaterialSlot(44, Enum.Material.Slate, "", if mood == "B" then rgb(82, 74, 68) else rgb(92, 76, 66))
+-- Version B: slate rock and fuller leaf colours, the rest stays.
+for _, p in if probe then probe:GetDescendants() else {} do
+	if p:IsA("MeshPart") and (p.Material == Enum.Material.Sandstone or p.Material == Enum.Material.Slate) and not p.Parent:GetAttribute("Index") then
+		p.Material = if mood == "B" then Enum.Material.Slate else Enum.Material.Sandstone
+		p.Color = if mood == "B" then rgb(140, 150, 164) else rgb(226, 204, 176)
+	elseif p:IsA("MeshPart") and string.find(p.Name, "_leaves$") then
+		p.Color = if mood == "B" then rgb(255, 238, 200) else rgb(255, 232, 186)
+	end
+end
 -- Lamps and windows: amber glass by day, light by night.
 for _, p in if probe then probe:GetDescendants() else {} do
 	if p:IsA("MeshPart") and string.find(p.Name, "_glow$") and p:FindFirstChildOfClass("PointLight") and p.Name ~= "giant_glow" then
 		p.Material = if mood == "dusk" then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		p.Color = if mood == "dusk" then rgb(255, 196, 128) else rgb(226, 186, 150)
+		p.Color = if mood == "dusk" then (if string.find(p.Name, "^shelter") then rgb(214, 168, 142) else rgb(206, 136, 92)) else rgb(226, 186, 150)
 		p:FindFirstChildOfClass("PointLight").Enabled = mood == "dusk"
 	end
 end

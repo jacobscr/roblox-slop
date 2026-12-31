@@ -1,6 +1,18 @@
 # Stand
 
-Zuletzt aktualisiert: 31.12.2026, 23:30 (Wien), von Jacobs PC (Etappe 4.2a und 4.2b fertig).
+Zuletzt aktualisiert: 01.01.2027, 00:30 (Wien), von Jacobs PC (Stilprobe fertig, wartet auf Jacobs Urteil).
+
+## Stilprobe (01.01.2027, wartet auf Jacobs Urteil)
+- **Was steht:** Ausschnitt von etwa 150 x 150 Studs bei (-3000, 0, -3000) im neuen Stil (`docs/STIL.md`), alles aus eigenen Blender-Modellen
+  (`tools/model/*.py`). Felsen, Bogen, Wasserfall, Bach, Bäume, Büsche, Station, Rakete, Brücke, drei Tierarten mit Bewegung.
+- **Zwei Fassungen:** A warmer Bernsteinfels, B dunkler Schiefer, dazu Dämmerung (nur A fotografiert). Bilder `docs/bilder/stilprobe-*.jpg`.
+- **Prüfrunden (jedes Mal neue Prüfer):** 1 durchgefallen (5,5), 2 durchgefallen (6), 3 durchgefallen (6,5; A 6, B 7) wegen Uferschaum und Kistenfels, kein Kitsch
+  und kein Gesicht mehr. Schaum, Flusssteine und Kistenfels sind danach ausgebessert, **das hat niemand mehr bewertet**.
+- **Offen:** Wasserfall fällt wie ein Vorhang, Bodenbild an Hängen verschmiert, Tiere haben kaum Kontaktschatten, Kopfplatten des Panzertiers.
+- **Nicht geprüft:** Playtest, Begehen, Kollisionen, Leistung (942.000 Dreiecke in der ganzen Probe, erlaubt sind 600.000 sichtbare), Handy.
+- **Nur Vorschau:** Die Modelle sind bis auf eines nicht hochgeladen und verschwinden beim Schließen. Neu aufbauen: `model_preview.py stock` je Ordner,
+  dann `python tools/stil.py build`, `look A`. Vor jedem Speichern `python tools/stil.py clear` und `python tools/model_preview.py clear`.
+- **Erstes Modell hochgeladen** (`docs/assets.md`): kommt mit gleicher Größe, gleichen Farben und gleichem Drehpunkt zurück.
 
 ## Fertig
 - Recherche: Fisch und Fangmechanik, UI-Regeln, KI-Arbeitsweise, @momentumcash, Geräte-Inventar (`docs/recherche/`).

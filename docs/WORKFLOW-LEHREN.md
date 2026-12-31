@@ -73,3 +73,12 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Ausweich-Test:** Teleportpunkte müssen über dem Gelände liegen, sonst stirbt die Figur und der Test bricht ab.
 - **Bilder von Figuren:** Kamera auf die Seite des Spielers stellen, sonst verdeckt der Avatar das Motiv.
 - **Doppelte Arbeit vermeiden:** Vor parallelen Entwürfen festlegen, wer Falter, Fische und Glühwürmchen macht. Diesmal gab es sie zweimal.
+
+## 01.01.2027, Stilprobe
+- **Drehung nur an einer Stelle.** Der Export dreht die Modelle schon nach vorn. Ein zweites Drehen im Modellskript riss die Tiere auseinander.
+- **Partikel mit gleicher Rate feuern im Takt** und geben Streifen im Wasserfall. Raten ungleich wählen.
+- **Das Material Rock wirkt auf eigenen Felsen fleckig**, Sandstone oder Slate mit Farbton sieht besser aus.
+- **Dinge am Hang auf den tiefsten Punkt unter ihrer Fläche setzen**, sonst schweben sie auf einer Seite.
+- **Kleine Steine rund um einen großen sehen aus wie Schildkröten.** Immer nur auf einer Seite auslaufen lassen.
+- **Schaum am Ufer schmal und gerundet**, breite Bänder mit wenig Punkten werden zu Scherben.
+- **`rm` mit Variable und Stern (`$F/*/*`) stoppt die Schutzsperre**, und zwar den ganzen Befehl. Für neue Bilder neue Ordner nehmen.

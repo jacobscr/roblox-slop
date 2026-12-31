@@ -25,7 +25,7 @@ UP = Vector((0, 0, 1))
 C = {
     "rock_light": rgb(186, 158, 122), "rock": rgb(146, 120, 94), "rock_dark": rgb(88, 78, 74), "earth": rgb(104, 82, 62), "grass": rgb(100, 124, 70),
     "dry": rgb(156, 148, 92), "moss": rgb(72, 98, 60), "teal": rgb(50, 108, 100), "deep": rgb(30, 70, 74), "olive": rgb(122, 130, 68),
-    "rust": rgb(172, 94, 52), "bark": rgb(98, 80, 66), "bark_dark": rgb(58, 48, 46), "canvas": rgb(172, 152, 114), "paint": rgb(200, 106, 52),
+    "violet": rgb(112, 80, 78), "plum": rgb(98, 78, 58), "stem": rgb(70, 62, 40), "rust": rgb(172, 94, 52), "bark": rgb(98, 80, 66), "bark_dark": rgb(58, 48, 46), "canvas": rgb(172, 152, 114), "paint": rgb(200, 106, 52),
     "glow": rgb(96, 240, 220),
 }
 SHADE = (0.45, 0.42, 0.5)
@@ -557,10 +557,15 @@ def shelf(at, a, long, wide, pose, seed, tones):
     under = mix(mix(tones[1], tones[2], 0.7), C["canvas"], 0.22)
     bm = bmesh.new()
     tone, grids = {}, []
-    tears = {s: [rng.uniform(0.0, 0.12) for _ in range(rows + 1)] for s in (-1, 1)}
-    for s in (-1, 1):
-        for i in rng.sample((4, 6, 8, 10), 2):  # deep tears end between two ribs
-            tears[s][i] = rng.uniform(0.26, 0.36)
+    tears, shift = {}, {}
+    for s in (-1, 1):  # long quiet stretches, one wide bite and one or two slits, all leaning
+        tears[s] = [0.05 + 0.05 * math.sin(i * 0.8 + seed * s) + rng.uniform(0, 0.03) for i in range(rows + 1)]
+        shift[s] = [rng.uniform(-0.34, 0.34) for _ in range(rows + 1)]
+        bite = rng.choice((3, 4, 7, 8))
+        tears[s][bite] = rng.uniform(0.24, 0.34)
+        tears[s][bite + 1] = rng.uniform(0.16, 0.24)
+        for i in rng.sample([i for i in (3, 5, 6, 9, 10, 11) if abs(i - bite - 0.5) > 1.6], rng.choice((1, 1, 2))):
+            tears[s][i] = rng.uniform(0.3, 0.42)
     sheet = []  # the middle of the blade: place, thickness, thickness of the keel
     for i in range(rows + 1):
         t = i / rows
@@ -573,6 +578,8 @@ def shelf(at, a, long, wide, pose, seed, tones):
             if reach > 0.65:
                 reach *= 1 - tears[s][i]
             along = t * long + reach * w * (0.32 if t > 0.1 else -0.4 * (1 - t * 10))
+            if 0 < i < rows and abs(v) > 0.65:
+                along += shift[s][i] * (1 if abs(v) > 0.9 else 0.45) * long / rows
             off = s * reach * w * (1 if not rib else 0.35 / max(w, 0.35) / 0.06 * (1 - 0.7 * t))
             q = along / long
             z = rise * along + roll * off * min(q * 2, 1) - hang * long * max(q - 0.55, 0) ** 2
@@ -597,9 +604,8 @@ def shelf(at, a, long, wide, pose, seed, tones):
                     c = mix(tones[1], tones[2], 0.62) if rib else mix(mix(tones[1], tones[2], 0.35 + 0.3 * reach), tones[0], 0.0 if i % 2 else 0.09)
                 else:
                     c = mix(under, C["canvas"], 0.08) if rib else mix(under, tones[1], 0.25 * reach)
-                if abs(v) > 0.9:
-                    s = 1 if v > 0 else -1
-                    c = mix(c, C["bark"], 0.3 if tears[s][i] > 0.25 else 0.16)
+                edge = max(0 if rib else (abs(v) - 0.4) / 0.6, (i / rows - 0.72) / 0.28 * 0.9, 0)
+                c = mix(c, C["plum"], min(edge ** 1.9 * 0.95, 0.95)) if level > 0 else mix(c, C["violet"], min(0.14 + 0.78 * edge + 0.2 * i / rows, 0.92))
                 tone[corner] = c
                 row.append(corner)
             grid.append(row)
@@ -712,10 +718,10 @@ def plume(skin, at, a, long, wide, up, fall, tones, steps=5):
         ahead = (path[min(i + 1, steps)] - path[max(i - 1, 0)]).normalized()
         n = ahead.cross(side)
         half = wide / 2 * (0.16 + 0.84 * math.sin(math.pi * min(0.08 + t * 0.92, 1)) ** 0.8) if 0 < i < steps else wide * 0.09 * (i == 0)
-        jag = 1 - 0.14 * (i % 2)
+        jag = skin.rng.uniform(0.7, 1.05)
         for x in (-1, 0, 1):
             points.append(p + side * half * x * jag - n * (0.18 * half * abs(x) - 0.02))
-            colors.append(mix(ramp(tones, t), tones[-1], 0.22 if x == 0 else 0.0))
+            colors.append(mix(ramp(tones, t), C["plum"], max(t - 0.5, 0) * 1.5 if x == 0 else 0.12 + 0.75 * t * t))
             normals.append((n + side * 0.3 * x).normalized())
     for i in range(steps):
         for b in (0, 1):
@@ -767,12 +773,20 @@ def giant():
     rng = random.Random(31)
     path = [(0, 0, -1.0, 3.3), (0.2, 0.1, 3, 2.35), (0.9, 0.2, 9, 1.95), (0.7, -0.4, 16, 1.7), (-0.4, -0.3, 23, 1.4), (-0.3, 0.3, 29, 0.9), (0.5, 0.5, 33.0, 0.35)]
     shoot_ = [(0.5, -0.4, 16.5, 1.0), (2.4, -1.9, 19.5, 0.8), (4.6, -3.6, 23.5, 0.62), (5.4, -4.2, 27.6, 0.3)]
-    middle = k.curve([Vector(p) for p in path], 12)
+    stem = [(x, y, z, r * (1 + (0.24 * math.sin((z - 1.2) / 4.8 * TAU) if 1 < z < 31 else 0))) for x, y, z, r in k.curve([tuple(p) for p in path], 5)]  # swells between the shelves
+    middle = k.curve(stem, 4)
 
     def stalk_at(z):
         return min(middle, key=lambda p: abs(p[2] - z))
 
-    wood = [limb(path, sides=22, steps=6, lobes=7, depth=0.24, twist=0.06), limb(shoot_, sides=12, steps=5, lobes=4, depth=0.2, twist=0.1)]
+    wood = [limb(stem, sides=24, steps=2, lobes=5, depth=0.3, twist=0.2), limb(shoot_, sides=12, steps=5, lobes=4, depth=0.2, twist=0.3)]
+    bulbs = []
+    for a, z, size in ((2.3, 4.6, 2.1), (5.2, 6.2, 1.25), (3.0, 9.2, 1.8), (4.9, 13.4, 1.7), (2.2, 15.6, 1.15), (0.2, 19.8, 1.5), (4.6, 23.4, 1.35), (1.3, 27.0, 1.1)):  # hollow bulbs grown into the ribs
+        c = stalk_at(z)
+        d = polar(a)
+        at = Vector((c[0], c[1], z)) + d * (c[3] + size * 0.22)
+        wood.append(limb([(*(at - d * size * 0.5 + UP * size * 1.9), size * 0.2), (*(at - d * size * 0.1 + UP * size * 0.9), size * 0.7), (*at, size * 0.98), (*(at - UP * size * 0.8), size * 0.72), (*(at - d * size * 0.45 - UP * size * 1.9), size * 0.2)], sides=12, steps=3, lobes=5, depth=0.12, twist=0.5, seed=a))
+        bulbs.append((at, (d - UP * 0.35).normalized(), size))
     greens, ribs, keels = [], [], []
     leaf_tones = (C["deep"], C["teal"], mix(C["teal"], C["olive"], 0.45))
     shelves = (  # angle, height, length, width, (rise, roll, droop of the edges, hang of the tip, sweep)
@@ -791,8 +805,15 @@ def giant():
         keels.append(keel)
     for i in range(7):
         wood.append(root(i / 7 * TAU + 0.2, rng.uniform(3.4, 5.4), rng.uniform(0.75, 1.05), rng, start=2.6, near=1.6))
-    stalk = k.fuse(wood, voxel=0.24, triangles=1800, smooth=1, name="Stalk")
-    barked(stalk, 31, moss=0.25, moss_low=0.5, light=mix(C["moss"], C["olive"], 0.55), dark=mix(C["deep"], C["bark_dark"], 0.35), reach=5, shade=0.55)
+    stalk = k.fuse(wood, voxel=0.2, triangles=1310, smooth=1, name="Stalk")
+    for at, d, size in bulbs:
+        tool = k.blob(at + d * size * 0.75, (size * 1.05, size * 1.05, size * 1.75), C["bark_dark"], lumps=0.2, detail=1, turn=(0, -0.25, math.atan2(d.y, d.x)))
+        k._select([stalk])
+        m = stalk.modifiers.new("Hollow", "BOOLEAN")
+        m.operation, m.object, m.solver = "DIFFERENCE", tool, "EXACT"
+        bpy.ops.object.modifier_apply(modifier=m.name)
+        bpy.data.objects.remove(tool)
+    barked(stalk, 31, hollows=[(at + d * size * 0.45, size * 0.5) for at, d, size in bulbs], moss=0.25, moss_low=0.5, light=mix(C["moss"], C["olive"], 0.55), dark=mix(C["deep"], C["bark_dark"], 0.35), reach=5, shade=0.55)
     k.keep(greens, name="Greens")
     leaves = k.finish(greens[0], shade=0.22, shade_color=SHADE, light=0.04, ground=0.0, reach=5, mottled=0.03, smooth_angle=75)
     lines, crown_, light = Skin(32), Skin(33), Skin(34)
@@ -806,18 +827,24 @@ def giant():
         age = i / 7
         a = i * 2.4 + 5.6 + rng.uniform(-0.2, 0.2)
         plume(crown_, Vector((5.38, -4.18, 27.5 - 1.8 * age)) + polar(a) * 0.2, a, 3.2 + 2.9 * age, 1.4 + 0.8 * age, 0.8 - 0.55 * age, 0.15 + 0.7 * age, young)
-    for i, (a, z) in enumerate(((2.6, 7.6), (0.9, 11.6), (3.6, 15.4), (2.2, 25.6), (0.3, 25.2), (5.4, 28.8), (3.3, 29.4))):  # between the shelves
+    for i, (a, z) in enumerate(((0.9, 11.6), (2.2, 25.6), (0.3, 25.2), (5.4, 28.8), (3.3, 29.4))):  # between the shelves
         c = stalk_at(z)
         plume(crown_, Vector((c[0], c[1], z)) + polar(a) * c[3] * 0.8, a, rng.uniform(4.2, 6.0), rng.uniform(1.7, 2.4), rng.uniform(0.2, 0.45), rng.uniform(0.5, 0.95), young)
     below, around = k._tree_of(leaves), k._tree_of(stalk)
     for keel in keels:
-        for i in range(3, 10):
+        for i in range(3, 9):
             p = keel[i].lerp(keel[i + 1], rng.uniform(0.2, 0.7))
             hit, n, _, _ = below.ray_cast(p - UP * 2, UP)
             if hit is not None and n.z < 0:
                 sliver(light, hit, keel[i + 1] - keel[i], n, rng.uniform(0.45, 0.85) * (1.1 - 0.06 * i), 0.1, 0.045, C["glow"])
-    for i in range(16):  # dots climb the stalk
-        z = 2.4 + 1.72 * i + rng.uniform(-0.4, 0.4)
+    for at, d, size in bulbs:  # a few sparks deep in every bulb
+        side = d.cross(UP).normalized()
+        for x, y in ((0.0, 0.1), (0.16, -0.22), (-0.15, -0.12))[: 3 if size > 1.3 else 2]:
+            hit, n, _, _ = around.ray_cast(at + d * size * 1.6 + side * x * size + UP * y * size, -d)
+            if hit is not None:
+                sliver(light, hit, UP, n, 0.24, 0.17, 0.07, C["glow"])
+    for i in range(6):  # dots climb the stalk
+        z = 3.0 + 4.6 * i + rng.uniform(-0.4, 0.4)
         c = stalk_at(z)
         d = polar(i * 2.4 + rng.uniform(-0.3, 0.3))
         hit, n, _, _ = around.ray_cast(Vector((c[0], c[1], z)) + d * 5, -d)
@@ -1110,50 +1137,56 @@ def glow_shelf():
 
 
 def flower_umbel():
-    """Pale umbels on thin stems like cow parsley, at three heights, one still closed."""
+    """Pale umbels on dark round stems like cow parsley, at three heights, one still closed."""
     leaves = Skin(64)
-    rng = leaves.rng
-    for a, out, high, rays in ((4.2, 0.6, 3.6, 8), (0.6, 0.8, 2.7, 7), (2.4, 0.5, 2.1, 0)):
+    dark, green = C["stem"], mix(C["stem"], C["olive"], 0.35)
+    for a, out, high, rays in ((4.2, 0.6, 3.6, 6), (0.6, 0.8, 2.7, 5), (2.4, 0.5, 2.1, 0)):
         top = polar(a) * out + UP * high
-        leaves.strip([Vector((0, 0, SUNK)), polar(a) * out * 0.35 + UP * high * 0.5, top + UP * 0.02], polar(0.4), 0.065, (C["moss"], C["olive"], C["olive"]), polar(-1.2), shape=lambda t: 1)
+        leaves.stick([(Vector((0, 0, SUNK)) + polar(a) * 0.05, 0.083), (polar(a) * out * 0.35 + UP * high * 0.5, 0.065), (top + UP * 0.03, 0.05)], [dark, green])
         for i in range(rays):
             b = i / rays * TAU + a
-            p = top + polar(b) * (0.62 if i % 2 else 0.34) + UP * (0.28 if i % 2 else 0.42)
-            leaves.strip([top, p], polar(b + 1.57), 0.05, (C["olive"], C["olive"]), polar(b), shape=lambda t: 1)
+            p = top + polar(b) * (0.6 if i % 2 else 0.36) + UP * (0.28 if i % 2 else 0.42)
+            leaves.stick([(top, 0.036), (p, 0.028)], green)
             for q in range(3):
-                leaves.leaf(p, polar(b + q * 2.1, 0.15), UP, 0.24, 0.22, mix(C["canvas"], C["olive"], 0.35), mix(C["canvas"], (1, 1, 0.95), 0.35), droop=0.1)
+                leaves.leaf(p, polar(b + q * 2.1, 0.15), UP, 0.3, 0.28, mix(C["canvas"], C["olive"], 0.35), mix(C["canvas"], (1, 1, 0.95), 0.35), droop=0.1)
         if not rays:
             for q in range(4):
                 leaves.leaf(top, polar(q * 1.57, 1.1), polar(q * 1.57), 0.5, 0.26, C["olive"], C["canvas"])
-    for i in range(6):
-        a = i * 1.1
+    for i in range(4):
+        a = i * 1.7
         path = [polar(a) * 0.05 + UP * SUNK, polar(a) * 0.8 + UP * 0.85, polar(a) * 1.5 + UP * 0.75]
-        for s in range(3):
-            p = path[1].lerp(path[2], s / 2)
-            leaves.spray(p, polar(a, -0.1), UP, 0.62 - 0.12 * s, 0.24, C["moss"], C["grass"], Vector((0, 0, -0.5)), spread=1.0)
-        leaves.strip(path, polar(a + 1.57), 0.07, (C["moss"], C["olive"]), shape=lambda t: 1)
+        for s in range(2):
+            leaves.spray(path[1].lerp(path[2], 0.1 + s * 0.7), polar(a, -0.1), UP, 0.72 - 0.14 * s, 0.28, C["moss"], C["grass"], Vector((0, 0, -0.5)), spread=1.0)
+        leaves.strip(path, polar(a + 1.57), 0.09, (C["stem"], C["olive"]), shape=lambda t: 1)
     return pieces("flower_umbel", leaves=leaves.object("Leaves"))
 
 
 def flower_nod():
-    """Bowed stems with a one-sided row of small ember-coloured cups over narrow grey-green leaves."""
+    """Bowed dark stems, from each a few ember-coloured cups on short curved stalks, narrow grey-green leaves below."""
     leaves = Skin(65)
     rng = leaves.rng
-    for a, far, high, cups in ((5.4, 1.5, 3.3, 5), (3.6, 1.2, 2.5, 4), (1.2, 1.0, 2.0, 3)):
-        out = polar(a)
-        path = even([UP * SUNK, out * far * 0.2 + UP * high * 0.7, out * far * 0.6 + UP * high, out * far + UP * high * 0.9], 6)
-        leaves.strip(path, polar(a + 1.57), 0.055, (C["moss"], C["olive"], C["bark"]), UP, shape=lambda t: 1)
+    dark, green = C["stem"], mix(C["stem"], C["olive"], 0.3)
+    for a, far, high, cups in ((5.4, 1.5, 3.3, 3), (3.6, 1.2, 2.5, 3), (1.2, 1.0, 2.0, 2)):
+        out, side = polar(a), polar(a + 1.57)
+        path = even([UP * SUNK + out * 0.05, out * far * 0.18 + UP * high * 0.62, out * far * 0.55 + UP * high, out * far + UP * high * 0.95], 4)
+        radii = (0.085, 0.076, 0.066, 0.057, 0.047)
+        leaves.stick(list(zip(path, radii)), [dark, green])
         for i in range(cups):
-            t = 6 * (0.52 + 0.46 * i / max(cups - 1, 1))
-            p = path[min(int(t), 5)].lerp(path[min(int(t), 5) + 1], t % 1)
-            size = 0.4 - 0.035 * i
+            at = 4 - i * 0.62  # the last cup hangs from the very end, the others from the bow
+            low = min(int(at), 3)
+            p = path[low].lerp(path[low + 1], at - low)
+            s = (0, 1, -1)[i]
+            away = side * 0.24 * s + out * (0.2 if i == 0 else 0.08)
+            end = p + away * 1.25 - UP * 0.2
+            leaves.stick([(p, 0.045), (p + away + UP * 0.03, 0.043), (end, 0.04)], green)
+            size = 0.4 + 0.04 * i
             for q in range(4):
                 b = q / 4 * TAU + i
-                leaves.leaf(p, polar(b) * 0.42 - UP, polar(b), size, size * 0.72, mix(C["rust"], C["bark_dark"], 0.35), mix(C["paint"], C["canvas"], 0.25), fold=-0.1, droop=-0.18)
-    for i in range(9):
+                leaves.leaf(end + UP * 0.04, polar(b) * 0.42 - UP, polar(b), size, size * 0.76, mix(C["rust"], C["bark_dark"], 0.4), mix(C["paint"], C["canvas"], 0.25), fold=-0.1, droop=-0.18)
+    for i in range(6):
         a = i * 2.4
-        r = rng.uniform(0.9, 1.5)
-        leaves.strip([polar(a) * 0.08 + UP * SUNK, polar(a) * r * 0.5 + UP * 1.0, polar(a) * r + UP * 0.8], polar(a + 1.57), 0.18, (C["deep"], C["moss"], mix(C["teal"], C["dry"], 0.4)), (UP + polar(a) * 0.4).normalized(), shape=lambda t: 0.7 + 0.6 * t)
+        far = rng.uniform(0.9, 1.5)
+        leaves.strip([polar(a) * 0.08 + UP * SUNK, polar(a) * far * 0.5 + UP * 1.0, polar(a) * far + UP * 0.8], polar(a + 1.57), 0.2, (C["deep"], C["moss"], mix(C["teal"], C["dry"], 0.4)), (UP + polar(a) * 0.4).normalized(), shape=lambda t: 0.7 + 0.6 * t)
     return pieces("flower_nod", leaves=leaves.object("Leaves"))
 
 

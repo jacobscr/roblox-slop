@@ -121,3 +121,13 @@ Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel de
 | Symbol Mythic (Schädel) | 76551242050772 |
 
 Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar) und leerer Stern (`medal_star_empty`).
+
+## Eigene 3D-Modelle (privat auf Jacobs Konto)
+
+In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
+
+**Zähler: 1**
+
+| Nr. | Name | ID | Geprüft |
+|---|---|---|---|
+| 1 | tree_highland_wood | 120813100932242 | Testmodell, 01.01.2027: Größe, 1.808 Dreiecke, 410 Eckfarben, UVs und Drehpunkt gleich wie das Original; privat, nicht verkäuflich |
