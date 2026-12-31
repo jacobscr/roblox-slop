@@ -60,7 +60,7 @@ return Freeze.deep({
 		glowTime = 40,
 		touchRange = 7,
 		touchHeight = 8,
-		dustPerShard = 2, -- times Economy.rocketMult
+		dustPerShard = 2, -- times Economy.worldMult
 		-- With a ShardService the glow is only decoration.
 		decorGlowTime = 8,
 	},

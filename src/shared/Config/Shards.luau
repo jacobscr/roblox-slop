@@ -11,27 +11,27 @@ local kindList: { KindDef } = {
 	{ id = "single", value = 2, count = 1, maxCount = 1, spacing = 0, scale = 1.15 },
 	{ id = "trail", value = 1, count = 5, maxCount = 12, spacing = 4, scale = 1 }, -- a line along the front (-Z) of the part
 	{ id = "cluster", value = 1, count = 6, maxCount = 12, spacing = 3, scale = 1 }, -- a ring, spacing = radius
-	{ id = "meteor", value = 4, count = 8, maxCount = 24, spacing = 2.2, scale = 1.4 }, -- a sunflower, only for spawnCluster
+	{ id = "meteor", value = 2, count = 8, maxCount = 24, spacing = 2.2, scale = 1.4 }, -- a sunflower, only for spawnCluster
 }
 local kindById: { [string]: KindDef } = {}
 for _, def in kindList do
 	kindById[def.id] = def
 end
 
--- One entry per capsule found today: the 1st, the 2nd, ... Stardust is multiplied by rocketMult.
+-- One entry per capsule found today: the 1st, the 2nd, ... Stardust is multiplied by worldMult.
 local capsuleRewards: { CapsuleReward } = {
 	{ treat = "speedy_snack", count = 1, stardust = 10 },
 	{ treat = "star_candy", count = 1, stardust = 10 },
-	{ treat = "speedy_snack", count = 2, stardust = 15 },
-	{ treat = "star_candy", count = 2, stardust = 15 },
-	{ treat = "moon_cake", count = 1, stardust = 50 },
+	{ treat = "speedy_snack", count = 2, stardust = 10 },
+	{ treat = "star_candy", count = 2, stardust = 10 },
+	{ treat = "moon_cake", count = 1, stardust = 30 },
 }
 
 local data = {
 	tag = "ShardPoint",
 	capsuleTag = "CapsulePoint",
 	kinds = { list = kindList, byId = kindById },
-	respawn = 480, -- seconds until a shard is back for the player who took it
+	respawn = 720, -- seconds until a shard is back for the player who took it
 	hover = 2.2, -- studs above the ground
 	reach = 22, -- studs the server accepts; the client asks at `pickup`, the rest is lag and speed
 	pickup = 5.5,

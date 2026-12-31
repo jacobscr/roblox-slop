@@ -70,7 +70,7 @@ for _, group in ROUNDS do
 		debug("cluster", 8)
 		go(me.Character:GetPivot() * Vector3.new(0, 2, -14), 3)
 		local after = dust()
-		check("L7 cluster", after - first >= 20, { gain = after - first })
+		check("L7 cluster", after - first >= 10, { gain = after - first })
 		local again = resync()
 		local gone = 0
 		for _, shard in again.list do
@@ -141,7 +141,7 @@ for _, group in ROUNDS do
 		beside("sprinkles")
 		debug("set", "stardust", 0)
 		local paid = call("Resident.Claim", "sprinkles")
-		check("L10 claim", paid.ok and paid.amount == 120 and dust() == 120 and debug("get").treats.star_candy >= 1, { error = paid.error, amount = paid.amount })
+		check("L10 claim", paid.ok and paid.amount == 80 and dust() == 80 and debug("get").treats.star_candy >= 1, { error = paid.error, amount = paid.amount })
 		check("A8b A9c again", call("Resident.Claim", "sprinkles").error == "claimed" and call("Resident.Accept", "sprinkles").error == "claimed")
 		-- the pillow
 		beside("snorri")

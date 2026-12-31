@@ -23,7 +23,7 @@ export type ResidentQuest = {
 	spot: string?,
 	places: number?, -- "item": number of QuestItem places, one is used per day
 	daily: boolean, -- can be done again on the next UTC day
-	stardust: number, -- multiplied by Economy.rocketMult
+	stardust: number, -- multiplied by Economy.worldMult
 	treat: string?,
 	treatCount: number,
 	ask: string, -- when offered
@@ -62,7 +62,7 @@ local list: { ResidentDef } = {
 			goal = 3,
 			species = "blumsy",
 			daily = true,
-			stardust = 120,
+			stardust = 80,
 			treat = "star_candy",
 			treatCount = 1,
 			ask = "Blumsy tripped over my flowers! Can you catch 3?",
@@ -95,7 +95,7 @@ local list: { ResidentDef } = {
 			goal = 5,
 			spot = "meadow_pond",
 			daily = true,
-			stardust = 100,
+			stardust = 70,
 			treat = "speedy_snack",
 			treatCount = 2,
 			ask = "Show me how it's done! Catch 5 at Bubble Pond.",
@@ -128,7 +128,7 @@ local list: { ResidentDef } = {
 			goal = 1,
 			places = 3,
 			daily = true,
-			stardust = 90,
+			stardust = 60,
 			treat = "moon_cake",
 			treatCount = 1,
 			ask = "My pillow rolled away! It must be in the forest.",
@@ -160,7 +160,7 @@ local list: { ResidentDef } = {
 			kind = "shards",
 			goal = 30,
 			daily = true,
-			stardust = 80,
+			stardust = 60,
 			treat = "speedy_snack",
 			treatCount = 1,
 			ask = "My stage needs sparkle! Collect 30 star shards.",
@@ -182,7 +182,7 @@ local list: { ResidentDef } = {
 			kind = "discover",
 			goal = 1,
 			daily = false,
-			stardust = 250,
+			stardust = 150,
 			treat = "moon_cake",
 			treatCount = 2,
 			ask = "My map has a blank spot. Find a hidden catch spot!",
@@ -215,7 +215,7 @@ local list: { ResidentDef } = {
 			goal = 4,
 			species = "wadlo",
 			daily = true,
-			stardust = 80,
+			stardust = 60,
 			treat = "star_candy",
 			treatCount = 1,
 			ask = "My choir needs voices... voices! Catch 4 Wadlo.",

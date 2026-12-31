@@ -129,6 +129,9 @@ return Freeze.deep({
 	gift = { interval = 600, list = gifts },
 	quests = { perDay = 3, list = questList, byId = questById },
 	rocketMult = { 1, 2, 4, 6 },
+	-- The open world (shards, star showers, capsules, residents) grows more slowly, so that catching stays the main
+	-- income: at most about a quarter on top, also for players who collect everything (tools/pacing_sim.py).
+	worldMult = { 1, 1.5, 2, 3 },
 
 	-- Words that AlienBuilder must understand in Look.extras.
 	lookExtras = {

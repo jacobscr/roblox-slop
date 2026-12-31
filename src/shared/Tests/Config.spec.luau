@@ -201,6 +201,7 @@ return function(t: any)
 	end
 	t.near(sizeSum, 1, 1e-9, "size chances sum to 1")
 	t.eq(#Economy.rocketMult, Gear.byId.rocket.maxTier + 1, "rocketMult covers every rocket")
+	t.eq(#Economy.worldMult, Gear.byId.rocket.maxTier + 1, "worldMult covers every rocket")
 	for _, gift in Economy.gift.list do
 		t.ok(gift.treat == nil or Treats.byId[gift.treat] ~= nil, "gift treat exists")
 	end

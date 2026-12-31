@@ -199,7 +199,7 @@ return function(t: any)
 	t.eq(ResidentQuests.view(professor.quest, search, 999), "done", "one-time quest stays done")
 	t.eq(ResidentQuests.accept(professor.quest, 1, 4).progress, professor.quest.goal, "found before counts, but is capped")
 	t.eq(ResidentQuests.reward(gardener.quest, 0), gardener.quest.stardust, "reward at the first rocket")
-	t.eq(ResidentQuests.reward(gardener.quest, 3), gardener.quest.stardust * Economy.rocketMult[4], "reward scales with the rocket")
+	t.eq(ResidentQuests.reward(gardener.quest, 3), gardener.quest.stardust * Economy.worldMult[4], "reward scales with the rocket")
 
 	-- Integration ------------------------------------------------------------
 	for _, name in REMOTES do
