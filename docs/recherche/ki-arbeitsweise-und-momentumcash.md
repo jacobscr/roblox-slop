@@ -257,3 +257,45 @@ Nur als Suchtreffer gesehen, nicht geöffnet:
 - [16] https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use
 - [17] https://devforum.roblox.com/t/protecting-intellectual-property-when-using-generative-ai/2881851
 - [18] https://devforum.roblox.com/t/assistant-updates-studio-built-in-mcp-server-and-playtest-automation/4474643 (Wartungsseite)
+
+---
+
+## Nachtrag: @momentumcash direkt ausgewertet (31.12.2026)
+
+Über den Browser auf Jacobs PC ließen sich die Profilseite und die automatischen Untertitel von 35 Videos lesen
+(Zeitraum 19.10. bis 25.12.2026). Gesehen wurde kein Video, nur der gesprochene Text als Untertitel. Alles in eigenen Worten.
+Der Kanal heißt „patrick“, Beschreibung „Prompt Wizard“, rund 24.000 Follower. Fast jedes Video ist ein einzelner
+Auftrag an den Claude-Agenten.
+
+### Arbeitsweise mit KI
+1. **Workflows statt Wunder-Prompts.** Feste Schritt-für-Schritt-Abläufe für Modelle, VFX und Skripte. Jeder Fehler führt zu einer Verbesserung des Ablaufs, damit er nicht wieder passiert.
+2. **Workflow einmal „trainieren“.** Gute Repos und Profi-Techniken suchen, zu einem eigenen Ablauf verbinden, an einem Projekt mit einer Referenz testen und nach jedem schwachen Ergebnis nachschärfen.
+3. **Prompt vor dem Ausführen optimieren lassen**, auch wenn er schon ausführlich ist.
+4. **Kritiker-Agenten** setzen den Qualitätsmaßstab und prüfen jedes Ergebnis.
+5. **Zweite Meinung** von einem anderen KI-Werkzeug für Code und Gestaltung, Bildgeneratoren für Referenzbilder.
+6. **Erst lernen lassen:** die 20 besten Videos zu Roblox-Entwicklung, Spieldesign, Bindung, Spielschleifen, UI, Monetarisierung und Spielspaß auswerten und auf das eigene Spiel anwenden (1,6 Mio. Aufrufe, das meistgesehene Video).
+7. **Von den Großen lernen:** Entwickler der 20 größten Spiele des Genres recherchieren, ihre Ratschläge als Checkliste.
+
+### Spielgefühl und Design
+8. **Die drei häufigsten Aktionen** des Spiels aufzeichnen und Animation, Timing, Ton und Effekt so lange verbessern, bis sie sich belohnend anfühlen (Vorbild Nintendo, Mario Kart: übertriebene Animation und Sound für kleine Momente).
+9. **Sichtbare Bedienbarkeit (Affordances):** Interaktive Dinge so gestalten, dass man ohne Erklärung erkennt, was man benutzen kann.
+10. **Tutorial als NPC**, der mitläuft, auf das Verhalten reagiert und beim Spielen erklärt. Kurz, damit Kinder nicht lesen müssen.
+11. **Farbe lenkt den Blick** (Vorbild Pixar): in Karte, UI und Effekten gezielt einsetzen.
+12. **Lebendige Karte:** Umgebungsanimation, Geräusche, Partikel und kleine Details, die auf Spieler reagieren, ohne die Leistung zu drücken.
+13. **Musik für Stimmung** (Vorbild GTA): festlegen, wo und wann welches Stück läuft.
+14. **Zwei Freunde simulieren:** Haben sie zusammen Spaß oder spielen sie nur nebeneinander? Mechaniken für Zusammenarbeit, Wettstreit und lustige Momente einbauen.
+15. **Spielzeit-Belohnung:** ein exklusiver Gegenstand nach 10 Minuten, mit sichtbarem Countdown. Hält Spieler länger.
+
+### Karte und Modelle
+16. **Karten-Ablauf:** Interview zu Thema und Stimmung, Moodboard, Konzeptbild je Gebiet, Grundriss von oben, spielbarer Graubau, Asset-Liste, dann modellieren, texturieren, beleuchten. Am Ende prüft ein Kritiker gegen die ursprüngliche Idee.
+17. **3D-Modelle:** Referenzbild (vorn, Seite, oben, schräg), zuerst ein „Tonmodell“ ohne Farbe, Kritiker vergleichen die Silhouette in jeder Ansicht, erst danach Textur, Material, Licht.
+18. **Animation:** echtes Filmmaterial der Bewegung studieren, Schlüsselbilder und Timing herausarbeiten, dann in Blender bauen. Inverse Kinematik und Nachschwingen (Sekundärbewegung) für natürliche Figuren.
+
+### Leistung
+19. **Bremsende Modelle finden:** Kollisionen vereinfachen, unnötige Schatten aus, ferne Objekte gröber, nie getrennt bewegte Teile zusammenfassen, vorher und nachher messen.
+20. **Object Pooling** für kurzlebige Objekte wie Partikel und Effekte.
+
+### Vermarktung
+21. **Thumbnail:** ein gutes Thumbnail eines beliebten Spiels im Genre als Vorlage nehmen, Aufbau und Licht behalten, Figuren und Objekte durch die eigenen ersetzen. (Für uns nur als Aufbau-Vorlage, kein fremdes Bild kopieren.)
+
+Nicht gefunden: Aussagen zu Einnahmen, Werbung oder Startstrategie. Ein Video ließ sich nicht lesen.
