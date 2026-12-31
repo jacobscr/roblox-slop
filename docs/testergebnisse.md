@@ -134,3 +134,21 @@ Kumpel-Bonus und Banner mit einem echten zweiten Spieler, echtes Handy, Musik (e
 
 Alle Wege aus `MeadowPlan.PATHS` außer den fünf Trittstein-Wegen, dazu Perlenbrücke, Trittsteine vor dem Fall, Grotte und die zwei Hängebrücken: nie
 hängen geblieben, kein Sprung nötig. Zwölf Randproben: jedes Mal gestoppt.
+
+## Lebendigkeits-Regel, gemessen (tools/liveliness.py)
+<!-- liveliness -->
+69 Prüfpunkte (grid), Regel: 5 Lebewesen in Sicht (70 Studs), 8 bewegte Dinge in Sicht, 30 Studs bis zur nächsten Reaktion.
+
+| Viertel | Punkte | erfüllt | Lebewesen (Mittel, min) | Bewegtes (Mittel, min) | weitester Weg zu einer Reaktion |
+|---|---|---|---|---|---|
+| Bubble Falls | 3 | 3 | 19.7, 12 | 55.7, 43 | 19 |
+| Mushroom Hill | 13 | 13 | 20.1, 11 | 64.2, 26 | 28 |
+| Pinwheel Fields | 18 | 18 | 20.7, 7 | 72.5, 34 | 23 |
+| Pompom Forest | 12 | 12 | 18.5, 9 | 62.5, 19 | 22 |
+| Sugar Lake | 8 | 8 | 25.9, 13 | 79.2, 52 | 28 |
+| Village | 15 | 15 | 25.0, 11 | 117.3, 83 | 20 |
+
+Skriptzeit je Bild am PC: Ambient 0.10 ms (Spitze 0.9), Critter 0.02 ms (Spitze 0.6), Reactive 0.09 ms (Spitze 0.6), Resident 0.03 ms (Spitze 1.3), Scene 0.48 ms (Spitze 3.1), Scenic 0.25 ms (Spitze 1.3), Shard 0.04 ms (Spitze 0.5), Townsfolk 0.06 ms (Spitze 2.4), Toy 0.02 ms (Spitze 0.4), Traffic 0.38 ms (Spitze 4.5), Wildlife 0.56 ms (Spitze 2.4). **Zusammen 2.05 ms** (Grenze 4 ms).
+
+Unter der Regel: nichts.
+<!-- /liveliness -->

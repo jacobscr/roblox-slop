@@ -15,6 +15,7 @@ local Flutter = require(Shared.Logic.Flutter)
 
 local State = require(script.Parent.Parent.State)
 local Fx = require(script.Parent.Parent.Util.Fx)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Motion = require(script.Parent.Parent.Util.Motion)
 
 local N = Critters.numbers
@@ -113,6 +114,7 @@ local function takeParts(kind: string, seed: number): { Part }
 			local part = Fx.egg(kind, shape.size, Color3.new(1, 1, 1), if shape.neon then NEON else PLASTIC)
 			table.insert(parts, part)
 		end
+		parts[1]:AddTag("SP_Moving") -- counted by tools/liveliness.py
 	end
 	local colors = Critters.kinds[kind].colors
 	local color = colors[seed % #colors + 1]
@@ -338,6 +340,9 @@ local function updateFlock(now: number)
 			if part == nil then
 				part = Fx.egg("StarSparrow", Vector3.new(1.9, 0.16, 0.8), if number % 2 == 0 then plan.tip else plan.color, PLASTIC)
 				flockParts[number] = part
+				if number % 2 == 1 then
+					part:AddTag("SP_Moving")
+				end
 			end
 			part.CFrame = HIDDEN
 			part.Parent = critterFolder()
@@ -529,7 +534,7 @@ function CritterController.start()
 	local emitter = Fx.emitter("Splash", carrier, { texture = nil, size = 0.5, lifetime = 0.6, speed = 8, gravity = 26, glow = 0.3, fade = 0.1 })
 	emitter.Color = ColorSequence.new(Color3.fromRGB(222, 244, 255))
 	splashCarrier, splash = carrier, emitter
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Critter", onFrame))
 end
 
 return CritterController

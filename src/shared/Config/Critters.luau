@@ -39,7 +39,12 @@ local kinds: { [string]: KindDef } = {
 local density: { [string]: number } = { village = 1, fields = 1, lake = 1, forest = 1, hill = 1, falls = 1 }
 
 local zones: { Zone } = {}
+-- The swarms of the world (SwarmZone, ScenicController) already bring these; twice the same would only cost time.
+local ELSEWHERE: { [string]: boolean } = { butterfly = true, firefly = true, fish = true }
 local function zone(district: string, kind: Kind, x: number, y: number, z: number, radius: number, count: number)
+	if ELSEWHERE[kind] then
+		return
+	end
 	table.insert(zones, { kind = kind, site = MEADOW, district = district, at = v3(x, y, z), radius = radius, count = count })
 end
 

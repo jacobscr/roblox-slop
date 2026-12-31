@@ -17,6 +17,7 @@ local Choreo = require(Shared.Logic.Choreo)
 local State = require(script.Parent.Parent.State)
 local CastBody = require(script.Parent.Parent.Util.CastBody)
 local Fx = require(script.Parent.Parent.Util.Fx)
+local Cost = require(script.Parent.Parent.Util.Cost)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local AudioController = require(script.Parent.AudioController)
 
@@ -273,6 +274,11 @@ local function cast(live: Live)
 	local item = if wear then wear[(index - 1) % #wear + 1] else ""
 	CastBody.dress(body, if item ~= "" then item else nil)
 	body.model.Name = `Scene_{live.scene.id}_{index}`
+	if index == 1 then
+		body.model:AddTag("SP_Reacts") -- one per scene, counted by tools/liveliness.py
+	else
+		body.model:RemoveTag("SP_Reacts")
+	end
 	table.insert(live.members, {
 		index = index,
 		body = body,
@@ -729,7 +735,7 @@ function SceneController.start()
 		table.insert(puffers, { carrier = carrier, splash = splash, dust = dust })
 	end
 	localPlayer.CharacterRemoving:Connect(takeHatOff)
-	RunService.PreRender:Connect(onFrame)
+	RunService.PreRender:Connect(Cost.wrap("Scene", onFrame))
 end
 
 return SceneController

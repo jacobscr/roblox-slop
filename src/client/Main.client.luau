@@ -32,6 +32,9 @@ local ORDER = {
 	"ResidentController",
 	"TownsfolkController",
 	"WildlifeController",
+	"SceneController", -- small groups of aliens, reads State.isNight
+	"CritterController",
+	"TrafficController", -- asks ToyController, CatchController and TravelController
 	"ReactiveController", -- listens to LightingController
 }
 

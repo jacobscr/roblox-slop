@@ -2,6 +2,13 @@
 
 Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 
+## 31.12.2026, Gelände und Modelle
+- **Aus Kugeln und Zylindern wird kein gutes Modell.** Jacob: „die ganzen assets sind nicht gut“. Seitdem in Blender modellieren (`tools/model`), ohne Fenster,
+  mit gemaltem Licht in den Vertexfarben. Ansehen ohne Upload: `python tools/model_preview.py show` (EditableMesh, nur im Bearbeitungsmodus, wird nicht gespeichert).
+- **Ein `EditableMesh` dreht sich um seine Mitte.** Punkte vorher um die Mitte verschieben, sonst schwebt das Modell.
+- **Gelände lädt fein nur um die echte Kamera.** Vor `screen_capture` die Studio-Kamera hinstellen und einige Sekunden warten (`tools/lab.py`).
+- **Das Testfeld nie mitspeichern.** Vor `save_place`: `python tools/lab.py clear` und `python tools/model_preview.py clear`.
+
 ## 31.12.2026, Etappe 2
 - **Vorschläge des Prüfers sind nicht getestet.** Von zwölf übernommenen machten zwei etwas Neues schlechter (Blumen zeigten die Kante, eine Kerbe im
   Trittstein). Nach jeder Änderung dieselben Bilder noch einmal ansehen.
@@ -56,3 +63,13 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Zeilenenden:** Ältere Dateien haben CRLF, neue LF. Skripte, die Text ersetzen, müssen beides können.
 - **Schutzsperren gelten.** Der Ordnerdialog für Uploads ist für Claude gesperrt. Nicht umgehen, Jacob klickt selbst.
 - **Zwei Leute, ein Vertrag:** `Types`, `Net` und `Main` wurden parallel in Cloud und PC geändert und gaben Merge-Konflikte. Vertragsdateien ändert immer nur einer.
+
+## 31.12.2026, Etappe 4.2 (Leben)
+- **Nie einen Graubau ohne Leben als Vorschau zeigen.** Jacob sah „leblos“, nicht „noch nicht fertig“. Erst Leben, dann Feinschliff.
+- **Lebendigkeit messen statt behaupten.** Raster abgehen, zählen, was man wirklich sieht (Sichtstrahl), und die Punkte unter der Regel nennen.
+- **Spielzeug am Hang steckt schnell im Boden.** Nach dem Setzen per Strahl prüfen, ob das Gelände darüber liegt. BM-01 war 3 Studs verschüttet.
+- **Eine Zone, die immer scheitert, darf die anderen nicht blockieren.** Nach einem Fehlversuch Pause für diese Zone, dann die nächste.
+- **Neon in hellen Farben brennt bei Tag zu Weiß aus.** Die Splitter waren nur noch weiße Klötze. Kräftige Farbe auf glattem Material nehmen.
+- **Ausweich-Test:** Teleportpunkte müssen über dem Gelände liegen, sonst stirbt die Figur und der Test bricht ab.
+- **Bilder von Figuren:** Kamera auf die Seite des Spielers stellen, sonst verdeckt der Avatar das Motiv.
+- **Doppelte Arbeit vermeiden:** Vor parallelen Entwürfen festlegen, wer Falter, Fische und Glühwürmchen macht. Diesmal gab es sie zweimal.

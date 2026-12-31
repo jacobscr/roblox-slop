@@ -1,6 +1,8 @@
 # Integration: Szenen, kleine Tiere und Verkehr
 
-Stand 31.12.2026. Neue Dateien, **noch nie in Roblox gelaufen**. Bestehende Dateien wurden nicht angefasst.
+Stand 31.12.2026. **Eingebaut am 31.12.2026:** Tests grün, Szenen, Tram-Runde, Rakete und Nacht im Playtest geprüft (`docs/STAND.md`), Schritte 8 (Sterben, Abfliegen, Fangen), 9, 10, 12 und 13 noch offen. Gemessen: Szenen 0,48 ms, Tiere 0,02 ms, Verkehr 0,38 ms je Bild. Falter, Glühwürmchen und Fische sind in `Config/Critters` aus.
+
+Ursprünglicher Text: Neue Dateien, noch nie in Roblox gelaufen. Bestehende Dateien wurden nicht angefasst.
 Voraussetzung: `docs/integration/living-world.md` ist eingebaut, vor allem Abschnitt 5 (Töne) und der `ToyController`.
 Reihenfolge: Abschnitt 1 einbauen, Sync, `tools/run_tests.luau`, Requisiten setzen (7), Playtest (9). Wo was steht: `docs/welt/pompom_meadow_leben.md`.
 
