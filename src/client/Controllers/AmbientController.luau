@@ -17,6 +17,7 @@ local State = require(script.Parent.Parent.State)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local AudioController = require(script.Parent.AudioController)
+local GuideController = require(script.Parent.GuideController)
 local LightingController = require(script.Parent.LightingController)
 local SpotController = require(script.Parent.SpotController)
 
@@ -86,6 +87,12 @@ local BEE_SHY = 6
 local SYMBOL_HIDE = 25
 local MARKER_STEP = 1 / 12
 local RING_IDLE = 0.2 -- transparency of the dashes outside the ring
+local SYMBOL_SIZE, SYMBOL_SIZE_LOW = 40, 26 -- pixels
+local LOW_SCREEN = 500 -- pixels; phones lying on their side
+
+local GIANT_NEAR, GIANT_CLEAR = 9, 0.75 -- the camera is about to dive into a giant flower
+local GIANT_STEP = 1 / 10
+local GIANT_CHANGE = 0.25 -- of the transparency per step
 
 local EYES_EVERY, EYES_SECONDS = 10, 0.8
 
@@ -96,6 +103,7 @@ local RAINBOW_CLEAR = 0.5
 
 -- State ----------------------------------------------------------------------
 
+type Near = { instance: Instance, distance: number }
 type Plant = {
 	parts: { BasePart },
 	offsets: { CFrame },
@@ -139,6 +147,7 @@ type Marker = {
 	lightBase: number,
 	dashes: { BasePart },
 	dashColor: Color3,
+	dashNight: Color3,
 	fade: number, -- 0 = seen from outside, 1 = the player stands in the ring
 	lit: boolean, -- dashes differ from their idle look
 }
@@ -166,9 +175,10 @@ type Scene = {
 	pip: PipRig?,
 	markers: { Marker },
 	drifters: { Drifter },
+	giants: { Model }, -- flowers so large that the camera can end up inside
 }
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 local random = Random.new()
 
 local AmbientController = {}
@@ -192,7 +202,7 @@ local bees: { Bee } = {}
 local beeHome: Vector3? = nil
 local glowing: { [BasePart]: { material: Enum.Material, color: Color3, transparency: number } } = {}
 
-local nextScan, nextBreath, nextMarker, nextRainBubble = 0, 0, 0, 0
+local nextScan, nextBreath, nextMarker, nextRainBubble, nextGiant = 0, 0, 0, 0, 0
 local nextBubble, nextBigBubble, nextFluff, nextWiggle, nextEyes = 0, 6, 8, 4, 5
 
 -- One BulkMoveTo per frame for everything.
@@ -292,7 +302,7 @@ local function posePlant(plant: Plant, frame: CFrame)
 end
 
 local function choosePlants(site: Scene?)
-	local near: { { instance: Instance, distance: number } } = {}
+	local near: { Near } = {}
 	if site ~= nil and not calm then
 		for _, instance in CollectionService:GetTagged("SP_Sway") do
 			if instance:IsA("PVInstance") and instance:IsDescendantOf(site.folder) then
@@ -304,7 +314,7 @@ local function choosePlants(site: Scene?)
 				end
 			end
 		end
-		table.sort(near, function(a, b): boolean
+		table.sort(near, function(a: Near, b: Near): boolean
 			return a.distance < b.distance
 		end)
 	end
@@ -509,6 +519,41 @@ local function updatePip(pip: PipRig, deltaTime: number)
 	end
 end
 
+-- Giant flowers in front of the camera ------------------------------------------
+
+local function findGiants(folder: Instance): { Model }
+	local giants: { Model } = {}
+	for _, instance in CollectionService:GetTagged("SP_Sway") do
+		if instance:IsA("Model") and instance:GetAttribute("Turn") == true and instance:IsDescendantOf(folder) then
+			table.insert(giants, instance)
+		end
+	end
+	return giants
+end
+
+local function clearGiant(giant: Model, wanted: number, change: number)
+	for _, part in giant:GetChildren() do
+		if part:IsA("BasePart") and part.LocalTransparencyModifier ~= wanted then
+			local now = part.LocalTransparencyModifier
+			part.LocalTransparencyModifier = now + math.clamp(wanted - now, -change, change)
+		end
+	end
+end
+
+local function updateGiants(giants: { Model })
+	local camera = workspace.CurrentCamera
+	if camera == nil or clock < nextGiant then
+		return
+	end
+	nextGiant = clock + GIANT_STEP
+	local eye = camera.CFrame.Position
+	for _, giant in giants do
+		local head = giant:FindFirstChild("Head")
+		local near = head ~= nil and head:IsA("BasePart") and (head.Position - eye).Magnitude < GIANT_NEAR
+		clearGiant(giant, if near then GIANT_CLEAR else 0, GIANT_CHANGE)
+	end
+end
+
 -- Bubbles, rain bubbles and fluff ----------------------------------------------
 
 local popCarrier: Part? = nil
@@ -578,8 +623,9 @@ end
 
 local function removeFloater(index: number)
 	local floater = floaters[index]
-	if floater.kind == "big" and shadow then
-		shadow.Parent = nil
+	local figure = shadow
+	if floater.kind == "big" and figure then
+		figure.Parent = nil
 	end
 	floater.part.Parent = nil
 	table.insert(sparePool, floater.part)
@@ -645,7 +691,7 @@ local function updateFloaters(deltaTime: number)
 			removeFloater(index)
 		elseif floater.kind == "big" and shadow then
 			local wobble = CFrame.Angles(0, floater.age, math.sin(floater.age * 3) * 0.2)
-			move(shadow, CFrame.new(floater.position - Vector3.new(0, 0.3, 0)) * wobble)
+			move(shadow :: Part, CFrame.new(floater.position - Vector3.new(0, 0.3, 0)) * wobble)
 		end
 	end
 end
@@ -736,7 +782,7 @@ local function spawnFromVents(site: Scene, life: SiteLife)
 	if clock >= nextBigBubble then
 		nextBigBubble = clock + BIG_BUBBLE_EVERY
 		if countKind("big") == 0 then
-			local figure = shadow or Fx.egg("BubbleGuest", Vector3.new(1.5, 1.8, 1.4), rgb(74, 62, 112), Enum.Material.SmoothPlastic)
+			local figure: Part = shadow or Fx.egg("BubbleGuest", Vector3.new(1.5, 1.8, 1.4), rgb(74, 62, 112), Enum.Material.SmoothPlastic)
 			figure.Transparency = 0.35
 			figure.Parent = Fx.folder()
 			shadow = figure
@@ -747,7 +793,7 @@ end
 
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Include
-groundParams.FilterDescendantsInstances = { workspace.Terrain }
+groundParams.FilterDescendantsInstances = { workspace.Terrain :: Instance }
 
 local function spawnRainBubble()
 	if clock < nextRainBubble or countKind("fall") >= half(RAIN_BUBBLES) then
@@ -809,7 +855,7 @@ local function setAir(life: SiteLife?)
 		end
 		return
 	end
-	local emitter = air or boxEmitter("Air", AIR_SIZE)
+	local emitter: ParticleEmitter = air or boxEmitter("Air", AIR_SIZE)
 	air = emitter
 	local look = if night then life.nightAir else life.dayAir
 	emitter.Color = ColorSequence.new(look.color)
@@ -828,9 +874,8 @@ local function setRain(on: boolean)
 		end
 		return
 	end
-	local emitter = rain
-	if emitter == nil then
-		emitter = boxEmitter("BubbleRain", RAIN_SIZE)
+	local emitter: ParticleEmitter = rain or boxEmitter("BubbleRain", RAIN_SIZE)
+	if rain == nil then
 		emitter.EmissionDirection = Enum.NormalId.Bottom
 		emitter.SpreadAngle = Vector2.new(12, 12)
 		emitter.Speed = NumberRange.new(4, 6)
@@ -1065,19 +1110,25 @@ local function findMarkers(siteId: string, known: { Marker }): { Marker }
 				light = light,
 				lightBase = if light then light.Brightness else 1,
 				dashes = {},
-				dashColor = if dashes[1] then dashes[1].Color else Color3.new(1, 1, 1),
+				dashColor = Color3.new(1, 1, 1),
+				dashNight = Color3.new(1, 1, 1),
 				fade = 0,
 				lit = true, -- the idle look has to be applied once
 			}
 		end
 		local current = marker :: Marker
-		if #current.columns == 0 then -- they may stream in after their carrier
+		if current.fade == 0 then -- some may stream in after their carrier; now all have the look Kit gave them
 			current.columns = columnsOf(carrier)
 		end
 		if #dashes ~= #current.dashes then -- the ring streams in piece by piece
-			table.sort(dashes, function(a, b): boolean
+			table.sort(dashes, function(a: BasePart, b: BasePart): boolean
 				return a.Name < b.Name
 			end)
+			if #current.dashes == 0 then -- nothing is painted yet, so this is the colour Kit gave them
+				current.dashColor = dashes[1].Color
+				local nightColor = dashes[1]:GetAttribute("NightColor")
+				current.dashNight = if typeof(nightColor) == "Color3" then nightColor else current.dashColor
+			end
 			current.dashes = dashes
 			current.lit = true
 		end
@@ -1087,12 +1138,14 @@ local function findMarkers(siteId: string, known: { Marker }): { Marker }
 end
 
 local function paintRing(marker: Marker, inside: boolean)
+	local dark = night or weather ~= nil
+	local base = if dark then marker.dashNight else marker.dashColor
 	if not inside then
 		if marker.lit then
 			marker.lit = false
 			for _, dash in marker.dashes do
 				dash.Transparency = RING_IDLE
-				dash.Color = marker.dashColor
+				dash.Color = base
 			end
 		end
 		return
@@ -1107,8 +1160,14 @@ local function paintRing(marker: Marker, inside: boolean)
 			shine = math.max(0, 1 - math.abs(place - 0.5) * 3)
 		end
 		dash.Transparency = 0
-		dash.Color = marker.dashColor:Lerp(white, 0.15 + shine * 0.45)
+		dash.Color = base:Lerp(white, (0.15 + shine * 0.45) * (if dark then 0.6 else 1))
 	end
+end
+
+-- The spot the guide arrow points at right now. The arrow lies on top of the star there.
+local function guidedSpot(): string?
+	local target = if GuideController.isRunning() then GuideController.getTarget() else nil
+	return if target and target.kind == "spot" then target.id else nil
 end
 
 local function updateMarkers(markers: { Marker }, deltaTime: number)
@@ -1116,6 +1175,9 @@ local function updateMarkers(markers: { Marker }, deltaTime: number)
 	if paint then
 		nextMarker = clock + MARKER_STEP
 	end
+	local guided = guidedSpot()
+	local camera = workspace.CurrentCamera
+	local pixels = if camera and camera.ViewportSize.Y < LOW_SCREEN then SYMBOL_SIZE_LOW else SYMBOL_SIZE
 	for _, marker in markers do
 		local inside = SpotController.getCurrent() == marker.id
 		local before = marker.fade
@@ -1127,7 +1189,9 @@ local function updateMarkers(markers: { Marker }, deltaTime: number)
 			column.beam.Brightness = if weather then 1.3 else 1
 		end
 		if marker.symbol then
-			marker.symbol.Enabled = not inside and flatDistance(marker.carrier.Position, viewer) > SYMBOL_HIDE
+			local far = flatDistance(marker.carrier.Position, viewer) > SYMBOL_HIDE
+			marker.symbol.Enabled = far and not inside and marker.id ~= guided
+			marker.symbol.Size = UDim2.fromOffset(pixels, pixels)
 		end
 		if marker.nameTag then
 			marker.nameTag.Enabled = not inside -- in the ring it would hang behind the catch buttons
@@ -1196,6 +1260,7 @@ local function findScene(): Scene?
 		pip = findPip(folder, if old then old.pip else nil),
 		markers = findMarkers(siteId, if old then old.markers else {}),
 		drifters = findDrifters(folder, if old then old.drifters else {}),
+		giants = findGiants(folder),
 	}
 end
 
@@ -1229,6 +1294,9 @@ local function putBack(site: Scene)
 		drifter.part.Size = drifter.size
 		move(drifter.part, drifter.home)
 	end
+	for _, giant in site.giants do
+		clearGiant(giant, 0, 1)
+	end
 end
 
 local function scan()
@@ -1259,6 +1327,7 @@ end
 local function updateScene(site: Scene, deltaTime: number)
 	updateMarkers(site.markers, deltaTime)
 	updateDrifters(site.drifters)
+	updateGiants(site.giants)
 	if site.pip then
 		updatePip(site.pip, deltaTime)
 	end
@@ -1306,7 +1375,7 @@ local function onFrame(deltaTime: number)
 	updateRainbow(scene, step)
 	followAir()
 	if #moveParts > 0 then
-		workspace:BulkMoveTo(moveParts, moveFrames, Enum.BulkMoveMode.FireCFrameChanged)
+		workspace:BulkMoveTo(moveParts :: { any }, moveFrames, Enum.BulkMoveMode.FireCFrameChanged)
 		table.clear(moveParts)
 		table.clear(moveFrames)
 	end
@@ -1316,6 +1385,9 @@ local function onMood(mood: LightingController.Mood)
 	night = mood.night
 	weather = mood.weather
 	nextScan = 0 -- air, rain and bees follow in the next frame
+	for _, marker in if scene then scene.markers else {} do
+		marker.lit = true -- the ring has other colours at night
+	end
 	for _, part in CollectionService:GetTagged("SP_Glow") do
 		applyGlow(part)
 	end

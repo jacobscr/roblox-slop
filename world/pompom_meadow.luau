@@ -41,6 +41,8 @@ local EARTH = rgb(150, 112, 128)
 local HAZE = rgb(255, 214, 204)
 local PLANET = rgb(255, 150, 170)
 local LAMP = rgb(255, 190, 214)
+local LAMP_NIGHT = rgb(200, 110, 150)
+local RASPBERRY = rgb(214, 84, 130)
 
 local BORDER: { Kit.BorderPoint } = {
 	{ x = -30, z = -108, kind = "PompomHill", top = 20 },
@@ -60,15 +62,15 @@ local BORDER: { Kit.BorderPoint } = {
 
 local v2 = Vector2.new
 local PATHS: { Kit.Path } = {
-	{ name = "Main", width = 10, points = { v2(0, 78), v2(4, 54), v2(10, 30), v2(12, 0), v2(14, -38) } },
-	{ name = "Pond", width = 8, points = { v2(12, 2), v2(28, -10), v2(41, -18) } },
+	{ name = "Main", width = 10, points = { v2(0, 78), v2(4, 54), v2(10, 30), v2(12, 0), v2(15, -49) } },
 	{ name = "KioskArm", width = 8, points = { v2(5, 52), v2(28, 52) } },
 	{ name = "PadArm", width = 8, points = { v2(0, 72), v2(-24, 62), v2(-42, 37) } },
-	{ name = "NookArm", width = 8, points = { v2(12, -4), v2(-20, -22), v2(-52, -40) } },
+	{ name = "PondArm", width = 6, stones = true, points = { v2(12, 2), v2(28, -10), v2(35, -17) } },
+	{ name = "NookArm", width = 6, stones = true, points = { v2(12, -4), v2(-20, -22), v2(-57, -42) } },
 }
 -- None at the arms to the kiosk and the pad: there they would stand in front of what they lead to.
 local LAMPS =
-	{ v2(9.7, 65.4), v2(18, 31), v2(4.5, 14), v2(23.6, 0.8), v2(6, -24), v2(30, -18), v2(-20, -15), v2(-44, -29) }
+	{ v2(9.7, 65.4), v2(18, 31), v2(4.5, 14), v2(23.6, 0.8), v2(6, -24), v2(29.5, -19), v2(-20, -15), v2(-44, -29) }
 
 local TERRAIN: Kit.TerrainSpec = {
 	base = 0,
@@ -80,6 +82,8 @@ local TERRAIN: Kit.TerrainSpec = {
 		{ kind = "mound", x = -72, z = 14, rx = 26, rz = 26, height = 3 },
 		{ kind = "plateau", x = 62, z = -22, rx = 13, rz = 13, top = -2, edge = 6 },
 		{ kind = "plateau", x = -50, z = 22, rx = 15, rz = 15, top = 0, edge = 6 }, -- landing pad
+		-- The main path climbs the tree hill in one even slope, so that its flat plates fit.
+		{ kind = "ramp", x1 = 13.3, z1 = -24, y1 = 0, x2 = 14.7, z2 = -46, y2 = 3.7, width = 12 },
 	},
 	border = BORDER,
 	slots = {
@@ -117,7 +121,7 @@ local POND: Kit.SpotSpec = {
 local SPAWN = { x = 0, y = 0, z = 78, yaw = -6 }
 local PAD = { x = -50, y = 0, z = 22, yaw = 0, rampYaw = -152, rocketYaw = -145 }
 local KIOSK = { x = 36, y = 0, z = 50, yaw = 117 }
-local BOOK = { x = 57, y = 0, z = 45, yaw = 113 }
+local BOOK = { x = 61, y = 0, z = 47, yaw = 117 }
 local WATER_TOP = -0.6
 local TREE = { x = 16, y = 7, z = -66, yaw = 174 }
 local HIDEOUT = { x = -64, y = 4.9, z = -44, yaw = -107 }
@@ -129,28 +133,74 @@ local TREES = { PINK_TREE, PALE_TREE, LILAC_TREE }
 local BUSH: Palette = { leaf = rgb(58, 160, 158), tip = rgb(110, 214, 190) }
 local BLOOMING_BUSH: Palette = { leaf = rgb(58, 160, 158), tip = LIGHT_PINK }
 local BUSHES = { BUSH, BUSH, BLOOMING_BUSH, BUSH, BUSH }
-local PEACH = rgb(255, 188, 150)
-local LILAC_FLOWER: Palette = { stem = SHADOW_GRASS, petal = rgb(168, 118, 255), center = PEACH }
-local PINK_FLOWER: Palette = { stem = SHADOW_GRASS, petal = rgb(255, 128, 164), center = PEACH }
-local WHITE_FLOWER: Palette = { stem = SHADOW_GRASS, petal = WHITE, center = PEACH }
+-- The centres are never yellow or orange: gold belongs to things the player can use.
+local CENTER_NIGHT = rgb(150, 90, 170)
+local LILAC_FLOWER: Palette = { stem = SHADOW_GRASS, petal = rgb(168, 118, 255), center = CREAM, centerNight = CENTER_NIGHT }
+local PINK_FLOWER: Palette = { stem = SHADOW_GRASS, petal = rgb(255, 128, 164), center = CREAM, centerNight = CENTER_NIGHT }
+local WHITE_FLOWER: Palette = { stem = SHADOW_GRASS, petal = WHITE, center = RASPBERRY, centerNight = CENTER_NIGHT }
 local FLOWERS_MIXED = { LILAC_FLOWER, WHITE_FLOWER, LILAC_FLOWER, PINK_FLOWER }
-local GRASSES: { Palette } = { { blade = rgb(92, 196, 176) }, { blade = rgb(140, 226, 200) } }
+local GRASSES: { Palette } = { { blade = rgb(92, 196, 176) }, { blade = rgb(104, 206, 184) } }
 local ROCKS: { Palette } = { { rock = STONE }, { rock = rgb(190, 164, 212) } }
 local REED: Palette = { stem = rgb(70, 168, 150), head = BARK }
-local PATH_LAMP: Palette = { post = rgb(120, 100, 170), lamp = rgb(255, 196, 214), lampNight = LAMP }
+local PATH_LAMP: Palette = { post = rgb(120, 100, 170), lamp = rgb(255, 196, 214), lampNight = LAMP_NIGHT }
 
 local GROUPS: { Kit.Group } = {
 	{ name = "TreesWest", template = "T_PompomTree", alternate = "T_PompomTreeTall", x = -86, z = -8, radius = 9, count = 3, scaleMin = 0.7, scaleMax = 1.3, scales = { 1.3, 1, 0.7 }, palettes = TREES },
 	{ name = "TreesNorthWest", template = "T_PompomTree", alternate = "T_PompomTreeTall", x = -40, z = -86, radius = 9, count = 3, scaleMin = 0.7, scaleMax = 1.3, scales = { 1.3, 1, 0.7 }, palettes = TREES },
 	{ name = "TreesNorthEast", template = "T_PompomTree", alternate = "T_PompomTreeTall", x = 70, z = -68, radius = 8, count = 3, scaleMin = 0.7, scaleMax = 1.3, scales = { 1.3, 1, 0.7 }, palettes = TREES },
 	{ name = "RocksSouth", template = "T_RoundRock", x = -64, z = 88, radius = 5, count = 4, scaleMin = 0.6, scaleMax = 1.6, scales = { 1.6, 1.2, 0.8, 0.6 }, palettes = ROCKS, maxDistance = 7 },
-	{ name = "BushesWest", template = "T_PuffBush", x = -84, z = -22, radius = 8, count = 5, scaleMin = 0.8, scaleMax = 1.4, palettes = BUSHES },
-	{ name = "BushesNorth", template = "T_PuffBush", x = -22, z = -90, radius = 8, count = 5, scaleMin = 0.8, scaleMax = 1.4, palettes = BUSHES },
-	{ name = "BushesKiosk", template = "T_PuffBush", x = 76, z = 58, radius = 8, count = 4, scaleMin = 0.9, scaleMax = 1.3, palettes = BUSHES },
+	{ name = "BushesWest", template = "T_PuffBush", alternate = "T_PuffBushPlain", x = -84, z = -22, radius = 8, count = 5, scaleMin = 0.8, scaleMax = 1.4, palettes = BUSHES },
+	{ name = "BushesNorth", template = "T_PuffBush", alternate = "T_PuffBushPlain", x = -22, z = -90, radius = 8, count = 5, scaleMin = 0.8, scaleMax = 1.4, palettes = BUSHES },
+	{ name = "BushesKiosk", template = "T_PuffBush", alternate = "T_PuffBushPlain", x = 76, z = 58, radius = 8, count = 4, scaleMin = 0.9, scaleMax = 1.3, palettes = BUSHES },
 	{ name = "FlowersSouth", template = "T_LoopFlower", x = 70, z = 30, radius = 7, count = 9, scaleMin = 0.8, scaleMax = 1.2, palettes = FLOWERS_MIXED, clumps = 2 },
-	{ name = "GrassMiddle", template = "T_GrassTuft", x = 40, z = 6, radius = 8, count = 6, scaleMin = 1.2, scaleMax = 1.6, palettes = GRASSES, clumps = 2 },
-	{ name = "GrassWest", template = "T_GrassTuft", x = -34, z = 0, radius = 10, count = 10, scaleMin = 1.2, scaleMax = 1.8, palettes = GRASSES, clumps = 3 },
-	{ name = "GrassSouth", template = "T_GrassTuft", x = 64, z = 72, radius = 9, count = 8, scaleMin = 1.2, scaleMax = 1.8, palettes = GRASSES, clumps = 3 },
+	{ name = "GrassMiddle", template = "T_GrassTuft", x = 40, z = 6, radius = 8, count = 4, scaleMin = 1.2, scaleMax = 1.6, palettes = GRASSES, clumps = 2 },
+	{ name = "GrassWest", template = "T_GrassTuft", x = -34, z = 0, radius = 10, count = 7, scaleMin = 1.2, scaleMax = 1.8, palettes = GRASSES, clumps = 2 },
+	{ name = "GrassSouth", template = "T_GrassTuft", x = 64, z = 72, radius = 9, count = 5, scaleMin = 1.2, scaleMax = 1.8, palettes = GRASSES, clumps = 2 },
+}
+
+-- Small islands on the open lawns: one large, two medium, three small pieces each. dx, dz from the centre.
+type LawnPiece = { template: string, dx: number, dz: number, scale: number, palette: Palette }
+type Lawn = { name: string, x: number, z: number, pieces: { LawnPiece } }
+local LAWNS: { Lawn } = {
+	{
+		name = "LawnEast",
+		x = 82,
+		z = 12,
+		pieces = {
+			{ template = "T_PompomTree", dx = 1, dz = -1, scale = 0.8, palette = LILAC_TREE },
+			{ template = "T_PompomTreeTall", dx = 6.5, dz = 3.5, scale = 0.6, palette = LILAC_TREE },
+			{ template = "T_PuffBush", dx = -4.5, dz = 2.5, scale = 1, palette = BLOOMING_BUSH },
+			{ template = "T_LoopFlower", dx = -7.2, dz = -1.6, scale = 1.2, palette = WHITE_FLOWER },
+			{ template = "T_LoopFlower", dx = -5, dz = -3.6, scale = 0.95, palette = LILAC_FLOWER },
+			{ template = "T_LoopFlower", dx = -8.4, dz = 1.4, scale = 0.8, palette = LILAC_FLOWER },
+		},
+	},
+	{
+		name = "LawnSouthEast",
+		x = 34,
+		z = 84,
+		pieces = {
+			{ template = "T_PompomTree", dx = 2, dz = 1, scale = 0.8, palette = LILAC_TREE },
+			{ template = "T_PompomTreeTall", dx = -4, dz = 4.5, scale = 0.6, palette = LILAC_TREE },
+			{ template = "T_PuffBush", dx = 6, dz = -3, scale = 1, palette = BUSH },
+			{ template = "T_LoopFlower", dx = 0.5, dz = -5, scale = 1.2, palette = PINK_FLOWER },
+			{ template = "T_LoopFlower", dx = 2.8, dz = -6.4, scale = 0.95, palette = WHITE_FLOWER },
+			{ template = "T_LoopFlower", dx = -2, dz = -3.6, scale = 0.8, palette = PINK_FLOWER },
+		},
+	},
+	{
+		name = "LawnSouthWest",
+		x = -34,
+		z = 82,
+		pieces = {
+			{ template = "T_PompomTree", dx = -2, dz = 1.5, scale = 0.8, palette = LILAC_TREE },
+			{ template = "T_PuffBush", dx = 3, dz = 3.5, scale = 1.05, palette = BLOOMING_BUSH },
+			{ template = "T_PompomTreeTall", dx = -8, dz = 5, scale = 0.6, palette = LILAC_TREE },
+			{ template = "T_LoopFlower", dx = 1.8, dz = -3.4, scale = 1.2, palette = LILAC_FLOWER },
+			{ template = "T_LoopFlower", dx = -0.8, dz = -4.8, scale = 0.95, palette = LILAC_FLOWER },
+			{ template = "T_LoopFlower", dx = 4.4, dz = -1.8, scale = 0.8, palette = WHITE_FLOWER },
+		},
+	},
 }
 
 -- Towards the player's arrival (163 degrees) the bed stays open, so that the alien is never hidden.
@@ -168,6 +218,7 @@ local FLOWER_BED: Kit.Group = {
 	spotId = FLOWERS.id,
 	keepOpen = { from = 110, to = 215 },
 	maxDistance = 12.4,
+	facing = { yaw = FLOWERS.anchorYaw, spread = 40 },
 }
 local FLOWER_GRASS: Kit.Group = {
 	name = "BedGrass",
@@ -175,7 +226,7 @@ local FLOWER_GRASS: Kit.Group = {
 	x = FLOWERS.x,
 	z = FLOWERS.z,
 	radius = 12,
-	count = 9,
+	count = 6,
 	scaleMin = 1.2,
 	scaleMax = 1.8,
 	palettes = GRASSES,
@@ -223,6 +274,13 @@ local SHORE_STONES = {
 	around(177, 17.3, 0.3),
 	around(300, 18, 0.6),
 	around(308, 17.5, 0.38),
+	-- Two groups on the foam itself, where it is seen from the path and from the sign.
+	around(236, 17.3, 0.6),
+	around(244, 16.9, 0.45),
+	around(229, 17, 0.35),
+	around(62, 17.3, 0.7),
+	around(54, 16.9, 0.4),
+	around(69, 17, 0.35),
 }
 local LILY_PADS = {
 	around(86, 11.8, 5),
@@ -259,10 +317,11 @@ type EdgeDecor = { kind: string, spacing: number, layers: { Kit.EdgeLayer } }
 local EDGES: { EdgeDecor } = {
 	{
 		kind = "PompomHill",
-		spacing = 25,
+		spacing = 32,
 		layers = {
-			{ template = "T_PuffBush", perCluster = 2, scaleMin = 1, scaleMax = 1.6, from = -6, to = 6, palettes = BUSHES },
-			{ template = "T_GrassTuft", perCluster = 3, scaleMin = 1.2, scaleMax = 1.8, from = -8, to = 4, palettes = GRASSES },
+			{ template = "T_PuffBush", perCluster = 1, scaleMin = 1.2, scaleMax = 1.7, from = -6, to = 6, palettes = BUSHES },
+			{ template = "T_PuffBushPlain", perCluster = 1, scaleMin = 0.8, scaleMax = 1.1, from = -6, to = 6, palettes = BUSHES },
+			{ template = "T_GrassTuft", perCluster = 2, scaleMin = 1.2, scaleMax = 1.8, from = -8, to = 4, palettes = GRASSES },
 		},
 	},
 	{
@@ -276,7 +335,7 @@ local EDGES: { EdgeDecor } = {
 	},
 	{
 		kind = "RoundRocks",
-		spacing = 14,
+		spacing = 17,
 		layers = {
 			{ template = "T_RoundRock", perCluster = 1, scaleMin = 1.6, scaleMax = 2.4, from = 1, to = 9, palettes = ROCKS },
 			{ template = "T_RoundRock", perCluster = 2, scaleMin = 0.6, scaleMax = 1, from = -3, to = 4, palettes = ROCKS },
@@ -285,14 +344,13 @@ local EDGES: { EdgeDecor } = {
 	},
 }
 
+-- Only where the border hills leave them room; behind the south and north-east rim nobody would see one.
 local HILLS: { Kit.Silhouette } = {
-	{ x = -330, y = -95, z = -330, diameter = 260 },
-	{ x = -90, y = -108, z = -430, diameter = 290 },
-	{ x = 210, y = -120, z = -440, diameter = 300 },
-	{ x = -430, y = -90, z = 40, diameter = 250 },
-	{ x = -260, y = -95, z = 330, diameter = 240 },
-	{ x = 160, y = -100, z = 360, diameter = 250 },
+	{ x = -330, y = -55, z = -330, diameter = 260 },
+	{ x = -90, y = -66, z = -430, diameter = 290 },
+	{ x = -430, y = -50, z = 40, diameter = 250 },
 }
+local HILL_COLOR = rgb(176, 190, 214)
 
 local CLOUD_COLORS = { rgb(255, 244, 240), rgb(255, 226, 226) }
 local CLOUDS: { Kit.Cloud } = {
@@ -326,7 +384,7 @@ local function newRules(): Rules
 			{ x = SPAWN.x, z = SPAWN.z, radius = 8 },
 			{ x = PAD.x, z = PAD.z, radius = 18 }, -- with the ramp
 			{ x = KIOSK.x, z = KIOSK.z, radius = 10 },
-			{ x = 27.3, z = 49.3, radius = 4 }, -- Pip
+			{ x = 25.9, z = 48.2, radius = 4 }, -- Pip
 			{ x = BOOK.x, z = BOOK.z, radius = 9 },
 			{ x = FLOWERS.sign.x, z = FLOWERS.sign.z, radius = 5 },
 			{ x = POND.sign.x, z = POND.sign.z, radius = 5 },
@@ -334,6 +392,13 @@ local function newRules(): Rules
 			{ x = HIDEOUT.x, z = HIDEOUT.z, radius = 8 },
 		},
 		placed = {},
+		-- A pink crown behind the coral rocket would swallow it.
+		view = {
+			eye = v2(SPAWN.x, SPAWN.z),
+			target = v2(PAD.x, PAD.z),
+			degrees = 15,
+			palettes = { LILAC_TREE },
+		},
 	}
 end
 
@@ -371,9 +436,21 @@ end
 
 -- The sleeping tree is drawn in small numbers and built 1.3 times as large.
 local TREE_SCALE = 1.3
-local TREE_BARK = rgb(146, 98, 124)
+local TREE_BARK = rgb(150, 106, 118)
 local TRUNK = Vector3.new(13, 64, 13) -- an egg, its lower half is in the hill
-local ROOTS = { 6, 4.5, 5.5, 4, 5 }
+-- In studs. Eggs that run out of the trunk, `turn` counted from the front, `dip` degrees down towards the end.
+type Root = { turn: number, width: number, height: number, length: number, dip: number }
+local ROOTS: { Root } = {
+	{ turn = 11, width = 6, height = 3.4, length = 11.5, dip = 20 },
+	{ turn = 64, width = 7, height = 4, length = 13, dip = 22 },
+	{ turn = 108, width = 5, height = 3, length = 10, dip = 18 },
+	{ turn = 152, width = 6.5, height = 3.8, length = 12.5, dip = 21 },
+	{ turn = 205, width = 5.5, height = 3.2, length = 11, dip = 19 },
+	{ turn = 247, width = 6.2, height = 3.6, length = 11, dip = 21 },
+	{ turn = 318, width = 5, height = 3.2, length = 12, dip = 19 },
+}
+local ROOT_START = 9 -- distance of their middle from the axis
+local FLARE = { Vector3.new(18.2, 27, 18.2), Vector3.new(19.6, 15, 19.6), Vector3.new(21.6, 8, 21.6) } -- the trunk widens towards the ground
 local SKIRT = rgb(244, 128, 160)
 local CROWN = {
 	{ name = "CrownMain", center = Vector3.new(0, 33, 0), diameter = 26, color = rgb(255, 150, 176) },
@@ -390,10 +467,10 @@ local LANTERNS = { -- x, z, length of the string
 	Vector3.new(-12, 3.5, 6.4),
 	Vector3.new(-9.5, -12, 3.4),
 	Vector3.new(18, 0, 5),
-	Vector3.new(10, -12, 4),
+	Vector3.new(6, -14, 4),
 	Vector3.new(4, 16, 4.6),
 }
-local FACE = { center = Vector3.new(0, 11.5, -3.9), radii = Vector3.new(4.8, 5.25, 3.35), color = rgb(255, 226, 214) }
+local FACE: { center: Vector3, radii: Vector3, color: Color3 } = { center = Vector3.new(0, 11.5, -3.9), radii = Vector3.new(4.8, 5.25, 3.35), color = rgb(255, 226, 214) }
 local EYE = { x = 2.4, y = 12, side = 1.05, lift = 0.32, tilt = 35 }
 local SWING = { x = 13, z = -2, height = 2.2, ropeGap = 2.6 } -- place in small numbers, sizes in studs
 
@@ -416,7 +493,8 @@ local function buildFace(model: Model, at: CFrame)
 	local function onFace(name: string, x: number, y: number, roll: number, size: Vector3, color: Color3)
 		local dx, dy = x / FACE.radii.X, (y - FACE.center.Y) / FACE.radii.Y
 		local place = Vector3.new(x, y, FACE.center.Z - FACE.radii.Z * math.sqrt(1 - dx * dx - dy * dy))
-		local normal = (place - FACE.center) / (FACE.radii * FACE.radii)
+		local squares: Vector3 = FACE.radii * FACE.radii
+		local normal: Vector3 = (place - FACE.center) / squares
 		local frame = CFrame.lookAt(place * TREE_SCALE, place * TREE_SCALE + normal.Unit)
 		Kit.part(model, name, "Egg", size * TREE_SCALE, at * frame * CFrame.Angles(0, 0, math.rad(roll)), color)
 	end
@@ -447,9 +525,9 @@ local function buildLanterns(context: Context, model: Model, at: CFrame)
 		local cord = Vector3.new(0.45, length, 0.45) * TREE_SCALE
 		Kit.part(model, `LanternString_0{index}`, "Upright", cord, at * CFrame.new(middle), CREAM)
 		local lamp = at * CFrame.new(Vector3.new(spot.X, bottom - spot.Z - 1.2, spot.Y) * TREE_SCALE)
-		local look = { material = Enum.Material.Glass, transparency = 0.4 }
+		local look: Kit.Look = { material = Enum.Material.Glass, transparency = 0.4 }
 		local part = Kit.part(model, `Lantern_0{index}`, "Ball", Vector3.one * 3 * TREE_SCALE, lamp, GLASS_BLUE, look)
-		Kit.glowsAtNight(part, GLASS_BLUE)
+		Kit.glowsAtNight(part, rgb(90, 170, 200))
 	end
 end
 
@@ -479,9 +557,16 @@ local function buildTree(context: Context)
 	local solidSize = Vector3.new(11, 20, 11) * TREE_SCALE
 	local solidAt = at * CFrame.new(0, solidSize.Y / 2, 0)
 	Kit.part(model, "TrunkSolid", "Upright", solidSize, solidAt, TREE_BARK, { transparency = 1, collide = true })
-	for index, diameter in ROOTS do -- the first root is beside the front, below the face nothing sticks out
-		local root = at * CFrame.Angles(0, math.rad(index * 72 - 36), 0) * CFrame.new(0, 0.3, -7 * TREE_SCALE)
-		Kit.part(model, `Root_0{index}`, "Ball", Vector3.one * diameter * TREE_SCALE, root, TREE_BARK)
+	for index, size in FLARE do
+		Kit.part(model, `TrunkFlare_0{index}`, "Egg", size, at * CFrame.new(0, -1.2, 0), TREE_BARK)
+	end
+	for index, root in ROOTS do
+		local size = Vector3.new(root.width, root.height, root.length)
+		local place = at
+			* CFrame.Angles(0, math.rad(root.turn), 0)
+			* CFrame.new(0, 0, -ROOT_START)
+			* CFrame.Angles(math.rad(-root.dip), 0, 0)
+		Kit.part(model, `Root_0{index}`, "Egg", size, place, TREE_BARK)
 	end
 	buildFace(model, at)
 	for _, ball in CROWN do
@@ -502,9 +587,9 @@ local function buildWater(context: Context, geometry: Folder)
 		x = POND.x,
 		z = POND.z,
 		top = WATER_TOP,
-		diameter = 38,
-		foamOuter = 35.5,
-		foamInner = 31,
+		diameter = 34,
+		foamOuter = 34.5,
+		foamInner = 32,
 		deep = 20,
 		color = WATER,
 		deepColor = rgb(70, 190, 220),
@@ -527,6 +612,7 @@ local function decorateFlowers(context: Context, habitat: Folder, rules: Rules, 
 		local palette = Kit.shade(giant.palette, rng)
 		local flower = Kit.prop(context, habitat, "T_GiantFlower", `GiantFlower_0{index}`, frame, item.size, palette)
 		flower:SetAttribute("Turn", true)
+		Kit.propContact(context, "T_GiantFlower", x, z, item.size)
 		Kit.occupy(rules, x, z, Kit.footprint("T_GiantFlower", item.size) * 0.5)
 	end
 
@@ -551,7 +637,7 @@ local function decoratePond(context: Context, habitat: Folder, rng: Random)
 	for index, item in SHORE_STONES do
 		local x, z = atCompass(POND, item)
 		local frame = Kit.propFrame(context, "T_RoundRock", x, z, item.size, 0, rng)
-		Kit.prop(context, habitat, "T_RoundRock", `ShoreStone_0{index}`, frame, item.size, Kit.shade(ROCKS[index % 2 + 1], rng))
+		Kit.prop(context, habitat, "T_RoundRock", string.format("ShoreStone_%02d", index), frame, item.size, Kit.shade(ROCKS[index % 2 + 1], rng))
 	end
 	for index, item in LILY_PADS do
 		local x, z = atCompass(POND, item)
@@ -566,10 +652,11 @@ local function decoratePond(context: Context, habitat: Folder, rng: Random)
 		local bottom: Vector3 = Kit.ground(context, x, z)
 		local center = CFrame.new(bottom + Vector3.new(0, 0.9 * item.size, 0))
 		local size = Vector3.new(3.6, 2.4, 3.6) * item.size
-		local vent = Kit.part(habitat, `BubbleVent_0{index}`, "Egg", size, center, LILAC)
+		local vent = Kit.carved(habitat, `BubbleVent_0{index}`, "Vent", size / 2, center, LILAC)
 		CollectionService:AddTag(vent, "SP_BubbleVent")
-		local mouth = center * CFrame.new(0, size.Y / 2 - 0.05, 0)
-		Kit.part(habitat, `VentMouth_0{index}`, "Upright", Vector3.new(1.6, 0.3, 1.6), mouth, rgb(110, 78, 184))
+		-- The hole is 0.45 times as wide as the vent, its rim lies at 0.89 of the height.
+		local mouth = center * CFrame.new(0, size.Y / 2 * 0.89 - 0.4, 0)
+		Kit.part(habitat, `VentMouth_0{index}`, "Upright", Vector3.new(0.46 * size.X, 0.3, 0.46 * size.Z), mouth, rgb(74, 50, 130))
 	end
 	Kit.bubbles(context, habitat, BUBBLES, BUBBLES_LOW, BUBBLES_HIGH, GLASS_BLUE)
 end
@@ -579,8 +666,10 @@ local function buildHideout(context: Context, geometry: Folder, rng: Random)
 	local model = Kit.hideout(geometry, at, {
 		log = BARK,
 		lantern = LAMP,
+		lanternNight = LAMP_NIGHT,
 		cushions = { rgb(255, 150, 176), LILAC },
 		petals = LILAC_FLOWER.petal,
+		center = CREAM,
 		stem = SHADOW_GRASS,
 	})
 	for index, bush in { Vector3.new(-3.2, 1.25, 4.6), Vector3.new(1.4, 1.05, 5.4), Vector3.new(4.9, 0.85, 4.2) } do
@@ -590,11 +679,38 @@ local function buildHideout(context: Context, geometry: Folder, rng: Random)
 	end
 end
 
+local function buildLawns(context: Context, parent: Folder, rules: Rules, rng: Random)
+	for _, lawn in LAWNS do
+		for index, item in lawn.pieces do
+			local x, z = lawn.x + item.dx, lawn.z + item.dz
+			local footprint = Kit.footprint(item.template, item.scale)
+			if not Kit.isFree(rules, x, z, math.min(footprint, 2.5)) then
+				Kit.warn(context, `{lawn.name}: piece {index} stands in the way`)
+			end
+			local frame = Kit.propFrame(context, item.template, x, z, item.scale, rng:NextNumber(0, 6), rng)
+			local palette = Kit.shade(item.palette, rng)
+			Kit.prop(context, parent, item.template, `{lawn.name}_0{index}`, frame, item.scale, palette)
+			Kit.propContact(context, item.template, x, z, item.scale)
+			Kit.occupy(rules, x, z, footprint)
+		end
+	end
+end
+
+-- Discs under the fixed things: 1.15 times as wide as what stands on the ground.
+local function groundContacts(context: Context)
+	for _, item in { { KIOSK.x, KIOSK.z, 16.1 }, { BOOK.x, BOOK.z, 6.9 } } do
+		Kit.contact(context, item[1], item[2], item[3])
+	end
+	for _, spot in { FLOWERS, POND } do
+		Kit.contact(context, spot.sign.x, spot.sign.z, 3.4)
+	end
+end
+
 local function buildBackdrop(context: Context, full: boolean)
 	local model: Model = Kit.backdropModel(context)
 	Kit.groundDisc(context, model, DISC_Y, Kit.mix(rgb(255, 214, 222), HAZE, 0.3))
 	if full then
-		Kit.silhouettes(context, model, HILLS, SHADOW_GRASS, HAZE)
+		Kit.silhouettes(context, model, HILLS, HILL_COLOR)
 		Kit.rimClouds(context, model, DISC_Y, { Kit.mix(CLOUD_COLORS[1], HAZE, 0.4), Kit.mix(CLOUD_COLORS[2], HAZE, 0.4) })
 		Kit.clouds(context, model, CLOUDS, CLOUD_COLORS)
 		Kit.ringPlanet(context, model, PLANET_CENTER * SKY_SCALE, PLANET_DIAMETER * SKY_SCALE, PLANET_TILT, PLANET_LOOK)
@@ -607,7 +723,10 @@ function Site.build(options: Options): Kit.Stats
 	local full = options.stage == "full"
 	local context: Context = Kit.begin(SITE_ID, ORIGIN)
 	local rules = newRules()
-	local rng = Random.new(SEED)
+	-- Every step has its own random numbers, so that a change in one never moves the pieces of another.
+	local function random(step: number): Random
+		return Random.new(SEED + step)
+	end
 
 	Kit.terrain(context, TERRAIN)
 	buildBackdrop(context, full)
@@ -617,8 +736,7 @@ function Site.build(options: Options): Kit.Stats
 	Kit.borderWalls(context, border, BORDER)
 	buildSpawn(context, Kit.folder(geometry, "Floors"))
 	local pathFolder: Folder = Kit.folder(geometry, "Paths")
-	-- Its own random numbers, so that a change here never moves the plants.
-	Kit.paths(context, pathFolder, PATHS, TERRAIN.slots.path, PATH_EDGE, Random.new(SEED))
+	Kit.paths(context, pathFolder, PATHS, TERRAIN.slots.path, PATH_EDGE, random(0))
 	buildPadAndRocket(context, options.rocketLevel or 0)
 	Kit.kiosk(context, context.container, Kit.stand(context, "Kiosk", KIOSK.x, KIOSK.y, KIOSK.z, KIOSK.yaw))
 	Kit.indexBoard(context.container, Kit.stand(context, "IndexBoard", BOOK.x, BOOK.y, BOOK.z, BOOK.yaw))
@@ -633,17 +751,19 @@ function Site.build(options: Options): Kit.Stats
 	task.wait()
 
 	if full then
-		decorateFlowers(context, flowerHabitat, rules, rng)
-		decoratePond(context, pondHabitat, rng)
-		buildHideout(context, geometry, rng)
-		Kit.pathLamps(context, pathFolder, LAMPS, PATH_LAMP, rules, rng)
+		groundContacts(context)
+		decorateFlowers(context, flowerHabitat, rules, random(1))
+		decoratePond(context, pondHabitat, random(2))
+		buildHideout(context, geometry, random(3))
+		Kit.pathLamps(context, pathFolder, LAMPS, PATH_LAMP, rules, random(4))
 		local props = Kit.folder(geometry, "Props")
-		for _, group in GROUPS do
-			Kit.scatter(context, props, group, rules, rng)
+		buildLawns(context, props, rules, random(5))
+		for index, group in GROUPS do
+			Kit.scatter(context, props, group, rules, random(10 + index))
 		end
-		Kit.edgeGroups(context, border, BORDER, "PompomHill", EDGE_TREES, rules, rng)
-		for _, edge in EDGES do
-			Kit.edge(context, border, BORDER, edge.kind, edge.spacing, edge.layers, rules, rng)
+		Kit.edgeGroups(context, border, BORDER, "PompomHill", EDGE_TREES, rules, random(6))
+		for index, edge in EDGES do
+			Kit.edge(context, border, BORDER, edge.kind, edge.spacing, edge.layers, rules, random(40 + index))
 		end
 	end
 	return Kit.stats(context)
