@@ -54,7 +54,7 @@ Playtest in Studio (Speichertest) am 31.12.2026, ausgeführt mit `python tools/s
 | 5.8 | PASS | Konsole zeigt nur die Kick-Meldung |
 | 5.9 | PASS |  |
 | 6.1 | PASS |  |
-| 6.2 | NICHT GEPRÜFT | Statistik über viele Fänge fehlt noch |
+| 6.2 | PASS (geteilt) | Quote 1 zu 8 und „ohne Wetter keiner“ prüft `Roll.spec` mit vielen Ziehungen. Im Playtest: eine Wetter-Variante landet im Profil und zählt doppelt (8 → 16). Die 40 echten Fänge aus dem Plan liefen nicht |
 | 6.3 | PASS |  |
 | 7.1 | PASS |  |
 | 7.2 | PASS |  |
@@ -70,8 +70,24 @@ Playtest in Studio (Speichertest) am 31.12.2026, ausgeführt mit `python tools/s
 | 8.4 | PASS |  |
 | 8.5 | PASS |  |
 | 8.6 | TEILWEISE | die fünf Attribute werden gesetzt; dass ein zweiter Spieler sie liest, braucht zwei Spieler |
-| 8.7 | NICHT GEPRÜFT | legendäre Ansage |
+| 8.7 | PASS | Ansage nach 1,2 s, bei gewöhnlichen Fängen keine. Nur mit einem Spieler geprüft |
 | 8.8 | NICHT GEPRÜFT | braucht zwei Spieler |
 | 9.1 | PASS | keine Fehler, keine `[StarPals]`-Warnung; die Net-Zeilen kommen von den absichtlich falschen Aufrufen |
 | 9.2 | PASS | rund 50 s statt 5 Minuten: 7 Fänge, Zahlen stimmen überein |
 | 9.3 | PASS | Testprofile liegen unter eigenem Schlüssel, Helfer entfernt |
+
+## Ganze Fänge über den echten Client
+
+`python tools/server_plan.py feel:<seltenheiten>`: Knopf und Halten simuliert, das nächste Alien über `debug("next")` festgelegt, Beamer-Stufe wie im Spielverlauf.
+
+| Fall | Beamer | Ergebnis | Strahl-Zeit |
+|---|---|---|---|
+| Common | 0 | PASS, perfekt | 3,6 s |
+| Uncommon | 0 | PASS, perfekt | 4,2 s |
+| Rare | 1 | PASS, perfekt | 4,6 s |
+| Epic | 2 | PASS, perfekt | 6,5 s |
+| Legendary | 3 | PASS, perfekt | 7,0 s |
+| Mythic | 5 | PASS, perfekt | 8,3 s |
+| Flucht (Legendary, dauernd gehalten) | 0 | PASS, flieht | 8,3 s |
+
+**Offene Frage zur Balance:** Laut Konzept muss man ab „Episch“ loslassen. Gerechnet reicht Dauerhalten bei Episch schon mit Beamer 0 in rund 63 % der Fälle und ab Beamer 1 immer, bei Legendär ab Beamer 3 fast immer. Loslassen ist nur schneller. Nichts geändert.
