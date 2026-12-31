@@ -14,6 +14,10 @@ local function original(name: string): MeshPart?
 	return stock and stock:FindFirstChild(name) :: MeshPart?
 end
 
+function Models.original(name: string): MeshPart?
+	return original(name)
+end
+
 function Models.has(name: string): boolean
 	return original(name) ~= nil
 end

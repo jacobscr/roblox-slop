@@ -32,17 +32,29 @@ local v, c, n = {}, {}, {}
 for i, p in data.v do v[i] = mesh:AddVertex(Vector3.new(p[1], p[2], p[3]) - middle) end
 for i, p in data.c do c[i] = mesh:AddColor(Color3.fromRGB(p[1], p[2], p[3]), 1) end
 for i, p in data.n do n[i] = mesh:AddNormal(Vector3.new(p[1], p[2], p[3])) end
+-- Built-in materials need texture coordinates: every face is projected from the side it looks to, `tile` studs per picture.
+local tile, uvs = data.info and data.info.tile or 7, {}
+local function uv(p, axis)
+	local a, b = if axis == "X" then p[3] else p[1], if axis == "Y" then p[3] else -p[2]
+	local key = string.format("%%.2f %%.2f", a, b)
+	if not uvs[key] then uvs[key] = mesh:AddUV(Vector2.new(a / tile, b / tile)) end
+	return uvs[key]
+end
 local bad = 0
 for i, f in data.f do
 	local a, b, d = f[1] + 1, f[2] + 1, f[3] + 1
 	local ok, face = pcall(mesh.AddTriangle, mesh, v[a], v[b], v[d])
 	if ok and face then
 		mesh:SetFaceColors(face, { c[a], c[b], c[d] })
+		local pa, pb, pd = data.v[a], data.v[b], data.v[d]
+		local away = Vector3.new(pb[1] - pa[1], pb[2] - pa[2], pb[3] - pa[3]):Cross(Vector3.new(pd[1] - pa[1], pd[2] - pa[2], pd[3] - pa[3])):Abs()
+		local axis = if away.Y >= away.X and away.Y >= away.Z then "Y" elseif away.X >= away.Z then "X" else "Z"
+		mesh:SetFaceUVs(face, { uv(pa, axis), uv(pb, axis), uv(pd, axis) })
 		mesh:SetFaceNormals(face, { n[f[4] + 1], n[f[5] + 1], n[f[6] + 1] })
 	else bad += 1 end
 end
 local part = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromObject(mesh))
-part.Name = data.name part.Anchored = true part.Color = Color3.new(1, 1, 1) part.Material = Enum.Material.SmoothPlastic
+part.Name = data.name part.Anchored = true part.Color = Color3.new(1, 1, 1) part.Material = Enum.Material[data.info and data.info.material or "SmoothPlastic"]
 part.PivotOffset = CFrame.new(-middle)
 part:PivotTo(CFrame.new(%f, %f, %f))
 part.Parent = %s
