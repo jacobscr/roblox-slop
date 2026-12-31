@@ -51,6 +51,10 @@ export type Shape =
 	{ kind: "mound", x: number, z: number, rx: number, rz: number, height: number }
 	| { kind: "plateau", x: number, z: number, rx: number, rz: number, top: number, edge: number }
 	| { kind: "ramp", x1: number, z1: number, y1: number, x2: number, z2: number, y2: number, width: number }
+	-- Mountain range along a line; y of the points = height of the crest. `slope` studs down per stud, `rough` in studs.
+	| { kind: "ridge", points: { Vector3 }, slope: number, rough: number? }
+	-- Gorge along a line; y of the points = its floor. `edge`: width of the walls, small = steep.
+	| { kind: "canyon", points: { Vector3 }, width: number, edge: number }
 export type TerrainLook = { slot: number, material: Enum.Material, variant: string, studsPerTile: number, color: Color3 }
 export type TerrainSpec = {
 	base: number,
@@ -67,6 +71,7 @@ export type TerrainSpec = {
 	steep: number?, -- slopes from here on look like cliffs at any height; default: only far down at the cloud edge
 	zones: { TerrainZone }?, -- other ground tones, later ones win
 	caves: { Cave }?,
+	solids: ((x: number, z: number) -> ((y: number) -> (number, string))?)?, -- cliffs, arches, islands: Landforms.solids
 }
 -- An ellipse with a frayed edge, or everything lower than `below`.
 export type TerrainZone =
@@ -725,6 +730,29 @@ function Kit.heightAt(spec: TerrainSpec, x: number, z: number): (number, number)
 			local d = math.sqrt(((x - shape.x) / shape.rx) ^ 2 + ((z - shape.z) / shape.rz) ^ 2)
 			local inside = 1 - smoothstep(0, shape.edge, (d - 1) * math.min(shape.rx, shape.rz))
 			height += (shape.top - height) * inside
+		elseif shape.kind == "ridge" then
+			local crest = -math.huge
+			for index = 1, #shape.points - 1 do
+				local a, b = shape.points[index], shape.points[index + 1]
+				local side, t = segmentDistance(x, z, a.X, a.Z, b.X, b.Z)
+				-- round at the top, then even, then running out softly
+				crest = math.max(crest, a.Y + (b.Y - a.Y) * t - shape.slope * (math.sqrt(side * side + 36) - 6))
+			end
+			local rough = shape.rough or 0
+			crest += (math.noise(x / 31, z / 31, spec.seed + 2) + 0.5 * math.noise(x / 13, z / 13, spec.seed + 4)) * rough
+			local over = crest - height
+			height += if over > 8 then over else math.max(over + 8, 0) ^ 2 / 32
+		elseif shape.kind == "canyon" then
+			local nearest, floor = math.huge, 0
+			for index = 1, #shape.points - 1 do
+				local a, b = shape.points[index], shape.points[index + 1]
+				local side, t = segmentDistance(x, z, a.X, a.Z, b.X, b.Z)
+				if side < nearest then
+					nearest, floor = side, a.Y + (b.Y - a.Y) * t
+				end
+			end
+			nearest += math.noise(x / 15, z / 15, spec.seed + 6) * 5
+			height += (math.min(floor, height) - height) * (1 - smoothstep(shape.width / 2, shape.width / 2 + shape.edge, nearest))
 		else
 			local side, t = segmentDistance(x, z, shape.x1, shape.z1, shape.x2, shape.z2)
 			local target = shape.y1 + (shape.y2 - shape.y1) * t
@@ -862,6 +890,7 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 				local height = Kit.heightAt(spec, x, z)
 				local surface = surfaceMaterial(spec, x, z, height)
 				local raw = height - SURFACE_OFFSET
+				local solid = spec.solids and spec.solids(x, z)
 				for j = 1, sizeY do
 					local low = bottom + (j - 1) * VOXEL
 					local fill = math.clamp((raw - low) / VOXEL, 0, 1)
@@ -869,6 +898,13 @@ function Kit.terrain(context: Context, spec: TerrainSpec)
 						then 0
 						elseif low + VOXEL < math.min(raw - 6, rockBelow) then spec.slots.slope.slot
 						else surface
+					if solid then
+						local distance, name = solid(low + VOXEL / 2 + SURFACE_OFFSET)
+						local more = math.clamp(0.5 - distance / VOXEL, 0, 1)
+						if more > fill then
+							fill, material = more, (spec.slots[name] or spec.slots.slope).slot
+						end
+					end
 					if caves and fill > 0 then
 						local wall = caveDistance(caves, x, low + VOXEL / 2, z) - CAVE_GROW
 						if wall < CAVE_SHELL then
