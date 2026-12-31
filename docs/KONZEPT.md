@@ -175,10 +175,27 @@ Damit gilt für jeden Landeplatz:
 - **Andere Spieler** sieht man fangen (vereinfachter Strahl), ihre Begleiter laufen mit.
 - Töne und Musik je Viertel.
 
+### Lebendigkeits-Regel (nach Jacobs Rückmeldung vom 31.12.2026, 22:31: „noch immer leblos, es muss überall was los sein“)
+Leben kommt **vor** Feinschliff. Ein Viertel gilt erst als fertig, wenn die Regel dort gemessen erfüllt ist. Gemessen wird an Prüfpunkten im
+60-Studs-Raster über alle begehbaren Flächen, auf Augenhöhe der Spielfigur.
+- **Lebewesen:** an jedem Prüfpunkt mindestens 5 sichtbare Lebewesen im Umkreis von 70 Studs (wilde Aliens, Bewohner, Szenen-Aliens).
+- **Bewegung:** mindestens 8 weitere bewegte Dinge im Blick (Schmetterlinge, Blasen, springende Fische, wippende Blumen, Windräder, Fahnen, Wasser, Laternen).
+- **Etwas zu tun:** höchstens 30 Studs bis zum nächsten Ding, das auf den Spieler reagiert (Spielzeug, Splitter, Bewohner, Fangstelle, Szene).
+- **Kein toter Weg:** auf keinem Weg vergehen mehr als 5 Sekunden Laufzeit ohne etwas Neues.
+- **Szenen:** je Viertel mindestens 4 kleine Szenen, in denen Aliens gemeinsam etwas tun (Band am Pavillon, Wettrennen auf dem See, Picknick, Verstecken
+  im Labyrinth, Trampolin-Party auf den Pilzen, Blasenbad am Wasserfall, Schlafhaufen bei Nacht). Wer hingeht, wird einbezogen (winken, mittanzen, Blase bekommen).
+- **Verkehr:** Raketen anderer Besucher landen und starten am Landeplatz, eine Blasenbahn fährt den Hauptweg ab (man darf mitfahren), Sternspatzen ziehen in
+  Schwärmen über den Himmel, ein Lieferbot dreht seine Runde.
+- **Bewohner:** 12 bis 14 statt 6, mit Tagesablauf und Wegen zwischen den Vierteln. Sie stehen nicht nur herum.
+- **Wilde Aliens:** bis zu 28 gleichzeitig nahe am Spieler (schwache Geräte 12), in Gruppen statt einzeln: Herden, Fangenspielen, Sitzen auf Pilzen,
+  Schwimmen, Rutschen, Mitfahren in Blasen. Gemessen kosten 40 bewegte Aliens 1,4 ms je Bild, das Budget ist da.
+- Alles nur im Client, nichts davon hat Wert. Der Server kennt nur Sichtungen, Schauer, Splitter, Kapseln und Aufträge.
+- Budget: alle Lebens-Systeme zusammen höchstens 4 ms je Bild am PC, mit „Calm“-Einstellung die Hälfte der Mengen.
+
 ### Reihenfolge
 Zuerst wird **Bubble Meadow groß** gebaut und Jacob gezeigt. Erst wenn das passt, wachsen Pink Dunes, Crystal Hollow und Frost Lake nach demselben Muster.
 Die kleinen Entwürfe der drei Orte bleiben als Kern erhalten.
 
 ### Leistung
 Streaming bleibt an. Budget gilt je sichtbarem Ausschnitt, nicht je Ort: höchstens 600.000 sichtbare Dreiecke, wilde Aliens nur im Client und nur nahe am Spieler
-(höchstens 12 gleichzeitig), Sammelobjekte gebündelt.
+(höchstens 28 gleichzeitig, schwache Geräte 12; siehe Lebendigkeits-Regel), Sammelobjekte gebündelt.
