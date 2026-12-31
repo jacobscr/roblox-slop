@@ -66,6 +66,7 @@ local PATHS: { Kit.Path } = {
 	{ name = "KioskArm", width = 8, points = { v2(5, 52), v2(28, 52) } },
 	{ name = "PadArm", width = 8, points = { v2(0, 72), v2(-24, 62), v2(-42, 37) } },
 	{ name = "PondArm", width = 8, points = { v2(12, 4), v2(27, -9), v2(41, -16) } },
+	{ name = "BookArm", width = 6, stones = true, points = { v2(24, 59), v2(36, 63), v2(54, 52) } },
 	{ name = "NookArm", width = 6, stones = true, points = { v2(12, -4), v2(-20, -22), v2(-57, -42) } },
 }
 -- None at the arms to the kiosk and the pad: there they would stand in front of what they lead to.
@@ -162,6 +163,28 @@ local GROUPS: { Kit.Group } = {
 type LawnPiece = { template: string, dx: number, dz: number, scale: number, palette: Palette }
 type Lawn = { name: string, x: number, z: number, pieces: { LawnPiece } }
 local LAWNS: { Lawn } = {
+	{
+		name = "LawnWest",
+		x = -72,
+		z = 54,
+		pieces = {
+			{ template = "T_PompomTreeTall", dx = -2, dz = 0, scale = 0.8, palette = PALE_TREE },
+			{ template = "T_PuffBush", dx = 4, dz = 3.5, scale = 1, palette = BLOOMING_BUSH },
+			{ template = "T_LoopFlower", dx = 4.6, dz = -2, scale = 1.2, palette = WHITE_FLOWER },
+			{ template = "T_LoopFlower", dx = 7, dz = -0.4, scale = 0.95, palette = PINK_FLOWER },
+		},
+	},
+	{
+		name = "LawnSouthRim",
+		x = 60,
+		z = 88,
+		pieces = {
+			{ template = "T_PompomTree", dx = 1, dz = 1, scale = 0.7, palette = PINK_TREE },
+			{ template = "T_PuffBush", dx = -5, dz = 1.5, scale = 0.9, palette = BUSH },
+			{ template = "T_LoopFlower", dx = -2.6, dz = -4, scale = 1.1, palette = WHITE_FLOWER },
+			{ template = "T_LoopFlower", dx = 0.4, dz = -5.4, scale = 0.9, palette = LILAC_FLOWER },
+		},
+	},
 	{
 		name = "LawnEast",
 		x = 82,
@@ -441,9 +464,9 @@ local TRUNK = Vector3.new(13, 64, 13) -- an egg, its lower half is in the hill
 -- In studs. Eggs that run out of the trunk, `turn` counted from the front, `dip` degrees down towards the end.
 type Root = { turn: number, width: number, height: number, length: number, dip: number }
 local ROOTS: { Root } = {
-	{ turn = 11, width = 6, height = 3.4, length = 11.5, dip = 20 },
-	{ turn = 64, width = 7, height = 4, length = 13, dip = 22 },
-	{ turn = 108, width = 5, height = 3, length = 10, dip = 18 },
+	{ turn = 34, width = 6, height = 3.4, length = 11.5, dip = 20 },
+	{ turn = 78, width = 7, height = 4, length = 13, dip = 22 },
+	{ turn = 114, width = 5, height = 3, length = 10, dip = 18 },
 	{ turn = 152, width = 6.5, height = 3.8, length = 12.5, dip = 21 },
 	{ turn = 205, width = 5.5, height = 3.2, length = 11, dip = 19 },
 	{ turn = 247, width = 6.2, height = 3.6, length = 11, dip = 21 },

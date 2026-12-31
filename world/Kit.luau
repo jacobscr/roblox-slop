@@ -16,7 +16,7 @@
 --   Kiosk/Pip             Model. Parts with the attribute PipHead = true turn to the player together,
 --                         EyeLeft and EyeRight blink. The pivot is on the ground, front is -Z.
 --   Spots/<id>/Ring       RingDash_01 .. in running order, always Neon. Attribute NightColor.
---   Spots/<id>/Beacon     Beams "Column_01" .. "Column_10", nested; BillboardGui "Symbol" (smaller on low screens) and
+--   Spots/<id>/Beacon     Beams "Column_01" .. "Column_16", nested; BillboardGui "Symbol" (smaller on low screens) and
 --                         "NameTag" (both hidden while the player stands in the ring); PointLight "SpotLight".
 --   AmbientZones/*        invisible parts with the attributes AmbientId and Radius, for looping sounds.
 --   Rocket/Visual         the look of one rocket level (attribute RocketLevel); Hitbox and PromptPart stay.
@@ -809,7 +809,7 @@ end
 -- Paths ------------------------------------------------------------------------
 
 local PATH_SPACING = 0.35 -- distance between two plates as a share of the path width
-local PATH_GROUP = 8 -- plates in one union
+local PATH_GROUP = 24 -- plates in one union
 local PATH_BEND = 0.9 -- how far before and after a corner the bend begins, as a share of the path width
 local PATH_BEND_STEPS = 6
 local PATH_FLAT = 0.2 -- a union is one plane; it ends where the ground leaves that plane by more than this
@@ -831,13 +831,14 @@ type Plate = {
 	diameter: number,
 	bend: boolean, -- the path turns or ends here, so it needs a round plate
 	joint: number?, -- the next union begins here; the way it goes on, as a yaw
+	tip: boolean?, -- first or last plate of the path, always round
 }
 
 -- How far the ground around the plate rises above its plane.
 local function bulge(context: Context, frame: CFrame, radius: number): number
 	local highest = 0
-	for index = 1, 8 do
-		local angle = index / 8 * 2 * math.pi
+	for index = 1, 24 do -- fewer would miss a bump between two points
+		local angle = index / 24 * 2 * math.pi
 		local edge = frame * Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius)
 		local position = Kit.ground(context, edge.X - context.origin.X, edge.Z - context.origin.Z)
 		highest = math.max(highest, position.Y - edge.Y)
@@ -922,7 +923,8 @@ local function joinedPlates(context: Context, plates: { Plate }, plane: Plane, t
 		if plate.joint then
 			local bar = Vector3.new(width, 1.2, plate.diameter / 2)
 			table.insert(parts, raw("Block", bar, onPlane(plate.x, plate.z, plate.joint)))
-		elseif plate.bend then
+		end
+		if plate.bend and (plate.tip or not plate.joint) then
 			table.insert(parts, raw("Upright", Vector3.new(width, 1.2, width), onPlane(plate.x, plate.z, 0)))
 		end
 		-- A straight bar to the next plate, so the edge is one line.
@@ -962,6 +964,8 @@ local function closedPath(
 		end
 	end
 
+	plates[1].tip, plates[#plates].tip = true, true
+
 	local first = 1
 	while first <= #plates do
 		local group = { plates[first] }
@@ -976,6 +980,16 @@ local function closedPath(
 			group, plane = longer, wider
 		end
 		local last = first + #group - 1
+		if last == #plates - 1 then -- a single plate left over would lie there like a loose board
+			table.insert(group, plates[#plates])
+			last = #plates
+		elseif last < #plates then
+			while #group > 2 and plates[last].bend do -- a straight joint would stick out of a bend
+				table.remove(group)
+				last -= 1
+			end
+		end
+		plane = fitPlane(context, group)
 		if last < #plates then
 			local here, after = plates[last], plates[last + 1]
 			local yaw = yawBetween(here, after)
@@ -1324,7 +1338,8 @@ function Kit.landingPad(context: Context, parent: Instance, at: CFrame, rampYaw:
 	for index = 1, 4 do
 		local corner = at * CFrame.Angles(0, math.rad(index * 90 - 45), 0) * CFrame.new(0, 0, -13)
 		Kit.part(model, `Bollard_0{index}`, "Upright", Vector3.new(0.9, 2.2, 0.9), corner * CFrame.new(0, 1.7, 0), INK)
-		Kit.part(model, `BollardLamp_0{index}`, "Ball", Vector3.one * 1.3, corner * CFrame.new(0, 3.1, 0), bright, { material = NEON })
+		local ball = Kit.part(model, `BollardLamp_0{index}`, "Ball", Vector3.one * 1.3, corner * CFrame.new(0, 3.1, 0), bright)
+		Kit.glowsAtNight(ball, bright)
 	end
 	-- A wedge is high at its back (+Z), so its front points away from the pad.
 	local ramp = Kit.at(at.Position, rampYaw) * CFrame.new(0, 0.5, -14.7)
@@ -1414,7 +1429,8 @@ function Kit.kiosk(context: Context, parent: Instance, at: CFrame): Model
 	local candies = { rgb(255, 138, 176), rgb(122, 226, 196), rgb(190, 150, 255), rgb(120, 190, 255) }
 	for index, candy in candies do
 		local jar = CFrame.Angles(0, math.rad((index - 2.5) * 26), 0) * CFrame.new(0, 5.35, 4)
-		Kit.part(model, `Jar_0{index}`, "Ball", Vector3.one * 1.2, at * jar, candy)
+		local ball = Kit.part(model, `Jar_0{index}`, "Ball", Vector3.one * 1.2, at * jar, candy)
+		Kit.glowsAtNight(ball, Kit.mix(candy, INK, 0.25)) -- at night the shop is the brightest place on the meadow
 	end
 	local plate = at * CFrame.new(0, 9.8, -7.3) * CFrame.Angles(math.rad(-8), 0, 0) -- looks down, away from the sky
 	Kit.carved(model, "SignBoard", Kit.board(7, 2.4, 0.6, 0.6), Vector3.one, plate, INK)
@@ -1492,14 +1508,18 @@ local ZONE_HEIGHT = 16
 local COLUMN_HEIGHT = 24
 local SYMBOL_HEIGHT = 13
 local LIGHT_HEIGHT = 4
-local COLUMN_BEAMS, COLUMN_WIDTH = 10, 7.5
-local COLUMN_FADE = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 1),
-	NumberSequenceKeypoint.new(0.125, 1), -- the lowest 3 studs stay clear, no hard line on the ground
-	NumberSequenceKeypoint.new(0.3, 0.92),
-	NumberSequenceKeypoint.new(0.5, 0.94),
-	NumberSequenceKeypoint.new(1, 1),
-})
+local COLUMN_BEAMS, COLUMN_WIDTH = 16, 11
+-- Every beam peaks a little higher than the one before: the same curve ten times would add up to horizontal bands.
+local function columnFade(index: number): NumberSequence
+	local shift = index * 0.0075
+	return NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.125, 1), -- the lowest 3 studs stay clear, no hard line on the ground
+		NumberSequenceKeypoint.new(0.25 + shift, 0.95),
+		NumberSequenceKeypoint.new(0.45 + shift, 0.963),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+end
 local DASH, DASH_NIGHT = rgb(200, 148, 74), rgb(170, 120, 45) -- Neon makes them as bright as our gold
 
 local function billboard(parent: Part, name: string, size: UDim2, height: number, maxDistance: number): BillboardGui
@@ -1532,7 +1552,7 @@ local function beacon(model: Model, ground: CFrame, title: string)
 
 	-- Nested beams: together they are brightest in the middle and have no hard edge.
 	for index = 1, COLUMN_BEAMS do
-		local width = COLUMN_WIDTH * math.sin(index / COLUMN_BEAMS * math.pi / 2) -- closer together outside: soft, no stripes
+		local width = COLUMN_WIDTH * (1 - math.cos(index / COLUMN_BEAMS * math.pi / 2)) -- few wide ones: the edge fades out
 		local column = Instance.new("Beam")
 		column.Name = string.format("Column_%02d", index)
 		column.Attachment0 = low
@@ -1544,7 +1564,7 @@ local function beacon(model: Model, ground: CFrame, title: string)
 		column.LightInfluence = 0
 		column.Segments = 20 -- the transparency is only sampled at the segments
 		column.Color = ColorSequence.new(GOLD)
-		column.Transparency = COLUMN_FADE
+		column.Transparency = columnFade(index)
 		column.Parent = carrier
 	end
 	Kit.light(carrier, "SpotLight", 18, 1, GOLD)
@@ -1695,9 +1715,9 @@ export type PondSpec = {
 function Kit.pond(context: Context, parent: Instance, spec: PondSpec)
 	local folder = Kit.folder(parent, "Water")
 	local surface = CFrame.new(context.origin + Vector3.new(spec.x, spec.top, spec.z))
-	local glass: Look = { material = Enum.Material.Glass, transparency = 0.2 }
+	local clear: Look = { transparency = 0.25, reflectance = 0.05 } -- glass turns grey from afar
 	local size = Vector3.new(spec.diameter, 0.3, spec.diameter)
-	local water = Kit.part(folder, "PondWater", "Upright", size, surface * CFrame.new(0, -0.15, 0), spec.color, glass)
+	local water = Kit.part(folder, "PondWater", "Upright", size, surface * CFrame.new(0, -0.15, 0), spec.color, clear)
 	water:SetAttribute("LF_Asset", "Materials/water_caustics/water_caustics_cyan_000")
 	local deepSize = Vector3.new(spec.deep, 0.1, spec.deep)
 	local deep = Kit.part(folder, "PondDeep", "Upright", deepSize, surface * CFrame.new(0, -0.55, 0), spec.deepColor)
@@ -1742,6 +1762,7 @@ type Template = {
 	foot: number, -- radius of what touches the ground; decides how deep it sinks on slopes
 	contact: number?, -- diameter of the disc from Kit.contact at scale 1
 	hillSink: number?, -- studs it goes deeper on a hillside, at scale 1
+	facesIn: boolean?, -- near the border its front turns to the middle of the site, 40 degrees to either side
 	edgeSink: boolean?, -- wide and low: sinks until no edge hangs over falling ground
 	collideFrom: number?, -- pieces marked `collide` are solid from this scale on
 	sway: boolean?,
@@ -1766,6 +1787,7 @@ local HERE = CFrame.identity
 TEMPLATES.T_PompomTree = {
 	pieces = {
 		solidPiece("Trunk", "Upright", Vector3.new(2.3, 8.5, 2.3), CFrame.new(0, 1.75, 0), "trunk"),
+		piece("Foot", "Egg", Vector3.new(4.2, 2.4, 4.2), HERE, "trunk"), -- holds it to a hillside
 		piece("CrownLow", "TreeSkirt", Vector3.one, HERE, "crownDark"),
 		ballPiece("CrownBig", 7, 0, 9, 0, "crown"),
 	},
@@ -1779,6 +1801,7 @@ TEMPLATES.T_PompomTree = {
 TEMPLATES.T_PompomTreeTall = {
 	pieces = {
 		solidPiece("Trunk", "Upright", Vector3.new(2.3, 8.5, 2.3), CFrame.new(0, 1.75, 0), "trunk"),
+		piece("Foot", "Egg", Vector3.new(4.2, 2.4, 4.2), HERE, "trunk"), -- holds it to a hillside
 		ballPiece("CrownLow", 6.4, 0, 7.5, 0, "crownDark"),
 		ballPiece("CrownTop", 4.4, 0, 11.4, 0, "crown"),
 	},
@@ -1820,6 +1843,7 @@ TEMPLATES.T_LoopFlower = {
 	},
 	width = 2.9,
 	align = 0.4,
+	facesIn = true,
 	foot = 0.2,
 	sway = true,
 }
@@ -1995,10 +2019,16 @@ function Kit.prop(
 	return whole
 end
 
+local FACES_IN_FROM = 55 -- studs from the middle; closer in, players come from every side
+
 -- Frame for a template at local (x, z): on the ground, sunk on slopes, leaning with them if it may.
 function Kit.propFrame(context: Context, templateName: string, x: number, z: number, scale: number, yaw: number, rng: Random): CFrame
 	local template = TEMPLATES[templateName]
 	local position, normal = Kit.ground(context, x, z)
+	if template.facesIn and math.sqrt(x * x + z * z) > FACES_IN_FROM then
+		local spread = (yaw / (2 * math.pi)) % 1 - 0.5
+		yaw = math.atan2(x, z) + spread * math.rad(80)
+	end
 	local up = Vector3.yAxis:Lerp(normal, template.align)
 	local lean = math.sin(math.rad(template.lean or 4)) / math.sqrt(2) -- both axes together reach the angle
 	up += Vector3.new(rng:NextNumber(-lean, lean), 0, rng:NextNumber(-lean, lean))

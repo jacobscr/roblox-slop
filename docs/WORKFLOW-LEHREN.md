@@ -3,6 +3,12 @@
 Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 
 ## 31.12.2026, Etappe 2
+- **Vorschläge des Prüfers sind nicht getestet.** Von zwölf übernommenen machten zwei etwas Neues schlechter (Blumen zeigten die Kante, eine Kerbe im
+  Trittstein). Nach jeder Änderung dieselben Bilder noch einmal ansehen.
+- **Testausgaben nie auf Fehler filtern.** Fehlende Fehlerzeilen beweisen nicht, dass die Schritte gelaufen sind. Immer das ganze Protokoll behalten.
+- **Eine Messung sagt nur etwas über das, was sie gemessen hat.** Die Schwebeprüfung übersprang still 50 Teile ohne Boden darunter. Zahl der
+  übersprungenen Teile immer mit ausgeben, und nach jeder Korrektur neu messen.
+- **Aneinandergesetzte Platten nicht leicht versetzt stapeln.** Die Stufe wirft Schatten und wird als Linie sichtbar. Gleiche Farbe darf gleich hoch liegen.
 - **Testobjekte sofort nach dem Bild löschen.** Vier Probeplatten standen noch in den Prüfbildern und kosteten den Kritiker einen Ausschlussgrund.
 - **`haze` über 0 malt einen grauen Balken über einen eigenen Himmel.** Horizontfarben gehören ins Himmelsbild, `haze` und `glare` bleiben 0.
 - **`UITextSizeConstraint` zählt echte Pixel nach `UIScale`.** Text mit Grenze bleibt am großen Bildschirm klein, die Grenze muss mitwachsen.

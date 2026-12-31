@@ -928,7 +928,13 @@ local function updateRainbow(site: Scene?, deltaTime: number)
 			local clear = 1 - (1 - RAINBOW_CLEAR) * rainbowFade
 			for _, beam in rainbow do
 				beam.Enabled = rainbowFade > 0
-				beam.Transparency = NumberSequence.new(clear)
+				-- The legs fade out: near the ground the five bands would fall apart into strips.
+				beam.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 1),
+					NumberSequenceKeypoint.new(0.22, clear),
+					NumberSequenceKeypoint.new(0.78, clear),
+					NumberSequenceKeypoint.new(1, 1),
+				})
 			end
 		end
 	end

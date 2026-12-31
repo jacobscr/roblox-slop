@@ -1,6 +1,6 @@
 # Stand
 
-Zuletzt aktualisiert: 31.12.2026, 19:45 (Wien), von Jacobs PC (Etappe 2, Welt noch in Arbeit).
+Zuletzt aktualisiert: 31.12.2026, 20:25 (Wien), von Jacobs PC (Etappe 2 gebaut, wartet auf Jacobs Probespiel).
 
 ## Fertig
 - Recherche: Fisch und Fangmechanik, UI-Regeln, KI-Arbeitsweise, @momentumcash, Geräte-Inventar (`docs/recherche/`).
@@ -24,17 +24,22 @@ Zuletzt aktualisiert: 31.12.2026, 19:45 (Wien), von Jacobs PC (Etappe 2, Welt no
 **Skriptanalyse (31.12.2026, 19:49):** 0 Fehler, 82 Warnungen, alles Typhinweise, 9 davon im LihFolk-Code. Die in eigenen Dateien sind bearbeitet,
 aber noch nicht neu gezählt.
 
-## Etappe 2: Erster spielbarer Durchlauf auf Bubble Meadow (Welt noch in Arbeit)
+## Etappe 2: Erster spielbarer Durchlauf auf Bubble Meadow (gebaut)
 - **Server und Client laufen zusammen.** Testplan `docs/test-plan-server.md`: alle ausgeführten Schritte bestanden, Ergebnisse in `docs/testergebnisse.md`.
-- **Neuer Spieler im Playtest:** landen, fangen, verkaufen, nächster Beamer nach 76 bis 90 s (vom Testskript gespielt), nach erneutem Beitritt ist alles da.
+- **Neuer Spieler im Playtest:** landen, fangen, verkaufen, nächster Beamer nach 56 bis 90 s (vom Testskript gespielt, zuletzt 71 s in der
+  fertigen Welt), nach erneutem Beitritt ist alles da.
   Verkauf und Kauf gehen dabei direkt über die Remotes. Einmal von Hand geprüft: Taste E und F, Klick und Tipp (Handy-Ansicht) auf die Hinweise,
   „All 3“ verkaufen, Beamer kaufen, schließen.
 - **Fang über den echten Client:** alle sechs Seltenheiten und eine Flucht bestanden, mit der gestuften Enthüllung.
 - **Oberfläche** (`src/client/UI`): HUD, Fang-Anzeige, Enthüllungskarte, Toasts, Kiosk, Chancen, Leckerli-Wahl, Pip mit Pfeil, Reiseblende.
   Kritik: 5,0, dann roh 8,1, dann 8,5 (ein Prüfer). Die zehn Punkte der letzten Runde sind eingebaut, aber nicht neu bewertet.
 - **Himmel:** selbst gemalt, 18 Bilder, dazu der Wiesenboden (`tools/paint`, `tools/upload_paints.py`, IDs in `docs/assets.md`).
-- **Welt** (`world/Kit.luau`, `world/pompom_meadow.luau`, bauen mit `python tools/build_world.py pompom_meadow full`): Kritik 5,4, dann roh 7,9
-  (gedeckelt auf 5,0 wegen Farbflecken am Hang und des Teichrands). Dritte Fassung ist in Arbeit.
+- **Welt** (`world/Kit.luau`, `world/pompom_meadow.luau`, bauen mit `python tools/build_world.py pompom_meadow full`): vier Prüfrunden, jedes Mal ein
+  neuer Prüfer: 5,4, dann roh 7,9 und roh 8,3 (beide wegen eines Ausschlussgrunds auf 5,0 gedeckelt), zuletzt **9,6 ohne Ausschlussgrund**. Die letzte Note
+  ist wacklig: Laut Prüfer wären es bei zwei strengeren Urteilen 7,9. Seine zwölf Mängel sind bearbeitet, danach hat niemand mehr bewertet.
+- **Gemessen in der fertigen Welt:** alle Wege im Playtest abgelaufen, auch durch den Teich und um den Baum. 932 Teile auf Schweben geprüft.
+  356.330 Dreiecke. Die Randwände wurden in der dritten Fassung geprüft und seither nicht verändert.
+- **Bilder:** `docs/bilder/meadow-1` bis `meadow-4` (Tag, Teich, Nacht, Blasenregen), `ui-fang`, `ui-karte`, `ui-kiosk`, `ui-handy`.
 
 ## Danach
 - 3. Buch, Sternkarte, Rucksack-Ansicht, Einstellungen, Aufträge, Geschenk.

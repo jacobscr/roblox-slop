@@ -314,10 +314,14 @@ Maßgeblich ist `world/pompom_meadow.luau`. Wo der Plan oben etwas anderes sagt,
 | Alien-Buch | (61, 47), 117° |
 | Schild Flower Patch | (−24, 50), −140° |
 | Hauptweg | Ende (15, −49), Rampe auf den Baumhügel von (13,3, −24) bis (14,7, −46), y 0 auf 3,7, Breite 12 |
-| Wege | Hauptweg 10, Arme 8 breit, glatte Ränder, runde Kurven, alle Platten auf ebenem Boden gleich hoch. Der Teich hat einen festen Weg, das Versteck Trittsteine |
+| Wege | Hauptweg 10, Arme 8 breit, glatte Ränder, runde Kurven, alle Platten auf ebenem Boden gleich hoch. Der Teich hat einen festen Weg, Versteck und Alien-Buch haben Trittsteine |
 | Schild Bubble Pond | (38, −4), 135° |
 | Theke | Oberkante 3,5 Studs, damit man darüber schauen kann |
-| Lichtsäule | 10 dünne Lagen statt Bild, 7,5 breit |
+| Lichtsäule | 16 dünne Lagen statt Bild, 11 breit, zum Rand hin auslaufend |
+| Teichwasser | SmoothPlastic, 0,25 durchsichtig (Glas wurde von weitem grau) |
+| Kleine Bäume | Fuß in Stammfarbe, damit sie am Hang fest stehen |
+| Nachtlicht | Gläser im Laden und Lampen am Landeplatz leuchten nur nachts |
+| Inseln | zusätzlich LawnWest (−72, 54) und LawnSouthRim (60, 88) |
 | Rasen | Textur 14 Studs je Kachel (vorher 26) |
 | Wegleuchten | 8 |
 | Teich | Wasser Ø 34, Rand Ø 34,5 außen und 32 innen, 15 Ufersteine, Quellen mit echtem Loch |
@@ -328,5 +332,5 @@ Maßgeblich ist `world/pompom_meadow.luau`. Wo der Plan oben etwas anderes sagt,
 
 **Gemessen im Playtest:** Spawn bis Spot A 1,8 s, bis Spot B 6,4 s, Spot A bis Kiosk 2,2 s, Spawn bis Baum 7,8 s. Durch den Teich 2,5 s, Ausstieg nach
 Osten, Süden und Norden geht. Rand in zwölf Richtungen mit Laufen (Tempo 48) und Springen: hält überall.
-**Umfang:** 325.232 Dreiecke, 971 Teile, 326 Vereinigungen, 6 Lichter, 20 Effekte, 1.313 Instanzen.
-**Schwebeprüfung:** 866 sichtbare Teile gegen den Boden gemessen (weitere 50 sind Kulisse ohne Boden darunter: Wolken, Ferne, Planet). Es schwebt nur, was schweben soll (Laternen, Blasen, Pip, Lesezeichen).
+**Umfang:** 356.330 Dreiecke, 1.037 Teile, 325 Vereinigungen, 6 Lichter, 32 Effekte, 1.443 Instanzen.
+**Schwebeprüfung:** 932 sichtbare Teile gegen den Boden gemessen (weitere 50 sind Kulisse ohne Boden darunter: Wolken, Ferne, Planet). Es schwebt nur, was schweben soll (Laternen, Blasen, Pip, Lesezeichen).
