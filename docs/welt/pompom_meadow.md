@@ -302,3 +302,26 @@ Kameras in lokalen Koordinaten, FOV 70:
 - [ ] Kann man in den Teich hinein und überall wieder hinaus?
 - [ ] Bleibt der Ort auf Grafikstufe 1 ohne Schatten und Bloom lesbar?
 - [ ] Liegen Instanzen, Lichter und Partikel unter den Grenzen, und ist alles verankert?
+
+## 12. Gebaut (Fassung 3, 31.12.2026)
+
+Maßgeblich ist `world/pompom_meadow.luau`. Wo der Plan oben etwas anderes sagt, gilt dieser Abschnitt.
+
+| Teil | Jetzt |
+|---|---|
+| Landeplatz | (−50, 22), Rampe −152°, Rakete −145°, untere Stufe Ø 30,4 |
+| Kiosk, Pip | (36, 50), 117°. Pip (25,9, 48,2) |
+| Alien-Buch | (61, 47), 117° |
+| Schild Flower Patch | (−24, 50), −140° |
+| Hauptweg | Ende (15, −49), Rampe auf den Baumhügel von (13,3, −24) bis (14,7, −46), y 0 auf 3,7, Breite 12 |
+| Wege | Hauptweg 10, Arme 8 breit, glatte Ränder, runde Kurven. Zu Teich und Versteck Trittsteine |
+| Wegleuchten | 8 |
+| Teich | Wasser Ø 34, Rand Ø 34,5 außen und 32 innen, 15 Ufersteine, Quellen mit echtem Loch |
+| Baum | 7 Wurzeln statt zwei Kugeln, 6 Laternen, eine bei (6, −14), Atemhöhe 39 |
+| Hügel in der Ferne | 3 statt 6, y −55 / −66 / −50 |
+| Wolken | 28 am Rand, 5 Gruppen |
+| Gras | BedGrass 6, GrassMiddle 4, GrassWest 7, GrassSouth 5 |
+
+**Gemessen im Playtest:** Spawn bis Spot A 1,8 s, bis Spot B 6,4 s, Spot A bis Kiosk 2,2 s, Spawn bis Baum 7,8 s. Durch den Teich 2,5 s, Ausstieg nach
+Osten, Süden und Norden geht. Rand in zwölf Richtungen mit Laufen (Tempo 48) und Springen: hält überall.
+**Umfang:** 336.904 Dreiecke, 969 Teile, 358 Vereinigungen, 6 Lichter, 12 Effekte, 1.303 Instanzen.
