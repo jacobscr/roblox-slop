@@ -54,7 +54,14 @@ for i, f in data.f do
 	else bad += 1 end
 end
 local part = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromObject(mesh))
-part.Name = data.name part.Anchored = true part.Color = Color3.new(1, 1, 1) part.Material = Enum.Material[data.info and data.info.material or "SmoothPlastic"]
+part.Name = data.name part.Anchored = true part.Color = Color3.new(1, 1, 1) part.Material = Enum.Material[data.info and data.info.material or (if string.find(data.name, "_wood$") or string.find(data.name, "_stalk$") then "Wood" elseif string.find(data.name, "_glow$") then "Neon" else "SmoothPlastic")]
+if part.Material == Enum.Material.Neon then -- plain Neon burns out to white, so half of the mean colour goes on top
+	local sum = Vector3.zero
+	for _, p in data.c do sum += Vector3.new(p[1], p[2], p[3]) end
+	sum /= #data.c
+	part.Color = Color3.fromRGB(sum.X, sum.Y, sum.Z):Lerp(Color3.new(1, 1, 1), 0.55)
+end
+part.DoubleSided = (data.info and data.info.double) or string.find(data.name, "_leaves$") ~= nil or string.find(data.name, "_fabric$") ~= nil
 part.PivotOffset = CFrame.new(-middle)
 part:PivotTo(CFrame.new(%f, %f, %f))
 part.Parent = %s

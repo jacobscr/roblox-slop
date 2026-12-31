@@ -31,7 +31,7 @@ function Models.put(parent: Instance, name: string, at: CFrame, scale: number | 
 	part.Size = source.Size * grow
 	part.PivotOffset = CFrame.new(offset.Position * grow) * offset.Rotation
 	part.Anchored = true
-	part.Color = wanted.color or Color3.new(1, 1, 1)
+	part.Color = wanted.color or source.Color
 	part.Material = wanted.material or Enum.Material.SmoothPlastic
 	part.CanCollide = wanted.solid == true
 	part.CanQuery = wanted.solid == true

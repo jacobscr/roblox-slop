@@ -17,9 +17,10 @@ AT = (-3000, 0, -3000)
 SHOTS = {
     "wide": ([-6, 34, 150], [4, 22, -40]),
     "eye1": ([-2, 13, 96], [6, 20, -40]),
-    "eye2": ([-46, 17, 62], [40, 14, -10]),
-    "fall": ([-22, 9, 8], [8, 20, -44]),
-    "camp": ([22, 20, 78], [64, 17, 26]),
+    "eye2": ([-30, 14, 52], [40, 13, -14]),
+    "fall": ([-10, 9, 2], [10, 20, -56]),
+    "camp": ([30, 21, 58], [66, 17, 22]),
+    "rocket": ([14, 13, 104], [50, 15, 66]),
     "top": ([0, 230, 170], [0, 0, 10]),
 }
 LOOK = """
@@ -40,9 +41,9 @@ local function add(class, values) local i = Instance.new(class) for k, v in valu
 L.LightingStyle = Enum.LightingStyle.Realistic
 L.GeographicLatitude = 38 L.ShadowSoftness = 0.35 L.EnvironmentDiffuseScale = 1 L.EnvironmentSpecularScale = 0.6
 if mood == "dusk" then
-	L.ClockTime = 18.35 L.Brightness = 1.1 L.ExposureCompensation = 0.25 L.Ambient = rgb(26, 34, 52) L.OutdoorAmbient = rgb(62, 78, 112)
+	L.ClockTime = 17.93 L.Brightness = 1.4 L.ExposureCompensation = 0.45 L.Ambient = rgb(40, 52, 84) L.OutdoorAmbient = rgb(84, 106, 156)
 	L.ColorShift_Top = rgb(40, 16, 0)
-	add("Atmosphere", { Density = 0.36, Offset = 0.1, Color = rgb(120, 140, 168), Decay = rgb(196, 120, 82), Glare = 0.4, Haze = 1.6 })
+	add("Atmosphere", { Density = 0.38, Offset = 0.2, Color = rgb(112, 132, 176), Decay = rgb(214, 128, 84), Glare = 1, Haze = 2.2 })
 	add("BloomEffect", { Intensity = 0.45, Size = 22, Threshold = 1.3 })
 	add("ColorCorrectionEffect", { Contrast = 0.08, Saturation = 0.05 })
 	T.WaterColor = rgb(24, 66, 78)
@@ -50,15 +51,17 @@ else
 	local strong = mood == "B"
 	L.ClockTime = 16.35 L.Brightness = 3.1 L.ExposureCompensation = 0 L.Ambient = rgb(52, 56, 62) L.OutdoorAmbient = rgb(100, 106, 112)
 	L.ColorShift_Top = rgb(56, 30, 0)
-	add("Atmosphere", { Density = 0.36, Offset = 0, Color = rgb(222, 214, 198), Decay = rgb(168, 160, 150), Glare = 0.3, Haze = 1.9 })
+	add("Atmosphere", { Density = 0.4, Offset = 0.08, Color = rgb(214, 216, 208), Decay = rgb(150, 160, 164), Glare = 0.35, Haze = 2.4 })
 	add("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.8 })
 	add("ColorCorrectionEffect", { Contrast = 0.08, Saturation = if strong then 0.22 else 0.02 })
 	add("SunRaysEffect", { Intensity = 0.05, Spread = 0.6 })
-	T.WaterColor = if strong then rgb(28, 116, 122) else rgb(38, 66, 60)
+	T.WaterColor = if strong then rgb(26, 82, 84) else rgb(38, 66, 60)
 end
 pcall(function() L:FindFirstChildOfClass("Atmosphere").StartDistance = 70 end)
 add("Sky", { SunAngularSize = 14, MoonAngularSize = 9, StarCount = 4000 })
-T.WaterReflectance = 0.8 T.WaterTransparency = 0.6 T.WaterWaveSize = 0.12 T.WaterWaveSpeed = 14
+local clouds = T:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+clouds.Cover, clouds.Density, clouds.Color, clouds.Parent = if mood == "dusk" then 0.52 else 0.58, 0.55, if mood == "dusk" then rgb(150, 120, 130) else rgb(240, 236, 226), T
+T.WaterReflectance = 0.35 T.WaterTransparency = 0.8 T.WaterWaveSize = 0.12 T.WaterWaveSpeed = 14
 return "look " .. mood
 """
 CLEAR = """
@@ -77,6 +80,7 @@ if keep then
 	end
 	for _, c in keep:GetChildren() do c.Parent = L end
 	keep:Destroy()
+	local clouds = T:FindFirstChildOfClass("Clouds") if clouds then clouds:Destroy() end
 end
 return "sample cleared, light restored"
 """
