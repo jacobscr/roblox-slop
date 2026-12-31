@@ -192,6 +192,19 @@ Leben kommt **vor** Feinschliff. Ein Viertel gilt erst als fertig, wenn die Rege
 - Alles nur im Client, nichts davon hat Wert. Der Server kennt nur Sichtungen, Schauer, Splitter, Kapseln und Aufträge.
 - Budget: alle Lebens-Systeme zusammen höchstens 4 ms je Bild am PC, mit „Calm“-Einstellung die Hälfte der Mengen.
 
+### Gelände Fassung 3 (nach Jacobs Rückmeldung vom 31.12.2026, 22:33: „es geht um die welt, das terrain, nicht nur flach, richtig viel los“)
+Bewohner sind nicht der Schwerpunkt. Die Landschaft selbst muss stark sein. Die Größe (rund 600 × 600) bleibt. Harte Regeln je Landeplatz:
+- **Relief:** Höhenunterschied mindestens 140 Studs. Keine ebene Fläche größer als 50 × 50 Studs außer Wasser und Dorfplatz. Wege steigen, fallen, führen durch und über etwas.
+- **Drei Ebenen übereinander** an mindestens vier Stellen: unten Höhle, Schlucht oder Tunnel, in der Mitte Boden, oben Brücke, Kronenweg, Felsband oder schwebende Insel.
+- **Große Landformen:** Steilklippen mit Simsen, eine Schlucht mit Fluss, Felsbögen, ein Hochplateau, Terrassen, Höhlen mit zwei Ausgängen, schwebende Inseln (per Lift, Sprung oder Seilrutsche erreichbar).
+- **Wasser als System:** Quelle oben, Wasserfälle über mehrere Stufen, Bach durch die Viertel, See, Abfluss über die Kante ins Wolkenmeer.
+- **Blickfänge:** je Viertel ein Wahrzeichen von mindestens 70 Studs Höhe, das man von überall sieht, dazu 3 mittlere Schauplätze und viele kleine.
+- **Dichte:** in jedem 20 × 20-Feld mindestens 6 Dinge aus 3 Familien (Gräser, Blumen, Pilze, Steine, Büsche, Wurzeln), keine nackte Fläche. Riesenpflanzen mit begehbaren Hüten und Blättern.
+- **Entdecken:** je Viertel mindestens 3 Verstecke (Höhlennische, Insel, Baumkrone, Hinterzimmer hinter dem Wasserfall) mit Splittern, Kapsel oder versteckter Fangstelle.
+- Boden aus Roblox-Terrain (weiche Hügel), Formen und Bauten aus Teilen und CSG. Leistung wie bisher, gemessen wird nach jedem Viertel.
+- **Modelle:** selbst modelliert, mit Mühe. Jedes Wahrzeichen und jede Requisitenfamilie geht durch Tonmodell, Silhouetten-Kritik, dann Farbe und Licht.
+  Regeln dazu aus `docs/recherche/optik-und-ki-optik.md` (was auf Roblox gut ankommt und was als billige KI-Optik abgelehnt wird).
+
 ### Reihenfolge
 Zuerst wird **Bubble Meadow groß** gebaut und Jacob gezeigt. Erst wenn das passt, wachsen Pink Dunes, Crystal Hollow und Frost Lake nach demselben Muster.
 Die kleinen Entwürfe der drei Orte bleiben als Kern erhalten.
@@ -199,3 +212,25 @@ Die kleinen Entwürfe der drei Orte bleiben als Kern erhalten.
 ### Leistung
 Streaming bleibt an. Budget gilt je sichtbarem Ausschnitt, nicht je Ort: höchstens 600.000 sichtbare Dreiecke, wilde Aliens nur im Client und nur nahe am Spieler
 (höchstens 28 gleichzeitig, schwache Geräte 12; siehe Lebendigkeits-Regel), Sammelobjekte gebündelt.
+
+## 13. Weltraum als Meer (nach Jacobs Wünschen vom 31.12.2026, 22:34 und 22:38)
+Jacob: „es soll auch den weltraum geben wo man auch sachen fangen kann. er soll wie das meer in fisch fungieren“ und „landesystem ähnlich wie bei no mans sky.
+und dann im weltraum auch sachen zu machen“. Entscheidungen des Kopfes (Einzelheiten in `docs/weltraum/`):
+
+- **Ein zusammenhängender Weltraum („Starsea“)** im selben Place. Man fliegt die eigene Rakete frei mit der Hand. Die Planeten Pompom und Glimmer hängen als große
+  Kugeln im All. Sie sind dort nicht begehbar, die Landeplätze bleiben begrenzte Ausschnitte wie bisher.
+- **Landen wie in No Man's Sky, ohne Ladebildschirm:** Auf den Planeten zufliegen, die Landeplätze leuchten als Lichtsäulen mit Namen. In einen Korridor einfliegen,
+  es folgt der Eintritt in die Atmosphäre (Glühen, Wolkendecke, etwa 1,5 Sekunden). Hinter den Wolken wird die Rakete unbemerkt über den echten Landeplatz gesetzt.
+  Danach steuert man selbst den Sinkflug, sieht den Ort von oben und setzt auf einem von mehreren Landefeldern auf. Knopf „Auto-Land“ für Handy und Kinder.
+  Start genauso umgekehrt: einsteigen, hochziehen, durch die Wolken, All.
+- **Sternkarte bleibt als Autopilot:** nur zu Orten, an denen man schon einmal selbst gelandet ist.
+- **Fangen im All:** vom Raumschiff aus mit dem Strahl, gleiches Minispiel, gleicher Server-Wurf. Überall im All gibt es einen Grundbestand („Open Space“),
+  dazu benannte Zonen mit eigenen Arten wie Meeresgebiete in Fisch (Pompom Orbit, Nebel, Asteroidengarten, Kometenspur, Glimmer Orbit, Polarlichtschleier, die Tiefe)
+  und treibende Schwärme als Bonus-Stellen. Etwa 18 neue Weltraum-Arten, alle niedlich, ein mythisches Wesen nicht.
+- **Was es im All sonst zu tun gibt:** Raumstation als Hafen mit Verkauf und Bewohnern, Splitterfelder zum Durchfliegen, treibende Kapseln, Ringrennen,
+  Kometen-Ereignisse, ein riesiger friedlicher Sternwal, neben dem man herfliegt, Wurmloch-Abkürzungen. Kein Kampf, kein Absturz, kein Treibstoff-Frust.
+- **Raketen** bestimmen Tempo, Schub und Reichweite. Jeder hat von Anfang an eine kleine Rakete. Bessere Raketen öffnen fernere Zonen und Landeplätze
+  (weiche Grenze mit freundlichem Hinweis, keine Wand). Preise der Landeplätze bleiben.
+- **Technik:** Weltraum-Region hoch über den Landeplätzen im selben Place (Mitte etwa (1500, 7000, 1500), Radius etwa 4.500). Die Rakete gehört im Netz dem Piloten
+  (flüssige Steuerung), der Server prüft Tempo, Lage, Zone und Raketenstufe. Übergänge fordert der Client an, der Server entscheidet. Verträge über Tags:
+  `SpaceZone` (Attribute `ZoneId`, `Radius`, `MinRocket`), `LandingGate` (Attribute `SiteId`, `MinRocket`), `LandingPad` (Attribute `SiteId`, `PadId`), `SpaceSpot`.
