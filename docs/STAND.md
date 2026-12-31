@@ -1,6 +1,6 @@
 # Stand
 
-Zuletzt aktualisiert: 31.12.2026, 18:35 (Wien), von Jacobs PC (Etappe 1).
+Zuletzt aktualisiert: 31.12.2026, 19:45 (Wien), von Jacobs PC (Etappe 2, Welt noch in Arbeit).
 
 ## Fertig
 - Recherche: Fisch und Fangmechanik, UI-Regeln, KI-Arbeitsweise, @momentumcash, Geräte-Inventar (`docs/recherche/`).
@@ -21,29 +21,31 @@ Zuletzt aktualisiert: 31.12.2026, 18:35 (Wien), von Jacobs PC (Etappe 1).
 - **Vergleich `GenerationService` (ein Alien):** 17 Sekunden, 3.866 Dreiecke, glatter Körper, aber leeres Gesicht und ein einziges Teil (kein Blinzeln,
   keine Farbvarianten). Ergebnis nur als Bild behalten (`docs/bilder/vergleich-generiert.jpg`).
 
-**Offen aus Etappe 1:** Strict-Fehler im Fenster „Skriptanalyse“ (braucht Bildschirm-Übernahme, Jacob war nicht da). Uploads (Ordner nicht freigegeben).
+**Offen aus Etappe 1:** Strict-Fehler im Fenster „Skriptanalyse“ (braucht einen Menschen am PC oder eine Bildschirm-Übernahme).
 
-**In Studio liegen bisher nur** `src/shared`, `src/server/Ports`, `src/client/Net` und ein kleines `Main`. Dienste und Client-Logik kommen mit Etappe 2.
-
-## Geschrieben, aber noch nie ausgeführt (in Studio prüfen!)
-- `src/server/` (Main, 12 Dienste, ProfileOps, WorldMap, DebugService).
-- `src/client/` (Main, State, Controller, Util). Es fehlt noch `UI/**`.
-- Baupläne `docs/welt/*.md` (Zahlen gerechnet, nichts gebaut).
+## Etappe 2: Erster spielbarer Durchlauf auf Bubble Meadow (Welt noch in Arbeit)
+- **Server und Client laufen zusammen.** Testplan `docs/test-plan-server.md`: alle ausgeführten Schritte bestanden, Ergebnisse in `docs/testergebnisse.md`.
+- **Neuer Spieler im Playtest:** landen, fangen, verkaufen, nächster Beamer nach 76 bis 90 s (vom Testskript gespielt), nach erneutem Beitritt ist alles da.
+  Verkauf und Kauf gehen dabei direkt über die Remotes, nicht über einen echten Knopfdruck.
+- **Fang über den echten Client:** alle sechs Seltenheiten und eine Flucht bestanden, mit der gestuften Enthüllung.
+- **Oberfläche** (`src/client/UI`): HUD, Fang-Anzeige, Enthüllungskarte, Toasts, Kiosk, Chancen, Leckerli-Wahl, Pip mit Pfeil, Reiseblende.
+  Kritik: 5,0, dann roh 8,1, dann 8,5 (ein Prüfer). Die zehn Punkte der letzten Runde sind eingebaut, aber nicht neu bewertet.
+- **Himmel:** selbst gemalt, 18 Bilder, dazu der Wiesenboden (`tools/paint`, `tools/upload_paints.py`, IDs in `docs/assets.md`).
+- **Welt** (`world/Kit.luau`, `world/pompom_meadow.luau`, bauen mit `python tools/build_world.py pompom_meadow full`): Kritik 5,4, dann roh 7,9
+  (gedeckelt auf 5,0 wegen Farbflecken am Hang und des Teichrands). Dritte Fassung ist in Arbeit.
 
 ## Danach
-- 2. Zusammenführen in Studio: alles einspielen, Strict-Fehler beheben, `docs/test-plan-server.md` abarbeiten, Kiosk-Nähe (TECHNIK 12) einbauen.
-- 3. Bubble Meadow nach Bauplan bauen, erster kompletter Durchlauf: landen, fangen, verkaufen, aufrüsten, speichern.
-- 4. UI mit dem LihFolk-Kit: HUD, Fang-Anzeige, Enthüllungskarte, Rucksack, Kiosk, Buch, Sternkarte, Toasts, Pip.
-- 5. Die drei anderen Landeplätze, Reisen, Tag/Nacht, Wetter.
-- 6. Feinschliff: Ton, Effekte, Spielgefühl der drei häufigsten Aktionen, Handy-Ansicht, Leistung. Screenshots.
+- 3. Buch, Sternkarte, Rucksack-Ansicht, Einstellungen, Aufträge, Geschenk.
+- 4. Die drei anderen Landeplätze, Reisen, Wetter. `Workspace.World.pompom_dunes` ist bisher nur ein Gerüst für Reisetests.
+- 5. Feinschliff: eigene Symbole statt Emojis, Leistung auf echten Handys.
 
 ## Wartet auf Jacob
-- Uploads sind erlaubt (Karte vom 31.12., 18:19). Es fehlt die Ordnerfreigabe, die nur Jacob selbst klicken kann: Studio-Startseite > Background agents >
-  Permissions > Ordner `D:\LihFolk\LihFolk Asset Pack`.
-- Kurze Bildschirm-Übernahme für die Skriptanalyse in Studio.
+- Nichts Dringendes. Hilfreich: ein Foto des Fensters „Skriptanalyse“ in Studio, und einmal selbst spielen (Fühlt sich das Fangen gut an?).
+- Später eine gesammelte Frage zu weiteren Uploads (Himmel der drei anderen Orte, eigene Symbole). Aus dem LihFolk-Pack wird nichts hochgeladen.
 
 ## Nicht geprüft
-- Alle Zahlen des Minispiels und der Wirtschaft sind simuliert, nicht mit Menschen getestet.
-- `src/server/Services` und die Client-Logik sind noch nie gelaufen.
-- Zwei Spieler gleichzeitig, Sitzungssperre und Ladefehler. LihFolk-UI nur geladen, nicht angesehen.
-- Aliens auf einem Handy (Leistung, Aussehen), in echter Spielbeleuchtung und als Wettervariante.
+- Alle Zahlen des Minispiels und der Wirtschaft sind simuliert, nicht mit Menschen getestet. Auffällig: Durchgehendes Halten gewinnt Episch ab Beamer 1
+  immer und Legendär ab Beamer 3 fast immer, Loslassen ist nur schneller.
+- Zwei Spieler gleichzeitig (Testplan 8.6 und 8.8), Sitzungssperre und Ladefehler.
+- Echtes Handy und Tablet (Leistung, Aussehen), Gamepad, reduzierte Bewegung, Linkshänder.
+- Aliens als Wettervariante in echter Beleuchtung.

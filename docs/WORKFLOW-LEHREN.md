@@ -3,6 +3,12 @@
 Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 
 ## 31.12.2026, Etappe 2
+- **Testobjekte sofort nach dem Bild löschen.** Vier Probeplatten standen noch in den Prüfbildern und kosteten den Kritiker einen Ausschlussgrund.
+- **`haze` über 0 malt einen grauen Balken über einen eigenen Himmel.** Horizontfarben gehören ins Himmelsbild, `haze` und `glare` bleiben 0.
+- **`UITextSizeConstraint` zählt echte Pixel nach `UIScale`.** Text mit Grenze bleibt am großen Bildschirm klein, die Grenze muss mitwachsen.
+  Nur Titel und Beschriftungen anfassen, nicht die Symbole daneben, sonst schrumpft das X zum Schließen.
+- **Zusammengehörige Tests in einem Aufruf starten.** `newplayer2` allein bekommt ein neues Testprofil und scheitert dann zu Recht.
+- **Lange Uploads in kleine Portionen teilen.** Ein Zeitlimit brach mitten in einem Bild ab, danach war unklar, ob es schon oben ist.
 - **Selbst gemalte Bilder brauchen im laufenden Spiel eine Erlaubnis.** `EditableImage` geht im Bearbeitungsmodus sofort, im Playtest und im
   veröffentlichten Spiel erst mit „Enable Mesh / Image APIs“. Vorher im Playtest prüfen, nicht nur in der Vorschau. Inhalte aus
   `CreateDataModelContentAsync` werden nicht mit dem Place gespeichert.
