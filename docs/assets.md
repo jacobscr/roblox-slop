@@ -126,8 +126,9 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
-**Zähler: 1**
+**Zähler: 2**
 
 | Nr. | Name | ID | Geprüft |
 |---|---|---|---|
 | 1 | tree_highland_wood | 120813100932242 | Testmodell, 01.01.2027: Größe, 1.808 Dreiecke, 410 Eckfarben, UVs und Drehpunkt gleich wie das Original; privat, nicht verkäuflich |
+| 2 | hopper_skin | 127389146704826 | Knochentest, 01.01.2027: ein Mesh mit 21 Knochen, 4.674 Dreiecke. Alle Knochen, Gewichte und Größen gleich wie das Original, Hals und Schwanz lassen sich biegen |

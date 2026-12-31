@@ -1,4 +1,12 @@
 {
+ "hopper_skin": {
+  "pivot": [
+   0,
+   -1.936500072479248,
+   -1.0360000133514404
+  ],
+  "uri": "rbxassetid://127389146704826&version=1"
+ },
  "tree_highland_wood": {
   "pivot": [
    2.111999988555908,

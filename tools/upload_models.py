@@ -54,8 +54,9 @@ def main() -> None:
                 print("already there:", name)
                 continue
             assert len(ids) < LIMIT, "limit reached"
-            studio.run(STOCK % json.dumps([name]))
-            print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
+            if not name.endswith("_skin"):  # animals with bones: put there by tools/skin.py
+                studio.run(STOCK % json.dumps([name]))
+                print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
             answer = studio.run('local HttpService = game:GetService("HttpService")\n' + SEND % (name, name))
             print(name, answer[:300], flush=True)
             if not answer.startswith("OK "):
