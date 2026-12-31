@@ -111,6 +111,13 @@ function Windows.create(props: WindowProps): Window
 	panel.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	local title = window.header:FindFirstChild("Title", true)
+	if title and title:IsA("TextLabel") then
+		local size = title.TextSize
+		Kit.onLayout(function()
+			Kit.liftLimit(title, size)
+		end)
+	end
 	entries[props.name] = {
 		window = window,
 		size = props.size,

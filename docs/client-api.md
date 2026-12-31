@@ -100,7 +100,9 @@ Toasts kommen schon von hier: Fehlercodes, `catch.fled`, `catch.missed`, `catch.
 | AlienPresenter | – | nur `start()` |
 | RemoteCatchController | – | nur `start()`, wartet auf Server-Attribute (Abschnitt 7) |
 
-Schritt 0 und 6 im Guide: Pfeil weg. Text ist `Strings.get("guide." .. step)`.
+Schritt 0 und 6 im Guide: Pfeil weg. Text ist `Strings.get(GuideController.getTextKey())`, denn er hängt auch vom Gerät und vom Rucksack ab.
+
+`CatchInfo.suspense`: so viele Sekunden zittert das Schattenbild vor der Enthüllung (0 bis 1,1, je seltener, desto länger). Die Karte wartet darauf.
 
 ## 6. Was die UI-Schicht liefern muss
 
@@ -130,7 +132,8 @@ ausgeblendet, weil der Presenter dort eigene Augen für die Stimmungen zeigt. Vo
 | Hook | Wo | Wirkung |
 |---|---|---|
 | Ton-IDs | `ASSET_IDS` in `AudioController` | ohne ID bleibt ein Ton stumm |
-| Himmelsbilder | `Sites.skies[lighting].day/night/event = { bk, dn, ft, lf, rt, up }` | sonst Standardhimmel |
+| Himmelsbilder | `Config/PaintIds.skies["<lighting>_<mood>"]` (schreibt `tools/upload_paints.py`), sonst `Sites.skies` | sonst Standardhimmel |
+| Gemalter Nachthimmel | `paintedClockTime` im Preset | Uhrzeit, wenn ein gemalter Himmel da ist, weil Roblox ihn nachts abdunkelt |
 | Licht bei Wetter | `Sites.lighting[key].event` (ein `LightingPreset`) | sonst wird die Wetterfarbe leicht eingemischt |
 | Schattierung | `colorShiftTop`, `colorShiftBottom`, `latitude` im Preset | Werte stehen in den Bauplänen |
 | Fänge anderer | Spieler-Attribute `CatchSpot`, `CatchRarity`, `CatchBeam` | einfache Kugel mit Strahl |
@@ -140,3 +143,9 @@ ausgeblendet, weil der Presenter dort eigene Augen für die Stimmungen zeigt. Vo
 `GuiService.ReducedMotionEnabled` wird bei jedem Fang gelesen: kein Überschwingen, kein Wackeln, halbe Partikelzahl, kurze Wege.
 Je Fang läuft eine `PreRender`-Verbindung im Presenter und eine im CatchController, beide enden mit dem Fang.
 Nach den eingestellten Mengen leben höchstens rund 45 Partikel gleichzeitig (gerechnet, nicht gemessen).
+
+## 9. Vorschauen für Bilder (nur Studio)
+
+`PlayerGui:SetAttribute("StarPalsPreview", name)` zeigt im Playtest einen Zustand der Oberfläche: `touch`, `ready`, `full`, `curious`, `warning`,
+`shy`, `shyWait`, `line`, `lineSpecial`, `lineFull`, `new`, `legendary`, `mythic`, `sell`, `upgrade`, `odds`, `treats`, `toasts`, `catchToasts`,
+`announce`, `travel`, `off`. Damit arbeitet `tools/shots.py`.

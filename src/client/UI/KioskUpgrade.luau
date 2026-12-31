@@ -45,7 +45,7 @@ type Stat = { key: string, text: (tier: Types.GearTier) -> string } -- "" = noth
 local STATS: { [string]: { Stat } } = {
 	beamer = {
 		{ key = "stat.power", text = function(tier: Types.GearTier): string
-			return share(tier.power or 1)
+			return "+" .. share((tier.power or 1) - 1)
 		end },
 		-- Half the trust loss counts as twice as calm. The first beamer is the measure, so it shows nothing.
 		{ key = "stat.gentle", text = function(tier: Types.GearTier): string
@@ -59,7 +59,7 @@ local STATS: { [string]: { Stat } } = {
 		end },
 		-- lureSpeed is the share of the waiting time that is gone.
 		{ key = "stat.lure", text = function(tier: Types.GearTier): string
-			return share(1 / (1 - (tier.lureSpeed or 0)))
+			return "+" .. share(1 / (1 - (tier.lureSpeed or 0)) - 1)
 		end },
 	},
 	pack = {

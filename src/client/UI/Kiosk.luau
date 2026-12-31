@@ -22,6 +22,7 @@ local NAME = "Kiosk"
 local POLL_SECONDS = 0.25
 local TAB_WIDTH = 116
 local BALANCE_WIDTH = 136
+local CLUSTER_GAP = 14
 -- The closed tab: a dark part of the orange header, but still a raised button with bright text.
 local CLOSED_TAB = {
 	top = Color3.fromHex("#B9480A"),
@@ -100,6 +101,10 @@ local function buildHeader(created: Windows.Window)
 		radius = UDim.new(0.5, 0),
 		stroke = 2.5,
 	})
+	local spacing = cluster:FindFirstChildOfClass("UIListLayout")
+	if spacing then
+		spacing.Padding = UDim.new(0, CLUSTER_GAP) -- a slip beside "Upgrade" must not close the window
+	end
 	C.list(purse, Enum.FillDirection.Horizontal, 5)
 	Kit.glyph(purse, "Icon", Kit.iconGlyph("stardust"), 24, 1)
 	balance = Kit.text(purse, { name = "Value", size = 22, order = 2 })
@@ -132,7 +137,7 @@ local function buildHeader(created: Windows.Window)
 
 	local title = created.header:FindFirstChild("Title", true)
 	if title and title:IsA("TextLabel") then
-		local taken = BALANCE_WIDTH + TAB_WIDTH * 2 + 52 + 8 * 5
+		local taken = BALANCE_WIDTH + TAB_WIDTH * 2 + 52 + CLUSTER_GAP * 4 + 8
 		title.Size = UDim2.new(1, -(title.Position.X.Offset + taken + 8), title.Size.Y.Scale, title.Size.Y.Offset)
 	end
 end
@@ -150,7 +155,7 @@ local function build()
 		title = Strings.get("kiosk.title"),
 		theme = "shop",
 		icon = "kiosk",
-		size = Vector2.new(860, 620),
+		size = Vector2.new(860, 580),
 		onChanged = onChanged,
 	})
 	window = created

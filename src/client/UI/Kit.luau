@@ -411,6 +411,26 @@ local function centreContent(button: Components.Button)
 	shrink()
 end
 
+local LARGE_BUTTON_TEXT = 20 -- design units, on computers and TVs
+
+-- UITextSizeConstraint counts real pixels after UIScale, so text with a limit stays small on a big screen.
+function Kit.liftLimit(label: TextLabel, size: number)
+	local limit = label:FindFirstChildOfClass("UITextSizeConstraint")
+	if limit then
+		limit.MaxTextSize = size * math.max(1, scale)
+	end
+end
+
+function Kit.growCaption(button: Components.Button)
+	local label = button.label
+	local phoneSize = label.TextSize
+	Kit.onLayout(function()
+		local size = if Kit.isSmall() then phoneSize else LARGE_BUTTON_TEXT
+		label.TextSize = size
+		Kit.liftLimit(label, size)
+	end)
+end
+
 -- A slab button of the kit with our click sound. setEnabled(false) needs a matching role (locked or done).
 function Kit.button(props: Components.ButtonProps): Components.Button
 	local onActivated = props.onActivated
@@ -424,6 +444,9 @@ function Kit.button(props: Components.ButtonProps): Components.Button
 	local button = Components.Button(own)
 	if props.icon then
 		centreContent(button)
+	end
+	if props.textStyle == "small" then
+		Kit.growCaption(button)
 	end
 	return button
 end

@@ -155,6 +155,13 @@ local PREVIEWS: { [string]: () -> () } = {
 		State.showError("full")
 		State.showError("full")
 	end,
+	catchToasts = function()
+		State.showToast("info", "common.soon")
+		State.showError("full")
+		beam("curious", true, 0.4)
+		task.wait(0.2)
+		State.showToast("success", "kiosk.sold", { amount = 120 })
+	end,
 	announce = function()
 		local alien = sample("legendary")
 		State.announced:Fire({ player = Players.LocalPlayer.DisplayName, alien = alien.id, rarity = alien.rarity, z = "normal" })

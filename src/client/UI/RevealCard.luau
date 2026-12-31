@@ -233,7 +233,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	local stamp = Kit.box(picture, {
 		name = "New",
 		size = UDim2.fromOffset(78, 34),
-		position = UDim2.fromOffset(4, 6),
+		position = UDim2.fromOffset(12, 10),
 		anchor = Vector2.new(0.25, 0.25),
 		color = Kit.Theme.Roles.danger.bottom,
 		radius = UDim.new(0.5, 0),

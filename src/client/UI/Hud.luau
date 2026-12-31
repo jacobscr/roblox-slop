@@ -22,7 +22,7 @@ local PILL = UDim.new(0.5, 0)
 
 local ROW_HEIGHT = 40
 local BUTTON_HEIGHT = 48
-local BUTTON_WIDTH = 128
+local BUTTON_WIDTH = 150
 local COUNT_TIME = 0.4
 
 local Hud = {}
@@ -83,7 +83,7 @@ function Hud.start()
 		position = UDim2.fromScale(0, 1),
 		anchor = Vector2.new(0, 1),
 	})
-	C.list(buttons, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
+	C.list(buttons, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right)
 	local chances = Kit.button({
 		name = "Chances",
 		text = Strings.get("hud.chances"),
@@ -114,7 +114,7 @@ function Hud.start()
 		onActivated = TreatMenu.toggle,
 	})
 	local treatKey = Kit.keyCap(treat.root, 20)
-	treatKey.root.Position = UDim2.new(0, -4, 1, 4)
+	treatKey.root.Position = UDim2.new(0, 6, 1, -8)
 	treatKey.root.AnchorPoint = Vector2.new(0, 1)
 	treatKey.root.ZIndex = 12
 
@@ -175,7 +175,7 @@ function Hud.start()
 
 	-- On phones a window or the big card fills the screen, and the HUD and Pip would stick out behind it.
 	local function drawVisible()
-		local covered = Kit.isSmall() and Menus.isAnyOpen() and not TreatMenu.isOpen()
+		local covered = Menus.isAnyOpen() and not TreatMenu.isOpen()
 		root.Visible = State.isReady() and not covered
 		Kit.topStack().Visible = not covered
 	end

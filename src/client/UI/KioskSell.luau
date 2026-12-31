@@ -388,6 +388,7 @@ function KioskSell.build(body: Instance): { root: ScrollingFrame, draw: () -> ()
 			parent = card.content,
 		}),
 	}
+	Kit.growCaption(summary.button)
 	empty = Kit.text(list, {
 		name = "Empty",
 		text = Strings.get("pack.empty"),

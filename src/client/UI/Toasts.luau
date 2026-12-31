@@ -22,9 +22,10 @@ local TreatMenu = require(script.Parent.TreatMenu)
 local C = Kit.C
 local MAX_TOASTS = 3
 local MAX_SMALL = 2 -- on phones the catch button starts below the second one
+local MAX_CATCHING = 1 -- phones during a catch: "Stop" starts below the first one
 local TOAST_SECONDS = 2.5
 local TOAST_TOP = 112 -- units: below the HUD buttons
-local TOAST_TOP_CATCH = 50 -- phones during a catch: the HUD buttons are gone, but "Stop" needs the room below
+local TOAST_TOP_CATCH = 54 -- phones during a catch: the HUD buttons are gone, but "Stop" needs the room below
 local BANNER_SECONDS = 5
 local BANNER_PAUSE = 0.3 -- between two of them, longer than the exit
 local BANNER_QUEUE = 3
@@ -81,6 +82,14 @@ local function startToasts()
 	Kit.fit(stack)
 	local layout = C.list(stack, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Top)
 
+	local slots: { Slot } = {}
+	local function limit(): number
+		if not Kit.isSmall() then
+			return MAX_TOASTS
+		end
+		return if CatchView.isCatching(CatchView.get().stage) then MAX_CATCHING else MAX_SMALL
+	end
+
 	-- With a window open the HUD corner is covered, so messages move to the lower edge. The treat chooser is only
 	-- a column on the right, so they stay beside it.
 	local function place()
@@ -89,6 +98,20 @@ local function startToasts()
 			stack.Position = UDim2.new(1, -(TreatMenu.WIDTH + 20) * Kit.getScale(), 1, -10)
 			layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 			return
+		end
+		-- A catch begins while several messages show: only the newest one stays.
+		local newest = 0
+		for _, slot in slots do
+			newest = math.max(newest, if slot.text ~= "" then slot.order else 0)
+		end
+		if limit() == MAX_CATCHING then
+			for _, slot in slots do
+				if slot.text ~= "" and slot.order < newest then
+					slot.token += 1
+					slot.text = ""
+					slot.root.Visible = false
+				end
+			end
 		end
 		local open = Menus.isAnyOpen()
 		local catching = Kit.isSmall() and CatchView.isCatching(CatchView.get().stage)
@@ -101,26 +124,32 @@ local function startToasts()
 	CatchView.changed:Connect(place)
 	Kit.onLayout(place)
 
-	local slots: { Slot } = {}
 	for _ = 1, MAX_TOASTS do
 		table.insert(slots, newSlot(stack))
 	end
 	local counter = 0
 
-	-- The same message again, otherwise a free slot, otherwise the oldest one.
+	-- The same message again, otherwise a free slot while there is room, otherwise the oldest one.
 	local function pick(text: string): Slot
-		local best = slots[1]
-		for index, slot in slots do
+		local free: Slot? = nil
+		local oldest: Slot? = nil
+		local used = 0
+		for _, slot in slots do
 			if slot.text == text then
 				return slot
-			elseif index > MAX_SMALL and Kit.isSmall() then
-				break
-			end
-			if (slot.text == "" and best.text ~= "") or (slot.text ~= "" and best.text ~= "" and slot.order < best.order) then
-				best = slot
+			elseif slot.text == "" then
+				free = free or slot
+			else
+				used += 1
+				if oldest == nil or slot.order < oldest.order then
+					oldest = slot
+				end
 			end
 		end
-		return best
+		if free and used < limit() then
+			return free
+		end
+		return oldest or slots[1]
 	end
 
 	State.toast:Connect(function(toast: State.Toast)

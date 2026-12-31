@@ -93,6 +93,7 @@ local function newRing(parent: Frame): Ring
 			local degrees = math.clamp(value, 0, 1) * 360
 			gradients[1].Rotation = math.min(degrees, 180)
 			gradients[2].Rotation = math.max(degrees, 180)
+			strokes[2].Enabled = degrees > 180 -- at exactly half its hard edge would show as a line
 		end,
 		setColor = function(color: Color3)
 			for _, stroke in strokes do
@@ -160,11 +161,6 @@ function CatchHud.start()
 	face.root.AnchorPoint = Vector2.new(0.5, 0.5)
 	face.root.Position = UDim2.fromScale(0.5, 0.5)
 	face.root.ZIndex = 3
-	local trust = Kit.badge(ringFrame, "Trust", 18)
-	trust.root.AnchorPoint = Vector2.new(0.5, 0.5)
-	trust.root.Position = UDim2.fromScale(0.93, 0.93)
-	trust.root.ZIndex = 4
-	trust.set("heart", Kit.Color.curious)
 
 	local hint = Kit.text(plate, {
 		name = "Hint",

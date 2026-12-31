@@ -94,7 +94,8 @@ local spotList: { Types.SpotDef } = {
 local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
 
 local lighting: { [string]: Types.SiteLighting } = {
-	-- Numbers from docs/welt/pompom_meadow.md, section 3. Day: more haze for a peach horizon under the blue default sky, less bloom on white
+	-- Numbers from docs/welt/pompom_meadow.md, section 3. The horizon colours are painted into the
+	-- sky images. haze and glare stay 0, any haze draws a grey bar over them. Low bloom, so gold and petals keep their colour.
 	pompom_meadow = {
 		day = {
 			clockTime = 16.3,
@@ -118,7 +119,7 @@ local lighting: { [string]: Types.SiteLighting } = {
 			brightness = 0.8,
 			exposure = 0,
 			atmosphere = { density = 0.28, offset = 0.1, color = rgb(70, 104, 140), decay = rgb(110, 150, 190), glare = 0, haze = 0 },
-			bloom = { intensity = 0.75, size = 24, threshold = 1 },
+			bloom = { intensity = 0.35, size = 18, threshold = 1.7 },
 			colorCorrection = { brightness = 0.03, contrast = 0.05, saturation = 0.1, tint = rgb(226, 238, 255) },
 			stars = 2500,
 			aurora = 0,
@@ -134,7 +135,7 @@ local lighting: { [string]: Types.SiteLighting } = {
 			brightness = 2.1,
 			exposure = 0,
 			atmosphere = { density = 0.32, offset = 0.15, color = rgb(226, 206, 255), decay = rgb(240, 206, 240), glare = 0, haze = 0 },
-			bloom = { intensity = 0.6, size = 28, threshold = 1.2 },
+			bloom = { intensity = 0.4, size = 22, threshold = 1.6 },
 			colorCorrection = { brightness = 0.03, contrast = 0.04, saturation = 0.18, tint = rgb(250, 242, 255) },
 			stars = 300,
 			aurora = 0,
