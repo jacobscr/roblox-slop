@@ -34,6 +34,8 @@ Benutzerfreundlichkeit, fest eingeplant:
 - Kiosk (verkaufen, Werkzeuge, Leckerlis) steht an jedem Landeplatz, höchstens 15 s Fußweg von jeder Fangstelle.
 
 ## 3. Welt
+> **Überholt in Größe und Dichte durch Abschnitt 12 (Offene Welt, 31.12.2026 abends).** Die Tabelle der Planeten und Landeplätze gilt weiter.
+
 Ein einziger Roblox-Place. Fünf weit getrennte Inseln im Raum, per Rakete (Sternkarte) erreichbar.
 Kein Planet wird als Kugel gezeigt. Jeder Landeplatz ist ein abgegrenztes Stück Landschaft (rund 220 × 220 Studs
 begehbar) mit natürlichen Rändern (Klippen, Felsen, Wasser, Kristallwände), eigenem Himmel und eigenem Licht.
@@ -137,3 +139,46 @@ kein Glück gegen Robux. Quoten zeigen wir trotzdem überall.
 Texte im Spiel auf Englisch (Roblox übersetzt automatisch), alle Texte liegen in einer Datei. UI im LihFolk-Stil:
 dunkles Violett, dicke Konturen, Bonbonfarben, runde Schrift. Seltenheit immer als Farbe + Symbol + Wort.
 Seltenheitsfarben: Common grau-weiß, Uncommon grün, Rare blau, Epic violett, Legendary gold, Mythic rot-schwarz.
+
+## 12. Offene Welt (Fassung 2, nach Jacobs Rückmeldung vom 31.12.2026, 21:02)
+**[Jacob]** „Die Bilder sind noch viel zu wenig. Es muss mehr passieren in der Open World, und die Größe, die man bereisen kann,
+soll etwa so groß und umfangreich sein wie eine Fisch-Insel.“
+
+Damit gilt für jeden Landeplatz:
+
+### Größe und Aufbau
+- Begehbar rund **600 × 600 Studs** (statt 220), mit Höhenstufen. Einmal quer in rund 40 Sekunden, aber mit Umwegen, Ebenen und Verstecken.
+- **5 bis 6 Viertel** je Ort, jedes mit eigenem Charakter und eigener Nebenlandmarke, dazu **eine Hauptlandmarke**, die man von überall sieht.
+- Der bisherige Kern (Landefläche, Kiosk, Buch-Tafel) wird die **Dorfmitte**. Rundherum wächst der Ort.
+- Weiterhin kein Kugelplanet: natürliche Ränder und eine große Kulisse dahinter.
+- Bubble Meadow, Viertel als Vorgabe für den Bauplan: Dorfmitte „Pip Village“, Blumenfelder, Blasensee mit Insel, Pompom-Wald mit dem großen Baum,
+  Pilzhügel mit Aussicht, Blasengrotte hinter dem Wasserfall.
+
+### Fangstellen
+- **6 je Ort:** 4 sichtbare und 2 versteckte. Versteckte Stellen (hinter einem Wasserfall, auf einer Baumkrone, in einer Grotte) geben +25 % Glück,
+  beim ersten Finden eine Belohnung und einen Stempel im Buch.
+- Die 10 Arten je Ort verteilen sich auf die 6 Stellen. Jede Art hat eine „Heimat-Stelle“ mit höherer Chance. Legendäre gibt es an allen,
+  das mythische Alien weiter nur an seiner Stelle unter seiner Bedingung.
+- Verkaufen bleibt nah: 2 bis 3 Verkaufsstellen (Pip-Bots) je Ort, höchstens 15 Sekunden von jeder Fangstelle. Der große Kiosk mit Werkzeugen steht im Dorf.
+
+### Leben in der Welt
+- **Wilde Aliens laufen sichtbar herum** (gewöhnliche und ungewöhnliche Arten des Ortes, nahe ihrer Heimat-Stelle). Sie schauen Spieler an, hüpfen weg,
+  folgen kurz oder winken. Man sieht also, was hier lebt. Gefangen wird weiter nur an Fangstellen.
+- **Sichtungen:** Alle paar Minuten taucht irgendwo am Ort ein seltenes oder besseres Alien sichtbar auf, mit Lichtsäule und Ansage an alle am Ort.
+  Dort entsteht für 90 Sekunden eine Bonus-Fangstelle mit stark erhöhter Chance auf genau diese Stufe. Alle rennen hin.
+- **Sternschnuppen-Schauer:** etwa alle 15 Minuten landen harmlose Sternschnuppen in einem Viertel und hinterlassen Sternsplitter zum Einsammeln.
+- **Sternsplitter** liegen überall verstreut (kleine Stardust-Beträge, wachsen nach). Dazu je Ort täglich 5 versteckte **Goldkapseln** mit Leckerlis.
+- **Bewohner:** 5 bis 6 freundliche Figuren je Ort (Roboter und Aliens mit Namen), die etwas tun (gießen, angeln, schlafen, tanzen), einen Satz sagen,
+  Tipps zu seltenen Aliens geben und kleine Aufträge haben („Fang 3 Blumsy“, „Finde meinen Hut“). Kein Kampf, kein Zeitdruck.
+- **Bewegungsspielzeug:** Hüpfpilze, Blasenlifte nach oben, Rutschen, Schnellwege. Auf Glimmer: Kristall-Sprungfelder und Eisrutschen.
+- **Tag, Nacht und Wetter** verändern die Welt sichtbar: Glühwürmchen, Laternen, andere wilde Aliens, Blasenregen.
+- **Andere Spieler** sieht man fangen (vereinfachter Strahl), ihre Begleiter laufen mit.
+- Töne und Musik je Viertel.
+
+### Reihenfolge
+Zuerst wird **Bubble Meadow groß** gebaut und Jacob gezeigt. Erst wenn das passt, wachsen Pink Dunes, Crystal Hollow und Frost Lake nach demselben Muster.
+Die kleinen Entwürfe der drei Orte bleiben als Kern erhalten.
+
+### Leistung
+Streaming bleibt an. Budget gilt je sichtbarem Ausschnitt, nicht je Ort: höchstens 600.000 sichtbare Dreiecke, wilde Aliens nur im Client und nur nahe am Spieler
+(höchstens 12 gleichzeitig), Sammelobjekte gebündelt.
