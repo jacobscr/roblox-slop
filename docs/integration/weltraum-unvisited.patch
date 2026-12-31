@@ -1,0 +1,31 @@
+diff --git a/src/client/UI/StarMap.luau b/src/client/UI/StarMap.luau
+index 9446d96..ebd192d 100644
+--- a/src/client/UI/StarMap.luau
++++ b/src/client/UI/StarMap.luau
+@@ -176,7 +176,11 @@ local function draw()
+ 			then Strings.get("map.fly")
+ 			else Kit.price(Gear.byId.rocket.tiers[site.rocketTier + 1].price))
+ 		row.button.setRole(if open then "go" else "locked")
+-		row.button.setEnabled(open and not here)
++		local visited = profile.landed[site.id] == true
++		if open and not here and not visited then
++			row.note.Text = Strings.get("error.unvisited")
++		end
++		row.button.setEnabled(open and visited and not here)
+ 		if open and not here then
+ 			focus = focus or row.button.hit
+ 		end
+diff --git a/src/server/Services/TravelService.luau b/src/server/Services/TravelService.luau
+index 39b808d..9396bdf 100644
+--- a/src/server/Services/TravelService.luau
++++ b/src/server/Services/TravelService.luau
+@@ -137,6 +137,9 @@ local function go(player: Player, siteId: unknown): any
+ 	if not TravelService.isUnlocked(profile, siteId) then
+ 		return { ok = false, error = "locked" }
+ 	end
++	if not profile.landed[siteId] then
++		return { ok = false, error = "unvisited" }
++	end
+ 	-- From the station the star map leads home, also to the site that is still saved.
+ 	if profile.site == siteId and WorldMap.placeOf(player, profile) == siteId then
+ 		return { ok = false, error = "here" }

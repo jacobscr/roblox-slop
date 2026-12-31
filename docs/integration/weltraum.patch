@@ -1,0 +1,1316 @@
+diff --git a/src/client/Controllers/FlightController.luau b/src/client/Controllers/FlightController.luau
+index 57df48f..56fce16 100644
+--- a/src/client/Controllers/FlightController.luau
++++ b/src/client/Controllers/FlightController.luau
+@@ -415,6 +415,8 @@ local function freeFlight(current: FlightData, deltaTime: number)
+ 			FlightController.bumped:Fire()
+ 		end
+ 	end
++	-- A rocket bought at the station flies at once; its shape follows at the next take-off.
++	current.tier = math.max(current.tier, math.min(State.getStats().rocketTier, #Flight.rockets - 1))
+ 	current.limits = FlightSim.limits(current.tier, current.siteId == nil, speedMult)
+ 	FlightSim.step(sim, current.limits, input, deltaTime)
+ 
+diff --git a/src/client/Controllers/RemoteCatchController.luau b/src/client/Controllers/RemoteCatchController.luau
+index 196f15f..74240e7 100644
+--- a/src/client/Controllers/RemoteCatchController.luau
++++ b/src/client/Controllers/RemoteCatchController.luau
+@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
+ 
+ local Shared = ReplicatedStorage.StarPals.Shared
+ local Rarities = require(Shared.Config.Rarities)
++local Sites = require(Shared.Config.Sites)
+ local Stats = require(Shared.Logic.Stats)
+ 
+ local Fx = require(script.Parent.Parent.Util.Fx)
+@@ -54,6 +55,11 @@ local function onFrame(deltaTime: number)
+ 		local anchor = SpotController.getAnchor(ghost.spot)
+ 		local character = player.Character
+ 		local root = character and character:FindFirstChild("HumanoidRootPart")
++		-- In space the alien floats in front of the ship of its catcher.
++		local spot = Sites.spots.byId[ghost.spot]
++		if spot and spot.site == "starsea" and root and root:IsA("BasePart") then
++			anchor = root.CFrame * CFrame.new(0, -3, -22)
++		end
+ 		if
+ 			anchor == nil
+ 			or camera == nil
+diff --git a/src/client/Controllers/ShardController.luau b/src/client/Controllers/ShardController.luau
+index b406b8d..13ec03d 100644
+--- a/src/client/Controllers/ShardController.luau
++++ b/src/client/Controllers/ShardController.luau
+@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
+ local Shared = ReplicatedStorage.StarPals.Shared
+ local Signal = require(Shared.Signal)
+ local Shards = require(Shared.Config.Shards)
++local SpaceZones = require(Shared.Config.SpaceZones)
+ local Treats = require(Shared.Config.Treats)
+ 
+ local Net = require(script.Parent.Parent.Net) :: any
+@@ -29,6 +30,7 @@ local rgb = Color3.fromRGB
+ local MAX_VISIBLE = 40
+ local VIEW_RADIUS = 110
+ local NEAR_RADIUS = 45 -- farther shards turn only every third frame
++local SPACE_VIEW, SPACE_NEAR, SPACE_SCALE = 600, 200, 3 -- a ship comes at 90 to 400 studs per second
+ local SCAN_SECONDS = 0.25
+ local PICKUP_HEIGHT = 6.5
+ local FLY_SECONDS = 0.24
+@@ -80,6 +82,7 @@ local started = false
+ local clock = 0
+ local frame = 0
+ local calm = false
++local inSpace = false -- the last list came from the Starsea
+ local nextScan, nextSend, nextGlint = 0, 0, 0
+ local items: { [string]: Item } = {}
+ local visible: { Item } = {}
+@@ -309,7 +312,7 @@ local function putItem(key: string, id: number, capsule: boolean, kind: string,
+ 		capsule = capsule,
+ 		kind = kind,
+ 		position = position,
+-		scale = if def and not capsule then def.scale else 1,
++		scale = (if def and not capsule then def.scale else 1) * (if inSpace then SPACE_SCALE else 1),
+ 		awayUntil = 0,
+ 		diesAt = math.huge,
+ 		blockedUntil = 0,
+@@ -347,7 +350,8 @@ local function addInfos(list: any)
+ 	end
+ end
+ 
+-local function onSync(_siteId: any, list: any, open: any)
++local function onSync(siteId: any, list: any, open: any)
++	inSpace = siteId == SpaceZones.siteId
+ 	for _, item in table.clone(visible) do
+ 		hide(item)
+ 	end
+@@ -506,7 +510,7 @@ local function scan(viewer: Vector3)
+ 			continue
+ 		end
+ 		item.distance = (item.position - viewer).Magnitude
+-		if item.state == "idle" and isPresent(item) and item.distance < VIEW_RADIUS then
++		if item.state == "idle" and isPresent(item) and item.distance < (if inSpace then SPACE_VIEW else VIEW_RADIUS) then
+ 			table.insert(candidates, item)
+ 		elseif item.state == "idle" then
+ 			hide(item)
+@@ -539,7 +543,7 @@ local function updateItem(item: Item, parts: { BasePart }, index: number, root:
+ 		pose(item, parts, CFrame.new(position) * CFrame.Angles(0, item.phase + item.flight * 6, 0), factor)
+ 		return
+ 	end
+-	if item.distance > NEAR_RADIUS and (frame + index) % 3 ~= 0 then
++	if item.distance > (if inSpace then SPACE_NEAR else NEAR_RADIUS) and (frame + index) % 3 ~= 0 then
+ 		return
+ 	end
+ 	if calm then
+@@ -558,6 +562,12 @@ local function tryPickup(item: Item, position: Vector3)
+ 	if item.capsule and askingCapsule then
+ 		return
+ 	end
++	if inSpace then
++		if (item.position - position).Magnitude <= SpaceZones.shards.pickup then
++			grab(item)
++		end
++		return
++	end
+ 	local dx, dz = item.position.X - position.X, item.position.Z - position.Z
+ 	local reach = if item.capsule then N.capsulePickup else N.pickup
+ 	if dx * dx + dz * dz <= reach * reach and math.abs(item.position.Y - position.Y) <= PICKUP_HEIGHT then
+diff --git a/src/client/Controllers/SpotController.luau b/src/client/Controllers/SpotController.luau
+index 0b4fc64..fd84a98 100644
+--- a/src/client/Controllers/SpotController.luau
++++ b/src/client/Controllers/SpotController.luau
+@@ -33,6 +33,10 @@ local started = false
+ local spots: { [string]: Spot } = {}
+ local current: string? = nil
+ 
++-- In a rocket FlightController knows the place. id nil = no spot here.
++export type Override = { id: string?, anchor: () -> CFrame? }
++local override: Override? = nil
++
+ local function register(instance: Instance)
+ 	if not instance:IsDescendantOf(workspace) then
+ 		return
+@@ -102,6 +106,10 @@ local function setCurrent(id: string?)
+ end
+ 
+ local function poll()
++	if override then
++		setCurrent(override.id)
++		return
++	end
+ 	local position = rootPosition(localPlayer)
+ 	if position == nil then
+ 		setCurrent(nil)
+@@ -125,6 +133,11 @@ local function poll()
+ 	setCurrent(best)
+ end
+ 
++function SpotController.setOverride(value: Override?)
++	override = value
++	poll()
++end
++
+ local function pollBuddy()
+ 	local near = false
+ 	local position = rootPosition(localPlayer)
+@@ -176,6 +189,10 @@ end
+ 
+ -- Where the alien stands: ground position, facing the arrival path. nil while the spot is streamed out.
+ function SpotController.getAnchor(spotId: string): CFrame?
++	local flying = override
++	if flying and flying.id == spotId then
++		return flying.anchor()
++	end
+ 	local spot = spots[spotId]
+ 	if spot == nil then
+ 		return nil
+diff --git a/src/client/Main.client.luau b/src/client/Main.client.luau
+index f972692..7564891 100644
+--- a/src/client/Main.client.luau
++++ b/src/client/Main.client.luau
+@@ -22,6 +22,10 @@ local ORDER = {
+ 	"AlienPresenter", -- listens to CatchController
+ 	"CatchController",
+ 	"RemoteCatchController",
++	"EntryFxController",
++	"FlightController", -- listens to CatchController
++	"FlightCameraController", -- listens to FlightController
++	"RemoteRocketController",
+ 	"CompanionController",
+ 	"GuideController",
+ 	"SightingController", -- listens to CatchController
+@@ -29,6 +33,8 @@ local ORDER = {
+ 	"HiddenSpotController",
+ 	"ToyController", -- asks CatchController and TravelController
+ 	"ShardController",
++	"SpaceController", -- asks FlightController
++	"SpaceSceneController", -- draws what SpaceController knows
+ 	"ResidentController",
+ 	"TownsfolkController",
+ 	"WildlifeController",
+diff --git a/src/client/State.luau b/src/client/State.luau
+index 5edd5ab..d88b287 100644
+--- a/src/client/State.luau
++++ b/src/client/State.luau
+@@ -358,13 +358,34 @@ end
+ 
+ -- Place --------------------------------------------------------------------
+ 
++local inSpace = false
++
++function State.isInSpace(): boolean
++	return inSpace
++end
++
++-- Only FlightController calls this. Light, book and weather follow the "site" signal.
++function State.setInSpace(on: boolean)
++	if inSpace == on then
++		return
++	end
++	inSpace = on
++	State.changed:Fire("site")
++	invalidateOdds()
++end
++
++-- Where the player is, "starsea" in space. The saved landing site is profile.site.
+ function State.getSite(): string
++	if inSpace and Sites.byId.starsea then
++		return "starsea"
++	end
+ 	local id = if profile then profile.site else Sites.startSite
+ 	return if Sites.byId[id] then id else Sites.startSite
+ end
+ 
+ -- Only TravelController calls this, once the character stands on the new site.
+ function State.setSite(siteId: string)
++	State.setInSpace(false)
+ 	if profile == nil or profile.site == siteId or Sites.byId[siteId] == nil then
+ 		return
+ 	end
+diff --git a/src/client/UI/App.luau b/src/client/UI/App.luau
+index 0ea4f6b..f95a911 100644
+--- a/src/client/UI/App.luau
++++ b/src/client/UI/App.luau
+@@ -21,6 +21,7 @@ local CatchHud = require(script.Parent.CatchHud)
+ local CatchView = require(script.Parent.CatchView)
+ local Celebrate = require(script.Parent.Celebrate)
+ local Dialogue = require(script.Parent.Dialogue)
++local FlightHud = require(script.Parent.FlightHud)
+ local Hud = require(script.Parent.Hud)
+ local HudMenu = require(script.Parent.HudMenu)
+ local Kiosk = require(script.Parent.Kiosk)
+@@ -32,8 +33,12 @@ local Prompts = require(script.Parent.Prompts)
+ local PromptView = require(script.Parent.PromptView)
+ local RevealCard = require(script.Parent.RevealCard)
+ local SettingsMenu = require(script.Parent.SettingsMenu)
++local SpaceBanner = require(script.Parent.SpaceBanner)
++local SpaceHud = require(script.Parent.SpaceHud)
++local SpaceMarkers = require(script.Parent.SpaceMarkers)
+ local StarMap = require(script.Parent.StarMap)
+ local Tasks = require(script.Parent.Tasks)
++local TideClock = require(script.Parent.TideClock)
+ local Toasts = require(script.Parent.Toasts)
+ local TravelFade = require(script.Parent.TravelFade)
+ local TreatMenu = require(script.Parent.TreatMenu)
+@@ -48,6 +53,11 @@ local PARTS: { { name: string, start: () -> () } } = {
+ 	{ name = "TreatMenu", start = TreatMenu.start },
+ 	{ name = "CatchHud", start = CatchHud.start },
+ 	{ name = "CatchButton", start = CatchButton.start },
++	{ name = "FlightHud", start = FlightHud.start },
++	{ name = "SpaceBanner", start = SpaceBanner.start }, -- writes into the banner of FlightHud
++	{ name = "SpaceHud", start = SpaceHud.start },
++	{ name = "SpaceMarkers", start = SpaceMarkers.start },
++	{ name = "TideClock", start = TideClock.start },
+ 	{ name = "RevealCard", start = RevealCard.start },
+ 	{ name = "PipGuide", start = PipGuide.start },
+ 	{ name = "Marker", start = Marker.start },
+diff --git a/src/client/UI/Book.luau b/src/client/UI/Book.luau
+index 65a5952..fdaf045 100644
+--- a/src/client/UI/Book.luau
++++ b/src/client/UI/Book.luau
+@@ -21,6 +21,7 @@ local Request = require(script.Parent.Parent.Util.Request)
+ local HiddenSpotController = require(script.Parent.Parent.Controllers.HiddenSpotController)
+ local AlienCard = require(script.Parent.AlienCard)
+ local AlienPane = require(script.Parent.AlienPane)
++local BookStarsea = require(script.Parent.BookStarsea)
+ local Celebrate = require(script.Parent.Celebrate)
+ local Kit = require(script.Parent.Kit)
+ local Windows = require(script.Parent.Windows)
+@@ -44,6 +45,7 @@ local list: ScrollingFrame? = nil
+ local progress: TextLabel? = nil
+ local tabs: { [string]: any } = {}
+ local siteReward: Reward? = nil
++local drawStarsea: ((siteId: string) -> ())? = nil
+ local sections: { Section } = {}
+ local site = Sites.startSite
+ local pick: Pick? = nil
+@@ -100,7 +102,7 @@ end
+ function Book.hasReward(): boolean
+ 	local profile = State.getProfile()
+ 	if profile then
+-		for _, def in Sites.list do
++		for _, def in Sites.bookList do
+ 			if siteHasReward(profile, def.id) then
+ 				return true
+ 			end
+@@ -245,8 +247,11 @@ local function conditionLines(alien: Types.AlienDef, lines: { AlienPane.Line })
+ 		table.insert(lines, { glyph = Kit.iconGlyph("night"), text = Strings.get("book.hint.night") })
+ 	end
+ 	local weather = weatherOf(alien)
++	local tideLine = BookStarsea.tideLine(alien.id)
+ 	if alien.weatherOnly and weather then
+ 		table.insert(lines, { glyph = Kit.iconGlyph(weather.id), text = Strings.get("book.hint.weather", { weather = weather.name }) })
++	elseif tideLine then
++		table.insert(lines, tideLine)
+ 	end
+ end
+ 
+@@ -397,6 +402,9 @@ draw = function()
+ 			drawSection(section, spotId)
+ 		end
+ 	end
++	if drawStarsea then
++		drawStarsea(site)
++	end
+ 	drawPane()
+ 	-- The focus belongs on the picked card: gaining it picks a card, so any other place would change the choice.
+ 	for index, spotId in def.spots do
+@@ -436,7 +444,7 @@ local function newTab(parent: Instance, def: Types.SiteDef, order: number)
+ 		text = def.name,
+ 		textStyle = "small",
+ 		depth = 4,
+-		size = UDim2.new(1 / #Sites.list, -6, 0, TAB_HEIGHT),
++		size = UDim2.new(1 / #Sites.bookList, -6, 0, TAB_HEIGHT),
+ 		layoutOrder = order,
+ 		parent = parent,
+ 		onActivated = function()
+@@ -474,7 +482,7 @@ local function build()
+ 	end)
+ 	local tabRow = Kit.box(left, { name = "Tabs", size = UDim2.new(1, 0, 0, TAB_HEIGHT + 4) })
+ 	C.list(tabRow, Enum.FillDirection.Horizontal, 6)
+-	for index, def in Sites.list do
++	for index, def in Sites.bookList do
+ 		newTab(tabRow, def, index)
+ 	end
+ 	local holder = Kit.box(left, { name = "Holder", size = UDim2.new(1, 0, 1, -(TAB_HEIGHT + 8)), position = UDim2.fromOffset(0, TAB_HEIGHT + 8) })
+@@ -486,11 +494,12 @@ local function build()
+ 	Kit.onLayout(function()
+ 		whole.root.LayoutOrder = if Kit.isSmall() and not whole.button.root.Visible then 100 else 1
+ 	end)
+-	for _, def in Sites.list do
++	for _, def in Sites.bookList do
+ 		for index = #sections + 1, #def.spots do
+ 			sections[index] = newSection(scroller, index * 10)
+ 		end
+ 	end
++	drawStarsea = BookStarsea.attach(scroller, 200) -- below everything else
+ 	pane = AlienPane.new(right, false, function() end)
+ end
+ 
+@@ -516,7 +525,7 @@ end
+ 
+ function Book.start()
+ 	State.changed:Connect(function(key: string)
+-		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "odds" or key == "conditions") then
++		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "odds" or key == "conditions" or key == "space") then
+ 			draw()
+ 		end
+ 	end)
+diff --git a/src/client/UI/CatchHud.luau b/src/client/UI/CatchHud.luau
+index bbf1f73..1ce6acd 100644
+--- a/src/client/UI/CatchHud.luau
++++ b/src/client/UI/CatchHud.luau
+@@ -10,6 +10,7 @@ local Rarities = require(Shared.Config.Rarities)
+ 
+ local CatchController = require(script.Parent.Parent.Controllers.CatchController)
+ local InputController = require(script.Parent.Parent.Controllers.InputController)
++local FlightController = require(script.Parent.Parent.Controllers.FlightController)
+ local CatchButton = require(script.Parent.CatchButton)
+ local CatchView = require(script.Parent.CatchView)
+ local Face = require(script.Parent.Face)
+@@ -29,6 +30,7 @@ local TEXT_X = 104
+ 
+ local READY_WIDTH = 270
+ local READY_TEXT = 200
++local NUMBERS_HEIGHT = 58 -- units: panel of FlightHud
+ 
+ -- Mood = colour + symbol + word + face.
+ type MoodLook = { color: Color3, symbol: string, word: string }
+@@ -251,7 +253,9 @@ function CatchHud.start()
+ 	end
+ 
+ 	local function placeReady()
+-		ready.Position = UDim2.new(0, CatchButton.centreFor(READY_WIDTH), 1, -14)
++		-- The numbers of the ship stand in the lowest place while flying.
++		local lift = if FlightController.isActive() then (NUMBERS_HEIGHT + 10) * Kit.getScale() else 0
++		ready.Position = UDim2.new(0, CatchButton.centreFor(READY_WIDTH), 1, -14 - lift)
+ 	end
+ 
+ 	local function drawReady(view: CatchView.View)
+diff --git a/src/client/UI/FlightHud.luau b/src/client/UI/FlightHud.luau
+index ca87f7e..dcdc85f 100644
+--- a/src/client/UI/FlightHud.luau
++++ b/src/client/UI/FlightHud.luau
+@@ -36,9 +36,9 @@ local KNOB = 46
+ 
+ local SIGNS = 6 -- signs at the same time
+ local SIGN_EDGE = 54 -- pixels from the border of the screen
++local PAD_NEAR = 500 -- studs; from space the pads of the station only count close by
+ local TEXT_STEP = 0.1 -- seconds between two updates of the numbers
+ local BANNER_TIME = 2.6
+-local BANNER_AGAIN = 60 -- the same zone stays quiet this long
+ local GATE_COLOR = Color3.fromRGB(150, 220, 255)
+ local PAD_COLOR = Color3.fromRGB(150, 240, 180)
+ local FILL = Color3.fromRGB(255, 190, 120)
+@@ -54,7 +54,6 @@ local bannerTitle: TextLabel? = nil
+ local bannerLine: TextLabel? = nil
+ local bannerScale: UIScale? = nil
+ local bannerRun = 0
+-local bannerAt: { [string]: number } = {}
+ 
+ -- A short sign in the upper middle. Other modules may use it as well (tides, sites). subtitle may be nil.
+ function FlightHud.showBanner(title: string, subtitle: string?, color: Color3?)
+@@ -77,21 +76,6 @@ function FlightHud.showBanner(title: string, subtitle: string?, color: Color3?)
+ 	end)
+ end
+ 
+-local function zoneBanner(id: string?)
+-	local spot = if id then Sites.spots.byId[id] else nil
+-	if id == nil or spot == nil or os.clock() < (bannerAt[id] or 0) then
+-		return
+-	end
+-	bannerAt[id] = os.clock() + BANNER_AGAIN
+-	local _, locked = FlightController.getZone()
+-	-- Zones of the space design have a second line; another place in the config would do as well.
+-	local module = Shared.Config:FindFirstChild("SpaceZones")
+-	local zones = if module then (require :: any)(module) else nil
+-	local zone = if zones then zones.byId[id] else nil
+-	local line = if locked then Strings.get("flight.zoneLocked") elseif zone then zone.greeting else nil
+-	FlightHud.showBanner(if spot.hidden then "???" else spot.name, line)
+-end
+-
+ -- Building ------------------------------------------------------------------------
+ 
+ -- A round button that knows "down" and "up". The same finger ends it wherever it is lifted.
+@@ -426,10 +410,11 @@ function FlightHud.start()
+ 				return rank(a, from) < rank(b, from)
+ 			end)
+ 			for _, mark in sorted do
+-				if mark.kind == "pad" then
++				local isFar = mark.kind == "pad" and State.isInSpace() and (mark.position - from).Magnitude > PAD_NEAR
++				if mark.kind == "pad" and not isFar then
+ 					pads += 1
+ 				end
+-				if mark.kind == "gate" or pads <= 2 then
++				if mark.kind == "gate" or (pads <= 2 and not isFar) then
+ 					table.insert(list, mark)
+ 				end
+ 			end
+@@ -539,7 +524,6 @@ function FlightHud.start()
+ 			frame = RunService.PreRender:Connect(onFrame)
+ 		end
+ 	end)
+-	FlightController.zoneChanged:Connect(zoneBanner)
+ 	FlightController.siteReached:Connect(function(siteId: string)
+ 		local site = Sites.byId[siteId]
+ 		if site then
+diff --git a/src/client/UI/Hud.luau b/src/client/UI/Hud.luau
+index 9342f74..26d6279 100644
+--- a/src/client/UI/Hud.luau
++++ b/src/client/UI/Hud.luau
+@@ -29,6 +29,8 @@ local COUNT_TIME = 0.4
+ 
+ local Hud = {}
+ 
++local row: Frame? = nil
++
+ type Pill = { root: Frame, label: TextLabel, border: UIStroke, motion: UIScale }
+ 
+ local function newPill(parent: Frame, name: string, glyph: string, order: number): Pill
+@@ -77,6 +79,11 @@ local function startBuddy()
+ 	draw()
+ end
+ 
++-- The row in the top right corner, after start. TideClock puts its pill there.
++function Hud.getRow(): Frame?
++	return row
++end
++
+ function Hud.start()
+ 	local gui = Kit.screen("Hud", Kit.Order.hud)
+ 	local root = Kit.box(gui, {
+@@ -92,6 +99,7 @@ function Hud.start()
+ 
+ 	local values = Kit.box(root, { name = "Values", size = UDim2.new(1, 0, 0, ROW_HEIGHT) })
+ 	C.list(values, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
++	row = values
+ 	local sky = newPill(values, "Sky", "", 0)
+ 	local pack = newPill(values, "Backpack", Kit.iconGlyph("pack"), 1)
+ 	local stardust = newPill(values, "Stardust", Kit.iconGlyph("stardust"), 2)
+@@ -194,7 +202,8 @@ function Hud.start()
+ 		sky.border.Color = if weatherId then Conditions.weather.byId[weatherId].color else Kit.Color.ink
+ 		local step = State.getTutorialStep()
+ 		local learning = step > 0 and step < 6
+-		sky.root.Visible = State.getConditions() ~= nil and not (learning and Kit.isSmall())
++		-- No day and no night in space: TideClock stands here instead.
++		sky.root.Visible = State.getConditions() ~= nil and not (learning and Kit.isSmall()) and not State.isInSpace()
+ 	end
+ 
+ 	local function drawTreat()
+diff --git a/src/client/UI/StarMap.luau b/src/client/UI/StarMap.luau
+index 9060dbf..9446d96 100644
+--- a/src/client/UI/StarMap.luau
++++ b/src/client/UI/StarMap.luau
+@@ -14,6 +14,7 @@ local Index = require(Shared.Logic.Index)
+ local Types = require(Shared.Types)
+ 
+ local State = require(script.Parent.Parent.State)
++local FlightController = require(script.Parent.Parent.Controllers.FlightController)
+ local TravelController = require(script.Parent.Parent.Controllers.TravelController)
+ local Kit = require(script.Parent.Kit)
+ local PlanetArt = require(script.Parent.PlanetArt)
+@@ -38,7 +39,11 @@ local loop = 0 -- only the newest clock runs, also after a quick close and reope
+ 
+ local function fly(site: Types.SiteDef)
+ 	Windows.close(NAME)
+-	task.spawn(TravelController.go, site.id)
++	if FlightController.isActive() then
++		task.spawn(FlightController.autopilot, site.id)
++	else
++		task.spawn(TravelController.go, site.id)
++	end
+ end
+ 
+ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number): SiteRow
+diff --git a/src/server/Main.server.luau b/src/server/Main.server.luau
+index 7319e16..7c567e4 100644
+--- a/src/server/Main.server.luau
++++ b/src/server/Main.server.luau
+@@ -28,6 +28,8 @@ local SERVICES = {
+ 	"SightingService", -- MeteorService asks it who is on a site
+ 	"MeteorService",
+ 	"HiddenSpotService",
++	"FlightService", -- after TravelService and CatchService, it hooks into both
++	"SpaceService", -- after FlightService, ShardService and HiddenSpotService
+ 	"DebugService", -- does nothing outside Studio
+ 	"DataService",
+ }
+diff --git a/src/server/Services/CatchService.luau b/src/server/Services/CatchService.luau
+index d20dfc7..835b9dc 100644
+--- a/src/server/Services/CatchService.luau
++++ b/src/server/Services/CatchService.luau
+@@ -95,6 +95,13 @@ function CatchService.addRule(rule: SpotRule)
+ 	table.insert(rules, rule)
+ end
+ 
++-- Ships are not at a ground spot. true or false decides, nil = the normal rule.
++local placeCheck: ((player: Player, spotId: string) -> boolean?)? = nil
++
++function CatchService.setPlaceCheck(check: (player: Player, spotId: string) -> boolean?)
++	placeCheck = check
++end
++
+ -- Studio tests only: decides what the player's next lure brings.
+ function CatchService.forceNext(player: Player, alienId: string, size: Types.SizeId?, shiny: boolean?, variant: boolean?)
+ 	assert(RunService:IsStudio() and Aliens.byId[alienId], "forceNext: Studio and a known alien only")
+@@ -180,7 +187,11 @@ local function begin(player: Player, spotId: unknown): any
+ 		-- The token lets a client that lost track close the old catch with Finish(token, {}).
+ 		return { ok = false, error = "busy", token = current.token }
+ 	end
+-	if profile.site ~= spot.site or not WorldMap.isAtSpot(player, spotId) then
++	local placed = if placeCheck then placeCheck(player, spotId) else nil
++	if placed == nil then
++		placed = profile.site == spot.site and WorldMap.isAtSpot(player, spotId)
++	end
++	if not placed then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	local spotLuck = 0
+diff --git a/src/server/Services/ConditionService.luau b/src/server/Services/ConditionService.luau
+index 330b422..d84a2da 100644
+--- a/src/server/Services/ConditionService.luau
++++ b/src/server/Services/ConditionService.luau
+@@ -11,6 +11,7 @@ local Types = require(Shared.Types)
+ local Signal = require(Shared.Signal)
+ local Conditions = require(Shared.Config.Conditions)
+ local Sites = require(Shared.Config.Sites)
++local SpaceZones = require(Shared.Config.SpaceZones)
+ local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
+ local ProfileOps = require(script.Parent.ProfileOps)
+ 
+@@ -57,6 +58,12 @@ function ConditionService.getState(): Types.ConditionsState
+ 		local def = Conditions.weather.list[(slot + step) % #Conditions.weather.list + 1]
+ 		nextWeather[def.planet] = nextWeather[def.planet] or step * Conditions.weatherInterval - inSlot
+ 	end
++	-- The Starsea has tides instead, with a clock of their own.
++	local tide = SpaceZones.tideAt(now)
++	if tide.active then
++		weather[SpaceZones.siteId] = { id = tide.active, left = tide.left }
++	end
++	nextWeather[SpaceZones.siteId] = tide.nextIn
+ 	return {
+ 		night = night,
+ 		phaseLeft = (if night then Conditions.cycleLength else Conditions.dayLength) - inCycle,
+@@ -83,6 +90,8 @@ end
+ function ConditionService.start()
+ 	local last = ConditionService.getState()
+ 	local lastOffset = debugOffset()
++	local planets = table.clone(Sites.planets.list)
++	table.insert(planets, SpaceZones.planet)
+ 
+ 	local function step()
+ 		local state = ConditionService.getState()
+@@ -90,7 +99,7 @@ function ConditionService.start()
+ 		local changed = state.night ~= last.night or offset ~= lastOffset
+ 		local started: { { id: string, planet: string } } = {}
+ 		local ended: { { id: string, planet: string } } = {}
+-		for _, planet in Sites.planets.list do
++		for _, planet in planets do
+ 			local before = last.weather[planet.id]
+ 			local after = state.weather[planet.id]
+ 			local beforeId = if before then before.id else nil
+diff --git a/src/server/Services/FlightService.luau b/src/server/Services/FlightService.luau
+index aa8071c..cd2669e 100644
+--- a/src/server/Services/FlightService.luau
++++ b/src/server/Services/FlightService.luau
+@@ -892,6 +892,10 @@ local function watch(pilot: Pilot, deltaTime: number)
+ 	elseif pilot.mode ~= "site" and pilot.mode ~= "space" then
+ 		return
+ 	end
++	local profile = ProfileOps.get(player)
++	if profile then -- the rocket can be bought at the station, from inside of the old one
++		pilot.tier = math.max(pilot.tier, math.clamp(profile.gear.rocket, 0, #Flight.rockets - 1))
++	end
+ 	local now = os.clock()
+ 	local at = hull.CFrame
+ 	local position = at.Position
+diff --git a/src/server/Services/GearService.luau b/src/server/Services/GearService.luau
+index 4bf4c86..088ed07 100644
+--- a/src/server/Services/GearService.luau
++++ b/src/server/Services/GearService.luau
+@@ -47,7 +47,7 @@ local function buyGear(player: Player, lineId: unknown): any
+ 	if profile == nil then
+ 		return { ok = false, error = "loading" }
+ 	end
+-	if not WorldMap.isAtKiosk(player, profile.site, true) then
++	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile), true) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	if os.clock() - (lastBuy[player] or -math.huge) < DOUBLE_TAP then
+@@ -85,7 +85,7 @@ local function buyTreat(player: Player, treatId: unknown, count: unknown): any
+ 	if profile == nil then
+ 		return { ok = false, error = "loading" }
+ 	end
+-	if not WorldMap.isAtKiosk(player, profile.site, true) then
++	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile), true) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	if not ProfileOps.trySpend(player, profile, treat.price * count) then
+diff --git a/src/server/Services/InventoryService.luau b/src/server/Services/InventoryService.luau
+index bbe9552..675f6f2 100644
+--- a/src/server/Services/InventoryService.luau
++++ b/src/server/Services/InventoryService.luau
+@@ -87,7 +87,7 @@ local function sell(player: Player, uList: unknown): any
+ 	if profile == nil then
+ 		return { ok = false, error = "loading" }
+ 	end
+-	if not WorldMap.isAtKiosk(player, profile.site) then
++	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile)) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	local list = (uList :: any) :: { unknown }
+@@ -112,7 +112,7 @@ local function sellAll(player: Player): any
+ 	if profile == nil then
+ 		return { ok = false, error = "loading" }
+ 	end
+-	if not WorldMap.isAtKiosk(player, profile.site) then
++	if not WorldMap.isAtKiosk(player, WorldMap.placeOf(player, profile)) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	local companion = profile.companion
+diff --git a/src/server/Services/ResidentService.luau b/src/server/Services/ResidentService.luau
+index 79589d1..e02ab00 100644
+--- a/src/server/Services/ResidentService.luau
++++ b/src/server/Services/ResidentService.luau
+@@ -76,7 +76,7 @@ local function accept(player: Player, residentId: unknown): any
+ 	elseif view ~= "offer" then
+ 		return { ok = false, error = "busy" }
+ 	end
+-	if profile.site ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
++	if WorldMap.placeOf(player, profile) ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	local head = 0
+@@ -114,7 +114,7 @@ local function claim(player: Player, residentId: unknown): any
+ 	elseif state.progress < quest.goal then
+ 		return { ok = false, error = "locked" }
+ 	end
+-	if profile.site ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
++	if WorldMap.placeOf(player, profile) ~= def.site or not isNear(player, Residents.tag, "ResidentId", def.id, Residents.talkRange) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	state.claimed = true
+@@ -173,7 +173,7 @@ local function pickUp(player: Player, questId: unknown): any
+ 		return { ok = false, error = "claimed" }
+ 	end
+ 	local place = ResidentQuests.placeOf(def.quest, state)
+-	if profile.site ~= def.site or not isNear(player, Residents.itemTag, "QuestId", def.quest.id, Residents.itemReach, place) then
++	if WorldMap.placeOf(player, profile) ~= def.site or not isNear(player, Residents.itemTag, "QuestId", def.quest.id, Residents.itemReach, place) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 	report(player, { kind = "item", quest = def.quest.id })
+diff --git a/src/server/Services/ShardService.luau b/src/server/Services/ShardService.luau
+index d13c1b9..a3089c7 100644
+--- a/src/server/Services/ShardService.luau
++++ b/src/server/Services/ShardService.luau
+@@ -71,7 +71,7 @@ local function siteOf(instance: Instance): string?
+ 	if world == nil then
+ 		return nil
+ 	end
+-	for _, site in Sites.list do
++	for _, site in Sites.bookList do
+ 		local folder = world:FindFirstChild(site.id)
+ 		if folder and instance:IsDescendantOf(folder) then
+ 			return site.id
+@@ -232,23 +232,24 @@ local function sync(player: Player)
+ 		return
+ 	end
+ 	local now = os.clock()
++	local site = WorldMap.placeOf(player, profile)
+ 	local mine = taken[player] or {}
+ 	local list: { ShardInfo } = {}
+ 	for id, shard in shards do
+ 		local back = mine[id]
+-		if shard.site ~= profile.site or (shard.expiresAt and (shard.expiresAt <= now or back)) then
++		if shard.site ~= site or (shard.expiresAt and (shard.expiresAt <= now or back)) then
+ 			continue
+ 		end
+ 		table.insert(list, infoOf(shard, now, back))
+ 	end
+-	local mask = capsuleMask(player, profile, profile.site)
++	local mask = capsuleMask(player, profile, site)
+ 	local open: { Capsule } = {}
+-	for _, capsule in capsules[profile.site] or {} do
++	for _, capsule in capsules[site] or {} do
+ 		if not Shards.hasSlot(mask, capsule.slot) then
+ 			table.insert(open, capsule)
+ 		end
+ 	end
+-	NetPort.fire(player, "Shard.Sync", profile.site, list, open)
++	NetPort.fire(player, "Shard.Sync", site, list, open)
+ end
+ 
+ local function syncAll()
+@@ -272,6 +273,18 @@ local function takeFromBucket(player: Player, now: number): boolean
+ 	return true
+ end
+ 
++local reachCheck: ((player: Player, position: Vector3) -> boolean?)? = nil
++
++-- Ships are fast and far-reaching. true or false decides, nil = the normal rule.
++function ShardService.setReachCheck(check: (player: Player, position: Vector3) -> boolean?)
++	reachCheck = check
++end
++
++local function canReach(player: Player, root: BasePart, position: Vector3, reach: number): boolean
++	local decided = if reachCheck then reachCheck(player, position) else nil
++	return if decided ~= nil then decided else (position - root.Position).Magnitude <= reach
++end
++
+ -- Answers `got` and `missed` as lists of { id, left }; left is the time until the shard is back,
+ -- GONE when it never returns and LATER when nothing was wrong but distance or speed.
+ local function collect(player: Player, ids: unknown): any
+@@ -294,6 +307,7 @@ local function collect(player: Player, ids: unknown): any
+ 		return { ok = false, error = "far" }
+ 	end
+ 	local now = os.clock()
++	local site = WorldMap.placeOf(player, profile)
+ 	local mine = taken[player]
+ 	if mine == nil then
+ 		mine = {}
+@@ -310,12 +324,12 @@ local function collect(player: Player, ids: unknown): any
+ 		end
+ 		local shard = shards[id]
+ 		local back = mine[id]
+-		if shard == nil or shard.site ~= profile.site or (shard.expiresAt and shard.expiresAt <= now) then
++		if shard == nil or shard.site ~= site or (shard.expiresAt and shard.expiresAt <= now) then
+ 			table.insert(missed, { id = id, left = GONE })
+ 		elseif back and back > now then
+ 			-- Also the second mention of an id inside one request.
+ 			table.insert(missed, { id = id, left = if shard.expiresAt then GONE else back - now })
+-		elseif (shard.position - root.Position).Magnitude > N.reach then
++		elseif not canReach(player, root, shard.position, N.reach) then
+ 			problem = "far"
+ 			table.insert(missed, { id = id, left = LATER })
+ 		elseif not takeFromBucket(player, now) then
+@@ -347,7 +361,7 @@ local function collectCapsule(player: Player, slot: unknown): any
+ 	if TravelService.isFlying(player) then
+ 		return { ok = false, error = "flying" }
+ 	end
+-	local site = profile.site
++	local site = WorldMap.placeOf(player, profile)
+ 	local capsule: Capsule? = nil
+ 	for _, entry in capsules[site] or {} do
+ 		if entry.slot == slot then
+@@ -362,7 +376,7 @@ local function collectCapsule(player: Player, slot: unknown): any
+ 		return { ok = false, error = "claimed" }
+ 	end
+ 	local root = WorldMap.root(player)
+-	if root == nil or (root.Position - capsule.position).Magnitude > N.capsuleReach then
++	if root == nil or not canReach(player, root, capsule.position, N.capsuleReach) then
+ 		return { ok = false, error = "far" }
+ 	end
+ 
+@@ -406,7 +420,7 @@ function ShardService.spawnCluster(siteId: string, position: Vector3, count: num
+ 	if #infos > 0 then
+ 		for _, player in Players:GetPlayers() do
+ 			local profile = ProfileOps.get(player)
+-			if profile and profile.site == siteId then
++			if profile and WorldMap.placeOf(player, profile) == siteId then
+ 				NetPort.fire(player, "Shard.Spawn", siteId, infos)
+ 			end
+ 		end
+diff --git a/src/server/Services/SightingService.luau b/src/server/Services/SightingService.luau
+index 11348b8..1d9a6f5 100644
+--- a/src/server/Services/SightingService.luau
++++ b/src/server/Services/SightingService.luau
+@@ -90,7 +90,7 @@ function SightingService.playersAt(siteId: string): { Player }
+ 	local list: { Player } = {}
+ 	for _, player in Players:GetPlayers() do
+ 		local profile = ProfileOps.get(player)
+-		if profile and profile.site == siteId and not TravelService.isFlying(player) then
++		if profile and WorldMap.placeOf(player, profile) == siteId and not TravelService.isFlying(player) then
+ 			table.insert(list, player)
+ 		end
+ 	end
+diff --git a/src/server/Services/TravelService.luau b/src/server/Services/TravelService.luau
+index b8e7be9..39b808d 100644
+--- a/src/server/Services/TravelService.luau
++++ b/src/server/Services/TravelService.luau
+@@ -10,6 +10,7 @@ local Types = require(Shared.Types)
+ local Signal = require(Shared.Signal)
+ local Economy = require(Shared.Config.Economy)
+ local Sites = require(Shared.Config.Sites)
++local SpaceZones = require(Shared.Config.SpaceZones)
+ local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
+ local ProfileOps = require(script.Parent.ProfileOps)
+ local WorldMap = require(script.Parent.WorldMap)
+@@ -29,8 +30,17 @@ local flights: { [Player]: { site: string } } = {} -- the busy flag
+ local landedAt: { [Player]: number } = {}
+ local rng = Random.new()
+ 
++local rocketMode: ((player: Player) -> string?)? = nil
++
++-- FlightService tells in which mode a rocket is; nil = on foot.
++function TravelService.setRocketCheck(check: (player: Player) -> string?)
++	rocketMode = check
++end
++
++-- Busy for everything on the ground. In space the player may catch and collect.
+ function TravelService.isFlying(player: Player): boolean
+-	return flights[player] ~= nil
++	local mode = if rocketMode then rocketMode(player) else nil
++	return flights[player] ~= nil or (mode ~= nil and mode ~= "space")
+ end
+ 
+ function TravelService.isUnlocked(profile: Types.Profile, siteId: string): boolean
+@@ -114,20 +124,21 @@ local function go(player: Player, siteId: unknown): any
+ 		return { ok = false, error = "invalid" }
+ 	end
+ 	local site = Sites.byId[siteId]
+-	if site == nil then
++	if site == nil or siteId == SpaceZones.siteId then -- only rockets go to space
+ 		return { ok = false, error = "invalid" }
+ 	end
+ 	local profile = ProfileOps.get(player)
+ 	if profile == nil then
+ 		return { ok = false, error = "loading" }
+ 	end
+-	if flights[player] then
++	if flights[player] or (rocketMode and rocketMode(player)) then
+ 		return { ok = false, error = "flying" }
+ 	end
+ 	if not TravelService.isUnlocked(profile, siteId) then
+ 		return { ok = false, error = "locked" }
+ 	end
+-	if profile.site == siteId then
++	-- From the station the star map leads home, also to the site that is still saved.
++	if profile.site == siteId and WorldMap.placeOf(player, profile) == siteId then
+ 		return { ok = false, error = "here" }
+ 	end
+ 	if os.clock() - (landedAt[player] or -math.huge) < Economy.travel.cooldown then
+@@ -167,6 +178,20 @@ local function go(player: Player, siteId: unknown): any
+ 	return { ok = true, site = siteId }
+ end
+ 
++-- Yields. On foot at the spawn of the saved site; the last way out of a flight.
++function TravelService.placeAtSpawn(player: Player)
++	local character = player.Character
++	local spawnPart = savedSpawn(player)
++	if character == nil or spawnPart == nil then
++		return
++	end
++	streamAround(player, spawnPart.Position)
++	if player.Character == character and spawnPart:IsDescendantOf(Workspace) then
++		place(character, spawnPart)
++		task.spawn(settle, player, character)
++	end
++end
++
+ function TravelService.init()
+ 	ProfileOps.ready:Connect(function(player: Player, profile: Types.Profile)
+ 		if not TravelService.isUnlocked(profile, profile.site) then
+diff --git a/src/server/Services/WorldMap.luau b/src/server/Services/WorldMap.luau
+index 2a8335b..62acb68 100644
+--- a/src/server/Services/WorldMap.luau
++++ b/src/server/Services/WorldMap.luau
+@@ -8,9 +8,13 @@ local Workspace = game:GetService("Workspace")
+ local Shared = ReplicatedStorage.StarPals.Shared
+ local Economy = require(Shared.Config.Economy)
+ local Sites = require(Shared.Config.Sites)
++local SpaceZones = require(Shared.Config.SpaceZones)
++local SpaceRules = require(Shared.Logic.SpaceRules)
++local Types = require(Shared.Types)
+ 
+ local SPOT_TAG = "CatchSpot"
+ local KIOSK_TAG = "Kiosk"
++local PLACE_SLACK = 400 -- studs around the Starsea that still count as space
+ 
+ local WorldMap = {}
+ 
+@@ -97,6 +101,15 @@ function WorldMap.root(player: Player): BasePart?
+ 	return root
+ end
+ 
++-- Where the player really is: the Starsea has no saved site of its own, a pilot in space keeps the last landing site.
++function WorldMap.placeOf(player: Player, profile: Types.Profile): string
++	local root = WorldMap.root(player)
++	if root and SpaceZones.toRelative(root.Position).Magnitude <= SpaceZones.radius + PLACE_SLACK then
++		return SpaceZones.siteId
++	end
++	return profile.site
++end
++
+ -- Is the player's living character at this catch spot?
+ function WorldMap.isAtSpot(player: Player, spotId: string): boolean
+ 	local root = WorldMap.root(player)
+@@ -113,6 +126,11 @@ end
+ -- aliens, so whoever wants to sell something to the player asks with `full`.
+ function WorldMap.isAtKiosk(player: Player, siteId: string, full: boolean?): boolean
+ 	local root = WorldMap.root(player)
++	if root and siteId == SpaceZones.siteId then
++		-- Nobody has to leave the ship out there, so the places come from the config and not from a tag.
++		local kind = SpaceRules.kioskAt(SpaceZones.toRelative(root.Position))
++		return kind == "station" or (kind == "buoy" and not full)
++	end
+ 	local folder = WorldMap.siteFolder(siteId)
+ 	if root == nil or folder == nil then
+ 		return false
+diff --git a/src/shared/Config/Aliens.luau b/src/shared/Config/Aliens.luau
+index 6c22a93..04d59d9 100644
+--- a/src/shared/Config/Aliens.luau
++++ b/src/shared/Config/Aliens.luau
+@@ -1,9 +1,10 @@
+ --!strict
+--- All 42 species. Order per site: 3 common, 2 uncommon, 2 rare, 2 epic, 1 legendary, (1 mythic).
++-- All 62 species. Order per site: 3 common, 2 uncommon, 2 rare, 2 epic, 1 legendary, (1 mythic).
+ -- `spots` is the single source for the spot pools (Sites.luau derives them from here).
+ 
+ local Types = require(script.Parent.Parent.Types)
+ local Freeze = require(script.Parent.Parent.Freeze)
++local SpaceAliens = require(script.Parent.SpaceAliens)
+ 
+ local rgb = Color3.fromRGB
+ 
+@@ -860,6 +861,10 @@ local list: { Types.AlienDef } = {
+ 	},
+ }
+ 
++for _, def in SpaceAliens.list do
++	table.insert(list, def)
++end
++
+ local byId: { [string]: Types.AlienDef } = {}
+ for _, def in list do
+ 	byId[def.id] = def
+diff --git a/src/shared/Config/Conditions.luau b/src/shared/Config/Conditions.luau
+index bae493f..cb862d9 100644
+--- a/src/shared/Config/Conditions.luau
++++ b/src/shared/Config/Conditions.luau
+@@ -3,6 +3,7 @@
+ 
+ local Types = require(script.Parent.Parent.Types)
+ local Freeze = require(script.Parent.Parent.Freeze)
++local SpaceZones = require(script.Parent.SpaceZones)
+ 
+ local rgb = Color3.fromRGB
+ 
+@@ -33,6 +34,10 @@ local weatherById: { [string]: Types.WeatherDef } = {}
+ for _, def in weatherList do
+ 	weatherById[def.id] = def
+ end
++-- The tides of the Starsea have their own clock (SpaceZones.tideAt), so they are not in the list.
++for _, def in SpaceZones.weather do
++	weatherById[def.id] = def
++end
+ 
+ return Freeze.deep({
+ 	dayLength = 600,
+diff --git a/src/shared/Config/Economy.luau b/src/shared/Config/Economy.luau
+index 4eeb937..719a9a1 100644
+--- a/src/shared/Config/Economy.luau
++++ b/src/shared/Config/Economy.luau
+@@ -53,6 +53,16 @@ local spotRewards: { [string]: number } = {
+ 	hollow_cave = 2000,
+ 	lake_holes = 4000,
+ 	lake_ridge = 4000,
++	space_open = 150,
++	space_orbit_pompom = 150,
++	space_harbour = 150,
++	space_nebula = 400,
++	space_asteroids = 400,
++	space_comet = 1000,
++	space_orbit_glimmer = 1000,
++	space_lost_moon = 500,
++	space_aurora = 2000,
++	space_deep = 2000,
+ }
+ 
+ local siteRewards: { [string]: number } = {
+@@ -60,6 +70,7 @@ local siteRewards: { [string]: number } = {
+ 	pompom_dunes = 2500,
+ 	glimmer_hollow = 6000,
+ 	glimmer_lake = 12000,
++	starsea = 8000,
+ }
+ 
+ return Freeze.deep({
+diff --git a/src/shared/Config/Residents.luau b/src/shared/Config/Residents.luau
+index a53867b..6b07c9b 100644
+--- a/src/shared/Config/Residents.luau
++++ b/src/shared/Config/Residents.luau
+@@ -6,6 +6,7 @@
+ 
+ local Types = require(script.Parent.Parent.Types)
+ local Freeze = require(script.Parent.Parent.Freeze)
++local SpaceZones = require(script.Parent.SpaceZones)
+ 
+ export type Activity = "water" | "nap" | "dance" | "fish" | "stargaze" | "hum"
+ export type Prop = "can" | "rod" | "telescope" | "nightcap" | "maracas" | "none"
+@@ -225,6 +226,10 @@ local list: { ResidentDef } = {
+ 	},
+ }
+ 
++for _, def in SpaceZones.residents do
++	table.insert(list, def :: ResidentDef)
++end
++
+ local byId: { [string]: ResidentDef } = {}
+ local byQuest: { [string]: ResidentDef } = {}
+ for _, def in list do
+diff --git a/src/shared/Config/Sites.luau b/src/shared/Config/Sites.luau
+index 8cf6523..3316f0d 100644
+--- a/src/shared/Config/Sites.luau
++++ b/src/shared/Config/Sites.luau
+@@ -5,6 +5,7 @@
+ local Types = require(script.Parent.Parent.Types)
+ local Freeze = require(script.Parent.Parent.Freeze)
+ local Aliens = require(script.Parent.Aliens)
++local SpaceZones = require(script.Parent.SpaceZones)
+ local WorldEvents = require(script.Parent.WorldEvents)
+ 
+ local rgb = Color3.fromRGB
+@@ -319,8 +320,19 @@ for _, site in list do
+ 	spotById[id] = { id = id, site = site.id, name = "Sighting", pool = pool }
+ end
+ 
++-- The Starsea is a place, but not a landing site: only in byId, never in the lists.
++byId[SpaceZones.siteId] = SpaceZones.site
++planetById[SpaceZones.siteId] = SpaceZones.planet
++lighting[SpaceZones.siteId] = { day = SpaceZones.lighting, night = SpaceZones.lighting }
++for _, def in SpaceZones.spots.list do
++	spotById[def.id] = def
++end
++local bookList: { Types.SiteDef } = table.clone(list)
++table.insert(bookList, SpaceZones.site)
++
+ return Freeze.deep({
+ 	list = list,
++	bookList = bookList, -- list and the Starsea; for the alien book and everything that needs every place
+ 	byId = byId,
+ 	spots = { list = spotList, byId = spotById },
+ 	planets = { list = planetList, byId = planetById },
+diff --git a/src/shared/Config/Strings.luau b/src/shared/Config/Strings.luau
+index 96e569d..e066feb 100644
+--- a/src/shared/Config/Strings.luau
++++ b/src/shared/Config/Strings.luau
+@@ -295,6 +295,85 @@ local texts: { [string]: string } = {
+ 	["error.closed"] = "This place isn't open yet.",
+ 	["error.claimed"] = "You already got this one!",
+ 	["error.loading"] = "Still loading. One moment!",
++
++	-- Flight
++	["flight.board"] = "Fly",
++	["flight.board.object"] = "Your rocket",
++	["flight.boost"] = "Boost",
++	["flight.brake"] = "Brake",
++	["flight.catch"] = "Catch",
++	["flight.land"] = "Land",
++	["flight.autoLand"] = "Auto-Land",
++	["flight.home"] = "Home",
++	["flight.space"] = "Space",
++	["flight.pad"] = "Landing pad",
++	["flight.speed"] = "{speed} speed",
++	["flight.height"] = "{height} up",
++	["flight.distance"] = "{distance} m",
++	["flight.first"] = "First landing!",
++	["flight.zoneLocked"] = "Your rocket needs an upgrade to catch here.",
++	["flight.needRocket"] = "You need a better rocket for {name}!",
++	["flight.noCatch"] = "No aliens right here. Fly a little farther!",
++	["flight.waitClouds"] = "Waiting for the clouds to part...",
++	["flight.edge.site"] = "That's the edge. Fly up to reach space!",
++	["flight.edge.range"] = "That's as far as this rocket goes!",
++	["flight.edge.space"] = "This is the end of the Starsea. Wow!",
++	["error.unvisited"] = "Land there yourself first!",
++	["error.padBusy"] = "That pad is taken. Looking for another!",
++
++	-- Starsea. Zones and tides have their names in Config/SpaceZones.
++	["tide.solar_wind.start"] = "All rockets fly faster. {luck} luck.",
++	["tide.solar_wind.end"] = "The solar wind has passed.",
++	["tide.nebula_bloom.start"] = "Shoals are larger. {luck} luck.",
++	["tide.nebula_bloom.end"] = "The nebula bloom has faded.",
++	["tide.comet_pass.start"] = "Fly in the comet's tail for Stardust. {luck} luck.",
++	["tide.comet_pass.end"] = "The comet is out of range.",
++	["space.tide.next"] = "{name} in {time}",
++	["space.tide.left"] = "Active for {time}",
++	["space.tide.soon"] = "Starts in {time}",
++	["space.tide.likes"] = "More common during this tide",
++	["space.zone.found"] = "{found} of {total} species found",
++	["space.zone.locked"] = "Requires the {rocket}",
++	["space.mark.shoal"] = "Unknown shoal",
++	["space.mark.comet"] = "Comet",
++	["space.mark.ring"] = "Next ring",
++	["space.mark.photo"] = "Photo spot",
++	["space.mark.hole"] = "Wormhole",
++	["space.mark.buoy"] = "Sales buoy",
++	["space.mark.zone"] = "Unknown zone",
++	["space.shoal.here"] = "Shoal: {name}, {luck} luck",
++	["space.action.station"] = "Dock",
++	["space.action.buoy"] = "Sell",
++	["space.action.feed"] = "Feed Luma",
++	["space.action.photo"] = "Take photo",
++	["space.race.ring"] = "Ring {ring}/{rings}",
++	["space.race.limit"] = "{medal} until {time}",
++	["space.race.medal"] = "{medal} medal",
++	["space.race.best"] = "Best {time}",
++	["space.medal.gold"] = "Gold",
++	["space.medal.silver"] = "Silver",
++	["space.medal.bronze"] = "Bronze",
++	["space.whale.thanks"] = "Luma took the {treat}. {luck} luck for {count} catches.",
++	["space.whale.left"] = "Luma's luck: {count} left",
++	["space.comet.count"] = "Comet dust {count}/{max}",
++	["space.comet.dust"] = "Comet dust collected: +{amount}",
++	["space.photo.done"] = "{name} photographed. +{amount}",
++	["space.hole.first"] = "Wormhole charted. Find its other end.",
++	["space.hole.open"] = "Wormhole open. Fly in to use it.",
++	["space.book.tide"] = "More common during {tide}",
++	["space.book.tideNow"] = "{tide}: more common right now",
++	["space.book.races"] = "Ring races",
++	["space.book.photos"] = "Photo spots",
++	["space.book.holes"] = "Wormholes",
++	["space.book.hole"] = "Wormhole {number}",
++	["space.book.holeEnds"] = "{count} of 2 ends found",
++	["space.book.holeOpen"] = "Open",
++	["space.book.needs"] = "Requires the {rocket}",
++	["space.book.noTime"] = "No time yet",
++	["space.book.taken"] = "Taken",
++	["space.book.open"] = "Not taken yet",
++	["error.whaleFull"] = "Luma is not hungry right now.",
++	["error.noTreat"] = "You have no treats with you.",
+ }
+ 
+ local Strings = {}
+diff --git a/src/shared/Config/WorldEvents.luau b/src/shared/Config/WorldEvents.luau
+index 5e7d68c..86dd309 100644
+--- a/src/shared/Config/WorldEvents.luau
++++ b/src/shared/Config/WorldEvents.luau
+@@ -25,6 +25,7 @@ local discoveryRewards: { [string]: number } = {
+ 	pompom_dunes = 400,
+ 	glimmer_hollow = 1000,
+ 	glimmer_lake = 2000,
++	starsea = 1000, -- the Lost Moon
+ }
+ 
+ return Freeze.deep({
+diff --git a/src/shared/Logic/Defaults.luau b/src/shared/Logic/Defaults.luau
+index 2c1bbcf..c10fca8 100644
+--- a/src/shared/Logic/Defaults.luau
++++ b/src/shared/Logic/Defaults.luau
+@@ -29,6 +29,8 @@ function Defaults.profile(): Types.Profile
+ 		stamps = {},
+ 		residents = {},
+ 		capsules = { day = 0, sites = {} },
++		landed = { [Sites.startSite] = true },
++		space = { photos = {}, holes = {}, races = {} },
+ 	}
+ end
+ 
+diff --git a/src/shared/Logic/Index.luau b/src/shared/Logic/Index.luau
+index 5f684e5..9552990 100644
+--- a/src/shared/Logic/Index.luau
++++ b/src/shared/Logic/Index.luau
+@@ -78,7 +78,7 @@ end
+ -- Number of claimed site rewards; each one gives permanent luck.
+ function Index.completedSites(claimed: { [string]: boolean }): number
+ 	local count = 0
+-	for _, site in Sites.list do
++	for _, site in Sites.bookList do
+ 		if claimed["site:" .. site.id] then
+ 			count += 1
+ 		end
+diff --git a/src/shared/Net.luau b/src/shared/Net.luau
+index 2b74c4e..37c7a9a 100644
+--- a/src/shared/Net.luau
++++ b/src/shared/Net.luau
+@@ -173,6 +173,64 @@ local list: { Types.RemoteDef } = {
+ 		args = { { name = "questId", type = "string", maxLength = MAX_ID_LENGTH } },
+ 		rate = { calls = 4, per = 2 },
+ 	},
++	{
++		name = "Flight.Board",
++		kind = "function",
++		direction = "C2S",
++		args = { { name = "padId", type = "string", maxLength = MAX_ID_LENGTH } },
++		rate = { calls = 3, per = 3 },
++	},
++	{ name = "Flight.Leave", kind = "function", direction = "C2S", args = {}, rate = { calls = 4, per = 2 } },
++	{
++		name = "Flight.Enter",
++		kind = "function",
++		direction = "C2S",
++		args = { { name = "siteId", type = "string", maxLength = MAX_ID_LENGTH } },
++		rate = { calls = 3, per = 3 },
++	},
++	{ name = "Flight.Exit", kind = "function", direction = "C2S", args = {}, rate = { calls = 3, per = 3 } },
++	{
++		name = "Flight.Land",
++		kind = "function",
++		direction = "C2S",
++		args = { { name = "padId", type = "string", maxLength = MAX_ID_LENGTH } },
++		rate = { calls = 6, per = 3 },
++	},
++	{
++		name = "Flight.Autopilot",
++		kind = "function",
++		direction = "C2S",
++		args = { { name = "siteId", type = "string", maxLength = MAX_ID_LENGTH } },
++		rate = { calls = 3, per = 3 },
++	},
++	{ name = "Flight.Home", kind = "function", direction = "C2S", args = {}, rate = { calls = 5, per = 5 } },
++	{
++		name = "Flight.State", -- the server moved or ended the flight
++		kind = "event",
++		direction = "S2C",
++		args = { { name = "info", type = "table" } }, -- { reason = "corrected" | "warped" | "ended", position?, look? }
++	},
++	{ name = "Space.FeedWhale", kind = "function", direction = "C2S", args = {}, rate = { calls = 3, per = 3 } },
++	{
++		name = "Space.Photo",
++		kind = "function",
++		direction = "C2S",
++		args = { { name = "id", type = "string", maxLength = MAX_ID_LENGTH } },
++		rate = { calls = 3, per = 3 },
++	},
++	{
++		name = "Space.Wormhole",
++		kind = "function",
++		direction = "C2S",
++		args = { { name = "id", type = "string", maxLength = MAX_ID_LENGTH } },
++		rate = { calls = 3, per = 3 },
++	},
++	{
++		name = "Space.State", -- kind = "race" | "dust" | "hole" | "whale"; the fields are in SpaceController
++		kind = "event",
++		direction = "S2C",
++		args = { { name = "info", type = "table" } },
++	},
+ 	{
+ 		name = "Data.Sync",
+ 		kind = "event",
+diff --git a/src/shared/Tests/Config.spec.luau b/src/shared/Tests/Config.spec.luau
+index 2a92262..9be69cc 100644
+--- a/src/shared/Tests/Config.spec.luau
++++ b/src/shared/Tests/Config.spec.luau
+@@ -69,7 +69,7 @@ return function(t: any)
+ 	t.near(weight, 100, 1e-9, "base weights sum to 100")
+ 
+ 	-- Aliens.
+-	t.eq(#Aliens.list, 42, "42 aliens")
++	t.eq(#Aliens.list, 62, "62 aliens")
+ 	local names: { [string]: boolean } = {}
+ 	local looks: { [string]: boolean } = {}
+ 	local hardCount = 0
+@@ -99,7 +99,7 @@ return function(t: any)
+ 			hardCount += 1
+ 		end
+ 	end
+-	t.eq(hardCount, 2, "two hard aliens")
++	t.eq(hardCount, 3, "three hard aliens")
+ 
+ 	-- Bubble Meadow has weighted pools: the weights name exactly the pool, and everyone has a home.
+ 	local meadow = Sites.byId.pompom_meadow
+diff --git a/src/shared/Types.luau b/src/shared/Types.luau
+index e47bf9e..f209f98 100644
+--- a/src/shared/Types.luau
++++ b/src/shared/Types.luau
+@@ -100,6 +100,12 @@ export type Profile = {
+ 	stamps: { [string]: boolean }, -- hidden catch spots this player has found, by spot id
+ 	residents: { [string]: ResidentState }, -- by resident id; missing = never accepted
+ 	capsules: { day: number, sites: { [string]: number } }, -- golden capsules found on that UTC day, as bits
++	landed: { [string]: boolean }, -- sites where the player has landed by rocket or star map
++	space: {
++		photos: { [string]: boolean }, -- photo spots taken
++		holes: { [string]: boolean }, -- wormhole ends touched: "<id>:a" and "<id>:b"
++		races: { [string]: { day: number, medal: number, best: number } }, -- medal of that UTC day 0..3, best time ever
++	},
+ }
+ 
+ -- Config types -------------------------------------------------------------
