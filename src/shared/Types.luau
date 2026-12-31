@@ -1,0 +1,254 @@
+--!strict
+-- All exported types. The first block is the binding contract from docs/TECHNIK.md section 4.
+
+-- Contract types -----------------------------------------------------------
+
+export type RarityId = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic"
+export type SizeId = "tiny" | "normal" | "big" | "giant"
+
+export type BodyId = "blob" | "bean" | "drop" | "puff" | "star" | "jelly" | "shell" | "worm" | "shard"
+export type EyeStyle = "round" | "sleepy" | "sparkle" | "narrow"
+export type MotionId = "bounce" | "float" | "wobble" | "waddle" | "hover"
+
+export type Look = {
+	body: BodyId, -- "shard" is reserved for the two hard mythics
+	primary: Color3,
+	secondary: Color3,
+	accent: Color3,
+	eyes: { count: number, size: number, style: EyeStyle }, -- size = eye diameter / body height
+	extras: { string }, -- see Economy.lookExtras for the allowed words
+	scale: number, -- body height in studs (1.5 to 4)
+	motion: MotionId,
+	cute: boolean,
+}
+
+export type AlienDef = {
+	id: string,
+	name: string,
+	rarity: RarityId,
+	site: string,
+	spots: { string },
+	valueFactor: number,
+	night: boolean?,
+	weatherOnly: boolean?,
+	blurb: string,
+	look: Look,
+}
+
+export type SpotDef = { id: string, site: string, name: string, pool: { string } }
+
+export type SiteDef = {
+	id: string,
+	planet: string,
+	name: string,
+	rocketTier: number,
+	origin: Vector3,
+	lighting: string, -- key into Sites.lighting
+	weather: string, -- key into Conditions.weather.byId
+	spots: { string }, -- addition to the contract: spot ids in order A, B
+}
+
+export type CaughtAlien = { u: string, a: string, z: SizeId, sh: boolean?, wv: boolean?, t: number }
+
+export type GearLevels = { beamer: number, scanner: number, pack: number, rocket: number }
+export type IndexEntry = { n: number, best: SizeId, sh: boolean?, wv: boolean? }
+
+export type Profile = {
+	version: number,
+	stardust: number,
+	gear: GearLevels,
+	treats: { [string]: number },
+	activeTreat: string?,
+	backpack: { CaughtAlien },
+	companion: string?,
+	index: { [string]: IndexEntry },
+	claimed: { [string]: boolean },
+	stats: { catches: number, flees: number, playtime: number, sold: number },
+	tutorial: number,
+	site: string,
+	settings: { tapToggle: boolean, autoCatch: boolean, leftHanded: boolean },
+}
+
+-- Config types -------------------------------------------------------------
+
+export type CatchNumbers = {
+	curiousMin: number, -- seconds
+	curiousMax: number,
+	shyMin: number,
+	shyMax: number,
+	fill: number, -- trust points per second
+	drain: number, -- trust points per second
+	patience: number, -- seconds
+}
+
+export type RarityDef = {
+	id: RarityId,
+	order: number, -- 1 = common ... 6 = mythic
+	name: string,
+	baseWeight: number, -- percent, all six sum to 100
+	luckShare: number, -- weight is multiplied by (1 + luck * luckShare)
+	baseValue: number,
+	color: Color3,
+	colorDark: Color3, -- outline / gradient end
+	symbol: string,
+	catch: CatchNumbers,
+}
+
+export type PlanetDef = { id: string, name: string, blurb: string, color: Color3, sites: { string } }
+
+export type LightingPreset = {
+	clockTime: number,
+	ambient: Color3,
+	outdoorAmbient: Color3,
+	brightness: number,
+	exposure: number,
+	atmosphere: { density: number, offset: number, color: Color3, decay: Color3, glare: number, haze: number },
+	bloom: { intensity: number, size: number, threshold: number },
+	colorCorrection: { brightness: number, contrast: number, saturation: number, tint: Color3 },
+	stars: number, -- StarCount of the Sky object
+	aurora: number, -- 0 to 1, strength of the aurora backdrop
+}
+export type SiteLighting = { day: LightingPreset, night: LightingPreset }
+
+export type GearLineId = "beamer" | "scanner" | "pack" | "rocket"
+
+export type GearTier = {
+	tier: number, -- 0-based; stored at array index tier + 1
+	name: string,
+	price: number,
+	color: Color3,
+	power: number?,
+	grace: number?,
+	drainMult: number?,
+	luck: number?,
+	lureSpeed: number?,
+	capacity: number?,
+	site: string?, -- rocket only: the site this tier unlocks
+}
+export type GearLine = { id: GearLineId, name: string, blurb: string, maxTier: number, tiers: { GearTier } }
+
+export type TreatDef = {
+	id: string,
+	name: string,
+	blurb: string,
+	price: number,
+	luck: number, -- added to luck
+	lureMult: number, -- lure time is multiplied by this
+	color: Color3,
+}
+
+export type WeatherDef = {
+	id: string,
+	planet: string,
+	name: string,
+	variantName: string, -- prefix of the weather variant
+	luck: number,
+	startKey: string, -- Strings key
+	endKey: string, -- Strings key
+	color: Color3,
+}
+
+export type SizeDef = { id: SizeId, order: number, name: string, chance: number, valueMult: number, scale: number }
+
+export type QuestDef = { id: string, kind: string, goal: number, reward: number, minRocket: number, textKey: string }
+export type GiftDef = { stardust: number, treat: string?, count: number }
+
+-- Logic types --------------------------------------------------------------
+
+-- What the world looks like for ONE player at ONE planet when a catch starts.
+export type CatchContext = {
+	luck: number, -- final luck from Luck.total (weather bonus already inside)
+	night: boolean,
+	weather: string?, -- id of the weather active on this planet, or nil
+}
+
+export type LuckSources = {
+	scanner: number?,
+	treat: number?,
+	weather: number?,
+	buddy: number?,
+	index: number?,
+}
+
+export type OddsEntry = { alien: string, rarity: RarityId, chance: number }
+export type OddsTable = {
+	spot: string,
+	luck: number,
+	tiers: { [string]: number }, -- rarity id -> chance 0..1; missing tiers are 0
+	aliens: { [string]: number }, -- alien id -> chance 0..1; unavailable pool members are 0
+	list: { OddsEntry }, -- only available aliens, common first
+}
+
+export type GearStats = {
+	power: number,
+	grace: number, -- seconds
+	drainMult: number,
+	scannerLuck: number,
+	treatLuck: number,
+	luck: number, -- scannerLuck + treatLuck
+	lureSpeed: number, -- 0..1, share of the lure time removed
+	capacity: number,
+	rocketTier: number,
+}
+
+export type Mood = "curious" | "shy"
+export type MoodSegment = { mood: Mood, start: number, stop: number }
+
+export type Plan = {
+	seed: number,
+	rarity: RarityId,
+	segments: { MoodSegment },
+	fill: number, -- per second, beam power included
+	drain: number, -- per second, gentleness included
+	grace: number,
+	patience: number,
+	startProgress: number,
+	target: number,
+}
+
+export type SimState = {
+	step: number,
+	time: number, -- seconds since the first hold
+	progress: number,
+	segment: number,
+	shyHeldSteps: number, -- held steps in the current shy segment
+	shyTotalSteps: number,
+	done: boolean,
+	success: boolean,
+	fled: boolean,
+}
+
+export type CatchResult = {
+	valid: boolean, -- false when the input list is malformed
+	success: boolean,
+	fled: boolean,
+	perfect: boolean,
+	finishTime: number,
+	progress: number,
+}
+
+-- S->C payload of World.Conditions
+export type ConditionsState = {
+	night: boolean,
+	phaseLeft: number, -- seconds until day/night flips
+	weather: { [string]: { id: string, left: number } }, -- key = planet id
+}
+
+export type RemoteArg = {
+	name: string,
+	type: "string" | "number" | "integer" | "boolean" | "table" | "any",
+	optional: boolean?,
+	min: number?,
+	max: number?,
+	maxLength: number?, -- characters for strings, items for tables
+	items: "string" | "number" | nil, -- item type for array tables
+}
+export type RemoteDef = {
+	name: string,
+	kind: "function" | "event",
+	direction: "C2S" | "S2C" | "S2All",
+	args: { RemoteArg },
+	rate: { calls: number, per: number }?, -- only for C2S
+}
+
+return {}

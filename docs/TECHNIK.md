@@ -125,3 +125,85 @@ Budgets Handy: je Ort höchstens 10.000 Instanzen, 8 bis 12 Lichter, 300.000 bis
 4. UI: Checkliste aus `docs/recherche/ui-regeln.md` Abschnitt 9, Screenshots bei 844×390 und 1920×1080.
 5. Kritiker-Durchgang (eigener Agent oder `/lihfolk:audit`, bei Bildern `quality-score`, Ziel 8,5).
 6. `save_place`, Commit, `docs/STAND.md` aktualisieren. Was nicht getestet wurde, steht dort.
+
+## 9. Shared-API (Ist-Stand)
+Quelle: `src/shared/`. Alle Configs sind tief eingefroren (`Freeze.deep`): vor dem Ändern `table.clone`. `byId[x]` ist bei unbekannter ID `nil`,
+also Client-Eingaben immer prüfen. Chancen, Glück und Anteile sind Brüche (0.35 = 35 %), Zeiten Sekunden.
+
+```lua
+-- Config (jeweils require(Shared.Config.X))
+Rarities    { list, byId }   RarityDef { id, order 1..6, name, baseWeight, luckShare, baseValue, color, colorDark, symbol,
+                             catch = { curiousMin, curiousMax, shyMin, shyMax, fill, drain, patience } }
+Aliens      { list, byId }   AlienDef (Abschnitt 4). look.eyes.size = Augendurchmesser / Körperhöhe (0.16 bis 0.32)
+Sites       { list, byId, spots = { list, byId }, planets = { list, byId }, lighting, startSite, startSpot }
+                             SiteDef + spots = { spotA, spotB };  SpotDef.pool wird aus AlienDef.spots abgeleitet
+                             lighting[site.lighting] = { day = LightingPreset, night = LightingPreset }
+                             LightingPreset { clockTime, ambient, outdoorAmbient, brightness, exposure, stars, aurora 0..1,
+                               atmosphere { density, offset, color, decay, glare, haze }, bloom { intensity, size, threshold },
+                               colorCorrection { brightness, contrast, saturation, tint } }
+Gear        { list, byId }   GearLine { id, name, blurb, maxTier, tiers }.  ACHTUNG: tiers[level + 1], level beginnt bei 0
+                             GearTier { tier, name, price, color, power?, grace?, drainMult?, luck?, lureSpeed?, capacity?, site? }
+Treats      { list, byId }   TreatDef { id, name, blurb, price, luck, lureMult, color }: speedy_snack, star_candy, moon_cake
+Conditions  { dayLength, nightLength, cycleLength, weatherInterval, weatherDuration, weather = { list, byId } }
+                             Nacht = t % cycleLength >= dayLength.  weatherInterval = Start bis Start, Planeten abwechselnd
+                             WeatherDef { id, planet, name, variantName, luck, startKey, endKey, color }: bubble_rain, aurora
+Economy     { currencyName, startStardust, sizes = { list, byId }, shiny, weatherVariant { chance, valueMult },
+              luck { cap, buddy, buddyRange, perCompletedSite },
+              catch { startProgress, target, warning, throwTime, lureMin, lureMax, lureFloor, lureFirst, greetTime, resultTime,
+                      perfectTolerance, perfectBonus, maxInputs, timeTolerance, fleeStreakForHelp, fleeStreakGrace },
+              quickCatch { speciesCatches, rarities, time, resultTime }, autoCatch { totalCatches, rarities, speed, callWait },
+              announceRarities, indexRewards { spots[spotId], sites[siteId] }, gift { interval, list },
+              quests { perDay, list, byId }, rocketMult[rocket + 1], lookExtras, pacing }
+Strings     .texts[key];  Strings.get(key, values?): string      -- Fehlercode x -> "error.x", Tutorial n -> "guide.n"
+
+-- Logic (reine Funktionen)
+Luck.sources(stats, weatherId?, buddyNear, completedSites): LuckSources
+Luck.total(sources): number                                      -- gedeckelt; Ergebnis kommt in ctx.luck
+Luck.odds(spotId, ctx): OddsTable   { spot, luck, tiers[rarityId], aliens[alienId], list = { { alien, rarity, chance } } }
+Luck.isAvailable(alienDef, ctx): boolean ; Luck.tierWeight(rarityDef, luck): number
+  ctx = { luck: number, night: boolean, weather: string? }       -- weather = aktives Wetter auf DIESEM Planeten; luck enthält es schon
+Roll.catch(rng, spotId, ctx): (alienId, size, shiny, weatherVariant)
+Roll.withOdds(rng, odds, ctx): (alienId, size, shiny, weatherVariant) ; Roll.alien(rng, odds) ; Roll.size(rng)
+Roll.firstCatch(rng, spotId): (alienId, "normal", false, false)
+Stats.of(gearLevels, activeTreat?): GearStats
+  { power, grace, drainMult, scannerLuck, treatLuck, luck, lureSpeed, capacity, rocketTier }   -- Leckerli schon eingerechnet
+Stats.level(gear, lineId): number ; Stats.tier(lineId, level): GearTier? ; Stats.nextTier(gear, lineId): GearTier?
+Stats.withFleeStreak(stats, fleeStreak): GearStats               -- vor CatchSim.plan anwenden
+CatchSim.plan(seed, rarityId, stats): Plan
+  { seed, rarity, segments = { { mood = "curious"|"shy", start, stop } }, fill, drain, grace, patience, startProgress, target }
+CatchSim.evaluate(plan, inputs): CatchResult { valid, success, fled, perfect, finishTime, progress }
+CatchSim.minTime(plan): number ; CatchSim.lureTime(rng, stats, isFirstCatch): number
+CatchSim.newState(plan): SimState ; CatchSim.step(plan, state, holding) ; CatchSim.result(state): CatchResult   -- Client live
+CatchSim.moodAt(plan, time): (mood, warning, secondsLeft) ; CatchSim.DT = 1/60
+Value.of(caught): number ; Value.total(list): number ; Value.perfectBonus(caught): number
+Index.spotProgress(index, spotId): (found, total) ; Index.siteProgress(index, siteId): (found, total)
+Index.isComplete(index, key): boolean ; Index.completedSites(claimed): number      -- key "spot:<id>" / "site:<id>"
+Format.compact(n) "1.2K" ; Format.commas(n) "1,234" ; Format.oneIn(p) "1 in 250" ; Format.percent(p) "0.9%"
+Format.luck(l) "+35%" ; Format.time(s) "01:15"
+
+-- Net: { list, byName }  RemoteDef { name, kind = "function"|"event", direction = "C2S"|"S2C"|"S2All",
+--   args = { { name, type, optional?, min?, max?, maxLength?, items? } }, rate = { calls, per }? }
+-- Tests: tools/run_tests.luau in Studio ausführen -> { passed, failed, specsFailed }
+```
+
+**Ablauf eines Fangs (verbindlich für Server und Client)**
+- Zeit 0 des Plans ist der **erste Druck** auf Halten, nicht das Auftauchen. `inputs` = aufsteigende Zeiten seit diesem Druck: an, aus, an, ...
+  Das erste Element ist also normalerweise 0. Der letzte Zustand gilt bis zum Ende weiter.
+- Client: je 1/60 s ein `step`; beim Umschalten `state.time` notieren (nicht die Uhrzeit), nach `state.done` `Catch.Finish` senden.
+- Server: `evaluate(plan, inputs)` mit dem eigenen, gemerkten Plan. Erfolg nur, wenn seit `Catch.Begin` mindestens
+  `lureTime + finishTime - Economy.catch.timeTolerance` vergangen ist. `valid = false` ist ein ungültiger Aufruf. Flucht braucht keine Zeitprüfung.
+- `perfect`: sofort `Value.perfectBonus` als Stardust gutschreiben, nichts am Alien speichern.
+- Schnellfang: Der Server würfelt die Art schon bei `Catch.Begin`. Vorschlag: Antwort zusätzlich mit `quick: boolean`. Ist es wahr, darf der
+  Client den offenen Fang nach `lureTime` + 0,8 s mit `Catch.Quick(spotId)` statt `Catch.Finish` abschließen.
+- Mythische Arten zählen nicht für „vollständig“. Das Glück für einen Landeplatz gilt ab dem Abholen der Belohnung (`claimed["site:<id>"]`).
+
+## 10. Entscheidungen des Kopfes zu offenen Vertragspunkten (31.12.2026)
+- `Catch.Begin` antwortet zusätzlich mit `quick: boolean`. `Catch.Quick(token)` schließt genau diesen offenen Fang ab (statt `spotId`).
+- Neue Remotes: `Data.Request()` (C→S, Antwort: ganzes Profil + aktuelle Bedingungen, einmal beim Start), `Guide.Reached(step)` (C→S, Client meldet
+  „am Ziel angekommen“, Server prüft Abstand), `Guide.Skip()` (C→S), `Gift.Claim()` (C→S, Antwort), `Quest.Claim(id)` (C→S, Antwort).
+- `Profile` bekommt: `fleeStreak: number`, `gift = { nextAt: number, day: number, count: number }` (`nextAt` in Spielzeit-Sekunden),
+  `quests = { day: number, list = { { id: string, progress: number, claimed: boolean } } }`.
+- `Freeze`, `Logic/Index` und `Tests` gehören offiziell zu `Shared`.
+- Erstes Upgrade nach 3 bis 4 Fängen (rund 3 Minuten) ist gewollt. Die „5 Minuten“ in KONZEPT 7 sind damit überholt.
+- Aus den Bauplänen: Fallschaden aus. Kulissen fremder Orte blendet der Client aus. Nach der Landung Kamera leicht nach unten neigen.
+  Gold ist für Benutzbares reserviert. „Giant ×3“ betrifft den Wert; die sichtbare Größe ist Tiny 0,7, Normal 1, Big 1,35, Giant 1,8.

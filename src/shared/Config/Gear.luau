@@ -1,0 +1,74 @@
+--!strict
+-- Four tool lines. tiers[1] is level 0 (owned from the start), tiers[level + 1] is level `level`.
+-- Prices are tuned with tools/pacing_sim.py; change them there and here together.
+
+local Types = require(script.Parent.Parent.Types)
+local Freeze = require(script.Parent.Parent.Freeze)
+
+local rgb = Color3.fromRGB
+
+local list: { Types.GearLine } = {
+	{
+		id = "beamer",
+		name = "Beamer",
+		blurb = "Fills trust faster and forgives more.",
+		maxTier = 5,
+		-- grace in seconds, drainMult scales trust loss
+		tiers = {
+			{ tier = 0, name = "Pocket Light", price = 0, color = rgb(255, 244, 200), power = 1.0, grace = 0.40, drainMult = 1.0 },
+			{ tier = 1, name = "Glow Stick", price = 60, color = rgb(150, 240, 160), power = 1.1, grace = 0.44, drainMult = 0.92 },
+			{ tier = 2, name = "Bubble Beam", price = 500, color = rgb(120, 220, 255), power = 1.2, grace = 0.48, drainMult = 0.84 },
+			{ tier = 3, name = "Heart Beam", price = 3000, color = rgb(255, 140, 190), power = 1.35, grace = 0.52, drainMult = 0.76 },
+			{ tier = 4, name = "Prism Beam", price = 36000, color = rgb(180, 130, 255), power = 1.55, grace = 0.56, drainMult = 0.68 },
+			{ tier = 5, name = "Star Beam", price = 110000, color = rgb(255, 205, 80), power = 1.8, grace = 0.60, drainMult = 0.60 },
+		},
+	},
+	{
+		id = "scanner",
+		name = "Scanner",
+		blurb = "More luck, and aliens come sooner.",
+		maxTier = 5,
+		-- luck is added to total luck, lureSpeed is the share of lure time removed
+		tiers = {
+			{ tier = 0, name = "Tin Dish", price = 0, color = rgb(200, 206, 216), luck = 0, lureSpeed = 0 },
+			{ tier = 1, name = "Beep Box", price = 250, color = rgb(150, 240, 160), luck = 0.15, lureSpeed = 0.10 },
+			{ tier = 2, name = "Radar Buddy", price = 1200, color = rgb(120, 220, 255), luck = 0.35, lureSpeed = 0.20 },
+			{ tier = 3, name = "Comet Radar", price = 7500, color = rgb(255, 140, 190), luck = 0.60, lureSpeed = 0.30 },
+			{ tier = 4, name = "Crystal Radar", price = 45000, color = rgb(180, 130, 255), luck = 1.0, lureSpeed = 0.45 },
+			{ tier = 5, name = "Galaxy Radar", price = 160000, color = rgb(255, 205, 80), luck = 1.5, lureSpeed = 0.60 },
+		},
+	},
+	{
+		id = "pack",
+		name = "Pack",
+		blurb = "Room for more aliens.",
+		maxTier = 5,
+		tiers = {
+			{ tier = 0, name = "Small Pouch", price = 0, color = rgb(214, 180, 140), capacity = 15 },
+			{ tier = 1, name = "Day Pack", price = 100, color = rgb(150, 240, 160), capacity = 25 },
+			{ tier = 2, name = "Puffy Pack", price = 800, color = rgb(120, 220, 255), capacity = 40 },
+			{ tier = 3, name = "Rover Pack", price = 4500, color = rgb(255, 140, 190), capacity = 60 },
+			{ tier = 4, name = "Orbit Pack", price = 38000, color = rgb(180, 130, 255), capacity = 90 },
+			{ tier = 5, name = "Galaxy Pack", price = 80000, color = rgb(255, 205, 80), capacity = 150 },
+		},
+	},
+	{
+		id = "rocket",
+		name = "Rocket",
+		blurb = "Flies you to new places.",
+		maxTier = 3,
+		tiers = {
+			{ tier = 0, name = "Little Hopper", price = 0, color = rgb(230, 234, 242), site = "pompom_meadow" },
+			{ tier = 1, name = "Dune Skipper", price = 750, color = rgb(255, 150, 170), site = "pompom_dunes" },
+			{ tier = 2, name = "Star Jumper", price = 6500, color = rgb(170, 130, 255), site = "glimmer_hollow" },
+			{ tier = 3, name = "Aurora Express", price = 32000, color = rgb(110, 240, 200), site = "glimmer_lake" },
+		},
+	},
+}
+
+local byId: { [string]: Types.GearLine } = {}
+for _, def in list do
+	byId[def.id] = def
+end
+
+return Freeze.deep({ list = list, byId = byId })

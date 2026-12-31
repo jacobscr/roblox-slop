@@ -1,0 +1,202 @@
+--!strict
+-- Every player-facing text except names and blurbs, which live next to their data
+-- (Aliens, Gear, Treats, Sites, Rarities, Conditions, Economy.sizes).
+-- {name} marks a value; {luck} expects Format.luck, {time} Format.time, {amount} Format.compact.
+-- Use Strings.get(key, { name = ... }). Guide lines: 8 words at most.
+
+local texts: { [string]: string } = {
+	["game.title"] = "Star Pals",
+	["common.ok"] = "OK",
+	["common.close"] = "Close",
+	["common.back"] = "Back",
+	["common.yes"] = "Yes",
+	["common.no"] = "No",
+	["common.skip"] = "Skip",
+	["common.max"] = "MAX",
+	["common.owned"] = "Owned",
+	["common.locked"] = "Locked",
+	["common.new"] = "NEW!",
+	["common.loading"] = "Loading...",
+
+	-- Tutorial with Pip. guide.<step> matches Profile.tutorial and Guide.Step(n).
+	["guide.1"] = "Walk to the glowing spot!",
+	["guide.2"] = "Tap to lure an alien!",
+	["guide.3"] = "Hold the beam!",
+	["guide.4"] = "Sell it at my kiosk!",
+	["guide.5"] = "Buy a better Beamer!",
+	["guide.6"] = "Great job! Fill your Alien Book!",
+	["guide.release"] = "It looks shy! Let go!",
+	["guide.rocket"] = "Use your rocket to find new places!",
+	["guide.more"] = "Catch a few more aliens!",
+	["guide.skip"] = "Skip tutorial",
+
+	-- Catching
+	["catch.lure"] = "Lure",
+	["catch.waiting"] = "Shh... something is coming!",
+	["catch.hold"] = "Hold!",
+	["catch.tap"] = "Tap!",
+	["catch.release"] = "Let go!",
+	["catch.curious"] = "Curious",
+	["catch.shy"] = "Shy",
+	["catch.trust"] = "Trust",
+	["catch.cancel"] = "Back",
+	["catch.fled"] = "It ran off! You keep your treat.",
+	["catch.missed"] = "It got bored. Try again!",
+	["catch.perfect"] = "Perfect! +{amount} Stardust",
+	["catch.success"] = "{name} is your pal now!",
+	["catch.quick"] = "Quick Catch",
+	["catch.quick.unlocked"] = "Quick Catch unlocked for {name}!",
+	["catch.auto"] = "Auto Catch",
+	["catch.auto.unlocked"] = "Auto Catch unlocked!",
+	["catch.auto.call"] = "Look! Something special is here!",
+
+	-- Reveal card
+	["reveal.value"] = "Worth {amount}",
+	["reveal.size"] = "Size: {size}",
+	["reveal.shiny"] = "SHINY!",
+	["reveal.record"] = "New biggest!",
+	["reveal.keep"] = "Tap to go on",
+	["reveal.newSpecies"] = "New in your book!",
+
+	-- Backpack
+	["pack.title"] = "Backpack",
+	["pack.count"] = "{count} / {max}",
+	["pack.full"] = "Backpack full! Sell at the kiosk.",
+	["pack.empty"] = "No aliens yet. Go catch some!",
+	["pack.follow"] = "Walk with me",
+	["pack.unfollow"] = "Stay home",
+
+	-- Kiosk
+	["kiosk.title"] = "Pip's Kiosk",
+	["kiosk.sell"] = "Sell",
+	["kiosk.sellAll"] = "Sell all for {amount}",
+	["kiosk.sellSelected"] = "Sell {count} for {amount}",
+	["kiosk.sellRare"] = "Sell this {rarity} alien?",
+	["kiosk.sold"] = "+{amount} Stardust",
+	["kiosk.tools"] = "Tools",
+	["kiosk.treats"] = "Treats",
+	["kiosk.buy"] = "Buy",
+	["kiosk.need"] = "{amount} more Stardust",
+	["kiosk.bought"] = "You got the {name}!",
+	["kiosk.use"] = "Use",
+	["kiosk.using"] = "In use",
+	["kiosk.stop"] = "Stop using",
+	["kiosk.treatLeft"] = "{count} left",
+	["stat.power"] = "Beam power",
+	["stat.gentle"] = "Gentleness",
+	["stat.luck"] = "Luck",
+	["stat.lure"] = "Lure speed",
+	["stat.space"] = "Space",
+	["stat.place"] = "New place: {name}",
+
+	-- Alien book
+	["book.title"] = "Alien Book",
+	["book.found"] = "{found} / {total} found",
+	["book.unknown"] = "???",
+	["book.hint.spot"] = "Lives at: {spot}",
+	["book.hint.night"] = "Only at night",
+	["book.hint.weather"] = "Only during {weather}",
+	["book.caught"] = "Caught: {count}",
+	["book.best"] = "Biggest: {size}",
+	["book.shiny"] = "Shiny found",
+	["book.variant"] = "{variant} found",
+	["book.claim"] = "Claim",
+	["book.claimed"] = "Claimed",
+	["book.reward.spot"] = "{amount} Stardust",
+	["book.reward.site"] = "{amount} Stardust and {luck} luck forever",
+	["book.complete"] = "{name} complete!",
+	["book.mythicBonus"] = "Mythics are extra. You don't need them.",
+
+	-- Odds
+	["odds.title"] = "Chances here",
+	["odds.luck"] = "Your luck: {luck}",
+	["odds.none"] = "Not here now",
+	["odds.rounded"] = "Numbers are rounded.",
+	["luck.scanner"] = "Scanner",
+	["luck.treat"] = "Treat",
+	["luck.weather"] = "Weather",
+	["luck.buddy"] = "Buddy nearby",
+	["luck.index"] = "Alien Book",
+
+	-- Star map
+	["map.title"] = "Star Map",
+	["map.fly"] = "Fly",
+	["map.here"] = "You are here",
+	["map.needRocket"] = "Needs {name}",
+	["map.flying"] = "3... 2... 1... Lift off!",
+	["map.welcome"] = "Welcome to {name}!",
+
+	-- World
+	["world.starMap"] = "Star Map",
+	["world.kiosk"] = "Open Kiosk",
+	["world.book"] = "Open Alien Book",
+	["world.day"] = "Day",
+	["world.night"] = "Night",
+	["world.nightStart"] = "Night is here. New aliens wake up!",
+	["world.dayStart"] = "Good morning!",
+	["weather.bubble_rain.start"] = "Bubble Rain on Pompom! {luck} luck!",
+	["weather.bubble_rain.end"] = "The bubbles are gone. See you soon!",
+	["weather.aurora.start"] = "Aurora over Glimmer! {luck} luck!",
+	["weather.aurora.end"] = "The aurora fades away.",
+	["announce.legendary"] = "{player} found a Legendary {name}!",
+	["announce.mythic"] = "WOW! {player} found the Mythic {name}!",
+
+	-- Gifts and quests
+	["gift.title"] = "Gift",
+	["gift.ready"] = "Your gift is ready!",
+	["gift.next"] = "Next gift in {time}",
+	["gift.got"] = "You got {reward}!",
+	["quest.title"] = "Pip's Tasks",
+	["quest.new"] = "New tasks in {time}",
+	["quest.done"] = "Task done! +{amount} Stardust",
+	["quest.catch"] = "Catch {goal} aliens",
+	["quest.rare"] = "Catch {goal} Rare or better aliens",
+	["quest.big"] = "Catch {goal} Big or Giant aliens",
+	["quest.sell"] = "Sell {goal} aliens",
+	["quest.perfect"] = "Make {goal} perfect catches",
+	["quest.night"] = "Catch {goal} aliens at night",
+
+	-- Settings
+	["settings.title"] = "Settings",
+	["settings.tapToggle"] = "Tap instead of hold",
+	["settings.autoCatch"] = "Auto Catch",
+	["settings.leftHanded"] = "Button on the left",
+
+	-- Errors. error.<code> matches the codes returned by the server.
+	["error.full"] = "Backpack full! Sell at the kiosk.",
+	["error.far"] = "Go closer to the glowing spot!",
+	["error.busy"] = "One alien at a time!",
+	["error.locked"] = "You can't do that yet.",
+	["error.poor"] = "Not enough Stardust yet.",
+	["error.maxed"] = "Already the best one!",
+	["error.none"] = "You don't have that.",
+	["error.invalid"] = "That didn't work. Try again!",
+	["error.rate"] = "Slow down a little!",
+	["error.loading"] = "Still loading. One moment!",
+}
+
+local Strings = {}
+
+Strings.texts = table.freeze(texts)
+
+-- Unknown keys return the key itself, so a missing text is visible but harmless.
+function Strings.get(key: string, values: { [string]: string | number }?): string
+	local text = texts[key]
+	if text == nil then
+		return key
+	end
+	if values == nil then
+		return text
+	end
+	local given: { [string]: string | number } = values
+	local filled = string.gsub(text, "{(%w+)}", function(name: string): string
+		local value = given[name]
+		if value == nil then
+			return "{" .. name .. "}"
+		end
+		return tostring(value)
+	end)
+	return filled
+end
+
+return table.freeze(Strings)

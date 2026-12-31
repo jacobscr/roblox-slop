@@ -1,0 +1,146 @@
+--!strict
+-- Everything with a number that is not a species, a place, gear or a treat.
+
+local Types = require(script.Parent.Parent.Types)
+local Freeze = require(script.Parent.Parent.Freeze)
+
+local sizeList: { Types.SizeDef } = {
+	{ id = "tiny", order = 1, name = "Tiny", chance = 0.10, valueMult = 0.6, scale = 0.7 },
+	{ id = "normal", order = 2, name = "Normal", chance = 0.70, valueMult = 1, scale = 1 },
+	{ id = "big", order = 3, name = "Big", chance = 0.16, valueMult = 1.6, scale = 1.35 },
+	{ id = "giant", order = 4, name = "Giant", chance = 0.04, valueMult = 3, scale = 1.9 },
+}
+
+local sizeById: { [string]: Types.SizeDef } = {}
+for _, def in sizeList do
+	sizeById[def.id] = def
+end
+
+-- kind: "catch" any alien, "rare" rare or better, "big" big or giant, "night" at night,
+-- "sell" aliens sold, "perfect" perfect catches. minRocket hides quests that are too early.
+local questList: { Types.QuestDef } = {
+	{ id = "catch_20", kind = "catch", goal = 20, reward = 150, minRocket = 0, textKey = "quest.catch" },
+	{ id = "rare_3", kind = "rare", goal = 3, reward = 200, minRocket = 0, textKey = "quest.rare" },
+	{ id = "big_4", kind = "big", goal = 4, reward = 150, minRocket = 0, textKey = "quest.big" },
+	{ id = "sell_20", kind = "sell", goal = 20, reward = 120, minRocket = 0, textKey = "quest.sell" },
+	{ id = "perfect_8", kind = "perfect", goal = 8, reward = 180, minRocket = 0, textKey = "quest.perfect" },
+	{ id = "night_8", kind = "night", goal = 8, reward = 180, minRocket = 1, textKey = "quest.night" },
+}
+
+local questById: { [string]: Types.QuestDef } = {}
+for _, def in questList do
+	questById[def.id] = def
+end
+
+local gifts: { Types.GiftDef } = {
+	{ stardust = 50, treat = "speedy_snack", count = 3 },
+	{ stardust = 100, treat = nil, count = 0 },
+	{ stardust = 50, treat = "star_candy", count = 3 },
+	{ stardust = 150, treat = nil, count = 0 },
+	{ stardust = 100, treat = "moon_cake", count = 1 },
+}
+
+local spotRewards: { [string]: number } = {
+	meadow_flowers = 300,
+	meadow_pond = 300,
+	dunes_oasis = 800,
+	dunes_rocks = 800,
+	hollow_garden = 2000,
+	hollow_cave = 2000,
+	lake_holes = 4000,
+	lake_ridge = 4000,
+}
+
+local siteRewards: { [string]: number } = {
+	pompom_meadow = 1000,
+	pompom_dunes = 2500,
+	glimmer_hollow = 6000,
+	glimmer_lake = 12000,
+}
+
+return Freeze.deep({
+	currencyName = "Stardust",
+	startStardust = 0,
+
+	sizes = { list = sizeList, byId = sizeById },
+	shiny = { chance = 1 / 40, valueMult = 3 },
+	weatherVariant = { chance = 1 / 8, valueMult = 2 },
+
+	luck = {
+		cap = 3, -- +300 %
+		buddy = 0.10,
+		buddyRange = 40, -- studs
+		perCompletedSite = 0.05,
+	},
+
+	catch = {
+		startProgress = 25,
+		target = 100,
+		warning = 0.5, -- seconds before a shy phase
+		throwTime = 0.6,
+		lureMin = 2,
+		lureMax = 6,
+		lureFloor = 1,
+		lureFirst = 1,
+		greetTime = 5, -- time to press hold before the alien leaves (treat comes back)
+		resultTime = 1.2,
+		perfectTolerance = 0.1, -- held seconds while shy that still count as perfect
+		perfectBonus = 0.10, -- paid instantly in Stardust
+		maxInputs = 200,
+		timeTolerance = 0.25, -- how much earlier than expected a finish may reach the server
+		fleeStreakForHelp = 2,
+		fleeStreakGrace = 0.2,
+	},
+
+	quickCatch = {
+		speciesCatches = 5,
+		rarities = { "common", "uncommon" },
+		time = 0.8,
+		resultTime = 0.6,
+	},
+
+	autoCatch = {
+		totalCatches = 25,
+		rarities = { "common", "uncommon", "rare" },
+		speed = 0.7, -- share of the manual pace
+		callWait = 15, -- seconds to wait for the player on epic+ or a new species
+	},
+
+	announceRarities = { "legendary", "mythic" },
+
+	-- Index.Claim keys are "spot:<spotId>" and "site:<siteId>".
+	indexRewards = { spots = spotRewards, sites = siteRewards },
+
+	-- Playtime gift every `interval` seconds, cycling through `list`. Stardust x rocketMult[rocket + 1].
+	gift = { interval = 600, list = gifts },
+	quests = { perDay = 3, list = questList, byId = questById },
+	rocketMult = { 1, 2, 4, 6 },
+
+	-- Words that AlienBuilder must understand in Look.extras.
+	lookExtras = {
+		"antenna",
+		"ears",
+		"tail",
+		"wings",
+		"spots",
+		"glow",
+		"crown",
+		"horns",
+		"spikes",
+		"fin",
+		"leaf",
+		"scarf",
+	},
+
+	-- Targets for tools/pacing_sim.py (seconds of play time).
+	pacing = {
+		firstCatch = 60,
+		firstUpgrade = 300,
+		dunes = 900,
+		hollowMin = 2700,
+		hollowMax = 3600,
+		lake = 7200,
+		maxGearMin = 36000,
+		maxGearMax = 54000,
+	},
+})
