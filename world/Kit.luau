@@ -1742,6 +1742,7 @@ type Template = {
 	foot: number, -- radius of what touches the ground; decides how deep it sinks on slopes
 	contact: number?, -- diameter of the disc from Kit.contact at scale 1
 	hillSink: number?, -- studs it goes deeper on a hillside, at scale 1
+	edgeSink: boolean?, -- wide and low: sinks until no edge hangs over falling ground
 	collideFrom: number?, -- pieces marked `collide` are solid from this scale on
 	sway: boolean?,
 	lean: number?, -- random tilt in degrees, default 4
@@ -1843,7 +1844,8 @@ TEMPLATES.T_RoundRock = {
 	pieces = { solidPiece("Rock", "Ball", Vector3.one * 5, CFrame.new(0, 0.6, 0), "rock") },
 	width = 5,
 	align = 0,
-	foot = 1.8,
+	foot = 0.8,
+	edgeSink = true,
 	contact = 5.6,
 	collideFrom = 0.5, -- smaller ones would only trip people
 }
@@ -2003,7 +2005,7 @@ function Kit.propFrame(context: Context, templateName: string, x: number, z: num
 	local steepness = math.sqrt(1 / math.max(normal.Y, 0.3) ^ 2 - 1)
 	local sink = 0.05 + math.min(steepness * template.foot * scale * (1 - template.align * 0.5), 2.2)
 	sink += (template.hillSink or 0) * scale * math.clamp(steepness / 0.3, 0, 1)
-	if template.align > 0.5 then
+	if template.align > 0.5 or template.edgeSink then
 		-- It lies on the slope: where the ground curves away under its edge, it goes down with it.
 		local flat = Kit.alignUp(position, up, yaw)
 		local radius = template.width / 2 * scale * 0.8

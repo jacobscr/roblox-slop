@@ -303,7 +303,7 @@ Kameras in lokalen Koordinaten, FOV 70:
 - [ ] Bleibt der Ort auf Grafikstufe 1 ohne Schatten und Bloom lesbar?
 - [ ] Liegen Instanzen, Lichter und Partikel unter den Grenzen, und ist alles verankert?
 
-## 12. Gebaut (Fassung 3, 31.12.2026)
+## 12. Gebaut (Fassung 4, 31.12.2026)
 
 Maßgeblich ist `world/pompom_meadow.luau`. Wo der Plan oben etwas anderes sagt, gilt dieser Abschnitt.
 
@@ -314,7 +314,11 @@ Maßgeblich ist `world/pompom_meadow.luau`. Wo der Plan oben etwas anderes sagt,
 | Alien-Buch | (61, 47), 117° |
 | Schild Flower Patch | (−24, 50), −140° |
 | Hauptweg | Ende (15, −49), Rampe auf den Baumhügel von (13,3, −24) bis (14,7, −46), y 0 auf 3,7, Breite 12 |
-| Wege | Hauptweg 10, Arme 8 breit, glatte Ränder, runde Kurven. Zu Teich und Versteck Trittsteine |
+| Wege | Hauptweg 10, Arme 8 breit, glatte Ränder, runde Kurven, alle Platten auf ebenem Boden gleich hoch. Der Teich hat einen festen Weg, das Versteck Trittsteine |
+| Schild Bubble Pond | (38, −4), 135° |
+| Theke | Oberkante 3,5 Studs, damit man darüber schauen kann |
+| Lichtsäule | 10 dünne Lagen statt Bild, 7,5 breit |
+| Rasen | Textur 14 Studs je Kachel (vorher 26) |
 | Wegleuchten | 8 |
 | Teich | Wasser Ø 34, Rand Ø 34,5 außen und 32 innen, 15 Ufersteine, Quellen mit echtem Loch |
 | Baum | 7 Wurzeln statt zwei Kugeln, 6 Laternen, eine bei (6, −14), Atemhöhe 39 |
@@ -324,4 +328,5 @@ Maßgeblich ist `world/pompom_meadow.luau`. Wo der Plan oben etwas anderes sagt,
 
 **Gemessen im Playtest:** Spawn bis Spot A 1,8 s, bis Spot B 6,4 s, Spot A bis Kiosk 2,2 s, Spawn bis Baum 7,8 s. Durch den Teich 2,5 s, Ausstieg nach
 Osten, Süden und Norden geht. Rand in zwölf Richtungen mit Laufen (Tempo 48) und Springen: hält überall.
-**Umfang:** 336.904 Dreiecke, 969 Teile, 358 Vereinigungen, 6 Lichter, 12 Effekte, 1.303 Instanzen.
+**Umfang:** 325.232 Dreiecke, 971 Teile, 326 Vereinigungen, 6 Lichter, 20 Effekte, 1.313 Instanzen.
+**Schwebeprüfung:** 866 sichtbare Teile gegen den Boden gemessen (weitere 50 sind Kulisse ohne Boden darunter: Wolken, Ferne, Planet). Es schwebt nur, was schweben soll (Laternen, Blasen, Pip, Lesezeichen).
