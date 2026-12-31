@@ -26,6 +26,9 @@ function Defaults.profile(): Types.Profile
 		fleeStreak = 0,
 		gift = { nextAt = Economy.gift.interval, day = 0, count = 0 },
 		quests = { day = 0, list = {} },
+		stamps = {},
+		residents = {},
+		capsules = { day = 0, sites = {} },
 	}
 end
 

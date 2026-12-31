@@ -23,6 +23,14 @@ local ORDER = {
 	"RemoteCatchController",
 	"CompanionController",
 	"GuideController",
+	"SightingController", -- listens to CatchController
+	"MeteorController",
+	"HiddenSpotController",
+	"ToyController", -- asks CatchController and TravelController
+	"ShardController",
+	"ResidentController",
+	"WildlifeController",
+	"ReactiveController", -- listens to LightingController
 }
 
 local function load(module: Instance?, name: string): any

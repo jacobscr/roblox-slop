@@ -88,7 +88,7 @@ local list: { ResidentDef } = {
 		activity = "fish",
 		prop = "rod",
 		lines = { "Shh... something is nibbling!", "Best view of the whole lake.", "I only catch old boots. I love it!" },
-		hint = "Pearlo is Epic and lives right here at the water.",
+		hint = "Pearlo is Epic. It loves ponds and dark, wet caves.",
 		quest = {
 			id = "gill_pond",
 			kind = "spot",
@@ -137,9 +137,9 @@ local list: { ResidentDef } = {
 		},
 	},
 	{
-		id = "twirly",
+		id = "dot",
 		site = "pompom_meadow",
-		name = "Twirly",
+		name = "Dot",
 		alien = {
 			body = "star",
 			primary = rgb(255, 160, 196),
@@ -156,7 +156,7 @@ local list: { ResidentDef } = {
 		lines = { "One, two, hop! Dance with me!", "Bubble Rain is my favorite song!", "Your feet know the beat!" },
 		hint = "In Bubble Rain, look out for Bubbly aliens!",
 		quest = {
-			id = "twirly_shards",
+			id = "dot_shards",
 			kind = "shards",
 			goal = 30,
 			daily = true,
@@ -164,7 +164,7 @@ local list: { ResidentDef } = {
 			treat = "speedy_snack",
 			treatCount = 1,
 			ask = "My stage needs sparkle! Collect 30 star shards.",
-			short = "Collect 30 star shards for Twirly",
+			short = "Collect 30 star shards for Dot",
 			thanks = "Look how it shines! Encore!",
 		},
 	},

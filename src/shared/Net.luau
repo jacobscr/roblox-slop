@@ -139,6 +139,41 @@ local list: { Types.RemoteDef } = {
 		rate = { calls = 5, per = 2 },
 	},
 	{
+		name = "Shard.Collect", -- answers got and missed = { { id, left } }, amount, stardust
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "ids", type = "table", items = "number", maxLength = 12 } }, -- = Shards.numbers.maxBatch
+		rate = { calls = 14, per = 2 },
+	},
+	{
+		name = "Capsule.Collect",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "slot", type = "integer", min = 1, max = 31 } },
+		rate = { calls = 4, per = 2 },
+	},
+	{
+		name = "Resident.Accept",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "residentId", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 4, per = 2 },
+	},
+	{
+		name = "Resident.Claim",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "residentId", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 4, per = 2 },
+	},
+	{
+		name = "Resident.PickUp",
+		kind = "function",
+		direction = "C2S",
+		args = { { name = "questId", type = "string", maxLength = MAX_ID_LENGTH } },
+		rate = { calls = 4, per = 2 },
+	},
+	{
 		name = "Data.Sync",
 		kind = "event",
 		direction = "S2C",
@@ -152,6 +187,50 @@ local list: { Types.RemoteDef } = {
 		kind = "event",
 		direction = "S2C",
 		args = { { name = "state", type = "table" } }, -- Types.ConditionsState
+	},
+	{
+		name = "Shard.Sync", -- everything on the player's site; replaces what the client knew
+		kind = "event",
+		direction = "S2C",
+		args = {
+			{ name = "siteId", type = "string" },
+			{ name = "shards", type = "table" }, -- { { id, position, kind, left?, life? } }
+			{ name = "capsules", type = "table" }, -- { { slot, position } }, only those not found today
+		},
+	},
+	{
+		name = "Shard.Spawn", -- a cluster that vanishes again
+		kind = "event",
+		direction = "S2C",
+		args = { { name = "siteId", type = "string" }, { name = "shards", type = "table" } },
+	},
+	{
+		name = "Sighting.State",
+		kind = "event",
+		direction = "S2C",
+		-- { site, spot, district, alien, rarity, position, radius, endsAt, revealed, used, fresh, ended = false }
+		-- or { site, ended = true }
+		args = { { name = "state", type = "table" } },
+	},
+	{
+		name = "Meteor.State",
+		kind = "event",
+		direction = "S2C",
+		-- { id, site, district, center, startsAt, endsAt, glow, touch, impacts = { { at, position, shards } }, taken = { index } }
+		-- or { site, ended = true } on arrival when nothing is falling
+		args = { { name = "shower", type = "table" } },
+	},
+	{
+		name = "Meteor.Collected",
+		kind = "event",
+		direction = "S2C",
+		args = { { name = "info", type = "table" } }, -- { id, index, amount }; only without a ShardService
+	},
+	{
+		name = "Hidden.Found",
+		kind = "event",
+		direction = "S2C",
+		args = { { name = "info", type = "table" } }, -- { spot, amount, found, total }
 	},
 	{
 		name = "Announce.Catch",

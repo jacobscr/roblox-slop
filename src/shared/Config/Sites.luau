@@ -5,6 +5,7 @@
 local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
 local Aliens = require(script.Parent.Aliens)
+local WorldEvents = require(script.Parent.WorldEvents)
 
 local rgb = Color3.fromRGB
 
@@ -34,7 +35,7 @@ local list: { Types.SiteDef } = {
 		origin = Vector3.new(0, 0, 0),
 		lighting = "pompom_meadow",
 		weather = "bubble_rain",
-		spots = { "meadow_flowers", "meadow_pond" },
+		spots = { "meadow_flowers", "meadow_pond", "meadow_pinwheel", "meadow_mushroom", "meadow_crown", "meadow_grotto" },
 	},
 	{
 		id = "pompom_dunes",
@@ -78,9 +79,69 @@ local function poolOf(spotId: string): { string }
 	return pool
 end
 
+-- Bubble Meadow: every species has a home, there its share of the tier's base weight is highest
+-- (docs/welt/pompom_meadow_gross.md, chapter 4). The other sites split each tier evenly.
+local MEADOW_WEIGHTS: { [string]: { [string]: number } } = {
+	meadow_flowers = {
+		tuftle = 0.25,
+		blibbo = 0.75,
+		blumsy = 1,
+		hummbo = 0.75,
+		noctulip = 0.75,
+		solmellow = 1,
+	},
+	meadow_pond = {
+		blibbo = 0.25,
+		wadlo = 0.75,
+		lillop = 1,
+		glubbin = 0.75,
+		pearlo = 0.75,
+		solmellow = 1,
+	},
+	meadow_pinwheel = {
+		tuftle = 0.75,
+		blibbo = 0.25,
+		blumsy = 0.75,
+		hummbo = 1.25,
+		noctulip = 0.75,
+		solmellow = 1,
+	},
+	meadow_mushroom = {
+		tuftle = 0.5,
+		blibbo = 0.5,
+		blumsy = 0.5,
+		lillop = 0.5,
+		hummbo = 0.5,
+		glubbin = 0.5,
+		noctulip = 1.25,
+		solmellow = 1,
+	},
+	meadow_crown = {
+		tuftle = 0.5,
+		blibbo = 0.5,
+		blumsy = 0.75,
+		hummbo = 0.75,
+		noctulip = 0.5,
+		pearlo = 0.5,
+		solmellow = 1.5,
+	},
+	meadow_grotto = {
+		blibbo = 0.5,
+		wadlo = 0.5,
+		lillop = 0.75,
+		glubbin = 1.25,
+		pearlo = 1.25,
+		solmellow = 1,
+	},
+}
+
 local spotList: { Types.SpotDef } = {
 	{ id = "meadow_flowers", site = "pompom_meadow", name = "Flower Patch", pool = poolOf("meadow_flowers") },
 	{ id = "meadow_pond", site = "pompom_meadow", name = "Bubble Pond", pool = poolOf("meadow_pond") },
+	{ id = "meadow_pinwheel", site = "pompom_meadow", name = "Pinwheel Field", pool = poolOf("meadow_pinwheel") },
+	{ id = "meadow_mushroom", site = "pompom_meadow", name = "Mushroom Ring", pool = poolOf("meadow_mushroom") },
+	{ id = "meadow_crown", site = "pompom_meadow", name = "Crown Nest", pool = poolOf("meadow_crown"), hidden = true },
+	{ id = "meadow_grotto", site = "pompom_meadow", name = "Bubble Grotto", pool = poolOf("meadow_grotto"), hidden = true },
 	{ id = "dunes_oasis", site = "pompom_dunes", name = "Oasis", pool = poolOf("dunes_oasis") },
 	{ id = "dunes_rocks", site = "pompom_dunes", name = "Wind Rocks", pool = poolOf("dunes_rocks") },
 	{ id = "hollow_garden", site = "glimmer_hollow", name = "Crystal Garden", pool = poolOf("hollow_garden") },
@@ -88,6 +149,9 @@ local spotList: { Types.SpotDef } = {
 	{ id = "lake_holes", site = "glimmer_lake", name = "Ice Holes", pool = poolOf("lake_holes") },
 	{ id = "lake_ridge", site = "glimmer_lake", name = "Aurora Ridge", pool = poolOf("lake_ridge") },
 }
+for _, def in spotList do
+	def.weights = MEADOW_WEIGHTS[def.id]
+end
 
 -- Start values follow the vault recipes quoted in docs/recherche/geraet-inventar.md 4f.
 -- Night is shown through colour, not darkness.
@@ -240,6 +304,19 @@ end
 local spotById: { [string]: Types.SpotDef } = {}
 for _, def in spotList do
 	spotById[def.id] = def
+end
+
+-- One reserved spot per site for sightings (Services/SightingService). Only in byId, never in the lists,
+-- so signs, the alien book and the guide do not know it. Mythics stay at their own spot.
+for _, site in list do
+	local id = site.id .. WorldEvents.sighting.spotSuffix
+	local pool: { string } = {}
+	for _, alien in Aliens.list do
+		if alien.site == site.id and alien.rarity ~= "mythic" then
+			table.insert(pool, alien.id)
+		end
+	end
+	spotById[id] = { id = id, site = site.id, name = "Sighting", pool = pool }
 end
 
 return Freeze.deep({

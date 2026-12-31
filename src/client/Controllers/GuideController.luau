@@ -2,6 +2,7 @@
 -- Pip's tutorial, without visuals: which step is on, where the arrow should point, and telling the server
 -- when the player has arrived. A full backpack points to the kiosk, also after the tutorial. Steps: 1 walk to the spot, 2 lure, 3 hold, 4 sell, 5 buy, 6 done, 0 hidden.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,6 +15,7 @@ local Value = require(Shared.Logic.Value)
 
 local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
+local HiddenSpotController = require(script.Parent.HiddenSpotController)
 local SpotController = require(script.Parent.SpotController)
 
 export type Target = { kind: "spot" | "kiosk", id: string, position: Vector3 }
@@ -67,7 +69,7 @@ local function spotTarget(siteId: string): Target?
 	local bestDistance = math.huge
 	for _, spotId in site.spots do
 		local anchor = SpotController.getAnchor(spotId)
-		if anchor then
+		if anchor and HiddenSpotController.shouldMark(spotId) then
 			local distance = if position then (anchor.Position - position).Magnitude else 0
 			if spotId == Sites.startSpot then
 				distance = -1
@@ -84,11 +86,25 @@ end
 local function kioskTarget(siteId: string): Target?
 	local world = workspace:FindFirstChild("World")
 	local site = world and world:FindFirstChild(siteId)
-	local kiosk = site and site:FindFirstChild("Kiosk")
-	if kiosk and kiosk:IsA("PVInstance") and kiosk:FindFirstChildWhichIsA("BasePart", true) then
-		return { kind = "kiosk", id = siteId, position = kiosk:GetPivot().Position }
+	local position = rootPosition()
+	local best: Target? = nil
+	local bestDistance = math.huge
+	for _, kiosk in CollectionService:GetTagged("Kiosk") do
+		if site == nil or not kiosk:IsDescendantOf(site) or not kiosk:IsA("PVInstance") or kiosk:FindFirstChildWhichIsA("BasePart", true) == nil then
+			continue
+		end
+		-- Newcomers learn at the real kiosk; the robots outside only buy aliens.
+		if isActive() and kiosk:GetAttribute("KioskKind") == "bot" then
+			continue
+		end
+		local place = kiosk:GetPivot().Position
+		local distance = if position then (place - position).Magnitude else 0
+		if distance < bestDistance then
+			best = { kind = "kiosk", id = siteId, position = place }
+			bestDistance = distance
+		end
 	end
-	return nil
+	return best
 end
 
 -- What step 5 needs next: buy a tool, sell first, or catch more because even that is not enough.

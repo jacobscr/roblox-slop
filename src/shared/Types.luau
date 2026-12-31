@@ -35,7 +35,14 @@ export type AlienDef = {
 	look: Look,
 }
 
-export type SpotDef = { id: string, site: string, name: string, pool: { string } }
+export type SpotDef = {
+	id: string,
+	site: string,
+	name: string,
+	pool: { string },
+	hidden: boolean?, -- secret until the player has been there
+	weights: { [string]: number }?, -- alien id -> share of its rarity's base weight; nil = the tier is split evenly
+}
 
 export type SiteDef = {
 	id: string,
@@ -45,7 +52,7 @@ export type SiteDef = {
 	origin: Vector3,
 	lighting: string, -- key into Sites.lighting
 	weather: string, -- key into Conditions.weather.byId
-	spots: { string }, -- addition to the contract: spot ids in order A, B
+	spots: { string }, -- spot ids in the order of the book; the first is the one for newcomers
 }
 
 export type CaughtAlien = { u: string, a: string, z: SizeId, sh: boolean?, wv: boolean?, t: number }
@@ -65,6 +72,9 @@ export type Settings = {
 	calm: boolean, -- less motion, on top of the setting of the platform
 }
 export type SettingId = "tapToggle" | "autoCatch" | "leftHanded" | "music" | "sounds" | "calm"
+
+-- Quest of one resident; rules in Logic/ResidentQuests. day = UTC day of accepting, later of the claim.
+export type ResidentState = { day: number, progress: number, claimed: boolean }
 
 export type Profile = {
 	version: number,
@@ -87,6 +97,9 @@ export type Profile = {
 		count: number, -- gifts claimed so far; picks the next entry of Economy.gift.list
 	},
 	quests: { day: number, list: { QuestProgress } }, -- day = UTC day number the list belongs to
+	stamps: { [string]: boolean }, -- hidden catch spots this player has found, by spot id
+	residents: { [string]: ResidentState }, -- by resident id; missing = never accepted
+	capsules: { day: number, sites: { [string]: number } }, -- golden capsules found on that UTC day, as bits
 }
 
 -- Config types -------------------------------------------------------------
@@ -192,6 +205,7 @@ export type LuckSources = {
 	weather: number?,
 	buddy: number?,
 	index: number?,
+	hidden: number?, -- hidden catch spot
 }
 
 export type OddsEntry = { alien: string, rarity: RarityId, chance: number }

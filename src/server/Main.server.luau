@@ -22,6 +22,12 @@ local SERVICES = {
 	"OnboardingService",
 	"QuestService",
 	"GiftService",
+	"ShardService",
+	"ResidentService", -- listens to CatchService and ShardService
+	"ToyService",
+	"SightingService", -- MeteorService asks it who is on a site
+	"MeteorService",
+	"HiddenSpotService",
 	"DebugService", -- does nothing outside Studio
 	"DataService",
 }

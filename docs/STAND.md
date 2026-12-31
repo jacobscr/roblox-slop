@@ -57,7 +57,7 @@ aber noch nicht neu gezählt.
 ## Etappe 4.1: Graubau der großen Bubble Meadow (fertig)
 - 600 x 600 Studs, sechs Viertel, sechs Fangstellen, Wasser, Wasserfall, begehbare Grotte, alle Wege, Landmarken und Spielzeug als Klötze am Platz.
   Zahlen in `world/MeadowPlan.luau`, Bausteine in `world/Big.luau`, Aufbau in `world/MeadowOutskirts.luau`. Das Dorf ist das aus Etappe 2.
-- **Im Playtest geprüft** (`python tools/walk.py`, Testfiguren): 15 Wege, 5 lange Strecken, Brücke, Grotte und Kronenweg ohne Hängenbleiben, zwölf
+- **Im Playtest geprüft** (`python tools/walk.py`, Testfiguren): 17 Wege, 5 lange Strecken, Brücke, Grotte und Kronenweg ohne Hängenbleiben, zwölf
   Randproben dicht. Zeiten in `docs/testergebnisse.md`.
 - **Sichtlinien** per Strahl von 16 Punkten: Krone überall frei außer am Hollow Stump (Baumhäuser davor), dort sieht man die Traumblasen. Baumkronen
   zählt die Messung womöglich nicht mit, die Bilder zeigen den Baum frei.

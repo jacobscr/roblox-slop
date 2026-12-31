@@ -165,7 +165,8 @@ local function build()
 end
 
 -- position = where the kiosk stands; nil skips the distance check (Studio previews).
-function Kiosk.open(tab: Tab, position: Vector3?)
+-- onlySells = a robot out in the field, without the Upgrade page.
+function Kiosk.open(tab: Tab, position: Vector3?, onlySells: boolean?)
 	if not State.isReady() then
 		State.showError("loading")
 		return
@@ -173,6 +174,7 @@ function Kiosk.open(tab: Tab, position: Vector3?)
 	if window == nil then
 		build()
 	end
+	tabButtons.upgrade.root.Visible = not onlySells
 	showTab(tab)
 	Windows.open(NAME)
 	if position then

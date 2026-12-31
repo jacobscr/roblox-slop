@@ -101,9 +101,31 @@ return function(t: any)
 	end
 	t.eq(hardCount, 2, "two hard aliens")
 
-	-- Pool rule: 2 common, then one each; legendary at both spots of a site.
+	-- Bubble Meadow has weighted pools: the weights name exactly the pool, and everyone has a home.
+	local meadow = Sites.byId.pompom_meadow
+	for _, spotId in meadow.spots do
+		local spot = Sites.spots.byId[spotId]
+		local count, commons = 0, 0
+		for alienId, share in spot.weights :: { [string]: number } do
+			count += 1
+			t.ok(share > 0 and contains(spot.pool, alienId), spotId .. " weight of " .. alienId)
+			commons += if Aliens.byId[alienId].rarity == "common" then share else 0
+		end
+		t.eq(count, #spot.pool, spotId .. " every species has a weight")
+		t.near(commons, 1, 0.5, spotId .. " has commons")
+		t.ok(contains(spot.pool, "solmellow"), spotId .. " legendary")
+	end
+	t.eq(#meadow.spots, 6, "six spots")
+	for _, spotId in { "meadow_crown", "meadow_grotto" } do
+		t.eq(Sites.spots.byId[spotId].hidden, true, spotId .. " is hidden")
+	end
+
+	-- Pool rule elsewhere: 2 common, then one each; legendary at both spots of a site.
 	local mythicSpots = { dunes_rocks = "razkorn", lake_ridge = "glaskrag" } :: { [string]: string }
 	for _, spot in Sites.spots.list do
+		if spot.weights then
+			continue
+		end
 		local counts: { [string]: number } = { common = 0, uncommon = 0, rare = 0, epic = 0, legendary = 0, mythic = 0 }
 		for _, alienId in spot.pool do
 			counts[Aliens.byId[alienId].rarity] += 1
@@ -126,14 +148,14 @@ return function(t: any)
 		t.eq(Conditions.weather.byId[site.weather].planet, site.planet, site.id .. " weather planet")
 		t.ok(contains(Sites.planets.byId[site.planet].sites, site.id), site.id .. " is on its planet")
 		t.ok(Economy.indexRewards.sites[site.id] ~= nil, site.id .. " reward")
-		t.eq(#site.spots, 2, site.id .. " has two spots")
+		t.ok(#site.spots == 2 or site == meadow, site.id .. " has two spots")
 		local species, legendaries, nightEpics = 0, 0, 0
 		for _, alien in Aliens.list do
 			if alien.site == site.id and alien.rarity ~= "mythic" then
 				species += 1
 				if alien.rarity == "legendary" then
 					legendaries += 1
-					t.eq(#alien.spots, 2, alien.id .. " lives at both spots")
+					t.eq(#alien.spots, #site.spots, alien.id .. " lives at all spots")
 				elseif alien.rarity == "epic" and alien.night then
 					nightEpics += 1
 				end
@@ -198,7 +220,7 @@ return function(t: any)
 	for _, rarityId in Economy.announceRarities do
 		table.insert(keys, "announce." .. rarityId)
 	end
-	for _, source in { "scanner", "treat", "weather", "buddy", "index" } do
+	for _, source in { "scanner", "treat", "weather", "buddy", "index", "hidden" } do
 		table.insert(keys, "luck." .. source)
 	end
 	for _, setting in { "tapToggle", "autoCatch", "leftHanded" } do

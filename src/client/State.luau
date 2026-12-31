@@ -66,6 +66,33 @@ local function invalidateOdds()
 	State.changed:Fire("odds")
 end
 
+-- Client side of CatchService.addRule: the display has to use the same rules as the draw.
+export type SpotRule = {
+	luck: ((spotId: string) -> number)?,
+	odds: ((spotId: string, base: Types.OddsTable) -> Types.OddsTable?)?,
+}
+local rules: { SpotRule } = {}
+
+function State.addRule(rule: SpotRule)
+	table.insert(rules, rule)
+	invalidateOdds()
+end
+
+-- For controllers whose rule changed its mind (sighting started, caught, over).
+function State.refreshOdds()
+	invalidateOdds()
+end
+
+local function spotLuck(forSpot: string?): number
+	local sum = 0
+	if forSpot then
+		for _, rule in rules do
+			sum += if rule.luck then rule.luck(forSpot) else 0
+		end
+	end
+	return sum
+end
+
 local function applyKey(key: string, value: any)
 	local current = profile
 	if current == nil then
@@ -229,14 +256,14 @@ end
 
 -- Luck sources for a site (default: the current one). The buddy bonus is an estimate by the client,
 -- the server measures it again when the catch starts.
-function State.getLuckSources(siteId: string?): Types.LuckSources
+function State.getLuckSources(siteId: string?, forSpot: string?): Types.LuckSources
 	local weather = State.getWeather(siteId)
 	local completed = if profile then Index.completedSites(profile.claimed) else 0
-	return Luck.sources(State.getStats(), weather, buddyNear, completed)
+	return Luck.sources(State.getStats(), weather, buddyNear, completed, spotLuck(forSpot))
 end
 
-function State.getLuck(siteId: string?): number
-	return Luck.total(State.getLuckSources(siteId))
+function State.getLuck(siteId: string?, forSpot: string?): number
+	return Luck.total(State.getLuckSources(siteId, forSpot))
 end
 
 -- Current chances at a spot (default: the one the player stands in). nil without a spot.
@@ -254,10 +281,13 @@ function State.getOdds(forSpot: string?): Types.OddsTable?
 		return nil
 	end
 	local odds = Luck.odds(id, {
-		luck = State.getLuck(spot.site),
+		luck = State.getLuck(spot.site, id),
 		night = State.isNight(),
 		weather = State.getWeather(spot.site),
 	})
+	for _, rule in rules do
+		odds = if rule.odds then rule.odds(id, odds) or odds else odds
+	end
 	if isCurrent then
 		cachedOdds = odds
 	end

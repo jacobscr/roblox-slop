@@ -157,7 +157,7 @@ return function(t: any)
 	local gardener = Residents.byId.sprinkles
 	local fisher = Residents.byId.captain_gill
 	local sleeper = Residents.byId.snorri
-	local dancer = Residents.byId.twirly
+	local dancer = Residents.byId.dot
 	local professor = Residents.byId.professor_cap
 	t.eq(ResidentQuests.dayOf(86400 * 3 + 5), 3, "day number")
 	t.eq(ResidentQuests.view(gardener.quest, nil, 10), "offer", "new quest")
