@@ -77,7 +77,7 @@ function CatchButton.forceTouch(on: boolean)
 end
 
 local function findJumpButton(): GuiObject?
-	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local playerGui = (Players.LocalPlayer :: Player):FindFirstChildOfClass("PlayerGui")
 	local touchGui = playerGui and playerGui:FindFirstChild("TouchGui")
 	local jump = touchGui and touchGui:FindFirstChild("JumpButton", true)
 	return if jump and jump:IsA("GuiObject") then jump else nil

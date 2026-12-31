@@ -237,7 +237,7 @@ local function startBanner()
 
 	State.announced:Connect(function(info: State.AnnounceInfo)
 		-- The own catch already has the big card.
-		if info.userId == Players.LocalPlayer.UserId or #queue >= BANNER_QUEUE then
+		if info.userId == (Players.LocalPlayer :: Player).UserId or #queue >= BANNER_QUEUE then
 			return
 		end
 		table.insert(queue, info)

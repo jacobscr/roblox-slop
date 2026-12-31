@@ -85,7 +85,7 @@ local MYSTERY_HARD: any = {
 	cute = false,
 }
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 
 local AlienPresenter = {}
 

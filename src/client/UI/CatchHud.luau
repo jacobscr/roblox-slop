@@ -114,7 +114,7 @@ local function newClock(parent: Frame, position: UDim2)
 		radius = PILL,
 		stroke = 2,
 	})
-	for name, size in { Minute = UDim2.fromOffset(2, 6), Hour = UDim2.fromOffset(5, 2) } do
+	for name, size in { Minute = UDim2.fromOffset(2, 6), Hour = UDim2.fromOffset(5, 2) } :: { [string]: UDim2 } do
 		Kit.box(dial, {
 			name = name,
 			size = size,

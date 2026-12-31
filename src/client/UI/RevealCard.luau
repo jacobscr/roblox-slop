@@ -397,7 +397,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		stamp.Visible = false
 
 		portrait.setDark(true, 0)
-		task.spawn(portrait.show, info.caught)
+		task.spawn(portrait.show, info.caught, nil)
 		subjectMotion.Scale = 0.8
 		Kit.move(subjectMotion, if rare then SUSPENSE_RARE else SUSPENSE, Enum.EasingStyle.Quad, { Scale = 0.95 })
 		dim.BackgroundTransparency = 1

@@ -119,7 +119,7 @@ function State.start()
 		while profile == nil do
 			local reply = Request.call("Data.Request")
 			if reply.ok and type(reply.profile) == "table" then
-				profile = reply.profile
+				profile = reply.profile :: any
 				cachedStats = nil
 				-- For every key the last sync is at least as new as the snapshot.
 				local late = pendingSync

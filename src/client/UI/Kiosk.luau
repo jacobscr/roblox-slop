@@ -71,7 +71,7 @@ local function showTab(tab: Tab)
 end
 
 local function distanceTo(position: Vector3): number
-	local character = Players.LocalPlayer.Character
+	local character = (Players.LocalPlayer :: Player).Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	return if root and root:IsA("BasePart") then (root.Position - position).Magnitude else math.huge
 end

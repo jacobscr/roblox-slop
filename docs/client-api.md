@@ -113,7 +113,8 @@ Schritt 0 und 6 im Guide: Pfeil weg. Text ist `Strings.get(GuideController.getTe
 5. **Enthüllungskarte** aus `CatchController.result`. Groß bei `isNew` oder ab legendär, sonst nur eine kleine Zeile. Die Karte darf die Eingabe nur sperren, wenn sie `setMenuOpen` nutzt.
 6. **Menüs** melden sich mit `InputController.setMenuOpen` an und ab. Panel-Hintergrund `InputSink = All`.
 7. **Tutorial:** Pip und Pfeil aus `GuideController`.
-8. **Prompts:** `Star Map`, `Sell`, `Upgrade`, `Alien Book`, `Odds` über `ProximityPrompt.Triggered` öffnen.
+8. **Prompts:** `Star Map`, `Sell`, `Upgrade`, `Alien Book`, `Odds` über `ProximityPrompt.Triggered` öffnen (`UI/Prompts`). Gezeichnet werden alle Hinweise von `UI/PromptView`:
+   Der Client stellt jeden `ProximityPrompt` auf `Custom`, sichtbare stehen untereinander über dem ersten. Neue Prompts brauchen nur `ActionText` und Tasten.
 
 ## 7. Erwartungen an Welt, Server und Config
 

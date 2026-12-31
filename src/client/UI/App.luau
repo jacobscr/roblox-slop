@@ -23,6 +23,7 @@ local Loading = require(script.Parent.Loading)
 local Odds = require(script.Parent.Odds)
 local PipGuide = require(script.Parent.PipGuide)
 local Prompts = require(script.Parent.Prompts)
+local PromptView = require(script.Parent.PromptView)
 local RevealCard = require(script.Parent.RevealCard)
 local Toasts = require(script.Parent.Toasts)
 local TravelFade = require(script.Parent.TravelFade)
@@ -42,6 +43,7 @@ local PARTS: { { name: string, start: () -> () } } = {
 	{ name = "Kiosk", start = Kiosk.start },
 	{ name = "Odds", start = Odds.start },
 	{ name = "Prompts", start = Prompts.start },
+	{ name = "PromptView", start = PromptView.start },
 	{ name = "CatchView", start = CatchView.start },
 }
 
@@ -164,7 +166,7 @@ local PREVIEWS: { [string]: () -> () } = {
 	end,
 	announce = function()
 		local alien = sample("legendary")
-		State.announced:Fire({ player = Players.LocalPlayer.DisplayName, alien = alien.id, rarity = alien.rarity, z = "normal" })
+		State.announced:Fire({ player = (Players.LocalPlayer :: Player).DisplayName, alien = alien.id, rarity = alien.rarity, z = "normal" })
 	end,
 	travel = function()
 		TravelFade.out()
@@ -191,7 +193,7 @@ end
 
 -- Clearing the attribute afterwards lets the same name be asked for twice in a row.
 local function listenForPreviews()
-	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local playerGui = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 	playerGui:GetAttributeChangedSignal(PREVIEW_ATTRIBUTE):Connect(function()
 		local name = playerGui:GetAttribute(PREVIEW_ATTRIBUTE)
 		if type(name) == "string" then

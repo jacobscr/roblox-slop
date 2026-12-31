@@ -882,7 +882,7 @@ function AlienBuilder.animate(model: Model, motion: Types.MotionId): Animation
 			end
 			frames[index] = root * (offset.Rotation + offset.Position * stretch)
 		end
-		Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+		Workspace:BulkMoveTo(parts :: { any }, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 
 	player = { update = update }

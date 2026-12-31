@@ -22,7 +22,7 @@ local POLL_SECONDS = 0.15
 local BUDDY_EVERY = 7 -- polls, about once per second
 local LEAVE_MARGIN = 4 -- studs; must stay below Economy.catch.spotSlack of the server
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 
 local SpotController = {}
 

@@ -149,7 +149,7 @@ function CatchSim.evaluate(plan: Types.Plan, inputs: { number }): Types.CatchRes
 	if count > Economy.catch.maxInputs then
 		return invalid(plan)
 	end
-	local toggles: { number } = table.create(count)
+	local toggles = table.create(count) :: { number }
 	local previous = 0
 	for index = 1, count do
 		local value: any = inputs[index]

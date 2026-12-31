@@ -62,12 +62,12 @@ function AlienModels.build(look: any, options: BuildOptions): Built
 	if loaded then
 		local good, result = pcall(loaded.build, look, options)
 		if good and typeof(result) == "Instance" and result:IsA("Model") then
-			model = result
+			model = result :: any
 		else
 			warn(`[StarPals] AlienBuilder.build failed: {tostring(result)}`)
 		end
 	end
-	local final = model or fallbackModel(look)
+	local final: Model = if model then model else fallbackModel(look)
 	for _, descendant in final:GetDescendants() do
 		if descendant:IsA("BasePart") then
 			descendant.Anchored = true

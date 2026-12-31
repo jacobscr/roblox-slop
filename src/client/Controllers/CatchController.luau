@@ -87,7 +87,7 @@ local MAX_EARLY_WAIT = 5
 local AUTO_REST_MIN = 0.8
 local AUTO_REST_MAX = 6
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 
 local CatchController = {}
 

@@ -28,7 +28,7 @@ local SIDE_OFFSET = 6
 local VIEW_DISTANCE = 120
 local WHITE = Color3.new(1, 1, 1)
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 
 local RemoteCatchController = {}
 

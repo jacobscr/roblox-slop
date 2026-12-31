@@ -27,7 +27,7 @@ local MOVES_FULL: { [string]: boolean } = { profile = true, site = true, backpac
 local POLL_SECONDS = 0.3
 local REPORT_EVERY = 1.5 -- repeat, in case the server measured the distance a moment too early
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 
 local GuideController = {}
 

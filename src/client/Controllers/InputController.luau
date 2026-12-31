@@ -23,7 +23,7 @@ type Source = "mouse" | "keys" | "ui"
 
 local CATCH_PRIORITY = 2000 -- above the default player scripts, value from the Roblox docs
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 
 local InputController = {}
 

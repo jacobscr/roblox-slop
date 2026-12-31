@@ -21,12 +21,14 @@ Zuletzt aktualisiert: 31.12.2026, 19:45 (Wien), von Jacobs PC (Etappe 2, Welt no
 - **Vergleich `GenerationService` (ein Alien):** 17 Sekunden, 3.866 Dreiecke, glatter Körper, aber leeres Gesicht und ein einziges Teil (kein Blinzeln,
   keine Farbvarianten). Ergebnis nur als Bild behalten (`docs/bilder/vergleich-generiert.jpg`).
 
-**Offen aus Etappe 1:** Strict-Fehler im Fenster „Skriptanalyse“ (braucht einen Menschen am PC oder eine Bildschirm-Übernahme).
+**Skriptanalyse (31.12.2026, 19:49):** 0 Fehler, 82 Warnungen, alles Typhinweise, 9 davon im LihFolk-Code. Die in eigenen Dateien sind bearbeitet,
+aber noch nicht neu gezählt.
 
 ## Etappe 2: Erster spielbarer Durchlauf auf Bubble Meadow (Welt noch in Arbeit)
 - **Server und Client laufen zusammen.** Testplan `docs/test-plan-server.md`: alle ausgeführten Schritte bestanden, Ergebnisse in `docs/testergebnisse.md`.
 - **Neuer Spieler im Playtest:** landen, fangen, verkaufen, nächster Beamer nach 76 bis 90 s (vom Testskript gespielt), nach erneutem Beitritt ist alles da.
-  Verkauf und Kauf gehen dabei direkt über die Remotes, nicht über einen echten Knopfdruck.
+  Verkauf und Kauf gehen dabei direkt über die Remotes. Einmal von Hand geprüft: Taste E und F, Klick und Tipp (Handy-Ansicht) auf die Hinweise,
+  „All 3“ verkaufen, Beamer kaufen, schließen.
 - **Fang über den echten Client:** alle sechs Seltenheiten und eine Flucht bestanden, mit der gestuften Enthüllung.
 - **Oberfläche** (`src/client/UI`): HUD, Fang-Anzeige, Enthüllungskarte, Toasts, Kiosk, Chancen, Leckerli-Wahl, Pip mit Pfeil, Reiseblende.
   Kritik: 5,0, dann roh 8,1, dann 8,5 (ein Prüfer). Die zehn Punkte der letzten Runde sind eingebaut, aber nicht neu bewertet.
@@ -40,7 +42,7 @@ Zuletzt aktualisiert: 31.12.2026, 19:45 (Wien), von Jacobs PC (Etappe 2, Welt no
 - 5. Feinschliff: eigene Symbole statt Emojis, Leistung auf echten Handys.
 
 ## Wartet auf Jacob
-- Nichts Dringendes. Hilfreich: ein Foto des Fensters „Skriptanalyse“ in Studio, und einmal selbst spielen (Fühlt sich das Fangen gut an?).
+- Nichts Dringendes. Hilfreich: einmal selbst spielen (Fühlt sich das Fangen gut an?).
 - Später eine gesammelte Frage zu weiteren Uploads (Himmel der drei anderen Orte, eigene Symbole). Aus dem LihFolk-Pack wird nichts hochgeladen.
 
 ## Nicht geprüft

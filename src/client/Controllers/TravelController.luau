@@ -26,7 +26,7 @@ local ARRIVE_RADIUS = 250 -- studs around the site origin; sites are 3000 apart
 local CAMERA_DISTANCE = 12.5
 local CAMERA_PITCH = math.rad(-5) -- docs/welt/README.md, section 9
 
-local localPlayer = Players.LocalPlayer
+local localPlayer = Players.LocalPlayer :: Player
 
 local TravelController = {}
 

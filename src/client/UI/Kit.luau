@@ -188,7 +188,7 @@ function Kit.screen(name: string, order: number, insets: Enum.ScreenInsets?): Sc
 	gui.ScreenInsets = insets or Enum.ScreenInsets.CoreUISafeInsets
 	gui.SafeAreaCompatibility = Enum.SafeAreaCompatibility.None
 	gui.DisplayOrder = order
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 	if reference == nil and gui.ScreenInsets == Enum.ScreenInsets.CoreUISafeInsets then
 		reference = gui
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshScale)

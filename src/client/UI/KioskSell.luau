@@ -241,7 +241,7 @@ local function newRow(parent: Instance, order: number): Row
 		note = note,
 		one = button("SellOne", BUTTON_WIDTH + 20, false),
 		all = button("SellGroup", 8, true),
-		group = nil,
+		group = nil :: Group?,
 	}
 	return row
 end

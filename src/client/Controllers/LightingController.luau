@@ -49,10 +49,10 @@ local blendId = 0
 local activeTweens: { Tween } = {}
 local mood: Mood = { site = Sites.startSite, night = false, weather = nil, aurora = 0 }
 
-local function own<T>(className: string, name: string): T
+local function own(className: string, name: string): any
 	local instance = Instance.new(className :: any)
 	instance.Name = name
-	return (instance :: any) :: T
+	return instance
 end
 
 local function createChildren()
@@ -70,7 +70,8 @@ local function createChildren()
 	atmosphere = own("Atmosphere", "StarPalsAtmosphere")
 	bloom = own("BloomEffect", "StarPalsBloom")
 	colorCorrection = own("ColorCorrectionEffect", "StarPalsColor")
-	sky = own("Sky", "StarPalsSky")
+	local newSky: Sky = own("Sky", "StarPalsSky")
+	sky = newSky
 	sky.SunAngularSize = 9
 	sky.MoonAngularSize = 0
 	atmosphere.Parent = Lighting

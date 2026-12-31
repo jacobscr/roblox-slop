@@ -7,6 +7,11 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **`haze` über 0 malt einen grauen Balken über einen eigenen Himmel.** Horizontfarben gehören ins Himmelsbild, `haze` und `glare` bleiben 0.
 - **`UITextSizeConstraint` zählt echte Pixel nach `UIScale`.** Text mit Grenze bleibt am großen Bildschirm klein, die Grenze muss mitwachsen.
   Nur Titel und Beschriftungen anfassen, nicht die Symbole daneben, sonst schrumpft das X zum Schließen.
+- **`screen_capture` zeigt keine `BillboardGui` mit `AlwaysOnTop`** und keine Roblox-eigenen Hinweise. Dafür das Studio-Fenster im Hintergrund
+  aufnehmen (`app_screenshot`), dort ist alles zu sehen, auch die Handy-Ansicht.
+- **Skriptanalyse selbst lesen:** Bildschirm übernehmen, Fenster → Script → Skriptanalyse, Trennlinie hochziehen, blättern, wieder schließen.
+  Dauert zwei Minuten. Danach Bildschirm sofort freigeben.
+- **`ProximityPrompt`s an einem Platz überdecken sich.** Eigene Darstellung (`Style = Custom`, `UI/PromptView`) mit einer gemeinsamen Liste.
 - **Zusammengehörige Tests in einem Aufruf starten.** `newplayer2` allein bekommt ein neues Testprofil und scheitert dann zu Recht.
 - **Lange Uploads in kleine Portionen teilen.** Ein Zeitlimit brach mitten in einem Bild ab, danach war unklar, ob es schon oben ist.
 - **Selbst gemalte Bilder brauchen im laufenden Spiel eine Erlaubnis.** `EditableImage` geht im Bearbeitungsmodus sofort, im Playtest und im
