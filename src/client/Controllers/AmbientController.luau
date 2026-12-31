@@ -46,7 +46,7 @@ local LIFE: { [string]: SiteLife } = {
 }
 
 local SCAN_SECONDS = 0.5
-local SITE_RADIUS = 260 -- farther from the site origin nothing runs
+local SITE_RADIUS = 470 -- farther from the site origin nothing runs
 local LOW_LEVEL = 3 -- graphics levels 1..3 get half of everything
 local SLOW_FRAME, FAST_FRAME = 1 / 35, 1 / 45 -- "Automatic" does not tell its level, slow frames do
 

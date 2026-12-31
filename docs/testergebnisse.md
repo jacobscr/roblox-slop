@@ -118,3 +118,19 @@ Playtest in Studio (Speichertest) am 31.12.2026, ausgeführt mit `python tools/s
 
 **Nicht geprüft:** ein echtes Gamepad (Studio meldet simulierte Pad-Tasten als Tastatur: Öffnen mit Steuerkreuz und Schließen mit B sind offen),
 Kumpel-Bonus und Banner mit einem echten zweiten Spieler, echtes Handy, Musik (es gibt noch kein Lied).
+
+## Etappe 4.1: Graubau, Laufzeiten (31.12.2026)
+
+`python tools/walk.py`, Testfiguren mit 16 Studs/s auf dem Server, kein echter Spieler.
+
+| Strecke | Plan | Gemessen |
+|---|---|---|
+| Candy Loop, ganze Runde | 68 s | 68,4 s |
+| Spawn → Pinwheel Field (Rand der Fangstelle) | 13,8 s | 12,4 s |
+| Spawn → Eingang der Grotte | 25 s | 24,5 s |
+| Spawn → Mushroom Ring | 28 s | 26,9 s |
+| Kiosk → Leuchtturm | 17 s | 15,6 s |
+| Südrand → Nordrand | 38 s (Luftlinie) | 37,8 s |
+
+Alle Wege aus `MeadowPlan.PATHS` außer den fünf Trittstein-Wegen, dazu Perlenbrücke, Trittsteine vor dem Fall, Grotte und die zwei Hängebrücken: nie
+hängen geblieben, kein Sprung nötig. Zwölf Randproben: jedes Mal gestoppt.

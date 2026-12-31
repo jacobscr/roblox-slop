@@ -1,12 +1,16 @@
 --!strict
--- Bubble Meadow, the start site. All numbers come from docs/welt/pompom_meadow.md; the pieces are in Kit.
+-- Bubble Meadow, the start site: the village in the middle (docs/welt/pompom_meadow.md) and five quarters around it
+-- (docs/welt/pompom_meadow_gross.md, numbers in MeadowPlan). The pieces are in Kit and Big.
 -- Edit mode only: require(folder.pompom_meadow).build({ stage = "blockout" }) or { stage = "full" }.
--- Rebuilds Workspace.World.pompom_meadow and its terrain box (x, z -160..160, y -48..48) from scratch.
+-- Rebuilds Workspace.World.pompom_meadow and its terrain box (x, z -360..360, y -48..96) from scratch.
 -- Same seed, same result. Compass angles below: 0 = north (-Z), 90 = east (+X).
 
 local CollectionService = game:GetService("CollectionService")
 
+local Big = require(script.Parent.Big)
 local Kit = require(script.Parent.Kit)
+local MeadowOutskirts = require(script.Parent.MeadowOutskirts)
+local Plan = require(script.Parent.MeadowPlan)
 
 type Context = Kit.Context
 type Palette = Kit.Palette
@@ -22,11 +26,9 @@ local rgb = Color3.fromRGB
 local SITE_ID = "pompom_meadow"
 local ORIGIN = Vector3.zero
 local SEED = 11
-local DISC_Y = -38
+local DISC_Y = Plan.DISC_Y
 
-local GRASS = rgb(110, 214, 190)
 local SHADOW_GRASS = rgb(78, 184, 170)
-local PATH_SAND = rgb(248, 220, 184)
 local PATH_EDGE = rgb(232, 190, 160)
 local STONE = rgb(204, 176, 220)
 local PINK = rgb(255, 158, 178)
@@ -44,55 +46,12 @@ local LAMP = rgb(255, 190, 214)
 local LAMP_NIGHT = rgb(200, 110, 150)
 local RASPBERRY = rgb(214, 84, 130)
 
-local BORDER: { Kit.BorderPoint } = {
-	{ x = -30, z = -108, kind = "PompomHill", top = 20 },
-	{ x = 30, z = -110, kind = "PompomHill", top = 12 },
-	{ x = 74, z = -92, kind = "PompomHill", top = 14 },
-	{ x = 104, z = -50, kind = "CloudEdge", top = -34 },
-	{ x = 110, z = 0, kind = "CloudEdge", top = -34 },
-	{ x = 100, z = 48, kind = "PompomHill", top = 16 },
-	{ x = 66, z = 92, kind = "PompomHill", top = 16 },
-	{ x = 20, z = 108, kind = "RoundRocks", top = 12 },
-	{ x = -36, z = 106, kind = "RoundRocks", top = 12 },
-	{ x = -82, z = 84, kind = "PompomHill", top = 12 },
-	{ x = -108, z = 30, kind = "PompomHill", top = 22 },
-	{ x = -102, z = -36, kind = "PompomHill", top = 14 },
-	{ x = -72, z = -86, kind = "PompomHill", top = 24 },
-}
+local BORDER, PATHS, TERRAIN = Plan.BORDER, Plan.PATHS, Plan.TERRAIN
 
 local v2 = Vector2.new
-local PATHS: { Kit.Path } = {
-	{ name = "Main", width = 10, points = { v2(0, 78), v2(4, 54), v2(10, 30), v2(12, 0), v2(13.4, -24), v2(15, -49) } },
-	{ name = "KioskArm", width = 8, points = { v2(5, 52), v2(28, 52) } },
-	{ name = "PadArm", width = 8, points = { v2(0, 72), v2(-24, 62), v2(-42, 37) } },
-	{ name = "PondArm", width = 8, points = { v2(12, 4), v2(27, -9), v2(41, -16) } },
-	{ name = "BookArm", width = 6, stones = true, points = { v2(24, 59), v2(36, 63), v2(54, 52) } },
-	{ name = "NookArm", width = 6, stones = true, points = { v2(12, -4), v2(-20, -22), v2(-57, -42) } },
-}
 -- None at the arms to the kiosk and the pad: there they would stand in front of what they lead to.
 local LAMPS =
-	{ v2(9.7, 65.4), v2(18, 31), v2(4.5, 14), v2(26, 2.5), v2(6, -24), v2(29.5, -19), v2(-20, -15), v2(-44, -29) }
-
-local TERRAIN: Kit.TerrainSpec = {
-	base = 0,
-	discY = DISC_Y,
-	seed = SEED,
-	shapes = {
-		{ kind = "mound", x = 16, z = -66, rx = 40, rz = 40, height = 7 },
-		{ kind = "mound", x = -62, z = -46, rx = 34, rz = 34, height = 5 },
-		{ kind = "mound", x = -72, z = 14, rx = 26, rz = 26, height = 3 },
-		{ kind = "plateau", x = 62, z = -22, rx = 13, rz = 13, top = -2, edge = 6 },
-		{ kind = "plateau", x = -50, z = 22, rx = 15, rz = 15, top = 0, edge = 6 }, -- landing pad
-		-- The main path climbs the tree hill in one even slope, so that its flat plates fit.
-		{ kind = "ramp", x1 = 13.3, z1 = -24, y1 = 0, x2 = 14.7, z2 = -46, y2 = 3.7, width = 12 },
-	},
-	border = BORDER,
-	slots = {
-		ground = { slot = 23, material = Enum.Material.Grass, variant = "SP_MeadowLawn", studsPerTile = 14, color = GRASS },
-		path = { slot = 24, material = Enum.Material.Sand, variant = "SP_MeadowPath", studsPerTile = 20, color = PATH_SAND },
-		slope = { slot = 25, material = Enum.Material.Limestone, variant = "SP_MeadowCliff", studsPerTile = 34, color = STONE },
-	},
-}
+	{ v2(9.7, 65.4), v2(18, 31), v2(4.5, 14), v2(26, 12), v2(6, -24), v2(29.5, -19), v2(-20, -15), v2(-44, -29) }
 
 local FLOWERS: Kit.SpotSpec = {
 	id = "meadow_flowers",
@@ -187,8 +146,8 @@ local LAWNS: { Lawn } = {
 	},
 	{
 		name = "LawnEast",
-		x = 82,
-		z = 12,
+		x = 56,
+		z = 23,
 		pieces = {
 			{ template = "T_PompomTree", dx = 1, dz = -1, scale = 0.8, palette = LILAC_TREE },
 			{ template = "T_PompomTreeTall", dx = 6.5, dz = 3.5, scale = 0.6, palette = LILAC_TREE },
@@ -325,84 +284,32 @@ local BUBBLES: { Kit.Bubble } = { -- never two at the same place, all within 10 
 }
 local BUBBLES_LOW, BUBBLES_HIGH = 3, 28
 
-local EDGE_TREES: Kit.EdgeGroups = {
-	template = "T_PompomTree",
-	alternate = "T_PompomTreeTall",
-	count = 9,
-	lowTop = 14,
-	low = { 1.6, 1.15, 0.8 },
-	high = { 1, 0.85, 0.7 },
-	from = 4,
-	to = 16,
-	palettes = TREES,
-}
-type EdgeDecor = { kind: string, spacing: number, layers: { Kit.EdgeLayer } }
-local EDGES: { EdgeDecor } = {
-	{
-		kind = "PompomHill",
-		spacing = 32,
-		layers = {
-			{ template = "T_PuffBush", perCluster = 1, scaleMin = 1.2, scaleMax = 1.7, from = -6, to = 6, palettes = BUSHES },
-			{ template = "T_PuffBushPlain", perCluster = 1, scaleMin = 0.8, scaleMax = 1.1, from = -6, to = 6, palettes = BUSHES },
-			{ template = "T_GrassTuft", perCluster = 2, scaleMin = 1.2, scaleMax = 1.8, from = -8, to = 4, palettes = GRASSES },
-		},
-	},
-	{
-		kind = "CloudEdge", -- low, the view over the clouds stays free
-		spacing = 14,
-		layers = {
-			{ template = "T_RoundRock", perCluster = 1, scaleMin = 0.6, scaleMax = 0.9, from = 0, to = 3, palettes = ROCKS },
-			{ template = "T_LoopFlower", perCluster = 2, scaleMin = 0.8, scaleMax = 1.1, from = -4, to = 1, palettes = FLOWERS_MIXED },
-			{ template = "T_GrassTuft", perCluster = 2, scaleMin = 1.2, scaleMax = 1.8, from = -5, to = 2, palettes = GRASSES },
-		},
-	},
-	{
-		kind = "RoundRocks",
-		spacing = 17,
-		layers = {
-			{ template = "T_RoundRock", perCluster = 1, scaleMin = 1.6, scaleMax = 2.4, from = 1, to = 9, palettes = ROCKS },
-			{ template = "T_RoundRock", perCluster = 2, scaleMin = 0.6, scaleMax = 1, from = -3, to = 4, palettes = ROCKS },
-			{ template = "T_GrassTuft", perCluster = 2, scaleMin = 1.2, scaleMax = 1.8, from = -6, to = 4, palettes = GRASSES },
-		},
-	},
-}
-
--- Only where the border hills leave them room; behind the south and north-east rim nobody would see one.
-local HILLS: { Kit.Silhouette } = {
-	{ x = -330, y = -55, z = -330, diameter = 260 },
-	{ x = -90, y = -66, z = -430, diameter = 290 },
-	{ x = -430, y = -50, z = 40, diameter = 250 },
-}
 local HILL_COLOR = rgb(176, 190, 214)
 
 local CLOUD_COLORS = { rgb(255, 244, 240), rgb(255, 226, 226) }
-local CLOUDS: { Kit.Cloud } = {
-	{ x = 206, y = -20, z = -122 },
-	{ x = 328, y = -20, z = -82 },
-	{ x = 238, y = -20, z = 18 },
-	{ x = 345, y = -20, z = 96 },
-	{ x = 212, y = -20, z = 148 },
-}
-
 -- The haze may swallow the planet. Then lower this: distance and diameter shrink together.
 local SKY_SCALE = 1
-local PLANET_CENTER = Vector3.new(433, 270, -606)
-local PLANET_DIAMETER = 130
+local PLANET_CENTER = Vector3.new(780, 486, -1090)
+local PLANET_DIAMETER = 234
 local PLANET_TILT = -22 -- +22 would show the ring edge-on from the meadow
 local PLANET_LOOK: Kit.PlanetLook = { ball = rgb(196, 170, 255), band = rgb(226, 208, 255), ring = rgb(255, 236, 206) }
 
 local AMBIENT_ZONES: { Kit.AmbientZone } = {
-	{ id = "meadow_wind", x = 0, y = 10, z = 0, radius = 160 },
+	{ id = "meadow_wind", x = 0, y = 10, z = 0, radius = 420 },
 	{ id = "pond_bubbles", x = 62, y = 0, z = -22, radius = 40 },
 	{ id = "flowers_hum", x = -13, y = 2, z = 36, radius = 25 },
 	{ id = "tree_snore", x = 16, y = 22, z = -58, radius = 45 },
 }
 
 local function newRules(): Rules
+	local spots = { FLOWERS, POND }
+	for _, spot in Plan.SPOTS do
+		table.insert(spots, spot)
+	end
 	return {
 		border = BORDER,
 		paths = PATHS,
-		spots = { FLOWERS, POND },
+		spots = spots,
 		circles = {
 			{ x = SPAWN.x, z = SPAWN.z, radius = 8 },
 			{ x = PAD.x, z = PAD.z, radius = 18 }, -- with the ramp
@@ -569,6 +476,13 @@ local function buildSwing(context: Context, model: Model, at: CFrame)
 	end
 end
 
+-- What the tree dreams. They make it the highest thing on the whole site.
+local DREAM_BUBBLES = {
+	{ at = Vector3.new(6, 84, -78), diameter = 8 },
+	{ at = Vector3.new(-2, 95, -90), diameter = 14 },
+	{ at = Vector3.new(-14, 111, -104), diameter = 24 },
+}
+
 local function buildTree(context: Context)
 	local at: CFrame = Kit.stand(context, "Landmark", TREE.x, TREE.y, TREE.z, TREE.yaw)
 	local model: Model = Kit.model(context.container, "Landmark")
@@ -601,6 +515,7 @@ local function buildTree(context: Context)
 	end
 	buildLanterns(context, model, at)
 	buildSwing(context, model, at)
+	Big.dreamBubbles(context, model, DREAM_BUBBLES, rgb(255, 206, 226))
 
 	local lamp = Kit.carrier(model, "CrownLight", at * CFrame.new(Vector3.new(0, 18, -12) * TREE_SCALE))
 	Kit.light(lamp, "Light", 36, 0.7, PINK)
@@ -731,15 +646,16 @@ local function groundContacts(context: Context)
 	end
 end
 
-local function buildBackdrop(context: Context, full: boolean)
+local FAR_DISC = 1300 -- radius of the clouds below everything
+
+local function buildBackdrop(context: Context)
 	local model: Model = Kit.backdropModel(context)
-	Kit.groundDisc(context, model, DISC_Y, Kit.mix(rgb(255, 214, 222), HAZE, 0.3))
-	if full then
-		Kit.silhouettes(context, model, HILLS, HILL_COLOR)
-		Kit.rimClouds(context, model, DISC_Y, { Kit.mix(CLOUD_COLORS[1], HAZE, 0.4), Kit.mix(CLOUD_COLORS[2], HAZE, 0.4) })
-		Kit.clouds(context, model, CLOUDS, CLOUD_COLORS)
-		Kit.ringPlanet(context, model, PLANET_CENTER * SKY_SCALE, PLANET_DIAMETER * SKY_SCALE, PLANET_TILT, PLANET_LOOK)
-	end
+	Kit.groundDisc(context, model, DISC_Y, Kit.mix(rgb(255, 214, 222), HAZE, 0.3), FAR_DISC)
+	Kit.silhouettes(context, model, Plan.FAR_HILLS, HILL_COLOR)
+	Kit.rimClouds(context, model, DISC_Y, { Kit.mix(CLOUD_COLORS[1], HAZE, 0.4), Kit.mix(CLOUD_COLORS[2], HAZE, 0.4) }, FAR_DISC)
+	Kit.clouds(context, model, Plan.CLOUDS, CLOUD_COLORS)
+	Big.farSea(context, model, Plan.FAR_SEA, Plan.COLORS.water, Plan.FAR_COAST, Kit.mix(HILL_COLOR, LIGHT_PINK, 0.35))
+	Kit.ringPlanet(context, model, PLANET_CENTER * SKY_SCALE, PLANET_DIAMETER * SKY_SCALE, PLANET_TILT, PLANET_LOOK)
 end
 
 local Site = {}
@@ -748,17 +664,18 @@ function Site.build(options: Options): Kit.Stats
 	local full = options.stage == "full"
 	local context: Context = Kit.begin(SITE_ID, ORIGIN)
 	local rules = newRules()
+	MeadowOutskirts.reserve(rules)
 	-- Every step has its own random numbers, so that a change in one never moves the pieces of another.
 	local function random(step: number): Random
 		return Random.new(SEED + step)
 	end
 
 	Kit.terrain(context, TERRAIN)
-	buildBackdrop(context, full)
+	buildBackdrop(context)
 
 	local geometry: Folder = Kit.folder(context.container, "Geometry")
 	local border: Folder = Kit.folder(geometry, "Border")
-	Kit.borderWalls(context, border, BORDER)
+	Kit.borderWalls(context, border, BORDER, -50, 130)
 	buildSpawn(context, Kit.folder(geometry, "Floors"))
 	local pathFolder: Folder = Kit.folder(geometry, "Paths")
 	Kit.paths(context, pathFolder, PATHS, TERRAIN.slots.path, PATH_EDGE, random(0))
@@ -786,11 +703,8 @@ function Site.build(options: Options): Kit.Stats
 		for index, group in GROUPS do
 			Kit.scatter(context, props, group, rules, random(10 + index))
 		end
-		Kit.edgeGroups(context, border, BORDER, "PompomHill", EDGE_TREES, rules, random(6))
-		for index, edge in EDGES do
-			Kit.edge(context, border, BORDER, edge.kind, edge.spacing, edge.layers, rules, random(40 + index))
-		end
 	end
+	MeadowOutskirts.build(context, geometry, spots, rules, random)
 	return Kit.stats(context)
 end
 

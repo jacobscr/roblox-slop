@@ -8,6 +8,8 @@ import sys
 
 from sync import ROOT, Studio, push, read
 
+PARTS = {"pompom_meadow": ("Big", "MeadowPlan", "MeadowOutskirts")}  # modules a site needs besides Kit
+
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -17,11 +19,15 @@ def main() -> None:
     try:
         files = [
             {"path": ["ServerStorage", "StarPalsWorld", name], "class": "ModuleScript", "source": read(ROOT / "world" / f"{name}.luau")}
-            for name in ("Kit", site)
+            for name in ("Kit", *PARTS.get(site, ()), site)
         ]
         push(studio, files, [])
         # A clone is required fresh, so changed sources take effect.
         print(studio.run(f"""
+for _, module in game.ServerStorage.StarPalsWorld:GetChildren() do
+	local _, problem = loadstring(module.Source)
+	if problem then return "BUILD FAILED\\n" .. module.Name .. ": " .. problem end
+end
 local copy = game.ServerStorage.StarPalsWorld:Clone()
 copy.Name = "StarPalsWorldRun"
 copy.Parent = game.ServerStorage

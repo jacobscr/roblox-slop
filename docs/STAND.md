@@ -1,6 +1,6 @@
 # Stand
 
-Zuletzt aktualisiert: 31.12.2026, 21:45 (Wien), von Jacobs PC (Etappe 3a fertig).
+Zuletzt aktualisiert: 31.12.2026, 22:00 (Wien), von Jacobs PC (Etappe 4.1 fertig).
 
 ## Fertig
 - Recherche: Fisch und Fangmechanik, UI-Regeln, KI-Arbeitsweise, @momentumcash, Geräte-Inventar (`docs/recherche/`).
@@ -54,9 +54,20 @@ aber noch nicht neu gezählt.
   Sprechblase und Herz in den Detailfenstern sind noch Emojis.
 - **Bilder:** `docs/bilder/ui-buch`, `ui-rucksack`, `ui-sternkarte`, `ui-aufgaben`, `ui-einstellungen`, `ui-reise`, `ui-hud-handy`, `ui-buch-handy`.
 
+## Etappe 4.1: Graubau der großen Bubble Meadow (fertig)
+- 600 x 600 Studs, sechs Viertel, sechs Fangstellen, Wasser, Wasserfall, begehbare Grotte, alle Wege, Landmarken und Spielzeug als Klötze am Platz.
+  Zahlen in `world/MeadowPlan.luau`, Bausteine in `world/Big.luau`, Aufbau in `world/MeadowOutskirts.luau`. Das Dorf ist das aus Etappe 2.
+- **Im Playtest geprüft** (`python tools/walk.py`, Testfiguren): 15 Wege, 5 lange Strecken, Brücke, Grotte und Kronenweg ohne Hängenbleiben, zwölf
+  Randproben dicht. Zeiten in `docs/testergebnisse.md`.
+- **Sichtlinien** per Strahl von 16 Punkten: Krone überall frei außer am Hollow Stump (Baumhäuser davor), dort sieht man die Traumblasen. Baumkronen
+  zählt die Messung womöglich nicht mit, die Bilder zeigen den Baum frei.
+- **Bilder:** `docs/bilder/gross-1` bis `gross-5`. Prüfbilder ohne Playtest: `python tools/edit_shots.py ORDNER`.
+- 879.682 Dreiecke am ganzen Ort, je Ausschnitt noch nicht gemessen. Das Dorf ist noch nicht auf 200.000 gesenkt.
+- **Noch ohne Funktion:** Spielzeug, neue Fangstellen, Verkaufsroboter, Bewohner.
+
 ## Danach
-- **Etappe 4: Bubble Meadow groß und lebendig** (600 x 600 Studs, `docs/welt/pompom_meadow_gross.md` im Branch des Kopfes): Graubau, neue Systeme
-  einbauen, Viertel für Viertel, ganzer Durchlauf.
+- **Etappe 4: Bubble Meadow groß und lebendig** (`docs/welt/pompom_meadow_gross.md`): 4.2 neue Systeme einbauen, 4.3 Viertel für Viertel,
+  4.4 ganzer Durchlauf. Die neuen Cloud-Systeme sind im Repo, aber noch nicht verdrahtet; 23 ihrer Prüfungen schlagen in Studio noch fehl.
 - Die Entwürfe der drei anderen Orte bleiben liegen und werden später größer gebaut. `Workspace.World.pompom_dunes` ist nur ein Gerüst für Reisetests.
 
 ## Wartet auf Jacob
