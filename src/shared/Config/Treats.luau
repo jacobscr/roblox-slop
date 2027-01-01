@@ -9,7 +9,7 @@ local rgb = Color3.fromRGB
 local list: { Types.TreatDef } = {
 	{
 		id = "speedy_snack",
-		name = "Speedy Snack",
+		name = "Scent Bar",
 		blurb = "Aliens come twice as fast.",
 		price = 10,
 		luck = 0,
@@ -18,7 +18,7 @@ local list: { Types.TreatDef } = {
 	},
 	{
 		id = "star_candy",
-		name = "Star Candy",
+		name = "Honey Drops",
 		blurb = "+20% luck for one catch.",
 		price = 10,
 		luck = 0.2,

@@ -18,12 +18,12 @@ local list: { Types.GearLine } = {
 		-- all the time. The six numbers and the drain in Rarities are solved together (docs/TECHNIK.md section 13):
 		-- do not change one alone, run tools/pacing_sim.py and the CatchSim spec.
 		tiers = {
-			{ tier = 0, name = "Pocket Light", price = 0, color = rgb(255, 244, 200), power = 1.0, grace = 0.40, drainMult = 1.0 },
-			{ tier = 1, name = "Glow Stick", price = 60, color = rgb(150, 240, 160), power = 1.1, grace = 0.44, drainMult = 1.18 },
-			{ tier = 2, name = "Bubble Beam", price = 500, color = rgb(120, 220, 255), power = 1.2, grace = 0.48, drainMult = 1.36 },
-			{ tier = 3, name = "Heart Beam", price = 3000, color = rgb(255, 140, 190), power = 1.35, grace = 0.52, drainMult = 1.67 },
-			{ tier = 4, name = "Prism Beam", price = 36000, color = rgb(180, 130, 255), power = 1.55, grace = 0.56, drainMult = 1.82 },
-			{ tier = 5, name = "Star Beam", price = 110000, color = rgb(255, 205, 80), power = 1.8, grace = 0.60, drainMult = 2.21 },
+			{ tier = 0, name = "Can Lamp", price = 0, color = rgb(255, 244, 200), power = 1.0, grace = 0.40, drainMult = 1.0 },
+			{ tier = 1, name = "Hand Lamp", price = 60, color = rgb(150, 240, 160), power = 1.1, grace = 0.44, drainMult = 1.18 },
+			{ tier = 2, name = "Shutter Lamp", price = 500, color = rgb(120, 220, 255), power = 1.2, grace = 0.48, drainMult = 1.36 },
+			{ tier = 3, name = "Ring Lamp", price = 3000, color = rgb(255, 140, 190), power = 1.35, grace = 0.52, drainMult = 1.67 },
+			{ tier = 4, name = "Tri-Arm Lamp", price = 36000, color = rgb(180, 130, 255), power = 1.55, grace = 0.56, drainMult = 1.82 },
+			{ tier = 5, name = "Heliograph", price = 110000, color = rgb(255, 205, 80), power = 1.8, grace = 0.60, drainMult = 2.21 },
 		},
 	},
 	{
@@ -34,11 +34,11 @@ local list: { Types.GearLine } = {
 		-- luck is added to total luck, lureSpeed is the share of lure time removed
 		tiers = {
 			{ tier = 0, name = "Tin Dish", price = 0, color = rgb(200, 206, 216), luck = 0, lureSpeed = 0 },
-			{ tier = 1, name = "Beep Box", price = 250, color = rgb(150, 240, 160), luck = 0.15, lureSpeed = 0.10 },
-			{ tier = 2, name = "Radar Buddy", price = 1200, color = rgb(120, 220, 255), luck = 0.35, lureSpeed = 0.20 },
-			{ tier = 3, name = "Comet Radar", price = 7500, color = rgb(255, 140, 190), luck = 0.60, lureSpeed = 0.30 },
-			{ tier = 4, name = "Crystal Radar", price = 45000, color = rgb(180, 130, 255), luck = 1.0, lureSpeed = 0.45 },
-			{ tier = 5, name = "Galaxy Radar", price = 160000, color = rgb(255, 205, 80), luck = 1.5, lureSpeed = 0.60 },
+			{ tier = 1, name = "Signal Box", price = 250, color = rgb(150, 240, 160), luck = 0.15, lureSpeed = 0.10 },
+			{ tier = 2, name = "Yagi Scanner", price = 1200, color = rgb(120, 220, 255), luck = 0.35, lureSpeed = 0.20 },
+			{ tier = 3, name = "Sweep Radar", price = 7500, color = rgb(255, 140, 190), luck = 0.60, lureSpeed = 0.30 },
+			{ tier = 4, name = "Deep Dish", price = 45000, color = rgb(180, 130, 255), luck = 1.0, lureSpeed = 0.45 },
+			{ tier = 5, name = "Gimbal Array", price = 160000, color = rgb(255, 205, 80), luck = 1.5, lureSpeed = 0.60 },
 		},
 	},
 	{
@@ -47,12 +47,12 @@ local list: { Types.GearLine } = {
 		blurb = "Room for more aliens.",
 		maxTier = 5,
 		tiers = {
-			{ tier = 0, name = "Small Pouch", price = 0, color = rgb(214, 180, 140), capacity = 15 },
+			{ tier = 0, name = "Patched Sack", price = 0, color = rgb(214, 180, 140), capacity = 15 },
 			{ tier = 1, name = "Day Pack", price = 100, color = rgb(150, 240, 160), capacity = 25 },
-			{ tier = 2, name = "Puffy Pack", price = 800, color = rgb(120, 220, 255), capacity = 40 },
-			{ tier = 3, name = "Rover Pack", price = 4500, color = rgb(255, 140, 190), capacity = 60 },
-			{ tier = 4, name = "Orbit Pack", price = 38000, color = rgb(180, 130, 255), capacity = 90 },
-			{ tier = 5, name = "Galaxy Pack", price = 80000, color = rgb(255, 205, 80), capacity = 150 },
+			{ tier = 2, name = "Frame Pack", price = 800, color = rgb(120, 220, 255), capacity = 40 },
+			{ tier = 3, name = "Porthole Pack", price = 4500, color = rgb(255, 140, 190), capacity = 60 },
+			{ tier = 4, name = "Carousel Pack", price = 38000, color = rgb(180, 130, 255), capacity = 90 },
+			{ tier = 5, name = "Biosphere Pack", price = 80000, color = rgb(255, 205, 80), capacity = 150 },
 		},
 	},
 	{
@@ -61,10 +61,10 @@ local list: { Types.GearLine } = {
 		blurb = "Flies you to new places.",
 		maxTier = 3,
 		tiers = {
-			{ tier = 0, name = "Little Hopper", price = 0, color = rgb(230, 234, 242), site = "pompom_meadow" },
-			{ tier = 1, name = "Dune Skipper", price = 750, color = rgb(255, 150, 170), site = "pompom_dunes" },
-			{ tier = 2, name = "Star Jumper", price = 6500, color = rgb(170, 130, 255), site = "glimmer_hollow" },
-			{ tier = 3, name = "Aurora Express", price = 32000, color = rgb(110, 240, 200), site = "glimmer_lake" },
+			{ tier = 0, name = "Hopper", price = 0, color = rgb(230, 234, 242), site = "pompom_meadow" },
+			{ tier = 1, name = "Scout", price = 750, color = rgb(255, 150, 170), site = "pompom_dunes" },
+			{ tier = 2, name = "Ranger", price = 6500, color = rgb(170, 130, 255), site = "glimmer_hollow" },
+			{ tier = 3, name = "Ring Cruiser", price = 32000, color = rgb(110, 240, 200), site = "glimmer_lake" },
 		},
 	},
 }
