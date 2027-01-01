@@ -263,7 +263,7 @@ def hose_reel():
     out += [box((1.2, 0.1, 1.25), (0.95, 1.25, 1.45), ORANGE, bevel=0.07), box((1.2, 0.1, 2.03), (1.1, 1.4, 0.12), DARK, bevel=0)]
     out += [pipe((1.2, -0.5, 1.55), (1.2, -2, 1.55), [(0, 0.28, DARK), (0.12, 0.28, worn(DARK)), (0.1, 0.22, WHITE)], 8, ends=(False, True)), box((1.24, -0.64, 1.6), (0.05, 0.03, 0.17), BLACK, (0, 30, 0), bevel=0)]
     out += [pipe((1.2, 0.25, 2.05), (1.2, 0.25, 3), [(0, 0.13, STEEL), (0.55, 0.13, STEEL), (0.55, 0.4, ORANGE), (0.66, 0.4, worn(ORANGE)), (0.66, 0.1, ORANGE), (0.78, 0.1, DARK)], 7, ends=(False, True))]
-    out += [line([(1.2, 0.6, 1.1), (1.2, 0.85, 1.1), (1.2, 0.98, 0.95), (1.2, 0.98, 0.5)], 0.14, STEEL, 6), pipe((1.2, 0.98, 0.54), (1.2, 0.98, 1), [(0, 0.27, DARK), (0.13, 0.27, worn(DARK)), (0.13, 0.1, DARK)], 6, ends=(False, False))]
+    out += [line([(1.2, 0.6, 1.1), (1.2, 0.85, 1.1), (1.2, 0.98, 0.95), (1.2, 0.98, 0.25)], 0.14, STEEL, 6), pipe((1.2, 0.98, 0.45), (1.2, 0.98, 1), [(0, 0.27, DARK), (0.22, 0.27, worn(DARK)), (0.22, 0.1, DARK)], 6, ends=(False, False))]
     # joint from the chest to the axle, free end of the hose down to the nozzle that hangs in front of the chest
     out.append(bar((0.55, 0, drum), (0.8, 0, drum), 0.13, STEEL, 6))
     out.append(line([(0.16, -0.78, drum + 0.2), (0.2, -0.95, 1.35), (0.42, -1.1, 0.82), (0.85, -1.12, 0.72), (1.18, -1.0, 0.86)], 0.14, RUBBER, 5))

@@ -40,7 +40,7 @@ local Held: { [string]: Held } = {
 		swing = { },
 	},
 	beamer_4 = {
-		tip = V(0, 1.189, -1.123),
+		tip = V(0, 1.077, -1.016),
 		rest = { },
 		open = { arm_1 = V(-21.8, 12.4, 3.5), lamp_1 = V(32, -8.8, 2.9), arm_2 = V(-14.8, -31.6, -6.1), lamp_2 = V(-13, 82.1, 23.2), arm_3 = V(7.7, -37.5, 2.5), lamp_3 = V(8.5, -11, -2.3), },
 		turns = { },
@@ -128,7 +128,7 @@ local Held: { [string]: Held } = {
 		swing = { },
 	},
 	scanner_3 = {
-		tip = V(0, 1.105, 0),
+		tip = V(0, 0.986, 0),
 		rest = { },
 		open = { antenna = V(0, -60, 0), },
 		turns = { antenna = { axis = V(0, 1, 0), limit = 180, ratio = 1 }, pinion = { axis = V(0, 1, 0), limit = 180, ratio = -3 }, },

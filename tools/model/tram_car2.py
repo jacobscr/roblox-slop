@@ -116,7 +116,7 @@ def side(s, rng):
     out.append(line(rail, 0.07, PAINT, 5))
     out += [bar((s * 2.4, y, 1.25), (s * 2.5, y, 1.9), 0.05, DARK, 4) for y in (0.1, 1.45)] + [lid((s * 2.41, y, 1.31), (0.2, 0.26, 0.08), DARK) for y in (-1.3, 0.1, 1.45, 2.84)]
     # step: open grating in a frame on two brackets
-    out += [box((s * 2.2, y, -0.27), (0.76, 0.1, 0.13), STEEL, bevel=0) for y in (-2.42, -1.48)] + [box((s * x, -1.95, -0.27), (0.1, 0.88, 0.13), PAINT if x > 2.4 else STEEL, bevel=0) for x in (2.53, 2.3, 2.1)]
+    out += [box((s * 2.285, y, -0.25), (0.59, 0.1, 0.17), STEEL, bevel=0) for y in (-2.42, -1.48)] + [box((s * x, -1.95, -0.27), (0.1, 0.88, 0.13), PAINT if x > 2.4 else STEEL, bevel=0) for x in (2.53, 2.3, 2.1)]
     return out
 
 
@@ -194,11 +194,11 @@ def chassis():
     out = [box((0, 0, -0.07), (4.1, 5.5, 0.24), GUN, bevel=0)] + [box((s * 1.05, 0, -0.34), (0.3, 5.3, 0.34), DARK, bevel=0) for s in (-1, 1)]
     for s in (-1, 1):
         for y in (-1.95, 1.95):
-            out += [m.wheel((s * 1.72, y, -0.36), 0.54, 0.5, s, 8, worn(STEEL))]
-            hub = V((s * 1.96, y, -0.36))
-            out.append(rivets([hub + V((0, math.cos(q) * 0.2, math.sin(q) * 0.2)) for q in (0.3, 1.87, 3.44, 5.01)], (s, 0, 0), 0.05, DARK))
-            out.append(box((s * 1.36, y, -0.27), (0.2, 1.1, 0.16), STEEL, bevel=0))
-    out += [bar((-1.5, y, -0.36), (1.5, y, -0.36), 0.1, STEEL, 5) for y in (-1.95, 1.95)]
+            out += [m.wheel((s * 1.72, y, -0.45), 0.45, 0.5, s, 8, worn(STEEL))]
+            hub = V((s * 1.96, y, -0.45))  # the top of the tyre (0.0) stays inside the floor slab (-0.19 to 0.05)
+            out.append(rivets([hub + V((0, math.cos(q) * 0.16, math.sin(q) * 0.16)) for q in (0.3, 1.87, 3.44, 5.01)], (s, 0, 0), 0.05, DARK))
+            out.append(box((s * 1.36, y, -0.28), (0.2, 1.1, 0.2), STEEL, bevel=0))
+    out += [bar((-1.5, y, -0.45), (1.5, y, -0.45), 0.1, STEEL, 5) for y in (-1.95, 1.95)]
     tank = [(0, 0.12, STEEL), (0.1, 0.27, WHITE), (0.5, 0.27, WHITE), (0.5, 0.27, PAINT), (0.72, 0.27, PAINT), (0.72, 0.27, WHITE), (1.7, 0.27, WHITE), (1.8, 0.12, STEEL)]
     out.append(pipe((1.72, -0.9, -0.5), (1.72, 2, -0.5), tank, 8))
     out += [box((1.72, y, -0.3), (0.16, 0.12, 0.36), DARK, bevel=0) for y in (-0.55, 0.3)]

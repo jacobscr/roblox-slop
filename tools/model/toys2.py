@@ -167,7 +167,7 @@ def tank(a, b, r, sides=8, band=0.3):
 
 # What it is: a trap of the researchers over a steam vent. The round plate hangs on a hinge in front and rests on six spring legs. Behind it two
 # upright steam cylinders push a yoke up; the yoke pulls the back edge of the plate with two rods, and whoever stands on it flies to the front.
-# Mark: the big orange arrow on its post, and chevrons that run from the soles over the plate to the apron.
+# Mark: the big orange arrow on its post beside the tank, and chevrons that run from the soles over the plate to the apron.
 
 def steam_launcher():
     rng = random.Random(31)
@@ -261,10 +261,12 @@ def steam_launcher():
     metal += [pipe(g - UP * 0.62, g - UP * 0.3, 0.1, STEEL, 6), *dial(g + V((0, -0.06, 0)), (0, -1, 0.25), 0.42), *dial(g + V((0, 0.06, 0)), (0, 1, 0.25), 0.42)]
     v = V((0.98, 4.78, 1.98))
     metal += [pipe((0.98, 4.72, 1.45), (0.98, 4.72, 1.75), 0.15, GREY, 6), box((0.98, 4.72, 1.8), (0.36, 0.36, 0.3), STEEL, bevel=0), rod((0.98, 4.72, 1.85), v + V((0, 0.3, 0.12)), 0.05, CHROME, 5), *wheel(v + V((0, 0.3, 0.12)), (0, 0.8, 0.4), 0.38)]
-    pin = V((0, 4.85, 2.95))
-    metal += [pipe((0, 4.85, 1.4), pin, 0.11, DARK, 6), rod(pin - V((0.24, 0, 0)), pin + V((0.24, 0, 0)), 0.17, DARK, 6)]
-    way = V((0, -1, 0.9)).normalized()
-    metal += arrow(pin, way)
+    metal.append(rod((0, 4.85, 1.4), (0, 4.85, 2.72), 0.1, DARK, 6))
+    # arrow beside the machine, opposite the chimney: on the middle line it would hide the player from the camera behind
+    pin = V((-2.2, 4.9, 2.5))
+    metal += [box((-1.98, 4.9, -0.18), (0.84, 0.5, 0.84), STEEL, bevel=0)]
+    metal += [pipe((-2.2, 4.9, 0.2), pin, 0.11, STEEL), rod(pin - V((0.2, 0, 0)), pin + V((0.2, 0, 0)), 0.17, DARK, 6)]
+    metal += arrow(pin, (0, -1, 1))
     # lamp on an arm of the post
     l = V((0.5, 4.35, 2.3))
     metal += [pipe((0, 4.85, 2.57), (0.56, 4.31, 2.57), 0.05, DARK, 4), turned([(0.24, 2.44), (0.2, 2.56), (0, 2.6)], (0.5, 4.35, 0), UP, DARK, 6), turned([(0.2, 2.45), (0, 2.45)], (0.5, 4.35, 0), UP, SOOT, 6)]
@@ -283,19 +285,13 @@ def steam_launcher():
 
 
 def arrow(pin, way):
-    """Pointing arm: a striped beam with a big four-sided head, feathers at the end."""
+    """Pointing arm: a striped beam with two flat swept heads, one across the other. Rises steeply, so it is an arrow from behind, in front and the side."""
     quat = V(way).to_track_quat("Z", "Y").to_matrix().to_4x4()
-    parts = []
-    for z0, z1, c in ((-0.45, 0.15, WHITE), (0.15, 0.6, ORANGE), (0.6, 0.95, WHITE)):
-        parts.append(box((0, 0, (z0 + z1) / 2), (0.24, 0.24, z1 - z0), c, bevel=0))
-    head = lathe([(0, 0.94), (0.68, 0.86), (0.66, 0.98), (0, 1.95)], ORANGE, 4, [RUST, DARK, ORANGE, FADED])  # broad and flat: reads from above, behind and the side
-    for v in head.data.vertices:
-        v.co.y *= 0.62
-    parts.append(head)
-    for turn in (0, 90):  # feathers
-        ob = make([(x, y, z) for y in (-0.035, 0.035) for x, z in ((-0.34, -0.66), (0.34, -0.66), (0.34, -0.38), (0.1, -0.1), (-0.1, -0.1), (-0.34, -0.38))],
-                  [(0, 1, 2, 3, 4, 5), tuple(range(6, 12))[::-1]] + [(i, i + 6, (i + 1) % 6 + 6, (i + 1) % 6) for i in range(6)], ORANGE)
-        ob.data.transform(k.Matrix.Translation((0, 0, turn / 1500)) @ k.Matrix.Rotation(math.radians(turn), 4, "Z"))
+    parts = [box((0, 0, (z0 + z1) / 2), (0.25, 0.25, z1 - z0), c, bevel=0) for z0, z1, c in ((-0.8, -0.3, ORANGE), (-0.3, 0.25, WHITE), (0.25, 0.8, ORANGE))]
+    for turn, wide, thick in ((0, 0.7, 0.07), (90, 0.5, 0.05)):
+        n, pts = 4, [(-wide, 0.3), (0, 0.66), (wide, 0.3), (0, 1.5 + turn / 3000)]
+        ob = make([(x, y, z) for y in (-thick, thick) for x, z in pts], [(0, 1, 3), (1, 2, 3), (5, 4, 7), (6, 5, 7)] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)], ORANGE, [mix(ORANGE, GREY, 0.3), ORANGE, FADED, ORANGE] * 2)
+        ob.data.transform(k.Matrix.Rotation(math.radians(turn), 4, "Z"))
         parts.append(ob)
     for ob in parts:
         ob.data.transform(k.Matrix.Translation(pin) @ quat)

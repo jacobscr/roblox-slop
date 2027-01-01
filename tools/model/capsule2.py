@@ -17,7 +17,7 @@ import rockets as r
 from outpost import C, GLOW, METAL, TAU, box, flat, lathe, make, mat, mix, panel, put, recolor, rgb, rod, tint, tube, worn
 
 GLASS = "glass"
-GOLD, GOLD_LIGHT, GOLD_DARK = rgb(231, 164, 62), rgb(255, 218, 130), rgb(160, 95, 40)
+GOLD, GOLD_LIGHT, GOLD_DARK = rgb(255, 158, 50), rgb(255, 204, 100), rgb(208, 104, 42)
 CREAM, STEEL, DARK, PAINT, SOOT, LAMP = mix(C["metal"], (1, 1, 1), 0.3), C["steel"], C["metal_dark"], C["paint"], C["soot"], C["lamp"]
 STRAP, UP = mix(C["canvas"], C["bark"], 0.25), Vector((0, 0, 1))
 R = 0.55  # barrel
@@ -103,9 +103,10 @@ def latch(a, z):
 def porthole():
     """Bolted frame, deep dark well behind it, the sample on its holder. Axis along -Y."""
     metal, deep = [], 0.42
-    ring = lathe([(0.355, 0.0), (0.355, 0.17), (0.338, 0.197), (0.295, 0.2), (HOLE, 0.165), (HOLE, -0.02)], STEEL, 18, [DARK, STEEL, worn(STEEL), worn(CREAM), DARK, SOOT])
+    ring = lathe([(0.355, -0.05), (0.355, 0.17), (0.338, 0.197), (0.295, 0.2), (HOLE, 0.165), (HOLE, -0.02)], STEEL, 18, [DARK, STEEL, worn(STEEL), worn(CREAM), DARK, SOOT])
     warm = mix(LAMP, PAINT, 0.3)
-    well = lathe([(HOLE, 0.0), (HOLE * 0.97, -deep * 0.5), (HOLE * 0.8, -deep), (0, -deep)], SOOT, 12, [SOOT, mix(SOOT, warm, 0.25), mix(SOOT, warm, 0.5), mix(SOOT, warm, 0.8)])
+    # the well starts inside the frame and is wider than its edge: no slit between the two
+    well = lathe([(HOLE + 0.014, 0.03), (HOLE * 0.99, -deep * 0.5), (HOLE * 0.8, -deep), (0, -deep)], SOOT, 12, [SOOT, mix(SOOT, warm, 0.25), mix(SOOT, warm, 0.5), mix(SOOT, warm, 0.8)])
     well.data.update()
     if sum(p.normal.z for p in well.data.polygons if p.center.z < -deep * 0.9) < 0:
         well.data.flip_normals()
