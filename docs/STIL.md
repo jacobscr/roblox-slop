@@ -63,6 +63,15 @@ Natur, Weite, Geheimnis, schönes Licht. Stilisiert, aber nicht verkitscht. Freu
 - Nach jeder Geländeänderung wird alles darauf neu gesetzt. Spawn, Landefelder, Fangstellen, Wege, Rutschen und Startpunkte von Spielgeräten liegen frei über dem Boden.
 - Tiere, Bewohner und Fahrzeuge laufen auf dem Boden, nicht darin und nicht in der Luft, auch an Hängen und auf Brücken.
 
+**Menge und Vielfalt (Jacob, 01.01.2027, 11:51):** „du solltest nicht einfach Objekte platzieren, damit Objekte da sind […] Du solltest eher mehr Objekte machen
+und dann weniger von den vielen platzieren als wenige und dann viel zu viel von den wenigen.“ Der Stil selbst gefällt ihm („sieht schon richtig gut aus“).
+- Lieber viele verschiedene Modelle, jedes selten, als wenige Modelle sehr oft. Richtwert: Vom selben Gebrauchsgegenstand (Wegweiser, Lampe, Kiste, Fass, Stativ, Antenne)
+  höchstens 2 im selben Blick und höchstens 6 im ganzen Viertel. Was öfter gebraucht wird, bekommt mindestens 4 deutlich verschiedene Fassungen.
+- Wegweiser nur an echten Kreuzungen, einer je Kreuzung, neben dem Weg und nie darauf. Ziel: etwa ein Fünftel der bisherigen Zahl.
+- Kein Objekt ohne Grund. Vor dem Setzen die Frage: Wer hat das hier hingestellt und wozu? Ohne Antwort kommt es weg.
+- Leere ist erlaubt, wenn die Landschaft dort wirkt. Dichte entsteht durch Natur (Bewuchs, Fels, Wasser), nicht durch verstreute Gegenstände.
+- Landefelder und andere Plattformen liegen ganz frei auf ebenem oder gestütztem Grund. Kein Teil verschwindet im Hang, die Rakete steht ganz auf dem Feld.
+
 **Prüfung vor jeder Lieferung:** ein Skript, das für jedes Modell Einsinken, Schweben, Überschneidung, Hangneigung und Standort-Regel misst und eine Liste der Verstöße ausgibt, plus ein Rundgang mit Bildern, auf dem ein frischer Prüfer nur nach Durchdringungen und Unsinn sucht. Ein sichtbarer Verstoß ist ein Ausschlussgrund.
 
 ## Ablauf
