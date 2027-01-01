@@ -161,6 +161,9 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Pflanzen nie über den Weg neigen:** `tools/check_cover.luau` misst jeden Horst gegen alle Wege.
 - **`highland.py clear` ist kein Aufräumen mehr.** Der Befehl stammt aus der Zeit, als die Wiese nur eine Probebühne war. Kurz vor dem Speichern hat er den ganzen Ort und alle 805 Modelle aus dem offenen
   Place genommen. Gemerkt hat es die Prüfung vor dem Speichern, gespeichert war nichts, der Neubau dauerte 4 Minuten. Der Befehl bricht jetzt ab, solange nicht `--everything` dabeisteht.
+  Warum er lief: Die Hilfe sagte „immer vor save_place“, und ich habe der Hilfe geglaubt statt nachzusehen, was er löscht. Die Zeile ist geändert.
+  **Regel: kein Löschen ganzer Ordner im Place ohne vorherige Sicherung (gespeicherte Version oder Neubau aus dem Repo nachweislich möglich) und ohne Zählung vorher und nachher** (`state`-Abfrage: Zahl der Nachfahren je Ordner).
+- **Bei `git add` nur nennen, was hineinsoll.** `git add tools` nahm vier alte Entwürfe mit, die nur lokal liegen sollten. Sie sind wieder draußen und stehen jetzt in `.git/info/exclude`.
 - **Nach jedem Neubau die Prüfungen wiederholen.** Ein Ergebnis gilt nur für den Bau, auf dem es gemessen wurde.
 - **Gedrehtes im Spiel ansehen, nicht nur den Wert lesen.** Der Pfeil am grauen Knopf hatte den richtigen Winkel und stand trotzdem gerade: Was eine `UIListLayout` anordnet, dreht Roblox nicht.
   Lösung `Kit.turningArrow`: Der Platz steht in der Liste, der Pfeil liegt darin.
