@@ -41,6 +41,8 @@ local TEXT_STEP = 0.1 -- seconds between two updates of the numbers
 local BANNER_TIME = 2.6
 local GATE_COLOR = Color3.fromRGB(150, 220, 255)
 local PAD_COLOR = Color3.fromRGB(150, 240, 180)
+local AIM_COLOR = Color3.fromRGB(236, 226, 206)
+local NUMBERS = Vector2.new(190, 128) -- units round the numbers in the middle below: half width, height
 local FILL = Color3.fromRGB(255, 190, 120)
 
 type Sign = { root: Frame, dot: Frame, name: TextLabel, distance: TextLabel, stroke: UIStroke? }
@@ -342,6 +344,45 @@ function FlightHud.start()
 		end
 	end)
 
+	-- Mouse: a ring round the pointer and a small one in the middle, joined by a line: how far and where the ship turns.
+	local aimRoot = Kit.box(signGui, { name = "Aim" })
+	local function circle(name: string, size: number, thick: number): (Frame, UIStroke)
+		local root = Kit.box(aimRoot, { name = name, size = UDim2.fromOffset(size, size), anchor = MIDDLE, radius = PILL })
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness, stroke.Color, stroke.Parent = thick, AIM_COLOR, root
+		return root, stroke
+	end
+	local middle, middleStroke = circle("Middle", 14, 1.5)
+	local pointer, pointerStroke = circle("Pointer", 38, 2.5)
+	local aimLine = Kit.box(aimRoot, { name = "Line", size = UDim2.fromOffset(0, 2), anchor = MIDDLE, color = AIM_COLOR })
+
+	local function drawAim(mayAct: boolean)
+		local steer = if mayAct and InputController.kind() == "keyboard" then FlightController.getCursor() else nil
+		aimRoot.Visible = steer ~= nil
+		local camera = Workspace.CurrentCamera
+		if steer == nil or camera == nil then
+			return
+		end
+		local view = camera.ViewportSize
+		local reach = view.Y / 2 * Flight.handling.cursorReach
+		local turn = if steer.Magnitude > 1 then steer.Unit else steer -- farther out it does not turn faster
+		local offset = Vector2.new(turn.X, -turn.Y) * reach
+		local active = FlightController.isSteeringByCursor()
+		local fade = if active then 0.1 else 0.6
+		middle.Position, pointer.Position = UDim2.fromScale(0.5, 0.5), UDim2.new(0.5, offset.X, 0.5, offset.Y)
+		middleStroke.Transparency, pointerStroke.Transparency = math.max(fade, 0.35), fade
+		local length = math.max(0, offset.Magnitude - 7 - 19)
+		aimLine.Visible = length > 2
+		if length > 2 then
+			local way = offset.Unit
+			local centre = way * (7 + length / 2)
+			aimLine.Position = UDim2.new(0.5, centre.X, 0.5, centre.Y)
+			aimLine.Size = UDim2.fromOffset(length, 2)
+			aimLine.Rotation = math.deg(math.atan2(way.Y, way.X))
+			aimLine.BackgroundTransparency = if active then 0.45 else 0.8
+		end
+	end
+
 	-- Signs --------------------------------------------------------------------------------
 	local signs: { Sign } = {}
 	for index = 1, SIGNS do
@@ -366,6 +407,10 @@ function FlightHud.start()
 			local half = view / 2 - Vector2.new(SIGN_EDGE, SIGN_EDGE)
 			local stretch = math.min(half.X / math.max(1e-3, math.abs(flat.X)), half.Y / math.max(1e-3, math.abs(flat.Y)))
 			x, y = view.X / 2 + flat.X * stretch, view.Y / 2 + flat.Y * stretch
+		end
+		local numbers = Kit.getScale()
+		if math.abs(x - view.X / 2) < NUMBERS.X * numbers then -- never over speed and height
+			y = math.min(y, view.Y - NUMBERS.Y * numbers)
 		end
 		item.root.Position = UDim2.fromOffset(x, y)
 		item.root.Visible = true
@@ -482,6 +527,7 @@ function FlightHud.start()
 		panel.Visible = mayAct or isLanding
 		if signGui.Enabled then
 			drawSigns(hull)
+			drawAim(mayAct)
 		end
 		sinceText += deltaTime
 		if sinceText < TEXT_STEP then

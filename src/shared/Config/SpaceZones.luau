@@ -314,18 +314,21 @@ local planet: Types.PlanetDef = {
 	sites = { SITE },
 }
 
--- Space is violet and bright enough to see every ship; black would look empty.
+-- Blue black, one hard star from the side (painted into the sky), and enough cool light to read every ship.
 local lighting: Types.LightingPreset = {
 	clockTime = 0,
-	ambient = rgb(112, 98, 150),
-	outdoorAmbient = rgb(136, 122, 176),
-	brightness = 1.6,
+	ambient = rgb(58, 66, 92),
+	outdoorAmbient = rgb(78, 88, 120),
+	brightness = 2.4,
 	exposure = 0.1,
-	atmosphere = { density = 0, offset = 0, color = rgb(120, 100, 180), decay = rgb(70, 50, 120), glare = 0, haze = 0 },
-	bloom = { intensity = 0.6, size = 24, threshold = 1.2 },
-	colorCorrection = { brightness = 0.02, contrast = 0.06, saturation = 0.12, tint = rgb(248, 242, 255) },
+	atmosphere = { density = 0, offset = 0, color = rgb(40, 52, 88), decay = rgb(30, 38, 70), glare = 0, haze = 0 },
+	bloom = { intensity = 0.3, size = 18, threshold = 1.7 },
+	colorCorrection = { brightness = 0.01, contrast = 0.06, saturation = 0.04, tint = rgb(250, 250, 255) },
 	stars = 5000,
 	aurora = 0,
+	colorShiftTop = rgb(36, 28, 14),
+	latitude = 40,
+	paintedClockTime = 15,
 }
 
 -- Tides --------------------------------------------------------------------------

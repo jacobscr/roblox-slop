@@ -25,7 +25,7 @@ type Rocket = {
 	flames: { Flame },
 	legs: { BasePart },
 	legsUp: number, -- eased: 0 = out, 1 = folded away
-	trail: Trail?,
+	trails: { Trail },
 	power: number, -- eased 0 to 1
 	last: Vector3,
 	isShown: boolean,
@@ -38,6 +38,7 @@ local JUMP = 400 -- studs in one frame = the server moved it
 local LEGS_SPEED = 30 -- faster than this the legs are folded away
 local PUFFS = 6
 local PUFF_TIME = 0.9
+local TRAIL_SIDE = 0.3 -- share of the width, where the engines sit
 local FLAME = Color3.fromRGB(255, 190, 120) -- trail
 local CORE = Color3.fromRGB(255, 244, 214)
 local CLOUD = Color3.fromRGB(255, 252, 255)
@@ -106,26 +107,34 @@ local function setFlames(rocket: Rocket, power: number, flicker: number)
 	end
 end
 
--- One wide, faint ribbon. A Trail needs two attachments on the hull; both are local.
+-- Two thin lines of light from the engines, fading along their length. A Trail needs two attachments each; all local.
 local function addTrail(rocket: Rocket)
 	local hull = rocket.hull
-	local left, right = Instance.new("Attachment"), Instance.new("Attachment")
-	left.Name, right.Name = "TrailLeft", "TrailRight"
-	left.Position = Vector3.new(-hull.Size.X * 0.25, 0, hull.Size.Z / 2)
-	right.Position = Vector3.new(hull.Size.X * 0.25, 0, hull.Size.Z / 2)
-	left.Parent, right.Parent = hull, hull
-	local trail = Instance.new("Trail")
-	trail.Name = "RocketTrail"
-	trail.Attachment0, trail.Attachment1 = left, right
-	trail.Lifetime = 0.9
-	trail.LightEmission = 0.6
-	trail.FaceCamera = true
-	trail.Color = ColorSequence.new(CORE, FLAME)
-	trail.Transparency = NumberSequence.new(0.55, 1)
-	trail.WidthScale = NumberSequence.new(1, 0.2)
-	trail.Enabled = false
-	trail.Parent = hull
-	rocket.trail = trail
+	rocket.trails = {}
+	for _, side in { -1, 1 } do
+		local upper, lower = Instance.new("Attachment"), Instance.new("Attachment")
+		upper.Name, lower.Name = "TrailUpper", "TrailLower"
+		local at = Vector3.new(hull.Size.X * TRAIL_SIDE * side, 0, hull.Size.Z / 2)
+		upper.Position, lower.Position = at + Vector3.new(0, 0.14, 0), at - Vector3.new(0, 0.14, 0)
+		upper.Parent, lower.Parent = hull, hull
+		local trail = Instance.new("Trail")
+		trail.Name = "RocketTrail"
+		trail.Attachment0, trail.Attachment1 = upper, lower
+		trail.Lifetime = 0.4
+		trail.LightEmission = 1
+		trail.LightInfluence = 0
+		trail.FaceCamera = true
+		trail.Color = ColorSequence.new(CORE, FLAME)
+		trail.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.5),
+			NumberSequenceKeypoint.new(0.3, 0.8),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		trail.WidthScale = NumberSequence.new(1, 0.15)
+		trail.Enabled = false
+		trail.Parent = hull
+		table.insert(rocket.trails, trail)
+	end
 end
 
 local function hide(rocket: Rocket)
@@ -137,8 +146,8 @@ local function hide(rocket: Rocket)
 			part.LocalTransparencyModifier = 0
 		end
 		setFlames(rocket, 0, 1)
-		if rocket.trail then
-			rocket.trail.Enabled = false
+		for _, trail in rocket.trails do
+			trail.Enabled = false
 		end
 	end
 end
@@ -165,8 +174,8 @@ local function draw(rocket: Rocket, deltaTime: number)
 			part.LocalTransparencyModifier = rocket.legsUp
 		end
 	end
-	if rocket.trail then
-		rocket.trail.Enabled = speed > cruise * 0.7 and not Motion.isReduced()
+	for _, trail in rocket.trails do
+		trail.Enabled = speed > cruise * 0.7 and not Motion.isReduced()
 	end
 end
 
@@ -181,8 +190,8 @@ local function onFrame(deltaTime: number)
 	for _, rocket in rockets do
 		local position = rocket.hull.Position
 		if (position - rocket.last).Magnitude > JUMP then
-			if rocket.trail then
-				rocket.trail:Clear() -- otherwise a ribbon through half the galaxy
+			for _, trail in rocket.trails do
+				trail:Clear() -- otherwise a ribbon through half the galaxy
 			end
 			if not rocket.isOwn then
 				puffAt(rocket.last)
@@ -244,7 +253,7 @@ local function add(model: Instance)
 		flames = {},
 		legs = {},
 		legsUp = 0,
-		trail = nil,
+		trails = {},
 		power = 0,
 		last = hull.Position,
 		isShown = true, -- so that a far or empty ship switches its flames off

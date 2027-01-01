@@ -229,6 +229,7 @@ local Look = require(copy) Look.apply() Look.applyLight("{'dusk' if sys.argv[2] 
             print(studio.run(QUARTERS.replace("STILL", "true" if sys.argv[2:] == ["still"] else "false")))
             return
         if sys.argv[1] == "backdrop":
+            build_world.push_site(studio, "pompom_meadow")
             print(studio.run("""local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
 local site = workspace.World.pompom_meadow
 local old = site:FindFirstChild("Backdrop") if old then old:Destroy() end

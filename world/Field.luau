@@ -162,18 +162,34 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 		caps:SetAttribute("NightColor", TEAL_LIT)
 		dash:Destroy()
 	end
+	-- the marks over a spot look like tags of the station: dark plate, cream letters, corners barely rounded
+	local function flat(label: TextLabel)
+		local corner, stroke = label:FindFirstChildOfClass("UICorner"), label:FindFirstChildOfClass("UIStroke")
+		if corner then
+			corner.CornerRadius = UDim.new(0, 5)
+		end
+		if stroke then
+			stroke.Enabled = false
+		end
+	end
 	local beacon = model:FindFirstChild("Beacon")
 	if beacon then
 		for _, item in beacon:GetDescendants() do
 			if item:IsA("Beam") then
 				item.Color = ColorSequence.new(rgb(150, 232, 220))
-				item.Width0 *= 0.55
-				item.Width1 *= 0.55
+				item.Width0 *= 0.32
+				item.Width1 *= 0.32
 			elseif item:IsA("PointLight") then
 				item.Color, item.Brightness = rgb(150, 232, 220), 0.6
 			elseif item:IsA("TextLabel") and item.Name == "Star" then
-				item.BackgroundColor3 = rgb(40, 92, 92)
-				item.TextColor3 = rgb(214, 246, 238)
+				item.BackgroundColor3, item.BackgroundTransparency = INK, 0.2
+				item.TextColor3 = rgb(236, 226, 206)
+				flat(item)
+			elseif item:IsA("TextLabel") and item.Name == "Title" then
+				item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = INK, 0.2, rgb(236, 226, 206)
+				flat(item)
+			elseif item:IsA("BillboardGui") and item.Name == "Symbol" then
+				item.Size, item.MaxDistance = UDim2.fromOffset(30, 30), 130
 			end
 		end
 	end

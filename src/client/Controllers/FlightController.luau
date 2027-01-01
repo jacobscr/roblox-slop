@@ -288,7 +288,10 @@ local function cursorSteer(): Vector2
 	return Vector2.new(offset.X / reach, -offset.Y / reach)
 end
 
+local byCursor = false -- the pointer steers right now
+
 local function readInput(): FlightSim.Input
+	byCursor = false
 	if not mayControl() then
 		return { steer = Vector2.zero, go = false, boost = false, brake = true } -- an open window stops the ship
 	end
@@ -308,6 +311,7 @@ local function readInput(): FlightSim.Input
 	end
 	if steer.Magnitude < 0.01 and (go or boost) and InputController.kind() == "keyboard" then
 		steer = cursorSteer()
+		byCursor = true
 	end
 	return { steer = steer, go = go, boost = boost, brake = brake }
 end
@@ -1042,6 +1046,15 @@ end
 
 function FlightController.getModel(): Model?
 	return if flight then flight.model else nil
+end
+
+-- For the HUD: where the pointer would turn the ship (1 = full turn), nil without a mouse or while a window is open.
+function FlightController.getCursor(): Vector2?
+	return if mayControl() and UserInputService.MouseEnabled then cursorSteer() else nil
+end
+
+function FlightController.isSteeringByCursor(): boolean
+	return byCursor
 end
 
 -- Where the nose should point; smoother than the hull itself, for the camera.

@@ -25,7 +25,7 @@ local versions: { [string]: Version } = {
 	},
 	B = {
 		rock = { material = M.Basalt, color = rgb(136, 126, 112) }, band = { material = M.Slate, color = rgb(78, 74, 72) },
-		stone = { material = M.Slate, color = rgb(146, 165, 198) }, leaf = rgb(255, 238, 200), water = rgb(34, 66, 62), cloudSea = rgb(150, 172, 192), farRock = rgb(92, 108, 128), saturation = 0.15,
+		stone = { material = M.Slate, color = rgb(146, 165, 198) }, leaf = rgb(255, 238, 200), water = rgb(34, 66, 62), cloudSea = rgb(222, 229, 235), farRock = rgb(225, 232, 240), saturation = 0.15,
 	},
 }
 

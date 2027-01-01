@@ -276,12 +276,48 @@ Site.far = { -- model, angle, distance, turn, scale
 	{ "far_range_a", 2, 820, 190, 1.3 }, { "far_range_b", 48, 900, -14, 1.5 }, { "far_range_b", 96, 660, 174, 0.8 }, { "far_range_a", 128, 860, 8, 1.35 }, { "far_range_b", 165, 800, 196, 1.2 },
 } :: { { any } }
 
+-- Banks of cloud at the feet of the mountains and along the rim of the island: model, x, y, z, yaw, scale
+Site.banks = {
+	{ "cloud_bank_a", -637, -90, -183, 254, 1.55 },
+	{ "cloud_bank_b", -556, -90, -361, 57, 1.55 },
+	{ "cloud_bank_b", -358, -90, -412, 41, 1.25 },
+	{ "cloud_bank_a", -222, -90, -499, 204, 1.25 },
+	{ "cloud_bank_a", -54, -90, -773, 184, 1.90 },
+	{ "cloud_bank_b", 174, -90, -755, 347, 1.90 },
+	{ "cloud_bank_b", 416, -90, -446, 317, 1.45 },
+	{ "cloud_bank_a", 529, -90, -305, 120, 1.45 },
+	{ "cloud_bank_a", 713, -90, -88, 97, 1.60 },
+	{ "cloud_bank_b", 708, -90, 125, 260, 1.60 },
+	{ "cloud_bank_b", 609, -90, 493, 231, 1.80 },
+	{ "cloud_bank_a", 438, -90, 649, 34, 1.80 },
+	{ "cloud_bank_a", 31, -90, 597, 3, 1.10 },
+	{ "cloud_bank_b", -145, -90, 580, 166, 1.10 },
+	{ "cloud_bank_b", -366, -90, 660, 151, 1.65 },
+	{ "cloud_bank_a", -543, -90, 524, 314, 1.65 },
+	{ "cloud_bank_a", -645, -90, 287, 294, 1.50 },
+	{ "cloud_bank_b", -701, -90, 86, 97, 1.50 },
+	{ "cloud_bank_a", 326, -100, 87, 75, 1.00 },
+	{ "cloud_bank_b", 194, -100, 277, 35, 1.15 },
+	{ "cloud_bank_a", -29, -100, 337, 355, 1.30 },
+	{ "cloud_bank_b", -239, -100, 239, 315, 1.00 },
+	{ "cloud_bank_a", -337, -100, 29, 275, 1.15 },
+	{ "cloud_bank_b", -277, -100, -194, 235, 1.30 },
+	{ "cloud_bank_a", -87, -100, -326, 195, 1.00 },
+	{ "cloud_bank_b", 143, -100, -306, 155, 1.15 },
+	{ "cloud_bank_a", 306, -100, -143, 115, 1.30 },
+}
+
 function Site.backdrop(context: any)
 	local folder = Kit.backdropModel(context)
 	local origin = context.origin
 	local function far(name: string, at: CFrame, scale: number)
 		if Models.has(name) then
-			local part = Models.put(folder, name, at, scale, { shadow = false, color = if name == "cloud_sea" then Look.now().cloudSea else Look.now().farRock })
+			local isCloud = string.find(name, "^cloud_") ~= nil
+			local part = Models.put(folder, name, at, scale, {
+				shadow = false,
+				color = if isCloud then Look.now().cloudSea else Look.now().farRock,
+				material = Enum.Material.Fabric, -- the one without shine: plastic gleams like glass far away
+			})
 			part.CastShadow = false
 		else
 			Kit.warn(context, "no model " .. name)
@@ -289,6 +325,9 @@ function Site.backdrop(context: any)
 	end
 	for turn = 0, 3 do
 		far("cloud_sea", CFrame.new(origin + v3(0, Site.CLOUD_SEA, 0)) * CFrame.Angles(0, math.rad(90 * turn), 0), 1)
+	end
+	for _, one in Site.banks do
+		far(one[1], CFrame.new(origin + v3(one[2], one[3], one[4])) * CFrame.Angles(0, math.rad(one[5]), 0), one[6])
 	end
 	for _, one in Site.far do
 		local angle = math.rad(one[2])

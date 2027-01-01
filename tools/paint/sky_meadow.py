@@ -27,14 +27,15 @@ CACHE = Path(tempfile.gettempdir()) / "starpals_sky_noise_v2"
 
 
 # Directions ------------------------------------------------------------------------------------------------------
-# x, y, z as in Roblox: -z is north (Front), +x is east (face "Left"), y is up. Same layout as SkyPainter.luau.
+# x, y, z as in Roblox: -z is north (Front), +x is east (face "Left"), y is up. "Down" was measured in Studio with the sky
+# of space; SkyPainter.luau and the uploaded faces of the meadow still have it turned by 90 degrees (only clouds there).
 
 def direction(face, u, v):
     """u right, v up in the image, both -1..1."""
     one = np.ones_like(u)
     x, y, z = {
         "Front": (u, v, -one), "Left": (one, v, u), "Back": (-u, v, one),
-        "Right": (-one, v, -u), "Up": (v, one, -u), "Down": (u, -one, -v),
+        "Right": (-one, v, -u), "Up": (v, one, -u), "Down": (-v, -one, -u),
     }[face]
     d = np.stack([x, y, z], -1)
     return d / np.linalg.norm(d, axis=-1, keepdims=True)
@@ -46,8 +47,8 @@ def project(d):
     ax, ay, az = abs(x), abs(y), abs(z)
     face = np.where((az >= ax) & (az >= ay), np.where(z < 0, 0, 2), np.where(ax >= ay, np.where(x > 0, 1, 3), np.where(y > 0, 4, 5)))
     m = np.maximum(np.maximum(ax, ay), az)
-    u = np.choose(face, [x, z, -x, -z, -z, x]) / m
-    v = np.choose(face, [y, y, y, y, x, -z]) / m
+    u = np.choose(face, [x, z, -x, -z, -z, -z]) / m
+    v = np.choose(face, [y, y, y, y, x, -x]) / m
     return face, u, v
 
 
@@ -419,8 +420,8 @@ def star_light(face, size, rows, d):
     which = {"Front": -stars[:, 2], "Left": stars[:, 0], "Back": stars[:, 2], "Right": -stars[:, 0], "Up": stars[:, 1], "Down": -stars[:, 1]}[face]
     x, y, z = stars.T
     ok = which > 0.3
-    u = {"Front": x, "Left": z, "Back": -x, "Right": -z, "Up": -z, "Down": x}[face][ok] / which[ok]
-    v = {"Front": y, "Left": y, "Back": y, "Right": y, "Up": x, "Down": -z}[face][ok] / which[ok]
+    u = {"Front": x, "Left": z, "Back": -x, "Right": -z, "Up": -z, "Down": -z}[face][ok] / which[ok]
+    v = {"Front": y, "Left": y, "Back": y, "Right": y, "Up": x, "Down": -x}[face][ok] / which[ok]
     sharp = 0.55 * 2 / 1024 * 0.78  # the same angle at every image size
     for s, b, c, px, py, grow in zip(stars[ok], bright[ok], color[ok], (u + 1) / 2 * size, (1 - v) / 2 * size, 1 + u * u + v * v):
         core = sharp * (1 + 0.55 * min(b, 1))

@@ -78,7 +78,7 @@ Gemalt mit `tools/paint/icons.py`, privat hochgeladen mit `python tools/upload_p
 Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel der drei anderen Orte, Menüsymbole, Bodenbilder). Im Spiel über
 `Config/PaintIds.icons`, gezeigt von `UI/Kit`.
 
-**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **57 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
+**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **64 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
 
 | Zweck | ID |
 |---|---|
@@ -100,6 +100,13 @@ Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel de
 | Neuer Himmel Bubble Meadow Nacht, Right | 73273025987817 |
 | Neuer Himmel Bubble Meadow Nacht, Up | 84549540635613 |
 | Neuer Himmel Bubble Meadow Nacht, Down | 118851920966937 |
+| Himmel Weltraum, Front | 81740187000390 |
+| Himmel Weltraum, Left | 106884142543565 |
+| Himmel Weltraum, Back | 104359887664827 |
+| Himmel Weltraum, Right | 86036337492614 |
+| Himmel Weltraum, Up | 71633875126975 |
+| (ersetzt, verdreht) Himmel Weltraum, Down | 134048149622550 |
+| Himmel Weltraum, Down | 130389122582071 |
 | Wasserfasern für Wasserfälle (`tools/paint/water_streaks.py`) | 73779657128343 |
 | Symbol Polarlicht | 89033693275195 |
 | Symbol Beamer | 128669521249613 |
@@ -147,7 +154,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 579** (552 in Gebrauch, 27 ersetzt)
+**Zähler: 584** (554 in Gebrauch, 30 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -231,7 +238,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cliff_tall_far_rock | 82448305152206 |
 | cliff_wide | 119753831142190 |
 | cliff_wide_far_rock | 76586505396491 |
-| cloud_sea | 123253337384840 |
+| cloud_bank_a | 96627026103010 |
+| cloud_bank_b | 83003099514910 |
+| cloud_sea | 72571422973455 |
 | crate_case_metal | 75665866929472 |
 | crate_frame_fabric | 121708610353347 |
 | crate_frame_metal | 112681271252849 |
@@ -263,8 +272,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | fallen_trunk_bridge_leaves | 81216984553155 |
 | fallen_trunk_bridge_timber | 98597341720041 |
 | fallen_trunk_bridge_wood | 113915461520020 |
-| far_range_a | 77463997985224 |
-| far_range_b | 83628578132699 |
+| far_range_a | 113822909513803 |
+| far_range_b | 98776496577509 |
 | fern_leaves | 115648637083205 |
 | field_lamp_glow | 124135081228791 |
 | field_lamp_metal | 115762757275682 |

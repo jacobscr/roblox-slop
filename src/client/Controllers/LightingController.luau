@@ -105,15 +105,19 @@ local function apply(instance: Instance, goals: { [string]: any }, seconds: numb
 	tween:Play()
 end
 
+-- Space has only one painted sky: it counts for the night as well.
 local function paintedSky(lighting: string, moodName: string): PaintIds.Faces?
-	return PaintIds.skies[`{lighting}_{moodName}`]
+	local only = if PaintIds.skies[`{lighting}_night`] then nil else PaintIds.skies[`{lighting}_day`]
+	return PaintIds.skies[`{lighting}_{moodName}`] or only
 end
 
 -- Falls back from event to day, and from a site without a painted sky to the default one.
 local function setSky(lighting: string, moodName: string, stars: number)
 	local painted = paintedSky(lighting, moodName) or (if moodName == "event" then paintedSky(lighting, "day") else nil)
 	sky.StarCount = if painted then 0 else math.floor(stars) -- the painted skies bring their own stars
-	sky.SunAngularSize = if painted and moodName ~= "day" then 0 else 9
+	local hasDay = PaintIds.skies[`{lighting}_night`] ~= nil -- space has its star in the picture
+	sky.SunAngularSize = if painted and (moodName ~= "day" or not hasDay) then 0 else 9
+	sky.MoonAngularSize = if painted then 0 else 11
 	for _, face in FACES do
 		local property = `Skybox{face}Content`
 		if painted then

@@ -38,6 +38,14 @@ PaintIds.skies = {
 		Up = "rbxassetid://84549540635613&version=1",
 		Down = "rbxassetid://118851920966937&version=1",
 	},
+	starsea_day = {
+		Front = "rbxassetid://81740187000390&version=1",
+		Left = "rbxassetid://106884142543565&version=1",
+		Back = "rbxassetid://104359887664827&version=1",
+		Right = "rbxassetid://86036337492614&version=1",
+		Up = "rbxassetid://71633875126975&version=1",
+		Down = "rbxassetid://130389122582071&version=1",
+	},
 } :: { [string]: Faces }
 
 -- name of an icon in UI/Kit -> image

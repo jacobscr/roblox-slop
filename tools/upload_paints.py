@@ -29,7 +29,7 @@ from sync import ROOT, Studio
 IDS = ROOT / "src" / "shared" / "Config" / "PaintIds.luau"
 FACES = ("Front", "Left", "Back", "Right", "Up", "Down")
 TEXTURES = ("SP_MeadowLawn", "SP_MeadowPath", "SP_MeadowCliff")
-SKIES = ("pompom_meadow_day", "pompom_meadow_night", "pompom_meadow_event")
+SKIES = ("pompom_meadow_day", "pompom_meadow_night", "pompom_meadow_event", "starsea_day")
 UPLOAD = """
 local shared = game.ServerStorage.PaintRun
 local AssetService = game:GetService("AssetService")

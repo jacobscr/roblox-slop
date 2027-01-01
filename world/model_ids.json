@@ -879,16 +879,38 @@
   ],
   "uri": "rbxassetid://76586505396491&version=1"
  },
+ "cloud_bank_a": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Fabric",
+  "pivot": [
+   -2.44,
+   -15.155,
+   -3.38
+  ],
+  "uri": "rbxassetid://96627026103010&version=1"
+ },
+ "cloud_bank_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Fabric",
+  "pivot": [
+   -11.12,
+   -14.285,
+   -0.075
+  ],
+  "uri": "rbxassetid://83003099514910&version=1"
+ },
  "cloud_sea": {
   "color": "ffffff",
   "double": false,
-  "material": "SmoothPlastic",
+  "material": "Fabric",
   "pivot": [
    -500,
-   -26.49,
+   -6.9,
    -500
   ],
-  "uri": "rbxassetid://123253337384840&version=1"
+  "uri": "rbxassetid://72571422973455&version=1"
  },
  "crate_case_metal": {
   "color": "ffffff",
@@ -1234,24 +1256,24 @@
  "far_range_a": {
   "color": "ffffff",
   "double": false,
-  "material": "Basalt",
+  "material": "Fabric",
   "pivot": [
-   -3.37,
-   -93.345,
-   1.775
+   -2.6,
+   -90.995,
+   -0.16
   ],
-  "uri": "rbxassetid://90313064525818&version=1"
+  "uri": "rbxassetid://113822909513803&version=1"
  },
  "far_range_b": {
   "color": "ffffff",
   "double": false,
-  "material": "Basalt",
+  "material": "Fabric",
   "pivot": [
-   -23.83,
-   -81.09,
-   -0.255
+   -13.59,
+   -77.775,
+   -0.02
   ],
-  "uri": "rbxassetid://97837989628311&version=1"
+  "uri": "rbxassetid://98776496577509&version=1"
  },
  "fern_leaves": {
   "color": "ffffff",
