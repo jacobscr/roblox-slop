@@ -24,6 +24,8 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
   (No Man's Sky, Fisch und andere): Aufbau und Logik übernehmen, keine fremden Modelle, Namen oder Figuren nachbauen. Siehe `docs/recherche/vorbilder.md` (entsteht).
 - Vor jedem System: LihFolk-Vault durchsuchen (`vault.py`) und `get_best_practices` fragen. Fertige LihFolk-Module nutzen, wo es passt,
   aber erst in Studio testen (sie sind laut Skill ungetestet).
+- **LihFolk-Asset-Pack wird nicht gebraucht (Jacob, 01.01.2027, 13:53: „du machst das schon richtig gut mit dem 3D-Modellieren“).** Modelle selbst bauen, keine weiteren Pack-Uploads.
+- **Viele Fanggründe wie das Wasser in Fisch (Jacob, 01.01.2027: „Nicht überall, aber halt schon wirklich viel wie bei Fisch“):** Gefangen wird in vielen großen Flächen aus Deckung (hohes Gras, Schilf, Farn, Geröll), nicht nur an einzelnen Stellen und nicht auf jedem Fleck. System: `docs/KONZEPT.md`, Abschnitt 14.
 - LihFolk-Code, Vault-Texte und Pack-Dateien nie ins Git (Lizenz, das Repo ist öffentlich). Nur eigene Adapter und Asset-IDs.
 - Uploads auf Jacobs Roblox-Konto: Jacob schrieb am 31.12.2026, 23:51 wörtlich „du darfst immer hochladen“ (davor Karten: 100 Bilder, 200 Modelle).
   Lesart des Kopfes: selbst gemachte Bilder und Modelle für dieses Spiel dürfen ohne neue Frage hochgeladen werden. Weiter gilt: nur privat, nur fertige
