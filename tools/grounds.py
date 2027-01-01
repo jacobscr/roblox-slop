@@ -53,6 +53,24 @@ BUILT_FREE = re.compile(  # may stand in a ground or beside it: nature, far thin
 )
 
 
+def hull(points):
+    """Convex hull, a stud wider, without needless corners."""
+    p = np.unique(np.round(points, 1), axis=0)
+
+    def half(q):
+        out = []
+        for r in q:
+            while len(out) > 1 and (out[-1][0] - out[-2][0]) * (r[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (r[0] - out[-2][0]) <= 0.6:
+                out.pop()
+            out.append(r)
+        return out[:-1]
+
+    h = np.array(half(p) + half(p[::-1]))
+    middle = h.mean(0)
+    away = h - middle
+    return h + away / np.maximum(np.hypot(*away.T), 0.1)[:, None]
+
+
 class Land:
     def __init__(self):
         g = self.ground = P.Ground()
@@ -94,6 +112,11 @@ class Land:
             if not BUILT_FREE.search(u.name) and u.low[1] - g.top(np.array([u.pivot[0]]), np.array([u.pivot[2]]))[0] < 6:
                 a, b = (np.clip(np.array([x1 - 3, x2 + 3]) + P.HALF, 0, 719) // CELL).astype(int), (np.clip(np.array([z1 - 3, z2 + 3]) + P.HALF, 0, 719) // CELL).astype(int)
                 self.built[a[0] : a[1] + 1, b[0] : b[1] + 1] = True
+        # What hangs or stands over the water: no bait is thrown there. One hull per piece, a stud wider than the piece.
+        self.over = []
+        for u in self.units:
+            if re.search("^(bridge|rope_bridge$|footbridge|boardwalk|lake_platform|stilt_house|landing|boat_repair|sea_arch)", u.name) and u.pivot[1] < 100:
+                self.over.append(hull(u.points[:, [0, 2]]))
         self.damp = np.clip((blur(self.h, 9) - self.h) / 4 + 0.35, 0, 1)  # lower than the land around it
         cliff = (self.slope > 1.4) & self.land
         high = np.where(cliff, self.h, -999)
@@ -148,16 +171,23 @@ SEEDS = [
     ("spring_heath", "Spring Heath", "scree", "heath", (164, -286), 2600, "Hochheide zwischen Quelle und Abbruch"),
     ("cliff_road", "Cliff Road Scree", "scree", "scree", (276, -128), 3200, "Steinschlag am Hang über der Klippenstraße"),
 ]
-# In the water: the bed is too deep to walk, one throws the bait in from the bank, the boardwalk or a boat. Extra, not in the share.
+# In the water one throws the bait in from the bank, a bridge or a boat. Extra, not in the share. All water inside the box
+# (x1, z1, x2, z2) up to so many square studs, nearest to the seed first; not below bridges, boardwalks, the landing terrace.
 WATER_SEEDS = [
-    ("lake_west", "Reed Bay", "lake", "reed", (134, -20), 4200, "flaches Westufer am Steg"),
-    ("lake_north", "Lily Bay", "lake", "reed", (244, -78), 3600, "stille Nordbucht mit Seerosen"),
+    ("lake_west", "Reed Bay", "lake", "reed", (134, -20), 4200, "flaches Westufer am Steg, seltene Arten", (100, -110, 190, 110)),
+    ("lake_north", "Lily Bay", "lake", "lily", (244, -78), 3600, "stille Nordbucht mit Seerosen, seltene Arten", (190, -110, 300, 0)),
+    ("open_lake", "Open Lake", "lake", "water", (206, 20), 99999, "der ganze übrige See", (105, -160, 320, 110)),
+    ("river_north", "Gorge Water", "brook", "water", (0, -215), 99999, "Fluss in der Schlucht unter den Hängebrücken", (-96, -262, 125, -180)),
+    ("river_west", "West River", "brook", "water", (-118, 0), 99999, "Fluss im Westen des Dorfs", (-160, -200, -84, 128)),
+    ("river_south", "South River", "brook", "water", (-20, 145), 99999, "Fluss im Süden, unter Markt und Startplatz", (-110, 90, 140, 175)),
+    ("pond", "Still Pond Water", "brook", "water", (56, -16), 99999, "der obere Teich und sein Abfluss", (-24, -50, 84, 20)),
 ]
 # Below the earth: circles on the floor of a cave. x, z, radius, floor
 CAVE_SEEDS = [
     ("spore_cave", "Spore Cave", "cave", "fungus", (-220, -18, 22, 16), "Pilze und Sporenkristalle auf dem Höhlenboden"),
     ("glow_cave", "Glow Cave", "cave", "fungus", (-66, -248, 20, 3), "Leuchtpilze unter dem hohlen Stumpf"),
 ]
+WATER = {row[0] for row in WATER_SEEDS}
 COLOURS = {"meadow": (110, 170, 60), "fields": (214, 168, 60), "forest": (30, 110, 74), "canopy": (160, 104, 56), "lake": (40, 92, 190), "brook": (30, 150, 170), "scree": (132, 122, 122), "cave": (120, 80, 170)}
 GERMAN = {"meadow": "Wiese", "fields": "Felder", "forest": "Waldboden", "canopy": "Baumkronen", "lake": "See und Ufer", "brook": "Bach und Fälle", "scree": "Geröll und Höhe", "cave": "Höhle (unter der Erde)"}
 
@@ -308,14 +338,18 @@ def plan(land):
     gx, gz = np.meshgrid(AXIS, AXIS, indexing="ij")
     taken |= ((gx - 36) / 62) ** 2 + ((gz - 70) / 36) ** 2 < 1  # the middle of the village stays open ground
     taken |= (np.hypot(gx, gz - 64) < 22)
-    far_taken = (taken & ~land.built) | grow(land.way, 3)  # the boardwalk stands on posts over the water
+    water_taken = grow(land.way, 1)
     out = {}
     for water in (False, True):
         for row in WATER_SEEDS if water else SEEDS:
-            name, _, _, cover, at, area, _ = row
+            name, _, _, cover, at, area, _ = row[:7]
             if water:
-                free = land.wet & (land.h < -20) & (land.h > -36) & ~far_taken
-                price = 1 + 4 * (1 - np.clip(blur(grow(~land.wet & land.land, 6).astype(float), 1), 0, 1)) + 1.0 * blur(np.random.default_rng(5).random((N, N)), 3)
+                x1, z1, x2, z2 = row[7]
+                inside = (gx > x1) & (gx < x2) & (gz > z1) & (gz < z2)
+                free = land.wet & inside & ~water_taken & ((land.h < -20) | (row[2] != "lake"))
+                price = np.ones((N, N))
+                if cover != "water":  # the bays follow the bank
+                    price = 1 + 4 * (1 - np.clip(blur(grow(~land.wet & land.land, 6).astype(float), 1), 0, 1)) + 1.0 * blur(np.random.default_rng(5).random((N, N)), 3)
             else:
                 free = land.walk & ~taken & (land.slope < 1.0) & ((land.depth < 1.6) | (cover == "reed"))
                 if cover == "scree":  # one cannot walk on the steep part, but the bait flies there
@@ -327,7 +361,11 @@ def plan(land):
                 continue
             points = outline(mask, land.way | land.built)
             mask = fill(points)
-            taken |= grow(mask, 4)
+            if not water:
+                water_taken |= mask
+                taken |= grow(mask, 4)
+            else:
+                water_taken |= mask
             out[name] = (row, points, float(land.h[mask].min()), float(land.h[mask].max()), mask)
     for row in CAVE_SEEDS:
         name, _, _, _, (x, z, r, floor), _ = row
@@ -339,11 +377,22 @@ def plan(land):
     return out
 
 
+def holes(land, out):
+    """id -> hulls of the bridges and boardwalks over that water"""
+    found = {name: [] for name in WATER}
+    for h in land.over:
+        cells = fill(h)
+        for name in WATER:
+            if name in out and (cells & out[name][4]).sum() > 3:
+                found[name].append(h)
+    return found
+
+
 def measure(land, out):
     rows, words = [], []
     on_land = np.zeros((N, N), bool)
     for name, (row, points, low, high, mask) in out.items():
-        if row[2] != "cave":
+        if row[2] != "cave" and name not in WATER:
             on_land |= mask & land.walk
         x1, z1 = points.min(0)
         x2, z2 = points.max(0)
@@ -356,6 +405,7 @@ def measure(land, out):
         level = spots[np.abs(spots[:, 2] - q[1]) < 30]  # the lake below the cliff is not near
         far.append((float(np.hypot(level[:, 0] - q[0], level[:, 1] - q[2]).min()), float(q[0]), float(q[2])))
     far.sort(reverse=True)
+    words.append("water: " + ", ".join(f"{name} {len(h)} bridges or boardwalks left out" for name, h in holes(land, out).items()))
     words.append(f"grounds {len(out)}, land share {share:.1%} of {land.walk.sum() * 4} walkable square studs (ways {(land.way & land.walk).sum() * 4})")
     if "--far" in sys.argv:
         words += [f"  {f[0]:.0f} at ({f[1]:.0f}, {f[2]:.0f})" for f in far[:: 6] if f[0] > 60]
@@ -365,7 +415,7 @@ def measure(land, out):
             continue
         for what, other in (("way", land.way), ("building", land.built)):
             n = int((mask & other).sum())
-            if n > 4 and not (row[2] == "lake" and what == "building"):
+            if n > 4 and not (name in WATER and what == "building"):
                 words.append(f"!! {name} lies on a {what}: {n * 4} square studs")
         if mask.sum() * 4 < 400:
             words.append(f"!! {name} is smaller than 20 x 20")
@@ -384,6 +434,9 @@ def draw(land, out, path):
         mx, mz = np.mean(q, 0)
         pen.ellipse([mx - 15, mz - 15, mx + 15, mz + 15], fill=(255, 255, 255), outline=(40, 40, 40), width=2)
         pen.text((mx, mz), str(number), fill=(20, 20, 20), font=font, anchor="mm")
+    for list_ in holes(land, out).values():
+        for h in list_:
+            pen.polygon([((x + P.HALF) * 2, (z + P.HALF) * 2) for x, z in h], fill=(196, 178, 150), outline=(120, 100, 80))
     from PIL import Image, ImageDraw
 
     sheet = Image.new("RGB", (image.width + 760, image.height), (250, 248, 242))
@@ -395,7 +448,7 @@ def draw(land, out, path):
     for number, (row, _, _, _, mask) in enumerate(out.values(), 1):
         pen.rectangle([image.width + 24, y + 2, image.width + 44, y + 20], fill=COLOURS[row[2]])
         pen.text((image.width + 54, y), f"{number}  {row[1]}", fill=(20, 20, 20), font=font)
-        pen.text((image.width + 262, y), row[-1], fill=(70, 70, 70), font=ImageFont.truetype("arial.ttf", 16))
+        pen.text((image.width + 262, y), row[6] if len(row) > 6 else row[-1], fill=(70, 70, 70), font=ImageFont.truetype("arial.ttf", 16))
         y += 32
     y += 12
     for key, word in GERMAN.items():
