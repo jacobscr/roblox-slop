@@ -20,6 +20,7 @@ local ResidentQuests = require(Shared.Logic.ResidentQuests)
 
 local State = require(script.Parent.Parent.State)
 local AlienModels = require(script.Parent.Parent.Util.AlienModels)
+local BotModel = require(script.Parent.Parent.Util.BotModel)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local Cost = require(script.Parent.Parent.Util.Cost)
@@ -66,7 +67,7 @@ local DEBUG_DAYS = "SP_DebugDayOffset"
 
 local FONT = Font.new("rbxasset://fonts/families/FredokaOne.json")
 local PAPER, INK = rgb(255, 250, 240), rgb(74, 62, 112)
-local CREAM, DARK, PINK = rgb(255, 250, 244), rgb(46, 38, 84), rgb(255, 150, 170)
+local CREAM, DARK, PINK = rgb(206, 198, 180), rgb(44, 48, 54), rgb(196, 104, 52) -- bone, slate and orange of the outpost
 local MARKS: { [string]: { text: string, color: Color3 } } = {
 	offer = { text = "!", color = rgb(255, 214, 90) },
 	active = { text = "...", color = PAPER },
@@ -209,7 +210,7 @@ end
 local function addProp(add: Add, prop: Residents.Prop, h: number): BasePart?
 	local hand = V(0.36 * h, 0.36 * h, -0.3 * h)
 	if prop == "can" then
-		local metal = rgb(150, 206, 255)
+		local metal = rgb(150, 156, 154)
 		add("Can", "egg", V(1.3, 1.2, 1.3), CFrame.new(hand), metal, "prop", hand)
 		add("CanRim", "stick", V(1, 0.3, 1), CFrame.new(hand + V(0, 0.55, 0)), CREAM, "prop", hand)
 		add("CanHandle", "stick", V(0.3, 1.1, 0.3), CFrame.new(hand + V(0, 0.45, 0.72)) * CFrame.Angles(0.5, 0, 0), CREAM, "prop", hand)
@@ -327,11 +328,21 @@ local function buildRig(resident: Resident): Rig
 		model = Instance.new("Model")
 		if robot then
 			height = robot.height
-			addRobot(adder(model, pieces), robot, height / 6.4)
+			local bot, neck = BotModel.build(model, height, robot.trim)
+			for _, item in bot or {} do
+				table.insert(pieces, {
+					part = item.part, offset = item.offset, size = item.part.Size, group = if item.head then "head" else "fixed",
+					hinge = if item.head then neck else item.offset.Position,
+				})
+			end
+			if bot == nil then
+				addRobot(adder(model, pieces), robot, height / 6.4)
+			end
 		end
 	end
 	model.Name = "Resident_" .. def.id
-	local spout = addProp(adder(model, pieces), def.prop, height)
+	local isBeast = model:GetAttribute("Beast") ~= nil -- no hands; only what stands on its own stays
+	local spout = if isBeast and def.prop ~= "telescope" then nil else addProp(adder(model, pieces), def.prop, height)
 	local drops: ParticleEmitter? = nil
 	if spout then
 		drops = Fx.emitter("Water", spout, {

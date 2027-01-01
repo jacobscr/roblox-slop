@@ -626,6 +626,50 @@
   ],
   "uri": "rbxassetid://123281906559084&version=1"
  },
+ "glider_glass": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glass",
+  "pivot": [
+   0.0005,
+   -2.441,
+   1.575
+  ],
+  "uri": "rbxassetid://103904994423683&version=1"
+ },
+ "glider_glow": {
+  "color": "f3dec3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.29,
+   0.495
+  ],
+  "uri": "rbxassetid://122200402823875&version=1"
+ },
+ "glider_legs_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   2.342,
+   0.55
+  ],
+  "uri": "rbxassetid://107262473721953&version=1"
+ },
+ "glider_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -1.2605,
+   0.15
+  ],
+  "uri": "rbxassetid://110411236565752&version=1"
+ },
  "glow_reed_glow": {
   "color": "b1e6df",
   "double": false,

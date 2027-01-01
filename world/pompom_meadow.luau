@@ -425,6 +425,16 @@ function Site.quarters(context: any, options: any)
 		local part = Models.put(covers, name .. "_leaves", CFrame.identity, 1, { shadow = false, color = Look.now().leaf })
 		part.Name, part.DoubleSided = name, true
 	end
+	local old = ReplicatedStorage.StarPals.Assets:FindFirstChild("Bot") -- for client/Util/BotModel
+	if old then
+		old:Destroy()
+	end
+	local bot = Instance.new("Model")
+	bot.Name = "Bot"
+	for name, piece in { Body = "pip_bot_metal", Head = "pip_bot_metal_head", HeadEye = "pip_bot_glow_head" } do
+		Models.put(bot, piece, CFrame.identity, 1, { material = if name == "HeadEye" then Enum.Material.Neon else Enum.Material.SmoothPlastic }).Name = name
+	end
+	bot.Parent = ReplicatedStorage.StarPals.Assets
 	local folder = Kit.folder(context.container, "Quarters")
 	Village.build(context, folder, options)
 	local at = Kit.at((Kit.ground(context, Village.SPAWN.x, Village.SPAWN.z)), Village.SPAWN.yaw)

@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Townsfolk = require(Shared.Config.Townsfolk)
 
 local AlienModels = require(script.Parent.Parent.Util.AlienModels)
+local BotModel = require(script.Parent.Parent.Util.BotModel)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local Cost = require(script.Parent.Parent.Util.Cost)
@@ -38,8 +39,8 @@ local DEBUG_TIME = "SP_DebugTimeOffset" -- same Studio switch as in the Conditio
 
 local FONT = Font.new("rbxasset://fonts/families/FredokaOne.json")
 local PAPER, INK = rgb(255, 250, 240), rgb(74, 62, 112)
-local CREAM, DARK, PINK = rgb(255, 250, 244), rgb(46, 38, 84), rgb(255, 150, 170)
-local WOOD, LILAC, AQUA = rgb(178, 128, 104), rgb(176, 130, 255), rgb(130, 224, 236)
+local CREAM, DARK, PINK = rgb(206, 198, 180), rgb(44, 48, 54), rgb(196, 104, 52) -- bone, slate and orange of the outpost
+local WOOD, LILAC, AQUA = rgb(128, 98, 70), rgb(92, 98, 104), rgb(74, 122, 118)
 local GLOW = rgb(255, 196, 150) -- gold is reserved for things that can be used
 
 local DETAILS: { [string]: boolean } = {
@@ -270,7 +271,7 @@ local function addProp(add: Add, rig: { drops: ParticleEmitter?, line: { Piece }
 		return add(name, "egg", size * u, CFrame.new(at), color, group or "prop", hand)
 	end
 	if prop == "can" then
-		local metal = rgb(255, 160, 184)
+		local metal = rgb(150, 156, 154)
 		egg("Can", V(0.36, 0.33, 0.36), hand, metal)
 		add("CanRim", "stick", V(0.27, 0.08, 0.27) * u, CFrame.new(hand + V(0, 0.15, 0) * u), CREAM, "prop", hand)
 		bar(add, "CanHandle", hand + V(0, 0.18, 0.08) * u, hand + V(0, -0.02, 0.26) * u, 0.07 * u, CREAM, "prop", hand)
@@ -338,13 +339,9 @@ local function addProp(add: Add, rig: { drops: ParticleEmitter?, line: { Piece }
 		end
 	elseif prop == "parcel" then
 		local center = V(0, 0.36, -0.42) * u
-		add("Parcel", "box", V(0.42, 0.32, 0.32) * u, CFrame.new(center), rgb(240, 200, 164), "body")
+		add("Parcel", "box", V(0.42, 0.32, 0.32) * u, CFrame.new(center), rgb(112, 116, 86), "body")
 		add("Ribbon", "box", V(0.08, 0.335, 0.335) * u, CFrame.new(center), LILAC, "body")
 		add("Ribbon", "box", V(0.435, 0.335, 0.08) * u, CFrame.new(center), LILAC, "body")
-		for _, side in { -1, 1 } do
-			local bow = CFrame.new(center + V(0.08 * side, 0.2, 0) * u) * CFrame.Angles(0, 0, 0.5 * side)
-			add("Bow", "egg", V(0.18, 0.1, 0.1) * u, bow, LILAC, "body")
-		end
 	elseif prop == "broom" then
 		local foot, top = V(hand.X, 0.2 * u, hand.Z - 0.08 * u), V(hand.X, 1.05 * u, hand.Z + 0.1 * u)
 		bar(add, "Broom", foot, top, 0.07 * u, WOOD, "prop", hand)
@@ -462,7 +459,16 @@ local function buildRig(def: Townsfolk.WalkerDef): Rig
 		top = height * (if robot.ears == "bunny" then 1.2 elseif robot.ears == "antenna" then 1.13 else 0.95)
 		reach, unit = 0.277 * height, height * 0.8
 		hasArm = true
-		addRobot(add, robot, height / 6)
+		local bot, neck = BotModel.build(model, height, robot.trim)
+		for _, item in bot or {} do
+			table.insert(pieces, {
+				part = item.part, offset = item.offset, size = item.part.Size, group = if item.head then "head" else "body",
+				hinge = if item.head then neck else item.offset.Position, side = 1, blinks = false, hidden = false,
+			})
+		end
+		if bot == nil then
+			addRobot(add, robot, height / 6)
+		end
 	end
 	model.Name = "Townsfolk_" .. def.id
 
@@ -471,10 +477,13 @@ local function buildRig(def: Townsfolk.WalkerDef): Rig
 	local handY = (if alien then 0.29 else 0.325) * height
 	local handZ = (if alien then -0.24 else -0.2) * height
 	local first = #pieces + 1
-	addProp(add, extra, def.prop, V(reach, handY, handZ), unit)
+	local isBeast = model:GetAttribute("Beast") ~= nil -- four legs and no hands: carries nothing
+	if not isBeast then
+		addProp(add, extra, def.prop, V(reach, handY, handZ), unit)
+	end
 
 	local lamp: { Piece } = {}
-	if def.prop ~= "lantern" then
+	if def.prop ~= "lantern" and not isBeast then
 		local hand = V(-reach, handY, handZ)
 		local function hang(name: string, shape: Shape, size: Vector3, down: number, color: Color3)
 			table.insert(lamp, add(name, shape, size * unit, CFrame.new(hand - V(0, down * unit, 0)), color, "sway", hand))
