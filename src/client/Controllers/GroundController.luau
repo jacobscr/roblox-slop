@@ -23,7 +23,7 @@ local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
 
 -- The nearest ground while none is in reach. angle = radians clockwise on the screen, 0 = straight ahead.
-export type Seek = { title: string, habitat: string, distance: number, angle: number }
+export type Seek = { title: string, habitat: string, distance: number, angle: number, inReach: boolean }
 
 local STILL_SPEED = 2 -- studs per second
 local TURN = math.rad(4) -- a smaller change of the angle is not worth a redraw
@@ -152,6 +152,7 @@ local function setSeek(new: Seek?)
 			and new ~= nil
 			and old.title == new.title
 			and math.floor(old.distance) == math.floor(new.distance)
+			and old.inReach == new.inReach
 			and math.abs(old.angle - new.angle) < TURN
 		)
 	if same then
@@ -196,7 +197,12 @@ function GroundController.update(position: Vector3): string?
 		setSeek(nil)
 	else
 		local ground, distance, edge = GroundMap.nearest(list, position)
-		setSeek(if ground and edge then { title = ground.title, habitat = ground.habitat, distance = distance, angle = angleTo(position, edge) } else nil)
+		setSeek(if ground and edge
+			then {
+				title = ground.title, habitat = ground.habitat, distance = distance, angle = angleTo(position, edge),
+				inReach = distance < Grounds.reach - 2 and GroundMap.gap(ground, position.Y) <= Grounds.height,
+			}
+			else nil)
 	end
 	refreshLuck()
 	return if found then found.ground.habitat else nil

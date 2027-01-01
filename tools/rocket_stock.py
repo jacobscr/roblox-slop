@@ -14,6 +14,11 @@ from upload_models import IDS, take
 SHIPS = ("hopper_ship", "glider", "ranger_ship", "ring_ship")
 SHIPS_DIR = ROOT / "world" / "ships"
 FLAMES = {"outer": [[255, 150, 70], 0.35], "core": [[255, 226, 170], 0]}
+# What reaches far over the 6 x 5 x 12 hull gets its own invisible solid part, so that no wing goes through a tree: [middle, size, round].
+BUMPERS = {
+    "ranger_ship": [[[0, 1.2, 2.4], [13.4, 1.6, 6], False], [[0, -0.3, -7.6], [2, 1.4, 3.2], False]],
+    "ring_ship": [[[0, 0.15, -1.5], [12.2, 1.6, 4.6], False], [[0, 1.6, 8], [4.4, 4.4, 4], False], [[0, 1.4, 4.9], [1.3, 9, 9], True]],
+}
 WHEEL_SPEED, DISH_SPEED = 14, 22  # degrees per second
 
 BUILD = """
@@ -57,6 +62,13 @@ for _, plan in plans do
 			joint.Parent = part
 		end
 		part.Parent = if piece.kind == "legs" then legs else model
+	end
+	for _, one in plan.bumpers do
+		local solid = Instance.new("Part") -- a round one is a cylinder around the long axis of the ship
+		solid.Name, solid.Size, solid.Transparency, solid.CastShadow, solid.Massless = "Bumper", V(one[2]), 1, false, true
+		solid.CFrame = CFrame.new(V(one[1])) * (if one[3] then CFrame.Angles(0, math.pi / 2, 0) else CFrame.identity)
+		solid.Shape = if one[3] then Enum.PartType.Cylinder else Enum.PartType.Block
+		solid.CanTouch, solid.CanQuery, solid.Parent = false, false, model
 	end
 	for _, one in { { "SeatPoint", plan.seat }, { "BeamMount", plan.beam } } do
 		local point = Instance.new("Attachment")
@@ -112,7 +124,7 @@ def plan(ship: str, ids: dict) -> dict:
 
 if __name__ == "__main__":
     ids = json.loads(IDS.read_text())
-    plans = [dict(plan(ship, ids), tier=tier) for tier, ship in enumerate(SHIPS)]
+    plans = [dict(plan(ship, ids), tier=tier, bumpers=BUMPERS.get(ship, [])) for tier, ship in enumerate(SHIPS)]
     meshes = sorted({piece["mesh"] for one in plans for piece in one["pieces"]})
     studio = Studio()
     try:
