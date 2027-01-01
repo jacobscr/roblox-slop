@@ -21,6 +21,7 @@ import kit as k
 import outpost as o
 import quarter_lake as q
 import quarter_terraces as t
+import space_gate2 as gate2
 from outpost import FABRIC, GLOW, METAL, flat, hang, lathe, make, mat, put, recolor, tint
 from quarter_lake import bar, shoot, solid, sp, tree_of, wanted
 
@@ -1413,11 +1414,12 @@ register("space_station", space_station, METAL, "metal_b", FABRIC, GLOW)
 register("space_station_ring", space_station_ring, METAL, GLASS, GLOW)
 
 
-register("space_gate", space_gate, METAL, GLOW)
+gate2.h = sys.modules[__name__]  # the new gate and photo spot build with the helpers of this file
+register("space_gate", gate2.space_gate, METAL, GLOW)
 register("space_ring", space_ring, METAL, GLOW)
 register("space_ring_start", space_ring_start, METAL, FABRIC, GLOW, "glow_1", "glow_2", "glow_3")
 register("space_buoy", space_buoy, METAL, GLOW)
-register("space_photo", space_photo, METAL, GLOW)
+register("space_photo", gate2.space_photo, METAL, GLOW)
 register("space_hole", space_hole, "dark", ROCK, "rock_outer", GLOW)
 register("space_wreck_a", space_wreck_a, METAL, GLOW)
 register("space_wreck_b", space_wreck_b, METAL, FABRIC, GLOW)
@@ -1756,7 +1758,7 @@ def hole_far():
     return far_done(parts)
 
 
-FARS = {"space_ring": ring_plain_far, "space_ring_start": start_far, "space_hole": hole_far, "space_station": station_far, "space_station_ring": ring_far, "space_gate": gate_far, "space_wreck_a": wreck_a_far, "space_wreck_b": wreck_b_far}
+FARS = {"space_ring": ring_plain_far, "space_ring_start": start_far, "space_hole": hole_far, "space_station": station_far, "space_station_ring": ring_far, "space_gate": gate2.gate_far, "space_wreck_a": wreck_a_far, "space_wreck_b": wreck_b_far}
 
 
 # Pieces that look exactly like another one: no file, they use its asset id, moved by `shift`. So are the lights of far versions.

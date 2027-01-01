@@ -1212,7 +1212,14 @@ def with_rocket(at, yaw=0.0):
 _register("landing_deck", landing_deck, facts_deck, (deck_scene, {
     "ramp": ((42, -18, 4.5), (4, 0, 0), 30), "player": ((27, 9, 3.2), (0, -2, 0.5), 24), "top": ((38, -34, 36), (0, 0, -1), 32), "valley": ((-38, -26, -1.5), (0, 0, -2.5), 28), "on": ((-9, 19, 5), (1, -10, 0), 22),
     "rocket": ((46, 26, 13), (0, 1, 3), 30)}), METAL, STONE, GLOW, PULSE)
-_register("lake_platform", lake_platform, facts_platform, (lake_scene, {
+
+
+def _lake_platform():
+    import landing2  # steel deck on pipe piles; `lake_platform` above is the first version, its sizes and facts still hold
+    return landing2.lake_platform()
+
+
+_register("lake_platform", _lake_platform, facts_platform, (lake_scene, {
     "shore": ((9, -40, 4.5), (-3, 0, 0), 28), "top": ((28, -36, 32), (-3, -3, -1), 32), "balcony": ((-7, -9, 5.2), (-19, 1.5, 1.5), 24), "side": ((40, 6, 2.0), (4, -2, -0.5), 30), "walk": ((-1.5, -24, 3.8), (0, 0, 1), 24), "back": ((-26, 30, 20), (-2, 2, -1), 30),
     "rocket": ((40, -28, 10), (0, -2, 3), 30)}), METAL, WOOD, GLOW)
 

@@ -1,11 +1,12 @@
-"""blender -b --factory-startup --python tools/model/toys.py -- OUT_DIR [names] [--dry] [--view=a,b]
+"""blender -b --factory-startup --python tools/model/toys.py -- OUT_DIR [names] [--dry] [--view=a,b] [--anchors=FILE]
 OUT_DIR scene  renders the slide SL-01 put together from the pieces.
 
 Kit for the ways people travel in Bubble Meadow: flumes, rope ways, steam launchers, air lifts (docs/STIL.md version 2).
 The residents split fallen giants and hang ropes; the researchers add bands of steel, pulleys, valves.
 
 Same table as quarter_hill.py. Front is -Y here = -Z in Roblox: downhill for a flume, along the rope for a zip, towards the goal for launchers and lifts.
-Blender (x, y, z) arrives in Roblox as (-x, z, y). Anchors and boxes go to world/anchors/toys.json.
+Blender (x, y, z) arrives in Roblox as (-x, z, y). Anchors and boxes go to world/anchors/toys.json, or to FILE.
+The steam launcher and the air lift are built by toys2.py (second version).
 """
 import json
 import math
@@ -25,6 +26,7 @@ import outpost as o
 import quarter_hill as qh
 import quarter_terraces as qt
 import quarter_village as qv
+import toys2
 from outpost import C, FABRIC, GLOW, METAL, bolts, box, cloth, dust, lathe, make, mat, put, recolor, rod, tint
 from quarter_hill import TIMBER, UP, V, clamp, jar_lamp, mix, pole, rgb, shaded, shell
 from quarter_village import OLD, anchor, at, collider, slope
@@ -675,12 +677,20 @@ def air_lift():
 
 # ---------------------------------------------------------------- table
 
+def second(name):
+    """Machine of toys2.py; its anchors and boxes come with it."""
+    def build():
+        pieces, ANCHORS[name] = getattr(toys2, name)()
+        return pieces
+    return build
+
+
 BUILD = {
     "flume_straight": (flume_straight, ["timber", "metal"]), "flume_straight_b": (flume_straight_b, ["timber", "metal"]),
     "flume_start": (flume_start, ["timber", "metal", "fabric", "glow"]), "flume_end": (flume_end, ["timber", "metal", "rock", "leaves"]), "flume_trestle": (flume_trestle, ["timber", "fabric", "rock"]),
     "zip_mast": (zip_mast, ["timber", "metal", "fabric", "rock", "glow"]), "zip_end": (zip_end, ["timber", "metal", "fabric", "rock"]), "zip_harness": (zip_harness, ["metal", "fabric"]),
-    "steam_launcher": (steam_launcher, ["metal", "rock", "glow"]), "air_lift": (air_lift, ["timber", "metal", "fabric", "rock", "glow"])}
-MOST = {"flume_straight": 260, "flume_straight_b": 260, "flume_start": 900, "flume_end": 500, "flume_trestle": 250, "zip_mast": 1200, "zip_end": 700, "zip_harness": 350, "steam_launcher": 900, "air_lift": 900}
+    "steam_launcher": (second("steam_launcher"), ["metal", "rock", "glow"]), "air_lift": (second("air_lift"), ["timber", "metal", "fabric", "rock", "glow"])}
+MOST = {"flume_straight": 260, "flume_straight_b": 260, "flume_start": 900, "flume_end": 500, "flume_trestle": 250, "zip_mast": 1200, "zip_end": 700, "zip_harness": 350, "steam_launcher": 3000, "air_lift": 3000}
 VIEWS = {
     "flume_straight": {"front": ((9, -13, 7), (0, 0, 0), 32), "under": ((-11, 7, -3.5), (0, 0, 0), 32), "in": ((1.0, 11, 5), (0, -3, 0), 26)},
     "flume_start": {"back": ((8, 21, 7.5), (0, 3.5, 3.4), 30), "front": ((-11, -12, 7), (0, 3, 3.2), 30), "in": ((1.5, 14, 5), (0, 0, 2.5), 24)},
@@ -796,6 +806,7 @@ def main():
     folder = Path(arguments[0])
     folder.mkdir(parents=True, exist_ok=True)
     file = Path(__file__).resolve().parents[2] / "world" / "anchors" / "toys.json"
+    file = next((Path(a[10:]) for a in arguments if a.startswith("--anchors=")), file)
     only = next((a[7:].split(",") for a in arguments if a.startswith("--view=")), None)
     for name in [a for a in arguments[1:] if a[0] != "-"] or BUILD:
         if name == "scene":

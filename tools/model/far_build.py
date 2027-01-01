@@ -29,7 +29,6 @@ wide = lambda a, b: max((b - a)[:2])
 reach = lambda a, b: np.hypot(*((a + b) / 2)[:2])
 PLAN = {
     "pod_house": (500, [("round", ("leaves",), lambda a, b: True, (16, (10.5, 12.4, 14.7, 17.2, 18.4), 1.2, 0)), ("round", ("timber",), lambda a, b: a[2] > 2.2 and b[2] < 14 and (b - a)[2] < 3.2 and reach(a, b) > 4, (16, (3.5, 7.2, 11.0), 0, 0.3))]),
-    "landing_field": (250, [("disc", ("stone", "metal"), lambda a, b: b[2] < 0.55, (14, (0, 5.2, 9.3, 13.2, 14.4)))]),
     "market_stall_a": (350, [("lid", ("leaves", "fabric"), lambda a, b: b[2] > 8.5 and a[2] > 5, (9, 4))]),
     "market_stall_b": (350, []),
     "market_awning": (250, []),
@@ -46,6 +45,7 @@ PLAN = {
     "pinwheel_tower": (200, []),
     "elder_tree": (1600, [("round", ("timber",), lambda a, b: a[2] > 89 and b[2] < 104 and reach(a, b) < 16, (14, (91.5, 94, 98, 100.2), 0, 0))]),
 }
+DRAWN = {"landing_field": "landing_field_far"}  # far versions drawn by hand in landing2.py, SOURCES.json is not read for them
 AT = {"pinwheel_tower_rotor": (0, -1.25, 11.6)}  # pieces with an origin of their own (Blender axes)
 WOOD = 600  # triangles for trunk and limbs of the elder tree
 SKIP = ("signal_tower_hand",)
@@ -501,6 +501,12 @@ def paint(part, mixed):
 
 
 def build(name, sources, out):
+    if name in DRAWN:
+        import kit as k
+        import landing2
+        ob = getattr(landing2, DRAWN[name])()
+        k.export(ob, Path(out) / f"{name}_far.json", {"material": "SmoothPlastic"})
+        return
     budget, groups = PLAN[name]
     rng = np.random.default_rng(4)
     pieces = {p: s for p, s in sources.items() if p.startswith(name + "_") and not p.endswith("_far") and not p.startswith(SKIP)}
@@ -636,5 +642,5 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sources = json.loads(Path(args[0]).read_text())
-    for name in args[2:] or PLAN:
+    for name in args[2:] or [*PLAN, *DRAWN]:
         build(name, sources, args[1])
