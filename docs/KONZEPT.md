@@ -269,7 +269,7 @@ Wege, Dorfplatz, kahler Boden und Fels sind das „Land“: dort fängt man nich
 
 ### Drei Schichten
 1. **Fanggründe (groß, viele, fest).** Zusammenhängende Flächen aus Deckung. Je Ort **20 bis 30 Fanggründe**, zusammen **35 bis 45 % der begehbaren Fläche**.
-   Von jedem Punkt der Wege ist der nächste Fanggrund **höchstens 60 Studs** entfernt, meist liegt einer direkt am Weg. Kleinster Fanggrund 20 × 20 Studs,
+   An mindestens 95 % der Wegpunkte ist der nächste Fanggrund **höchstens 60 Studs** entfernt, meist liegt einer direkt am Weg. Ausnahmen nur an Felsstraßen, wo Deckung keinen Grund hätte. Kleinster Fanggrund 20 × 20 Studs,
    große bis 120 Studs lang. Man erkennt sie an der Deckung selbst, ohne Schild und ohne Leuchtkreis. Das hohe Gras wiegt sich, Schilf steht im Wasser.
    Jeder Fanggrund gehört zu einem von **8 Lebensräumen** des Ortes. Der Lebensraum bestimmt die Liste der Arten und ihre Chancen.
    Bubble Meadow: Wiese (hohes Gras, Blüten), Felder, Waldboden (Farn, Unterholz), Baumkronen (Laub), See und Ufer (Wasser, Schilf), Bach und Fälle,
@@ -314,7 +314,7 @@ besondere Plätze, Spuren sind dort treibende Glimmerschwärme.
 - Ein Fanggrund ist technisch eine Fangstelle mit Fläche statt Kreis (`kind = "ground"`, mit `habitat`), damit `Luck.odds`, Regeln und Buch weiterlaufen.
   Pools stehen weiter nur an einer Stelle, bei der Art (`Aliens`), jetzt je Lebensraum.
 - **Der Server bestimmt den Fanggrund selbst** aus Spielerposition und Zielpunkt. Vom Client kommt nur die Richtung. Reichweite, Takt und Ort werden geprüft.
-- Zuordnung: markierte Flächen in Studio (Tag `CatchGround`, Attribute `GroundId`, `HabitatId`), als Vielecke oder flache Volumen. Der sichtbare Bewuchs wird aus
+- Zuordnung: je Fanggrund ein Ordner in Studio mit Tag `CatchGround` und den Attributen `GroundId`, `HabitatId`, `Title`, `Outline` (Text „x,z;x,z;…“, Vieleck in Weltkoordinaten), `MinY`, `MaxY` (Höhlen liegen unter anderen Flächen). Lebensraum-Ids Bubble Meadow: `meadow`, `fields`, `forest`, `canopy`, `lake`, `brook`, `scree`, `cave`. Der sichtbare Bewuchs wird aus
   denselben Flächen erzeugt, damit Aussehen und Regel nie auseinanderlaufen.
 - Ein Prüfskript misst je Ort: Zahl der Fanggründe, Flächenanteil, größter Abstand vom Weg zum nächsten Fanggrund, keine Überschneidung mit Wegen, Gebäuden und Landeplätzen.
 - Spuren vergibt ein Server-Dienst über `CatchService.addRule` (Glück, Wartezeit). Der Client zeigt nur an.
