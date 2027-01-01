@@ -7,8 +7,8 @@ Departs from the drawing on purpose, after the blind test of the outline (01.01.
   bill     spoon 1.25 times as wide and round (0.65 instead of 0.5 studs), narrower neck before it; the bill runs level, the spoon hangs
            about 50 degrees; the halves lie together at the base and open only at the spoon
   trunk    hull: narrower below with a round bottom, wider above; legs about 15 percent slimmer, feet 1.15 times as large and a little further apart
-  neck     longer and thinner (head 0.21 higher, three quarters of the thickness): small head, notch, broad paddle from the front
-  tail     fan 1.2 times as long, steeper and wider, it shows above the back from the front
+  neck     longer and thinner (head 0.35 higher, two thirds of the thickness): small head, notch, broad paddle from the front
+  tail     fan 1.2 times as long and wider; at rest it lies low, so that the neck stands free from the front, curious it rises
 """
 import json
 import math
@@ -405,8 +405,8 @@ def sided(table):
 
 wide = lambda by: d.closing(EYE, LOOK, -by)
 POSES = {
-    "rest": {"neck": [0, 3, 0], "head": [2, 9, 3]},
-    "curious": {**sided({"body": [-9, 0, 0], "neck": [-7, -4, 0], "head": [17, 12, 15], "jaw": [-8, 0, 0], "tail": [-26, 0, 0], "crest": [-48, 0, 0], "flap_": [0, -12, -6], "thigh_l": [9, 0, 0]}),
+    "rest": {"neck": [0, 2, 0], "head": [9, 6, 3], "tail": [14, 0, 0]},
+    "curious": {**sided({"body": [-9, 0, 0], "neck": [-7, -4, 0], "head": [21, 12, 15], "jaw": [-8, 0, 0], "tail": [-26, 0, 0], "crest": [-48, 0, 0], "flap_": [0, -12, -6], "thigh_l": [9, 0, 0]}),
                 "thigh_r": [84, 0, 0], "shank_r": [-70, 0, 0], "foot_r": [-8, 0, 0], "toes_r": [-20, 0, 0], **wide(9)},
     "shy": {**sided({"body": [0, -24, 0], "neck": [50, 26, 0], "head": [-50, 74, 0], "tail": [34, 0, 0], "crest": [16, 0, 0], "thigh_": [42, 0, 0], "shank_": [-88, 0, 0], "foot_": [46, 0, 0]}), "flap_l": [0, 2, 0], "flap_r": [0, -2, 0], **d.droop(EYE, LOOK, 24, 32)},
     "step": {"body": [0, 0, 3], "neck": [-4, 0, -2], "head": [3, -8, 0], "jaw": [-2, 0, 0], "thigh_l": [76, 0, 0], "shank_l": [-50, 0, 0], "foot_l": [-14, 0, 0], "toes_l": [-14, 0, 0], "thigh_r": [-10, 0, 0], "shank_r": [4, 0, 0],

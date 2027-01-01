@@ -36,6 +36,8 @@ type Carrier = {
 	id: string?,
 	bones: { { bone: Bone, rest: CFrame, open: CFrame } },
 	bends: { Bend },
+	trunk: { any }, -- joints from the root to the chest: their lean and twist must not shake the lamp
+	lean: CFrame, -- of the chest, smoothed
 	open: number, -- 0 carried, 1 working
 	hold: number, -- 0 the arm of the animation, 1 the pose of this module
 	steps: number, -- radians, grows with the way walked
@@ -49,8 +51,10 @@ local TOP_LEVEL = 5
 local VIEW_DISTANCE = 140
 local OPEN_SPEED = 7
 local REBUILD_EVERY = 0.5
-local ANIMATION_SHARE = 0.12 -- of the animated arm that still shows, so that it does not look frozen
+local ANIMATION_SHARE = 0.06 -- of the animated arm that still shows, so that it does not look frozen
 local HOLD_SPEED = 6
+local LEAN_SPEED = 2.5
+local STEADY = 0.85 -- of the shaking of the chest that the arm takes back
 local PACE_SPEED = 8
 local RUN_SPEED = 16
 local DRY_AFTER = 0.8 -- seconds out of the water until the lamp is taken out again
@@ -59,7 +63,7 @@ local function pitch(degrees: number, outward: number?): CFrame
 	return CFrame.Angles(math.rad(degrees), 0, math.rad(outward or 0))
 end
 -- Carried low beside the hip, leaning forward a little: the lens stays at shoulder height and never covers the face or the view. Working: the arm is stretched towards the animal.
-local SHOULDER = { rest = pitch(-12, 6), work = pitch(30), sway = pitch(4) }
+local SHOULDER = { rest = pitch(-12, 6), work = pitch(30), sway = pitch(5) }
 local ELBOW = { rest = pitch(46), work = pitch(48), sway = pitch(-2.5) }
 local WRIST = { rest = pitch(22), work = pitch(8), sway = pitch(-1.5) } -- works against the swing, the lamp stays upright
 local R6_ARM = { rest = 46, work = 80, sway = 4, lean = 24 } -- degrees the whole arm is raised, and how far the carried lamp leans forward
@@ -79,6 +83,8 @@ local function clear(carrier: Carrier)
 	carrier.model, carrier.id, carrier.character, carrier.light = nil, nil, nil, nil
 	table.clear(carrier.bones)
 	table.clear(carrier.bends)
+	table.clear(carrier.trunk)
+	carrier.lean = CFrame.identity
 	carrier.upright, carrier.hold = nil, 0
 end
 
@@ -164,6 +170,9 @@ local function build(carrier: Carrier, character: Model)
 	end
 	local shoulder = jointOf(character, "RightUpperArm", "RightShoulder")
 	if shoulder then
+		for _, joint in { jointOf(character, "LowerTorso", "Root"), jointOf(character, "UpperTorso", "Waist") } do
+			table.insert(carrier.trunk, joint)
+		end
 		addBend(carrier, shoulder, SHOULDER)
 		addBend(carrier, jointOf(character, "RightLowerArm", "RightElbow"), ELBOW)
 		addBend(carrier, jointOf(character, "RightHand", "RightWrist"), WRIST)
@@ -230,9 +239,16 @@ local function updateSteps(carrier: Carrier, character: Model, deltaTime: number
 	carrier.pace += (math.min(speed / RUN_SPEED, 1.25) - carrier.pace) * (1 - math.exp(-PACE_SPEED * deltaTime))
 end
 
-local function bendArm(carrier: Carrier)
-	local swing = math.sin(carrier.steps) * carrier.pace * (1 - carrier.open)
-	for _, bend in carrier.bends do
+local function bendArm(carrier: Carrier, deltaTime: number)
+	local swing = math.sin(carrier.steps) * math.min(carrier.pace * 2, 1) * (1 - carrier.open)
+	local chest = CFrame.identity
+	for _, joint in carrier.trunk do
+		chest *= joint.Transform.Rotation
+	end
+	carrier.lean = carrier.lean:Lerp(chest, 1 - math.exp(-LEAN_SPEED * deltaTime))
+	-- The slow part of the lean stays (a runner leans forward), the quick shaking of every step is taken out of the shoulder.
+	local calm = CFrame.identity:Lerp(chest:Inverse() * carrier.lean, STEADY * carrier.hold)
+	for index, bend in carrier.bends do
 		local now: CFrame = bend.joint.Transform
 		if bend.written == nil or now ~= bend.written then
 			bend.animated = now
@@ -240,6 +256,9 @@ local function bendArm(carrier: Carrier)
 		local pose = bend.rest:Lerp(bend.work, carrier.open)
 			* (if swing < 0 then CFrame.identity:Lerp(bend.sway:Inverse(), -swing) else CFrame.identity:Lerp(bend.sway, swing))
 			* CFrame.identity:Lerp(bend.animated, ANIMATION_SHARE)
+		if index == 1 then
+			pose = calm * pose
+		end
 		bend.joint.Transform = bend.animated:Lerp(pose, carrier.hold)
 		bend.written = bend.joint.Transform
 	end
@@ -282,7 +301,7 @@ local function onStep(deltaTime: number)
 		if carrier.character then
 			updateSteps(carrier, carrier.character, deltaTime)
 		end
-		bendArm(carrier)
+		bendArm(carrier, deltaTime)
 		for _, one in carrier.bones do -- every frame: the Animator of the character puts all bones back
 			one.bone.Transform = one.rest:Lerp(one.open, carrier.open)
 		end
@@ -296,7 +315,7 @@ local function add(player: Player)
 	if carriers[player] then
 		return
 	end
-	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, open = 0, hold = 0, steps = 0, pace = 0, swam = -math.huge }
+	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, trunk = {}, lean = CFrame.identity, open = 0, hold = 0, steps = 0, pace = 0, swam = -math.huge }
 	carriers[player] = carrier
 	for _, name in { "BeamerLevel", "FlightMode" } do
 		table.insert(carrier.connections, player:GetAttributeChangedSignal(name):Connect(function()

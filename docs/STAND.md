@@ -2,7 +2,17 @@
 
 Zuletzt aktualisiert: 01.01.2027, 18:55, von Jacobs PC (Heldenstücke: Pilot fertig, **Studio ist auf Jacobs Wunsch zu**).
 
-## Pause in Studio (01.01.2027, 18:49)
+## Stand 01.01.2027, 21:00 (Nutzungslimit erreicht)
+- **Gespeichert und spielbar ist Version 321.** In Studio steht ein neuerer Stand (Lampe in der Hand, Solmellow, Tuftle neu, Fang aus der Deckung), noch **nicht gespeichert**, weil der große Spieltest dafür noch nicht ausgewertet ist.
+- **Armhaltung geprüft** (`tools/walk_film.py`, `docs/bilder/beamer-laufen.gif`): stehen, gehen, laufen, springen, fangen, schwimmen (Lampe weg, an Land wieder da), R15 und R6. Frischer Prüfer: Gehen 7, Laufen 6, Springen 6.
+  Danach geschrieben, aber **nie gelaufen und nicht in Studio**: der Arm gleicht das Wackeln des Oberkörpers aus, Can Lamp kleiner (0,66).
+- **Beamer 0 bis 4 fertig in Blender**, von mir angenommen (Blätter `docs/bilder/held-beamer_0..4.jpg`, Haltungen `world/held/`). **Nicht hochgeladen.** Achtung: `Config/Held` gehört schon zu den neuen Modellen, im Place liegt noch die alte Can Lamp.
+- **Weiter so:** 1. Studio auf Edit und PlaceId prüfen. 2. Ist der Spieltest ohne Fehler (Ausgabe lag nur im Zwischenordner, sonst `server_plan.py` wiederholen), speichern. 3. `upload_models.py --forget beamer_0 beamer_0_glow` (alte IDs vorher in `docs/assets.md` notieren) und `beamer_0.uploaded.json` beiseitelegen,
+  dann `heroes.py upload local/hero/beamer beamer_0 beamer_0_glow` bis 4, `held.py stock`, `sync.py`, `walk_film.py`, Spieltest, speichern. 4. Die vier Platzierungsfunde. 5. Helfer fortsetzen.
+- **Helfer, mitten in der Arbeit unterbrochen:** Blibbo neu und Glubbin (Fable), Wadlo und Lillop, Blibbo/Blumsy/Hummbo, Pearlo/Noctulip, Scanner 0 bis 2 (Opus). Zwischenstände der Modelle: `local/hero/` (nur auf diesem PC, nicht im Git), Skripte in `tools/model/`.
+- Fable nur für seltene und bessere Tiere, Werkzeugstufen 3 bis 5, neue Raketen und Stücke, die nach zwei Runden unter dem Ziel liegen (Jacob, 20:41: „ja nimm dable wenn dus wirklich brauchst“).
+
+## Pause in Studio (01.01.2027, 18:49, überholt)
 Jacob schließt Studio. Niemand öffnet es, bis der Kopf sich meldet. **Gespeichert ist Version 321.** Der offene Stand wurde bewusst nicht gespeichert, weil der große Spieltest dafür fehlt.
 **Nur im Repo und als private Uploads, nicht im Place:** überarbeiteter Tuftle, Solmellow, Can Lamp (Beamer 0), Heliograph (Beamer 5), Lampe in der Hand
 (`HeldGearController`, `Config/Held`), Fang mit echter Tierart, die aus der Deckung schaut (`AlienPresenter`, `CatchService` schickt `shape`), neue Kurztexte für Tuftle und Solmellow.

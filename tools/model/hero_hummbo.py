@@ -6,10 +6,10 @@ Places and sizes come from tools/concept/species/hummbo.py. Wanted departures fr
   1. head 1.4 times larger on a short narrow neck, above the shoulder line, two eye domes that bump the outline;
   2. feelers 1.5 times longer, bent outwards;
   3. drum about a tenth smaller, flatter from front to back, narrow at the waist, deeper notches between the rings, thicker hoop;
-  4. legs without thorns and claws: one soft knee, a little thicker, round pads; front pair before, hind pair behind the drum;
-  5. the collar is soft round tufts that lie flat, not spikes;
+  4. legs without thorns: full thigh, one soft knee, slim ankle, small flat pad with two toes; the front pair stands outside the hoop, the hind pair behind the drum;
+  5. the ruff is long soft tufts of uneven length, over the shoulder, up the neck and round the back of the head;
   6. wings broader and rounder; front pair up, hind pair flat and swept back, so they part in the side view;
-  7. the two big eyes are glowing rings around a dark pupil with a light, and they have lids (the sheet has plain glowing dots).
+  7. the two big eyes are bright painted rings around a dark pupil with a light, and they have lids (the sheet has plain glowing dots); they are not Neon, so they stay alive when the drum goes dark.
 """
 import json
 import math
@@ -256,13 +256,11 @@ def head_tex(p, n, a):
     return lay(c, FUR * 0.9, low * 0.7)  # worn tips of the jaws
 
 
-def locks(rig):
-    """Overlapping pointed locks of bristle around the shoulder. a = (along, number)."""
-    v, f, a, normal = [], [], [], []
-    golden = math.pi * (3 - math.sqrt(5))
-    i = 0
-    for j in range(124):
-        y = 1 - 2 * (j + 0.5) / 124
+def tufts():
+    """Places of the ruff: (foot, way out, way of the hair, length, half width)."""
+    out, golden = [], math.pi * (3 - math.sqrt(5))
+    for j in range(150):  # shoulder
+        y = 1 - 2 * (j + 0.5) / 150
         r = math.sqrt(1 - y * y)
         way = unit(at(math.cos(j * golden) * r, y, math.sin(j * golden) * r))
         lo, hi = 0.0, 1.0
@@ -273,46 +271,64 @@ def locks(rig):
         q = at(0, 1.52, 0.0) + way * lo
         n = s_.slope(chest_field, q[None])[0]
         x, high, z = q[0], q[2], -q[1]
-        if high < 1.47 or (z > 0.12 and abs(x) < 0.24) or n[2] < -0.25:
+        if high < 1.44 or (z > 0.10 and (abs(x) < 0.20 or high < 1.52)) or n[2] < -0.35 or z > 0.24:
             continue
-        flow = at(x * 0.9, 0.05, -0.75 if z < 0.16 else 0.30)
+        flow = at(x * 1.5 + 0.35 * math.sin(j * 5.1), -0.05 + 0.25 * math.sin(j * 3.7), -0.85)
+        out.append((q, n, flow, 0.335 + 0.085 * math.sin(j * 2.4), 0.052 + 0.008 * math.sin(j * 1.3), 0.42 + 0.16 * math.sin(j * 4.3)))
+    a, b = at(0, 1.58, 0.16), at(0, 1.84, 0.42)
+    axis = unit(b - a)
+    side, top = at(1, 0, 0), unit(np.cross(at(1, 0, 0), axis))
+    top = top if top[2] > 0 else -top
+    for row, (place, count, long, flare) in enumerate(((0.16, 11, 0.29, 0.45), (0.46, 12, 0.28, 0.62), (0.74, 13, 0.27, 0.95))):  # up the neck, the last ring stands like a collar
+        for i in range(count):
+            t = (i + 0.5 * (row % 2)) / count * TAU + 0.10 * math.sin(i * 3.3 + row)
+            n = side * math.sin(t) + top * math.cos(t)
+            q = q_.land(chest_field, a + (b - a) * place + n * 0.13, 6)[0]
+            below = max(-math.cos(t), 0)  # shorter under the chin
+            out.append((q, n, -axis + at(0.30 * math.sin(i * 4.7), 0, 0), long * (1 - 0.38 * below) * (1 + 0.20 * math.sin(i * 2.9 + row)), 0.046 + 0.006 * math.sin(i * 1.7), flare))
+    return out
+
+
+def locks(rig):
+    """Long soft tufts of hair. a = (along, number)."""
+    v, f, a, normal = [], [], [], []
+    places = tufts()
+    for j, (q, n, flow, size, wide, lift) in enumerate(places):
         flow = unit(flow - n * (flow @ n))
-        ahead = unit(flow + n * 0.16)
+        ahead = unit(flow + n * lift)
         side = unit(np.cross(n, flow))
         up = np.cross(ahead, side)
         up = up if up @ n > 0 else -up
-        size = 0.250 + 0.035 * math.sin(j * 2.4)
-        wide = 0.074 + 0.008 * math.sin(j * 1.3)
-        base = len(v)
-        for along, half, thick in ((-0.10, 0.80, 0.020), (0.50, 1.0, 0.036), (0.86, 0.66, 0.024)):  # a soft round tuft
-            e = q + ahead * size * along - n * 0.055 * along ** 2
+        base, droop = len(v), at(0, -0.05, 0) * size / 0.3
+        for along, half, thick in ((-0.12, 0.85, 0.016), (0.42, 1.0, 0.036)):  # full in the middle, a soft point
+            e = q + ahead * size * along + droop * max(along, 0) ** 2
             v += [e - side * wide * half, e + up * thick, e + side * wide * half]
             normal += [unit(up - side * 0.9), up, unit(up + side * 0.9)]
             a += [(along, j)] * 3
-        v.append(q + ahead * size - n * 0.062)
+        v.append(q + ahead * size + droop)
         normal.append(unit(up + ahead))
         a.append((1.0, j))
         under = len(v)
-        v += [v[base + s] for s in (0, 2, 3, 5, 6, 8, 9)]
-        normal += [-up] * 7
-        a += [(-0.10, j)] * 2 + [(0.50, j)] * 2 + [(0.86, j)] * 2 + [(1.0, j)]
-        faces = [(base + 3 * row + s, base + 3 * row + s + 1, base + 3 * row + s + 4, base + 3 * row + s + 3) for row in (0, 1) for s in (0, 1)]
-        faces += [(base + 6, base + 7, base + 9), (base + 7, base + 8, base + 9), (under, under + 2, under + 3, under + 1), (under + 2, under + 4, under + 5, under + 3), (under + 4, under + 6, under + 5)]
+        v += [v[base + s] for s in (0, 2, 3, 5, 6)]
+        normal += [-up] * 5
+        a += [(-0.10, j)] * 2 + [(0.42, j)] * 2 + [(1.0, j)]
+        faces = [(base + s, base + s + 1, base + s + 4, base + s + 3) for s in (0, 1)]
+        faces += [(base + 3, base + 4, base + 6), (base + 4, base + 5, base + 6), (under, under + 2, under + 3, under + 1), (under + 2, under + 4, under + 3)]
         for g in faces:
             p0, p1, p2 = (A(v[g[t]]) for t in (0, 1, 2))
             f.append(g if np.cross(p1 - p0, p2 - p0) @ normal[g[0]] > 0 else g[::-1])
-        i += 1
-    p = m.part(v, f, FUR, rig.only(len(v), body=1), normal)
+    roots = np.repeat(A([e[0] for e in places]), 12, axis=0)  # every tuft moves as one with the skin it stands on
+    p = m.part(v, f, FUR, chest_weights(rig)(roots), normal)
 
     def tex(q, n, a):
         t, shade = a[:, 0], 0.5 + 0.5 * np.sin(np.round(a[:, 1]) * 1.9)
-        c = FUR * (0.86 + 0.26 * shade)[:, None]
-        c = lay(c, FUR * 0.55, (1 - step(t, 0.05, 0.35)) * 0.9)
-        c = lay(c, FUR * 1.3, step(t, 0.42, 0.58) * 0.6)
-        c = lay(c, RING, step(t, 0.72, 0.86) * 0.85)
+        c = FUR * (0.80 + 0.30 * shade)[:, None]
+        c = lay(c, FUR * 0.50, (1 - step(t, 0.0, 0.45)) * 0.9)
+        c = lay(c, FUR * 1.25, step(t, 0.35, 0.80) * 0.6)
+        c = lay(c, RING, step(t, 0.60, 1.0) * 0.75)
         return lay(c, FUR * 0.5, step(-n[:, 2], 0.3, 0.5) * 0.5)
     p["a"], p["tex"] = A(a, float), tex
-    print(" line locks", i)
+    print(" line locks", len(places))
     return p
 
 
@@ -337,8 +353,8 @@ def spike(rig, start, way, long, thick, bend, share, color):
 
 def feeler(rig):
     pts = [at(*(H + q)) for q in ((0.105, 0.17, 0.05), (0.25, 0.47, 0.15), (0.55, 0.68, 0.24), (0.89, 0.57, 0.30))]
-    path = q_.spline([[*p, r] for p, r in zip(pts, (0.036, 0.029, 0.024, 0.013))], 11)
-    parts = [q_.tube(rig, path[:, :3], path[:, 3], 6, lambda v, a: rig.only(len(v), feeler_l=1), dark_tex, caps=(False, True))]
+    path = q_.spline([[*p, r] for p, r in zip(pts, (0.038, 0.030, 0.024, 0.013))], 15)
+    parts = [q_.tube(rig, path[:, :3], path[:, 3], 7, lambda v, a: rig.only(len(v), feeler_l=1), dark_tex, caps=(False, True))]
     fine = q_.spline([[*p, 0] for p in pts], 20)[:, :3]
     for i in range(8, 20):
         if i % 4 == 3:
@@ -356,10 +372,10 @@ def small_eyes(rig):
     y = np.cross(LOOK, x)
     for dx, dy, r in ((-0.020, 0.150, 0.036), (-0.122, 0.090, 0.031), (0.118, 0.098, 0.030), (-0.125, -0.075, 0.027)):
         q, n = q_.land(head_field, EYE + LOOK * 0.05 + x * dx + y * dy)
-        v, f, sides = [q + n * r * 0.85], [], 10
+        v, f, sides = [q + n * r * 0.85], [], 12
         X = unit(np.cross(n, (0.2, 0.3, 1)))
         Y = np.cross(n, X)
-        for high, wide in ((0.60, 0.66), (0.10, 1.0), (-0.30, 0.95)):
+        for high, wide in ((0.72, 0.56), (0.25, 0.94), (-0.30, 1.0)):
             v += [q + n * r * high * 0.85 + (X * math.cos(t) + Y * math.sin(t)) * r * wide for t in np.linspace(0, TAU, sides + 1)[:-1]]
         f += [(0, 1 + i, 1 + (i + 1) % sides) for i in range(sides)]
         f += [(1 + j * sides + i, 1 + (j + 1) * sides + i, 1 + (j + 1) * sides + (i + 1) % sides, 1 + j * sides + (i + 1) % sides) for j in (0, 1) for i in range(sides)]
@@ -372,33 +388,34 @@ def small_eyes(rig):
     return parts
 
 
-LID = (40, 200, -0.30)
+LID = (40, 234, -0.30)
 
 
 def eyes(rig):
     """Dark ball with lights (skin) and a glowing ring (glow), a lid above, a fixed one below."""
-    ball = q_.bead(rig, "head", EYE, EYE_R, LOOK, (0.055, 0.035, 0.030), (0.35, 0.16, 0.06), sides=16, light=(13, 10), end=100)
-    upper = m.visor(rig, "lid_l", EYE, EYE_R, LOOK, LID[0], LID[1], HORN, SOOT, across=10, rows=5, tilt=LID[2], bulge=1.075, reach=90)
-    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -130, HORN, SOOT, across=10, rows=2, tilt=LID[2], bulge=1.055, reach=90)
+    ball = q_.bead(rig, "eye_l", EYE, EYE_R, LOOK, (0.055, 0.035, 0.030), (0.35, 0.16, 0.06), sides=20, light=(17, 13), end=100)
+    upper = m.visor(rig, "lid_l", EYE, EYE_R, LOOK, LID[0], LID[1], HORN, SOOT, across=12, rows=6, tilt=LID[2], bulge=1.075, reach=90)
+    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -130, HORN, SOOT, across=12, rows=2, tilt=LID[2], bulge=1.055, reach=90)
     for p in (upper, lower):
         q_.snug(p, EYE, LOOK, LID[2], least=1.025 if p is upper else 1.045, r=EYE_R)
         p["lit"] = False
         p["a"] = (np.abs(p["c"] - SOOT).sum(axis=1) < 1e-6).astype(float)[:, None]
         p["tex"] = lambda q, n, a: lay(lay(np.tile(DARK * 1.15, (len(q), 1)), HORN * 1.15, step(((q - EYE) / EYE_R)[:, 2], 0.45, 0.55) * 0.9), SOOT, step(a[:, 0], 0.10, 0.25))
     x = unit(np.cross((0, 0, 1), LOOK))
-    y, v, c, sides = np.cross(LOOK, x), [], [], 16
-    for deg, color in ((21, HOT), (33, HOT), (46, WARM)):
+    y, v, c, sides = np.cross(LOOK, x), [], [], 24
+    for deg, color in ((20, hexa("F7A046")), (33, hexa("F08A30")), (47, hexa("C9561A"))):
         b = math.radians(deg)
         v += [EYE + EYE_R * 1.008 * (LOOK * math.cos(b) + (x * math.cos(t) + y * math.sin(t)) * math.sin(b)) for t in np.linspace(0, TAU, sides + 1)[:-1]]
         c += [color] * sides
     f = [(j * sides + i, (j + 1) * sides + i, (j + 1) * sides + (i + 1) % sides, j * sides + (i + 1) % sides) for j in (0, 1) for i in range(sides)]
-    ring = m.part(v, f, A(c), rig.only(len(v), head=1), (A(v) - EYE) / (EYE_R * 1.008), lit=False)
+    ring = m.part(v, f, A(c), rig.only(len(v), eye_l=1), (A(v) - EYE) / (EYE_R * 1.008), lit=False)
     a, b, d = (ring["v"][ring["f"][0][t]] for t in range(3))
     if np.cross(b - a, d - a) @ LOOK < 0:
         ring["f"] = ring["f"][:, ::-1]
     for p in ball[1:]:  # the lights lie over the glowing ring
         p["v"] = EYE + (p["v"] - EYE) * 1.008
-    return ball[:2] + [upper, lower], ring
+    ring["a"], ring["tex"] = np.repeat(A([[0.0], [0.5], [1.0]]), sides, axis=0), lambda q, n, a: lay(lay(np.tile(hexa("FFB45A"), (len(q), 1)), hexa("F08A30"), step(a[:, 0], 0.1, 0.5)), hexa("B84C16"), step(a[:, 0], 0.55, 1.0))
+    return ball[:1] + [ring] + ball[1:2] + [upper, lower]
 
 
 # Wings and legs -----------------------------------------------------------------------------------------------------------------
@@ -462,16 +479,15 @@ def wing_tex(p, n, a):
     return np.where((side < 0)[:, None], c * (0.86, 0.84, 0.84), c)
 
 
-LEGS = {"front": [(0.20, 1.42, 0.20), (0.43, 1.40, 0.62), (0.52, 0.80, 0.78)], "mid": [(0.24, 1.42, 0.04), (0.74, 1.43, 0.10), (0.87, 0.74, 0.16)], "hind": [(0.20, 1.42, -0.14), (0.47, 1.43, -0.55), (0.60, 0.80, -0.80)]}
+LEGS = {"front": [(0.22, 1.43, 0.16), (0.62, 1.44, 0.46), (0.77, 0.80, 0.58)], "mid": [(0.24, 1.42, 0.02), (0.78, 1.45, 0.04), (0.97, 0.76, 0.06)], "hind": [(0.20, 1.42, -0.14), (0.52, 1.44, -0.53), (0.68, 0.80, -0.80)]}
 LEGS = {key: [at(*p) for p in value] for key, value in LEGS.items()}
 
 
 def leg(rig, name):
-    """Soft leg that hangs: one round knee, a round pad. Smooth taper, no joints like on a puppet."""
+    """Hanging leg in one skin: full thigh, soft knee, slim ankle, and a small flat pad with two toes."""
     hip, knee, foot = LEGS[name]
     a, b = unit(knee - hip), unit(foot - knee)
-    line = q_.spline([[*hip, 0.082], [*(hip + (knee - hip) * 0.6), 0.066], [*(knee - a * 0.045 + b * 0.045), 0.068], [*(knee + (foot - knee) * 0.42 + a * 0.020), 0.056], [*(foot - b * 0.10), 0.043]], 9)
-    path = [(q[:3], q[3]) for q in line] + [(foot - b * 0.055, 0.050), (foot - b * 0.015, 0.068), (foot + b * 0.035, 0.064), (foot + b * 0.065, 0.040)]
+    rows = [(0.0, 0.088), (0.28, 0.094), (0.56, 0.084), (0.80, 0.068), (0.93, 0.064), (1.03, 0.063), (1.13, 0.060), (1.32, 0.056), (1.55, 0.046), (1.78, 0.034), (1.97, 0.029)]
 
     def share(v, t):
         return q_.chained(rig, len(v), (f"leg_{name}_l", f"shin_{name}_l"), (q_.hinge(v, knee, hip, foot, 0.08),))
@@ -479,10 +495,15 @@ def leg(rig, name):
     def tex(p, n, a_):
         col = dark_tex(p, n, a_)
         d = np.linalg.norm(p - knee, axis=1)
-        gold = lay(np.tile(RING, (len(p), 1)), GOLD, step(n[:, 2], 0.3, 0.42) * 0.9)
+        gold = lay(np.tile(RING, (len(p), 1)), GOLD, step(n[:, 2], 0.1, 0.6) * 0.9)
         col = lay(col, gold, 1 - step(np.abs(d - 0.135), 0.024, 0.029))
-        return lay(col, FUR, step((p - foot) @ b, -0.045, -0.030) * 0.8)  # soft pad
-    return [q_.tube(rig, [q for q, _ in path], [r for _, r in path], 7, share, tex, across=np.cross(a, b) + 1e-6, caps=(False, True))]
+        return lay(col, FUR, step((p - foot) @ b, 0.0, 0.05) * 0.7)
+    out = unit(hip * (0, 0, 0) + (foot - hip) * (1, 1, 0))
+    way = unit(b * 0.9 + out * 0.75)  # the pad hangs loosely outwards
+    up = unit(out - b * 0.5)
+    tube = q_.limb(rig, (hip, knee, foot), rows, 8, share, tex, soften=0.10, across=np.cross(a, b) + 1e-6, caps=(False, False))
+    pad = q_.paw(rig, f"shin_{name}_l", foot + way * 0.035, way, up, 0.046, 110, tex, 0.011, (foot - b * 0.03, 0.029), toes=(-0.45, 0.45), long=2.1)
+    return [tube, pad]
 
 
 BONES = [("body", None, at(0, 1.50, 0), "root: shoulder, hovers and sags after every note"), ("head", "body", at(0, 1.60, 0.34), "small head, tilts while it listens"),
@@ -490,7 +511,7 @@ BONES = [("body", None, at(0, 1.50, 0), "root: shoulder, hovers and sags after e
          ("drum", "belly_1", face_at(0, 0, 0.12), "drum skin: move it along z to let it bulge (forward = -z) in time with the hum")]
 for end, j in (("l", 1), ("r", -1)):
     f_ = lambda p: A(p) * (j, 1, 1)
-    BONES += [(f"lid_{end}", "head", f_(EYE), "blinks"), (f"feeler_{end}", "head", f_(at(*(H + (0.105, 0.17, 0.05)))), "comb feeler, swings")]
+    BONES += [(f"eye_{end}", "head", f_(EYE), "looks around"), (f"lid_{end}", "head", f_(EYE), "blinks"), (f"feeler_{end}", "head", f_(at(*(H + (0.105, 0.17, 0.05)))), "comb feeler, swings")]
     for name in ("front", "hind"):
         BONES.append((f"wing_{name}_{end}", "body", f_(at(*wing_frame(name)[2])), f"{name} wing, beats around rz, the pairs one after the other"))
     for name in ("front", "mid", "hind"):
@@ -525,14 +546,14 @@ def deepest(data, turns, offset, moves, grow, low):
 def build(folder, form=False):
     k.reset()
     rig = m.Rig(BONES)
-    chest = q_.skin(rig, chest_field, 470, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
-    head = q_.skin(rig, head_field, 880, head_tex, ((-0.5, -1.05, 1.5), (0.5, -0.1, 2.4)), lambda p: np.maximum(step(0.19 - np.linalg.norm(both(p) - EYE, axis=1), 0, 0.05) * 0.8, step(H[1] - 0.17 - p[:, 2], 0, 0.05) * step(-p[:, 1] - H[2], 0, 0.05) * 0.7), 0.016, lambda v: rig.only(len(v), head=1))
+    chest = q_.skin(rig, chest_field, 400, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
+    head = q_.skin(rig, head_field, 820, head_tex, ((-0.5, -1.05, 1.5), (0.5, -0.1, 2.4)), lambda p: np.maximum(step(0.19 - np.linalg.norm(both(p) - EYE, axis=1), 0, 0.05) * 0.8, step(H[1] - 0.17 - p[:, 2], 0, 0.05) * step(-p[:, 1] - H[2], 0, 0.05) * 0.7), 0.016, lambda v: rig.only(len(v), head=1))
     rings, gaps = drum(rig)
     strips, glow_skin = membrane(rig)
-    eye, eye_ring = eyes(rig)
+    eye = eyes(rig)
     one = feeler(rig) + small_eyes(rig) + eye + [wing(rig, "front"), wing(rig, "hind")] + leg(rig, "front") + leg(rig, "mid") + leg(rig, "hind")
     parts = [chest, head, locks(rig), rim(rig)] + rings + strips + one + [q_.mirror(p, rig) for p in one]
-    glow = h.whole(gaps + [glow_skin, eye_ring, h.mirror(eye_ring, rig)])
+    glow = h.whole(gaps + [glow_skin])
     all_ = h.whole(parts)
     uv, colors = q_.bake(all_, 256 if form else 1024, folder / "hummbo_skin.png", 0.35, 0.75, {})
     grow, low = 2.20 / np.ptp(all_["v"][:, 2]), all_["v"][:, 2].min()
@@ -546,6 +567,8 @@ def build(folder, form=False):
     (folder / "hummbo_glow_skin.json").write_text(json.dumps(m.to_json("hummbo_glow_skin", glow, rig, {**info, "material": "Neon"}), separators=(",", ":")))
     tilt = lambda s, deg: m.blink(EYE * (s, 1, 1), LOOK * (s, 1, 1), deg, tilt=LID[2] * s)
 
+    sad = lambda s, deg: q_.slanted(EYE * (s, 1, 1), LOOK * (s, 1, 1), deg, LID[2] * s, 16)
+
     def pair(**turns):
         """Angles of the left side, mirrored to the right."""
         out = {}
@@ -556,8 +579,8 @@ def build(folder, form=False):
         "rest": {},
         "curious": {"body": [17, 0, 0], "head": [0, 10, 16], "belly_1": [6, 0, 0], "belly_2": [4, 0, 0], **pair(wing_front=(0, 0, -30), wing_hind=(0, 0, -16), leg_front=(14, 0, 0), shin_front=(12, 0, -6), leg_mid=(0, 0, -8), shin_mid=(6, 0, -6), leg_hind=(-6, 0, 0)),
                     "leg_front_l": [40, 0, 0], "shin_front_l": [26, 0, -6], "feeler_l": [-34, 0, -6], "feeler_r": [-14, 0, 20], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -12)},
-        "shy": {"body": [-20, 22, 0], "head": [-10, 16, -7], "belly_1": [20, 0, 0], "belly_2": [6, 0, 0], **pair(wing_front=(0, 58, 40), wing_hind=(0, 36, 26), leg_front=(20, 0, -10), shin_front=(4, 0, 8), leg_mid=(14, 0, -8), shin_mid=(4, 0, 14), leg_hind=(20, 0, 0), shin_hind=(14, 0, 6)), "lid_l": tilt(1, 12), "lid_r": tilt(-1, 12)},
-        "step": {"body": [-14, 0, 0], "head": [12, 0, 0], "belly_1": [-12, 0, 0], "belly_2": [-4, 0, 0], **pair(wing_front=(0, 0, 26), wing_hind=(0, 0, -18), feeler=(-16, 0, 0), leg_front=(-4, 0, 0), shin_front=(-6, 0, -6), leg_mid=(-14, 0, 0), shin_mid=(-20, 0, 0), leg_hind=(-10, 0, 0), shin_hind=(-16, 0, 0))}}
+        "shy": {"body": [-20, 22, 0], "head": [-8, 18, -8], "eye_l": [-4, 15, 0], "eye_r": [-4, 15, 0], "belly_1": [20, 0, 0], "belly_2": [6, 0, 0], **pair(wing_front=(0, 58, 40), wing_hind=(0, 36, 26), leg_front=(16, 0, -6), shin_front=(6, 0, 10), leg_mid=(14, 0, -8), shin_mid=(4, 0, 16), leg_hind=(20, 0, 0), shin_hind=(14, 0, 8)), "lid_l": sad(1, 2), "lid_r": sad(-1, 2)},
+        "step": {"body": [-14, 0, 0], "head": [12, 0, 0], "belly_1": [-10, 0, 0], "belly_2": [-4, 0, 0], **pair(wing_front=(0, 0, 50), wing_hind=(0, 0, 14), feeler=(-16, 0, 0), leg_front=(-16, 0, 20), shin_front=(-14, 0, -12), leg_mid=(-16, 0, 22), shin_mid=(-18, 0, -14), leg_hind=(-8, 0, 16), shin_hind=(-20, 0, -8))}}
     was = unit(at(0.785, 0.40, 0.25))
     for s, end in ((1, "l"), (-1, "r")):  # shy: the feelers lie back over the collar
         a, b = was * (s, 1, 1), unit(at(0.38 * s, -0.12, -0.92))
@@ -568,6 +591,7 @@ def build(folder, form=False):
     offsets = {p: [0, 0, 0] for p in poses}
     for p in ("curious", "shy", "step"):
         offsets[p] = [0, round(float(0.03 - q_.lowest(data, poses[p], [0, 0, 0], moves[p])), 3), 0]
+    offsets["step"][1] = round(offsets["step"][1] + 0.45, 3)  # in flight
     blink = {"lid_l": tilt(1, 86), "lid_r": tilt(-1, 86)}
     low = {p: round(float(q_.lowest(data, poses[p], offsets[p], moves[p])), 3) for p in poses}
     q_.rig_file(folder, "hummbo", data, rig, info, poses, offsets, moves, blink, ["hummbo_skin", "hummbo_glow_skin"], "It hovers: lift the whole animal about 0.9 studs. Glow goes dark and still when shy, the game has to dim the Neon part.")

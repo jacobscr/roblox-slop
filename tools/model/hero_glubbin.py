@@ -295,7 +295,7 @@ def leaf_tex(p, n, a):
     c = np.tile(GILL * 0.98, (len(p), 1)) * (0.93 + 0.14 * number)[:, None]
     c = lay(c, GILL * 0.66, (1 - step(t, 0.10, 0.30)) * 0.8)
     c = lay(c, hexa("F0875E"), step(t, 0.56, 0.68) * 0.75)
-    c = lay(c, GILL * 0.68, (1 - step(np.abs(x), 0.06, 0.16)) * step(0.72 - t, 0, 0.1) * 0.6)
+    c = lay(c, GILL * 0.68, (1 - step(np.abs(x), 0.04, 0.11)) * step(0.72 - t, 0, 0.1) * 0.4)
     return lit(c, p)
 
 
@@ -307,8 +307,8 @@ def lit(c, p):
     s_ = back(both(p))
     for at, big in BEADS:
         far = np.linalg.norm(s_ - at, axis=1)
-        c = lay(c, hexa("FFC48C"), np.exp(-((far / (0.125 * big)) ** 2)) * 0.88)
-        c = lay(c, hexa("FFE6BC"), np.exp(-((far / (0.058 * big)) ** 2)) * 0.80)
+        c = lay(c, hexa("FF9A4E"), np.exp(-((far / (0.18 * big)) ** 2)) * 0.80)
+        c = lay(c, hexa("FFD98E"), np.exp(-((far / (0.066 * big)) ** 2)) * 0.90)
     return c
 
 
@@ -394,7 +394,7 @@ def fins(rig):
             f = j - i
             c, r = CEN[i] * (1 - f) + CEN[i + 1] * f, RR[i] * (1 - f) + RR[i + 1] * f
             t = unit(CEN[min(i + 2, 60)] - CEN[max(i - 2, 0)])
-            hh = high * math.sin(math.pi * min(u + 0.004, 1) ** 0.80) ** 0.85 + 0.012
+            hh = high * math.sin(math.pi * min(u + 0.004, 1) ** (0.80 if sign < 0 else 0.66)) ** 0.85 + 0.012
             row = []
             for v in np.linspace(0, 1, cols):
                 wave = 1 + 0.10 * math.cos(u * math.tau * 3.6 - 0.6) * v  # soft waves along the edge, and sideways
@@ -411,20 +411,20 @@ def gills(rig):
         bone, line = f"gill_{name}_l", gill_line(name)
         face = unit(V(0.18 if name == "top" else 0.75, 0.0, 1.0))
         fold = math.radians(20)  # both halves of the feather sweep back like an open book: from every side one of them shows its breadth
-        size = {"top": 1.0, "mid": 0.70, "low": 0.48}[name]
+        size = {"top": 1.0, "mid": 0.74, "low": 0.55}[name]
         thick = {"top": 1.0, "mid": 0.84, "low": 0.68}[name]
         skin.append(d.loft(rig, bone, line, [0.088 * thick, 0.064 * thick, 0.043 * thick, 0.020], [0.082 * thick, 0.058 * thick, 0.038 * thick, 0.016], stem_tex, n=8, sec=d.ROUND(7), sharp=180, ends=(0.1, 0.8)))
         path = ink.spline(line, 101)
         count = (10, 7, 5)[g]
-        lights = ((2, 5, 8), (2, 5), (3,))[g]
+        lights = ((2, 5, 8), (2, 5), ())[g]
         pace = np.linalg.norm(np.diff(path, axis=0), axis=1).sum() * 0.76 / count  # room of one leaflet along the stem
         ends = []
 
         def leaflet(c, e, bow, up, wide):
             wide *= rng.uniform(0.88, 1.10)  # soft lobes: round outline, smooth skin, no two alike
-            skin.append(d.loft(rig, bone, [c, bow, e], {0: wide * 0.40, 0.36: wide, 0.72: wide * 0.84, 1: wide * 0.40}, {0: 0.017, 0.36: 0.027, 0.72: 0.021, 1: 0.010}, leaf_tex, n=(0, 0.36, 0.72, 1), up=up,
-                               sec=[(1, 0), (0, 1), (-1, 0)], number=float(rng.random()), sharp=180, ends=(0.0, wide * 0.34 / 0.010), room=0.8))
-            return wide * 0.34
+            skin.append(d.loft(rig, bone, [c, bow, e], {0: wide * 0.52, 0.32: wide, 0.70: wide * 0.86, 1: wide * 0.46}, {0: 0.017, 0.32: 0.027, 0.70: 0.021, 1: 0.010}, leaf_tex, n=(0, 0.32, 0.70, 1), up=up,
+                               sec=[(1, 0), (0, 1), (-1, 0)], number=float(rng.random()), sharp=180, ends=(0.0, wide * 0.36 / 0.010), room=0.8))
+            return wide * 0.36
         for i in range(count):
             f = (i + 0.5) / count
             j = int(20 + f * 77)
@@ -439,7 +439,7 @@ def gills(rig):
                     ends.append((e + unit(e - c) * tip * 0.85, 1.0 if g < 2 else 0.88))
         last = path[-1] + unit(path[-1] - path[-6]) * 0.13 * size
         tip = leaflet(path[-1] - face * 0.012, last, ink.lerp(path[-1], last, 0.5) - face * 0.006, face, pace * 0.62)
-        ends.append((last + unit(path[-1] - path[-6]) * tip * 0.85, 1.12))
+        ends.append((last + unit(path[-1] - path[-6]) * tip * 0.85, 1.12 if g < 2 else 0.95))
         for e, big in ends:
             BEADS.append((e, big))
             glow.append(bead(rig, bone, e, 0.047 * big))
@@ -447,7 +447,7 @@ def gills(rig):
 
 
 def bead(rig, bone, at, r):
-    m_, v, f = 10, [at + V(0, r, 0)], []
+    m_, v, f = 11, [at + V(0, r, 0)], []
     for low in (36, 72, 108, 144):
         b = math.radians(low)
         v += [at + V(math.sin(b) * math.cos(i / m_ * math.tau), math.cos(b), math.sin(b) * math.sin(i / m_ * math.tau)) * r for i in range(m_)]
@@ -514,10 +514,10 @@ def fan(which, share=1.0):
 def poses():
     tail = lambda *turns: {f"tail_{i + 1}": list(t) for i, t in enumerate(turns)}
     table = {
-        "rest": {**stand((0, 3, 0), (0, 6, 0), goals={"f_l": (0, 0, 0.07), "f_r": (0, 0, -0.06), "h_l": (0, 0, -0.05), "h_r": (0, 0, 0.06)}), "head": [2, 7, 4], **tail((19, 17, 0), (3, 18, 0), (-13, 16, 0), (-20, 10, 0))},
+        "rest": {**stand((0, 3, 0), (0, 6, 0), goals={"f_l": (0, 0, 0.07), "f_r": (0, 0, -0.06), "h_l": (0, 0, -0.05), "h_r": (0, 0, 0.06)}), "head": [2, 7, 4], **tail((14, 12, 0), (2, 13, 0), (-9, 12, 0), (-14, 8, 0))},
         "curious": {**stand((10, 0, 0), (-3, -5, 0), (0, 0.03, 0.05), {"f_r": (0.02, 0.24, 0.16)}), "head": [7, -6, 14], "jaw": [-6, 0, 0], **{n: [round(-0.07 * v, 1) for v in t] for n, t in d.closing(EYE, LOOK, 122).items()}, **tail((9, -16, 0), (4, -18, 0), (-5, -14, 0), (-8, 10, 0)), **fan(5)},
         "shy": {**stand((-4, -14, 0), (0, 12, 0), (0, -0.19, -0.04), {"f": (0.05, 0, 0.03), "h": (0.05, 0, 0.03)}), "head": [3, -14, 0], **tail((6, 20, 0), (0, 26, 0), (0, 30, 0), (0, 32, 0)), **fan(6)},
-        "step": {**stand((0, 15, 0), (0, -16, 0), (0, 0.02, 0.0), {"f_l": (0, 0, -0.17), "f_r": (0.05, 0.17, 0.22), "h_l": (0.03, 0.11, 0.17), "h_r": (0, 0, -0.16)}), "head": [2, -15, 0], **tail((0, -16, 0), (0, 4, 0), (0, 22, 0), (0, 24, 0)), **fan(6, 0.16)},
+        "step": {**stand((0, 15, 0), (0, -16, 0), (0, 0.02, 0.0), {"f_l": (0, 0, -0.17), "f_r": (0.06, 0.25, 0.26), "h_l": (0.03, 0.13, 0.18), "h_r": (0, 0, -0.16)}), "head": [2, -15, 0], **tail((0, -16, 0), (0, 4, 0), (0, 22, 0), (0, 24, 0)), **fan(6, 0.16)},
     }
     return table, {"front": {**table["rest"], "head": [0, 0, 0]}, "drawn": {**stand(goals={"f_l": (0, 0, 0.14), "f_r": (0, 0, -0.14), "h_l": (0, 0, -0.14), "h_r": (0, 0, 0.14)}), "head": [0, -4, 11], "jaw": [-5, 0, 0], **tail((0, -14, 0), (0, -16, 0), (0, -12, 0), (0, -6, 0))}}
 

@@ -266,7 +266,7 @@ def tin_dish():
     head = [plate(root, 0.036, steel, 0.008)]
     for x in (-0.0745, -0.0248, 0.0248, 0.0745):  # long slim prongs, a little hollow like a real fork
         head.append(tube([(x, 0.02, 0), (x, -0.12, 0.018), (x, -0.26, 0.01), (x * 0.96, -0.36, -0.025)], [0.0155, 0.0155, 0.014, 0.008], steel, 6))
-    head.append(lathe([(0, 0.0), (0.075, 0.0), (0.095, 0.06), (0.095, 0.11), (0.078, 0.11), (0.07, 0.07)], dark, 18, "z", bevel=0.006, at=(0, -0.02, -0.13)))
+    head.append(lathe([(0, 0.0), (0.075, 0.0), (0.095, 0.06), (0.095, 0.11), (0.078, 0.11), (0.07, 0.07)], dark, 18, "z", bevel=0.006, at=(0, 0.02, -0.13)))
     head[-1] = put(head[-1], (0, 0, -0.13), (180, 0, 0))[0]
     lamp = put(ball(0.082, None, sides=18, rings=10), (0, -0.02, -0.075))
     bow = lambda p: put(put(p, (0, 0.42, 1.10), (32, 0, 0)), rot=(0, 0, ROLL))
@@ -333,6 +333,9 @@ def tin_dish():
     for i, (x, y) in enumerate(((0.27, 0.035), (0.375, -0.155))):
         box.append(lathe([(0.088, -0.01), (0.092, 0.0), (0.08, 0.05), (0.064, 0.062), (0, 0.065)], cap(38 + i, ORANGE if i == 0 else DARK), 28, bevel=0, bend=crimp, at=(x, y, d / 2)))
     out += put(box, rot=BOX)
+    # the good end of the scale is lit, so that the gauge can be found at night
+    zone = [(math.cos(a) * r, math.sin(a) * r - 0.05) for r, row in ((0.151, (27, 41, 55, 69)), (0.117, (69, 55, 41, 27))) for a in np.radians(row)]
+    glow += put(put(shine(plate(zone, 0.016, None, 0.003), TEAL), (-0.08, -0.06, d / 2 + 0.036)), rot=BOX)
     out.append(loaf(0.28, 0.28, 0.12, [(0, 0.24), (0, 0.325), (-0.05, 0.355)], rubber(25), (0, 0, -0.04)))
 
     # loose wire from the tin to the mast
@@ -390,12 +393,12 @@ def signal_box():
     for i in range(3):
         out.append(bar((0.2, 0.03, 0.035), dark, 0.01, (0.28, 0.04 - i * 0.065, -0.25)))
     # turntable with two rods, one leans to the player, the other away
-    out.append(lathe([(0, 0.46), (0.21, 0.46), (0.21, 0.53), (0.19, 0.55), (0, 0.55)], white(19), 28, "y", bevel=0.012, at=(0, 0, -0.04)))
+    out.append(lathe([(0, 0.46), (0.17, 0.46), (0.17, 0.53), (0.15, 0.55), (0, 0.55)], white(19), 28, "y", bevel=0.012, at=(0, 0, -0.04)))
     out += on("antenna", block((0.62, 0.13, 0.28), dark, 0.035, (0, 0.6, -0.04)))
     for name, x, lean, low, high in RODS:
         rod = [ball(0.095, dark, (0, 0, 0), 16, 6), lathe([(0.06, 0.05), (0.06, 0.1), (0.05, 0.12), (0.05, low), (0.064, low + 0.01), (0.064, low + 0.08), (0.03, low + 0.09)], dark, 14, "y", bevel=0.008)]
         rod.append(lathe([(0.03, low), (0.03, low + high)], metal(hexa("c9ccc8"), 23, rub=0.3, oil=0.1), 10, "y", bevel=0))
-        rod.append(lathe([(0.064, 0.17), (0.069, 0.18), (0.069, 0.23), (0.064, 0.24)], orange(24), 14, "y", bevel=0))
+        rod.append(lathe([(0.046, 0.172), (0.069, 0.176), (0.069, 0.234), (0.046, 0.238)], orange(24), 14, "y", bevel=0))
         rod.append(ball(0.085, orange(29, 0.5), (0, low + high + 0.05, 0), 18, 10))
         out += on(name, put(rod, (-x, 0.68, -0.04), lean))
     out += hold(-0.5, 0.95, 60)
@@ -441,11 +444,11 @@ def yagi():
     out += put([lathe([(0.075, 0), (0.075, 0.07), (0.06, 0.09), (0, 0.09)], dark, 20, bevel=0.01), block((0.02, 0.055, 0.016), white(17, chips=0), 0.004, (0, 0.035, 0.09))], (0.2, -0.36, 0.255), (0, 0, -35))
 
     # back: hatch, slots, and the lead of the antenna that runs in clips up to the mast
-    out += put(plate(rounded(0.72, 0.66, 0.07, arc=2), 0.05, white(25, [stencil("S-2", 0.14, (0.12, 0.05))]), 0.014), (0, -0.12, -0.245))
+    out += put(plate(rounded(0.72, 0.66, 0.07, arc=2), 0.05, white(25, [stencil("S-2", 0.13, (0.125, 0.05))]), 0.014), (0, -0.12, -0.245))
     out.append(block((0.60, 0.055, 0.055), orange(27), 0.012, (0, 0.13, -0.258)))
     out += [screw((x, -0.37, -0.27), 0.03, "-z", 4 + i, 35 * i) for i, x in enumerate((-0.28, 0.28))]
     for i in range(4):
-        out.append(bar((0.18, 0.028, 0.035), dark, 0.01, (0.2, 0.03 - i * 0.065, -0.27)))
+        out.append(bar((0.18, 0.028, 0.035), dark, 0.01, (0.215, 0.03 - i * 0.065, -0.27)))
     out.append(put(lathe([(0, 0), (0.06, 0), (0.06, 0.05), (0.042, 0.09), (0, 0.09)], dark, 14, bevel=0.01), (0.27, 0.32, -0.23), (180, 0, 0))[0])
     lead = smooth([(0.27, 0.32, -0.30), (0.28, 0.34, -0.39), (0.25, 0.47, -0.42), (0.15, 0.60, -0.34), (0.06, 0.72, -0.24), (0.0, 0.86, -0.195), (0.0, 1.03, -0.19)], 3)
     out.append(tube(lead, 0.032, sleeve(hexa("9a5a38"), 29, DARK, 0.03), 7, (False, False)))

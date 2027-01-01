@@ -3,7 +3,7 @@
   blender -b --factory-startup --python tools/model/hero_blibbo.py -- OUT_DIR [form|paint|look|moods]
 
 Places and sizes come from tools/concept/species/blibbo.py, with four wanted changes after the blind check of the black outline: the sac is
-wider than the head and hangs in front of the chest, it grows out of the throat in one skin, the eyes sit further apart on a wider head,
+wider than the head and hangs in front of the chest, it is a smooth closed skin of its own whose neck sits in the throat, the eyes sit further apart on a wider head,
 the prop tail is a short taper that points back instead of down between the legs, the knees stand up to the line of the back. The legs are closed skins of their own: they turn in the
 flank like a ball in its socket and come out of a haunch of the body skin.
 The sac hangs on four bones; their shares grow evenly with the distance from the throat, so the moves scale it about the throat like one clean form.
@@ -20,7 +20,7 @@ import hero_flock as q_
 import kit as k
 import meadow_animals_a as m
 from hero_flock import at
-from species import both, cone, cut, ell, step, su
+from species import both, cone, cut, ell, step, su, sx
 
 A, unit, hexa, lay = np.array, h.unit, h.hexa, h.lay
 BACK, BELLY, SPOT, SAC = (hexa(c) for c in ("3E7A6E", "C6CFA6", "25493F", "5CCFC4"))
@@ -71,7 +71,7 @@ def trunk_field(p):
         d = d - r * 0.62 * np.exp(-((p - c) ** 2).sum(axis=1) / (2 * (r * 1.15) ** 2))
     d = cut(0.02, d, np.linalg.norm(q - EYE - LOOK * 0.03, axis=1) - R * 1.095)
     up, front = mouth(p), step(-p[:, 1], 0.24, 0.34)
-    d = d + front * (0.011 * step(-up, 0.0, 0.03) * (1 - step(-up, 0.05, 0.16)) - 0.012 * step(up, -0.026, 0.0) * (1 - step(up, 0.03, 0.1)))  # the upper lip hangs over the lower one
+    d = d + front * (0.022 * step(-up, 0.0, 0.026) * (1 - step(-up, 0.05, 0.16)) - 0.012 * step(up, -0.026, 0.0) * (1 - step(up, 0.03, 0.1)))  # the upper lip hangs over the lower one
     return np.maximum(d, 0.012 - p[:, 2])
 
 
@@ -99,15 +99,10 @@ def sac_shape(p):
     return su(0.24, d, cone(p, at(0, 1.00, 0.36), SC, 0.23, 0.26))
 
 
-def body_field(p):
+def sac_field(p):
     line, strong = fold(p)
-    sac = sac_shape(p) + 0.030 * (1 - step(line, 0.0, 0.75)) * step(strong, 0.05, 0.6) * step(-mouth(p), 0.03, 0.14)
-    return su(0.022 + 0.070 * step(p[:, 2], 0.72, 0.98) + 0.07 * step(p[:, 2], 0.98, 1.10), trunk_field(p), sac)  # one skin: jaw, sac and chest flow into each other
-
-
-def on_sac(p, soft=0.008):
-    """Coloured skin: 1 on the free sac. Clean borders: one line below the lip, one where the ball meets the chest."""
-    return step(plain(p) - sac_shape(p), -soft, soft) * step(-mouth(p) - 0.004, -soft * 0.5, soft * 0.5) * step(-p[:, 1], 0.05, 0.15)
+    d = sac_shape(p) + 0.030 * (1 - step(line, 0.0, 0.75)) * step(strong, 0.05, 0.6) * step(-mouth(p), 0.0, 0.12)
+    return sx(0.05, d, mouth(p) + 0.030)  # stays below the line of the mouth
 
 
 def fold(p):
@@ -172,10 +167,6 @@ def body_tex(p, n, a):
     c = lay(c, pale, belly * 0.0 + step(-low, 0.05, 0.40) * step(-line, 0.0, 0.03) * step(-n[:, 2], -0.4, 0.5) * 0.22)  # a paler underside, no edge
     c = lay(c, MOSS * 1.1, step(line, 0.010, 0.014) * (1 - step(line, 0.030, 0.038)) * step(z, 0.30, 0.36) * 0.55)  # light on the rim of the lip
     c = lay(c, INK * 1.5, (1 - step(np.abs(line), 0.005, 0.011)) * step(z, 0.25, 0.27) * 0.8)  # below the crisp line of its own
-    skin = sac_tex(p, n, a)
-    hang = plain(p) - sac_shape(p)
-    skin = lay(skin, hexa("2F7C84"), (1 - step(hang, 0.0, 0.16)) * step(1.00 - y, 0.0, 0.2) * 0.7)  # deeper colour where it grows out of the throat
-    c = lay(c, skin, on_sac(p))
     far = np.linalg.norm(both(p) - EYE, axis=1)
     return lay(c, DEEP * 0.72, (1 - step(far, R * 1.14, R * 1.20)) * 0.95)  # shade in the socket; not black, or it looks like a slit when the lids are closed
 
@@ -196,6 +187,14 @@ def leg_tex(p, n, a):
         pad = np.linalg.norm((p - end - at(0, 0.03, 0.01)) * (1, 0.9, 1), axis=1)
         dark = lay(dark, SPOT * 0.9 + MOSS * 0.42, 1 - step(pad, 0.030, 0.056))  # light pads
     return lay(c, dark, foot)
+
+
+def sac_skin(p, n, a):
+    """The sac, and the colour of the throat where it comes out of it: no hard border."""
+    c = sac_tex(p, n, a)
+    near = plain(p)
+    c = lay(c, hexa("2F7C84"), (1 - step(near, 0.02, 0.17)) * step(1.06 - p[:, 2], 0.0, 0.2) * 0.85)
+    return lay(c, BACK * 0.85, (1 - step(near, 0.0, 0.055)) * step(1.04 - p[:, 2], 0.0, 0.1) * 0.9)
 
 
 def sac_tex(p, n, a):
@@ -219,7 +218,7 @@ def body_detail(p):
     lips = step(0.06 - np.abs(mouth(p) + 0.01), 0, 0.03) * step(-p[:, 1], 0.2, 0.3)
     face = step(-p[:, 1], 0.1, 0.3) * 0.35
     lump = np.max([(1 - step(np.linalg.norm(p - c, axis=1), r * 1.2, r * 2.2)) * 0.5 for c, r in WARTS if r > 0.034], axis=0)
-    return np.max([eye * 0.95, lips * 0.92, face, lump, step(p[:, 1], 0.25, 0.45) * 0.55, on_sac(p, 0.05) * 0.45, np.full(len(p), 0.1)], axis=0)
+    return np.max([eye * 0.95, lips * 0.92, face, lump, step(p[:, 1], 0.25, 0.45) * 0.55, np.full(len(p), 0.1)], axis=0)
 
 
 def leg_detail(p):
@@ -250,14 +249,19 @@ def body_weights(rig):
         w = np.zeros((len(v), len(rig.names)))
         for name, value in (("body", (1 - head) * (1 - tail)), ("tail", (1 - head) * tail), ("head", head * (1 - hump)), ("hump_l", head * hump * (v[:, 0] > 0)), ("hump_r", head * hump * (v[:, 0] <= 0))):
             w[:, rig.names.index(name)] = value
-        d = (v - THROAT) / A((REACH[0], REACH[1], REACH[2]))
-        hung = np.zeros_like(w)
+        return w
+    return share
+
+
+def sac_weights(rig):
+    def share(v):
+        d = (v - THROAT) / REACH
+        hung = np.zeros((len(v), len(rig.names)))
         for name, value in (("sac_front", -d[:, 1]), ("sac_l", d[:, 0]), ("sac_r", -d[:, 0]), ("sac_low", -d[:, 2])):
             hung[:, rig.names.index(name)] = np.clip(value, 0, 1.1) * SHARE
         hung /= np.maximum(hung.sum(axis=1, keepdims=True), 1)
         hung[:, rig.names.index("sac")] = 1 - hung.sum(axis=1)
-        free = (step(plain(v) - sac_shape(v), -0.05, 0.13) * step(-mouth(v), 0.02, 0.24) * step(-v[:, 1], 0.05, 0.20))[:, None]
-        return w * (1 - free) + hung * free
+        return hung
     return share
 
 
@@ -283,14 +287,14 @@ def extras(rig):
         q_.snug(p, EYE, LOOK, LID[2], r=R)
         p["lit"] = False  # the part that lies in the head when the eye is open must not get its shadow
         p["a"], p["tex"] = (np.abs(p["c"] - edge).sum(axis=1) < 1e-6).astype(float)[:, None], tex
-    one += [upper, lower, q_.mark(rig, body_field, {"head": 1}, at(0.070, 1.262, 0.78), 0.019, 0.015, hexa("101413"), across=(1, 0.3, 0.35), lift=0.005)]
+    one += [upper, lower, q_.mark(rig, trunk_field, {"head": 1}, at(0.070, 1.262, 0.78), 0.019, 0.015, hexa("101413"), across=(1, 0.3, 0.35), lift=0.005)]
     line = []
     for a in np.linspace(-1.42, 1.42, 35):  # from outside towards the middle of the head until the skin is met, always at the height of the mouth
         r = np.linspace(0.95, 0.2, 400)
         p = np.stack([math.sin(a) * r, -0.18 - math.cos(a) * r, np.zeros(400)], axis=1)
         p[:, 2] = 0.009 - mouth(p)  # on the rim of the upper lip
         line.append(p[np.argmax(trunk_field(p) < 0)])
-    smile = q_.seam(rig, body_field, None, line, 0.011, INK, body_weights(rig), 0.005)
+    smile = q_.seam(rig, trunk_field, None, line, 0.011, INK, body_weights(rig), 0.005)
     return [smile] + one + [q_.mirror(p, rig) for p in one]
 
 
@@ -298,12 +302,13 @@ def build(folder, form=False):
     k.reset()
     rig = m.Rig(BONES)
     box = ((-1.0, -1.3, -0.1), (1.0, 1.2, 1.8))
-    body = q_.skin(rig, body_field, 4250, body_tex, box, body_detail, 0.030, body_weights(rig), edges=[(mouth, 0.014, lambda p: p[:, 1] < -0.27)])
+    body = q_.skin(rig, trunk_field, 3260, body_tex, box, body_detail, 0.030, body_weights(rig), edges=[(mouth, 0.014, lambda p: p[:, 1] < -0.27)])
     room = ((0.05, -0.7, -0.1), (0.95, 0.9, 1.3))
     thigh = q_.skin(rig, thigh_field, 580, leg_tex, room, lambda p: step(0.30 - np.linalg.norm(p - KNEE, axis=1), 0, 0.15) * 0.3, 0.028, lambda v: rig.only(len(v), thigh_l=1), even=False)
     shank = q_.skin(rig, shank_field, 1040, leg_tex, room, leg_detail, 0.026, leg_weights(rig), even=False)
-    all_ = h.whole([body, thigh, shank, q_.mirror(thigh, rig), q_.mirror(shank, rig), *extras(rig)])
-    uv, colors = q_.bake(all_, 256 if form else 1024, folder / "blibbo_skin.png", 0.45, 0.8, {1: (1.5, 0, 0), 2: (2.5, 0, 0), 3: (-1.5, 0, 0), 4: (-2.5, 0, 0)})
+    sac = q_.skin(rig, sac_field, 1020, sac_skin, box, lambda p: step(p[:, 2], 0.9, 1.05) * 0.4, 0.030, sac_weights(rig))
+    all_ = h.whole([body, thigh, shank, q_.mirror(thigh, rig), q_.mirror(shank, rig), sac, *extras(rig)])
+    uv, colors = q_.bake(all_, 256 if form else 1024, folder / "blibbo_skin.png", 0.45, 0.8, {1: (1.5, 0, 0), 2: (2.5, 0, 0), 3: (-1.5, 0, 0), 4: (-2.5, 0, 0), 5: (0, -2.0, 0)})
     grow = 1.70 / np.ptp(all_["v"][:, 2])  # the sheet scales the finished drawing to its height
     all_["v"], rig.joint = all_["v"] * grow, rig.joint * grow
     extent = all_["v"].max(axis=0) - all_["v"].min(axis=0)

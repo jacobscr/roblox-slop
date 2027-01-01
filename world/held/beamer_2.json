@@ -1,0 +1,134 @@
+{
+ "name": "Shutter Lamp",
+ "tier": 2,
+ "triangles": 6200,
+ "size": [
+  1.932,
+  3.823,
+  2.384
+ ],
+ "axes": "Roblox: up +Y, front -Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "tip": [
+  0.0,
+  1.858,
+  -0.894
+ ],
+ "glow_triangles": 302,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "handle, fork and head"
+  },
+  {
+   "name": "flap_top",
+   "parent": "root",
+   "joint": [
+    0.0,
+    2.417,
+    -1.015
+   ],
+   "purpose": "flap, turns in its hinge"
+  },
+  {
+   "name": "flap_left",
+   "parent": "root",
+   "joint": [
+    0.559,
+    1.858,
+    -0.946
+   ],
+   "purpose": "flap, turns in its hinge"
+  },
+  {
+   "name": "flap_bottom",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.299,
+    -1.015
+   ],
+   "purpose": "flap, turns in its hinge"
+  },
+  {
+   "name": "flap_right",
+   "parent": "root",
+   "joint": [
+    -0.559,
+    1.858,
+    -0.946
+   ],
+   "purpose": "flap, turns in its hinge"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "flap_top": [
+    -121.0,
+    0.0,
+    0.0
+   ],
+   "flap_left": [
+    0.0,
+    132.0,
+    0.0
+   ],
+   "flap_bottom": [
+    122.0,
+    0.0,
+    0.0
+   ],
+   "flap_right": [
+    0.0,
+    -132.0,
+    0.0
+   ]
+  },
+  "open": {
+   "flap_top": [
+    0,
+    0,
+    0
+   ],
+   "flap_left": [
+    0,
+    0,
+    0
+   ],
+   "flap_bottom": [
+    0,
+    0,
+    0
+   ],
+   "flap_right": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scale": 0.7
+}

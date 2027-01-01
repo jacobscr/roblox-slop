@@ -30,14 +30,14 @@ A = np.array
 ID, HEIGHT = "lillop", 2.0
 LEAF, EDGE, BODY, UNDER = (hexa(c) for c in ("357455", "9DB061", "84624F", "B8486A"))  # leaf and body a touch lighter than on the sheet: the light of the game
 DARK, MOSS, FOOT = hexa("2E2320"), hexa("6A7A48"), hexa("94A85A")
-HINGE = V(0, 1.52, -0.60)
+HINGE = V(0, 1.58, -0.62)
 TILT = ink.rot((0, 0, 1), -7) @ ink.rot((1, 0, 0), 18)
 TILT_HERO = ink.rot((0, 0, 1), -17) @ ink.rot((1, 0, 0), -20)
-WIDE, MIDDLE, NOTCH, OPEN = 1.04, 0.36, 0.13, math.radians(172)  # radius of the shield, its middle before the hinge, half of the notch in radians, where it points (0 = front, + = its left)
+WIDE, MIDDLE, NOTCH, OPEN = 1.04, 0.36, 0.085, math.radians(172)  # radius of the shield, its middle before the hinge, half of the notch in radians, where it points (0 = front, + = its left)
 TOP = HINGE + TILT @ V(0, -0.28, 0.34)  # where the hump meets the shield
 PIVOT = HINGE + TILT @ V(0, -0.10, 0.36)  # the pad turns on its stalk
 EYES = [(V(0.190, 1.135, 1.03), 0.114, unit(V(0.22, 0.24, 1))), (V(0.375, 1.010, 0.95), 0.090, unit(V(0.80, 0.24, 0.75)))]
-TUBE = [V(0, 0.62, -0.66), V(-0.02, 0.60, -0.98), V(-0.06, 0.74, -1.30), V(-0.11, 1.10, -1.52), V(-0.09, 1.56, -1.56), V(-0.03, 1.98, -1.47)]
+TUBE = [V(0, 0.62, -0.66), V(0.02, 0.60, -0.98), V(0.08, 0.74, -1.30), V(0.15, 1.10, -1.52), V(0.17, 1.62, -1.57), V(0.15, 2.16, -1.46)]
 LEGS = {  # hip, knee, ankle, end of the paddle
     "f": (V(0.32, 0.60, 0.28), V(0.70, 0.79, 0.50), V(0.83, 0.33, 0.70), V(0.93, 0.040, 0.92)),
     "h": (V(0.34, 0.58, -0.42), V(0.71, 0.79, -0.62), V(0.80, 0.33, -0.86), V(0.87, 0.040, -1.09)),
@@ -53,7 +53,7 @@ BONES = [
     ("lid_l", "head", EYES[0][0], "blinks, inner eye"), ("lid_r", "head", EYES[0][0] * (-1, 1, 1), "blinks, inner eye"),
     ("lido_l", "head", EYES[1][0], "blinks, outer eye"), ("lido_r", "head", EYES[1][0] * (-1, 1, 1), "blinks, outer eye"),
     ("shield", "body", PIVOT, "turns on its stalk: opens towards the viewer, lies down like a lid", [limb(TOP, TOP + V(0, 0.1, 0.03), 0.12, 0.12)]),
-    ("tube_1", "body", V(0, 0.62, -0.74), "breathing tube, root"), ("tube_2", "tube_1", V(-0.11, 1.10, -1.52), "breathing tube, tip"),
+    ("tube_1", "body", V(0, 0.62, -0.74), "breathing tube, root"), ("tube_2", "tube_1", V(0.15, 1.10, -1.52), "breathing tube, tip"),
 ]
 for side, sg in (("l", 1), ("r", -1)):
     for which, (hip, knee, ankle, end) in LEGS.items():
@@ -177,13 +177,13 @@ def leaf_tex(p, n, a):
     fork = h.line(near - 0.55 * np.clip((r - 0.50) / 0.42, 0, 1), 0.052 / np.maximum(r, 0.3), 0.35) * step(r, 0.49, 0.52)
     side = np.abs((r * 7.5 - near * 1.5) % 1 - 0.5)
     side = (1 - step(side, 0.050, 0.085)) * step(r, 0.17, 0.22) * step(0.92 - r, 0.0, 0.02)
-    vein = EDGE * 1.22
+    vein = EDGE * 1.10
     c = lay(c, LEAF * 0.62, step(0.17 - near * r, 0.0, 0.07) * 0.5 * step(r, 0.05, 0.2))  # the skin is darker right beside the vein
     c = lay(c, vein * 0.92, side * 0.72)
     c = lay(c, vein, np.maximum(rib, fork) * step(0.95 - r, 0.0, 0.01))
-    c = lay(c, EDGE * 1.25, (1 - step(near * r, 0.018, 0.034)) * step(r, 0.02, 0.1) * 0.7)
+    c = lay(c, EDGE * 1.18, (1 - step(near * r, 0.018, 0.034)) * step(r, 0.02, 0.1) * 0.7)
     rim = step(r - 0.930 - 0.006 * np.sin(count * 2.2), -0.006, 0.006)
-    border = lay(np.tile(EDGE * 1.28, (len(p), 1)), hexa("DCE4A4"), step(r, 0.955, 0.965) * 0.75)
+    border = lay(np.tile(EDGE * 1.10, (len(p), 1)), hexa("CBD592"), step(r, 0.965, 0.975) * 0.6)
     c = lay(c, border, rim)
     c = lay(c, LEAF * 0.55, h.line(r - 0.923 - 0.006 * np.sin(count * 2.2), 0.006) * 0.7)
     # underside: signal colour at the rim, brown skin in the middle, swollen veins

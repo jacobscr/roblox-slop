@@ -178,10 +178,24 @@ def shell(rig, sign, chip, turn_, bone, across, inside):
 
 
 def seam(rig):
-    """Skin along the two straight sides behind the pearl: closes the back when the shell is shut."""
-    pts = [low_at(x, y, up) for x, y, up in ((-0.58, 0.03, -0.01), (-0.34, 0.05, 0.10), (0, 0.06, 0.09), (0.34, 0.05, 0.10), (0.58, 0.03, -0.01))]  # both ends sink into the shell
-    p, _ = loft(pts, [0.030, 0.038, 0.05, 0.038, 0.030], [0.05, 0.10, 0.13, 0.10, 0.05], V(0, 1, 0), 9, 6, {"body": 1}, rig, trunk_tex)
-    return p
+    """Skin on both straight edges beside the lock: stands on the lower shell and reaches up to the upper one when it is shut."""
+    parts, rs, T = [], np.array([0.05, 0.16, 0.30, 0.45, 0.60, 0.74, 0.86]), upper(OPEN["shy"])
+    for side in (-1, 1):
+        ph = np.full(len(rs), side * (WIDE - 0.03))
+        low = shell_at(ph, rs, np.zeros(len(rs)), 1) @ LOWER.T + HINGE
+        top = shell_at(ph, rs, np.zeros(len(rs)), -1) @ T.T + HINGE
+        top = low + (top - low) * np.array([1, 1, 1, 1, 0.95, 0.6, 0.05])[:, None]  # runs out softly to the side
+        in_ = V(0, 0, 0.035)
+        v = np.concatenate([low - (0, 0.02, 0), (low + top) / 2 - in_ * 0.6, top + (0, 0.012, 0), top + (0, 0.012, 0) + in_, low - (0, 0.02, 0) + in_])
+        n = len(rs)
+        f = [(a * n + j, a * n + j + 1, (a + 1) * n + j + 1, (a + 1) * n + j) for a in range(4) for j in range(n - 1)]
+        f += [tuple(a * n + e for a in range(5)) for e in (0, n - 1)]
+        p = m.part(at(v), f, BODY, rig.only(len(v), body=1))
+        if p["n"][n + 3] @ at(V(0, 0, -1)) < 0:
+            p["f"], p["n"] = p["f"][:, ::-1], -p["n"]
+        p["a"], p["tex"] = np.zeros((len(v), 4)), trunk_tex
+        parts.append(p)
+    return parts
 
 
 def barnacles(rig):
@@ -612,7 +626,7 @@ def build(folder, size=1024, paint=True):
     rig = m.Rig(bones())
     groups = {
         "upper": [shell(rig, -1, True, upper(BUILT), "shell", 36, INSIDE)], "lower": [shell(rig, 1, False, LOWER, "body", 36, (0.985, 0.90, 0.62, 0.30, 0.02))], "barnacles": barnacles(rig),
-        "mantle": [mantle(rig)], "trunk": [trunk(rig), seam(rig)], "legs": legs(rig), "arms": arms(rig), "eyes": eye_stalks(rig),
+        "mantle": [mantle(rig)], "trunk": [trunk(rig), *seam(rig)], "legs": legs(rig), "arms": arms(rig), "eyes": eye_stalks(rig),
     }
     hn.finish(folder, rig, groups, {"pearl": pearl(rig), "ribs": rib_light(rig)}, size, paint, ROOM, 0.45, 0.62, ID, HEIGHT, K, write_rig)
 

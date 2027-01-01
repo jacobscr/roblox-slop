@@ -34,12 +34,13 @@ BACK, BELLY, SPOT, SAC = (hexa(c) for c in ("3E7A6E", "C6CFA6", "25493F", "5CCFC
 BACK_LIGHT, BACK_DARK = hexa("56968A"), hexa("2F6058")
 BELLY_LIGHT, BELLY_DARK = hexa("DCE2BE"), hexa("9FAA84")
 SAC_LIGHT, SAC_DARK, SAC_DEEP = hexa("A4EBDD"), hexa("3FA9A4"), hexa("2C7F80")
-IRIS = hexa("A9A55C")
+IRIS = hexa("8F8A48")
 
-HIP, KNEE, ANKLE, TOE = V(0.27, 0.47, -0.28), V(0.55, 0.50, 0.22), V(0.50, 0.14, -0.34), V(0.52, 0.07, 0.10)
+HIP, KNEE, ANKLE, TOE = V(0.27, 0.47, -0.28), V(0.52, 0.50, 0.26), V(0.50, 0.14, -0.34), V(0.52, 0.07, 0.10)
 TOES = [V(math.sin(sp) * long + 0.02, -0.02, math.cos(sp) * long) for sp, long in ((-0.42, 0.30), (0.05, 0.38), (0.52, 0.30))]
 SACC, SACR = V(0, 0.79, 0.59), V(0.52, 0.34, 0.37)
 THROAT = V(0, 1.06, 0.36)
+SWELL = 1.75
 LOOK, R = unit(V(0.66, 0.24, 0.71)), 0.112
 BUMP = V(0.245, 1.43, 0.24)
 EYE = BUMP + LOOK * 0.075  # the ball stands out of its bump
@@ -104,9 +105,9 @@ def forms():
     s_.cone((0, 1.00, 0.50), 0.13, SACC + V(0, 0.08, 0.08), 0.28)  # skin from the chin
     s_.bump = pleats
     leg = ink.Blob(0.05)
-    leg.cone(HIP, 0.22, KNEE, 0.105, both=True)
+    leg.cone(HIP, 0.22, KNEE, 0.088, both=True)
     leg.ell(ink.lerp(HIP, KNEE, 0.36) + V(0.02, 0.02, 0), (0.17, 0.17, 0.26), k=0.08, both=True)  # the jumping muscle
-    leg.chain([KNEE, ink.lerp(KNEE, ANKLE, 0.34) + V(0.02, 0.01, -0.01), ANKLE], [0.100, 0.112, 0.066], both=True)  # knee: a soft bend, the calf below it
+    leg.chain([KNEE, ink.lerp(KNEE, ANKLE, 0.34) + V(0.02, 0.01, -0.01), ANKLE], [0.082, 0.108, 0.064], both=True)  # knee: a soft bend, the calf below it
     leg.ell(ANKLE + V(0, -0.01, -0.03), (0.080, 0.082, 0.10), k=0.04, both=True)  # heel
     leg.cone(ANKLE, 0.074, TOE, 0.080, both=True)
     for t in TOES:
@@ -156,13 +157,14 @@ def weights(q):
     out["tail1"], out["tail2"], out["tail3"] = trunk * t1 * (1 - t2) * (1 - chest), trunk * t2 * (1 - t3), trunk * t3
     # sac: what looks forward, sideways and down follows the bone of that side
     u = (q - SACC) / SACR
-    share = {"sac_front": np.clip(u[:, 2], 0, 1) ** 2, "sac_l": np.clip(u[:, 0], 0, 1) ** 2, "sac_r": np.clip(-u[:, 0], 0, 1) ** 2, "sac_low": np.clip(-u[:, 1], 0, 1) ** 2}
+    u = u / np.maximum(np.linalg.norm(u, axis=1, keepdims=True), 1)  # moving the bones by SWELL times x then scales the sac by x
+    share = {"sac_front": np.clip(u[:, 2], 0, 1) / SWELL, "sac_l": np.clip(u[:, 0], 0, 1) / SWELL, "sac_r": np.clip(-u[:, 0], 0, 1) / SWELL, "sac_low": np.clip(-u[:, 1], 0, 1) / SWELL}
     total = np.maximum(sum(share.values()), 1)
     for key, value in share.items():
         out[key] = sac * value / total
     out["sac"] = sac * (1 - sum(share.values()) / total)
     # legs
-    d_thigh, d_shank, d_foot = cap(side, HIP, KNEE, 0.22, 0.105), cap(side, KNEE, ANKLE, 0.105, 0.07), cap(side, ANKLE + V(0, 0, -0.05), TOE + V(0, 0, 0.4), 0.09, 0.2)
+    d_thigh, d_shank, d_foot = cap(side, HIP, KNEE, 0.22, 0.09), cap(side, KNEE, ANKLE, 0.095, 0.07), cap(side, ANKLE + V(0, 0, -0.05), TOE + V(0, 0, 0.4), 0.09, 0.2)
     e = np.exp(-np.stack([d_thigh, d_shank, d_foot], axis=1) / 0.028)
     e /= e.sum(axis=1, keepdims=True)
     toes = step(z - TOE[2], -0.03, 0.07)
@@ -193,7 +195,7 @@ def mouth(q):
     return 1.162 + 0.10 * np.abs(q[:, 0]) - 0.16 * np.clip(0.42 - q[:, 2], 0, 1)
 
 
-def body_tex(p, n, a):
+def body_tex(p, n, a, ring=1.0):
     q, nd = back(p), back(n)
     x, y, z = q.T
     ax = np.abs(x)
@@ -203,7 +205,7 @@ def body_tex(p, n, a):
     up = nd[:, 1]
     leg = step(np.minimum(core, sacd) - legd, -0.012, 0.012)
     ang, far, rel = fan(q)
-    fold = np.cos(ang * 9)
+    fold = np.cos(ang * 8)
     sac = step(core - sacd + 0.030 * fold * (1 - step(far, 0.3, 0.55)) + 0.012 * jag, 0.0, 0.016) * (1 - leg) * step(mouth(q) - 0.045 - y, 0.0, 0.02)
     # the back: three calm tones
     c = np.tile(BACK, (len(p), 1))
@@ -221,7 +223,7 @@ def body_tex(p, n, a):
     on = h.line(ax - (0.215 - 0.07 * np.clip(-along, 0, 1)), 0.016) * step(out, 0.12, 0.2) * step(along, -0.58, -0.45) * (1 - step(along, 0.30, 0.42)) * (1 - leg)
     c = lay(c, hexa("8FB79A"), on * 0.85)
     # legs: dark bars across thigh and shank, on the outside
-    d_thigh, d_shank = cap(side, HIP, KNEE, 0.22, 0.105), cap(side, KNEE, ANKLE, 0.105, 0.07)
+    d_thigh, d_shank = cap(side, HIP, KNEE, 0.22, 0.09), cap(side, KNEE, ANKLE, 0.095, 0.07)
     t_thigh = (side - HIP) @ unit(KNEE - HIP) / np.linalg.norm(KNEE - HIP)
     t_shank = (side - KNEE) @ unit(ANKLE - KNEE) / np.linalg.norm(ANKLE - KNEE)
     count = np.where(d_thigh < d_shank, t_thigh * 3.6 + 0.12, t_shank * 3.3 + 0.55) + 0.10 * soft
@@ -248,17 +250,17 @@ def body_tex(p, n, a):
     s_ = lay(s_, SAC_LIGHT, step(up * 0.8 + nd[:, 2] * 0.35 + 0.16 * soft, 0.40, 0.47) * 0.9)
     s_ = lay(s_, SAC_DARK, step(-up + 0.16 * soft, 0.18, 0.25) * 0.9)
     s_ = lay(s_, SAC_DEEP, step(-up + 0.12 * soft, 0.68, 0.75) * 0.8)
-    s_ = lay(s_, SAC_DEEP, step(-fold, 0.55, 0.75) * (1 - step(far, 0.30, 0.56)) * 0.75)
+    s_ = lay(s_, SAC_DEEP, step(-fold, 0.62, 0.80) * (1 - step(far, 0.34, 0.74)) * step(up, -0.5, -0.2) * 0.7)
     c = lay(c, s_, sac)
     c = lay(c, SAC_DEEP * 0.8, h.line(core - sacd + 0.030 * fold * (1 - step(far, 0.3, 0.55)) + 0.012 * jag - 0.008, 0.007) * (1 - leg) * step(mouth(q) - 0.045 - y, 0.0, 0.02) * 0.5)
     # dark skin around the eye
-    c = lay(c, SPOT * 0.8, (1 - step(np.linalg.norm(side - EYE, axis=1), R * 1.16, R * 1.24)) * 0.9)
+    c = lay(c, SPOT * 0.8, (1 - step(np.linalg.norm(side - EYE, axis=1), R * 1.16, R * 1.24)) * 0.9 * ring)
     return c
 
 
 def lid_tex(p, n, a):
     """The lids wear the paint of the skin around them, with a darker rim."""
-    return lay(body_tex(p, n, a), SPOT * 0.7, a[:, 0] * 0.85)
+    return lay(body_tex(p, n, a, 0.0), SPOT * 0.7, a[:, 0] * 0.85)
 
 
 # Parts -------------------------------------------------------------------------------------------------------------------------
@@ -272,7 +274,7 @@ def named(name, parts):
 
 
 def eyes(rig):
-    one = d.eyeball(rig, "head", EYE, R, LOOK, IRIS, (42, 25), 61, 18, glint=False)
+    one = d.eyeball(rig, "head", EYE, R, LOOK, IRIS, (46, 28), 60, 18, glint=False)
     one += d.glints(rig, "head", EYE, R, LOOK, [(0.40, -0.26, 0.17, (0.93, 0.96, 0.93)), (-0.30, 0.24, 0.075, (0.45, 0.52, 0.5))])
     lids = [d.lid(rig, "lid_l", EYE, R, LOOK, LID_UP, 178, BACK, SPOT, bulge=1.10, across=10, rows=5),
             d.lid(rig, "head", EYE, R, LOOK, LID_LOW, -132, BACK, SPOT, bulge=1.065, across=10, rows=2)]
@@ -301,9 +303,9 @@ I3 = np.eye(3)
 # root turn, root shift (studs of the drawing), chest, head, yaw of the three tail bones, sac (forward, outward, down), other bones
 SPEC = {
     "rest": dict(root=I3, shift=(0, 0, 0), chest=I3, head=ry(7) @ rz(-3), tail=(14, 18, 20), sac=(0, 0, 0), more={}),
-    "curious": dict(root=rx(-6), shift=(0, 0.07, 0.04), chest=rx(-15), head=ry(-12) @ rz(15) @ rx(-4), tail=(-10, -14, -16), sac=(0.17, 0.11, 0.09),
+    "curious": dict(root=rx(-6), shift=(0, 0.07, 0.04), chest=rx(-15), head=ry(-12) @ rz(15) @ rx(-4), tail=(-10, -14, -16), sac=(0.16, 0.09, 0.16),
                     more={"toes_r": [24, 0, 0], **d.closing(EYE, LOOK, -14)}),
-    "shy": dict(root=rx(20), shift=(0, -0.03, -0.03), chest=ry(16) @ rx(18), head=ry(26) @ rx(6) @ rz(-8), tail=(34, 40, 38), sac=(-0.20, -0.14, -0.15),
+    "shy": dict(root=rx(20), shift=(0, -0.03, -0.03), chest=ry(16) @ rx(14), head=ry(26) @ rx(6) @ rz(-8), tail=(34, 40, 38), sac=(-0.16, -0.22, -0.15),
                 more=d.droop(EYE, LOOK, 26, 28)),
 }
 
@@ -324,7 +326,7 @@ def rig_of(folder):
             bones = [f"{b}_{side}" for b in ("thigh", "shank", "foot")]
             t.update(d.planted(bones, [joint[b] for b in bones], joint[bones[2]], A((sg * 0.5, 0.3, 0.8)), root, shift, joint["body"]))
         t.update(spec["more"])
-        ahead, aside, down = (x * grow for x in spec["sac"])
+        ahead, aside, down = (x * grow * SWELL for x in spec["sac"])
         move = {"body": [float(x) for x in shift * (-1, 1, -1)], "sac_front": [0, 0, -ahead], "sac_l": [-aside, 0, 0], "sac_r": [aside, 0, 0], "sac_low": [0, -down, 0]}
         move = {b: [round(float(x), 3) for x in v] for b, v in move.items() if any(abs(x) > 1e-6 for x in v)}
 
