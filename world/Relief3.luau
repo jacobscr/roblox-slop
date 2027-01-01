@@ -54,7 +54,7 @@ export type BorderPoint = { x: number, z: number, kind: string, top: number }
 -- the drawn shapes.
 -- `swell` = height of wide waves in the open land, `after` = the shape before which all bumps come (default: the first way).
 export type Nature = { keep: { { x: number, z: number, radius: number } }, swell: number?, after: any }
-export type Spec = { base: number, discY: number, seed: number, shapes: { Shape }, border: { BorderPoint }, nature: Nature? }
+export type Spec = { base: number, discY: number, seed: number, shapes: { Shape }, border: { BorderPoint }, ragged: boolean?, nature: Nature? }
 
 -- Rock that hangs in the air. With `parts` it is built from parts and stampSolids leaves it out. `top` and the points are heights of the walkable surface.
 export type Solid =
@@ -323,7 +323,12 @@ function Relief3.heightAt(spec: Spec, x: number, z: number): (number, number)
 	end
 	height += sum / weights * smoothstep(0, 20, outside)
 	height += math.noise(x / 22, z / 22, spec.seed) * 4 * smoothstep(6, 16, outside)
-	height += (spec.discY - 4 - height) * smoothstep(26, 46, outside)
+	if spec.ragged then -- seen from above no straight edge: tongues and bays, and nothing below them but cloud
+		local bay = wave(x, z, 58, spec.seed + 51) * 15 + wave(x, z, 21, spec.seed + 52) * 6
+		height += (spec.discY - 60 - height) * smoothstep(23 + bay, 42 + bay, outside)
+	else
+		height += (spec.discY - 4 - height) * smoothstep(26, 46, outside)
+	end
 	return height, outside
 end
 

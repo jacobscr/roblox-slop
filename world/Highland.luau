@@ -22,6 +22,7 @@ export type Spec = {
 	water: Water,
 	solids: ((x: number, z: number) -> ((y: number) -> (number, string))?)?,
 	caves: { Kit.Cave },
+	flood: { x: number, z: number, radius: number, level: number }?, -- caves inside stand under water
 	woods: (x: number, z: number) -> number, -- 0..1, how much the ground is that of a forest
 	trod: (x: number, z: number) -> (number, string?), -- studs to the edge of the nearest way, negative on it
 }
@@ -162,6 +163,8 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 				local level = spec.water(x, z, h)
 				local trod, tread = spec.trod(x, z)
 				local wild = noise(x / 23, z / 23, seed + 0.7) + 0.5 * noise(x / 8, z / 8, seed + 1.7)
+				local flood = spec.flood
+				local flooded = if flood and (x - flood.x) ^ 2 + (z - flood.z) ^ 2 < flood.radius ^ 2 then flood.level else nil
 				count.columns += 1
 				if level and level > h then
 					count.wet += 1
@@ -256,6 +259,8 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 					end
 					if level and low < level and y > h - 5 and not (dug and y < h - 1) then
 						liquid[i][j][k] = math.clamp((level - low) / VOXEL, 0, 1)
+					elseif dug and flooded and y < flooded then
+						liquid[i][j][k] = 1
 					end
 				end
 			end

@@ -237,6 +237,39 @@ local function onFrame(deltaTime: number)
 	end
 end
 
+-- Every site has a rocket standing on its first pad: the player's own, as long as it is not out. While it flies or is
+-- parked, and while somebody else stands there, the standing one is gone on this client; otherwise a ship would come to
+-- rest on its invisible box, twenty studs over the pad.
+local STAND_EVERY, STAND_CLEAR = 0.5, 16
+local gone: { [Instance]: boolean } = {}
+
+local function lookAtStands()
+	local world = Workspace:FindFirstChild("World")
+	for _, site in if world then world:GetChildren() else {} do
+		local stand = site:FindFirstChild("Rocket")
+		local box = stand and stand:FindFirstChild("Hitbox")
+		if not stand or not box or not box:IsA("BasePart") then
+			continue
+		end
+		local away = false
+		for _, rocket in rockets do
+			if rocket.isOwn or ((rocket.hull.Position - box.Position) * Vector3.new(1, 0, 1)).Magnitude < STAND_CLEAR then
+				away = true
+				break
+			end
+		end
+		if away ~= (gone[stand] == true) or away and box.CanCollide then
+			gone[stand] = away or nil
+			box.CanCollide = not away
+			for _, part in stand:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.LocalTransparencyModifier = if away then 1 else 0
+				end
+			end
+		end
+	end
+end
+
 local function add(model: Instance)
 	if not model:IsA("Model") or rockets[model] then
 		return
@@ -271,6 +304,12 @@ function RemoteRocketController.start()
 		return
 	end
 	started = true
+	task.spawn(function()
+		while true do
+			lookAtStands()
+			task.wait(STAND_EVERY)
+		end
+	end)
 	task.spawn(function()
 		local folder = Workspace:WaitForChild(Flight.folder)
 		folder.ChildAdded:Connect(add)

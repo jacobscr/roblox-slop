@@ -22,6 +22,7 @@ local roamers: { [Types.RarityId]: boolean } = { common = true, uncommon = true 
 local data = {
 	tag = "WildZone",
 	maxActive = 28,
+	maxActiveWeak = 20, -- lowest graphics level: each costs some thousand triangles
 	maxActiveLow = 12, -- weak devices and reduced motion
 	defaultCount = 3, -- aliens per zone without the attribute Count
 	defaultRadius = 24,

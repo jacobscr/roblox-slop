@@ -24,7 +24,9 @@ Plan.COLORS = Old.COLORS
 
 local HILL, CLOUD, ROCKS = "PompomHill", "CloudEdge", "RoundRocks"
 Plan.BORDER = {
-	{ x = -285, z = -275, kind = HILL, top = 22 },
+	{ x = -296, z = -184, kind = HILL, top = 20 },
+	{ x = -278, z = -232, kind = HILL, top = 22 },
+	{ x = -228, z = -280, kind = HILL, top = 22 },
 	{ x = -150, z = -300, kind = HILL, top = 18 },
 	{ x = -20, z = -298, kind = HILL, top = 16 },
 	{ x = 90, z = -296, kind = ROCKS, top = 14 },
@@ -35,11 +37,15 @@ Plan.BORDER = {
 	{ x = 304, z = -20, kind = CLOUD, top = -60 },
 	{ x = 304, z = 60, kind = ROCKS, top = 12 },
 	{ x = 298, z = 170, kind = HILL, top = 14 },
-	{ x = 285, z = 285, kind = HILL, top = 18 },
+	{ x = 288, z = 204, kind = HILL, top = 16 },
+	{ x = 262, z = 250, kind = HILL, top = 18 },
+	{ x = 216, z = 282, kind = HILL, top = 18 },
 	{ x = 150, z = 300, kind = HILL, top = 12 },
 	{ x = 0, z = 296, kind = CLOUD, top = -44 },
 	{ x = -150, z = 302, kind = HILL, top = 16 },
-	{ x = -285, z = 285, kind = HILL, top = 20 },
+	{ x = -214, z = 294, kind = HILL, top = 18 },
+	{ x = -264, z = 258, kind = HILL, top = 20 },
+	{ x = -290, z = 206, kind = HILL, top = 18 },
 	{ x = -300, z = 150, kind = HILL, top = 14 },
 	{ x = -298, z = 20, kind = CLOUD, top = -50 },
 	{ x = -302, z = -120, kind = HILL, top = 18 },

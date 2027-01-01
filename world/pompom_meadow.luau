@@ -130,7 +130,7 @@ hold(205, -236, 34) -- the falls keep their steps
 hold(205, -186, 34)
 
 local bare: Relief3.Spec = {
-	base = 1, discY = Plan.DISC_Y, seed = 11, border = Plan.BORDER, nature = { keep = keep, swell = 8, after = channel }, shapes = shapes,
+	base = 1, discY = Plan.DISC_Y, seed = 11, border = Plan.BORDER, ragged = true, nature = { keep = keep, swell = 8, after = channel }, shapes = shapes,
 }
 Site.ways = Ground.ways(function(x, z)
 	return (Relief3.heightAt(bare, x, z))
@@ -341,7 +341,7 @@ function Site.terrain(origin: Vector3): { [string]: number }
 		half = 360, bottom = -104, top = 152, seed = 11,
 		height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
 		solids = Landforms.solids(solids, 11, { icing = 1.4, band = 7 }),
-		caves = Site.caves,
+		caves = Site.caves, flood = { x = 240, z = -8, radius = 72, level = Site.LAKE },
 	})
 end
 
