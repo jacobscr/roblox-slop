@@ -559,38 +559,34 @@
  },
  "rope_bridge_end": {
   "size": [
-   10.3,
-   14.6,
-   8.3
+   17.5,
+   16.4,
+   4.3
   ],
   "triangles": {
    "glow": 15,
-   "fabric": 212,
-   "wood": 272
+   "wood": 248,
+   "fabric": 200
   },
   "materials": {
    "glow": "Neon",
-   "fabric": "Fabric",
-   "wood": "Wood"
+   "wood": "Wood",
+   "fabric": "Fabric"
   },
   "anchors": {
    "bridge": { "at": [  0.0,  0.0,  0.0 ], "yaw": 0.0
    },
-   "path": { "at": [  0.0,  0.0,  6.3 ], "yaw": 180.0
+   "path": { "at": [  0.0,  0.0,  3.8 ], "yaw": 180.0
    },
-   "lamp": { "at": [  -1.7,  4.6,  0.75 ]
+   "lamp": { "at": [  -4.0,  6.4,  0.75 ]
    }
   },
   "colliders": [
-   { "at": [  0.0,  -0.5,  3.1 ], "size": [  6.8,  1.0,  6.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   { "at": [  0.0,  -0.5,  1.9 ], "size": [  9,  1.0,  4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
    },
-   { "at": [  3.5,  1.8,  3.4 ], "size": [  0.4,  3.8,  5.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   { "at": [  5.0,  1.8,  2.1 ], "size": [  0.5,  3.8,  3.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
    },
-   { "at": [  3.55,  2.5,  1.1 ], "size": [  1.2,  9,  1.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
-   },
-   { "at": [  -3.5,  1.8,  3.4 ], "size": [  0.4,  3.8,  5.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
-   },
-   { "at": [  -3.55,  2.5,  1.1 ], "size": [  1.2,  9,  1.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   { "at": [  -5.0,  1.8,  2.1 ], "size": [  0.5,  3.8,  3.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
    }
   ],
   "note": "Origin = middle of the edge where the bridge is tied on, walking level 0; the bridge leaves to -Z (yaw 0). Legs reach 7 below. Turn the path side to solid ground."

@@ -9,6 +9,7 @@ local Kit = require(script.Parent.Kit)
 local Field = require(script.Parent.Field)
 local Lively = require(script.Parent.Lively)
 local Models = require(script.Parent.Models)
+local Ground = require(script.Parent.MeadowGround)
 local Place = require(script.Parent.Place)
 
 type Context = Kit.Context
@@ -24,23 +25,23 @@ local PALE = rgb(238, 232, 214)
 -- `keep` = room around it where nothing grows. `lights` = anchor, range, brightness.
 type Item = { any }
 Village.ITEMS = {
-	{ "bench_log", -6.5, 56.5, 75, { keep = 4 } }, -- to wait for friends at the arrival place
-	{ "village_pump", 22.5, 39.5, 75, { keep = 6 } }, -- water for everybody, in the middle, between kiosk and main way
-	{ "trial_beds", 27, 71, 0, { keep = 8 } }, -- seeds from the other meadows, tried out below the market
+	{ "bench_log", -8.5, 56.2, 75, { keep = 4 } }, -- to wait for friends at the arrival place
+	{ "village_pump", 23, 41.2, 75, { keep = 6 } }, -- water for everybody, in the middle, between kiosk and main way
+	{ "trial_beds", 24, 73.5, 0, { keep = 8 } }, -- seeds from the other meadows, tried out below the market
 	{ "cook_place", 62, 84.5, -12, { keep = 10, lights = { { "lamp_table", 22, 0.9 } } } }, -- the residents eat here, between market and houses
-	{ "market_store", 38, 112, 0, { keep = 6 } }, -- stock behind the stalls
+	{ "market_store", 38, 113.2, 0, { keep = 6 } }, -- stock behind the stalls
 	{ "laundry_line", 48.5, 117, 0, { keep = 6 } }, -- of the second pod house
 	{ "pond_lab", 42.5, -19, -100, { keep = 7 } }, -- samples out of the pond
 	{ "tower_power", -64.5, -52, 180, { keep = 8 } }, -- current for the signal tower
 	-- arrival
 	{ "port_workshop", -84, 31, -90, { keep = 8 } }, -- rockets are mended beside the field
-	{ "port_freight", -85.5, 20.5, -90, { keep = 5 } }, -- what came last, ready to be carried to the market
+	{ "port_freight", -86, 22, -90, { keep = 5 } }, -- what came last, ready to be carried to the market
 	{ "port_tap", -56, -19, 180, { keep = 7 } }, -- fuel, at the quiet end of the field
-	{ "arrival_board", -62, 53.5, 0, { keep = 5, lights = { { "lamp", 20, 0.9 } } } }, -- map for whoever comes off the field
+	{ "arrival_board", -62.5, 57, 0, { keep = 5, lights = { { "lamp", 20, 0.9 } } } }, -- map for whoever comes off the field
 	-- light where somebody has to see the step or the fork
-	{ "lamp_hook", -13.5, 70.2, -90, { keep = 3, lights = { { "lamp", 22, 0.9 } } } }, -- bridge to the landing field
-	{ "lamp_stone", 10, 78, 0, { keep = 3, lights = { { "lamp", 16, 0.8 } } } }, -- fork of the market way
-	{ "lamp_hook", 17.5, 21, 0, { keep = 3, lights = { { "lamp", 22, 0.9 } } } }, -- bridge over the brook
+	{ "lamp_hook", -15, 57, 90, { keep = 3, lights = { { "lamp", 22, 0.9 } } } }, -- bridge to the landing field
+	{ "lamp_stone", 10.5, 75, 0, { keep = 3, lights = { { "lamp", 16, 0.8 } } } }, -- fork of the market way
+	{ "lamp_hook", 20.5, 21.5, 0, { keep = 3, lights = { { "lamp", 22, 0.9 } } } }, -- bridge over the brook
 } :: { Item }
 
 local function put(context: Context, parent: Instance, item: Item): Place.Placed?
@@ -155,12 +156,12 @@ end
 
 local function market(context: Context, parent: Instance)
 	local folder = Kit.folder(parent, "Market")
-	for number, x in { 30, 46.5 } do
+	for number, x in { 31.8, 46.5 } do
 		local at = Place.ground(context, x, 97, 90)
 		Place.model(context, folder, "market_awning", at, { lights = { { "lamp_2", 22, 0.9 } } })
 		for side = -1, 1, 2 do
 			local name = if (number + side) % 4 < 2 then "market_stall_a" else "market_stall_b"
-			local stall = at * CFrame.new(9 * side, 0, 0) * CFrame.Angles(0, math.rad(90 * side), 0)
+			local stall = at * CFrame.new(10.6 * side, 0, 0) * CFrame.Angles(0, math.rad(90 * side), 0)
 			local low = math.huge -- its four feet stand on uneven ground: the lowest one counts
 			for _, corner in { v3(-5, 0, -3), v3(5, 0, -3), v3(-5, 0, 4), v3(5, 0, 4) } do
 				local foot = stall * corner - context.origin
@@ -172,7 +173,7 @@ local function market(context: Context, parent: Instance)
 end
 
 local function houses(context: Context, parent: Instance)
-	for _, one in { { 79, 31, -35 }, { 66.5, 105, 64 } } do
+	for _, one in { { 79, 31, -35 }, { 69, 105, 64 } } do
 		local placed = Place.model(context, parent, "pod_house", Place.stand(context, "pod_house", one[1], one[2], one[3]), { lights = { { "lamp_porch", 18, 0.8 } } })
 		local smoke = Kit.carrier(placed.model, "Smoke", placed.anchor("smoke"), v3(0.6, 0.2, 0.6))
 		local puffs = Instance.new("ParticleEmitter")
@@ -189,22 +190,22 @@ end
 -- Bridges -----------------------------------------------------------------------
 
 -- The footbridge is 24 long and arched; both ends lie on the bank.
-function Village.footbridge(context: Context, parent: Instance, from: Vector3, to: Vector3)
+function Village.footbridge(context: Context, parent: Instance, from: Vector3, to: Vector3, width: number)
 	local flat = (to - from) * v3(1, 0, 1)
 	local middle = context.origin + (from + to) / 2
 	local at = CFrame.lookAt(middle, middle + (to - from))
-	local stretch = flat.Magnitude / 22.5
+	local stretch, wide = flat.Magnitude / 22.5, width / 7
 	local placed = Place.model(context, parent, "footbridge", at, { solid = false })
-	for _, part in placed.pieces do -- only longer, not wider
-		part.Size *= v3(1, 1, stretch)
-		part.PivotOffset = CFrame.new(part.PivotOffset.Position * v3(1, 1, stretch))
+	for _, part in placed.pieces do -- longer and wider, not higher
+		part.Size *= v3(wide, 1, stretch)
+		part.PivotOffset = CFrame.new(part.PivotOffset.Position * v3(wide, 1, stretch))
 		part:PivotTo(at)
 	end
-	local deck = Kit.carrier(placed.model, "Walk", at * CFrame.new(0, -0.15, 0), v3(6.6, 1, flat.Magnitude + 3))
+	local deck = Kit.carrier(placed.model, "Walk", at * CFrame.new(0, -0.15, 0), v3(6.6 * wide, 1, flat.Magnitude + 3))
 	deck.CanCollide, deck.CanQuery = true, true
 	Kit.markGround(context, deck)
 	for side = -1, 1, 2 do
-		local rail = Kit.carrier(placed.model, "Solid", at * CFrame.new(3.7 * side, 2.2, 0), v3(0.5, 4, flat.Magnitude - 2))
+		local rail = Kit.carrier(placed.model, "Solid", at * CFrame.new(3.7 * wide * side, 2.2, 0), v3(0.5, 4, flat.Magnitude - 2))
 		rail.CanCollide = true
 	end
 end
@@ -212,7 +213,7 @@ end
 -- Catch spots ---------------------------------------------------------------------
 
 Village.SPOTS = {
-	{ id = "meadow_flowers", name = "Flower Patch", x = -8, z = 31, radius = 11, yaw = 150, sign = { x = 2, z = 36.5 } },
+	{ id = "meadow_flowers", name = "Flower Patch", x = -8, z = 31, radius = 11, yaw = 150, sign = { x = 0.3, z = 36.5 } },
 	{ id = "meadow_pond", name = "Still Pond", x = 56, z = -14, radius = 14, yaw = 95, over = -1.7, sign = { x = 46.5, z = -16.5 } },
 	{ id = "meadow_crown", name = "Crown Nest", x = 16, z = -66, y = 113, radius = 12, yaw = 18, sign = { x = 28, z = -90 }, hidden = true },
 } :: { Field.Spot }
@@ -220,12 +221,12 @@ Village.SPOTS = {
 -- Two signposts, each at a real crossing and beside the way. The boards point where the thing lies.
 Village.POSTS = {
 	{ -- main way, kiosk arm and the bridge to the landing field
-		x = -1.5, z = 50.5, yaw = 180, goals = {
+		x = -6.3, z = 50, yaw = 180, goals = {
 			{ icon = "sell", name = "Shop", x = 40, z = 49 }, { icon = "rocket", name = "Ships", x = -52, z = 10 }, { icon = "gift", name = "Market", x = 38, z = 97 },
 		},
 	},
 	{ -- north of the brook: tower, pond, the way to the falls
-		x = 21.5, z = -28, yaw = 180, goals = {
+		x = 2.4, z = -35.5, yaw = 180, goals = {
 			{ icon = "drop", name = "Pond", x = 56, z = -14 }, { icon = "scanner", name = "Tower", x = -46, z = -46 }, { icon = "star", name = "Falls", x = 205, z = -190 },
 		},
 	},
@@ -304,8 +305,8 @@ function Village.build(context: Context, parent: Instance, options: { rocketLeve
 	index(context, context.container)
 	market(context, folder)
 	houses(context, folder)
-	for _, bridge in { { v3(11, 1.5, 20), v3(13, 1.5, -4) }, { v3(-21, 5, 63), v3(-45, 6, 57) } } do
-		Village.footbridge(context, folder, bridge[1], bridge[2])
+	for _, bridge in Ground.bridges do
+		Village.footbridge(context, folder, bridge.from, bridge.to, bridge.width)
 	end
 	local things = Kit.folder(folder, "Things")
 	for _, item in Village.ITEMS do

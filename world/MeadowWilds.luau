@@ -150,11 +150,11 @@ local EXTRA: { [string]: (context: Context, folder: Instance, placed: Placed) ->
 }
 
 -- Bridges of the plan that are laid here, piece after piece along their curve: name, model, scale (the tram needs the room).
-local BRIDGES: { [string]: { piece: string, scale: number } } = {
-	RavineBridge = { piece = "bridge_long", scale = 1.3 },
-	CandyBridge = { piece = "bridge_long", scale = 1.3 },
-	SouthBridge = { piece = "bridge_long", scale = 1.1 },
-	WestBridge = { piece = "rope_bridge", scale = 1.1 },
+local BRIDGES: { [string]: { piece: string, scale: number, wide: number } } = {
+	RavineBridge = { piece = "bridge_long", scale = 1.3, wide = 1.3 },
+	CandyBridge = { piece = "bridge_long", scale = 1.3, wide = 1.3 },
+	SouthBridge = { piece = "bridge_long", scale = 1.1, wide = 1.3 },
+	WestBridge = { piece = "rope_bridge", scale = 1.1, wide = 1.35 },
 }
 
 local function bridges(context: Context, parent: Instance)
@@ -179,17 +179,17 @@ local function bridges(context: Context, parent: Instance)
 		local line = Big.curve(ground, 12 * how.scale)
 		for index = 1, #line - 1 do
 			local a, b = line[index], line[index + 1]
-			Place.model(context, folder, how.piece, CFrame.lookAt((a + b) / 2, b), { scale = how.scale, stretch = (b - a).Magnitude / (12 * how.scale) })
+			Place.model(context, folder, how.piece, CFrame.lookAt((a + b) / 2, b), { scale = how.scale, wide = how.wide, stretch = (b - a).Magnitude / (12 * how.scale) })
 			if how.piece == "bridge_long" and index > 1 and index % 2 == 0 then
 				local along = (line[index + 1] - line[index - 1]) * v3(1, 0, 1)
-				Place.model(context, folder, "bridge_long_pylon", CFrame.lookAt(a, a + along), { scale = how.scale })
+				Place.model(context, folder, "bridge_long_pylon", CFrame.lookAt(a, a + along), { scale = how.scale, wide = how.wide })
 			end
 		end
 		if how.piece == "rope_bridge" then
 			local first, last = line[1], line[#line]
 			local flat = (last - first) * v3(1, 0, 1)
-			Place.model(context, folder, "rope_bridge_end", CFrame.lookAt(first, first + flat), { scale = how.scale })
-			Place.model(context, folder, "rope_bridge_end", CFrame.lookAt(last, last - flat), { scale = how.scale })
+			Place.model(context, folder, "rope_bridge_end", CFrame.lookAt(first, first + flat), {})
+			Place.model(context, folder, "rope_bridge_end", CFrame.lookAt(last, last - flat), {})
 		end
 	end
 end
@@ -203,7 +203,7 @@ function Wilds.build(context: Context, parent: Instance)
 				continue -- the wheel comes with its station
 			end
 			local placed = Place.model(context, folder, spot.model, frame(context, spot), {
-				skip = HEAD, stretch = spot.stretch, scale = spot.scale, lights = LIGHTS[spot.model],
+				skip = HEAD, stretch = spot.stretch, wide = spot.wide, scale = spot.scale, lights = LIGHTS[spot.model],
 				tint = if LIT[spot.model] then GILLS else nil, lit = LIT[spot.model],
 			})
 			if ALWAYS[spot.model] then

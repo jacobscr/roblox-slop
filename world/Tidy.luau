@@ -173,7 +173,7 @@ function Tidy.run(origin: Vector3, growths: { Instance }, solids: { Instance }, 
 			for a = -0.84, 0.85, 0.42 do
 				for b = -0.84, 0.85, 0.42 do
 					local foot = part.CFrame * v3(a * half.X, 3 - half.Y, b * half.Z) + by
-					if trod(foot.X, foot.Y, foot.Z) < -0.2 then
+					if trod(foot.X, foot.Y, foot.Z) < 1 then
 						return nil, "way"
 					end
 				end
@@ -211,7 +211,7 @@ function Tidy.run(origin: Vector3, growths: { Instance }, solids: { Instance }, 
 			if top + y - thing.at.Y < heights[6] then -- nobody sees it
 				return nil, "hidden"
 			end
-			if trod(x, middle, z) < thing.body * 0.95 then
+			if trod(x, middle, z) < thing.body + 1 then
 				return nil, "way"
 			end
 			return y, nil
@@ -236,7 +236,7 @@ function Tidy.run(origin: Vector3, growths: { Instance }, solids: { Instance }, 
 			end
 			y = math.min(middle, heights[4])
 		end
-		if trod(x, middle, z) < (if what == "tree" then math.max(thing.foot * 1.4, thing.body * 0.6) else thing.body * 0.95) + 0.3 then
+		if trod(x, middle, z) < (if what == "tree" then math.max(thing.foot * 1.4, thing.body * 0.6) else thing.body) + 1 then
 			return nil, "way"
 		end
 		local level = water(x, z, middle)

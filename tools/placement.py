@@ -298,6 +298,7 @@ def load():
         key = (name, pivot)
         if key not in units:
             units[key] = Unit(name, path, np.array(list(map(float, pivot.split(",")))))
+            units[key].turn = turn
         units[key].parts.append((mesh, np.concatenate(points), (np.concatenate(areas), np.concatenate(ups))))
     if unknown:
         print("no shape for", dict(unknown))
@@ -499,22 +500,6 @@ def check(units, boxes, ground, only=None):
             steep = np.abs(h[:4] - h[4:]).max() / (2 * r)
             if steep > want["slope"] and ground.top(centre[:1], centre[2:])[0] < centre[1] + 3:
                 bad("on a slope", steep, f"ground rises {steep:.0%} under it")
-        # on a way: anything between ankle and head height
-        if not want["way"]:
-            body = p[(p[:, 1] < unit.low[1] + 7)]
-            near = np.abs(way_points - centre).max(1) < 30
-            if near.any():
-                q = body[:: max(1, len(body) // 400)]
-                gap = np.sqrt(((q[:, None, [0, 2]] - way_points[near][None, :, [0, 2]]) ** 2).sum(2)) - way_half[near][None]
-                same = np.abs(q[:, None, 1] - way_points[near][None, :, 1]) < 9
-                gap[~same] = 99
-                # the ground itself must be near: nothing under a bridge or in a cave below
-                over = np.abs(q[:, 1] - ground.top(q[:, 0], q[:, 2])) < 7
-                gap = gap.min(1)
-                gap[~over] = 99
-                limit = 2 if want.get("house") else 0.5  # a way leads up to the door and along the counter
-                if gap.min() < -limit and ".Steps." not in unit.path:  # stepping stones are the way
-                    bad("on a way", -gap.min(), f"{-gap.min():.1f} studs into a way")
         if want.get("near"):
             far = np.sqrt(((water - centre) ** 2).sum(1)).min()
             if far > want["near"][1]:
@@ -523,9 +508,63 @@ def check(units, boxes, ground, only=None):
             q = centre + [0, 1.0, 0]
             if ground.wet(q[None])[0]:
                 bad("in water", 1, "its foot stands in water")
-    found += overlaps(units, only)
+    found += overlaps(units, only) + corridors(units, lines, only)
     if not only:
         found += zones(units, ground) + reasons(units, way_points, way_half, lines)
+    return found
+
+
+def corridors(units, lines, only=None, margin=1.0, high=8.0):
+    """Nothing reaches into a way: its full width plus a strip on both sides, from the ankle up to `high` studs. Everything counts, leaves and roof edges too.
+    Gates, bridges and houses at the end of a way may touch its edge but not reach into it."""
+    cell, found = 0.5, []
+    n = int(2 * HALF / cell)
+    near, level = np.full((n, n), 99.0, np.float32), np.zeros((n, n), np.float32)
+    for _, half, points in lines:
+        reach = int((half + margin + 1) / cell) + 1
+        for x, y, z in points:
+            i, k = int((x + HALF) / cell), int((z + HALF) / cell)
+            i0, i1, k0, k1 = max(0, i - reach), min(n, i + reach + 1), max(0, k - reach), min(n, k + reach + 1)
+            if i0 >= i1 or k0 >= k1:
+                continue
+            a, b = (np.arange(i0, i1) + 0.5) * cell - HALF - x, (np.arange(k0, k1) + 0.5) * cell - HALF - z
+            gap = np.sqrt(a[:, None] ** 2 + b[None] ** 2) - half
+            mine = gap < near[i0:i1, k0:k1]
+            near[i0:i1, k0:k1][mine] = gap[mine]
+            level[i0:i1, k0:k1][mine] = y
+    for unit in units:
+        if re.match(r"cloud|far_|ways|ground_|grass|water|space_|glow_moss|footbridge|bridge_long$|rope_bridge$|weather_kite", unit.name) or ".Steps." in unit.path or only and only not in unit.name:
+            continue
+        p = unit.points[(np.abs(unit.points[:, [0, 2]]) < HALF - 1).all(1)]
+        if not len(p):
+            continue
+        i, k = ((p[:, 0] + HALF) / cell).astype(int), ((p[:, 2] + HALF) / cell).astype(int)
+        gap, up = near[i, k], p[:, 1] - level[i, k]
+        if re.match(r"bridge_long_pylon|rope_bridge_end|spore_gate|root_gate|rock_bridge", unit.name):  # one walks through it: how wide is it open?
+            q = (p - unit.pivot) @ unit.turn
+            inner = q[(q[:, 1] > 1.6) & (q[:, 1] < 6) & (np.abs(q[:, 2]) < 5)]
+            need = min((2 * h for _, h, w in lines if min(np.linalg.norm(w[e] - unit.pivot) for e in (0, -1)) < 14), default=6)  # the smallest way that ends here is the one that goes through
+            left, right = inner[inner[:, 0] < 0, 0], inner[inner[:, 0] > 0, 0]
+            if need and len(left) and len(right) and right.min() - left.max() < need - 0.5:
+                wide = right.min() - left.max()
+                found.append(("narrow", unit, need - wide, f"open {wide:.1f} studs, its way is {need:.0f} wide", tuple(round(float(c), 1) for c in unit.pivot)))
+            continue
+        if re.match("boardwalk|lookout", unit.name):
+            up = up - 1.4  # the boards themselves, the way ends on them
+        elif unit.name.startswith("market_awning"):
+            up = up + 1  # hangs over the street on purpose, 7 studs are free
+        ends = re.match(r"(pod_house|hill_hut|market_|kiosk|landing_|lake_platform|shelter|gauge|lookout|spore_gate|root_gate|observer|rope_bridge_end|stilt|signal_tower|canopy|rock_bridge|boardwalk|cave|index_board|lighthouse|port_freight)", unit.name)
+        strip = 0.0 if ends else margin
+        if ends:  # a way may end on its steps or its deck
+            last = np.array([w[e] for _, _, w in lines for e in (0, -1)])
+            last = last[np.linalg.norm(last - unit.pivot, axis=1) < 30]
+            if len(last):
+                gap = np.where((np.hypot(p[:, None, 0] - last[None, :, 0], p[:, None, 2] - last[None, :, 2]) < 6.5).any(1), 9.0, gap)
+        bad = (gap < strip) & (up > 0.6) & (up < (6.0 if unit.name.startswith("canopy_tree") else high))  # the ravine ramp leads under an arch of roots
+        if bad.any():
+            deep = strip - float(gap[bad].min())
+            at = p[bad][gap[bad].argmin()]
+            found.append(("on a way", unit, deep, f"{deep:.1f} studs into the free strip, at ({at[0]:.0f}, {at[1]:.0f}, {at[2]:.0f}), {up[bad][gap[bad].argmin()]:.1f} above the way", tuple(round(float(c), 1) for c in unit.pivot)))
     return found
 
 
@@ -613,7 +652,7 @@ for _, one in list do
 	for dx = -1, 1 do for dz = -1, 1 do
 		for _, part in all[math.floor(one.x) + dx .. " " .. math.floor(one.z) + dz] or {} do
 			local p = part:GetPivot().Position
-			if part.Parent and (p - Vector3.new(one.x, one.y, one.z)).Magnitude < 0.7 and string.find(part:GetAttribute("Mesh") or part.Name, one.name, 1, true) == 1 then
+			if part.Parent and (p - Vector3.new(one.x, one.y, one.z)).Magnitude < 0.7 and (string.find(part:GetAttribute("Mesh") or part.Name, one.name, 1, true) == 1 or part.Parent.Name == one.name) then
 				part:Destroy()
 				found = true
 			end

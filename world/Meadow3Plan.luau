@@ -443,22 +443,22 @@ Plan.CATCH_SPOTS = {
 
 Plan.BOTS = { -- beside the way, looking at it
 	{ id = "PipBot_Bloom", x = -84, y = 6.5, z = 189.5, yaw = 0 },
-	{ id = "PipBot_Spore", x = -150, y = 9.2, z = -44, yaw = -90 },
-	{ id = "PipBot_Splash", x = 109, y = 14.5, z = -155, yaw = 180 },
+	{ id = "PipBot_Spore", x = -153, y = 9.2, z = -44, yaw = -90 },
+	{ id = "PipBot_Splash", x = 109, y = 14.5, z = -156, yaw = 180 },
 	{ id = "PipBot_Spring", x = 226, y = 96, z = -274, yaw = 0 },
 } :: { Place }
-Plan.SELL_POINTS = { v3(36, 0, 50), v3(-84, 6.5, 189.5), v3(-150, 9.2, -44), v3(109, 14.5, -155), v3(226, 96, -274) } -- kiosk first
+Plan.SELL_POINTS = { v3(36, 0, 50), v3(-84, 6.5, 189.5), v3(-150, 9.2, -44), v3(109, 14.5, -156.8), v3(226, 96, -274) } -- kiosk first
 
 -- Toys: the types of MeadowPlan plus `on`, what start and end stand on (default ground).
 export type On = { from: string?, to: string? }
 export type Launch = { id: string, from: Vector3, to: Vector3, arc: number, size: number, on: On? }
 Plan.LAUNCHES = {
-	{ id = "BM-01", from = v3(-149.2, 9, -60), to = v3(-168, 53, -70), arc = 14, size = 8 },
+	{ id = "BM-01", from = v3(-153.5, 9, -57), to = v3(-168, 53, -70), arc = 14, size = 8 },
 	{ id = "BM-02", from = v3(-168, 53, -88), to = v3(-161, 72, -108), arc = 9, size = 7, on = { to = "solid" } },
 	{ id = "BM-03", from = v3(-168, 71, -116), to = v3(-202, 90, -122), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
 	{ id = "BM-04", from = v3(-219, 89, -118), to = v3(-256, 106, -100), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
 	{ id = "BM-05", from = v3(-20, 18.3, -152), to = v3(-34, 45, -160), arc = 9, size = 7, on = { to = "deck" } },
-	{ id = "BM-06", from = v3(148, 77.8, -222), to = v3(133, 86, -204), arc = 9, size = 7, on = { to = "solid" } },
+	{ id = "BM-06", from = v3(147.5, 77.8, -222), to = v3(133, 86, -204), arc = 9, size = 7, on = { to = "solid" } },
 	{ id = "BM-07", from = v3(120, 86, -206), to = v3(107, 106, -228), arc = 9, size = 6, on = { from = "solid", to = "solid" } },
 	{ id = "BM-08", from = v3(86, 0.2, 182.5), to = v3(50, 57, 194), arc = 12, size = 8, on = { to = "solid" } },
 	{ id = "BM-09", from = v3(38, 57, 200), to = v3(80, 71, 224), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
@@ -486,7 +486,7 @@ Plan.SLIDES = {
 	},
 	{ -- Wet Slide: down the inner wall of the canyon beside the falls
 		id = "SL-02", width = 7, lanes = 1, color = Plan.COLORS.water,
-		points = { v3(167, 63.5, -188), v3(176, 43, -170), v3(180, 22, -152), v3(186, 6, -136), v3(190, -10, -120), v3(192, -24, -104) },
+		points = { v3(168, 63.5, -186), v3(170, 43, -169), v3(180, 22, -152), v3(186, 6, -136), v3(190, -10, -120), v3(192, -24, -104) },
 	},
 	{ -- Tulip Slide: from the towers into the maze
 		id = "SL-03", width = 6, lanes = 1, color = Plan.COLORS.lilac,
@@ -494,7 +494,7 @@ Plan.SLIDES = {
 	},
 	{ -- Terrace Slide: from the windmill down to the south bridge
 		id = "SL-04", width = 6, lanes = 2, color = Plan.COLORS.white,
-		points = { v3(-74, 54, 238), v3(-79, 46, 224), v3(-72, 37, 210), v3(-64, 28, 199), v3(-58, 18, 190), v3(-54, 8.5, 184) },
+		points = { v3(-74, 54, 238), v3(-79, 46, 224), v3(-72, 37, 210), v3(-71, 20, 192), v3(-62, 12.8, 190), v3(-44, 7, 189.5) },
 	},
 } :: { Slide }
 

@@ -1087,36 +1087,36 @@ def rope_bridge():
 
 
 def rope_bridge_end():
-    """Landing of a rope bridge: two leaning lashed posts, tied back into the ground. The bridge leaves to -Y at the origin."""
+    """Landing of a rope bridge: a gate of two leaning lashed posts, tied back to the sides. The bridge leaves to -Y at the origin.
+    9 studs open and only 4 deep, so that nothing of it reaches into the way that passes by."""
     rng = random.Random(9)
     wood, ropes, extra = [], [], []
-    for i in range(5):
+    for i in range(3):
         a = 0.06 + i * 1.24
-        wood.append(slat([(-3.2 - rng.uniform(0, 0.4), a, 0), (3.2 + rng.uniform(0, 0.4), a, 0), (3.3, a + 1.12, 0), (-3.3, a + 1.12, 0)][::-1], 0.28, aged(rng)))
-    for x in (-2.3, 2.3):
-        wood.append(grown([(V((x, -0.1, -0.62)), 0.34), (V((x * 1.04, 6.6, -0.7)), 0.32)], rng, 4))
-        for y in (0.9, 5.4):
-            wood.append(peg((x * 1.25, y - 0.5, -7), (x, y, -0.6), 0.4, aged(rng), 0.3))
+        wood.append(slat([(-4.3 - rng.uniform(0, 0.4), a, 0), (4.3 + rng.uniform(0, 0.4), a, 0), (4.4, a + 1.12, 0), (-4.4, a + 1.12, 0)][::-1], 0.28, aged(rng)))
+    for x in (-3.2, 3.2):
+        wood.append(grown([(V((x, -0.1, -0.62)), 0.34), (V((x * 1.03, 4.2, -0.7)), 0.32)], rng, 4))
+        for y in (0.9, 3.2):
+            wood.append(peg((x * 1.2, y - 0.5, -7), (x, y, -0.6), 0.4, aged(rng), 0.3))
     for x in (-1, 1):
-        foot, top = V((x * 3.75, 1.7, -4)), V((x * 3.3, 0.5, 7.0 + 0.5 * x))
-        wood.append(grown([(foot, 0.62), (foot.lerp(top, 0.55) + V((x * 0.25, 0, 0)), 0.5), (top, 0.32)], rng, 6))
-        stake = V((x * 4.9, 7.6, -0.4))
-        wood.append(peg(stake - UP * 1.6, stake + UP * 1.3 + V((0, 0.35, 0)), 0.24, aged(rng), 0.2))
+        foot, top = V((x * 5.3, 1.5, -4)), V((x * 4.9, 0.6, 8.8 + 0.5 * x))
+        wood.append(grown([(foot, 0.66), (foot.lerp(top, 0.55) + V((x * 0.25, 0, 0)), 0.52), (top, 0.34)], rng, 6))
+        stake = V((x * 8.2, 2.3, -0.4))
+        wood.append(peg(stake - UP * 1.6, stake + UP * 1.3 + V((x * 0.35, 0.1, 0)), 0.24, aged(rng), 0.2))
         tie = foot.lerp(top, 0.78)
-        ropes.append(strand([tie, tie.lerp(stake + UP * 0.9, 0.5) - UP * 0.3, stake + UP * 0.9], 0.13, tint(C["rope"], rng, 0.1)))
+        ropes.append(strand([tie, tie.lerp(stake + UP * 0.9, 0.5) - UP * 0.25, stake + UP * 0.9], 0.13, tint(C["rope"], rng, 0.1)))
         for h in (0.5, 0.54, 0.78):  # lashings
             p, q_ = foot.lerp(top, h), foot.lerp(top, h + 0.03)
-            ropes.append(put(lathe([(0.56, -0.16), (0.62, 0), (0.56, 0.16)], C["rope"], 6), p)[0])
+            ropes.append(put(lathe([(0.58, -0.16), (0.64, 0), (0.58, 0.16)], C["rope"], 6), p)[0])
         # rail of the landing, ends at a post
-        end = V((x * 3.35, 5.9, 0))
+        end = V((x * 4.75, 3.5, 0))
         wood.append(peg(end - UP * 0.9, end + UP * 3.5, 0.22, aged(rng), 0.15))
         for z, r_ in ((3.35, 0.14), (1.75, 0.08)):
-            ropes.append(strand([foot.lerp(top, (z + 4) / 11), end + UP * z], r_, tint(C["rope"], rng, 0.1)))
-        ropes.append(strand([foot.lerp(top, 7.5 / 11), V((x * 3.3, -0.05, 3.5))], 0.15, C["rope"]))
-    wood.append(grown([(V((-4.1, 0.85, 6.05)), 0.26), (V((0, 0.7, 5.75)), 0.3), (V((4.2, 0.8, 6.4)), 0.24)], rng, 5))
-    extra += lamp((1.7, 0.75, 5.8), rng, 0.85, 0.3)
-    points = {"bridge": anchor((0, 0, 0), (0, -1, 0)), "path": anchor((0, 6.3, 0), (0, 1, 0)), "lamp": anchor((1.7, 0.75, 4.6))}
-    ANCHORS["rope_bridge_end"] = {"anchors": points, "colliders": [collider((0, 3.1, -0.5), (6.8, 6.4, 1.0), walk=True), *[c for x in (-1, 1) for c in (collider((x * 3.5, 3.4, 1.8), (0.4, 5.6, 3.8)), collider((x * 3.55, 1.1, 2.5), (1.2, 1.5, 9)))]],
+            ropes.append(strand([foot.lerp(top, (z + 4) / 12.8), end + UP * z], r_, tint(C["rope"], rng, 0.1)))
+    wood.append(grown([(V((-5.8, 0.85, 7.75)), 0.28), (V((0, 0.7, 7.45)), 0.32), (V((5.9, 0.8, 8.1)), 0.26)], rng, 5))
+    extra += lamp((4.0, 0.75, 7.6), rng, 0.8, 0.3)  # beside the walking line, above every head
+    points = {"bridge": anchor((0, 0, 0), (0, -1, 0)), "path": anchor((0, 3.8, 0), (0, 1, 0)), "lamp": anchor((4.0, 0.75, 6.4))}
+    ANCHORS["rope_bridge_end"] = {"anchors": points, "colliders": [collider((0, 1.9, -0.5), (9, 4, 1.0), walk=True), *[collider((x * 5.0, 2.1, 1.8), (0.5, 3.4, 3.8)) for x in (-1, 1)]],
         "note": "Origin = middle of the edge where the bridge is tied on, walking level 0; the bridge leaves to -Z (yaw 0). Legs reach 7 below. Turn the path side to solid ground."}
     return o.done(mat(WOOD, wood) + mat(FABRIC, ropes) + extra, reach=2.5, ground=0.0, shade=0.5, smooth=40)
 

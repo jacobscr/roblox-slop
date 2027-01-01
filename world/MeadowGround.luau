@@ -80,26 +80,27 @@ Ground.late = {
 Ground.level = {
 	{ -46, -46, 14, 13, 6, 11 }, -- signal tower
 	{ -65, -51, 9, 7, 6, 11 }, -- its power house
-	{ 79, 31, 16, 16, 4, 7.8 }, { 66.5, 105, 16, 15, 3, 8 }, -- pod houses
-	{ 38, 97, 19, 12, 5, 6.1 }, -- market street
-	{ 38, 112, 7, 5, 4, 6 }, -- stock of the market
+	{ 79, 31, 16, 16, 4, 7.8 }, { 68.5, 105, 16.5, 15, 3, 8 }, -- pod houses
+	{ 38, 97, 19.5, 15.5, 4, 6.1 }, -- market street
+	{ 38, 113.2, 7, 5, 4, 6 }, -- stock of the market
 	{ 48.5, 117, 8, 4, 4, 6.7 }, -- washing line of the second house
 	{ 62, 84.5, 12, 10, 3, 5.6 }, -- cooking place between market and houses
 	{ 57, 54, 9, 10, 3, 3 }, -- index board
-	{ -62, 54, 6.5, 4.5, 3, 8 }, -- board for the arrivals
-	{ 27, 71, 9, 7, 6, 3.6 }, -- trial beds
-	{ -6.5, 56.5, 5, 4.5, 4, 3.2 }, -- bench over the brook
-	{ 22.5, 39.5, 7, 6.5, 4, 1.8 }, -- village pump
+	{ -62.5, 57, 6.5, 4.5, 3, 7.6 }, -- board for the arrivals
+	{ 24, 73.5, 9, 5.5, 2.5, 3.7 }, -- trial beds
+	{ -10.5, 56.5, 7.5, 4.5, 4, 3 }, -- bench over the brook and its lamp
+	{ 23, 41, 7, 6.5, 4, 1.8 }, -- village pump
 	{ 42.5, -18.5, 8, 5, 3.5, 0.2 }, -- field laboratory at the pond
-	{ 21.5, -28, 5, 5, 4, 8 }, -- signpost of the north crossing
+	{ 3, -35.5, 5, 4.5, 4, 9.4 }, -- signpost of the north crossing
 	{ -44, 24, 3.5, 12, 4, 3.5 }, -- step in the slope for the legs of the landing field
 	{ 263, -262, 19, 18, 7, 92.4 }, -- landing field of the gauge station
 	{ 270, -237, 17, 6, 4, 92.4 }, -- its shelter and mast
-	{ -84, 190, 5.5, 5, 5, 6.5 }, { -150, -44, 5.5, 5.5, 4, 9.2 }, { 109, -154.5, 5.5, 4.5, 4, 14.5 }, { 226, -274.5, 5, 4, 4, 96 }, -- the four PipBots
-	{ -149.5, -60, 8.5, 7.5, 4, 9 }, { -20, -152, 6, 6, 4, 18.3 }, { 148, -222, 8, 8, 4, 77.8 }, { 186, -181, 6.5, 6, 3, 15 }, { 86, 182.5, 7, 7, 4, 0.2 }, { -168, -88, 6, 6, 4, 52.7 }, -- steam launchers on the ground
+	{ -84, 190, 5.5, 5, 5, 6.5 }, { -153, -44, 5.5, 5.5, 4, 9.2 }, { 109, -156, 5.5, 4.5, 4, 14.5 }, { 226, -274.5, 5, 4, 4, 96 }, -- the four PipBots
+	{ -154, -57, 9.5, 8, 4, 9 }, { 96, 56, 6.5, 6.5, 4, 2.3 }, { -20, -152, 6, 6, 4, 18.3 }, { 148, -222, 8, 8, 4, 77.8 }, { 186, -181, 6.5, 6, 3, 15 }, { 86, 182.5, 8, 8, 4, 0.2 }, { -168, -88, 7, 7, 4, 52.7 }, -- steam launchers on the ground
 	{ 186, -170, 5, 5.5, 3.5, 14 }, -- lift at the falls
 	{ -225, -57.5, 10, 9, 4, 47 }, -- hill hut
 	{ -24, -262, 7, 6, 4, 42.6 }, -- hide of the observers
+	{ -45, 189.5, 11, 5.5, 3, 6.8 }, { -62, 190.5, 7, 4.5, 3, 10.3 }, -- where the long slide comes out
 	{ -75, 240, 6, 6, 4, 49.8 }, { 182, -270, 4.5, 4.5, 3, 92.3 }, -- start of the long slide, mast of the falls zip line
 	{ -116, 215, 6, 6, 4, 24 }, { 182, 226.5, 6, 5, 4, 29 }, { 131, -235, 5, 5, 4, 89.3 }, { 236, -245, 6.5, 6.5, 4, 94.6 }, { -187, 58.5, 5, 4, 3, 11.5 }, { 13, -178, 6, 7, 4, 16 }, -- weather kite, core drill, painter, kit at the cave, rope workshop
 } :: { { number } }
@@ -114,29 +115,51 @@ local function on(x: number, z: number): Vector3
 	return v3(x, free, z)
 end
 
+-- Jacob, 01.01.2027: wider, so that nothing ever stands in the way. Main ways 12 to 13 studs, side ways 8 to 9, paths 6 to 7.
+-- On both sides a strip of 1 stud stays empty up to 8 studs above the way (tools/placement.py measures it).
+local WIDTH: { [string]: number } = {
+	LoopWest = 12, LoopEast = 12, MainSouth = 12, MainNorth = 12, MarketArm = 11, SouthGate = 10, KioskArm = 10,
+	PadArmEast = 9, PadArmWest = 9, WestGate = 8, NorthGate = 8, EastGate = 9, KioskGate = 8, NookArm = 8, HouseArm = 7, BookArm = 8, PondArm = 7, PodArm = 6,
+	MushroomSpiral = 8, MushroomFoot = 9, CrestWest = 9, CrestEast = 9, TerraceWay = 9, PinwheelArm = 8, FallsClimb = 8, FallsTop = 8, MazeWay = 8, RiverSteps = 7, BeachPath = 7,
+	ForestLane = 7, NorthWestTrail = 7, StumpWay = 7, WestTrail = 7, SpringRound = 6, RimNorth = 6, RimSouth = 6,
+}
+
 local village: { Way } = {
 	{ name = "MainSouth", width = 9, kind = "slabs", points = { on(0, 78), on(3, 58), on(10, 38), v3(11, 1.5, 20) } },
 	{ name = "MainNorth", width = 9, kind = "slabs", points = { v3(13, 1.5, -4), on(12, -22), on(15, -41) } },
 	{ name = "PadArmEast", width = 7, kind = "gravel", points = { on(0, 74), on(-10, 66), v3(-21, 5, 63) } },
 	{ name = "PadArmWest", width = 7, kind = "gravel", points = { v3(-45, 6, 57), on(-55, 50), on(-66, 43) } },
 	{ name = "KioskArm", width = 8, kind = "slabs", points = { on(4, 52), on(18, 48), on(26, 50.5) } },
-	{ name = "BookArm", width = 6, kind = "earth", points = { on(26, 50), on(36, 62), on(47, 61) } },
-	{ name = "MarketArm", width = 8, kind = "slabs", points = { on(0, 78), on(12, 87), on(20, 96) } },
-	{ name = "HouseArm", width = 6, kind = "earth", points = { on(20, 96), on(30, 97), on(46, 97), on(53, 97.5) } },
-	{ name = "PodArm", width = 5, kind = "earth", points = { on(70, 14), on(80, 15), on(84, 16.5) } },
+	{ name = "BookArm", width = 6, kind = "earth", points = { on(26, 50), on(35, 64.5), on(47, 65) } },
+	{ name = "MarketArm", width = 8, kind = "slabs", points = { on(0, 78), on(8, 87), on(13, 94) } },
+	{ name = "HouseArm", width = 6, kind = "earth", points = { on(13, 94), on(21, 98), on(30, 97.3), on(46, 97), on(49.5, 97.3) } },
+	{ name = "PodArm", width = 5, kind = "earth", points = { on(70, 14), on(80, 14.2), on(84, 15.2) } },
 	{ name = "PondArm", width = 6, kind = "earth", points = { on(13, -12), on(26, -19), on(34, -18.5) } },
 	{ name = "NookArm", width = 6, kind = "earth", points = { on(13, -16), on(-8, -31), on(-28, -33), on(-45, -32) } },
 	{ name = "SouthGate", width = 8, kind = "gravel", points = { on(0, 78), on(-5, 94), on(3, 110), v3(2, 0.4, 128) } },
 	{ name = "EastGate", width = 7, kind = "gravel", points = { on(10, 34), on(30, 27), on(52, 21), on(70, 14), on(86, 8), on(103, 0) } },
-	{ name = "KioskGate", width = 7, kind = "earth", points = { on(46, 62), on(58, 67), on(68, 69), on(80, 76), on(96, 82) } },
+	{ name = "KioskGate", width = 7, kind = "earth", points = { on(46, 65), on(58, 69), on(68, 70), on(80, 76), on(96, 82) } },
 }
 local instead: { [string]: { Vector3 } } = {
 	LoopEast = {
-		v3(55, 20, -198), v3(74, 17, -176), v3(94, 13, -146), v3(101, 8, -114), on(92, -96), on(104, -66), on(97, -34), v3(103, 1, -4), on(96, 18), on(104, 52),
+		v3(55, 20, -198), v3(74, 17, -176), v3(94, 13, -146), v3(101, 8, -114), on(92, -96), on(104, -66), on(97, -34), v3(103, 1, -4), on(99, 18), on(105, 52),
 		v3(95, 1, 82), v3(88, 2, 101),
 	},
-	WestGate = { on(-66, 43), on(-74, 30), on(-75, 14), v3(-91, 8, 11) },
-	NorthGate = { on(15, -41), on(38, -30), on(55, -48), on(58, -76), on(50, -102), v3(20, 10, -130), v3(2, 15, -160), v3(-2, 17, -184) },
+	LoopWest = {
+		v3(111, 3, 146), v3(90, 3, 168), v3(48, 1, 174), v3(2, 2, 175), v3(-50, 3, 173), v3(-98, 5, 170), v3(-134, 6, 144),
+		v3(-143, 9, 102), v3(-150, 9, 58), v3(-146, 7.6, 10), v3(-139, 9, -40), v3(-144.5, 15, -92), v3(-154, 21, -142),
+		v3(-143, 26.5, -188), v3(-120, 32, -222), v3(-66, 32, -233), v3(-42, 32, -242), v3(-12, 31, -242), v3(36, 26, -247),
+	},
+	RavineRamp = { v3(-2, 17, -178), v3(-16, 14, -183), v3(-27, 11.3, -186), v3(-38, 9, -190.5), v3(-48, 6, -190.5), v3(-62, 2, -187), v3(-82, -3.4, -185) },
+	FallsTop = { v3(168, 92, -268), v3(177, 93.8, -280), v3(190, 96, -284) },
+	SpringRound = { v3(190, 96, -284), v3(222, 96, -286), v3(246, 94, -264), v3(246.8, 92.4, -252), v3(253, 89, -240) },
+	NorthWestTrail = { v3(-214, 30, -192), v3(-229, 23, -196), v3(-246, 23.5, -189), v3(-258, 22, -168), v3(-276, 18, -140), v3(-278, 14, -104) },
+	CrestWest = {
+		v3(-60, 50, 257), v3(-76, 49.5, 259), v3(-120, 48, 257), v3(-184, 45, 254), v3(-216, 38, 238), v3(-228, 27, 206), v3(-206, 18, 176),
+		v3(-170, 10, 154), v3(-134, 6, 144),
+	},
+	WestGate = { on(-66, 43), on(-75, 30), on(-76.5, 14), v3(-91, 8, 11) },
+	NorthGate = { on(15, -41), on(38, -30.8), on(57, -48), on(60.5, -76), on(51, -102), v3(26, 10, -131), v3(2, 15, -160), v3(-2, 17, -184) },
 	-- around the shaft of the Hollow Stump, not through it
 	StumpWay = { v3(-66, 32, -232), v3(-50, 38, -243), v3(-44, 42.5, -256), v3(-35, 42.3, -260) },
 }
@@ -164,6 +187,10 @@ function Ground.ways(ground: (x: number, z: number) -> number): { Way }
 	-- the two loops and the main way come first, the others join them
 	for index, one in village do
 		table.insert(drawn, 2 + index, one)
+	end
+
+	for _, one in drawn do
+		one.width = WIDTH[one.name] or one.width
 	end
 
 	local done: { Way } = {}
@@ -268,8 +295,8 @@ end
 
 -- Small bridges over the brook; the big ones stay in Plan.BRIDGES. WestBridge starts on the landing terrace now.
 Ground.bridges = {
-	{ name = "BrookBridge", from = v3(11, 1.5, 20), to = v3(13, 1.5, -4), width = 8 },
-	{ name = "PadBridge", from = v3(-21, 5, 63), to = v3(-45, 6, 57), width = 7 },
+	{ name = "BrookBridge", from = v3(11, 1.5, 20), to = v3(13, 1.5, -4), width = 11 },
+	{ name = "PadBridge", from = v3(-21, 5, 63), to = v3(-45, 6, 57), width = 9 },
 }
 
 return Ground

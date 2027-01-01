@@ -227,8 +227,8 @@ local ways: { { points: { Vector3 }, half: number, kind: string, x1: number, x2:
 for _, drawn in Site.ways do
 	local one = { points = drawn.points, half = drawn.width / 2, kind = drawn.kind, x1 = math.huge, x2 = -math.huge, z1 = math.huge, z2 = -math.huge }
 	for _, p in drawn.points do
-		one.x1, one.x2 = math.min(one.x1, p.X - 14), math.max(one.x2, p.X + 14)
-		one.z1, one.z2 = math.min(one.z1, p.Z - 14), math.max(one.z2, p.Z + 14)
+		one.x1, one.x2 = math.min(one.x1, p.X - 18), math.max(one.x2, p.X + 18)
+		one.z1, one.z2 = math.min(one.z1, p.Z - 18), math.max(one.z2, p.Z + 18)
 	end
 	table.insert(ways, one)
 end
@@ -616,7 +616,7 @@ end
 
 -- Buildings, signs and everything the game code looks for (docs/TECHNIK.md, section 7). Needs the growth to stand already.
 Site.SPOTS = { -- outside the village
-	{ id = "meadow_pinwheel", name = "Windward Field", x = -120, z = 212, radius = 15, yaw = -36, sign = { x = -106, z = 207 } },
+	{ id = "meadow_pinwheel", name = "Windward Field", x = -120, z = 212, radius = 15, yaw = -36, sign = { x = -108.5, z = 210 } },
 	{ id = "meadow_mushroom", name = "Mushroom Ring", x = -174, z = -76, radius = 13, yaw = 100, sign = { x = -186, z = -68.5 } },
 	{ id = "meadow_grotto", name = "Waterfall Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, y = -24 } },
 } :: { Field.Spot }

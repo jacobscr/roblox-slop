@@ -172,7 +172,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 798** (740 in Gebrauch, 58 ersetzt)
+**Zähler: 801** (740 in Gebrauch, 61 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -663,9 +663,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | root_gate_glow | 73187794471462 |
 | root_gate_leaves | 112112521748573 |
 | root_gate_wood | 117946495034622 |
-| rope_bridge_end_fabric | 107901080608146 |
-| rope_bridge_end_glow | 128033301833637 |
-| rope_bridge_end_wood | 92056441076873 |
+| rope_bridge_end_fabric | 111646813107583 |
+| rope_bridge_end_glow | 90215727522095 |
+| rope_bridge_end_wood | 108321732542014 |
 | rope_bridge_fabric | 118614573573751 |
 | rope_bridge_wood | 133247111316414 |
 | rope_fence_fabric | 121351690895697 |

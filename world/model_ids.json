@@ -5358,22 +5358,22 @@
   "double": true,
   "material": "Fabric",
   "pivot": [
-   -0.021,
-   -3.0925,
-   -3.777
+   0.0115,
+   -4.0105,
+   -1.884
   ],
-  "uri": "rbxassetid://107901080608146&version=1"
+  "uri": "rbxassetid://111646813107583&version=1"
  },
  "rope_bridge_end_glow": {
   "color": "fbdbba",
   "double": false,
   "material": "Neon",
   "pivot": [
-   1.738,
-   -4.82,
+   4.0355,
+   -6.66,
    -0.75
   ],
-  "uri": "rbxassetid://128033301833637&version=1"
+  "uri": "rbxassetid://90215727522095&version=1"
  },
  "rope_bridge_end_wood": {
   "color": "ffffff",
@@ -5381,10 +5381,10 @@
   "material": "Wood",
   "pivot": [
    0,
-   -0.2495,
-   -4.02
+   -1.144,
+   -2.0495
   ],
-  "uri": "rbxassetid://92056441076873&version=1"
+  "uri": "rbxassetid://108321732542014&version=1"
  },
  "rope_bridge_fabric": {
   "color": "ffffff",

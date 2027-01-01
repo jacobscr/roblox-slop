@@ -20,6 +20,7 @@ export type Options = {
 	only: { string }?,
 	scale: number?,
 	stretch: number?, -- longer along Z only (rope bridges)
+	wide: number?, -- wider along X only (bridges as wide as their way)
 	solid: boolean?, -- false: no boxes
 	near: boolean?, -- true: streams in piece by piece, for small things that stand far from every view
 	lights: { { any } }?, -- { anchor, range, brightness }
@@ -81,14 +82,14 @@ local function listed(list: { string }?, piece: string): boolean
 	return list ~= nil and table.find(list, piece) ~= nil
 end
 
-local function frameOf(at: CFrame, one: any, scale: number, stretch: number): CFrame
+local function frameOf(at: CFrame, one: any, scale: number, stretch: number, wide: number): CFrame
 	local turn = one.turn or { one.tilt or 0, one.yaw or 0, 0 }
-	return at * CFrame.new(v3(one.at[1], one.at[2], one.at[3] * stretch) * scale) * CFrame.fromOrientation(math.rad(turn[1]), math.rad(turn[2]), math.rad(turn[3]))
+	return at * CFrame.new(v3(one.at[1] * wide, one.at[2], one.at[3] * stretch) * scale) * CFrame.fromOrientation(math.rad(turn[1]), math.rad(turn[2]), math.rad(turn[3]))
 end
 
 function Place.model(context: Context, parent: Instance, name: string, at: CFrame, options: Options?): Placed
 	local wanted: Options = options or {}
-	local scale, stretch = wanted.scale or 1, wanted.stretch or 1
+	local scale, stretch, wide = wanted.scale or 1, wanted.stretch or 1, wanted.wide or 1
 	local about = facts[name] or { anchors = {}, colliders = {} }
 	local model = Kit.model(parent, name)
 	model.ModelStreamingMode = if wanted.near then Enum.ModelStreamingMode.Default else Enum.ModelStreamingMode.Atomic
@@ -112,7 +113,7 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 			elseif string.find(piece, "^stone") or string.find(piece, "^rock") then now.stone.color
 			elseif string.find(piece, "^leaves") then now.leaf
 			else nil
-		local part = Models.put(model, meshName(name, piece), at, v3(1, 1, stretch) * scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
+		local part = Models.put(model, meshName(name, piece), at, v3(wide, 1, stretch) * scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
 		part.Name = piece
 		if part.MeshId == "" then -- shown without an upload (tools/model_preview.py)
 			part:SetAttribute("Mesh", meshName(name, piece))
@@ -137,8 +138,8 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 			local part = Instance.new("Part")
 			part.Name = if box.walk then "Walk" else "Solid"
 			part.Anchored, part.CanTouch, part.CastShadow, part.Transparency = true, false, false, 1
-			part.Size = v3(box.size[1], box.size[2], box.size[3] * stretch) * scale
-			part.CFrame = frameOf(at, box, scale, stretch)
+			part.Size = v3(box.size[1] * wide, box.size[2], box.size[3] * stretch) * scale
+			part.CFrame = frameOf(at, box, scale, stretch, wide)
 			part.Parent = model
 			if box.walk then
 				CollectionService:AddTag(part, "SP_Ground")
@@ -151,7 +152,7 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 			Kit.warn(context, `{name} has no anchor {id}`)
 			return at
 		end
-		return frameOf(at, one, scale, stretch)
+		return frameOf(at, one, scale, stretch, wide)
 	end
 	for _, lamp in wanted.lights or {} do
 		local carrier = Kit.carrier(model, "Lamp", anchor(lamp[1]))
