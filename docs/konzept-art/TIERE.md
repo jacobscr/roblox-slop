@@ -1,6 +1,6 @@
-# Vorlagen für die Aliens: Bubble Meadow und Razkorn
+# Vorlagen für die Aliens
 
-Ablauf und Maßstäbe: [heldenstuecke.md](../stil/heldenstuecke.md). Arten: [kreaturen.md](../stil/kreaturen.md). Alle auf einen Blick: [sammelblatt.png](sammelblatt.png).
+Ablauf und Maßstäbe: [heldenstuecke.md](../stil/heldenstuecke.md). Arten: [kreaturen.md](../stil/kreaturen.md). Werkzeuge: [README.md](README.md).
 
 Diese Datei wird erzeugt (`tools/concept/readme.py`), nicht von Hand ändern. Die Texte stehen in `tools/concept/species/<id>.py`.
 
@@ -12,9 +12,12 @@ Ausnahme Glubbin: auf 4,0 Studs Länge gezeichnet, dabei 2,0 statt 2,3 hoch. Bre
 
 **Merkmal, das hängen bleibt,** haben nur die Arten ab „selten“ (Jacob, 01.01.2027, 17:41).
 
-**Razkorn:** Bubble Meadow hat kein eigenes mythisches Tier. Razkorn lebt in Pink Dunes und ist das erste der drei mythischen.
+**Razkorn** lebt in Pink Dunes. Bubble Meadow hat kein eigenes mythisches Tier, darum steht es auch auf dessen Sammelblatt.
 
-Neu zeichnen: `python tools/concept/sheet.py tuftle`, Sammelblatt: `python tools/concept/overview.py`. Braucht numpy, numba, scikit-image, opencv-python-headless und Playwright für das PNG.
+Neu zeichnen: `python tools/concept/sheet.py tuftle`, Sammelblatt: `python tools/concept/overview.py dunes` (Orte in `overview_order.py`), schnelle Ansicht mit Umriss: `python tools/concept/look.py tuftle`. Braucht numpy, numba, scikit-image, opencv-python-headless und Playwright für das PNG.
+
+# Bubble Meadow
+Alle auf einen Blick: [sammelblatt.png](sammelblatt.png)
 
 ## Tuftle (`tuftle`), gewöhnlich
 ![Tuftle](tuftle.png)
@@ -120,6 +123,9 @@ Ein schwebender Verwandter des Faultiers ohne Beine, dessen Kragen aus elf dicke
 - **Bewegung:** *Elf Strahlen:* Atmen einzeln nacheinander: auf beim Einatmen, zu beim Ausatmen. *Arme: Schulter und Ellbogen:* Hängen und schwingen nach, breiten sich aus, wenn es neugierig wird. *Hornrippen:* Öffnen sich bei Zutrauen und geben die Sonne frei, bei Scheu schließen sie.
 - **Maße (Breite × Höhe × Länge):** 3,5 × 3,4 × 1,5 Studs
 - **Farben:** `#6A3B20` Fell · `#D8902E` Strahlen · `#F3C566` Strahlenspitzen · `#35252A` Gesicht, Hände · `#FFC65A` Glut, Adern (Signal)
+
+# Pink Dunes
+Alle auf einen Blick: [sammelblatt_pink_dunes.png](sammelblatt_pink_dunes.png)
 
 ## Razkorn (`razkorn`), mythisch
 ![Razkorn](razkorn.png)

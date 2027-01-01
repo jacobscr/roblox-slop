@@ -5,7 +5,7 @@ import numpy as np
 
 from ink import Drawing, hexa, lerp, oklab, rgb, tone
 
-KINDS = {  # sky top, sky bottom, plant colours back to front
+KINDS = {  # sky top, sky bottom, plant colours back to front, and optionally whose shapes to use (see row)
     "gras": ("#b9c6a2", "#7d9468", ["#6f8757", "#5f7a41", "#73893f", "#55702f"]),
     "schilf": ("#b4c6bd", "#6f8f8a", ["#7d9576", "#6b8757", "#7f8f4a", "#54733f"]),
     "bluete": ("#c8cba6", "#8a9a66", ["#7c9060", "#6a8349", "#7a8c3e", "#587235"]),
@@ -15,6 +15,11 @@ KINDS = {  # sky top, sky bottom, plant colours back to front
     "geroell": ("#d0b594", "#8f7a66", ["#8a7d6e", "#76695d", "#9a8a75", "#655a52"]),
     "hoehle": ("#2c3240", "#12151d", ["#323a48", "#3b4452", "#2b3340", "#232a36"]),
     "basalt": ("#3b2a38", "#15111a", ["#2b2530", "#332a33", "#231e27", "#1c181f"]),
+    "sand": ("#e6cfb4", "#d9a586", ["#d9a288", "#cf9372", "#e0a98a", "#c98563"]),
+    "sandnacht": ("#4a3a52", "#2a2133", ["#6a4a50", "#5c4149", "#73525a", "#4f3841"], "sand"),
+    "trockengras": ("#e6cfb4", "#cf9f7c", ["#c9a765", "#b08d4e", "#d2b272", "#9c7a44"], "gras"),
+    "sandfels": ("#e3c8a8", "#b98a6c", ["#b9805f", "#9a5a44", "#cf9a74", "#8a5a50"], "geroell"),
+    "sandsaeulen": ("#e3c8a8", "#c08a6c", ["#57494a", "#4a3f41", "#64545a", "#3a3234"], "basalt"),
 }
 INK = "#1d1e24"
 
@@ -71,8 +76,35 @@ def flower(x, y, L, lean, c, rng, head):
     return o
 
 
+def dune(x, w, y, h, c, rng, gap=None):
+    """Sand ridge with a sharp crest, wind ripples and a few dry tufts that hold it."""
+    px = np.linspace(x, x + w, 60)
+    a, b = rng.uniform(0, 6, 2)
+    t = (px - x) / w
+    hh = h * (0.62 + 0.24 * np.sin(t * 5.1 + a) + 0.12 * np.sin(t * 11 + b))
+    if gap:
+        hh = hh * (gap[2] + (1 - gap[2]) * np.minimum(1, np.abs(px - gap[0]) / gap[1]) ** 1.5)
+    top = np.stack([px, y - hh], -1)
+    o = poly(np.concatenate([top, [[x + w, y + 90], [x, y + 90]]]), c, 2.4)
+    o += poly(np.concatenate([top, (top + [0, h * 0.16])[::-1]]), hexa(tone(rgb(c), 4)), 0, 0.9)
+    for i in range(1, 7):       # ripples follow the crest and break off
+        q = top + np.stack([np.zeros(60), 10 + i * h * 0.13 + 4 * np.sin(t * 40 + i * 2)], -1)
+        for k in range(int(rng.integers(0, 9)), 60, 15):
+            e = q[k:k + int(rng.integers(6, 12))]
+            if len(e) > 2:
+                o += f'<polyline points="{" ".join(f"{m:.0f},{n:.0f}" for m, n in e)}" fill="none" stroke="{hexa(tone(rgb(c), 1))}" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>'
+    for k in rng.integers(2, 58, 5):
+        if gap and abs(px[k] - gap[0]) < gap[1] * 0.8:
+            continue
+        for j in range(7):
+            o += blade(px[k] + (j - 3) * 4, top[k][1] + 8, h * rng.uniform(0.3, 0.55), (j - 3) * 0.16, 4.5, ["#c9a765", "#b08d4e"][j % 2], sw=1.6)
+    return o
+
+
 def row(kind, cols, x, w, y, hgt, n, rng, gap=None):
     """One row of cover. gap = (centre, half width, factor): lower where the animal looks out."""
+    if kind == "sand":
+        return dune(x, w, y, hgt, cols[rng.integers(len(cols))], rng, gap)
     o = ""
     xs = x + (np.arange(n) + rng.uniform(0.1, 0.9, n)) / n * w
     for px in rng.permutation(xs):
@@ -107,13 +139,15 @@ def row(kind, cols, x, w, y, hgt, n, rng, gap=None):
 def scene(mod, a, x, y, w, h, ss=3):
     C = mod.INFO["catch"]
     kind = C["cover"]
-    top, bot, cols = KINDS[kind]
+    top, bot, cols = KINDS[kind][:3]
+    night = kind in ("farn", "hoehle", "basalt", "sandnacht")
+    kind = KINDS[kind][3] if len(KINDS[kind]) > 3 else kind
     rng = np.random.default_rng(C.get("seed", 3))
     ident = "scene"
     base = y + h - 46      # the caption covers the lowest strip
     o = [f'<defs><clipPath id="{ident}"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath><linearGradient id="{ident}sky" x2="0" y2="1"><stop stop-color="{top}"/><stop offset="1" stop-color="{bot}"/></linearGradient></defs>',
          f'<g clip-path="url(#{ident})"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#{ident}sky)"/>']
-    dark = kind in ("farn", "hoehle", "basalt")
+    dark = night
     wet = kind in ("wasser", "bach")
     stone = kind in ("geroell", "hoehle", "bach")
     n = {"gras": 46, "schilf": 40, "bluete": 40, "farn": 26, "wasser": 24, "basalt": 22}.get(kind, 15)
