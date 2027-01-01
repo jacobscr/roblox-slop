@@ -69,12 +69,12 @@ Darauf kommt es an:
 `tools/playtest/grounds.luau` ist neu und **noch nie gelaufen**. Fällt etwas durch, zuerst das Skript selbst verdächtigen.
 
 ```
-python tools/server_plan.py grounds:begin grounds:catch1 grounds:catch2 grounds:catch3 grounds:catch4 grounds:rules grounds:traces grounds:fresh grounds:client
+python tools/server_plan.py grounds:begin1 grounds:begin2 grounds:begin3 grounds:catch1 grounds:catch2 grounds:catch3 grounds:catch4 grounds:rules grounds:traces grounds:fresh grounds:client
 ```
 
 | Runde | Prüft |
 |---|---|
-| `begin` | G1 in jedem Fanggrund aus der Mitte locken, G2 vom Rand hinein. `SKIP` heißt: von Hand ansehen |
+| `begin1` bis `begin3` | G1 in jedem Fanggrund aus der Mitte locken, G2 vom Rand hinein. `SKIP` heißt: von Hand ansehen |
 | `catch1` bis `catch4` | G3 in jedem Fanggrund ein ganzer Fang, die Art gehört zum Lebensraum |
 | `rules` | G4 falsche Anfragen, kahler Boden fängt nichts, alte Stelle geht noch |
 | `traces` | G5 Zahl und Lage der Spuren, G6 drei Fänge, dann ist die Spur weg |

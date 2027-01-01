@@ -4,6 +4,7 @@
     python tools/grounds.py fields OUT          the fields the plan is made from (walkable, damp, shade, under rock), as pictures
     python tools/grounds.py plan [PICTURE]      grows every ground of SEEDS, prints its numbers and draws the map
     python tools/grounds.py write               the same, and writes world/MeadowGrounds.luau
+    python tools/grounds.py add [ID ...]        keeps the areas of the file, grows only the seeds that are missing there and these IDs, writes
     python tools/grounds.py check               number, share, longest way without one, nothing on ways, buildings, landing fields
 
 One cell = 2 studs. A ground starts at its seed and takes the cheapest neighbours first: cheap is what fits its cover (tall grass in
@@ -172,6 +173,12 @@ SEEDS = [
     ("south_crest", "South Crest", "fields", "heath", (150, 282), 5200, "Windheide auf dem südlichen Kamm"),
     ("spring_heath", "Spring Heath", "fields", "heath", (164, -286), 2600, "Hochheide zwischen Quelle und Abbruch"),
     ("cliff_road", "Cliff Road Scree", "scree", "scree", (276, -128), 3200, "Steinschlag am Hang über der Klippenstraße"),
+    ("grove_litter", "Grove Litter", "canopy", "leaf", (10, -67), 4800, "Laub unter den Bäumen zwischen Dorf und Baumdorf"),
+    ("loop_scree", "Loop Scree", "scree", "scree", (-172, -208), 4600, "Steinschlag zwischen den Felswänden in der Schleife der Waldstraße"),
+    ("mill_hollow", "Mill Hollow", "meadow", "grass", (36, 222), 4000, "Senke zwischen Mühlenweg und altem Labyrinth, niemand mäht dort"),
+    ("road_end_ferns", "Road End Ferns", "forest", "fern", (45, -268), 4200, "Waldschatten hinter dem Ende der Nordstraße"),
+    ("corner_heath", "Corner Heath", "fields", "heath", (-225, 272), 5200, "Brache in der Südwestecke hinter der Serpentine"),
+    ("plateau_grass", "Plateau Grass", "meadow", "grass", (196, -246), 3000, "feuchte Hochwiese beim Quellsee"),
 ]
 # In the water one throws the bait in from the bank, a bridge or a boat. Extra, not in the share. All water inside the box
 # (x1, z1, x2, z2) up to so many square studs, nearest to the seed first; not below bridges, boardwalks, the landing terrace.
@@ -328,13 +335,13 @@ def fill(points):
     return inside
 
 
-def plan(land):
+def plan(land, keep=None):
     """id -> (row of the table, outline, lowest, highest)"""
     taken = grow(land.way, 1) | land.built
     for line in (P.CACHE / "marks.txt").read_text(encoding="utf-8").splitlines():
         kind, _, at = line.split(";")
         x, _, z = map(float, at.split(","))
-        r = {"LandingPad": 24, "CatchSpot": 15, "Kiosk": 10, "BubbleLift": 9, "Slide": 9, "Resident": 7, "prompt": 6}.get(kind, 0)
+        r = {"LandingPad": 24, "CatchSpot": 15, "Kiosk": 10, "BubbleLift": 9, "Slide": 9, "Resident": 11, "prompt": 6}.get(kind, 0)
         if r and not (kind == "CatchSpot" and abs(x - 205) < 3) and not (kind == "CatchSpot" and abs(x - 16) < 3):
             taken |= disc(x, z, r)
     gx, gz = np.meshgrid(AXIS, AXIS, indexing="ij")
@@ -342,9 +349,16 @@ def plan(land):
     taken |= (np.hypot(gx, gz - 64) < 22)
     water_taken = grow(land.way, 1)
     out = {}
+    for name, (row, _, _, _, mask) in (keep or {}).items():
+        water_taken |= mask
+        if name not in WATER and row[2] != "cave":
+            taken |= grow(mask, 4)
     for water in (False, True):
         for row in WATER_SEEDS if water else SEEDS:
             name, _, _, cover, at, area, _ = row[:7]
+            if keep and name in keep:
+                out[name] = keep[name]
+                continue
             if water:
                 x1, z1, x2, z2 = row[7]
                 inside = (gx > x1) & (gx < x2) & (gz > z1) & (gz < z2)
@@ -375,6 +389,9 @@ def plan(land):
             out[name] = (row, points, low, high, mask)
     for row in CAVE_SEEDS:
         name, _, _, _, (x, z, r, floor), _ = row
+        if keep and name in keep:
+            out[name] = keep[name]
+            continue
         rng = np.random.default_rng(int(abs(x)) + 5)
         angle = np.arange(0, 2 * np.pi, np.pi / 9)
         wide = r * (0.86 + 0.14 * np.sin(angle * 2 + rng.random() * 6) * rng.random() + 0.05 * rng.standard_normal(len(angle)))
@@ -505,9 +522,13 @@ def main():
             image, _ = picture(land, None, [(mask, colour, 0.8)], 1)
             image.save(f"{sys.argv[2]}/field_{name}.png")
 
-    if sys.argv[1] in ("plan", "write", "check"):
-        out = read() if sys.argv[1] == "check" else plan(land)
-        if sys.argv[1] == "write":
+    if sys.argv[1] in ("plan", "write", "check", "add"):
+        if sys.argv[1] == "add":
+            again, sys.argv[2:] = sys.argv[2:], []
+            out = plan(land, {name: one for name, one in read().items() if name not in again})
+        else:
+            out = read() if sys.argv[1] == "check" else plan(land)
+        if sys.argv[1] in ("write", "add"):
             write(out)
         rows, words, _ = measure(land, out)
         for row in rows:

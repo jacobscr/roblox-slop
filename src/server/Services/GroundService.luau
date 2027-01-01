@@ -17,6 +17,7 @@ local Types = require(Shared.Types)
 local Grounds = require(Shared.Config.Grounds)
 local Sites = require(Shared.Config.Sites)
 local Net = require(Shared.Net)
+local Footing = require(Shared.Footing)
 local Fresh = require(Shared.Logic.Fresh)
 local GroundMap = require(Shared.Logic.GroundMap)
 local Traces = require(Shared.Logic.Traces)
@@ -64,36 +65,35 @@ end
 
 -- Traces ------------------------------------------------------------------------
 
--- Top of whatever lies there, water included: a ripple is on the water, not on the bed.
-local function surface(ground: Types.Ground, point: Vector2): Vector3
-	local low, high = ground.minY, ground.maxY + Grounds.headroom
+-- The open place there. Water counts as ground: a ripple is on the water, not on the bed.
+local function surface(ground: Types.Ground, point: Vector2): (Vector3, boolean)
 	local ignore: { Instance } = {}
 	for _, player in Players:GetPlayers() do
 		if player.Character then
 			table.insert(ignore, player.Character)
 		end
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = ignore
-	params.RespectCanCollide = true
-	params.IgnoreWater = false
-	local hit = Workspace:Raycast(Vector3.new(point.X, high, point.Y), Vector3.new(0, low - high - 4, 0), params)
-	return if hit then hit.Position else Vector3.new(point.X, low, point.Y)
+	return Footing.find(ground, point.X, point.Y, ignore)
 end
 
-local function add(siteId: string, ground: Types.Ground, point: Vector2)
+-- False: nothing can lie there, in a wall or under a house.
+local function add(siteId: string, ground: Types.Ground, point: Vector2): boolean
+	local position, open = surface(ground, point)
+	if not open then
+		return false
+	end
 	local list = traces[siteId] or {}
 	traces[siteId] = list
 	local trace: Types.Trace = {
 		id = HttpService:GenerateGUID(false),
 		ground = ground.id,
 		habitat = ground.habitat,
-		position = surface(ground, point),
+		position = position,
 		endsAt = Workspace:GetServerTimeNow() + RULE.duration * rng:NextNumber(0.75, 1), -- so they do not all jump at once
 		left = RULE.catches,
 	}
 	table.insert(list, trace)
+	return true
 end
 
 local function step(siteId: string)
@@ -117,8 +117,7 @@ local function step(siteId: string)
 		if ground == nil or point == nil then
 			break
 		end
-		add(siteId, ground, point)
-		changed = true
+		changed = add(siteId, ground, point) or changed -- else the next step tries again, elsewhere
 	end
 	if changed then
 		broadcast(siteId)
@@ -151,12 +150,18 @@ function GroundService.force(player: Player, siteId: string): string?
 			table.insert(others, trace)
 		end
 	end
-	local point = Traces.point(rng, ground, others)
-	if point == nil then
+	traces[siteId] = others
+	local placed = false
+	for _ = 1, RULE.tries do
+		local point = Traces.point(rng, ground, others)
+		placed = point ~= nil and add(siteId, ground, point)
+		if placed then
+			break
+		end
+	end
+	if not placed then
 		return nil
 	end
-	traces[siteId] = others
-	add(siteId, ground, point)
 	broadcast(siteId)
 	return others[#others].id
 end

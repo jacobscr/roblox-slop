@@ -15,6 +15,7 @@ local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Grounds = require(Shared.Config.Grounds)
 local GroundScan = require(Shared.GroundScan)
+local Footing = require(Shared.Footing)
 local Fresh = require(Shared.Logic.Fresh)
 local GroundMap = require(Shared.Logic.GroundMap)
 
@@ -100,23 +101,18 @@ local function lookVector(): Vector3
 	return if ahead.Magnitude > 0.05 then ahead.Unit else Vector3.new(0, 0, -1)
 end
 
--- Top of whatever lies at the point of an aim, water included; same rule as Services/GroundService.
+-- The open place at the point of an aim, water included. A trace has been put into one already.
 local function surface(target: Types.GroundAim): Vector3
-	local low, high = target.ground.minY, target.ground.maxY + Grounds.headroom
+	if target.trace then
+		return target.point
+	end
 	local ignore: { Instance } = {}
 	for _, player in Players:GetPlayers() do
 		if player.Character then
 			table.insert(ignore, player.Character)
 		end
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = ignore
-	params.RespectCanCollide = true
-	params.IgnoreWater = false
-	local point = target.point
-	local hit = Workspace:Raycast(Vector3.new(point.X, high, point.Z), Vector3.new(0, low - high - 4, 0), params)
-	return if hit then hit.Position else Vector3.new(point.X, if target.trace then point.Y else low, point.Z)
+	return (Footing.find(target.ground, target.point.X, target.point.Z, ignore))
 end
 
 local function anchorOf(target: Types.GroundAim): CFrame

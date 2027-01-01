@@ -74,7 +74,7 @@ return Freeze.deep({
 		shareMax = 0.45,
 		wayMax = 60, -- from a point of a way to the nearest ground ...
 		wayShare = 0.95, -- ... for so many of them; the rest are roads through rock, where cover would have no reason
-		sizeMin = 20, -- the narrow side
+		sizeMin = 17, -- the narrow side; the pond and the ledge are no wider
 		sizeMax = 120, -- the long side
 	},
 })

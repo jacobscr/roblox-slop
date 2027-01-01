@@ -1,6 +1,6 @@
 -- The large catch grounds, docs/integration/fanggruende.md, section 4. Every round needs its own playtest (290 s each):
---   python tools/server_plan.py grounds:begin grounds:catch1 grounds:catch2 grounds:catch3 grounds:catch4 grounds:rules grounds:traces grounds:fresh grounds:client
--- begin = a throw into every ground from the middle and from the edge; catch1..4 = a whole catch in every ground, a quarter each.
+--   python tools/server_plan.py grounds:begin1 grounds:begin2 grounds:begin3 grounds:catch1 grounds:catch2 grounds:catch3 grounds:catch4 grounds:rules grounds:traces grounds:fresh grounds:client
+-- begin1..3 = a throw into every ground from the middle and from the edge; catch1..4 = a whole catch in every ground, a quarter each.
 local Grounds = require(Shared.Config.Grounds)
 local GroundMap = require(Shared.Logic.GroundMap)
 local GroundScan = require(Shared.GroundScan)
@@ -9,6 +9,7 @@ local SITE = "pompom_meadow"
 local dev = RS:WaitForChild("DevClient", 10)
 local function client(path, name, ...) return dev:Invoke("call", path, name, ...) end
 local list, mistakes = GroundScan.site(workspace.World[SITE], SITE)
+local third = { begin1 = 1, begin2 = 2, begin3 = 3 }
 local part = { catch1 = 1, catch2 = 2, catch3 = 3, catch4 = 4 }
 
 -- The ground or the water below a point, or nil. Only terrain, so that no roof or tree counts.
@@ -90,8 +91,9 @@ check("G0 grounds read", #list >= 20 and #mistakes == 0, { count = #list, mistak
 check("G0 server knows the same", #debug("grounds") == #list, { server = #debug("grounds"), client = #list })
 
 for _, group in ROUNDS do
-	if group == "begin" then
-		for _, ground in list do
+	if third[group] then
+		for index, ground in list do
+			if index % 3 + 1 ~= third[group] then continue end
 			local _, found = inGround(ground)
 			local open = throw()
 			-- a trace nearby draws the treat to itself, maybe into the next ground
