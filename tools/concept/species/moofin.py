@@ -11,7 +11,7 @@ INFO = dict(
             ("Schwanzfläche", "Ein langsamer Schlag, dann treibt sie und dreht sich um die eigene Achse."),
             ("Paddel", "Stützen und steuern. Bei Scheu dreht sie dir den Rücken zu und hält still.")],
     fit=(1, 1.9), sizes=[("Rumpf mit Kopf", "body"), ("Kopf", (0.9, 0.85, 0.8)), ("Lippe", "lip"), ("Paddel", "pad1"), ("Schwanzfläche", "tail"), ("Höchste Flechte", (0.3, 0.35, 0.3))],
-    catch=dict(cover="insel", text="Ein Felsen treibt an einer Wurzelinsel entlang und rupft das Gras ab. Dann dreht er sich um und schnuppert.", yaw=38, pitch=5, size=1.05, sink=0.30, edge=0.32, gap=0.5),
+    catch=dict(cover="insel", text="Ein Felsen treibt an einer Wurzelinsel entlang und rupft das Gras ab. Dann dreht er sich um und schnuppert.", yaw=38, pitch=5, size=0.9, sink=0.25, edge=0.46, gap=0.75),
     hero=dict(yaw=42, pitch=7, eye=12))
 
 
@@ -19,7 +19,7 @@ def build(pose):
     a = Animal(dict(skin="#8C7074", belly="#CDBBAE", fold="#5D4A50", reef="#57A08E"))
     hero = pose == "hero"
     rng = np.random.default_rng(12)
-    H = V(0.10 if hero else 0, -0.10, 1.42)
+    H = V(0.10 if hero else 0, -0.58, 1.46)                # the head hangs below the belly line, or both melt into one lump from the front
     b = Blob(0.22)
     b.chain([(0, -0.02, -1.55), (0, 0.02, -1.05), (0, 0.06, -0.40), (0, 0.05, 0.30), (0, -0.02, 0.85)], [0.20, 0.48, 0.74, 0.77, 0.60])
     b.cone((0, -0.02, 0.85), 0.54, H, 0.42, k=0.16)
@@ -37,7 +37,7 @@ def build(pose):
         x, y, z = P.rest.T
         n = noise(P.rest, 3.2, 4) - 0.5
         out = P.full("skin")
-        P.pick(out, y < -0.36 + 0.20 * n - 0.10 * smooth(0.9, 1.5, z), "belly")
+        P.pick(out, y < -0.36 + 0.20 * n - 0.52 * smooth(0.8, 1.4, z), "belly")
         q = z + 0.10 * y - 0.05 * np.cos(x * 4)
         for c, d in folds:
             P.pick(out, np.abs(q - c) < 0.016, "fold")
@@ -65,7 +65,7 @@ def build(pose):
         lip.chain([H + V(s * 0.10, -0.12, 0.50), H + V(s * 0.25, -0.30, 0.46 + push), H + V(s * (0.27 + push * 0.5), -0.50, 0.38 + push)], [0.16, 0.175, 0.115])
     lm = lip.mesh(0.022)
     a.add(lm, lambda P: P.pick(P.full("belly"), (noise(P.rest, 13) > 0.74) | (np.abs(P.rest[:, 0] - H[0]) < 0.010), "fold"), name="lip", rough=0.10)
-    p, nn = spread(lm, 90, lambda q: (q[:, 2] > 1.75) * (q[:, 1] < -0.22) * 1.0, seed=2)
+    p, nn = spread(lm, 90, lambda q: (q[:, 2] > 1.75) * (q[:, 1] < H[1] - 0.12) * 1.0, seed=2)
     for i in range(len(p)):
         d = unit(nn[i] + V(0, -0.5, 0.15))
         a.add(loft([p[i], p[i] + d * 0.06, p[i] + d * 0.11 + V(0, -0.02, 0)], [0.011, 0.009, 0.003], n=5, m=5), "fold", group="bri", line=False)
@@ -74,7 +74,7 @@ def build(pose):
     for s in (-1, 1):
         up_ = 0.34 if hero and s > 0 else 0
         r0 = V(s * 0.52, -0.38, 0.72)
-        pts = [r0, r0 + V(s * 0.30, -0.16 + up_ * 0.3, -0.08), r0 + V(s * 0.66, -0.26 + up_, -0.30), r0 + V(s * 0.84, -0.30 + up_ * 1.5, -0.58)]
+        pts = [r0, r0 + V(s * 0.30, -0.16 + up_ * 0.3, -0.08), r0 + V(s * 0.74, -0.24 + up_, -0.26), r0 + V(s * 1.00, -0.26 + up_ * 1.5, -0.50)]
         a.add(loft(pts, [0.17, 0.19, 0.245, 0.15], [0.15, 0.105, 0.075, 0.045], up=V(-s * 0.35, 1, 0.1), n=40, m=22, mod=lambda v, u: 1 + 0.05 * (np.abs(((v * 9) % 1) - 0.5) < 0.12) * (v < 0.55) * -1), lambda P: P.pick(P.pick(P.full("skin"), (np.abs((P.v * 9) % 1 - 0.5) < 0.07) & (P.v < 0.55), "fold"), P.v > 0.96, "fold"), rough=0.10, gloss=0.3, group=f"pad{s}", name=f"pad{s}")
         e, d = along(pts, 0.985)
         w = unit(np.cross(d, V(0, 1, 0)))

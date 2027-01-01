@@ -11,7 +11,7 @@ INFO = dict(
             ("Band", "Spannt und lockert sich beim Kreisen, glimmt heller, wenn beide dich ansehen."),
             ("Acht Flossenlappen", "Die kleine Hälfte rudert und lenkt, die große hält nur die Lage.")],
     fit=(1, 2.1), sizes=[("Große Hälfte", "big"), ("Kleine Hälfte", "small"), ("Mulde, innen", (0.1, 1.0, 0.7)), ("Band", "band"), ("Flossenlappen, groß", "finb2"), ("Flossenlappen, klein", "fins2"), ("Auge, groß", "eyeb")],
-    catch=dict(cover="hafen", text="Hinter der Strebe kreist etwas Kupfernes vorbei, gleich danach etwas Kleines in Petrol. Dazwischen glimmt ein dünnes Band.", yaw=16, pitch=4, size=1.0, sink=0.42, edge=0.30, gap=0.5, seed=3),
+    catch=dict(cover="hafen", text="Hinter der Strebe kreist etwas Kupfernes vorbei, gleich danach etwas Kleines in Petrol. Dazwischen glimmt ein dünnes Band.", yaw=16, pitch=4, size=0.9, sink=0.3, edge=0.62, gap=0.5, seed=3),
     hero=dict(yaw=22, pitch=8, eye=11))
 
 SEAT = (0.58, 0.40)          # outline of plug and socket on the inner faces
@@ -41,8 +41,6 @@ def half(a, tag, w, rad, col, other, fins, T, R, eye_r, mouth):
         P.pick(out, w * x < 0.045, "pale")
         e = (y / SEAT[0]) ** 2 + (z / SEAT[1]) ** 2
         P.pick(out, (w * x < 0.05) & (np.abs(e - (1.12 if mouth else 0.98)) < 0.09), col)
-        if mouth:      # a plain fold: it is the one that eats
-            P.pick(out, (np.abs(y + 0.50 * ry) < 0.013) & (z > 0.30 * rz) & (ax > 0.30 * dep) & (ax < 0.72 * dep), "ink")
         return out
     a.add(put(b.mesh(0.022)), coat, name=tag, group=tag, gloss=0.9, rough=0.06, grain=(5, 5, 5))
 

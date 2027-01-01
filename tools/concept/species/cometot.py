@@ -14,7 +14,7 @@ INFO = dict(
     sizes=[("Kopf", "head"), ("Kehle mit Kern", (0.62, 0.40, 0.72)), ("Schwanzwurzel", (0.60, 0.60, 0.95)), ("Schleier oben", "veil0"),
            ("Schleier unten", "veil2"), ("Flossenknospe", "bud1"), ("Auge", "eye1")],
     catch=dict(cover="eis", text="Hinter dem Eis glimmt ein kleines Licht. Erst kommt der runde Kopf hervor, viel später der Rest der Schleier.",
-               yaw=34, pitch=6, size=1.2, sink=0.20, edge=0.26, gap=0.8, seed=4),
+               yaw=34, pitch=6, size=1.0, sink=0.10, edge=0.30, seed=9, gap=0.5),
     hero=dict(yaw=40, pitch=12, eye=15))
 
 # Four veils: angle around the tail root, length, width, own beat.
@@ -45,13 +45,13 @@ def build(pose):
         P.pick(out, (np.abs(z - ROOT) < 0.035), "head")
         P.pick(out, z < -1.12 + 0.1 * n, "tail")
         # Throat: the core shines through between ribs of skin.
-        e = (x / 0.27) ** 2 + ((z - 0.03) / 0.36) ** 2
-        low = y < -0.335
+        # One soft window with a few crooked veins. Even ribs here would read as a row of teeth.
+        e = np.sqrt((x / 0.44) ** 2 + ((z - 0.02) / 0.40) ** 2 + 0.06 + 0.12 * n)
+        low = y < -0.25
         P.pick(out, low & (e < 1.0), "veil")
-        rib = np.abs(((z + 0.02) * 6.2) % 1 - 0.5) < 0.17
-        P.pick(out, low & (e < 0.72) & ~rib & (np.abs(x) > 0.016), "glow")
-        # Mouth: a short fold, no smile. Skull seam over the top.
-        P.pick(out, (np.abs(y + 0.135 + 0.15 * x * x) < 0.011) & (z > 0.30) & (np.abs(x) < 0.19), "ink")
+        f1, f2, _ = cells(P.rest + 0.05 * n[:, None], 4.2, 3)
+        P.pick(out, low & (e < 0.80) & ((f2 - f1 > 0.10) | (e < 0.36)), "glow")
+        # Skull seam over the top.
         seam = np.abs(x - 0.022 * np.sin(z * 17)) < 0.009
         P.pick(out, seam & (y > 0.25) & (z < 0.30) & (z > -0.36), "ink")
         return out
@@ -79,10 +79,10 @@ def build(pose):
         for j in range(n):
             f = j / (n - 1)
             d = f * L
-            rad = 0.24 + 0.40 * smooth(0.0, 0.22, f) + 0.17 * math.sin(f * (5.2 + i * 0.7) + ph) * f
+            rad = 0.24 + 0.66 * smooth(0.0, 0.26, f) + 0.17 * math.sin(f * (5.2 + i * 0.7) + ph) * f
             drift = 0.30 * math.sin(f * (4.1 - 0.5 * i) + ph * 1.7) * f
             off = o * rad + q * drift
-            off = V(off[0] * 0.70, off[1] * (1.0 if off[1] > 0 else 0.85), 0)
+            off = V(off[0] * 0.95, off[1] * (1.0 if off[1] > 0 else 0.85), 0)
             # The whole train swings round in an arc.
             if abs(bend) > 1e-6:
                 phi = bend * d

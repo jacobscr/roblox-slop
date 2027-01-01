@@ -64,7 +64,7 @@ def build(pose):
     A_, Wd = AL * R1 * 1.07, BE * R1 * 1.07
     dots = [(-0.62, 0.15, 0.055), (-0.88, -0.55, 0.044), (-0.95, 0.75, 0.040), (-0.45, -0.95, 0.034), (-1.12, 0.10, 0.034), (-0.50, 1.05, 0.030), (-0.74, -1.35, 0.026),
             (-1.25, -0.80, 0.024), (-0.30, 0.45, 0.024), (-1.30, 0.95, 0.022), (-0.98, 1.60, 0.022), (-0.36, -1.75, 0.026), (-1.50, 0.30, 0.018), (-0.66, 2.15, 0.020)]
-    on = len(dots) if hero else 10
+    on = len(dots) if hero else 13
     for i, (th, ph, r) in enumerate(dots[:on]):
         p = whorl(np.array([th]), np.array([ph]), 0.955 - 0.16 - r)[0]
         to = unit(whorl(np.array([th]), np.array([ph]), 0.2)[0] - p)
@@ -89,7 +89,7 @@ def build(pose):
         Rr = look((s * 0.80, 0.10, 0.60))
         c = V(s * (0.70 * Wd + 0.045), -0.28 * A_, 0.125)
         a.add(ball(c, 0.098, Rr), eye_slit("skin", 0.17, 0.66, 0.24, lie=True), name=f"eye{s}", group=f"eye{s}")
-        a.add(lid(c, 0.098, Rr, tilt=-22, open_=0.62, thick=1.12), "band", group=f"lid{s}")
+        a.add(lid(c, 0.098, Rr @ rot((0, 0, 1), -s * 16), tilt=-6, open_=0.62, thick=1.12), "band", group=f"lid{s}")
 
     # Leathery hood, hinged at the upper rim. It lies under the older whorl, so it swings between level and shut.
     up = (2 if hero else 24)
@@ -122,9 +122,9 @@ def build(pose):
         f = i / (n - 1) * 2 - 1
         row = i % 2
         root = V(0.50 * Wd * f, -0.72 * A_ - 0.10 * A_ * row + 0.12 * A_ * abs(f), 0.20 - 0.10 * abs(f))
-        ln = (0.50 + 0.26 * rng.random() + 0.16 * row) * (1 - 0.25 * abs(f))
+        ln = (0.50 + 0.26 * rng.random() + 0.16 * row) * (1 + 0.30 * abs(f))
         reach = hero and i in (6, 9)
-        dr = unit(V(0.55 * f + 0.10 * rng.normal(), -0.30 - 0.30 * row + (0.45 if reach else 0), 1.0))
+        dr = unit(V(1.15 * f + 0.10 * rng.normal(), -0.30 - 0.30 * row + (0.45 if reach else 0), 1.0))
         curl = rng.uniform(-0.5, 1.0) * (0.3 if reach else 1)
         if reach:
             ln *= 1.25

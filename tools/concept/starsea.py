@@ -56,33 +56,24 @@ def stars(x, y, w, h, n, rng, dim=1.0):
 
 
 def puff(x, y, w, h, c, edge, rng, sw=2.2):
-    """Dust bank: overlapping swells, lit along the upper left, torn below."""
-    n = 9
-    t = np.linspace(0, 1, n)
-    pts = []
-    for i in range(n):
-        cx = x - w + 2 * w * t[i]
-        top = y - h * (math.sin(math.pi * (0.10 + 0.80 * t[i])) ** 0.8) * rng.uniform(0.80, 1.15)
-        r = w * 2 / (n - 1) * rng.uniform(0.62, 0.80)
-        for a in np.linspace(math.pi * 1.02, math.pi * 1.98, 8):
-            pts.append((cx + math.cos(a) * r, top + r * 0.6 + math.sin(a) * r * 0.9))
-    from functools import reduce
-    # Keep only the upper hull of the swells.
-    xs = np.linspace(x - w * 1.12, x + w * 1.12, 110)
-    p = np.array(pts)
-    ys = np.full(110, y + 40.0)
-    for i in range(n):
-        q = p[i * 8:i * 8 + 8]
-        m = (xs >= q[0][0]) & (xs <= q[-1][0])
-        ys[m] = np.minimum(ys[m], np.interp(xs[m], q[:, 0], q[:, 1]))
+    """Dust bank: overlapping swells that run out flat at both flanks, lit along the crest."""
+    xs = np.linspace(x - w * 1.5, x + w * 1.5, 150)
+    t = (xs - x) / (w * 1.5)
+    hull = np.clip(1 - t ** 2, 0, 1) ** 0.75
+    ys = np.full(150, 0.0)
+    for c0 in np.linspace(-0.86, 0.86, 9):
+        r = rng.uniform(0.15, 0.22)
+        top = np.clip(1 - c0 ** 2, 0, 1) ** 0.75 * rng.uniform(0.86, 1.10)
+        ys = np.maximum(ys, top - r * 0.9 + r * 0.9 * np.sqrt(np.clip(1 - ((t - c0) / r) ** 2, 0, 1)) * (np.abs(t - c0) < r) - 9 * (np.abs(t - c0) >= r))
+    ys = y - h * np.maximum(ys, 0) + 40 * (1 - hull) ** 3
     line = np.stack([xs, ys], -1)
-    body = np.concatenate([line, [[x + w * 1.12, y + 400], [x - w * 1.12, y + 400]]])
-    lit = np.concatenate([line, np.stack([xs + 9, ys + 13 + 9 * np.sin(xs * 0.05)], -1)[::-1]])
-    o = poly(body, c, sw, ink="#15161f") + poly(lit, edge, 0, 0.55)
+    base = [[xs[-1], y + 400], [xs[0], y + 400]]
+    o = poly(np.concatenate([line, base]), c, 0)
     for k in range(3):
-        sh = np.stack([xs, ys + h * (0.30 + 0.24 * k) + 12 * np.sin(xs * 0.028 + k * 2)], -1)
-        o += poly(np.concatenate([sh, [[x + w * 1.12, y + 400], [x - w * 1.12, y + 400]]]), hexa(tone(rgb(c), 2 - min(k, 2))), 0, 0.55)
-    return o
+        sh = np.stack([xs, ys + h * (0.26 + 0.22 * k) * hull + 12 * np.sin(xs * 0.028 + k * 2)], -1)
+        o += poly(np.concatenate([sh, base]), hexa(tone(rgb(c), 2 - min(k, 2))), 0, 0.55)
+    o += poly(np.concatenate([line, np.stack([xs + 9, ys + 13 + 9 * np.sin(xs * 0.05)], -1)[::-1]]), edge, 0, 0.55)
+    return o + '<path d="M' + "L".join(f"{p:.1f} {q:.1f}" for p, q in line) + f'" fill="none" stroke="#15161f" stroke-width="{sw}" stroke-linejoin="round"/>'
 
 
 def chunk(x, y, r, c, edge, rng, sides=10, flat=0.82, craters=2, cut=False):
@@ -222,7 +213,7 @@ def scene(mod, a, x, y, w, h, ss=3):
     rng = np.random.default_rng(C.get("seed", 3))
     base = y + h - 50
     cx = x + w * C.get("at", 0.5)
-    o = [f'<defs><clipPath id="scene"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath><linearGradient id="scenesky" x2="0" y2="1"><stop stop-color="{top}"/><stop offset="1" stop-color="{bot}"/></linearGradient></defs>',
+    o = [f'<defs><clipPath id="scene"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath><linearGradient id="scenesky" x2="0" y2="1"><stop stop-color="{top}"/><stop offset="1" stop-color="{bot}"/></linearGradient><radialGradient id="halo"><stop stop-color="{edge}"/><stop offset=".45" stop-color="{edge}" stop-opacity=".5"/><stop offset="1" stop-color="{edge}" stop-opacity="0"/></radialGradient></defs>',
          f'<g clip-path="url(#scene)"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#scenesky)"/>', stars(x, y, w, h * 0.8, 70, rng)]
     o.append(f'<g opacity=".65">{layer(shape, cols, edge, x - 40, w + 80, base - h * .10, h * .74, rng, None, 0)}</g>')
     o.append(f'<g opacity=".92">{layer(shape, cols, edge, x - 40, w + 80, base + 10, h * .74, rng, (cx, w * .26, C.get("behind", .45)), 1)}</g>')
@@ -232,8 +223,11 @@ def scene(mod, a, x, y, w, h, ss=3):
     d = Drawing(a, **v, scale=size, ss=ss, night=C.get("night", 0.3), rim=1.0)
     line = base - h * C.get("edge", 0.34)
     ty = line - (d.h / ss - 52) * (1 - C.get("sink", 0.35)) - 26
+    over = y + 14 - (ty + 26)
+    if over > 0:                        # the top of the animal stays in the picture, it sinks deeper into its cover instead
+        ty += over
     ident = f'translate({cx - d.w / ss / 2 + C.get("dx", 0):.1f} {ty:.1f}) scale({1 / ss:.5f})'
-    back = f'<ellipse cx="{cx:.0f}" cy="{ty + d.h / ss * .45:.0f}" rx="{d.w / ss * .62:.0f}" ry="{d.h / ss * .55:.0f}" fill="{edge}" opacity="{C.get("halo", .22)}" filter="url(#soft)"/>'
+    back = f'<ellipse cx="{cx:.0f}" cy="{ty + d.h / ss * .45:.0f}" rx="{d.w / ss * .85:.0f}" ry="{d.h / ss * .80:.0f}" fill="url(#halo)" opacity="{C.get("halo", .30)}"/>'
     o.append(back + f'<g transform="{ident}">{d.svg("peek", ink="#0d0d12")}</g>')
     o.append(layer(shape, cols, edge, x - 40, w + 80, base + 40, h * C.get("edge", 0.34) * 1.75, rng, (cx, w * .24, C.get("gap", .55)), 2))
     o.append("</g>")
@@ -262,6 +256,7 @@ def draw_sheet(ident, ss=3):
     s = re.sub(r'<ellipse [^>]*fill="#08080d"[^>]*/>', "", s, count=1)                     # nothing casts a shadow out here
     s = s.replace('fill="url(#air)"/>', 'fill="url(#air)"/>' + stars(X0, 0, HW, H, 110, rng, 0.8), 1)
     s = s.replace("Maße in Studs, stehend", "Maße in Studs, in Ruhe")
+    s = re.sub(r'<circle cx="([\d.]+)"[^>]*/>', lambda q: "" if float(q[1]) < X0 + 6 else q[0], s)
     a, b = s.index("<text", s.index(">Umriss</text>") - 260), s.index("<text", s.index(">Farben</text>") - 260)
     a = s.rindex("<text", 0, s.index(">Umriss</text>"))
     b = s.rindex("<text", 0, s.index(">Farben</text>"))
@@ -281,7 +276,7 @@ def outlines(mod, rest, hero, view, ss):
     by, o = 1200, [text(70, 930, "Umriss", 25, 700)]
     far = max(wide, deep)
     if mod.INFO.get("ship"):
-        ps = min(640 / (SHIP_LONG + 1 + far), 225 / max(7.6, tall))
+        ps = min(430 / (SHIP_LONG + 1 + far), 225 / max(7.6, tall))
         left = X0 - 90 - (SHIP_LONG + 1 + far) * ps
         o.append(text(X0 - 90, 930, "neben der Rakete Scout (13 Studs lang)", 21, 600, "#66665d", "end"))
         o.append(ship(left, by, ps))

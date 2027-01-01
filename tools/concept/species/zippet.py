@@ -12,7 +12,7 @@ INFO = dict(
             ("Zwei Fangarme", "Schleppen als lange Welle nach, holen ihn beim Halt ein.")],
     fit=(2, 3.4), sizes=[("Mantel", "mantle"), ("Kopf", "head"), ("Flosse", "fin1"), ("Armbündel", "arms"), ("Fangarm", "long1"), ("Auge", "eye1")],
     catch=dict(cover="eis", text="Zwischen den Eisbrocken zittert ein roter Pfeil. Die Düse blitzt, und er steht genau vor dir.", yaw=48, pitch=8, size=1.05, sink=0.20, edge=0.26, gap=0.45, seed=5),
-    hero=dict(yaw=52, pitch=14, eye=9))
+    hero=dict(yaw=50, pitch=4, eye=9))
 
 
 def build(pose):
@@ -37,16 +37,16 @@ def build(pose):
     a.add(loft(pts, prof, [q * 0.92 for q in prof], n=90, m=44, mod=lambda v, u: 1 + 0.035 * np.cos(u * 2 * np.pi * 9) * smooth(0.82, 1.0, v), tip=False), coat, name="mantle", gloss=1.1, rough=0.05)
     # Swept fins: arrow barbs, rippled at the trailing edge.
     for s in (-1, 1):
-        sweep = 1.0 if not hero else 0.90
-        lift = 0.10 if not hero else (0.34 if s > 0 else 0.20)
+        sweep = 1.0 if not hero else 0.50
+        lift = 0.10 if not hero else (0.40 if s > 0 else 0.16)
 
         def fin(u, v, s=s):
             # u from the front root backwards, v outwards
-            zr = lerp(1.46, 0.30, u)
+            zr = lerp(1.50, 0.58, u)
             out_ = v * 0.86 * (np.clip(u * 1.9, 0, 1) ** 0.85) * (1 - 0.20 * smooth(0.72, 1.0, u))
-            back = v * (0.66 * sweep + 0.30 * u)
+            back = v * (0.66 * sweep + (0.10 if hero else 0.30) * u)
             rr = np.interp(zr, z[::-1], np.array(prof)[::-1])
-            return np.stack([s * (rr * 0.82 + out_), 0.06 + lift * v ** 1.5 + 0.055 * np.sin(u * 17) * v * (u > 0.25), zr - back], -1)
+            return np.stack([s * (rr * 0.82 + out_), (0.15 if hero else 0.06) + lift * v ** 1.5 + 0.055 * np.sin(u * 17) * v * (u > 0.25), zr - back], -1)
         f = skin(fin, 60, 22)
         up_, dn = f.move(t=(0, 0.018, 0)), f.move(t=(0, -0.018, 0))
 

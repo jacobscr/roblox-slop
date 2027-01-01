@@ -12,7 +12,7 @@ INFO = dict(
             ("Schwanzstiel und Fluke", "Schlagen auf und ab, der ganze Körper schwimmt in einer Welle."),
             ("Kehle und Unterkiefer", "Die Furchen dehnen sich beim Tönen, die Stirnpunkte glimmen dann heller.")],
     fit=(2, 11.0), sizes=[("Rumpf mit Kopf", "body"), ("Brustflosse", "fin1"), ("Fluke", "fluke"), ("Kehle mit Furchen", (3.4, 1.8, 4.9)), ("Sternbild", (1.3, 0.3, 2.2)), ("Auge", "eye1"), ("Rückenhöcker", (0.6, 0.4, 0.9))],
-    catch=dict(cover="glimmer", text="Der Staub wölbt sich, als ginge darunter ein Mond auf. Dann steigt eine Stirn voller Lichter heraus, und eine riesige Flosse hebt sich.", yaw=34, pitch=6, size=1.05, sink=0.38, edge=0.40, gap=0.5, seed=6),
+    catch=dict(cover="glimmer", text="Der Staub wölbt sich, als ginge darunter ein Mond auf. Dann steigt eine Stirn voller Lichter heraus, und eine riesige Flosse hebt sich.", yaw=34, pitch=6, size=1.0, sink=0.05, edge=0.22, gap=0.35, seed=6),
     hero=dict(yaw=38, pitch=8, eye=30))
 
 ZS = np.array([-3.15, -2.55, -1.65, -0.60, 0.40, 1.30, 2.10, 2.72])

@@ -25,7 +25,7 @@ def build(pose):
     H = V(0, 2.25, 3.55)                                   # neck joint, the head looks along +z
 
     # The band: a wide corkscrew, so that it reads as loops from every side.
-    turns, long_, ax, ay, ph = (2.2, 7.4, 0.85, 0.70, 0.5) if hero else (2.0, 7.9, 0.62, 0.75, 0.0)
+    turns, long_, ax, ay, ph = (1.30, 7.4, 1.10, 0.62, 0.5) if hero else (1.30, 7.9, 1.55, 1.05, 0.0)
     pts = []
     for s in np.linspace(0, 1, 40):
         f = 2 * math.pi * turns * s + ph

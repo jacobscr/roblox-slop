@@ -9,7 +9,7 @@ INFO = dict(
              "Es lebt vom Licht und spricht in Formen: Es faltet sich zu einem Bild, hält es zwei Atemzüge und lässt es wieder fallen."],
     mark="Es faltet sich in den Umriss deiner Rakete: Spitze, Rumpf und Flossen, ganz aus Falten.",
     motion=[("Fünf Bahnen, je zwei Gelenke", "Hängen und wellen sich wie Stoff im Wasser, der Saum kommt später nach."),
-            ("Rückenstab", "Biegt sich beim Falten zum Bogen, in Ruhe liegt er fast gerade."),
+            ("Rückenstab", "Hängt in Ruhe als flacher Bogen, beim Falten biegt er sich spitz zusammen."),
             ("Falten", "Legen sich eng oder weit, so entsteht die neue Form. Bei Scheu wird alles ein schmaler Streifen.")],
     fit=(0, 7.0), ship=True,
     sizes=[("Rückenstab", "rod"), ("Bahn Mitte", "panel2"), ("Bahn außen", "panel0"), ("Sinnespunkt", "dot"), ("Saum einer Bahn", (1.35, 0.3, 0.45)), ("Falte, Tiefe", (0.15, 3.8, 0.2))],
@@ -67,21 +67,32 @@ def build(pose):
             (seg(3, 4), line((0.29 + g, 0.56, 0), (0.60, 0.62, 0), (0.86, 0.78, 0)), line(r(0.6 + 0.004), (0.29 + g, 2.6, 0), (0.29 + g, 1.5, 0), (0.29 + g, 0.56, 0)), line(r(0.8), (0.86, 2.3, 0), (0.86, 1.5, 0), (0.86, 0.78, 0)), 6, 0.085),
             (seg(4, 5), line((0.93, 0.98, 0.1), (1.45, 0.42, 0.1), (1.98, 0.02, 0.1)), line(r(0.8), (0.93, 2.3, 0.1), (0.93, 1.6, 0.1), (0.93, 0.98, 0.1)), line(r(1.0), (1.02, 1.75, 0.1), (1.38, 0.85, 0.1), (1.98, 0.02, 0.1)), 5, 0.10)]
     else:
-        # Hanging curtain: five panels of different length, the floor line waves.
-        zw = lambda x: 0.26 * np.sin(1.5 * x + 0.6)
-        rod = _curve([(x, 2.72 + 0.14 * (1 - (x / 2.25) ** 2), 0.55 * zw(x)) for x in np.linspace(-2.25, 2.25, 9)])
-        wave = lambda p, v: zw(p[:, 0] + 0.5 * v) * (0.55 + 0.75 * v) + 0.10 * np.sin(p[:, 0] * 4.0 + 1.0) * v ** 2 - 0.55 * zw(p[:, 0]) * (1 - v)
-        seg = lambda i, j: (lambda t: rod((i + 0.03 + (j - i - 0.06) * t) * 0.2 + 0 * t))
+        # Hanging curtain: the rod bows like a spine, the sheets overlap, narrow towards the hem and end in long points.
+        zw = lambda x: 0.34 * np.sin(1.35 * x + 0.6)
+        rod = _curve([(x * (1 - 0.02 * x * x), 3.05 - 0.155 * x * x + 0.10 * math.sin(1.9 * x + 0.5), 0.9 * zw(x)) for x in np.linspace(-2.45, 2.45, 11)])
+        wave = lambda p, v: 0.30 * np.sin(p[:, 0] * 1.3 + 2.6 * v + 0.4) * v + 0.10 * np.sin(p[:, 0] * 4.0 + 1.0) * v ** 2
+        seg = lambda i, j: (lambda t: rod(np.clip((i - 0.10 + (j - i + 0.20) * t) * 0.2 + 0 * t, 0, 1)) + V(0, -0.02, 0.05 * (-1) ** i))
         panels = []
-        for i, (L, d) in enumerate(((1.95, 0.10), (2.40, -0.06), (2.68, 0.04), (2.28, 0.10), (1.72, -0.10))):
-            t0, t1 = rod(np.array([(i + 0.03) * 0.2]))[0], rod(np.array([(i + 0.97) * 0.2]))[0]
-            b0, b1 = t0 - V(-0.03 + d * 0.3, L + d, 0) * V(1, 1, 0), t1 - V(0.03 + d * 0.3, L - d, 0) * V(1, 1, 0)
-            mid = lerp(b0, b1, 0.5) + V(0, -0.14, 0)
-            q1, q3 = lerp(b0, b1, 0.25) + V(0, 0.03, 0), lerp(b0, b1, 0.75) + V(0, -0.02, 0)
-            panels.append((seg(i, i + 1), _curve([b0, q1, mid, q3, b1]), _curve([t0, lerp(t0, b0, 0.5) + V(0.03, 0, 0), b0]), _curve([t1, lerp(t1, b1, 0.5) - V(0.03, 0, 0), b1]), 6, 0.11))
+        for i, (L, sway, peak, drop) in enumerate(((1.55, 0.34, 0.30, 0.50), (2.05, 0.20, 0.62, 0.42), (2.30, -0.10, 0.40, 0.62), (1.95, -0.24, 0.66, 0.40), (1.35, -0.40, 0.70, 0.55))):
+            t0, t1 = seg(i, i + 1)(np.array([0.0, 1.0]))
+            m = (t0 + t1) / 2
+            b0, b1 = V(lerp(t0[0], m[0], 0.20) - sway, m[1] - L * 0.93, m[2]), V(lerp(t1[0], m[0], 0.20) - sway, m[1] - L * 1.05, m[2])
+            tip = lerp(b0, b1, peak) + V(-sway * 0.25, -drop, 0)
+            hem = _curve([b0, lerp(b0, tip, 0.55) + V(0, 0.10, 0), tip, lerp(tip, b1, 0.45) + V(0, 0.10, 0), b1])
+            bow = lambda p, q, s: _curve([p, lerp(p, q, 0.35) + V(s * 0.16, 0, 0), lerp(p, q, 0.72) + V(-s * 0.05, 0, 0), q])
+            panels.append((seg(i, i + 1), hem, bow(t0, b0, -1 if i % 2 else 1), bow(t1, b1, 1 if i % 2 else -1), 6, 0.10))
 
     for i, (top, bot, left, right, n, amp) in enumerate(panels):
         a.add(_panel(top, bot, left, right, n, amp, wave), cloth, name=f"panel{i}", group=f"panel{i}")
+
+    # Torn threads trail from every hem.
+    for i, (top, bot, left, right, n, amp) in enumerate(panels):
+        for k, t in enumerate((0.07, 0.34, 0.62, 0.90)):
+            p = bot(np.array([t]))[0]
+            p = p + V(0, 0.03, wave(p[None], np.ones(1))[0])
+            L = (0.42, 0.26, 0.55, 0.34)[(k + i) % 4] * (0.55 if hero else 1)
+            d = 0.10 * (-1) ** (i + k)
+            a.add(loft([p, p + V(d * 0.6, -L * 0.45, 0.04), p + V(-d * 0.4, -L * 0.8, -0.03), p + V(d * 0.3, -L, 0.02)], [0.030, 0.022, 0.015, 0.003], n=22, m=7), "glow", name=f"panel{i}", group=f"th{i}{k}", line=False)
 
     # Rod: thin, dark, a knot where each panel hangs, seven sense points in a row.
     T = np.linspace(0, 1, 41)

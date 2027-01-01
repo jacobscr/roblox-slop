@@ -65,7 +65,7 @@ def build(pose):
             return out
         a.add(b.mesh(0.024), hide, name="head" if i == 0 else f"seg{i}", group=f"seg{i}", rough=0.12, grain=(9, 9, 3), gloss=0.15)
 
-    # Mouth: a round tube, the signal ring around it, small feelers on the rim.
+    # Mouth: a round tube, the signal ring around it, nothing pointed on it, or it reads as teeth.
     c, m, push = tube
     e = c + m * (0.66 + push)
     Rm = look(m)
@@ -77,11 +77,6 @@ def build(pose):
         return e + (np.stack([np.sin(t) * rr, np.cos(t) * rr, 0.040 * np.sin(q) * np.ones_like(t)], -1)) @ Rm.T
     a.add(skin(torus, 48, 12, closed=True), lambda P: P.pick(P.full("ring"), np.abs((P.u * 12) % 1 - 0.5) < 0.07, "fold"), name="ring", group="ring", gloss=0.8)
     a.add(ball(e + m * 0.012, (wide + 0.02, wide + 0.02, 0.03), Rm, n=14), "ink", group="hole", line=False)
-    for k in range(6):
-        t = 2 * math.pi * (k + 0.5) / 6
-        o = Rm @ V(math.sin(t), math.cos(t), 0)
-        p0 = e - m * 0.09 + o * 0.150
-        a.add(loft([p0, p0 + o * 0.060 + m * 0.060, p0 + o * 0.075 + m * 0.125], [0.030, 0.026, 0.012], n=8, m=8), "belly", group=f"pap{k}")
 
     # Two bead eyes under heavy lids, mostly asleep.
     c0, _, R0 = seg(0)
@@ -90,7 +85,7 @@ def build(pose):
         Re = R0 @ look((s * 0.55, 0.25, 0.80))
         a.add(ball(ec, 0.060, Re), eye_bead, name=f"eye{s}", group=f"eye{s}", gloss=2)
         op = (0.55 if s > 0 else 0.20) if hero else 0.10
-        a.add(lid(ec, 0.060, Re, tilt=-12, open_=op, thick=1.18), "fold", group=f"lid{s}")
+        a.add(lid(ec, 0.060, Re @ rot((0, 0, 1), -s * 14), tilt=6, open_=op, thick=1.18), "fold", group=f"lid{s}")
 
     # Eight stumpy legs: always the same leg, each pair turned differently, four claws on each.
     for s in (-1, 1):

@@ -11,7 +11,7 @@ INFO = dict(
             ("Glut in den Rissen", "Atmet langsam, bei Warnung ein Blitz, bei Scheu aus."),
             ("Augen und Tasthaare", "Schieben sich aus dem Krater, die Haare tasten einzeln.")],
     fit=(1, 1.8), sizes=[("Brocken", "rock"), ("Augenkrater", (0.62, 0.5, 0.25)), ("Klammerbein", "leg1"), ("Tasthaar", "fe1"), ("Auge", "eye")],
-    catch=dict(cover="brocken", text="Ein Brocken unter vielen. Dann glimmen seine Risse auf, und aus dem Krater schauen zwei Augen.", yaw=20, pitch=4, size=1.0, sink=0.26, edge=0.28, gap=0.5, seed=8),
+    catch=dict(cover="brocken", text="Ein Brocken unter vielen. Dann glimmen seine Risse auf, und aus dem Krater schauen zwei Augen.", yaw=20, pitch=4, size=0.9, sink=0.25, edge=0.50, gap=0.7, seed=8),
     hero=dict(yaw=30, pitch=6, eye=10))
 
 FACES = [((0.3, 1, 0.1), .76), ((-0.7, 0.8, 0.2), .80), ((1, 0.45, 0.3), .86), ((0.9, -0.3, -0.5), .88), ((-1, 0.1, 0.45), .90), ((-0.9, -0.4, -0.3), .86), ((0.2, 0.5, 1), .80),

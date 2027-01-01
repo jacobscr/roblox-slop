@@ -13,7 +13,7 @@ INFO = dict(
             ("Peitschenschwanz mit Laterne", "Steht im Bogen über dem Rücken und schwingt langsam nach, die Laterne pendelt.")],
     fit=(0, 13.0), ship=True,
     sizes=[("Körper mit Flügeln", "wings"), ("Kopflappen", "lobe1"), ("Auge", "eye1"), ("Schwanz", "tail"), ("Laterne", "lantern"), ("Koronazunge, groß", (0.25, 0.3, 1.1))],
-    catch=dict(cover="eis", text="Hinter dem Kometeneis wird es dunkel. Dann steht ein brennender Bogen über der Kante, und zwei Bernsteinaugen sehen herab.", yaw=14, pitch=4, size=1.25, sink=0.42, edge=0.40, gap=0.62, seed=4),
+    catch=dict(cover="eis", text="Hinter dem Kometeneis wird es dunkel. Dann steht ein brennender Bogen über der Kante, und zwei Bernsteinaugen sehen herab.", yaw=14, pitch=4, size=1.0, sink=0.12, edge=0.34, gap=0.4, seed=4),
     hero=dict(yaw=24, pitch=34, eye=40))
 
 W = 3.2            # half span
@@ -32,6 +32,8 @@ def _surf(s, c, top, arch=((2.0, 1.2), (2.0, 1.2)), wave=0.0):
     s, c, top = np.asarray(s, float), np.asarray(c, float), np.asarray(top, float)
     a = np.abs(s)
     H = np.where(s > 0, lerp(arch[0][1], arch[0][0], c), lerp(arch[1][1], arch[1][0], c))       # the leading edge hangs lower than the trailing edge
+    mid = np.where(s > 0, arch[0][0] + arch[0][1], arch[1][0] + arch[1][1]) / 2
+    H = mid + (H - mid) * (1 - a ** 5)                          # both edges meet in one point at the tip
     y = 0.45 * np.sin(np.pi * a) * (1 - a) - H * a ** 1.8
     y = y + 0.16 * np.sin(a * 8.0 + wave) * (1 - c) ** 2 * smooth(0.15, 0.6, a)            # the trailing edge ripples
     T = 0.56 * np.exp(-(a / 0.21) ** 2) + 0.13 * np.clip(1 - a, 0, 1) ** 0.8 + 0.012
@@ -130,7 +132,7 @@ def build(pose):
             return P.pick(out, (np.abs(np.cos(2 * np.pi * P.u)) > 0.90) & (P.v > 0.12), "glow")
         a.add(m, lobe, name=f"lobe{s}", group=f"lobe{s}", gloss=0.4)
         # Amber eyes far out, on the side of the lobe base.
-        E = V(s * 0.74, 0.07, 1.02)
+        E = V(s * 0.60, 0.05, 1.20)
         R = look((s * 0.62, 0.30, 0.72))
         sock = Blob(0.06).ell(E - V(s * 0.06, 0.0, 0.03), (0.17, 0.13, 0.22))
         a.add(sock.mesh(0.03), "back", group=f"sock{s}")

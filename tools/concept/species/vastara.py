@@ -105,7 +105,7 @@ def build(pose):
 
     # Head plate: smooth, no face, six slits in two rows.
     Hc = V(0, 4.12, 0.16)
-    T = rot((1, 0, 0), 16)
+    T = rot((1, 0, 0), 16 if hero else -2)
     wx = [0.02, 0.22, 0.35, 0.36, 0.26, 0.13, 0.02]
     plate = loft([Hc + T @ V(0, y, 0) for y in (0.98, 0.70, 0.36, 0.0, -0.40, -0.74, -1.02)], wx, [0.02, 0.07, 0.10, 0.105, 0.085, 0.05, 0.015], up=T @ V(0, 0, 1), n=34, m=26)
     put(plate, lambda P: P.pick(P.full("cloak"), np.abs(np.cos(2 * np.pi * P.u)) > 0.93, "edge"), name="plate", group="plate", gloss=1.4)
@@ -114,7 +114,7 @@ def build(pose):
             LL = L * (1.0, 1.25, 0.9)[j] if row == 0 else L * (0.85, 1.0, 1.2)[j]
             z = 0.100 * math.sqrt(1 - (x / 0.33) ** 2) + 0.004
             q = [Hc + T @ V(x, y + LL / 2, z - 0.006), Hc + T @ V(x, y, z + 0.004), Hc + T @ V(x, y - LL / 2, z - 0.008)]
-            put(loft(q, [0.004, 0.021, 0.004], [0.004, 0.012, 0.004], up=T @ V(0, 0, 1), n=12, m=10), "glow", name="slit", group=f"slit{row}{j}", line=False)
+            put(loft(q, [0.005, 0.030, 0.005], [0.004, 0.014, 0.004], up=T @ V(0, 0, 1), n=12, m=10), "glow", name="slit", group=f"slit{row}{j}", line=False)
 
     # Broken arc of light over the head: five pieces, one out of line.
     Ac = Hc + V(0, 0.12, -0.30)
@@ -124,12 +124,12 @@ def build(pose):
         put(loft(q, [0.012, 0.062, 0.070, 0.072, 0.070, 0.062, 0.012], [0.008, 0.04, 0.042, 0.042, 0.042, 0.04, 0.008], up=(0, 0, 1), n=22, shape="ridge"), "glow", name="arc", group=f"arc{j}")
 
     # The star in the hollow, and the line of light when the cloak is closed.
-    S = V(0, 1.85, 0.16)
-    put(ball(S, 0.12, n=14), "glow", name="star", group="star")
-    for d, L in (((0, 1, 0), 0.44), ((0, -1, 0), 0.62), ((1, 0, 0), 0.30), ((-1, 0, 0), 0.30), ((0, 0, 1), 0.22)):
-        put(loft([S, S + V(*d) * L * 0.4, S + V(*d) * L], [0.05, 0.018, 0.001], n=8, m=8), "glow", name="star", group="star", line=False)
+    S = V(0, 1.85, 0.34)
+    put(ball(S, 0.19, n=14), "glow", name="star", group="star")
+    for d, L in (((0, 1, 0), 0.72), ((0, -1, 0), 1.05), ((1, 0, 0), 0.50), ((-1, 0, 0), 0.50), ((0, 0, 1), 0.34)):
+        put(loft([S, S + V(*d) * L * 0.4, S + V(*d) * L], [0.085, 0.028, 0.001], n=8, m=8), "glow", name="star", group="star", line=False)
     if not hero:
-        put(loft([V(0, 2.86, 0.80), V(0, 2.1, 1.06), V(0, 1.2, 1.12), V(0, 0.3, 0.92)], [0.004, 0.022, 0.018, 0.003], [0.01] * 4, up=(0, 0, 1), n=16, m=8), "glow", name="line", group="line", line=False)
+        put(loft([V(0, 2.86, 0.98), V(0, 2.1, 1.22), V(0, 1.2, 1.28), V(0, 0.3, 1.10)], [0.006, 0.050, 0.040, 0.004], [0.02] * 4, up=(0, 0, 1), n=16, m=8), "glow", name="line", group="line", line=False)
 
     for m, paint, k in parts:
         m.v = _bend(m.v, A)
