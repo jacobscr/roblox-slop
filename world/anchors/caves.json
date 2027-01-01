@@ -1,0 +1,119 @@
+{
+  "cave_glow": {
+    "size": [51.4, 27.9, 41.4],
+    "triangles": {"stone": 8269, "glow": 120, "sinter": 986, "water": 75, "leaves": 243, "flesh": 480},
+    "materials": {"stone": "Slate", "glow": "Neon", "sinter": "Sandstone", "water": "SmoothPlastic", "leaves": "SmoothPlastic", "flesh": "SmoothPlastic"},
+    "anchors": {
+      "lamp_1": {"at": [-4.0, 17.5, -8.0]},
+      "lamp_2": {"at": [-13.2, 5.0, 1.8]},
+      "lamp_3": {"at": [13.0, 7.5, 7.0]},
+      "splash": {"at": [-16.2, 0.85, 2.0]},
+      "shaft": {"at": [-4.0, 20, -8.0]}
+    },
+    "colliders": [
+      {"at": [15.5, 4.93, -11.5], "size": [3.0, 10.31, 3.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [15.5, 1.1, -11.5], "size": [4.5, 3.2, 4.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-16.4, 0.0, 2.0], "size": [7.6, 0.9, 6.2], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-11.0, -0.2, 4.7], "size": [3.4, 0.8, 2.7], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-11.6, -0.3, -1.1], "size": [2.7, 0.8, 2.1], "turn": [0.0, 0.0, 0.0], "walk": true}
+    ],
+    "far": false,
+    "place": [-66, 3, -248],
+    "note": "Lining of GlowCave: origin at (-66, 3, -248), yaw 0, scale 1, no mesh collides. Lights: lamp_1 rgb(196, 222, 228) range 34 brightness 1.6; lamp_2 rgb(128, 200, 190) range 20 brightness 1.1; lamp_3 rgb(232, 184, 128) range 24 brightness 1.1. Water of the big bowl 0.75 over the floor. BL-04 stays free: 8 studs round its foot, nothing of the detail hangs inside the shaft."
+  },
+  "cave_spore": {
+    "size": [57.8, 35.1, 54.2],
+    "triangles": {"stone": 8485, "glow": 258, "flesh": 1494, "glass": 414, "leaves": 30},
+    "materials": {"stone": "Slate", "glow": "Neon", "flesh": "SmoothPlastic", "glass": "Glass", "leaves": "SmoothPlastic"},
+    "anchors": {
+      "lamp_1": {"at": [-0.5, 13.0, -5.5]},
+      "lamp_2": {"at": [-7.0, 4.0, -13.5]},
+      "lamp_3": {"at": [11.0, 9.0, 7.0]},
+      "spores": {"at": [-0.1, 15.5, -12.0]},
+      "stem": {"at": [-1.4, 0, -15.5]}
+    },
+    "colliders": [
+      {"at": [-4.0, 8.72, 21.6], "size": [3.4, 18.23, 3.4], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-4.0, 1.1, 21.6], "size": [5.1, 3.2, 5.1], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [20.5, 9.63, -6.0], "size": [2.7, 20.14, 2.7], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [20.5, 1.1, -6.0], "size": [4.05, 3.2, 4.05], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-1.4, 2.5, -18.7], "size": [4.0, 7, 3.6], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.2, 10, -16.0], "size": [3.0, 9, 4.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-8.2, 1.3, -18.2], "size": [1.6, 3.2, 1.6], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "place": [-220, 16, -18],
+    "note": "Lining of SporeCave: origin at (-220, 16, -18), yaw 0, scale 1, no mesh collides. Lights: lamp_1 rgb(178, 172, 208) range 36 brightness 1.6; lamp_2 rgb(176, 162, 214) range 20 brightness 1.1; lamp_3 rgb(226, 186, 142) range 30 brightness 1.1. `spores`: middle below the hat, for a few slow particles (violet-grey, at most 12 a second)."
+  },
+  "cave_root": {
+    "size": [49.4, 18.3, 35.1],
+    "triangles": {"stone": 7349, "glow": 24, "metal": 124, "sinter": 343, "wood": 1784},
+    "materials": {"stone": "Slate", "glow": "Neon", "metal": "Metal", "sinter": "Sandstone", "wood": "Wood"},
+    "anchors": {
+      "lamp_1": {"at": [1.4, 5.6, 9.3]},
+      "lamp_2": {"at": [-8.5, 8.2, -2.2]},
+      "lamp_3": {"at": [13.5, 7.0, -4.0]},
+      "store": {"at": [-0.2, 0, 9.8], "yaw": 0.0},
+      "lantern": {"at": [1.4, 6.0, 9.5]}
+    },
+    "colliders": [
+      {"at": [11.5, 4.65, -10.5], "size": [2.7, 9.72, 2.7], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [11.5, 1.1, -10.5], "size": [4.05, 3.2, 4.05], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-6.15, 10.4, -9.1], "size": [2.1, 7.72, 2.1], "turn": [16.14, 3.76, -167.25], "walk": false},
+      {"at": [-5.85, 3.9, -10.5], "size": [1.9, 5.93, 1.9], "turn": [5.7, -1.08, 169.31], "walk": false},
+      {"at": [-4.2, 9.3, -10.05], "size": [1.8, 7.77, 1.8], "turn": [17.16, -1.37, 175.57], "walk": false},
+      {"at": [-3.05, 3.2, -11.45], "size": [1.5, 5.63, 1.5], "turn": [4.36, 2.63, -148.96], "walk": false},
+      {"at": [-10.2, 7.6, -8.9], "size": [1.4, 9.09, 1.4], "turn": [11.28, -1.78, 171.14], "walk": false},
+      {"at": [-0.2, 2.3, 12.85], "size": [4.8, 5.0, 1.7], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-5.5, 1.6, 12.1], "size": [2.6, 3.4, 2.3], "turn": [0.0, 6.0, 0.0], "walk": false},
+      {"at": [-7.9, 0.6, 10.6], "size": [1.9, 1.5, 1.7], "turn": [0.0, 38.0, 0.0], "walk": false},
+      {"at": [4.3, 0.8, 12.3], "size": [1.9, 1.9, 1.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [3.0, 3.3, 9.65], "size": [0.5, 7.6, 0.5], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "place": [16, -26, -66],
+    "note": "Lining of RootCellar: origin at (16, -26, -66), yaw 0, scale 1, no mesh collides. Lights: lamp_1 rgb(255, 196, 124) range 30 brightness 1.6; lamp_2 rgb(168, 190, 186) range 24 brightness 1.1; lamp_3 rgb(236, 180, 116) range 20 brightness 1.1. `store`: where somebody stands who looks at the rack (turn by 180 to look away)."
+  },
+  "cave_mole": {
+    "size": [37.2, 21.0, 29.7],
+    "triangles": {"stone": 7365, "glow": 126, "metal": 40, "glass": 2104, "wood": 230},
+    "materials": {"stone": "Slate", "glow": "Neon", "metal": "Metal", "glass": "Glass", "wood": "Wood"},
+    "anchors": {
+      "lamp_1": {"at": [-0.5, 4.0, 8.0]},
+      "lamp_2": {"at": [-9.0, 5.0, -4.0]},
+      "lamp_3": {"at": [7.0, 7.5, -3.5]},
+      "tap": {"at": [-0.7, 0, 6.17], "yaw": 180.0},
+      "drip": {"at": [-0.7, 0.9, 8.42]}
+    },
+    "colliders": [
+      {"at": [-9.5, 6.07, 3.5], "size": [2.6, 12.7, 2.6], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-9.5, 1.1, 3.5], "size": [3.9, 3.2, 3.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-0.7, 0.55, 8.42], "size": [1.5, 1.3, 1.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-0.5, 1.3, 10.42], "size": [1.2, 2.8, 3.0], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "place": [28, -7, 216],
+    "note": "Lining of MoleRun: origin at (28, -7, 216), yaw 0, scale 1, no mesh collides. Lights: lamp_1 rgb(240, 172, 96) range 26 brightness 1.6; lamp_2 rgb(228, 156, 92) range 18 brightness 1.1; lamp_3 rgb(206, 190, 168) range 22 brightness 1.1. `glass` is resin: Transparency 0.12 to 0.2 lets the cracks of light show through, 0 works too."
+  },
+  "cave_blue": {
+    "size": [33.6, 16.1, 34.3],
+    "triangles": {"stone": 7568, "glow": 306, "flesh": 897, "leaves": 330},
+    "materials": {"stone": "Slate", "glow": "Neon", "flesh": "SmoothPlastic", "leaves": "SmoothPlastic"},
+    "anchors": {
+      "lamp_1": {"at": [-6.8, 5.5, -3.4]},
+      "lamp_2": {"at": [7.5, 8.0, 8.0]},
+      "lamp_3": {"at": [-4.0, 6.5, -8.5]},
+      "bubbles": {"at": [-12.3, 5.6, -0.3]}
+    },
+    "colliders": [
+      {"at": [9.5, 5.05, -4.5], "size": [3.0, 10.55, 3.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [9.5, 1.1, -4.5], "size": [4.5, 3.2, 4.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-8.5, 4.49, 7.5], "size": [2.6, 9.39, 2.6], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-8.5, 1.1, 7.5], "size": [3.9, 3.2, 3.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-11.9, 2.0, -0.2], "size": [3.6, 4.6, 4.4], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "place": [244, -49, -20],
+    "note": "Lining of BlueGrotto: origin at (244, -49, -20), yaw 0, scale 1, no mesh collides. Lights: lamp_1 rgb(140, 178, 222) range 26 brightness 1.6; lamp_2 rgb(140, 196, 204) range 24 brightness 1.1; lamp_3 rgb(168, 166, 204) range 18 brightness 1.1. Everything stands below the lake surface. `bubbles`: mouth of the tallest sponge, for a few slow bubbles."
+  }
+}

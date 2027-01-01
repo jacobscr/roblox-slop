@@ -154,7 +154,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 584** (554 in Gebrauch, 30 ersetzt)
+**Zähler: 593** (563 in Gebrauch, 30 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -529,6 +529,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | reed_boat_metal | 131395610708337 |
 | reed_boat_wood | 138691946501937 |
 | reeds_leaves | 128876561450653 |
+| rim_rocks_a_rock | 92060847243478 |
+| rim_rocks_b_rock | 101307128199382 |
 | ring_fallen_flesh | 79383174167541 |
 | ring_fallen_glow | 126098022732513 |
 | ring_funnel_flesh | 93395618448965 |
@@ -596,6 +598,13 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | signal_tower_timber | 75918764985383 |
 | signpost_metal | 72370785468099 |
 | signpost_stone | 111001329234493 |
+| sinter_patch_a_grass | 78178687692175 |
+| sinter_patch_a_sinter | 133296310902817 |
+| sinter_patch_b_grass | 84721145417409 |
+| sinter_patch_b_sinter | 110928770494822 |
+| sinter_terrace_far | 74322564261891 |
+| sinter_terrace_sinter | 122002434532850 |
+| sinter_terrace_water | 81041100418237 |
 | slab_tilted | 106855551038921 |
 | solar_panel_metal | 88481585357120 |
 | solmellow_glow_skin | 82097395423398 |

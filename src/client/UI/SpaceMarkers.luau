@@ -20,7 +20,7 @@ local Menus = require(script.Parent.Menus)
 local Thumb = require(script.Parent.Thumb)
 
 local MAX, MAX_SMALL = 4, 3
-local EDGE = 58 -- units from the border of the screen
+local SIDE = 104 -- at the sides: the menu buttons stand there
 local TOP, BOTTOM = 112, 112 -- units kept free for the HUD and the numbers of the ship
 local APART = 62 -- units between two signs at the edge
 local PICTURE = 46
@@ -169,9 +169,9 @@ function SpaceMarkers.start()
 		end
 		local view = camera.ViewportSize
 		local scale = Kit.getScale()
-		local edge, top, bottom = EDGE * scale, TOP * scale, BOTTOM * scale
+		local side, top, bottom = SIDE * scale, TOP * scale, BOTTOM * scale
 		local middle = Vector2.new(view.X / 2, (top + view.Y - bottom) / 2)
-		local half = Vector2.new(math.max(1, view.X / 2 - edge), math.max(1, (view.Y - top - bottom) / 2))
+		local half = Vector2.new(math.max(1, view.X / 2 - side), math.max(1, (view.Y - top - bottom) / 2))
 		local taken: { Vector2 } = {}
 		for index, sign in signs do
 			local mark = list[index]

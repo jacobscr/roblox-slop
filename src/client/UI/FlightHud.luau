@@ -36,6 +36,8 @@ local KNOB = 46
 
 local SIGNS = 6 -- signs at the same time
 local SIGN_EDGE = 54 -- pixels from the border of the screen
+local SIGN_SIDE = 104 -- at the sides: the menu buttons stand there
+local SIGN_APART = Vector2.new(104, 34) -- between two signs at the border
 local PAD_NEAR = 500 -- studs; from space the pads of the station only count close by
 local TEXT_STEP = 0.1 -- seconds between two updates of the numbers
 local BANNER_TIME = 2.6
@@ -389,6 +391,7 @@ function FlightHud.start()
 		signs[index] = newSign(signGui)
 	end
 
+	local atBorder: { Vector2 } = {} -- places taken in this frame
 	local function drawSign(item: Sign, mark: FlightController.Mark, from: Vector3, isTarget: boolean)
 		local camera = Workspace.CurrentCamera
 		if camera == nil then
@@ -398,15 +401,26 @@ function FlightHud.start()
 		local view = camera.ViewportSize
 		local at = camera:WorldToViewportPoint(mark.position)
 		local x, y = at.X, at.Y
-		local isOut = at.Z <= 0 or x < SIGN_EDGE or y < SIGN_EDGE or x > view.X - SIGN_EDGE or y > view.Y - SIGN_EDGE
+		local isOut = at.Z <= 0 or x < SIGN_SIDE or y < SIGN_EDGE or x > view.X - SIGN_SIDE or y > view.Y - SIGN_EDGE
 		if isOut then
 			-- To the border, in the direction in which the player has to turn.
 			local way = camera.CFrame:PointToObjectSpace(mark.position)
 			local flat = Vector2.new(way.X, -way.Y)
 			flat = if flat.Magnitude < 1e-3 then Vector2.new(0, 1) else flat.Unit
-			local half = view / 2 - Vector2.new(SIGN_EDGE, SIGN_EDGE)
+			local half = view / 2 - Vector2.new(SIGN_SIDE, SIGN_EDGE)
 			local stretch = math.min(half.X / math.max(1e-3, math.abs(flat.X)), half.Y / math.max(1e-3, math.abs(flat.Y)))
 			x, y = view.X / 2 + flat.X * stretch, view.Y / 2 + flat.Y * stretch
+			-- the sign that came first keeps its place, the next one moves towards the middle
+			for _, other in atBorder do
+				if math.abs(other.X - x) < SIGN_APART.X and math.abs(other.Y - y) < SIGN_APART.Y then
+					if math.abs(math.abs(x - view.X / 2) - half.X) < 1 then
+						y = other.Y + (if other.Y > view.Y / 2 then -SIGN_APART.Y else SIGN_APART.Y)
+					else
+						x = other.X + (if other.X > view.X / 2 then -SIGN_APART.X else SIGN_APART.X)
+					end
+				end
+			end
+			table.insert(atBorder, Vector2.new(x, y))
 		end
 		local numbers = Kit.getScale()
 		if math.abs(x - view.X / 2) < NUMBERS.X * numbers then -- never over speed and height
@@ -464,6 +478,7 @@ function FlightHud.start()
 				end
 			end
 		end
+		table.clear(atBorder)
 		for index, item in signs do
 			local mark = list[index]
 			if mark then

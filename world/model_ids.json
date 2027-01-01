@@ -4077,6 +4077,28 @@
   ],
   "uri": "rbxassetid://128876561450653&version=1"
  },
+ "rim_rocks_a_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.089,
+   1.1355,
+   -0.5735
+  ],
+  "uri": "rbxassetid://92060847243478&version=1"
+ },
+ "rim_rocks_b_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.358,
+   0.7605,
+   0.0535
+  ],
+  "uri": "rbxassetid://101307128199382&version=1"
+ },
  "ring_fallen_flesh": {
   "color": "ffffff",
   "double": false,
@@ -4813,6 +4835,83 @@
    -0.0455
   ],
   "uri": "rbxassetid://111001329234493&version=1"
+ },
+ "sinter_patch_a_grass": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Grass",
+  "pivot": [
+   0.0095,
+   -0.4605,
+   0.42
+  ],
+  "uri": "rbxassetid://78178687692175&version=1"
+ },
+ "sinter_patch_a_sinter": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sandstone",
+  "pivot": [
+   -0.2705,
+   -0.1885,
+   0.0145
+  ],
+  "uri": "rbxassetid://133296310902817&version=1"
+ },
+ "sinter_patch_b_grass": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Grass",
+  "pivot": [
+   -0.265,
+   -0.398,
+   0.348
+  ],
+  "uri": "rbxassetid://84721145417409&version=1"
+ },
+ "sinter_patch_b_sinter": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sandstone",
+  "pivot": [
+   -0.0775,
+   -0.3735,
+   0.108
+  ],
+  "uri": "rbxassetid://110928770494822&version=1"
+ },
+ "sinter_terrace_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   1.041,
+   0.0365,
+   0.3165
+  ],
+  "uri": "rbxassetid://74322564261891&version=1"
+ },
+ "sinter_terrace_sinter": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sandstone",
+  "pivot": [
+   0.6575,
+   -0.359,
+   0.3985
+  ],
+  "uri": "rbxassetid://122002434532850&version=1"
+ },
+ "sinter_terrace_water": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   2.659,
+   0.327,
+   -1.45
+  ],
+  "uri": "rbxassetid://81041100418237&version=1"
  },
  "slab_tilted": {
   "color": "ffffff",

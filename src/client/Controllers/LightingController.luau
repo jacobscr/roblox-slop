@@ -117,7 +117,10 @@ local function setSky(lighting: string, moodName: string, stars: number)
 	sky.StarCount = if painted then 0 else math.floor(stars) -- the painted skies bring their own stars
 	local hasDay = PaintIds.skies[`{lighting}_night`] ~= nil -- space has its star in the picture
 	sky.SunAngularSize = if painted and (moodName ~= "day" or not hasDay) then 0 else 9
-	sky.MoonAngularSize = if painted then 0 else 11
+	local rays = Lighting:FindFirstChildOfClass("SunRaysEffect") -- comes with the place, works even without a visible sun
+	if rays then
+		rays.Enabled = sky.SunAngularSize > 0
+	end
 	for _, face in FACES do
 		local property = `Skybox{face}Content`
 		if painted then
@@ -196,6 +199,7 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		ColorShift_Bottom = preset.colorShiftBottom or Color3.new(0, 0, 0),
 		GeographicLatitude = preset.latitude or Lighting.GeographicLatitude,
 	}, seconds)
+	atmosphere.Parent = if preset.atmosphere.density > 0 then Lighting else nil -- even empty air veils half the sky around the sun
 	apply(atmosphere, {
 		Density = preset.atmosphere.density,
 		Offset = preset.atmosphere.offset,

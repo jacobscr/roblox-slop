@@ -77,11 +77,13 @@ local EXTRA: { [string]: (context: Context, folder: Instance, placed: Placed) ->
 	canopy_tree_c = function(_, _, placed)
 		truss(placed.model, placed.anchor("ladder_foot"), 32)
 	end,
-	steam_vent_a = function(_, _, placed)
-		steam(placed.model, placed.anchor("steam"), 1.6)
+	sinter_terrace = function(_, _, placed)
+		for index, size in { 1.6, 0.9, 0.7 } do
+			steam(placed.model, placed.anchor("steam_" .. index), size)
+		end
 	end,
-	steam_vent_b = function(_, _, placed)
-		steam(placed.model, placed.anchor("steam"), 1)
+	sinter_patch_b = function(_, _, placed)
+		steam(placed.model, placed.anchor("steam"), 0.45)
 	end,
 	gauge_station = function(context, folder, placed)
 		local wheel = Place.model(context, folder, "gauge_station_wheel", placed.anchor("wheel"), { solid = false })
@@ -201,7 +203,7 @@ function Wilds.keep(): { { x: number, z: number, radius: number } }
 	local room: { [string]: number } = {
 		canopy_tree_a = 24, canopy_tree_b = 24, canopy_tree_c = 24, hollow_stump = 17, leaning_giant = 14, mycel_giant = 30, hill_hut = 11,
 		spore_ring = 18, spore_gate = 12, root_gate = 11, observer_hide = 9, gauge_station = 11, rock_bridge = 0, isle_a = 0, isle_b = 0, isle_c = 0,
-		lift_mast = 9, lift_cage = 0, lookout = 7, steam_vent_a = 6, steam_vent_b = 5, mycel_tall_a = 6, mycel_tall_b = 6, mycel_tall_c = 6,
+		lift_mast = 9, lift_cage = 0, lookout = 7, sinter_terrace = 13, sinter_patch_a = 3, sinter_patch_b = 3, rim_rocks_a = 4, rim_rocks_b = 4, mycel_tall_a = 6, mycel_tall_b = 6, mycel_tall_c = 6,
 		rope_bridge = 0, rope_bridge_end = 7, lighthouse = 26, lighthouse_lens = 0, sea_arch = 0, sea_stack_a = 8, sea_stack_b = 10, stilt_house = 0,
 		boardwalk_straight = 0, boardwalk_bend = 0, boardwalk_end = 0, bridge_long = 0, bridge_long_pylon = 0, lily_pad_a = 0, lily_pad_b = 0, water_plant = 0, boat = 0,
 		shore_ledge = 0, shore_mud = 0, shore_reeds = 0, shore_pebbles = 0, driftwood_a = 3, driftwood_b = 3, net_rack = 4, dock_gear = 0,
