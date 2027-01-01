@@ -192,7 +192,8 @@ local function swap(eye: Vector3)
 		local away = ((box.Position - eye) * Vector3.new(1, 0, 1)).Magnitude - math.max(size.X, size.Z) / 2
 		local model = near[coarse:GetAttribute("FarId") :: number]
 		local was = coarseNow[coarse]
-		local far = model == nil or away > from * (1 + math.clamp((size.Magnitude - 60) / 160, 0, 0.6)) + (if was then -SLACK else SLACK)
+		local reach = (coarse:GetAttribute("From") :: number?) or from * (1 + math.clamp((size.Magnitude - 60) / 160, 0, 0.6))
+		local far = model == nil or away > reach + (if was then -SLACK else SLACK)
 		if far ~= was or model ~= nearOf[coarse] then
 			coarseNow[coarse], nearOf[coarse] = far, model :: any
 			setShown(coarse, far)

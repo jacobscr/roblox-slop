@@ -20,7 +20,7 @@ from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
 REPLACED = 47  # uploaded, but a newer version is in use: count them too
-LIMIT = 700  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
+LIMIT = 760  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
 local good, answer = pcall(function()
@@ -55,7 +55,7 @@ def shape(name: str) -> str:
 
 
 def take(name: str, entry: dict) -> str:
-    fine = "Precise" if name.startswith(("ways_", "cloud_", "far_range", "water_")) else "Automatic"
+    fine = "Precise" if name.startswith(("ways_", "cloud_", "far_range", "water_", "space_globe_", "space_moon_", "space_whale_", "space_rock_hole", "space_station")) else "Automatic"
     return TAKE % (name, entry["uri"], *entry["pivot"], shape(name), fine, entry.get("color", "ffffff"), entry.get("material", "SmoothPlastic"), "true" if entry.get("double") else "false", WOOD)
 
 
@@ -72,13 +72,20 @@ def main() -> None:
         IDS.write_text(json.dumps(ids, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
         print("forgot", gone)
         return
+    if sys.argv[1:2] == ["--twins"]:  # same mesh under another name, no upload: {"new": {"use": "old", "shift": [x, y, z]}}
+        for name, one in json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")).items():
+            if one["use"] in ids:
+                ids[name] = {**ids[one["use"]], "pivot": [round(a - b, 4) for a, b in zip(ids[one["use"]]["pivot"], one["shift"])], "twin": one["use"]}
+        IDS.write_text(json.dumps(ids, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+        return
     if sys.argv[1:] == ["--doc"]:
         path = ROOT / "docs" / "assets.md"
         text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         head, rest = text.split("<!-- modelle -->")
-        count = len(ids) + REPLACED
+        own = sum("twin" not in one for one in ids.values())
+        count = own + REPLACED
         rows = "".join(f"| {name} | {re.search(r'\d+', entry['uri'])[0]} |\n" for name, entry in sorted(ids.items()))
-        table = f"\n**Zähler: {count}** ({len(ids)} in Gebrauch, {REPLACED} ersetzt)\n\n| Name | ID |\n|---|---|\n{rows}"
+        table = f"\n**Zähler: {count}** ({own} in Gebrauch, {REPLACED} ersetzt)\n\n| Name | ID |\n|---|---|\n{rows}"
         path.write_text(head + "<!-- modelle -->" + table + "<!-- /modelle -->" + rest.split("<!-- /modelle -->")[1], encoding="utf-8", newline="\n")
         print(count)
         return
@@ -97,7 +104,7 @@ def main() -> None:
             if name in ids:
                 print("already there:", name)
                 continue
-            assert len(ids) + REPLACED < LIMIT, "limit reached"
+            assert sum("twin" not in one for one in ids.values()) + REPLACED < LIMIT, "limit reached"
             if not name.endswith("_skin"):  # animals with bones: put there by tools/skin.py
                 studio.run(STOCK % json.dumps([name]))
                 print(studio.run(mesh_code(folder / f"{name}.json")))

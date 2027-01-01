@@ -23,11 +23,13 @@ local Motion = require(script.Parent.Parent.Util.Motion)
 local FlightController = require(script.Parent.FlightController)
 local SpaceController = require(script.Parent.SpaceController)
 
+type Limb = { part: BasePart, rest: CFrame, move: (time: number) -> CFrame } -- rest and move relative to the pivot of the model
 type Thing = {
 	key: string,
 	kind: string,
 	model: Model,
 	parts: { BasePart },
+	limbs: { Limb }, -- pieces that move by themselves
 	frame: ((time: number) -> CFrame?)?, -- moves; relative to the centre of the Starsea
 	spin: number, -- radians per second around the front axis or, for a shoal, around the vertical one
 	at: Vector3,
@@ -56,6 +58,31 @@ local HOLE, PHOTO, WHALE = Color3.fromRGB(150, 120, 220), Color3.fromRGB(226, 23
 -- docs/stil/welten.md, section 6: ice-blue tail with warm sparks, warm light means that somebody is there.
 local ICE, SPARK = Color3.fromRGB(191, 228, 242), Color3.fromRGB(255, 194, 122)
 local ROCK, HULL = Color3.fromRGB(75, 70, 66), Color3.fromRGB(74, 80, 88)
+
+-- The whale swims: a slow wave from the body into the fluke, the long fins follow. Joints are the anchors of
+-- world/anchors/space_bodies.json. Names are the pieces of the model.
+local STROKE = 2 * math.pi / 7 -- one stroke in seven seconds, she weighs as much as a town
+local TAIL, FLUKE = CFrame.new(0, 4, 52), CFrame.new(0, 6.5, 97)
+local function tail(time: number): CFrame
+	return TAIL * CFrame.Angles(math.rad(8) * math.sin(time * STROKE), math.rad(3) * math.sin(time * STROKE * 0.31), 0) * TAIL:Inverse()
+end
+local function fluke(time: number): CFrame
+	return tail(time) * FLUKE * CFrame.Angles(math.rad(9) * math.sin(time * STROKE - 1.1), 0, 0) * FLUKE:Inverse()
+end
+local function fin(side: number): (time: number) -> CFrame
+	local joint = CFrame.new(31 * side, -13, -40)
+	return function(time: number): CFrame
+		return joint * CFrame.Angles(0, 0, side * math.rad(11) * math.sin(time * STROKE * 0.5 + 0.6)) * joint:Inverse()
+	end
+end
+local LIMBS: { [string]: { [string]: (time: number) -> CFrame } } = {
+	Whale = { tail_1 = tail, tail_1_glow = tail, tail_2 = fluke, tail_2_glow = fluke, fin_l = fin(-1), fin_r = fin(1) },
+	Wormhole = { -- the outer stones fall behind
+		rock_outer = function(time: number): CFrame
+			return CFrame.Angles(0, 0, -time * 0.22 % (2 * math.pi))
+		end,
+	},
+}
 
 local SpaceSceneController = {}
 
@@ -237,6 +264,26 @@ local function setFaded(thing: Thing, faded: boolean)
 	end
 end
 
+local rests: { [BasePart]: CFrame } = setmetatable({}, { __mode = "k" }) :: any -- models come back from the pool with bent limbs
+
+local function limbsOf(kind: string, model: Model, parts: { BasePart }): { Limb }
+	local moves = LIMBS[kind]
+	local limbs: { Limb } = {}
+	if moves == nil then
+		return limbs
+	end
+	local pivot = model:GetPivot()
+	for _, part in parts do
+		local move = moves[part.Name]
+		if move then
+			local rest = rests[part] or pivot:ToObjectSpace(part.CFrame)
+			rests[part] = rest
+			table.insert(limbs, { part = part, rest = rest, move = move })
+		end
+	end
+	return limbs
+end
+
 local function add(key: string, want: Wanted)
 	local pool = poolKey(want)
 	local waiting = spare[pool]
@@ -253,6 +300,7 @@ local function add(key: string, want: Wanted)
 		kind = pool,
 		model = model :: Model,
 		parts = parts,
+		limbs = limbsOf(want.kind, model :: Model, parts),
 		frame = want.frame,
 		spin = want.spin or 0,
 		at = want.at,
@@ -447,6 +495,12 @@ local function animate(_deltaTime: number)
 			local place = places[thing.key]
 			if place then
 				thing.model:PivotTo((place + SpaceZones.center) * CFrame.Angles(0, 0, time * spin % (2 * math.pi)))
+			end
+		end
+		if #thing.limbs > 0 and not calm then
+			local pivot = thing.model:GetPivot()
+			for _, limb in thing.limbs do
+				limb.part.CFrame = pivot * limb.move(time) * limb.rest
 			end
 		end
 	end

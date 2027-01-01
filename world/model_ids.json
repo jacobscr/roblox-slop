@@ -5298,6 +5298,805 @@
   ],
   "uri": "rbxassetid://86523370833143&version=1"
  },
+ "space_buoy_glow": {
+  "color": "fbe1c2",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -4.6525,
+   -0.786
+  ],
+  "uri": "rbxassetid://127724151397461&version=1"
+ },
+ "space_buoy_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -1.5255,
+   -0.65,
+   0
+  ],
+  "uri": "rbxassetid://110433866338267&version=1"
+ },
+ "space_comet": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glacier",
+  "pivot": [
+   -2.95,
+   0.705,
+   -0.33
+  ],
+  "uri": "rbxassetid://86085029690890&version=1"
+ },
+ "space_gate_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -11.23,
+   0.25,
+   -0.691
+  ],
+  "uri": "rbxassetid://137404283177634&version=1"
+ },
+ "space_gate_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -5.695,
+   -8.279,
+   0
+  ],
+  "uri": "rbxassetid://121508797039529&version=1"
+ },
+ "space_gate_glow_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -5.695,
+   -8.279,
+   0.0
+  ],
+  "twin": "space_gate_glow",
+  "uri": "rbxassetid://121508797039529&version=1"
+ },
+ "space_gate_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -10.8205,
+   -3.65,
+   -0.019
+  ],
+  "uri": "rbxassetid://140510246690666&version=1"
+ },
+ "space_globe_glimmer_cloud": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -3.09,
+   2.855,
+   -2.735
+  ],
+  "uri": "rbxassetid://134688590017091&version=1"
+ },
+ "space_globe_glimmer_glow": {
+  "color": "c9c2ee",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -19.685,
+   12.28,
+   2.47
+  ],
+  "uri": "rbxassetid://119792451396861&version=1"
+ },
+ "space_globe_glimmer_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   2.03,
+   -1.98,
+   1.28
+  ],
+  "uri": "rbxassetid://103147024559812&version=1"
+ },
+ "space_globe_pompom_cloud": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.38,
+   6.555,
+   -0.805
+  ],
+  "uri": "rbxassetid://117030421673068&version=1"
+ },
+ "space_globe_pompom_ice": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -3.4,
+   11.195,
+   5.14
+  ],
+  "uri": "rbxassetid://137958062868796&version=1"
+ },
+ "space_globe_pompom_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -6.03,
+   7.015,
+   -1.94
+  ],
+  "uri": "rbxassetid://122526190905363&version=1"
+ },
+ "space_hole_dark": {
+  "color": "8e8e90",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.896,
+   0.042,
+   0
+  ],
+  "uri": "rbxassetid://77259800481624&version=1"
+ },
+ "space_hole_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -3.154,
+   0.6745,
+   -1.91
+  ],
+  "uri": "rbxassetid://87267792552487&version=1"
+ },
+ "space_hole_glow": {
+  "color": "efe2d1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -5.899,
+   1.491,
+   0.128
+  ],
+  "uri": "rbxassetid://137216373530738&version=1"
+ },
+ "space_hole_glow_far": {
+  "color": "8e8e90",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.896,
+   0.042,
+   0.0
+  ],
+  "twin": "space_hole_dark",
+  "uri": "rbxassetid://77259800481624&version=1"
+ },
+ "space_hole_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -0.2235,
+   0.406,
+   -1.873
+  ],
+  "uri": "rbxassetid://114160900137067&version=1"
+ },
+ "space_hole_rock_outer": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -3.875,
+   -0.6885,
+   -1.457
+  ],
+  "uri": "rbxassetid://123264899228985&version=1"
+ },
+ "space_isle_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.005,
+   -1.885,
+   2.76
+  ],
+  "uri": "rbxassetid://75908841584922&version=1"
+ },
+ "space_isle_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   0.815,
+   8.86,
+   2.535
+  ],
+  "uri": "rbxassetid://101130055512535&version=1"
+ },
+ "space_isle_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   -2.645,
+   7.495,
+   -0.835
+  ],
+  "uri": "rbxassetid://71551813909599&version=1"
+ },
+ "space_moon_lost": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -0.05,
+   -0.225,
+   1.235
+  ],
+  "uri": "rbxassetid://132476553055210&version=1"
+ },
+ "space_moon_lost_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -23.94,
+   -56.1,
+   43.705
+  ],
+  "uri": "rbxassetid://82462033154090&version=1"
+ },
+ "space_moon_quarry": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -3.17,
+   -0.4,
+   -4.97
+  ],
+  "uri": "rbxassetid://117029652738111&version=1"
+ },
+ "space_moon_quarry_glow": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -18.13,
+   -19.48,
+   49.515
+  ],
+  "uri": "rbxassetid://120121167835021&version=1"
+ },
+ "space_moon_quarry_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -16.685,
+   -17.365,
+   46.14
+  ],
+  "uri": "rbxassetid://133559061386814&version=1"
+ },
+ "space_photo_glow": {
+  "color": "fad9ba",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -1.625,
+   -26.375,
+   0
+  ],
+  "uri": "rbxassetid://86253012828291&version=1"
+ },
+ "space_photo_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -3.465,
+   -1.05
+  ],
+  "uri": "rbxassetid://118883721852900&version=1"
+ },
+ "space_ring_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://110664541641531&version=1"
+ },
+ "space_ring_glow": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://136158767074915&version=1"
+ },
+ "space_ring_glow_far": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "twin": "space_ring_glow",
+  "uri": "rbxassetid://136158767074915&version=1"
+ },
+ "space_ring_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.851,
+   0
+  ],
+  "uri": "rbxassetid://80337092977659&version=1"
+ },
+ "space_ring_start_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   0,
+   -1.2,
+   0.0225
+  ],
+  "uri": "rbxassetid://77630028639731&version=1"
+ },
+ "space_ring_start_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -5.279,
+   0
+  ],
+  "uri": "rbxassetid://109337013914579&version=1"
+ },
+ "space_ring_start_glow": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "twin": "space_ring_glow",
+  "uri": "rbxassetid://136158767074915&version=1"
+ },
+ "space_ring_start_glow_1": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   9,
+   -40.5,
+   0
+  ],
+  "uri": "rbxassetid://102159257087747&version=1"
+ },
+ "space_ring_start_glow_2": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0,
+   -40.5,
+   0.0
+  ],
+  "twin": "space_ring_start_glow_1",
+  "uri": "rbxassetid://102159257087747&version=1"
+ },
+ "space_ring_start_glow_3": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -9.0,
+   -40.5,
+   0.0
+  ],
+  "twin": "space_ring_start_glow_1",
+  "uri": "rbxassetid://102159257087747&version=1"
+ },
+ "space_ring_start_glow_far": {
+  "color": "ffe3c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "twin": "space_ring_glow",
+  "uri": "rbxassetid://136158767074915&version=1"
+ },
+ "space_ring_start_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -3.9455,
+   0.475
+  ],
+  "uri": "rbxassetid://121265678658778&version=1"
+ },
+ "space_rock_coal_a": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://122701856482334&version=1"
+ },
+ "space_rock_coal_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://79731939071046&version=1"
+ },
+ "space_rock_hole": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -22.785,
+   27.105,
+   -0.775
+  ],
+  "uri": "rbxassetid://121504241375440&version=1"
+ },
+ "space_rock_ice_a": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glacier",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://119483372583124&version=1"
+ },
+ "space_rock_ice_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glacier",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://96913322080214&version=1"
+ },
+ "space_shoal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   1.99,
+   -6.69,
+   5.94
+  ],
+  "uri": "rbxassetid://98551300443549&version=1"
+ },
+ "space_station_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   0.15,
+   -5.99,
+   17.25
+  ],
+  "uri": "rbxassetid://85554417755757&version=1"
+ },
+ "space_station_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -12.5,
+   1
+  ],
+  "uri": "rbxassetid://89214525523968&version=1"
+ },
+ "space_station_glow": {
+  "color": "fde1c1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.0345,
+   -8.605,
+   10.1495
+  ],
+  "uri": "rbxassetid://79248556940248&version=1"
+ },
+ "space_station_glow_far": {
+  "color": "f9ddbf",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   1.556,
+   -8.4,
+   10.1025
+  ],
+  "uri": "rbxassetid://124459271949555&version=1"
+ },
+ "space_station_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.0155,
+   -17.5245,
+   42.1815
+  ],
+  "uri": "rbxassetid://127091508600636&version=1"
+ },
+ "space_station_metal_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.238,
+   -10,
+   -14.3715
+  ],
+  "uri": "rbxassetid://127017669036130&version=1"
+ },
+ "space_station_ring_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://127292558879954&version=1"
+ },
+ "space_station_ring_glass": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glass",
+  "pivot": [
+   -53.7865,
+   15.2015,
+   0
+  ],
+  "uri": "rbxassetid://124215493253320&version=1"
+ },
+ "space_station_ring_glow": {
+  "color": "fce0c1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.3995,
+   -1.193,
+   0
+  ],
+  "uri": "rbxassetid://125438274848313&version=1"
+ },
+ "space_station_ring_glow_far": {
+  "color": "f3d7ba",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0275,
+   -4.547,
+   0
+  ],
+  "uri": "rbxassetid://104735142560639&version=1"
+ },
+ "space_station_ring_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.289,
+   -0.495,
+   -0.0035
+  ],
+  "uri": "rbxassetid://123112251147148&version=1"
+ },
+ "space_whale_body": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.075,
+   -3.61,
+   32.04
+  ],
+  "uri": "rbxassetid://113628220907520&version=1"
+ },
+ "space_whale_fin_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   65.5,
+   19.13,
+   17.535
+  ],
+  "uri": "rbxassetid://102445637606555&version=1"
+ },
+ "space_whale_fin_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -65.5,
+   19.13,
+   17.535
+  ],
+  "uri": "rbxassetid://110683137678903&version=1"
+ },
+ "space_whale_glow": {
+  "color": "d3ebf2",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.02,
+   5.785,
+   27.915
+  ],
+  "uri": "rbxassetid://131380459244686&version=1"
+ },
+ "space_whale_tail_1": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -9.19,
+   -70.695
+  ],
+  "uri": "rbxassetid://108837006073652&version=1"
+ },
+ "space_whale_tail_1_glow": {
+  "color": "d3ebf2",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.39,
+   -4.345,
+   -78.06
+  ],
+  "uri": "rbxassetid://82883952680151&version=1"
+ },
+ "space_whale_tail_2": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -10.985,
+   -135.03
+  ],
+  "uri": "rbxassetid://122927043307949&version=1"
+ },
+ "space_whale_tail_2_glow": {
+  "color": "d3ebf2",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.385,
+   -7.445,
+   -107.86
+  ],
+  "uri": "rbxassetid://101216930273167&version=1"
+ },
+ "space_wreck_a_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -2.103,
+   -6.094,
+   23.3225
+  ],
+  "uri": "rbxassetid://91582506447722&version=1"
+ },
+ "space_wreck_a_glow": {
+  "color": "edc0a6",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -99.1385,
+   -51.2695,
+   -2.886
+  ],
+  "uri": "rbxassetid://102881793305991&version=1"
+ },
+ "space_wreck_a_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -1.9335,
+   -5.952,
+   16.3445
+  ],
+  "uri": "rbxassetid://98677150629314&version=1"
+ },
+ "space_wreck_b_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   6.671,
+   -0.4065,
+   10.1585
+  ],
+  "uri": "rbxassetid://101081758966026&version=1"
+ },
+ "space_wreck_b_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   7.173,
+   -0.439,
+   4.6015
+  ],
+  "uri": "rbxassetid://88926406639365&version=1"
+ },
+ "space_wreck_b_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   7.2045,
+   -0.4425,
+   5.5
+  ],
+  "uri": "rbxassetid://123992905830514&version=1"
+ },
  "spore_collector_fabric": {
   "color": "ffffff",
   "double": true,

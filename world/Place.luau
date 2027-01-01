@@ -24,9 +24,16 @@ export type Options = {
 	near: boolean?, -- true: streams in piece by piece, for small things that stand far from every view
 	lights: { { any } }?, -- { anchor, range, brightness }
 	tint: { [string]: Color3 }?, -- by piece
+	plain: boolean?, -- keeps its own colours instead of the stone and leaves of the site
+	farFrom: number?, -- studs from which on the coarse copy is shown (DistanceController)
 	lit: boolean?, -- its glowing pieces are on by day as well
 }
 export type Placed = { model: Model, at: CFrame, anchor: (name: string) -> CFrame, pieces: { [string]: MeshPart } }
+
+-- A model of one mesh has the name of the model; its piece is called "whole".
+local function meshName(model: string, piece: string): string
+	return if piece == "whole" then model else `{model}_{piece}`
+end
 
 -- Which meshes belong to which model: the longest model name wins, so `reed_wall_bent_wood` is no piece of `reed_wall`.
 local pieces: { [string]: { string } }? = nil
@@ -40,7 +47,10 @@ local function piecesOf(name: string): { string }
 		for _, part in if stock then stock:GetChildren() else {} do
 			local best = ""
 			for model in facts do
-				if #model > #best and string.sub(part.Name, 1, #model + 1) == model .. "_" then
+				if part.Name == model then
+					best = model
+					break
+				elseif #model > #best and string.sub(part.Name, 1, #model + 1) == model .. "_" then
 					best = model
 				end
 			end
@@ -53,7 +63,7 @@ local function piecesOf(name: string): { string }
 			end
 			if best ~= "" then
 				(known :: any)[best] = (known :: any)[best] or {}
-				table.insert((known :: any)[best], string.sub(part.Name, #best + 2))
+				table.insert((known :: any)[best], if part.Name == best then "whole" else string.sub(part.Name, #best + 2))
 			end
 		end
 		pieces = known
@@ -96,12 +106,13 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 		if piece == "far" or string.find(piece, "_far$") or listed(wanted.skip, piece) or (wanted.only and not listed(wanted.only, piece)) then
 			continue
 		end
-		local source = Models.original(`{name}_{piece}`) :: MeshPart
+		local source = Models.original(meshName(name, piece)) :: MeshPart
 		local color = if wanted.tint and wanted.tint[piece] then wanted.tint[piece]
+			elseif wanted.plain then nil
 			elseif string.find(piece, "^stone") or string.find(piece, "^rock") then now.stone.color
 			elseif string.find(piece, "^leaves") then now.leaf
 			else nil
-		local part = Models.put(model, `{name}_{piece}`, at, v3(1, 1, stretch) * scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
+		local part = Models.put(model, meshName(name, piece), at, v3(1, 1, stretch) * scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
 		part.Name = piece
 		if string.find(piece, "^water") then
 			part.Transparency, part.CastShadow = 0.25, false
@@ -148,9 +159,10 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 		local coarse = Kit.model(folder, name)
 		coarse.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		coarse:SetAttribute("FarId", FAR)
+		coarse:SetAttribute("From", wanted.farFrom)
 		for _, piece in farAway do
 			local source = Models.original(`{name}_{piece}`) :: MeshPart
-			local part = Models.put(coarse, `{name}_{piece}`, at, scale, { material = source.Material, shadow = false })
+			local part = Models.put(coarse, `{name}_{piece}`, at, scale, { material = source.Material, color = wanted.tint and wanted.tint[string.gsub(piece, "_far$", "")], shadow = false })
 			part.LocalTransparencyModifier = 1 -- shown by DistanceController
 			part.DoubleSided = true -- cloth, leaves and roofs are single sheets
 		end

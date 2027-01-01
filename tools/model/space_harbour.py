@@ -947,6 +947,8 @@ def space_ring_start():
         cloth = [([rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], -Y, mix(ORANGE, DARK, 0.25) if j == 1 else tint(SAND, rng, 0.08), 0, 0) for j in range(5) for i in range(2)]
         parts += mat(FABRIC, quads(cloth, "Banner"))
     out = sheet(parts, 2.5, 0.45)
+    for i in (1, 2, 3):  # all three the same to the last corner: one upload
+        k._paint(out[f"glow_{i}"], [WARM] * len(out[f"glow_{i}"].data.vertices))
     return out
 
 
@@ -1061,8 +1063,12 @@ def space_hole():
             tone = mix(c, rgb(8, 9, 16), min(u * 1.1, 1) * 0.85)
             p += [tone, mix(tone, SOOT, 0.4)]
         f = [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(steps)]
-        m = len(v)
-        dust.append(raw(v + [x.copy() for x in v], f + [tuple(x + m for x in g[::-1]) for g in f], p + p, "Dust"))
+        m, front = len(v), []
+        for g in [t_ for a_, b_, c_, d_ in f for t_ in ((a_, b_, c_), (a_, c_, d_))]:  # two skins a hand apart, each looking away from the other
+            facing = (v[g[1]] - v[g[0]]).cross(v[g[2]] - v[g[0]])
+            front.append(g if facing.y < 0 else g[::-1])
+        thick = [0.35 * math.sin(math.pi * (x // 2) / steps) + 0.05 for x in range(m)]
+        dust.append(raw([x - Y * h for x, h in zip(v, thick)] + [x + Y * h for x, h in zip(v, thick)], front + [tuple(x + m for x in g[::-1]) for g in front], p + p, "Dust"))
     # boulders, two rings that can turn at different speed
     for piece, count, r_mid, spread in (("rock", 24, 38, 3.0), ("rock_outer", 24, 44.5, 3.6)):
         stones = []

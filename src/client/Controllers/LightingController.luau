@@ -199,6 +199,10 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		ColorShift_Bottom = preset.colorShiftBottom or Color3.new(0, 0, 0),
 		GeographicLatitude = preset.latitude or Lighting.GeographicLatitude,
 	}, seconds)
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
+	if clouds then
+		clouds.Enabled = preset.atmosphere.density > 0 -- no air, no clouds: they would hang below the ship in space
+	end
 	atmosphere.Parent = if preset.atmosphere.density > 0 then Lighting else nil -- even empty air veils half the sky around the sun
 	apply(atmosphere, {
 		Density = preset.atmosphere.density,

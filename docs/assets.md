@@ -154,7 +154,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 641** (594 in Gebrauch, 47 ersetzt)
+**Zähler: 706** (659 in Gebrauch, 47 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -640,6 +640,78 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | solar_panel_metal | 88481585357120 |
 | solmellow_glow_skin | 82097395423398 |
 | solmellow_skin | 86523370833143 |
+| space_buoy_glow | 127724151397461 |
+| space_buoy_metal | 110433866338267 |
+| space_comet | 86085029690890 |
+| space_gate_far | 137404283177634 |
+| space_gate_glow | 121508797039529 |
+| space_gate_glow_far | 121508797039529 |
+| space_gate_metal | 140510246690666 |
+| space_globe_glimmer_cloud | 134688590017091 |
+| space_globe_glimmer_glow | 119792451396861 |
+| space_globe_glimmer_rock | 103147024559812 |
+| space_globe_pompom_cloud | 117030421673068 |
+| space_globe_pompom_ice | 137958062868796 |
+| space_globe_pompom_rock | 122526190905363 |
+| space_hole_dark | 77259800481624 |
+| space_hole_far | 87267792552487 |
+| space_hole_glow | 137216373530738 |
+| space_hole_glow_far | 77259800481624 |
+| space_hole_rock | 114160900137067 |
+| space_hole_rock_outer | 123264899228985 |
+| space_isle_leaves | 75908841584922 |
+| space_isle_rock | 101130055512535 |
+| space_isle_wood | 71551813909599 |
+| space_moon_lost | 132476553055210 |
+| space_moon_lost_metal | 82462033154090 |
+| space_moon_quarry | 117029652738111 |
+| space_moon_quarry_glow | 120121167835021 |
+| space_moon_quarry_metal | 133559061386814 |
+| space_photo_glow | 86253012828291 |
+| space_photo_metal | 118883721852900 |
+| space_ring_far | 110664541641531 |
+| space_ring_glow | 136158767074915 |
+| space_ring_glow_far | 136158767074915 |
+| space_ring_metal | 80337092977659 |
+| space_ring_start_fabric | 77630028639731 |
+| space_ring_start_far | 109337013914579 |
+| space_ring_start_glow | 136158767074915 |
+| space_ring_start_glow_1 | 102159257087747 |
+| space_ring_start_glow_2 | 102159257087747 |
+| space_ring_start_glow_3 | 102159257087747 |
+| space_ring_start_glow_far | 136158767074915 |
+| space_ring_start_metal | 121265678658778 |
+| space_rock_coal_a | 122701856482334 |
+| space_rock_coal_b | 79731939071046 |
+| space_rock_hole | 121504241375440 |
+| space_rock_ice_a | 119483372583124 |
+| space_rock_ice_b | 96913322080214 |
+| space_shoal | 98551300443549 |
+| space_station_fabric | 85554417755757 |
+| space_station_far | 89214525523968 |
+| space_station_glow | 79248556940248 |
+| space_station_glow_far | 124459271949555 |
+| space_station_metal | 127091508600636 |
+| space_station_metal_b | 127017669036130 |
+| space_station_ring_far | 127292558879954 |
+| space_station_ring_glass | 124215493253320 |
+| space_station_ring_glow | 125438274848313 |
+| space_station_ring_glow_far | 104735142560639 |
+| space_station_ring_metal | 123112251147148 |
+| space_whale_body | 113628220907520 |
+| space_whale_fin_l | 102445637606555 |
+| space_whale_fin_r | 110683137678903 |
+| space_whale_glow | 131380459244686 |
+| space_whale_tail_1 | 108837006073652 |
+| space_whale_tail_1_glow | 82883952680151 |
+| space_whale_tail_2 | 122927043307949 |
+| space_whale_tail_2_glow | 101216930273167 |
+| space_wreck_a_far | 91582506447722 |
+| space_wreck_a_glow | 102881793305991 |
+| space_wreck_a_metal | 98677150629314 |
+| space_wreck_b_fabric | 101081758966026 |
+| space_wreck_b_far | 88926406639365 |
+| space_wreck_b_metal | 123992905830514 |
 | spore_collector_fabric | 111683700515620 |
 | spore_collector_glass | 81070071578177 |
 | spore_collector_glow | 73319129702660 |

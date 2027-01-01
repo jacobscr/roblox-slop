@@ -317,10 +317,10 @@ local planet: Types.PlanetDef = {
 -- Blue black, one hard star from the side (painted into the sky), and enough cool light to read every ship.
 local lighting: Types.LightingPreset = {
 	clockTime = 0,
-	ambient = rgb(58, 66, 92),
-	outdoorAmbient = rgb(78, 88, 120),
-	brightness = 2.4,
-	exposure = 0.1,
+	ambient = rgb(84, 90, 112),
+	outdoorAmbient = rgb(112, 120, 146),
+	brightness = 3.2,
+	exposure = 0.3,
 	atmosphere = { density = 0, offset = 0, color = rgb(40, 52, 88), decay = rgb(30, 38, 70), glare = 0, haze = 0 },
 	bloom = { intensity = 0.3, size = 18, threshold = 1.7 },
 	colorCorrection = { brightness = 0.01, contrast = 0.06, saturation = 0.04, tint = rgb(250, 250, 255) },

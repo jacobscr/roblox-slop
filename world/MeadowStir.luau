@@ -29,6 +29,9 @@ local FISH = {
 }
 local BIRDS = { { 40, 60 }, { -200, 200 }, { 180, 190 }, { -120, -200 }, { 200, -40 }, { -210, -20 }, { 210, -240 }, { 20, -240 }, { 0, 230 } }
 
+-- Hollows and ledges the search leaves thin, because rocks and trees hide what lives behind them (measured).
+local HAND = { { -120, -120 }, { 60, -240 }, { 120, 120 }, { 180, 180 }, { 180, 120 }, { 240, -120 }, { 240, 120 } }
+
 local FIELD = { "tuftle, blumsy", "blibbo, tuftle", "blumsy, blibbo" }
 local FOREST = { "tuftle, blibbo", "blibbo, blumsy", "tuftle, blumsy" }
 local SHORE = { "wadlo, lillop", "wadlo, blibbo" }
@@ -72,6 +75,28 @@ local function grid(context: Context, step: number, shift: number): { Vector3 }
 		end
 	end
 	return list
+end
+
+-- Two small groups right where one stands, so nothing is between them and the player.
+local function byHand(context: Context, parent: Instance, swarmFolder: Instance, rng: Random, known: { BasePart })
+	for index, place in HAND do
+		for half = 1, 2 do
+			local side = (half - 1.5) * 16
+			local at = placeNear(context, rng, place[1] + side, place[2] - side * 0.5, 9)
+			if at then
+				local part = Lively.marker(parent, "WildZone", string.format("Near_%02d_%d", index, half), at)
+				part:SetAttribute("Act", if half == 1 then "herd" else "roam")
+				part:SetAttribute("Count", 4)
+				part:SetAttribute("Radius", 10)
+				part:SetAttribute("Species", FIELD[(index + half) % #FIELD + 1])
+				table.insert(known, part)
+			end
+		end
+		local middle = placeNear(context, rng, place[1], place[2], 8)
+		if middle then
+			Lively.swarm(swarmFolder, string.format("Near_%02d", index), middle, "butterfly", 5, 14)
+		end
+	end
 end
 
 -- Groups of wild aliens until every grid point has its share.
@@ -131,10 +156,18 @@ local function answers(context: Context, parent: Instance, rng: Random, land: La
 		end
 	end
 	local folder = Kit.folder(parent, "Answers")
-	for index, point in grid(context, REACT_STEP, 11) do
+	local points: { Vector3 } = {}
+	for _, place in HAND do
+		local near = placeNear(context, rng, place[1], place[2], 14)
+		if near then
+			table.insert(points, near)
+		end
+	end
+	table.move(grid(context, REACT_STEP, 11), 1, 1000, #points + 1, points)
+	for index, point in points do
 		local covered = false
 		for _, other in known do
-			covered = covered or (flat(other, point.X, point.Z) < REACT_NEAR and math.abs(other.Y - point.Y) < 12)
+			covered = covered or (flat(other, point.X, point.Z) < (if index <= #HAND then 12 else REACT_NEAR) and math.abs(other.Y - point.Y) < 12)
 		end
 		if covered or not Models.has("flower_nod_leaves") then
 			continue
@@ -171,6 +204,7 @@ function Stir.build(context: Context, parent: Instance, land: Land, wild: Instan
 			table.insert(known, zone)
 		end
 	end
+	byHand(context, wild, folder, rng, known)
 	fillWild(context, wild, rng, known)
 	answers(context, folder, rng, land)
 end

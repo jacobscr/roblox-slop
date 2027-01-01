@@ -1,5 +1,5 @@
 --!strict
--- The Starsea out of Blender models (tools/model/space_*.py): planets, station, gates, rock fields, moons, wrecks, dust pillars,
+-- The Starsea out of Blender models (tools/model/space_*.py): planets, station, gates, rock fields, moons, wrecks,
 -- and the templates SpaceSceneController moves around. Edit mode: python tools/build_world.py starsea full.
 -- Where things are comes from Config/SpaceZones; here are only the things nobody steers by.
 
@@ -17,7 +17,8 @@ local V = Vector3.new
 
 local Site = {}
 local TEMPLATES = "StarPalsSpaceScene"
-local ROCKS = { "space_rock_coal_a", "space_rock_coal_b", "space_rock_metal_a", "space_rock_metal_b", "space_rock_ice_a", "space_rock_ice_b" }
+local ROCKS = { "space_rock_coal_a", "space_rock_coal_b", "space_rock_coal_a", "space_rock_coal_b", "space_rock_ice_a", "space_rock_ice_b" }
+local RUST: { [number]: Color3 } = { [3] = Color3.fromRGB(255, 160, 116), [4] = Color3.fromRGB(255, 184, 140) } -- same rocks, ore in them
 
 -- Rock fields: middle, reach, height, number, sizes, and which rocks (numbers in ROCKS).
 type Belt = { at: Vector3, reach: number, high: number, count: number, size: { number }, kinds: { number } }
@@ -27,6 +28,7 @@ local BELTS: { Belt } = {
 	{ at = V(100, -1100, 1100), reach = 340, high = 160, count = 26, size = { 10, 70 }, kinds = { 1, 2, 3 } }, -- around the Lost Moon
 	{ at = V(-1650, 120, -1900), reach = 420, high = 220, count = 22, size = { 8, 46 }, kinds = { 1, 3, 4 } }, -- between home and harbour
 	{ at = V(2500, 600, -1700), reach = 500, high = 260, count = 24, size = { 10, 70 }, kinds = { 5, 6 } }, -- Aurora Veil
+	{ at = V(-980, 290, -2700), reach = 430, high = 260, count = 40, size = { 12, 130 }, kinds = { 3, 4, 3, 4, 1 } }, -- Rust Nebula
 	{ at = V(900, 200, 700), reach = 700, high = 320, count = 30, size = { 14, 110 }, kinds = { 1, 2, 4 } }, -- on the way to Glimmer
 }
 -- Landmarks: model, place, turn, scale.
@@ -39,10 +41,6 @@ local LANDMARKS: { { any } } = {
 	{ "space_wreck_a", V(-1560, 40, -640), V(14, 118, -22), 1 },
 	{ "space_wreck_b", V(-560, 300, -1620), V(-20, 60, 34), 1 },
 	{ "space_wreck_b", V(1400, 120, 420), V(40, 200, 10), 1.3 },
-	{ "space_pillar_a", V(-1120, 300, -2760), V(0, 20, 6), 1 },
-	{ "space_pillar_b", V(-720, 220, -2540), V(0, 130, -8), 1.15 },
-	{ "space_pillar_a", V(-900, 420, -2980), V(0, 250, 14), 1.4 },
-	{ "space_pillar_b", V(-1330, 160, -2420), V(0, 300, 4), 0.8 },
 }
 
 local function turned(at: Vector3, turn: Vector3): CFrame
@@ -133,10 +131,11 @@ local function belts(context: any, parent: Instance)
 				continue
 			end
 			table.insert(placed, { at = at, radius = size / 2 })
-			local name = ROCKS[belt.kinds[random:NextInteger(1, #belt.kinds)]]
+			local kind = belt.kinds[random:NextInteger(1, #belt.kinds)]
+			local name = ROCKS[kind]
 			if Place.has(name) then
 				local spin = CFrame.fromEulerAnglesYXZ(random:NextNumber(0, 6.28), random:NextNumber(0, 6.28), random:NextNumber(0, 6.28))
-				local rock = Place.model(context, folder, name, CFrame.new(context.origin + at) * spin, { scale = size / 40, solid = false })
+				local rock = Place.model(context, folder, name, CFrame.new(context.origin + at) * spin, { plain = true, scale = size / 40, solid = false, tint = if RUST[kind] then { whole = RUST[kind] } else nil })
 				if size > 60 then
 					rock.model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 				end
@@ -154,9 +153,12 @@ local function planets(context: any, parent: Instance)
 		if not Place.has(name) then
 			continue
 		end
-		local globe = Place.model(context, parent, name, turned(context.origin + at, V(0, if id == "pompom" then 30 else 200, 14)), { lit = true, solid = false })
+		local globe = Place.model(context, parent, name, turned(context.origin + at, V(0, if id == "pompom" then 30 else 200, 14)), { plain = true, farFrom = 480, lit = true, solid = false })
 		globe.model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		for piece, part in globe.pieces do
+			if part.Material == Enum.Material.SmoothPlastic then
+				part.Material = Enum.Material.Fabric -- without shine: plastic gleams like a toy
+			end
 			if string.find(piece, "cloud") or string.find(piece, "ice") then
 				part.Transparency, part.DoubleSided = 0.25, true
 			end
@@ -171,7 +173,7 @@ local function gates(context: any, parent: Instance)
 		local out = (gate.position - middle) * V(1, 0, 1)
 		local at = context.origin + gate.position
 		local model = if Place.has("space_gate")
-			then Place.model(context, parent, "space_gate", CFrame.lookAlong(at, out.Unit), { lit = true, solid = false, tint = { glow = Color3.fromRGB(255, 194, 122) } }).model
+			then Place.model(context, parent, "space_gate", CFrame.lookAlong(at, out.Unit), { plain = true, farFrom = 480, lit = true, solid = false, tint = { glow = Color3.fromRGB(255, 194, 122) } }).model
 			else Kit.model(parent, "Gate")
 		model.Name = "Gate_" .. gate.siteId
 		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
@@ -194,11 +196,17 @@ local function station(context: any, parent: Instance)
 	for index = 1, 6 do
 		table.insert(lights, { "lamp_" .. index, 44, 1.4 })
 	end
-	local placed = Place.model(context, parent, "space_station", at, { lit = true, lights = lights })
+	local placed = Place.model(context, parent, "space_station", at, { plain = true, farFrom = 480, lit = true, lights = lights })
 	placed.model.Name = "Station"
 	placed.model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	if Place.has("space_station_ring") then
-		Place.model(context, parent, "space_station_ring", at, { lit = true, solid = false }).model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		local ring = Place.model(context, parent, "space_station_ring", placed.anchor("ring"), { plain = true, farFrom = 480, lit = true, solid = false }).model
+		ring.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		ring:SetAttribute("Motion", "spin") -- two minutes a turn: one sees it move when one stands still
+		ring:SetAttribute("Axis", "Z")
+		ring:SetAttribute("Speed", 3)
+		ring:SetAttribute("Range", 900)
+		CollectionService:AddTag(ring, "SP_Move")
 	end
 	for index = 1, SpaceZones.station.bays do
 		local pad = Kit.model(parent, "StationPad_" .. index)
@@ -224,8 +232,13 @@ local function templates(context: any)
 		if not Place.has(source) then
 			return
 		end
-		local placed = Place.model(context, folder, source, CFrame.identity, { lit = true, solid = false, tint = if glow then { glow = glow } else nil })
+		local placed = Place.model(context, folder, source, CFrame.identity, { skip = { "far", "glow_far" }, plain = true, lit = true, solid = false, tint = if glow then { glow = glow } else nil })
 		placed.model.Name = name
+		for _, part in placed.pieces do
+			if part.Material == Enum.Material.SmoothPlastic then
+				part.Material = Enum.Material.Fabric
+			end
+		end
 		if radius then
 			placed.model:SetAttribute("Radius", radius)
 		end
@@ -239,7 +252,6 @@ local function templates(context: any)
 	template("Wormhole", "space_hole", 45)
 	for _, zone in SpaceZones.list do
 		template("Buoy_" .. zone.id, "space_buoy", nil, zoneColor(zone.id))
-		template("Shoal_" .. zone.id, "space_shoal", 90, zoneColor(zone.id))
 	end
 	template("Buoy", "space_buoy")
 end
@@ -252,14 +264,14 @@ function Site.build(_options: any): any
 	station(context, folder)
 	for _, mark in LANDMARKS do
 		if Place.has(mark[1]) then
-			local placed = Place.model(context, folder, mark[1], turned(context.origin + mark[2], mark[3]), { scale = mark[4], lit = true, solid = false })
+			local placed = Place.model(context, folder, mark[1], turned(context.origin + mark[2], mark[3]), { scale = mark[4], plain = true, farFrom = 480, lit = true, solid = false })
 			placed.model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-			if string.find(mark[1], "pillar") then
-				for _, part in placed.pieces do
-					part.Transparency, part.CastShadow = 0.35, false
-				end
-			elseif string.find(mark[1], "moon") then
+			if string.find(mark[1], "moon") then
 				hard(placed.model, context.origin + mark[2], (if string.find(mark[1], "lost") then 132 else 226) * mark[4])
+				if mark[1] == "space_moon_lost" then -- somebody left a light on
+					local lamp = Kit.carrier(placed.model, "Lamp", placed.anchor("lamp"), V(1.4, 1.4, 1.4))
+					lamp.Shape, lamp.Transparency, lamp.Material, lamp.Color = Enum.PartType.Ball, 0, Enum.Material.Neon, Color3.fromRGB(255, 214, 150)
+				end
 			end
 		end
 	end
