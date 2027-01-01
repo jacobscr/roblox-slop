@@ -65,6 +65,15 @@ local Beasts: { [string]: Beast } = {
 		step = { lift = V(0, 0, 0), turns = { shell = V(-24.5, 5, 1.1), leg_front_l = V(1.5, 0.9, -1.8), shin_front_l = V(11.6, -1.4, 1.7), leg_front_r = V(1.3, -0.1, 1.8), shin_front_r = V(-9.1, -0.2, -1.5), leg_hind_l = V(0.7, 0.7, 2.1), shin_hind_l = V(-9.4, 0.3, -2.1), leg_hind_r = V(-2.2, -0.3, 7.6), shin_hind_r = V(12, 0, -5.5), }, moves = { } },
 		blink = { lid_l = V(-104, 0, 0), lid_r = V(-104, 0, 0), },
 	},
+	razkorn = {
+		height = 4.0,
+		rest = { lift = V(0, 0, 0), turns = { }, moves = { } },
+		curious = { lift = V(0.043, 0.12, 0), turns = { chest = V(5, 0, -2), neck = V(16.1, 7.7, -2.2), head = V(10.2, 11.8, 10.9), crown_l = V(-0, 0, 13), crown_r = V(-0, 0, -13), crown_f = V(-13, 0, -0), crown_b = V(12, 0, -0), lid_l = V(3, 0, -0), lid_r = V(3, 0, -0), club_1 = V(-0, 10, -0), club_2 = V(-0, 16, -0), club_3 = V(-6.3, 17.9, 1.9), shoulder_l = V(32.2, -5.5, 21.7), forearm_l = V(-17.4, 23.9, -40.4), hand_l = V(-0.7, -11.9, 22.7), thigh_l = V(-8.7, 7.2, 6.5), shank_l = V(20.3, -9.2, -10.5), foot_l = V(-12.2, -1.3, 6.8), shoulder_r = V(-0.6, 0.1, -8.1), forearm_r = V(-7.7, -6.8, 14.4), hand_r = V(4.8, 4.8, -4.8), thigh_r = V(-6.9, -6.4, -9.5), shank_r = V(15.9, 6.9, 8.5), foot_r = V(-9.9, 2.1, -0.8), fingers_l = V(22, 0, -0), }, moves = { crown_m = V(0, 0.137, 0), } },
+		shy = { lift = V(0, -0.495, 0.043), turns = { chest = V(-3, 0, -0), neck = V(10, 0, -0), head = V(-10, 0, -0), crown_l = V(-0, 0, 10), crown_r = V(-0, 0, -10), lid_l = V(-4.5, 0, -0), lid_r = V(-4.5, 0, -0), lido_l = V(-3.5, 0, -0), lido_r = V(-3.5, 0, -0), club_1 = V(-19.9, -24.6, -8.6), club_2 = V(-17.8, -42.6, -12.3), club_3 = V(-8.9, -47.7, -6.6), shoulder_l = V(-29.8, -64.4, -65.1), forearm_l = V(22.6, -6.5, 36.2), hand_l = V(1.5, 58.3, -3.6), thigh_l = V(33.1, -2.1, -35.7), shank_l = V(-50.2, 3.3, 31), foot_l = V(8, -28.4, 0.3), shoulder_r = V(-36, 63.5, 67.4), forearm_r = V(25.5, 6.3, -40.5), hand_r = V(14, -58.2, 19.2), thigh_r = V(33.1, 2.1, 35.7), shank_r = V(-50.2, -3.3, -31), foot_r = V(8, 28.4, -0.3), }, moves = { head = V(0, 0.068, 0.222), crown_m = V(0, -0.837, -0.026), crown_f = V(0, -0.359, 0.102), crown_b = V(0, -0.495, -0.12), crown_l = V(0.068, -0.359, 0), crown_r = V(-0.068, -0.359, 0), } },
+		step = { lift = V(0.085, 0.026, -0.043), turns = { body = V(-0, -3, -3), chest = V(-0, -4, -1), neck = V(-3, 4, 0.2), head = V(-0, 3, 3), club_1 = V(-0, 8, -0), club_2 = V(-0, 10, -0), club_3 = V(-0, 8, -0), shoulder_l = V(11.3, 11.1, -2.7), forearm_l = V(-1.7, 1.2, -3), hand_l = V(-3.4, -5.3, 7.8), thigh_l = V(22.2, 2.7, -1.3), shank_l = V(-3.1, 1, 1.8), foot_l = V(-9.3, -0.2, 1.3), shoulder_r = V(-12.8, 3.3, 3.3), forearm_r = V(6.9, 3.7, -11.6), hand_r = V(5.7, 0.5, 13.4), thigh_r = V(-13.6, -7.9, 3.9), shank_r = V(-2.4, -0.8, -1.4), foot_r = V(0.3, 10.9, 1.5), fingers_l = V(10, 0, -0), }, moves = { } },
+		blink = { },
+		dim = 0.12,
+	},
 	solmellow = {
 		height = 3.4,
 		rest = { lift = V(0, 0.14, 0), turns = { }, moves = { } },

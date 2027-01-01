@@ -5989,6 +5989,40 @@
   ],
   "uri": "rbxassetid://105005967140520&version=1"
  },
+ "razkorn_eyes_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.4232,
+   2.2185
+  ],
+  "uri": "rbxassetid://93478237014981&version=1"
+ },
+ "razkorn_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0247,
+   -1.4943,
+   0.323
+  ],
+  "uri": "rbxassetid://105035099123949&version=1"
+ },
+ "razkorn_skin": {
+  "color": "4a2f31",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0152,
+   -2,
+   -0.5861
+  ],
+  "texture": "rbxassetid://107819138097260&version=1",
+  "uri": "rbxassetid://139983122849946&version=1"
+ },
  "reed_bed_a_leaves": {
   "color": "ffffff",
   "double": true,

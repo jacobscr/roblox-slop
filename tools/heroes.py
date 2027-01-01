@@ -60,7 +60,7 @@ for _, f in data.f do
 end
 local part = A:CreateMeshPartAsync(Content.fromObject(mesh))
 part.Name = name part.Anchored = true part.Color = Color3.new(1, 1, 1)
-part.Material = if string.find(name, "glow") then Enum.Material.Neon else Enum.Material.SmoothPlastic
+part.Material = if string.find(name, "glow") or string.find(name, "_eyes_") then Enum.Material.Neon else Enum.Material.SmoothPlastic
 part.PivotOffset = CFrame.new(-middle)
 if size > 0 then
 	local pixels, at = buffer.create(size * size * 4), 0

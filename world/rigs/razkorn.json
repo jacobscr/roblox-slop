@@ -1,0 +1,710 @@
+{
+ "name": "razkorn",
+ "height": 4.0,
+ "triangles": 14049,
+ "axes": "Roblox: right +X, up +Y, front -Z, ground Y = 0; bone.Transform = CFrame.Angles(rad rx, rad ry, rad rz); +rx lifts what lies in front of the joint, +ry turns the front to the animal's own left (-X), +rz leans the top to its left",
+ "meshes": [
+  "razkorn_skin",
+  "razkorn_glow_skin",
+  "razkorn_eyes_skin"
+ ],
+ "bones": {
+  "body": {
+   "parent": null,
+   "joint": [
+    0.0,
+    1.543,
+    0.47
+   ],
+   "for": "root: trunk and hips"
+  },
+  "chest": {
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.714,
+    0.214
+   ],
+   "for": "wall of the shoulders, carries the crown, breathes"
+  },
+  "neck": {
+   "parent": "chest",
+   "joint": [
+    0.0,
+    1.757,
+    -0.837
+   ],
+   "for": "low neck"
+  },
+  "head": {
+   "parent": "neck",
+   "joint": [
+    0.0,
+    1.552,
+    -1.384
+   ],
+   "for": "turns alone towards you, the body stays"
+  },
+  "lid_l": {
+   "parent": "head",
+   "joint": [
+    -0.281,
+    1.471,
+    -1.773
+   ],
+   "for": "stone brow over the upper eye slit; negative rx lowers it"
+  },
+  "lido_l": {
+   "parent": "head",
+   "joint": [
+    -0.272,
+    1.371,
+    -1.792
+   ],
+   "for": "stone brow over the lower eye slit; negative rx lowers it"
+  },
+  "lid_r": {
+   "parent": "head",
+   "joint": [
+    0.281,
+    1.471,
+    -1.773
+   ],
+   "for": "stone brow over the upper eye slit; negative rx lowers it"
+  },
+  "lido_r": {
+   "parent": "head",
+   "joint": [
+    0.272,
+    1.371,
+    -1.792
+   ],
+   "for": "stone brow over the lower eye slit; negative rx lowers it"
+  },
+  "crown_m": {
+   "parent": "chest",
+   "joint": [
+    0.0,
+    2.227,
+    -0.384
+   ],
+   "for": "the tall columns in the middle; can sink into the back"
+  },
+  "crown_l": {
+   "parent": "chest",
+   "joint": [
+    -0.53,
+    2.141,
+    -0.384
+   ],
+   "for": "columns on its left; +rz leans them out"
+  },
+  "crown_r": {
+   "parent": "chest",
+   "joint": [
+    0.53,
+    2.141,
+    -0.384
+   ],
+   "for": "columns on its right; -rz leans them out"
+  },
+  "crown_f": {
+   "parent": "chest",
+   "joint": [
+    0.0,
+    2.141,
+    -0.854
+   ],
+   "for": "low columns in front"
+  },
+  "crown_b": {
+   "parent": "chest",
+   "joint": [
+    0.0,
+    2.141,
+    0.085
+   ],
+   "for": "columns at the back and along the spine"
+  },
+  "shoulder_l": {
+   "parent": "chest",
+   "joint": [
+    -1.068,
+    2.013,
+    -0.512
+   ],
+   "for": "upper arm"
+  },
+  "forearm_l": {
+   "parent": "shoulder_l",
+   "joint": [
+    -1.691,
+    1.261,
+    -0.444
+   ],
+   "for": "forearm, the heaviest part"
+  },
+  "hand_l": {
+   "parent": "forearm_l",
+   "joint": [
+    -1.469,
+    0.578,
+    -0.837
+   ],
+   "for": "fist, stands on its knuckles"
+  },
+  "fingers_l": {
+   "parent": "hand_l",
+   "joint": [
+    -1.473,
+    0.459,
+    -1.23
+   ],
+   "for": "three folded stone fingers"
+  },
+  "shoulder_r": {
+   "parent": "chest",
+   "joint": [
+    1.068,
+    2.013,
+    -0.512
+   ],
+   "for": "upper arm"
+  },
+  "forearm_r": {
+   "parent": "shoulder_r",
+   "joint": [
+    1.691,
+    1.261,
+    -0.444
+   ],
+   "for": "forearm, the heaviest part"
+  },
+  "hand_r": {
+   "parent": "forearm_r",
+   "joint": [
+    1.469,
+    0.578,
+    -0.837
+   ],
+   "for": "fist, stands on its knuckles"
+  },
+  "fingers_r": {
+   "parent": "hand_r",
+   "joint": [
+    1.473,
+    0.459,
+    -1.23
+   ],
+   "for": "three folded stone fingers"
+  },
+  "thigh_l": {
+   "parent": "body",
+   "joint": [
+    -0.53,
+    1.176,
+    1.281
+   ],
+   "for": "hind leg"
+  },
+  "shank_l": {
+   "parent": "thigh_l",
+   "joint": [
+    -0.837,
+    0.766,
+    0.991
+   ],
+   "for": "hind leg, lower part"
+  },
+  "foot_l": {
+   "parent": "shank_l",
+   "joint": [
+    -0.82,
+    0.305,
+    1.298
+   ],
+   "for": "hind foot"
+  },
+  "thigh_r": {
+   "parent": "body",
+   "joint": [
+    0.53,
+    1.176,
+    1.281
+   ],
+   "for": "hind leg"
+  },
+  "shank_r": {
+   "parent": "thigh_r",
+   "joint": [
+    0.837,
+    0.766,
+    0.991
+   ],
+   "for": "hind leg, lower part"
+  },
+  "foot_r": {
+   "parent": "shank_r",
+   "joint": [
+    0.82,
+    0.305,
+    1.298
+   ],
+   "for": "hind foot"
+  },
+  "club_1": {
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.159,
+    1.665
+   ],
+   "for": "heavy tail"
+  },
+  "club_2": {
+   "parent": "club_1",
+   "joint": [
+    0.0,
+    0.886,
+    2.178
+   ],
+   "for": "tail"
+  },
+  "club_3": {
+   "parent": "club_2",
+   "joint": [
+    0.0,
+    0.612,
+    2.605
+   ],
+   "for": "end of the tail with the stone club"
+  }
+ },
+ "poses": {
+  "rest": {},
+  "curious": {
+   "chest": [
+    5.0,
+    0.0,
+    -2.0
+   ],
+   "neck": [
+    16.1,
+    7.7,
+    -2.2
+   ],
+   "head": [
+    10.2,
+    11.8,
+    10.9
+   ],
+   "crown_l": [
+    -0.0,
+    0.0,
+    13.0
+   ],
+   "crown_r": [
+    -0.0,
+    0.0,
+    -13.0
+   ],
+   "crown_f": [
+    -13.0,
+    0.0,
+    -0.0
+   ],
+   "crown_b": [
+    12.0,
+    0.0,
+    -0.0
+   ],
+   "lid_l": [
+    3.0,
+    0.0,
+    -0.0
+   ],
+   "lid_r": [
+    3.0,
+    0.0,
+    -0.0
+   ],
+   "club_1": [
+    -0.0,
+    10.0,
+    -0.0
+   ],
+   "club_2": [
+    -0.0,
+    16.0,
+    -0.0
+   ],
+   "club_3": [
+    -6.3,
+    17.9,
+    1.9
+   ],
+   "shoulder_l": [
+    32.2,
+    -5.5,
+    21.7
+   ],
+   "forearm_l": [
+    -17.4,
+    23.9,
+    -40.4
+   ],
+   "hand_l": [
+    -0.7,
+    -11.9,
+    22.7
+   ],
+   "thigh_l": [
+    -8.7,
+    7.2,
+    6.5
+   ],
+   "shank_l": [
+    20.3,
+    -9.2,
+    -10.5
+   ],
+   "foot_l": [
+    -12.2,
+    -1.3,
+    6.8
+   ],
+   "shoulder_r": [
+    -0.6,
+    0.1,
+    -8.1
+   ],
+   "forearm_r": [
+    -7.7,
+    -6.8,
+    14.4
+   ],
+   "hand_r": [
+    4.8,
+    4.8,
+    -4.8
+   ],
+   "thigh_r": [
+    -6.9,
+    -6.4,
+    -9.5
+   ],
+   "shank_r": [
+    15.9,
+    6.9,
+    8.5
+   ],
+   "foot_r": [
+    -9.9,
+    2.1,
+    -0.8
+   ],
+   "fingers_l": [
+    22.0,
+    0.0,
+    -0.0
+   ]
+  },
+  "shy": {
+   "chest": [
+    -3.0,
+    0.0,
+    -0.0
+   ],
+   "neck": [
+    10.0,
+    0.0,
+    -0.0
+   ],
+   "head": [
+    -10.0,
+    0.0,
+    -0.0
+   ],
+   "crown_l": [
+    -0.0,
+    0.0,
+    10.0
+   ],
+   "crown_r": [
+    -0.0,
+    0.0,
+    -10.0
+   ],
+   "lid_l": [
+    -4.5,
+    0.0,
+    -0.0
+   ],
+   "lid_r": [
+    -4.5,
+    0.0,
+    -0.0
+   ],
+   "lido_l": [
+    -3.5,
+    0.0,
+    -0.0
+   ],
+   "lido_r": [
+    -3.5,
+    0.0,
+    -0.0
+   ],
+   "club_1": [
+    -19.9,
+    -24.6,
+    -8.6
+   ],
+   "club_2": [
+    -17.8,
+    -42.6,
+    -12.3
+   ],
+   "club_3": [
+    -8.9,
+    -47.7,
+    -6.6
+   ],
+   "shoulder_l": [
+    -29.8,
+    -64.4,
+    -65.1
+   ],
+   "forearm_l": [
+    22.6,
+    -6.5,
+    36.2
+   ],
+   "hand_l": [
+    1.5,
+    58.3,
+    -3.6
+   ],
+   "thigh_l": [
+    33.1,
+    -2.1,
+    -35.7
+   ],
+   "shank_l": [
+    -50.2,
+    3.3,
+    31.0
+   ],
+   "foot_l": [
+    8.0,
+    -28.4,
+    0.3
+   ],
+   "shoulder_r": [
+    -36.0,
+    63.5,
+    67.4
+   ],
+   "forearm_r": [
+    25.5,
+    6.3,
+    -40.5
+   ],
+   "hand_r": [
+    14.0,
+    -58.2,
+    19.2
+   ],
+   "thigh_r": [
+    33.1,
+    2.1,
+    35.7
+   ],
+   "shank_r": [
+    -50.2,
+    -3.3,
+    -31.0
+   ],
+   "foot_r": [
+    8.0,
+    28.4,
+    -0.3
+   ]
+  },
+  "step": {
+   "body": [
+    -0.0,
+    -3.0,
+    -3.0
+   ],
+   "chest": [
+    -0.0,
+    -4.0,
+    -1.0
+   ],
+   "neck": [
+    -3.0,
+    4.0,
+    0.2
+   ],
+   "head": [
+    -0.0,
+    3.0,
+    3.0
+   ],
+   "club_1": [
+    -0.0,
+    8.0,
+    -0.0
+   ],
+   "club_2": [
+    -0.0,
+    10.0,
+    -0.0
+   ],
+   "club_3": [
+    -0.0,
+    8.0,
+    -0.0
+   ],
+   "shoulder_l": [
+    11.3,
+    11.1,
+    -2.7
+   ],
+   "forearm_l": [
+    -1.7,
+    1.2,
+    -3.0
+   ],
+   "hand_l": [
+    -3.4,
+    -5.3,
+    7.8
+   ],
+   "thigh_l": [
+    22.2,
+    2.7,
+    -1.3
+   ],
+   "shank_l": [
+    -3.1,
+    1.0,
+    1.8
+   ],
+   "foot_l": [
+    -9.3,
+    -0.2,
+    1.3
+   ],
+   "shoulder_r": [
+    -12.8,
+    3.3,
+    3.3
+   ],
+   "forearm_r": [
+    6.9,
+    3.7,
+    -11.6
+   ],
+   "hand_r": [
+    5.7,
+    0.5,
+    13.4
+   ],
+   "thigh_r": [
+    -13.6,
+    -7.9,
+    3.9
+   ],
+   "shank_r": [
+    -2.4,
+    -0.8,
+    -1.4
+   ],
+   "foot_r": [
+    0.3,
+    10.9,
+    1.5
+   ],
+   "fingers_l": [
+    10.0,
+    0.0,
+    -0.0
+   ]
+  }
+ },
+ "root_move": {
+  "rest": [
+   0,
+   0,
+   0
+  ],
+  "curious": [
+   0.043,
+   0.12,
+   0.0
+  ],
+  "shy": [
+   0.0,
+   -0.495,
+   0.043
+  ],
+  "step": [
+   0.085,
+   0.026,
+   -0.043
+  ]
+ },
+ "moves": {
+  "curious": {
+   "crown_m": [
+    0.0,
+    0.137,
+    0.0
+   ]
+  },
+  "shy": {
+   "head": [
+    0.0,
+    0.068,
+    0.222
+   ],
+   "crown_m": [
+    0.0,
+    -0.837,
+    -0.026
+   ],
+   "crown_f": [
+    0.0,
+    -0.359,
+    0.102
+   ],
+   "crown_b": [
+    0.0,
+    -0.495,
+    -0.12
+   ],
+   "crown_l": [
+    0.068,
+    -0.359,
+    0.0
+   ],
+   "crown_r": [
+    -0.068,
+    -0.359,
+    0.0
+   ]
+  }
+ },
+ "dim": {
+  "shy": 0.12
+ },
+ "notes": "dim: share of the colour of razkorn_glow_skin that is left in a pose, the eyes (razkorn_eyes_skin) keep theirs. He never blinks, so `blink` is empty. Tail bones are called club_, upper arms shoulder_, so that the idle sway for tail/arm does not move planted fists.",
+ "size": [
+  4.78,
+  4.0,
+  6.15
+ ],
+ "blink": {}
+}

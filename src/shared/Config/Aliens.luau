@@ -455,6 +455,7 @@ local list: { Types.AlienDef } = {
 		blurb = "The rocks go quiet when it walks by.",
 		look = {
 			body = "shard",
+			beast = "razkorn",
 			primary = rgb(44, 26, 38),
 			secondary = rgb(96, 30, 46),
 			accent = rgb(255, 62, 48),

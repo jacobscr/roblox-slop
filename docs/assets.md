@@ -105,6 +105,7 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Scanner 3, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 112 | 125150013374805 |
 | Scanner 4, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 113 | 114442449390703 |
 | Scanner 5, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 114 | 115591294895361 |
+| Razkorn, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 115 | 107819138097260 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -236,7 +237,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1008** (868 in Gebrauch, 140 ersetzt)
+**Zähler: 1011** (871 in Gebrauch, 140 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -783,6 +784,9 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | ranger_ship_glow | 106674517828302 |
 | ranger_ship_legs_metal | 124568104133127 |
 | ranger_ship_metal | 105005967140520 |
+| razkorn_eyes_skin | 93478237014981 |
+| razkorn_glow_skin | 105035099123949 |
+| razkorn_skin | 139983122849946 |
 | reed_bed_a_leaves | 127320886659930 |
 | reed_bed_b_leaves | 124708985069752 |
 | reed_bed_c_leaves | 81900110837233 |

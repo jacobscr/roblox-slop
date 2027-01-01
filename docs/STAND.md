@@ -1,18 +1,27 @@
 # Stand
 
-Zuletzt aktualisiert: 01.01.2027, 23:55, von Jacobs PC.
+Zuletzt aktualisiert: 02.01.2027, 00:40, von Jacobs PC.
 
-## Stand 01.01.2027, 23:55
-- **Gespeichert:** siehe „Letzte Speicherung“. Alle Helfer und Prüfer laufen auf Opus (Jacob, 22:59: „alles jetzt auf opus“), nichts Neues mit Fable.
-- **Im Place und im Spiel angesehen:** Lampen 0 bis 5 in der rechten Hand, Scanner 0 bis 2 in der linken (Bildschirm zum Spieler, Antenne dreht sich), Rucksäcke 0 bis 2 auf dem Rücken
-  (der eigene Rucksack des Avatars wird nur beim Spieler selbst ausgeblendet), Glubbin, Wadlo, Lillop, Blibbo, Pearlo, Noctulip, Tuftle, Solmellow. Landung nach dem Sprung, nur noch ein Pfeil.
-- **Vier Platzierungsfunde behoben:** Pfosten durch die Platte, Halteseile, Zapfen durch Baumpilze, Roboter am Hang.
-- **In Arbeit (Helfer, Blender):** Scanner 3 bis 5, Rucksack 3 bis 5, Raketen Hopper, Ranger und Ring Cruiser. Zwischenstände: `local/hero/` (nur auf diesem PC).
-- **Danach:** Razkorn, Umriss von Can Lamp und Tuftle, Blätter `docs/bilder/held-<id>.jpg` mit Bildern aus dem Spiel, offene Prüfungen (zwei Spieler, Bahn, großer Flugtest, Leistung, Handy, Gamepad), Rest von Etappe 6, dann Pink Dunes.
+## Stand 02.01.2027, 00:40
+- **Gespeichert:** siehe „Letzte Speicherung“. Alle Helfer und Prüfer laufen auf Opus (Jacob, 22:59: „alles jetzt auf opus“).
+- **Alles, was man auf Bubble Meadow fängt, kauft oder ausrüstet, ist neu modelliert und im Spiel angesehen:** zehn Tiere, Lampen 0 bis 5, Scanner 0 bis 5, Rucksäcke 0 bis 5, drei Leckerlis, vier Raketen.
+  Blätter mit Vorlage, Umriss, allen Seiten und Spielbildern: `docs/bilder/held-<name>.jpg`.
+- **Rucksäcke leben:** Rucksack 4 hat ein drehendes Rad mit hängenden Gärten, 3 und 5 einen Zeiger, der zeigt, wie voll der eigene Rucksack ist.
+- **Vier verschiedene Raketen:** Hopper, Scout (das bisherige Schiff), Ranger (Booster zünden nur beim Boost), Ring Cruiser (Wohnrad und Schüssel drehen sich im Flug, Kamera sitzt höher).
+  Im Dorf steht im Landefeld immer das eigene Schiff. Gebaut mit `tools/rocket_stock.py`, Vertrag in `docs/integration/flight.md`.
+- **Leckerlis** liegen als echte Modelle im Gras, das sich beim Aufprall zur Seite legt.
+- **Raumstation:** vier Roboter mit Aufgaben (Captain Wick, Marsha, Bolt, Nana Nebula), im Spiel angesehen.
+- **Razkorn** (mythisch, Pink Dunes): im Place und im Spiel angesehen, Tag und Nacht. Er glüht, kauert sich als dunkler Steinhaufen zusammen und erlischt dabei. Noch nicht in Version 362, sein Ort (Pink Dunes) fehlt noch.
+- **Tuftle:** Umriss von vorn 6,5 (Ziel 7), von der Seite 7,5. Sechs andere Haltungen ausprobiert, keine besser, bleibt so. Can Lamp 7,2, erledigt.
+- **Danach:** offene Prüfungen (zwei Spieler, Bahn, Leistung, Handy, Gamepad), Rest von Etappe 6, dann Pink Dunes.
 - **Stücke, an denen Fable mitgearbeitet hat:** Blibbo (zweite Fassung), Glubbin und einige Prüfungen. Alles andere Opus.
+- **Aufzuräumen (nicht von mir gelöscht):** `C:\shots` mit 8 Probebildern eines Helfers, das Löschen war gesperrt.
 
 ## Letzte Speicherung
-- **Version 353** (02.01.2027, kurz nach Mitternacht, aktuell): Scanner 0 bis 2, Rucksäcke 0 bis 2, sechs neue Tiere, ein Pfeil, vier Platzierungsfunde, keine weißen Modelle beim Laden.
+- **Version 362** (02.01.2027, 00:27, aktuell): alle neuen Stücke außer Razkorn, vier Raketen, eigenes Schiff im Stand, Roboter auf der Raumstation. Zähler: 1011 Modelle, 115 Bilder.
+  Direkt davor: Spieltest 83 von 83, Einheitstests 338.773 ohne Fehler, Flug (X1 bis X13, Tasten, Bildrate 60/s, langsamste 1 % 18,6 ms), alle vier Raketen geflogen und gelandet.
+  Nicht geprüft: zwei Spieler, Bahn, Leistung als Ganzes, Handy, Gamepad. Rückweg: 353.
+- **Version 353** (02.01.2027, kurz nach Mitternacht): Scanner 0 bis 2, Rucksäcke 0 bis 2, sechs neue Tiere, ein Pfeil, vier Platzierungsfunde, keine weißen Modelle beim Laden.
   Direkt davor: Spieltest 83 von 83, Einheitstests 338.773 ohne Fehler, kein Modell ohne ID. Nicht geprüft: zwei Spieler, R6 mit Scanner und Rucksack, Bahn, großer Flugtest, Leistung, Handy.
 - **Version 340** (01.01.2027, 22 Uhr): Lampen 0 bis 5 in der Hand, Landung nach dem Sprung. Spieltest 83 von 83.
 - **Version 321** (01.01.2027, abends): erste Fassung des neuen Tuftle mit gemalter Textur, neue sachliche Namen für Werkzeuge und Leckerlis.

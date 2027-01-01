@@ -23,6 +23,7 @@ local GAITS: { [string]: Gait } = {
 	pearlo = { kind = "walk", stride = 0.8 },
 	hummbo = { kind = "fly", stride = 1 },
 	solmellow = { kind = "float", stride = 2 },
+	razkorn = { kind = "walk", stride = 2.4 },
 }
 -- Soft parts swing a little all the time: degrees and speed.
 local SOFT: { { any } } = {
