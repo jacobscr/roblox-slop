@@ -297,14 +297,8 @@ function GroundController.isResting(): boolean
 	return inside ~= nil and root ~= nil and (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < STILL_SPEED
 end
 
-function GroundController.isAtTrace(): boolean
-	local now = current()
-	return now ~= nil and now.trace ~= nil
-end
-
-function GroundController.isFresh(): boolean
-	local now = current()
-	return now ~= nil and isFresh(now.ground.id)
+function GroundController.isFreshGround(groundId: string): boolean
+	return isFresh(groundId)
 end
 
 -- Distance and screen angle of the nearest place where the cover moves.

@@ -243,6 +243,9 @@ local function chanceLine(alien: Types.AlienDef, spotId: string): AlienPane.Line
 end
 
 local function conditionLines(alien: Types.AlienDef, lines: { AlienPane.Line })
+	if alien.onlyAt == "trace" and pick and Sites.habitats.byId[pick.spot] then
+		table.insert(lines, { glyph = Kit.iconGlyph("leaf"), text = Strings.get("book.hint.trace") })
+	end
 	if alien.night then
 		table.insert(lines, { glyph = Kit.iconGlyph("night"), text = Strings.get("book.hint.night") })
 	end
