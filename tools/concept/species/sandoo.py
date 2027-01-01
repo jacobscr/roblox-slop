@@ -23,14 +23,14 @@ def build(pose):
         pts = [V(-0.14, -0.10, -0.10), V(-0.22, 0.42, -0.34), V(-0.12, 0.84, -0.42), V(0.0, 1.08, -0.34), V(0.10, 1.34, -0.14), V(0.14, 1.50, 0.10)]
         H, T = V(0.16, 1.56, 0.24), rot((0, 1, 0), 10) @ rot((0, 0, 1), -7) @ rot((1, 0, 0), 12)
     else:
-        pts = [V(-0.08, -0.10, -0.06), V(0.16, 0.42, -0.26), V(0.13, 0.84, -0.36), V(-0.02, 1.10, -0.30), V(-0.05, 1.34, -0.12), V(0, 1.50, 0.10)]
-        H, T = V(0, 1.56, 0.24), rot((1, 0, 0), 8)
+        pts = [V(-0.14, -0.10, -0.06), V(0.17, 0.40, -0.24), V(0.26, 0.78, -0.34), V(0.14, 1.08, -0.30), V(-0.06, 1.34, -0.14), V(-0.14, 1.50, 0.06)]
+        H, T = V(-0.22, 1.56, 0.18), rot((0, 1, 0), -38) @ rot((1, 0, 0), 8)      # looks the wrong way: skull and shovel read from the front
     h = lambda x, y, z: H + T @ V(x, y, z)
 
     # Tube of firm rings, the front side paler.
     n = 15
     saw = lambda f: smooth(0.0, 0.25, f) * (1 - smooth(0.80, 1.0, f))
-    tube = loft(pts, [0.270, 0.235, 0.215, 0.160, 0.108, 0.120], n=150, m=48, up=(0, 0, 1), mod=lambda v, u: np.full(len(u), 0.90 + 0.13 * saw((v * n) % 1)) * (1 + 0.02 * np.sin(u * 50 + np.floor(v * n) * 2)))
+    tube = loft(pts, [0.275, 0.262, 0.225, 0.125, 0.085, 0.110], n=150, m=48, up=(0, 0, 1), mod=lambda v, u: np.full(len(u), 0.91 + 0.11 * saw((v * n) % 1)) * (1 + 0.02 * np.sin(u * 50 + np.floor(v * n) * 2)))
     tube.v[:, 1] = np.maximum(tube.v[:, 1], 0)
     a.add(tube, lambda P: P.pick(P.pick(P.pick(P.full("skin"), (P.n[:, 2] > 0.42 + 0.16 * (noise(P.p, 9) - 0.5)), "shovel"), ((P.v * n) % 1 > 0.86) | ((P.v * n) % 1 < 0.10), "ring"),
                            (noise(P.p, (16, 16, 16), 4) > 0.78) & (P.n[:, 2] < 0.3), "ring"), name="tube", rough=0.10, grain=(14, 5, 14), gloss=0.3)
@@ -80,14 +80,14 @@ def build(pose):
 
     # Neck flaps: red skin that stands off on both sides, and two small digging fins below.
     for s in (-1, 1):
-        p0 = c[18] + V(s * 0.14, 0.06, 0.05)
+        p0 = c[21] + V(s * 0.09, 0.0, 0.03)
         wide = 1.0 if (hero or s > 0) else 0.92
 
         def flap(u, v, s=s, p0=p0, wide=wide):
-            t = (u - 0.5) * 1.0 + 0.10
-            L = (0.235 + 0.030 * np.cos(u * 2 * np.pi * 3)) * (1 - 0.35 * np.abs(u * 2 - 1) ** 3) * wide
+            t = (u - 0.5) * 1.05 + (0.34 if s > 0 else 0.02)
+            L = (0.40 + 0.022 * np.cos(u * 2 * np.pi * 3)) * (1 - 0.35 * np.abs(u * 2 - 1) ** 3) * wide
             x = s * np.cos(t) * L * v
-            y = np.sin(t) * L * v * 0.95 + 0.06 * v * v + (u - 0.5) * 0.20
+            y = np.sin(t) * L * v * 0.95 + 0.06 * v * v + (u - 0.5) * 0.10
             z = -0.10 * v + 0.09 * np.sin(np.pi * v) + 0.030 * np.cos(u * 2 * np.pi * 3) * v
             return p0 + np.stack([x, y, z], -1)
         a.add(skin(flap, 50, 16), lambda P: P.pick(P.full("flap"), (np.abs((P.u * 6) % 1 - 0.5) < 0.05) & (P.v > 0.15) & (P.v < 0.88) | (P.v < 0.07), "ring"), group=f"flap{s}", gloss=0.5)
@@ -106,12 +106,12 @@ def build(pose):
     # Ring of pushed up sand that hides where it comes out.
     def heap(u, v):
         t = u * 2 * np.pi
-        r = 0.20 + v * (0.27 + 0.05 * np.sin(3 * t + 1) + 0.025 * np.sin(7 * t))
-        y = 0.15 * np.sin(np.pi * np.clip(0.30 + 0.70 * v, 0, 1)) * (1 + 0.28 * np.sin(2 * t + 0.6) + 0.12 * np.sin(5 * t))
+        r = 0.18 + v * (0.22 + 0.05 * np.sin(3 * t + 1) + 0.025 * np.sin(7 * t))
+        y = 0.12 * np.sin(np.pi * np.clip(0.30 + 0.70 * v, 0, 1)) * (1 + 0.28 * np.sin(2 * t + 0.6) + 0.12 * np.sin(5 * t))
         return np.stack([np.cos(t) * r * 0.92 + pts[0][0], y, np.sin(t) * r + pts[0][2]], -1)
     a.add(skin(heap, 90, 18, closed=True), lambda P: P.pick(P.full("shovel"), np.abs((P.v * 4.5 + 0.3 * np.sin(P.u * 37)) % 1 - 0.5) < 0.05, "skin"), rough=0.16, grain=(22, 22, 22), name="sand")
     for i in range(13):
         t = rng.uniform(0, 6.28)
-        r = rng.uniform(0.38, 0.52)
+        r = rng.uniform(0.33, 0.46)
         a.add(ball((math.cos(t) * r * 0.92 + pts[0][0], 0.035, math.sin(t) * r + pts[0][2]), rng.uniform(0.018, 0.04), n=8), "shovel", group=f"cl{i}")
     return a
