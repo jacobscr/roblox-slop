@@ -96,7 +96,7 @@ local function onStep(deltaTime: number)
 	elseif state == "Catching" then
 		wantedTurn = flatTurn(aim)
 		place = Vector3.new(numbers.catchSide * side, 6, numbers.catchBack)
-		look = Vector3.new(0, 0, -Flight.catching.ahead)
+		look = Vector3.new(0, 0, -(hull.Size.Z / 2 + Flight.catching.ahead) * 0.8)
 	else
 		local back = if FlightController.getSite() then numbers.siteBack else numbers.back
 		place = Vector3.new(0, numbers.up, back)
@@ -132,7 +132,7 @@ local function onStep(deltaTime: number)
 	camera.CFrame = CFrame.lookAt(from, target) * CFrame.new(shake)
 	camera.Focus = CFrame.new(position) -- detail and sound follow the ship
 
-	local wantedFov = if FlightController.isBoosting() and not calm then numbers.fovBoost else numbers.fov
+	local wantedFov = if state == "Catching" then numbers.catchFov elseif FlightController.isBoosting() and not calm then numbers.fovBoost else numbers.fov
 	fov = if fresh then numbers.fov else fov + (wantedFov - fov) * FlightSim.blend(numbers.fovEase, deltaTime)
 	camera.FieldOfView = fov
 	fresh = false

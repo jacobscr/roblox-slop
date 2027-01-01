@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
 local Economy = require(Shared.Config.Economy)
+local Flight = require(Shared.Config.Flight)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Treats = require(Shared.Config.Treats)
@@ -495,8 +496,9 @@ local function useModel(rig: Rig, new: AlienModels.Built, isMystery: boolean, co
 	appliedScale = -1 -- forces ScaleTo in the next pose
 	rig.highlight.OutlineColor = color
 	rig.highlight.OutlineTransparency = 0
-	rig.highlight.FillColor = DARK
-	rig.highlight.FillTransparency = if isMystery then 0.2 else 1
+	-- On the black of space a dark shape is invisible, there it is a pale one.
+	rig.highlight.FillColor = if State.isInSpace() then color:Lerp(WHITE, 0.35) else DARK
+	rig.highlight.FillTransparency = if isMystery then (if State.isInSpace() then 0.45 else 0.2) else 1
 	rig.highlight.Adornee = new.model
 	rig.glow.Color = color
 	rig.glow.Enabled = true
@@ -552,7 +554,7 @@ local function poseAlien(rig: Rig, extraHeight: number)
 	if model == nil then
 		return
 	end
-	local scale = math.clamp(size.value, 0.1, 1.6)
+	local scale = math.clamp(size.value, 0.1, 1.6) * (if State.isInSpace() then Flight.catching.grow else 1)
 	if math.abs(scale - appliedScale) > 0.01 then
 		appliedScale = scale
 		appliedEye = -1 -- eyes scale with the body

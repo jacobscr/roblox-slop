@@ -60,6 +60,11 @@ local extra: { [string]: (Player, ...any) -> any } = {
 		workspace:SetAttribute("SP_DebugTimeOffset", target - workspace:GetServerTimeNow() % 3600)
 		return true
 	end,
+	-- Moves the ship of a pilot in space the way a wormhole does; `look` is a direction.
+	warp = function(player, position, look)
+		local flight = require(game:GetService("ServerScriptService").StarPals.Services.FlightService)
+		return flight.warp(player, CFrame.lookAlong(position, look or Vector3.new(0, 0, -1)))
+	end,
 	kill = function(player)
 		player.Character:FindFirstChildOfClass("Humanoid").Health = 0
 		return true

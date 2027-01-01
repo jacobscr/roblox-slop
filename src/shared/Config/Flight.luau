@@ -139,6 +139,7 @@ return Freeze.deep({
 		maxSpeedServer = 40, -- the server sees the speed late
 		ahead = 16, -- the alien appears this far in front of the nose
 		below = 1.5,
+		grow = 1.7, -- next to a ship an alien of normal size looks lost
 		leash = 60, -- more movement during a catch ends it
 		brakeWait = 4, -- the Catch button gives up after this
 	},
@@ -158,8 +159,9 @@ return Freeze.deep({
 		fov = 70,
 		fovBoost = 80,
 		fovEase = 3.5,
-		catchBack = 19,
-		catchSide = 7,
+		catchBack = 7, -- beside the ship and past its nose: from behind, the hull hides the alien
+		catchSide = 17,
+		catchFov = 52,
 		margin = 1.2, -- distance kept from walls
 	},
 

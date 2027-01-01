@@ -76,7 +76,8 @@ def main() -> None:
                 hands = threading.Thread(target=press) if name == "flight_keys" else None
                 if hands:
                     hands.start()
-                print(studio.run(head + (PLAY / f"{name}.luau").read_text(encoding="utf-8"), "Client", 200))
+                extra = (PLAY / "space_lib.luau").read_text(encoding="utf-8") if name.startswith("space_") else ""
+                print(studio.run(head + extra + (PLAY / f"{name}.luau").read_text(encoding="utf-8"), "Client", 290))
             except (Exception, SystemExit) as problem:
                 print("BROKE", name, str(problem)[:900])
             finally:
