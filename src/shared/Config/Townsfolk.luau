@@ -1,35 +1,25 @@
 --!strict
--- The inhabitants of Bubble Meadow who walk around all day: look, prop, lines, and the timetable maths.
+-- The robots of Bubble Meadow who walk their rounds all day: look, lines, and the timetable maths.
 -- They have no quests and nothing they do is worth anything; the residents with quests are in Config/Residents.
 -- Where they are is a pure function of the server clock, so everybody sees the same walker at the same place.
 --
 -- A route is a Folder tagged "TownRoute" with the attributes
 --   Walker  id from this list
 --   Points  "x,y,z;x,y,z;..." in world studs, a closed loop in walking order
---   Acts    "wave:6;;dance:8;water:10:-90" by index: activity, seconds, optional yaw (degrees, front is -Z)
+--   Acts    "wave:6;;repair:8;scan:10:-90" by index: activity, seconds, optional yaw (degrees, front is -Z)
 -- An empty act is a corner of the path: they walk on. Lines have at most 12 words, and hints must stay true.
 
-local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
 local Conditions = require(script.Parent.Conditions)
+local Robots = require(script.Parent.Robots)
 
-export type Act = "wave" | "dance" | "water" | "sweep" | "fish" | "nap" | "look" | "chat" | "play"
-export type Prop = "can" | "balloon" | "rod" | "basket" | "drum" | "kite" | "parcel" | "broom" | "lantern"
-export type RobotLook = {
-	shell: Color3,
-	trim: Color3,
-	light: Color3, -- face and lamps
-	head: "tv" | "dome" | "bucket",
-	ears: "antenna" | "bolts" | "bunny",
-	height: number, -- studs
-}
+-- How each of them looks: client/Util/BotModel.pose.
+export type Act = "wave" | "look" | "chat" | "scan" | "repair" | "load" | "water" | "charge"
 export type WalkerDef = {
 	id: string,
 	name: string,
-	robot: RobotLook?, -- exactly one of robot and alien
-	alien: Types.Look?,
-	prop: Prop,
-	sleeper: boolean, -- spends the night at the first "nap" stop of the route; the others go on with a lantern
+	robot: Robots.Look,
+	sleeper: boolean, -- spends the night at the first "charge" stop of the route
 	start: number, -- 0..1, where in the loop somebody who never sleeps is at server time 0
 	lines: { string },
 	sleepLine: string?,
@@ -71,238 +61,87 @@ local numbers = {
 	defaultSeconds = 5, -- for an act without a number
 	maxSeconds = 120,
 	maxStops = 200,
-	minNight = 60, -- seconds in bed, otherwise the walk home starts a loop earlier
+	minNight = 60, -- seconds on the charger, otherwise the walk home starts a loop earlier
 	noticeRange = 14,
 	leaveRange = 19,
 	bubbleSeconds = 5,
 	bubblePause = 12,
-	sleepPause = 30, -- sleepers only mumble now and then
+	sleepPause = 30, -- on standby they only answer now and then
 	maxLag = 24, -- seconds behind the timetable; more, and they do not stop for a chat
 	showRange = 150,
 	hideRange = 175,
 }
 
 local ACTS: { [string]: Act } = {
-	wave = "wave", dance = "dance", water = "water", sweep = "sweep", fish = "fish",
-	nap = "nap", look = "look", chat = "chat", play = "play",
+	wave = "wave", look = "look", chat = "chat", scan = "scan", repair = "repair", load = "load", water = "water", charge = "charge",
 }
 
+-- Few, so that there are 12 to 16 robots in the whole meadow. Who works where: docs/integration/robots.md.
 local list: { WalkerDef } = {
 	{
-		id = "mimsy",
-		name = "Mimsy",
-		alien = {
-			beast = "tuftle",
-			body = "bean",
-			primary = rgb(255, 186, 156),
-			secondary = rgb(255, 240, 220),
-			accent = rgb(96, 196, 150),
-			eyes = { count = 2, size = 0.28, style = "round" },
-			extras = { "scarf", "leaf" },
-			scale = 3.6,
-			motion = "waddle",
-			cute = true,
-		},
-		prop = "can",
-		sleeper = true,
-		start = 0,
-		lines = {
-			"One sip for you, one sip for me. Oops!",
-			"Brush past the flowers. They always nod back!",
-			"Psst! A tunnel runs right through the mushroom mountain.",
-			"I water the signposts too. They never grow. Strange!",
-		},
-		sleepLine = "Zzz... grow, little signpost... zzz...",
-	},
-	{
-		id = "finnegan",
-		name = "Finnegan",
-		alien = {
-			beast = "wadlo",
-			body = "drop",
-			primary = rgb(64, 160, 168),
-			secondary = rgb(232, 246, 226),
-			accent = rgb(255, 150, 104),
-			eyes = { count = 2, size = 0.27, style = "round" },
-			extras = { "scarf", "ears" },
-			scale = 3.5,
-			motion = "waddle",
-			cute = true,
-		},
-		prop = "rod",
-		sleeper = true,
-		start = 0,
-		lines = {
-			"I caught a boot today. It has a lovely smile!",
-			"Something hums behind the big waterfall. Go and look!",
-			"The lake lies deep in an old crater. Mind the edge!",
-			"The secret is patience. And snacks. Mostly snacks.",
-		},
-		sleepLine = "Zzz... biggest boot ever... zzz...",
-	},
-	{
-		id = "crumbs",
-		name = "Crumbs",
-		alien = {
-			beast = "lillop",
-			body = "bean",
-			primary = rgb(238, 128, 112),
-			secondary = rgb(255, 232, 206),
-			accent = rgb(112, 178, 236),
-			eyes = { count = 2, size = 0.29, style = "sparkle" },
-			extras = { "scarf" }, -- a bean with only a scarf also gets a knitted hat
-			scale = 3.4,
-			motion = "bounce",
-			cute = true,
-		},
-		prop = "basket",
-		sleeper = true,
-		start = 0,
-		lines = {
-			"Fresh berry buns! Well... I ate them. Sorry!",
-			"Five golden capsules hide here every single day!",
-			"Best picnic spot? The high crest in the south west.",
-			"Star shower! Run to the glowing circles, quick!",
-		},
-		sleepLine = "Zzz... just one more bun... zzz...",
-	},
-	{
-		id = "bongo",
-		name = "Bongo",
-		alien = {
-			beast = "blibbo",
-			body = "blob",
-			primary = rgb(226, 96, 150),
-			secondary = rgb(255, 220, 232),
-			accent = rgb(120, 226, 214),
-			eyes = { count = 2, size = 0.3, style = "sparkle" },
-			extras = { "spots", "ears" },
-			scale = 3.3,
-			motion = "bounce",
-			cute = true,
-		},
-		prop = "drum",
-		sleeper = true,
-		start = 0,
-		lines = {
-			"Boom, boom, tock! The mushrooms love that one.",
-			"Drum on anything you like. The mountain drums back!",
-			"The path winds all the way up the mushroom mountain!",
-			"At night a shy guest visits the Mushroom Ring.",
-		},
-		sleepLine = "Zzz... boom... zzz... tock...",
-	},
-	{
-		id = "taffy",
-		name = "Taffy",
-		alien = {
-			beast = "pearlo",
-			body = "blob",
-			primary = rgb(184, 146, 244),
-			secondary = rgb(244, 230, 255),
-			accent = rgb(255, 140, 176),
-			eyes = { count = 2, size = 0.31, style = "round" },
-			extras = { "antenna", "tail" },
-			scale = 3,
-			motion = "bounce",
-			cute = true,
-		},
-		prop = "balloon",
-		sleeper = false,
-		start = 0.1,
-		lines = {
-			"My balloon wants to fly. I told it: after lunch!",
-			"There is a real nest on top of the big tree!",
-			"Steps wind around the big trunk, higher and higher. Wheee!",
-			"My balloon saw the whole valley. Now it never stops talking!",
-		},
-	},
-	{
-		id = "zephy",
-		name = "Zephy",
-		alien = {
-			beast = "hummbo",
-			body = "puff",
-			primary = rgb(140, 206, 250),
-			secondary = rgb(255, 255, 255),
-			accent = rgb(255, 176, 132),
-			eyes = { count = 2, size = 0.27, style = "sparkle" },
-			extras = { "wings", "scarf" },
-			scale = 3.2,
-			motion = "float",
-			cute = true,
-		},
-		prop = "kite",
-		sleeper = false,
-		start = 0.5,
-		lines = {
-			"The wind says hello. It also says: nice shoes!",
-			"Up on the crest the wind never sleeps. Listen!",
-			"Run along the crest path. The wind pushes you!",
-			"My kite once reached the clouds. It came back damp.",
-		},
-	},
-	{
-		id = "dash",
+		id = "dash", -- the long round through all quarters, against the direction of the tram
 		name = "Dash",
-		robot = {
-			shell = rgb(255, 138, 112),
-			trim = rgb(255, 238, 214),
-			light = rgb(150, 240, 226),
-			head = "tv",
-			ears = "antenna",
-			height = 4.6,
-		},
-		prop = "parcel",
+		robot = Robots.look("courier", 2, 0.5),
 		sleeper = false,
 		start = 0.35,
 		lines = {
-			"Parcel for... the big tree? How do I ring?",
-			"Beep! The bubble tram stops at the lake, falls and forest.",
-			"I walk the whole round trip. Twice before breakfast!",
-			"Do not shake! It giggles when you shake it.",
+			"Parcel for the big tree. It has no doorbell.",
+			"The tram stops at the lake, the falls and the forest.",
+			"One round, all quarters. I stopped counting the rounds.",
+			"The bridges carry the tram. They will carry you.",
 		},
 	},
 	{
-		id = "dusty",
-		name = "Dusty",
-		robot = {
-			shell = rgb(104, 178, 236),
-			trim = rgb(255, 164, 188),
-			light = rgb(255, 240, 200),
-			head = "bucket",
-			ears = "bunny",
-			height = 4.2,
-		},
-		prop = "broom",
+		id = "taffy", -- freight of the landing field to the market
+		name = "Tare",
+		robot = Robots.look("carrier", 1, 0.45),
 		sleeper = false,
-		start = 0.7,
+		start = 0.1,
 		lines = {
-			"Sweep, sweep! Who drops all this stardust here?",
-			"I found a golden capsule once. Behind a bush!",
-			"Puddles are just floors that need a hug.",
-			"The big tree snores. I sweep on tiptoe there.",
+			"Freight for the market. Please keep left.",
+			"Every crate is weighed twice. I trust nobody.",
+			"Visitors land beside your rocket. They bring more crates.",
+			"Empty on the way back. My favorite weight.",
 		},
 	},
 	{
-		id = "wick",
-		name = "Wick",
-		robot = {
-			shell = rgb(158, 122, 226),
-			trim = rgb(96, 78, 164),
-			light = rgb(255, 206, 170),
-			head = "dome",
-			ears = "bolts",
-			height = 5,
+		id = "dusty", -- port workshop, tram stops, wind wheel
+		name = "Spanner",
+		robot = Robots.look("mechanic", 1, 0.7),
+		sleeper = true,
+		start = 0,
+		lines = {
+			"Tram stop checked. It still stops.",
+			"The wind wheel squeaks. I am on my way.",
+			"Steam launchers are safe. I tested them on myself.",
+			"If it moves, I oiled it.",
 		},
-		prop = "lantern",
+		sleepLine = "Charging. Back to work at dawn.",
+	},
+	{
+		id = "zephy", -- crest of the terraces and its lookouts
+		name = "Datum",
+		robot = Robots.look("surveyor", 3, 0.6),
+		sleeper = false,
+		start = 0.5,
+		lines = {
+			"The crest is where it was yesterday. Good.",
+			"Some paths up here push you along. Measured it.",
+			"From the crest you see the whole valley. I checked.",
+			"Five golden capsules are hidden here every day.",
+		},
+	},
+	{
+		id = "wick", -- landing field
+		name = "Beacon",
+		robot = Robots.look("marshal", 1, 0.35),
 		sleeper = false,
 		start = 0.05,
 		lines = {
-			"A light for you. The dark is only shy!",
-			"Behind the waterfall it glows. I did not put that there.",
-			"Some aliens only come out at night. Stay a while!",
-			"The climb beside the falls is steep. The view is better!",
+			"Visitors use the far stand. Yours is the near one.",
+			"Please do not stand under a landing rocket.",
+			"Clear skies. I have a lamp for the other kind.",
+			"Some aliens only come out at night. Stay a while.",
 		},
 	},
 }
@@ -366,7 +205,7 @@ local function plan(stops: { Stop }, sleeper: boolean, start: number): Route?
 	local hasBed = false
 	if sleeper then
 		for index, stop in stops do
-			if stop.act == "nap" then
+			if stop.act == "charge" then
 				first, hasBed = index, true
 				break
 			end

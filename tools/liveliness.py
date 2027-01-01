@@ -5,8 +5,10 @@
   python tools/liveliness.py paths      every 40 studs along the paths instead of the grid
   python tools/liveliness.py --write    also writes the table into docs/testergebnisse.md
 
-A point is fine with 5 living beings in sight within 70 studs, 8 other moving things in sight and something that
-answers to the player within 30 studs.
+A point is fine with 8 moving things of at least 3 kinds within 70 studs and something that answers to the player within
+30 studs. Kinds: fauna (critters, birds, butterflies, fish), particles (emitters that are on), nature (plants that sway,
+windmills, bubbles, water), traffic and robots. There is no minimum of animals: none that can be caught runs around
+(docs/KONZEPT.md, "Leben ohne frei laufende Fangtiere").
 """
 
 import json
@@ -17,7 +19,8 @@ import time
 from server_plan import CLEAN, HELPERS, PROFILE, warnings
 from sync import ROOT, Studio, push, read
 
-STEP, WAIT, CHUNK = 60, 6, 12  # seconds: the animals appear one after the other
+STEP, WAIT, CHUNK = 60, 6, 12  # seconds: swarms and robots appear one after the other
+KINDS = {"fauna": "Kleintiere", "particles": "Partikel", "nature": "Natur", "traffic": "Verkehr", "robots": "Roboter"}
 MARK = ("<!-- liveliness -->", "<!-- /liveliness -->")
 # Grid points on which a player can walk, from the built world. The plan is Meadow3Plan.
 WALKABLE = """
@@ -73,10 +76,11 @@ def district(x: float, z: float) -> str:
 
 def problems(p: dict) -> list:
     found = []
-    if p["livingSeen"] < 5:
-        found.append(f"{p['livingSeen']} Lebewesen (nah {p['living']})")
-    if p["movingSeen"] < 8:
-        found.append(f"{p['movingSeen']} bewegt (nah {p['moving']})")
+    total, kinds = sum(p["near"].values()), [k for k in KINDS if p["near"][k]]
+    if total < 8:
+        found.append(f"{total} bewegt (in Sicht {sum(p['seen'].values())})")
+    if len(kinds) < 3:
+        found.append(f"nur {', '.join(KINDS[k] for k in kinds) or 'nichts'}")
     if p["answer"] > 30:
         found.append(f"{p['answer']} Studs bis {p['kind']}")
     return found
@@ -109,25 +113,26 @@ def main() -> None:
         print(studio.run(CLEAN))
         studio.close()
 
-    text = [f"{len(points)} Prüfpunkte ({mode}), Regel: 5 Lebewesen in Sicht (70 Studs), 8 bewegte Dinge in Sicht, 30 Studs bis zur nächsten Reaktion.",
+    text = [f"{len(points)} Prüfpunkte ({mode}), Regel: 8 bewegte Dinge aus 3 Arten in 70 Studs, 30 Studs bis zur nächsten Reaktion.",
             f"Mitgezählt, obwohl dort Fels, ein Baum oder ein Haus steht: {len(buried)} ({', '.join(f'{x}, {z}' for x, z in buried)}).", ""]
-    text += ["| Viertel | Punkte | erfüllt | Lebewesen (Mittel, min) | Bewegtes (Mittel, min) | weitester Weg zu einer Reaktion |", "|---|---|---|---|---|---|"]
+    text += [f"| Viertel | Punkte | erfüllt | bewegt (Mittel, min) | davon in Sicht | {' | '.join(KINDS.values())} | weitester Weg zu einer Reaktion |", "|---" * (6 + len(KINDS)) + "|"]
     groups = {}
     for p in points:
         groups.setdefault(district(p["x"], p["z"]), []).append(p)
     for name, group in sorted(groups.items()):
-        living, moving = [p["livingSeen"] for p in group], [p["movingSeen"] for p in group]
+        near, seen = [sum(p["near"].values()) for p in group], [sum(p["seen"].values()) for p in group]
+        parts = " | ".join(f"{sum(p['near'][k] for p in group) / len(group):.1f}" for k in KINDS)
         good = sum(not problems(p) for p in group)
         text.append(
-            f"| {name} | {len(group)} | {good} | {sum(living) / len(living):.1f}, {min(living)} "
-            f"| {sum(moving) / len(moving):.1f}, {min(moving)} | {max(p['answer'] for p in group):.0f} |"
+            f"| {name} | {len(group)} | {good} | {sum(near) / len(near):.1f}, {min(near)} "
+            f"| {sum(seen) / len(seen):.1f} | {parts} | {max(p['answer'] for p in group):.0f} |"
         )
     names = sorted({name for cost in costs for name in cost})
     average = {n: sum(c[n]["average"] for c in costs) / len(costs) for n in names}
     worst = {n: max(c[n]["worst"] for c in costs) for n in names}
     text += ["", "Skriptzeit je Bild am PC: " + ", ".join(f"{n} {average[n]:.2f} ms (Spitze {worst[n]:.1f})" for n in names)
              + f". **Zusammen {sum(average.values()):.2f} ms** (Grenze 4 ms)."]
-    text += ["", f"Beim Messen: {min(p['rate'] for p in points)} bis {max(p['rate'] for p in points)} Bilder/s, {min(p['out'] for p in points)} bis {max(p['out'] for p in points)} Lebewesen geladen."]
+    text += ["", f"Beim Messen: {min(p['rate'] for p in points)} bis {max(p['rate'] for p in points)} Bilder/s, {min(p['out'] for p in points)} bis {max(p['out'] for p in points)} Roboter geladen."]
     bad = [p for p in points if problems(p)]
     inside = {tuple(b) for b in buried}
     text += ["", "Unter der Regel: " + ("nichts." if not bad else "")]

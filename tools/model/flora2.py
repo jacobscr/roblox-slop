@@ -465,15 +465,24 @@ def tree_rust_young():
         a = i / 5 * TAU + rng.uniform(-0.3, 0.3)
         out = polar(a)
         wood.append(limb([(out.x * 0.2, out.y * 0.2, 1.0 + 0.25 * (i % 3), 0.2), (out.x * 0.95, out.y * 0.95, 0.5, 0.17), (out.x * 1.7, out.y * 1.7, -0.6, 0.1)], sides=6, steps=3, lobes=2))
-    trunk = k.fuse(wood, voxel=0.08, triangles=380, smooth=1, name="Wood")
-    barked(trunk, 19, moss=0.1, reach=1)
+    fronds = []
     for i in range(9):
         a = i * 2.4 + rng.uniform(-0.2, 0.2)
         size = 7.6 * rng.uniform(0.8, 1.08) * (0.8 if i > 6 else 1)
         lean = 0.12 + 0.5 * i / 9
         out = polar(a)
-        points = [(0, 0, 0), out * size * lean * 0.3 + UP * size * 0.4, out * size * lean * 0.75 + UP * size * (0.86 - 0.25 * lean), out * size * (lean * 1.15 + 0.12) + UP * size * (0.98 - 0.55 * lean), out * size * (lean * 1.3 + 0.2) + UP * size * (0.86 - 0.8 * lean)]
-        frond(leaves, (0.1, 0, 2.5), points, 1.35, 13, RUST if i > 3 else (C["moss"], C["olive"], mix(C["olive"], C["rust"], 0.6)), mix(C["rust"], C["bark_dark"], 0.5), wide=0.45, hang=0.25, thick=0.08, first=0.26)
+        # neck: every frond has its own stalk, thick as a wrist, its sheath sits on the stub, inner ones higher than outer ones
+        foot = out * (0.16 + 0.34 * i / 9) + UP * (0.3 - 0.75 * i / 9)
+        points = [foot, out * (size * lean * 0.3 + 0.12) + UP * size * 0.4, out * size * lean * 0.75 + UP * size * (0.86 - 0.25 * lean), out * size * (lean * 1.15 + 0.12) + UP * size * (0.98 - 0.55 * lean), out * size * (lean * 1.3 + 0.2) + UP * size * (0.86 - 0.8 * lean)]
+        fronds.append((points, RUST if i > 3 else (C["moss"], C["olive"], mix(C["olive"], C["rust"], 0.6))))
+        line = k.curve(points, 8)
+        stalk = [Vector((0.1, 0, 2.5)) + line[n] for n in (0, 3, 6)]
+        low = stalk[0] - UP * 0.5 + out * 0.03
+        wood.append(limb([(low.x, low.y, low.z, 0.2), (*stalk[0], 0.25), (*stalk[1], 0.17), (*stalk[2], 0.09)], sides=6, steps=2, lobes=2))
+    trunk = k.fuse(wood, voxel=0.08, triangles=405, smooth=1, name="Wood")
+    barked(trunk, 19, moss=0.1, reach=1)
+    for points, tones in fronds:
+        frond(leaves, (0.1, 0, 2.5), points, 1.35, 13, tones, mix(C["rust"], C["bark_dark"], 0.5), wide=0.45, hang=0.25, thick=0.1, first=0.26)
     for a in (0.5, 2.3, 3.7, 5.4):
         out = polar(a)
         frond(leaves, (0.1, 0, 2.4), [(0, 0, 0), out * 0.8 + UP * 0.2, out * 1.25 - UP * 0.9, out * 1.3 - UP * 2.1], 1.05, 6, (C["bark_dark"], C["bark"], C["canvas"]), C["bark_dark"], wide=0.34, hang=0.55, thick=0.05)

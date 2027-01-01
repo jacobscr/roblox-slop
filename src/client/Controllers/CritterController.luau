@@ -115,6 +115,7 @@ local function takeParts(kind: string, seed: number): { Part }
 			table.insert(parts, part)
 		end
 		parts[1]:AddTag("SP_Moving") -- counted by tools/liveliness.py
+		parts[1]:SetAttribute("Counts", "fauna")
 	end
 	local colors = Critters.kinds[kind].colors
 	local color = colors[seed % #colors + 1]
@@ -342,6 +343,7 @@ local function updateFlock(now: number)
 				flockParts[number] = part
 				if number % 2 == 1 then
 					part:AddTag("SP_Moving")
+					part:SetAttribute("Counts", "fauna")
 				end
 			end
 			part.CFrame = HIDDEN

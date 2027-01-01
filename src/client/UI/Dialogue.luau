@@ -215,17 +215,11 @@ local function show(info: Info)
 	current = info
 
 	local def = Residents.byId[info.id]
-	local look = if def then def.alien else nil
-	v.portrait.frame.Visible = look ~= nil
-	v.pip.root.Visible = look == nil
-	if look and pictured ~= info.id then
-		pictured = info.id
-		task.spawn(v.portrait.showLook, look) -- may wait for the model the first time
+	if def and pictured ~= info.id then
+		pictured = if v.portrait.showRobot(def.robot) then info.id else ""
 	end
-	local robot = if def then def.robot else nil
-	if robot then
-		v.pip.setColors(robot.shell, robot.trim, robot.light)
-	end
+	v.portrait.frame.Visible = pictured == info.id
+	v.pip.root.Visible = pictured ~= info.id -- stands in when there are no models
 	v.name.Text = info.name
 	local open = info.view == "offer" or info.view == "ready"
 	-- While a quest is running the bar tells how far it is, so the words can help instead.

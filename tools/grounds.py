@@ -2,7 +2,8 @@
 
     python tools/placement.py export            first: the ground, the ways and everything that stands there
     python tools/grounds.py fields OUT          the fields the plan is made from (walkable, damp, shade, under rock), as pictures
-    python tools/grounds.py plan [PICTURE]      grows every ground of SEEDS, writes world/MeadowGrounds.luau and the map
+    python tools/grounds.py plan [PICTURE]      grows every ground of SEEDS, prints its numbers and draws the map
+    python tools/grounds.py write               the same, and writes world/MeadowGrounds.luau
     python tools/grounds.py check               number, share, longest way without one, nothing on ways, buildings, landing fields
 
 One cell = 2 studs. A ground starts at its seed and takes the cheapest neighbours first: cheap is what fits its cover (tall grass in
@@ -81,7 +82,8 @@ class Land:
         level = g.water
         top = np.where(level.max(1) > 0.3, P.BOTTOM + P.VOXEL * (level.shape[1] - np.argmax(level[:, ::-1] > 0.3, 1)), -999.0)
         i = ((AXIS + P.HALF) // P.VOXEL).astype(int)
-        self.depth = np.maximum(top[np.ix_(i, i)] - self.h - 1.2, 0)
+        self.surface = top[np.ix_(i, i)] - 1.2
+        self.depth = np.maximum(self.surface - self.h, 0)
         self.depth[self.depth > 90] = 0  # water of a cave below
         self.wet = self.depth > 0.3
         self.land = self.h > -60
@@ -366,7 +368,11 @@ def plan(land):
                 taken |= grow(mask, 4)
             else:
                 water_taken |= mask
-            out[name] = (row, points, float(land.h[mask].min()), float(land.h[mask].max()), mask)
+            low, high = float(land.h[mask].min()), float(land.h[mask].max())
+            if water:  # the height counts where the bait lands: from the bed to the surface
+                real = mask & land.wet
+                low, high = float(np.percentile(land.h[real], 1)), float(np.percentile(land.surface[real], 99)) + 0.5
+            out[name] = (row, points, low, high, mask)
     for row in CAVE_SEEDS:
         name, _, _, _, (x, z, r, floor), _ = row
         rng = np.random.default_rng(int(abs(x)) + 5)
@@ -458,6 +464,37 @@ def draw(land, out, path):
     sheet.save(path, quality=88)
 
 
+PRIORITY = {"lake_west": 2, "lake_north": 2}  # the bays before the open lake
+
+
+def write(out):
+    """world/MeadowGrounds.luau: the areas in coordinates of the site. Rule, growth and check all read this one file."""
+    lines = [
+        "--!strict",
+        "-- Written by tools/grounds.py write. Do not edit by hand: change the seeds there.",
+        "-- Catch grounds of Bubble Meadow (docs/KONZEPT.md, section 14). outline = x, z, x, z ... in studs from the middle of the site.",
+        "",
+        "export type Area = { id: string, title: string, habitat: string, cover: string, low: number, high: number, priority: number, outline: { number } }",
+        "",
+        "return {",
+    ]
+    for name, (row, points, low, high, _) in out.items():
+        corners = ", ".join(f"{v:g}" for v in np.round(points, 1).ravel())
+        lines.append(f'\t{{ id = "{name}", title = "{row[1]}", habitat = "{row[2]}", cover = "{row[3]}", low = {low:.1f}, high = {high:.1f}, priority = {PRIORITY.get(name, 0)}, outline = {{ {corners} }} }},')
+    lines.append("} :: { Area }")
+    P.Path(__file__).resolve().parent.parent.joinpath("world", "MeadowGrounds.luau").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def read():
+    """The same table back from the file, so that the check measures what the game really uses."""
+    text = P.Path(__file__).resolve().parent.parent.joinpath("world", "MeadowGrounds.luau").read_text(encoding="utf-8")
+    out = {}
+    for m in re.finditer(r'id = "(\w+)", title = "([^"]+)", habitat = "(\w+)", cover = "(\w+)", low = ([-\d.]+), high = ([-\d.]+), priority = \d+, outline = \{ ([^}]+) \}', text):
+        points = np.array([float(v) for v in m[7].split(",")]).reshape(-1, 2)
+        out[m[1]] = ((m[1], m[2], m[3], m[4]), points, float(m[5]), float(m[6]), fill(points))
+    return out
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     land = Land()
@@ -468,14 +505,16 @@ def main():
             image, _ = picture(land, None, [(mask, colour, 0.8)], 1)
             image.save(f"{sys.argv[2]}/field_{name}.png")
 
-    if sys.argv[1] == "plan":
-        out = plan(land)
+    if sys.argv[1] in ("plan", "write", "check"):
+        out = read() if sys.argv[1] == "check" else plan(land)
+        if sys.argv[1] == "write":
+            write(out)
         rows, words, _ = measure(land, out)
         for row in rows:
             print("{:16} {:7} {:6} {:6} sq  {:3} x {:3}  y {} to {}  {} corners".format(*row))
         print("\n".join(words))
         if len(sys.argv) > 2:
-            draw(land, out, sys.argv[2])
+            draw(land, out, [a for a in sys.argv[2:] if a[:2] != "--"][0])
 
 
 if __name__ == "__main__":

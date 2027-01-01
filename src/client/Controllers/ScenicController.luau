@@ -466,6 +466,7 @@ local function takeRig(kind: string, shown: number): Rig
 	end
 	if kind ~= "splash" then
 		ready.parts[1]:AddTag(COUNT_TAG)
+		ready.parts[1]:SetAttribute("Counts", if kind == "bubble" or kind == "petal" then "nature" else "fauna")
 	end
 	return ready
 end

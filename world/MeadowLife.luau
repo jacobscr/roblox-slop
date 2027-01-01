@@ -1,9 +1,10 @@
 --!strict
--- Bubble Meadow, everything that lives: markers for wild aliens, residents, shards, capsules, sightings, meteors,
+-- Bubble Meadow, everything that lives: markers for wild aliens (off: Config/Life), residents, shards, capsules, sightings, meteors,
 -- fast paths and the marks of hidden spots (docs/integration/meadow3.md, chapter 7).
 -- Markers are invisible and never block; the services and controllers read their tags and attributes.
 
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Kit = require(script.Parent.Kit)
@@ -12,6 +13,7 @@ local Place = require(script.Parent.Place)
 local Wilds = require(script.Parent.MeadowWilds)
 local Toys = require(script.Parent.MeadowToys)
 local Plan = require(script.Parent.Meadow3Plan)
+local Switches = (require :: any)(ReplicatedStorage.StarPals.Shared.Config.Life:Clone()) -- a clone: fresh in every build
 
 type Context = Kit.Context
 
@@ -225,12 +227,12 @@ local METEORS = {
 -- Residents of Config/Residents. The model is built by the client; the front looks where they are busy.
 type Home = { id: string, x: number, y: number, z: number, yaw: number, under: boolean? } -- under: something is over them
 local RESIDENTS: { Home } = {
-	{ id = "dot", x = 10, y = 3.8, z = 66, yaw = -40 },
-	{ id = "sprinkles", x = -78, y = 5, z = 186, yaw = -30 },
-	{ id = "captain_gill", x = 227, y = -25, z = 14, yaw = 60 },
-	{ id = "snorri", x = -36, y = 26.5, z = -226, yaw = -140 },
-	{ id = "professor_cap", x = -240, y = 96, z = -30, yaw = 120 },
-	{ id = "echo", x = 190, y = -25.2, z = -204, yaw = -120, under = true },
+	{ id = "dot", x = 47.3, y = 6.1, z = 108, yaw = 0 }, -- keeper of the eastern stall with the wooden counter
+	{ id = "sprinkles", x = 28.2, y = 2.7, z = 66.8, yaw = 180 }, -- in front of trial_beds, the spray over the sprouts
+	{ id = "captain_gill", x = 227, y = -25, z = 14, yaw = 60 }, -- shore of the lake
+	{ id = "snorri", x = -23.5, y = 42, z = -256.2, yaw = 160 }, -- beside the hide on the forest road, where his freight went missing
+	{ id = "professor_cap", x = -240, y = 96, z = -30, yaw = 120 }, -- hilltop, beside the spyglass
+	{ id = "echo", x = 190, y = -25.2, z = -204, yaw = -120, under = true }, -- catch spot in the grotto
 }
 
 local PILLOWS = { { x = -106, z = -249 }, { x = -87, z = -213 }, { x = 37, z = -271 } }
@@ -331,7 +333,7 @@ end
 local function buildPillows(context: Context, parent: Folder)
 	for index, place in PILLOWS do
 		local at = Place.stand(context, "crate_case", place.x, place.z, index * 109)
-		local model = Place.model(context, parent, "crate_case", at, { solid = false }).model -- Snorri's bedding, packed for the trip
+		local model = Place.model(context, parent, "crate_case", at, { solid = false }).model -- what Pallet lost on the way
 		model.Name = "Pillow_0" .. index
 		model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 		model:SetAttribute("QuestId", "snorri_pillow")
@@ -340,15 +342,13 @@ local function buildPillows(context: Context, parent: Folder)
 	end
 end
 
-function Life.build(context: Context, parent: Instance)
-	local folder = Kit.folder(parent, "Life")
-	local wild = Kit.folder(folder, "Wild")
+local function wildZones(context: Context, parent: Instance)
 	for _, zone in WILD do
 		if not isReady(zone.needs) then
 			continue
 		end
 		local at = if zone.act == "swim" then context.origin + v3(zone.x, zone.y :: number, zone.z) else groundAt(context, zone.x, zone.z, zone.y, zone.on)
-		local part = marker(wild, "WildZone", zone.id, CFrame.new(at))
+		local part = marker(parent, "WildZone", zone.id, CFrame.new(at))
 		part:SetAttribute("Act", zone.act)
 		part:SetAttribute("Radius", zone.radius)
 		part:SetAttribute("Count", zone.count)
@@ -365,13 +365,21 @@ function Life.build(context: Context, parent: Instance)
 			table.insert(way, string.format("%.1f,%.1f,%.1f", context.origin.X + point.X, context.origin.Y + point.Y + 0.4, context.origin.Z + point.Z))
 		end
 		local middle = slide.points[3]
-		local part = marker(wild, "WildZone", `Sliders_0{index}`, CFrame.new(context.origin + middle))
+		local part = marker(parent, "WildZone", `Sliders_0{index}`, CFrame.new(context.origin + middle))
 		part:SetAttribute("Act", "path")
 		part:SetAttribute("Path", table.concat(way, ";"))
 		part:SetAttribute("Radius", 24)
 		part:SetAttribute("Count", 3)
 		part:SetAttribute("Speed", 17)
 		part:SetAttribute("Species", ({ "blibbo, tuftle", "wadlo, lillop", "blumsy, tuftle", "tuftle, blumsy" })[index])
+	end
+end
+
+function Life.build(context: Context, parent: Instance)
+	local folder = Kit.folder(parent, "Life")
+	local wild = Kit.folder(folder, "Wild")
+	if Switches.wildAliens then
+		wildZones(context, wild)
 	end
 	local shards = Kit.folder(folder, "Shards")
 	for index, point in SHARDS do

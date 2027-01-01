@@ -748,6 +748,50 @@ local MOVING = {
 	star_shard = { "stone", "glow" }, golden_capsule = { "metal", "glass", "glow" },
 }
 
+local ROBOTS = { "carrier", "surveyor", "gardener", "mechanic", "trader", "marshal", "warden", "courier" }
+local ROBOT_PIECES = { "metal", "paint", "metal_head", "glow_head", "leg_l", "leg_r", "wheel" }
+-- Attribute = anchors of world/anchors/robots.json, the first one that is there. Studs, the robot stands at the origin.
+local ROBOT_POINTS = {
+	HeadAxis = { "head_axis" }, HipL = { "hip_l" }, HipR = { "hip_r" }, Axle = { "axle" }, Hand = { "hand" }, Top = { "top" },
+	Tool = { "spray", "torch" }, -- where water and sparks come out
+}
+
+-- Templates of the robots for client/Util/BotModel: Assets.Bots.<kind>. A kind whose meshes are not in stock is left out.
+local function robots(assets: Instance)
+	local old = assets:FindFirstChild("Bots")
+	if old then
+		old:Destroy()
+	end
+	local folder = Kit.folder(assets, "Bots")
+	local facts = require(script.Parent.ModelFacts) :: any
+	for _, kind in ROBOTS do
+		local about = facts["bot_" .. kind]
+		if about == nil or not Models.has(`bot_{kind}_metal`) then
+			warn(`[StarPals] no model of the robot '{kind}'`)
+			continue
+		end
+		local template = Kit.folder(folder, kind)
+		for _, piece in ROBOT_PIECES do
+			local name = `bot_{kind}_{piece}`
+			local source = Models.original(name)
+			if source then
+				Models.put(template, name, CFrame.identity, 1, { material = source.Material }).Name = piece
+			end
+		end
+		for attribute, names in ROBOT_POINTS do
+			for _, name in names do
+				local anchor = about.anchors[name]
+				if anchor then
+					template:SetAttribute(attribute, v3(anchor.at[1], anchor.at[2], anchor.at[3]))
+					break
+				end
+			end
+		end
+		local top = template:GetAttribute("Top")
+		template:SetAttribute("Height", if typeof(top) == "Vector3" then top.Y else about.size[2])
+	end
+end
+
 function Site.quarters(context: any, options: any)
 	for _, name in { "BL-03", "Far", "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
 		local old = context.container:FindFirstChild(name)
@@ -778,6 +822,7 @@ function Site.quarters(context: any, options: any)
 		Models.put(bot, piece, CFrame.identity, 1, { material = if name == "HeadEye" then Enum.Material.Neon else Enum.Material.SmoothPlastic }).Name = name
 	end
 	bot.Parent = ReplicatedStorage.StarPals.Assets
+	robots(ReplicatedStorage.StarPals.Assets)
 	-- What the client moves itself (Util/Stock).
 	local moved = ReplicatedStorage.StarPals.Assets:FindFirstChild("Moving")
 	if moved then

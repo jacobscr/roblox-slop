@@ -3,6 +3,7 @@
   blender -b --factory-startup --python tools/model/far.py -- grow PLAN.json     writes down how every tree of flora2.py grew
   blender -b --factory-startup --python tools/model/far.py -- lighter OUT        bush_broad, bush_dry, bush_cane with fewer triangles
   python tools/model/far.py make PLAN.json MODELS OUT [name ...]                 builds <name>_far_leaves and <name>_far_wood
+  blender -b --factory-startup --python tools/model/far.py -- trunks MODELS OUT [name ...]   <name>_far_wood again, from the near trunk itself (TRUNKS): after `make`
   python tools/model/far.py walls MODELS OUT CELL CLOSE name ...                 clean skin <name>_far_rock for leaner.py (angle 25);
                                                    used: cliff_wide 0.4 5, cliff_tall and cliff_narrow 0.7 1
 
@@ -67,6 +68,55 @@ def grow(target):
         plan[name] = list(notes)
         print("GROWN", name, len(notes))
     Path(target).write_text(json.dumps(plan))
+
+
+def trunks(models, out, *names):
+    """The near trunk without its twigs, brought down by collapsing edges: swells, bent arms and the flare of the roots stay, which
+    tubes of four sides cannot show."""
+    import bpy
+    import bmesh
+
+    for name in names or TRUNKS:
+        budget, tone, kind = *TRUNKS[name], "_stalk" if name == "giant" else "_wood"
+        path = Path(models) / f"{name}{kind}.json"
+        data = json.loads(path.read_text())
+        bm = bmesh.new()
+        dots = [bm.verts.new((-x, z, y)) for x, y, z in data["v"]]
+        for face in data["f"]:
+            try:
+                bm.faces.new([dots[i] for i in face[:3]])
+            except ValueError:
+                pass
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.004)
+        todo, lumps = set(bm.verts), []
+        while todo:
+            lump, edge = set(), [todo.pop()]
+            while edge:
+                v = edge.pop()
+                lump.add(v)
+                for e in v.link_edges:
+                    o = e.other_vert(v)
+                    if o in todo:
+                        todo.discard(o)
+                        edge.append(o)
+            lumps.append(lump)
+        area = lambda lump: sum(g.calc_area() for g in {g for v in lump for g in v.link_faces})
+        most = max(area(l) for l in lumps)
+        bmesh.ops.delete(bm, geom=[v for l in lumps if area(l) < most * 0.12 for v in l], context="VERTS")
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.collection.objects.link(ob)
+        bpy.context.view_layer.objects.active = ob
+        m = ob.modifiers.new("Less", "DECIMATE")
+        m.ratio = budget / len(me.polygons)
+        bpy.ops.object.modifier_apply(modifier=m.name)
+        near, mesh = Near(path), Mesh()
+        me = ob.data
+        spots, ups = [np.array(v.co) for v in me.vertices], [np.array(v.normal) for v in me.vertices]
+        mesh.add(spots, [near.color(p, 3 if name == "giant" else 20) * tone for p in spots], ups, [tuple(p.vertices) for p in me.polygons])
+        print("TRUNK", name, mesh.write(Path(out) / f"{name}_far_wood.json"))
 
 
 def lighter(out):
@@ -306,6 +356,71 @@ def fans(mesh, near, notes, budget, tone, wide):
         mesh.add(points, [near.color(q, 10) * tone for q in points], normals, faces)
 
 
+def storeys(mesh, near, notes, budget, tone, high):
+    """Leaf storeys, each one star: its tips are those of the twigs, the notches between them stand against them in height (times `high`),
+    so that the storey is closed from above and has the thickness of the near one from the side. Two triangles a twig, the
+    longest twigs get a second tip until the budget is used up."""
+    stars = []
+    for note in notes:
+        at = np.array(note["at"])
+        rays = []
+        for part in note.get("parts") or np.split(np.array(note["dots"]), note["twigs"]):
+            d = part - at
+            r = np.hypot(d[:, 0], d[:, 1])
+            out = part[:, :2].mean(0) - at[:2]
+            rays.append((math.atan2(out[1], out[0]), part, part[r.argmax()], float(r.max())))
+        stars.append((at, note["reach"], sorted(rays, key=lambda x: x[0])))
+    spare = budget - 2 * sum(len(s[2]) for s in stars)
+    double = {id(ray[1]) for ray in sorted((ray for s in stars for ray in s[2]), key=lambda ray: -ray[3])[: max(spare // 2, 0)]}
+    for index, (at, reach, rays) in enumerate(stars):
+        points, tips = [at + (0, 0, 0.12)], []
+        for i, (a, part, tip, far) in enumerate(rays):
+            b = rays[(i + 1) % len(rays)][0] + (math.tau if i + 1 == len(rays) else 0)
+            low, top, mid = np.percentile(part[:, 2], 8), np.percentile(part[:, 2], 92), part[:, 2].mean()
+            level = lambda up: mid + ((top if up else low) - mid) * high
+            up = (i + index) % 2
+            spread = lambda w, r, z: np.array((at[0] + math.cos(w) * r, at[1] + math.sin(w) * r, z))
+            ta = math.atan2(tip[1] - at[1], tip[0] - at[0])
+            if id(part) in double:
+                wide = min(0.5 * (b - a), 0.42)
+                rows = [spread(ta - wide, far * 0.93, level(up)), spread(ta, far * 0.6, mid), spread(ta + wide * 0.8, far, level(not up))]
+            else:
+                rows = [spread(ta, far, level(up))]
+            tips += rows
+            gap = b - a
+            tips.append(spread(a + gap / 2, min(far, rays[(i + 1) % len(rays)][3]) * (0.4 if gap < 1.9 else 0.22), level(not up) if gap < 1.9 else mid))
+        points += tips
+        n = len(tips)
+        centre = at - np.array((0, 0, reach * 0.6))
+        normals = [np.array((0, 0, 0.45)) + (q - centre) / np.linalg.norm(q - centre) * 0.55 for q in points]
+        mesh.add(points, [near.color(q, 12) * tone * (0.86 if j == 0 else 1) for j, q in enumerate(points)], normals, [(0, j + 1, (j + 1) % n + 1) for j in range(n)])
+
+
+def plumed(mesh, near, note, steps, tone, wide):
+    """Young frond as a feather: to each side one pointed vane a step, notched between them, all on one bent rib."""
+    dots, path = np.array(note["dots"]), smooth(note["path"])
+    far = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))))
+    want = np.array(steps) * far[-1]
+    spine = np.stack([np.interp(want, far, path[:, j]) for j in range(3)], 1)
+    flat = path[-1] - path[0]
+    side = np.array((-flat[1], flat[0], 0)) / max(np.hypot(flat[0], flat[1]), 1e-9)
+    along = np.array([far[((path - d) ** 2).sum(1).argmin()] for d in dots])
+    for i in range(len(spine) - 1):
+        a, b = spine[i], spine[i + 1]
+        ahead = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+        up = np.cross(side, ahead)
+        up = up * (1 if up[2] > 0 else -1) + (0, 0, 0.4)
+        here = np.abs(along - want[i + 1]) < (want[i + 1] - want[i]) * 0.6
+        for s in (-1, 1):
+            those = dots[here & ((dots - path[0]) @ side * s > 0.1)]
+            if not len(those):
+                continue
+            w = np.percentile(np.abs((those - path[0]) @ side), 92) * wide * (0.45 if i == 0 and len(spine) > 3 else 1)
+            tip = b + side * s * w + (0, 0, min(np.percentile(those[:, 2], 25) - b[2], 0) * 0.8) + ahead * 0.15
+            points = [a, b + ahead * (0.45 if i == len(spine) - 2 else 0.0), tip]
+            mesh.add(points, [near.color(p * 0.35 + tip * 0.65, 14, True) * tone for p in points], [up, up, up + side * s * 0.6], [(0, 1, 2)])
+
+
 def feather(mesh, near, note, steps, fold, tone, full):
     """Frond: folded blade as wide as the leaflets really reach. Without fold it is rolled, so that no side sees only its edge."""
     cells = len(steps) - 1
@@ -381,6 +496,8 @@ def plate(mesh, near, note, tone, rows=(0, 4, 8, 12), cols=(0, 3, 7)):
     for i in rows:
         for j in cols:
             points.append((top[i][3] + top[i][4]) / 2 if j == 3 else top[i][j])
+            if j == 3 and i == rows[-1]:
+                points[-1] = (points[-1] + top[i - 2][3]) / 2  # torn end
             d = points[-1] - top[5][3]
             normals.append(np.array((0, 0, 1.0)) + 0.35 * d / max(np.linalg.norm(d), 1e-6))
     m = len(cols)
@@ -388,7 +505,7 @@ def plate(mesh, near, note, tone, rows=(0, 4, 8, 12), cols=(0, 3, 7)):
         for j in range(m - 1):
             a = i * m + j
             faces += [(a, a + m, a + m + 1), (a, a + m + 1, a + 1)]
-    mesh.add(points, [near.color(p + (top[5][3] - p) * (0.3 if i < len(points) - m else 0.05), 10, True) * tone for i, p in enumerate(points)], normals, faces)  # from further in: the plum rim is thin
+    mesh.add(points, [(near.color(p + (top[5][3] - p) * 0.2, 5, True) + near.color(p + (top[5][3] - p) * (0.2 if i % m == 1 and i < len(points) - m else 0.0), 5, i % m == 1 and i < len(points) - m)) / 2 * tone for i, p in enumerate(points)], normals, faces)  # plum rim, green middle
 
 
 # ---------------------------------------------------------------- rock walls
@@ -475,16 +592,17 @@ def walls(models, out, cell, close=3, *names):
 
 
 STEPS = (0, 0.36, 0.7, 1)
+TRUNKS = {"tree_moss": (104, 0.86), "tree_moss_olive": (100, 0.86), "tree_highland": (116, 0.88), "tree_highland_olive": (116, 0.88), "tree_rust_young": (50, 0.95), "giant": (88, 0.84)}  # triangles, tone
 TREES = {  # wood: triangles, sides by radius, tone; leaves: triangles for the fans, `big` = fronds longer than this are folded
-    "tree_moss": dict(wood=(96, ((1.6, 6), (0, 3)), 1.0), fans=148, wide=1.2, tone=0.9, beard=0.34),
-    "tree_moss_olive": dict(wood=(96, ((1.6, 6), (0, 3)), 1.0), fans=148, wide=1.2, tone=0.9, beard=0.34),
+    "tree_moss": dict(wood=(96, ((1.6, 6), (0, 3)), 1.0), stars=156, high=1.0, tone=0.93, beard=0.2),
+    "tree_moss_olive": dict(wood=(96, ((1.6, 6), (0, 3)), 1.0), stars=156, high=1.0, tone=0.93, beard=0.2),
     "tree_moss_young": dict(wood=(62, ((0.5, 4), (0, 3)), 1.0), fans=88, wide=1.35, tone=0.92),
-    "tree_highland": dict(wood=(112, ((1.0, 4), (0, 3)), 1.0), fans=148, wide=1.35, tone=0.95),
-    "tree_highland_olive": dict(wood=(112, ((1.0, 4), (0, 3)), 1.0), fans=148, wide=1.35, tone=0.95),
+    "tree_highland": dict(wood=(112, ((1.0, 4), (0, 3)), 1.0), stars=160, high=1.2, tone=0.95),
+    "tree_highland_olive": dict(wood=(112, ((1.0, 4), (0, 3)), 1.0), stars=160, high=1.2, tone=0.95),
     "tree_highland_young": dict(wood=(72, ((0.4, 4), (0, 3)), 1.0), fans=76, wide=1.35, tone=0.94),
     "tree_rust": dict(wood=(104, ((0.8, 5), (0, 3)), 1.0), tone=0.9, big=10, full=(0.68, 0.68)),
-    "tree_rust_young": dict(wood=(48, ((0.6, 4), (0, 3)), 1.0), tone=0.9, big=6, full=(0.3, 0.55), steps=(0, 0.4, 0.75, 1)),
-    "giant": dict(wood=(80, ((1.5, 6), (0, 3)), 1.15), tone=0.8),
+    "tree_rust_young": dict(wood=(48, ((0.6, 4), (0, 3)), 1.0), tone=1.04, vanes=0.74, steps=(0.1, 0.34, 0.56, 0.78, 1)),
+    "giant": dict(wood=(80, ((1.5, 6), (0, 3)), 1.15), tone=0.86),
 }
 
 
@@ -501,9 +619,13 @@ def make(plan, models, out, only=()):
         mesh, tone = Mesh(), how["tone"]
         if "fans" in how:
             fans(mesh, leaves, [n for n in notes if n["kind"] == "crown"], how["fans"], tone, how["wide"])
+        if "stars" in how:
+            storeys(mesh, leaves, [n for n in notes if n["kind"] == "crown"], how["stars"], tone, how["high"])
         for note in notes:
             kind = note["kind"]
-            if kind == "frond":
+            if kind == "frond" and "vanes" in how:
+                plumed(mesh, leaves, note, how["steps"] if len(note["dots"]) > 100 else (0, 0.55, 1), tone, how["vanes"])
+            elif kind == "frond":
                 path = np.array(note["path"])
                 long = np.linalg.norm(np.diff(path, axis=0), axis=1).sum()
                 feather(mesh, leaves, note, how.get("steps", STEPS), long > how["big"], tone, how["full"])
@@ -519,7 +641,8 @@ def make(plan, models, out, only=()):
 
 if __name__ == "__main__":
     if "--" in sys.argv:
-        {"grow": grow, "lighter": lighter}[sys.argv[sys.argv.index("--") + 1]](sys.argv[sys.argv.index("--") + 2])
+        rest = sys.argv[sys.argv.index("--") + 1 :]
+        {"grow": grow, "lighter": lighter, "trunks": trunks}[rest[0]](*rest[1:])
     elif sys.argv[1] == "walls":
         walls(*sys.argv[2:4], float(sys.argv[4]), int(sys.argv[5]), *sys.argv[6:])
     else:

@@ -881,7 +881,9 @@ def space_gate():
     head = mat(METAL, [lathe([(1.6, -1.2), (3.0, 0), (3.0, 0.7), (0, 0.7)], DARK, 8), lathe([(2.6, 4.2), (1.2, 5.2), (0, 5.3)], DARK, 8), bar((0, 0, 5.2), (0, 0, 8.5), 0.16, GREY, 3)] + [bar((math.cos(a) * 2.3, math.sin(a) * 2.3, 0.7), (math.cos(a) * 2.3, math.sin(a) * 2.3, 4.3), 0.2, DARK, 3) for a in (0.8, 2.37, 3.94, 5.51)])
     head += mat(GLOW, lathe([(0.0, 0.7), (1.5, 1.0), (1.7, 2.6), (1.2, 4.0), (0, 4.2)], (1, 1, 1), 7))
     parts += put(head, top)
-    parts += mat(METAL, [bar(top - UP * 2, circle_at(67, a), 0.14, DARK, 3) for a in (92, 58, 24)] + [bar(foot + UP * 2, circle_at(67, a), 0.14, DARK, 3) for a in (-92, -58, -24)])
+    for s, end in ((1, top - UP * 2), (-1, foot + UP * 2)):  # stays: to the near side, and over spreaders round the back of the hoop; the opening stays free
+        line = [end, circle_at(72, s * 92), circle_at(72, s * 64), circle_at(72, s * 36), circle_at(67, s * 12)]
+        parts += mat(METAL, [bar(p, r, 0.14, DARK, 3) for p, r in zip(line, line[1:])] + [bar(end, circle_at(67, s * 122), 0.14, DARK, 3)] + [bar(circle_at(67.2, s * a, y), circle_at(72.2, s * a), 0.22, GREY, 3) for a in (92, 64, 36) for y in (-3, 3)])
     return sheet(parts, 4.0, 0.45)
 
 

@@ -1,4 +1,4 @@
--- docs/integration/living-world.md, section 10: wild aliens, shards, capsules, residents and the abuse cases.
+-- docs/integration/living-world.md, section 10: no wild aliens, shards, capsules, residents and the abuse cases.
 debug("set", "tutorial", 6)
 local Shards = require(Shared.Config.Shards)
 local Residents = require(Shared.Config.Residents)
@@ -21,24 +21,24 @@ local function resync()
 end
 for _, group in ROUNDS do
 	if group == "wild" then
-		-- All of them would take a quarter of an hour: every 15th, spread over the whole island.
-		for number, zone in debug("tagged", "WildZone", "Species") do
-			if number % 15 ~= 1 then continue end
-			for _ = 1, 50 do
-				if me.Character and me.Character:FindFirstChild("HumanoidRootPart") then break end
-				task.wait(0.1)
+		-- Aliens that can be caught do not run around (Config/Life): no zones, no bodies, nothing every frame.
+		local Life = require(Shared.Config.Life)
+		check("L2 switches", not Life.wildAliens and not Life.alienScenes)
+		check("L2 no zones", #debug("tagged", "WildZone", "Species") == 0)
+		task.wait(1)
+		local scenes, members = client(controllers .. "SceneController", "getCounts")
+		check("L2 nothing wild", client(controllers .. "WildlifeController", "getCount") == 0 and scenes == 0 and (members or 0) == 0, { scenes = scenes })
+		local cost = client("Util/Cost", "read")
+		check("L2 costs nothing", cost.Wildlife == nil and cost.Scene == nil)
+		-- The robots: who is near is there, and nobody else.
+		local living, strange = 0, {}
+		for _, model in game:GetService("CollectionService"):GetTagged("SP_Living") do
+			living += 1
+			if not (string.find(model.Name, "^Townsfolk_") or string.find(model.Name, "^Resident_") or model.Name == "RocketGuest") then
+				table.insert(strange, model.Name)
 			end
-			-- They never appear right beside the player, so look from outside and with the back to the zone.
-			local toMiddle = Vector3.new(-zone.position.X, 0, -zone.position.Z).Unit
-			go(zone.position + toMiddle * 34 + Vector3.new(0, 30, 0), 0.2)
-			me.Character.HumanoidRootPart.Anchored = true
-			workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-			workspace.CurrentCamera.CFrame = CFrame.lookAlong(zone.position + toMiddle * 34 + Vector3.new(0, 10, 0), toMiddle)
-			task.wait(3.5)
-			me.Character.HumanoidRootPart.Anchored = false
-			local count = client(controllers .. "WildlifeController", "getCount")
-			check("L2 wild " .. zone.name, count > 0 and count <= 28, { count = count })
 		end
+		check("L2 only robots", living > 0 and #strange == 0, { living = living, strange = strange })
 	elseif group == "shards" then
 		client(controllers .. "ShardController", "setPopupEnabled", true)
 		local home = me.Character:GetPivot().Position

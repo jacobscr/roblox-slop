@@ -1,22 +1,25 @@
 --!strict
--- A still picture of one alien in a ViewportFrame. `setDark` turns it into a black shape for the moment before the reveal.
+-- A still picture of one alien or robot in a ViewportFrame. `setDark` turns it into a black shape for the moment before the reveal.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
+local Robots = require(Shared.Config.Robots)
 local Sites = require(Shared.Config.Sites)
 local Types = require(Shared.Types)
 
 local AlienModels = require(script.Parent.Parent.Util.AlienModels)
+local BotModel = require(script.Parent.Parent.Util.BotModel)
 local Kit = require(script.Parent.Kit)
 
+type Picture = { model: Model, size: Vector3 }
 export type Portrait = {
 	frame: ViewportFrame,
 	-- May yield the very first time. keep = copy a stored model, for the many small pictures in lists.
 	show: (caught: Types.CaughtAlien, keep: boolean?) -> (),
-	-- The same for somebody who is no species of the book, such as a resident.
-	showLook: (look: Types.Look) -> (),
+	-- A resident. false = the place has no robot models, nothing is shown.
+	showRobot: (look: Robots.Look) -> boolean,
 	setDark: (dark: boolean, seconds: number) -> (),
 	clear: () -> (),
 }
@@ -51,6 +54,21 @@ local function copyStored(alien: Types.AlienDef, caught: Types.CaughtAlien): Ali
 	return copy
 end
 
+local function buildRobot(look: Robots.Look): Picture?
+	local model = Instance.new("Model")
+	local bot = BotModel.build(model, look)
+	if bot == nil then
+		model:Destroy()
+		return nil
+	end
+	local parts: { BasePart }, frames: { CFrame } = {}, {}
+	BotModel.draw(bot, CFrame.identity, BotModel.gait(), CFrame.identity, parts, frames)
+	for index, part in parts do
+		part.CFrame = frames[index]
+	end
+	return { model = model, size = model:GetExtentsSize() }
+end
+
 function Portrait.new(parent: Instance, room: number?): Portrait
 	local frame = Instance.new("ViewportFrame")
 	frame.Name = "Portrait"
@@ -76,7 +94,7 @@ function Portrait.new(parent: Instance, room: number?): Portrait
 		end
 	end
 
-	local function put(make: () -> AlienModels.Built)
+	local function put(make: () -> Picture)
 		clear()
 		local token = request
 		local built = make()
@@ -118,10 +136,16 @@ function Portrait.new(parent: Instance, room: number?): Portrait
 				return if keep then copyStored(alien, caught) else build(alien, caught)
 			end)
 		end,
-		showLook = function(look: Types.Look)
-			put(function(): AlienModels.Built
-				return AlienModels.build(look, {})
+		showRobot = function(look: Robots.Look): boolean
+			local picture = buildRobot(look)
+			if picture == nil then
+				clear()
+				return false
+			end
+			put(function(): Picture
+				return picture
 			end)
+			return true
 		end,
 	}
 end

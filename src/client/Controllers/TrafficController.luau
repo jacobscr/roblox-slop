@@ -1,5 +1,5 @@
 --!strict
--- Everything that travels: the bubble tram with places for players, visitor rockets with guests, delivery bots,
+-- Everything that travels: the bubble tram with places for players, visitor rockets with a crew of robots, delivery bots,
 -- balloons, boats and lantern carts (Config/Traffic, Logic/Route). All positions come from the server clock, so every
 -- client sees the same without a remote. Nothing collides, nothing has value.
 -- Riding: the client owns its character anyway; a LinearVelocity with limited force holds it at the seat, exactly like
@@ -16,11 +16,12 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Sites = require(Shared.Config.Sites)
+local Robots = require(Shared.Config.Robots)
 local Traffic = require(Shared.Config.Traffic)
 local Route = require(Shared.Logic.Route)
 
 local State = require(script.Parent.Parent.State)
-local CastBody = require(script.Parent.Parent.Util.CastBody)
+local BotModel = require(script.Parent.Parent.Util.BotModel)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local Motion = require(script.Parent.Parent.Util.Motion)
@@ -36,7 +37,9 @@ local SCAN_SECONDS = 0.25
 local SLOW_FRAME, FAST_FRAME = 1 / 35, 1 / 45
 local RAY_UP, RAY_DOWN = 6, 12
 local NEAR = 70 -- farther away vehicles move every 2nd frame
-local DETAIL_RANGE = 55
+local GUEST_GAP = 1.3 -- seconds between two of a crew on the way
+local GUEST_LANE = 2.3 -- studs right of the middle of the way
+local GUEST_SIDE = 5 -- studs between two of a crew at a stop
 
 local CARS = 3 -- number 1 is the engine
 local SEATS: { { car: number, at: Vector3 } } = { -- top of the cushion
@@ -62,13 +65,11 @@ local LANTERN, SKY = rgb(255, 214, 236), rgb(206, 240, 255)
 
 type Item = { size: Vector3, at: CFrame, color: Color3, material: Enum.Material?, clear: number? }
 type Vehicle = { model: Model, parts: { BasePart }, offsets: { CFrame }, shown: boolean }
-type Rider = { body: CastBody.Body, car: number, at: CFrame }
 type TramState = {
 	number: number,
 	cars: { Vehicle },
 	frames: { CFrame }, -- of the cars, now
 	floors: { number }, -- smoothed heights
-	riders: { Rider },
 	prompt: ProximityPrompt,
 	speed: number,
 	stop: number?,
@@ -83,13 +84,21 @@ type MoverState = {
 	plan: Route.Timetable?,
 	offset: number,
 	vehicle: Vehicle?,
-	rider: CastBody.Body?,
 	position: Vector3,
 	floorY: number,
 	fresh: boolean,
 	skipped: number,
 }
-type Guest = { body: CastBody.Body, position: Vector3, yaw: number, floorY: number, fresh: boolean }
+type Guest = {
+	model: Model,
+	bot: BotModel.Bot,
+	gait: BotModel.Gait,
+	lean: CFrame,
+	position: Vector3,
+	yaw: number,
+	floorY: number,
+	fresh: boolean,
+}
 type Ride = {
 	tram: TramState,
 	seat: number,
@@ -135,7 +144,7 @@ local rocketPhase = "away"
 local guestRoute: Route.Route? = nil
 local guestStops: { number } = {}
 local guests: { [number]: { Guest } } = {}
-local building = false
+local noBots = false -- the place has no robot models: the rocket lands without a crew
 
 local puffCarrier: Part? = nil
 local puff: ParticleEmitter? = nil
@@ -216,6 +225,7 @@ local function build(name: string, items: { Item }, stock: string?): Vehicle
 		table.insert(vehicle.offsets, item.at)
 	end
 	vehicle.parts[1]:AddTag("SP_Moving") -- counted by tools/liveliness.py
+	vehicle.parts[1]:SetAttribute("Counts", "traffic")
 	return vehicle
 end
 
@@ -318,13 +328,6 @@ local LOOKS: { [string]: (Color3) -> { Item } } = {
 }
 local MODELS: { [string]: string } = { bot = "service_bot", balloon = "survey_balloon", boat = "reed_boat", cart = "track_cart" }
 local ROLLS: { [string]: boolean } = { bot = true, cart = true } -- wheels do not bob
--- Where the passenger stands, per look.
-local RIDER_AT: { [string]: CFrame } = {
-	balloon = CFrame.new(0, 1, 0),
-	boat = CFrame.new(0, 1.1, -1.4),
-	cart = CFrame.new(0, 1.7, 0.7),
-	bot = CFrame.new(0, 3, 0),
-}
 
 -- Tram ------------------------------------------------------------------------------------------------
 
@@ -348,7 +351,6 @@ local function newTram(def: Traffic.Tram, number: number): TramState
 		cars = cars,
 		frames = {},
 		floors = {},
-		riders = {},
 		prompt = prompt,
 		speed = 0,
 		stop = nil,
@@ -357,36 +359,6 @@ local function newTram(def: Traffic.Tram, number: number): TramState
 		nextBell = 0,
 		shown = false,
 	}
-end
-
-local CREW: { { species: string, car: number, at: CFrame, wear: string? } } = {
-	{ species = "lillop", car = 1, at = CFrame.new(0, 3.3, 0.6), wear = "cap" },
-	{ species = "blibbo", car = 2, at = CFrame.new(0, 1.2, 1.5) },
-	{ species = "tuftle", car = 3, at = CFrame.new(0, 1.2, 1.5) },
-}
-
--- Builds one passenger at a time.
-local function fillTram(tram: TramState)
-	local entry = CREW[#tram.riders + 1]
-	if building or entry == nil then
-		return
-	end
-	building = true
-	task.spawn(function()
-		local body = CastBody.take(entry.species, "tiny")
-		building = false
-		if body == nil then
-			return
-		end
-		CastBody.dress(body, entry.wear)
-		body.model.Name = "TramGuest"
-		if not tram.shown then
-			CastBody.give(body)
-			return
-		end
-		body.model.Parent = trafficFolder()
-		table.insert(tram.riders, { body = body, car = entry.car, at = entry.at })
-	end)
 end
 
 local function showTram(tram: TramState, on: boolean)
@@ -400,10 +372,6 @@ local function showTram(tram: TramState, on: boolean)
 	if not on then
 		tram.prompt.Enabled = false
 		table.clear(tram.floors)
-		for _, rider in tram.riders do
-			CastBody.give(rider.body)
-		end
-		table.clear(tram.riders)
 	end
 end
 
@@ -438,15 +406,6 @@ local function updateTram(tram: TramState, def: Traffic.Tram, now: number, step:
 		tram.frames[index] = at
 		draw(car, at)
 	end
-	for _, rider in tram.riders do
-		local at = tram.frames[rider.car] * rider.at
-		if not calm then
-			at *= CFrame.Angles(0, 0, math.sin(now * 2 + rider.car) * 0.08)
-		end
-		CastBody.setDetails(rider.body, range < DETAIL_RANGE)
-		CastBody.draw(rider.body, at, 1, if stop and range < 30 then 1 else 0, if calm then 0 else clock, moveParts, moveFrames)
-	end
-	fillTram(tram)
 
 	-- The bell: at every stop, and when somebody stands on the way.
 	if stop ~= tram.stop then
@@ -683,34 +642,7 @@ local function hideMover(mover: MoverState)
 	if mover.vehicle then
 		show(mover.vehicle, false)
 	end
-	if mover.rider then
-		CastBody.give(mover.rider)
-		mover.rider = nil
-	end
 	mover.fresh = true
-end
-
-local function moverRider(mover: MoverState)
-	local species = mover.def.rider
-	if species == nil or mover.rider or building then
-		return
-	end
-	building = true
-	task.spawn(function()
-		local body = CastBody.take(species, "tiny")
-		building = false
-		if body == nil then
-			return
-		end
-		if mover.vehicle == nil or not mover.vehicle.shown then
-			CastBody.give(body)
-			return
-		end
-		CastBody.dress(body, nil)
-		body.model.Name = "Rider"
-		body.model.Parent = trafficFolder()
-		mover.rider = body
-	end)
 end
 
 local function updateMover(mover: MoverState, now: number, step: number)
@@ -756,13 +688,6 @@ local function updateMover(mover: MoverState, now: number, step: number)
 	end
 	local at = CFrame.new(position.X, floorY + def.hover + bob, position.Z) * heading * CFrame.Angles(0, 0, sway)
 	draw(shown, at)
-	local rider = mover.rider
-	if rider then
-		CastBody.setDetails(rider, range < DETAIL_RANGE)
-		CastBody.draw(rider, at * RIDER_AT[def.look], 1, if range < 25 then 1 else 0, if calm then 0 else clock, moveParts, moveFrames)
-	else
-		moverRider(mover)
-	end
 end
 
 -- Visitor rocket -----------------------------------------------------------------------------------------------
@@ -797,28 +722,25 @@ local function dropGuests(index: number)
 	guests[index] = nil
 	if group then
 		for _, guest in group do
-			CastBody.give(guest.body)
+			guest.model:Destroy()
 		end
 	end
 end
 
-local function addGuest(index: number, species: string)
-	building = true
-	task.spawn(function()
-		local body = CastBody.take(species, "normal")
-		building = false
-		local group = guests[index]
-		if body == nil then
-			return
-		end
-		if group == nil then
-			CastBody.give(body)
-			return
-		end
-		CastBody.dress(body, "helmet") -- travellers, not from here
-		body.model.Name = "RocketGuest"
-		table.insert(group, { body = body, position = viewer, yaw = 0, floorY = 0, fresh = true })
-	end)
+local function addGuest(party: { Guest }, look: Robots.Look)
+	local model = Instance.new("Model")
+	model.Name = "RocketGuest"
+	local bot = BotModel.build(model, look)
+	if bot == nil then
+		noBots = true
+		model:Destroy()
+		return
+	end
+	model:AddTag("SP_Living") -- counted by tools/liveliness.py
+	table.insert(party, {
+		model = model, bot = bot, gait = BotModel.gait(), lean = CFrame.identity,
+		position = viewer, yaw = 0, floorY = 0, fresh = true,
+	})
 end
 
 local function updateGuests(def: Traffic.Rockets, index: number, now: number, step: number)
@@ -838,49 +760,52 @@ local function updateGuests(def: Traffic.Rockets, index: number, now: number, st
 		guests[index] = group
 	end
 	local party = group :: { Guest }
-	if #party < size and not building then
-		addGuest(index, crew[#party + 1])
+	if #party < size and not noBots then -- one body per frame
+		addGuest(party, crew[#party + 1])
 	end
 	for number, guest in party do
 		-- One after the other, and all back in time.
-		local late = (number - 1) * 0.9
-		local distance, stop = Route.stroll(route.length, guestStops, def.speed, duration - (#crew - 1) * 0.9, elapsed - late)
+		local late = (number - 1) * GUEST_GAP
+		local distance, stop = Route.stroll(route.length, guestStops, def.speed, duration - (#crew - 1) * GUEST_GAP, elapsed - late)
 		local place, direction = Route.at(route, distance, 1.5)
 		local position = origin + place
-		local side = (number - 1 - (#crew - 1) / 2) * (if stop then 2.6 else 1)
+		-- On the way they keep to the right, there is freight coming towards them.
+		local side = if stop then (number - 1 - (#crew - 1) / 2) * GUEST_SIDE else GUEST_LANE
 		position += Vector3.new(-direction.Z, 0, direction.X) * side
 		local floorY = groundAt(position)
 		if math.abs(floorY - origin.Y - place.Y) > 2.5 then
 			floorY = origin.Y + place.Y -- on top of something: rather through the grass than on the roof
 		end
 		local yaw = math.atan2(-direction.X, -direction.Z)
-		local wave = 0
+		local look = 0
 		local toPlayer = Vector3.new(position.X - viewer.X, 0, position.Z - viewer.Z)
 		if stop then
-			yaw += math.sin(now * 0.6 + number) * 1.1 -- looks around, everything is new
+			look = math.sin(now * 0.6 + number * 2) * 0.9 -- looks around, everything is new
 			if hasBody and toPlayer.Magnitude < 14 then
-				yaw, wave = math.atan2(toPlayer.X, toPlayer.Z), 1
+				yaw, look = math.atan2(toPlayer.X, toPlayer.Z), 0
 			end
 		end
 		if guest.fresh then
 			guest.floorY, guest.yaw, guest.position = floorY, yaw, position
 		end
-		position = guest.position:Lerp(position, ease(6, step)) -- side by side at a stop, close together on the way
-		guest.floorY += (floorY - guest.floorY) * ease(12, step)
+		local before, turnedFrom = guest.position, guest.yaw
+		position = before:Lerp(position, ease(6, step)) -- side by side at a stop, one after the other on the way
+		local rise = (floorY - guest.floorY) * ease(12, step)
+		guest.floorY += rise
 		guest.yaw += ((yaw - guest.yaw + math.pi) % (2 * math.pi) - math.pi) * ease(8, step)
 		guest.position = position
-		-- A little jump out of the door and back in.
-		local door = math.min(distance, route.length - distance) / 4
-		local lift = if door < 1 then 4 * door * (1 - door) * 2 else 0
-		local at = CFrame.new(position.X, guest.floorY + lift, position.Z) * CFrame.Angles(0, guest.yaw, 0)
-		if not calm then
-			at *= Motion.offset(guest.body.motion, clock + number, if stop then 0.6 else 1.4)
-		end
-		CastBody.setDetails(guest.body, (position - viewer).Magnitude < DETAIL_RANGE)
-		CastBody.draw(guest.body, at, 1, wave, if calm then 0 else clock, moveParts, moveFrames)
+		local gait = guest.gait
+		local flat = Vector3.new(position.X - before.X, 0, position.Z - before.Z).Magnitude
+		BotModel.step(guest.bot, gait, flat, guest.yaw - turnedFrom, flat > 0.5 * step, step)
+		gait.head += (look - gait.head) * ease(5, step)
+		gait.slope += ((if flat > 0.01 then math.clamp(rise / flat, -0.5, 0.5) else 0) - gait.slope) * ease(4, step)
+		local lean = if calm then CFrame.identity else (BotModel.pose(nil, clock + number * 3, 0))
+		guest.lean = guest.lean:Lerp(lean, ease(8, step))
+		local at = CFrame.new(position.X, guest.floorY, position.Z) * CFrame.Angles(0, guest.yaw, 0)
+		BotModel.draw(guest.bot, at, gait, guest.lean, moveParts, moveFrames)
 		if guest.fresh then
 			guest.fresh = false
-			guest.body.model.Parent = trafficFolder()
+			guest.model.Parent = trafficFolder()
 		end
 	end
 end
@@ -1002,7 +927,7 @@ local function openSite(info: Traffic.Site)
 			plan = Route.timetable(route.length, stops, def.speed, 1.2, def.wait)
 		end
 		table.insert(movers, {
-			def = def, route = route, plan = plan, offset = index * 17, vehicle = nil, rider = nil,
+			def = def, route = route, plan = plan, offset = index * 17, vehicle = nil,
 			position = Vector3.zero, floorY = 0, fresh = true, skipped = 0,
 		})
 	end

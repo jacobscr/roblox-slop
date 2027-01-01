@@ -172,7 +172,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 802** (740 in Gebrauch, 62 ersetzt)
+**Zähler: 847** (785 in Gebrauch, 62 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -206,6 +206,51 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | boat_repair_metal | 89119580398199 |
 | boat_repair_wood | 72741650897427 |
 | boat_wood | 102636127714825 |
+| bot_carrier_glow_head | 128176069527024 |
+| bot_carrier_metal | 92874297357683 |
+| bot_carrier_metal_head | 129671932169058 |
+| bot_carrier_paint | 113494203465233 |
+| bot_courier_glow_head | 93542702402343 |
+| bot_courier_metal | 138074269354571 |
+| bot_courier_metal_head | 120382048682133 |
+| bot_courier_paint | 95374037944986 |
+| bot_courier_wheel | 86888094436367 |
+| bot_gardener_glow_head | 75696042698091 |
+| bot_gardener_leg_l | 127927899569098 |
+| bot_gardener_leg_r | 123644476554453 |
+| bot_gardener_metal | 101987164113018 |
+| bot_gardener_metal_head | 72191469858534 |
+| bot_gardener_paint | 117094926090033 |
+| bot_marshal_glow_head | 77028931686392 |
+| bot_marshal_leg_l | 132597855435440 |
+| bot_marshal_leg_r | 98907688312212 |
+| bot_marshal_metal | 107505055514902 |
+| bot_marshal_metal_head | 75536627624531 |
+| bot_marshal_paint | 138723164891678 |
+| bot_mechanic_glow_head | 116281751465753 |
+| bot_mechanic_leg_l | 111384610323612 |
+| bot_mechanic_leg_r | 125566570485444 |
+| bot_mechanic_metal | 96988635433658 |
+| bot_mechanic_metal_head | 72512103371195 |
+| bot_mechanic_paint | 132476677196851 |
+| bot_surveyor_glow_head | 131169080134271 |
+| bot_surveyor_leg_l | 97189912729613 |
+| bot_surveyor_leg_r | 118150675950965 |
+| bot_surveyor_metal | 73806922207236 |
+| bot_surveyor_metal_head | 110595535676829 |
+| bot_surveyor_paint | 83708573743834 |
+| bot_trader_glow_head | 97047181954935 |
+| bot_trader_leg_l | 94433136777823 |
+| bot_trader_leg_r | 89905302716942 |
+| bot_trader_metal | 104820055109122 |
+| bot_trader_metal_head | 118628477347144 |
+| bot_trader_paint | 93116443455208 |
+| bot_warden_glow_head | 110269181246521 |
+| bot_warden_leg_l | 78109421797712 |
+| bot_warden_leg_r | 125796055049254 |
+| bot_warden_metal | 96649992089733 |
+| bot_warden_metal_head | 94147077532274 |
+| bot_warden_paint | 129995641800210 |
 | boulder_medium | 137551381665269 |
 | boulder_small | 70967802669013 |
 | bridge_long_metal | 111416099990100 |

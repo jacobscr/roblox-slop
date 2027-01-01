@@ -345,7 +345,7 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
 - **Fernfassung:** Endung `_far`. `Place.model` stellt sie in den Ordner `Far`, `DistanceController` schaltet zwischen nah und fern um (Marken `SP_Near`, `SP_Far`).
 - **Orte der Viertel:** `world/places/*.json` → `python tools/places.py` → `world/MeadowPlaces.luau` → `world/MeadowWilds.luau` (Wald, Fälle, Hügel, Brücken). Dorf: `MeadowVillage`.
 - **Nur auf dem Client:** Gras um die Kamera (`GroundCoverController`), ferne Kleinpflanzen aus (`DistanceController`), Tiere mit Knochen (`Util/Beasts`, `BeastMotion`),
-  Roboter (`Util/BotModel`), Fahrzeuge und Splitter (`Util/Stock`, Vorlagen in `StarPals.Assets.Moving`).
+  Roboter (`Util/BotModel`, Vorlagen in `StarPals.Assets.Bots`, siehe `docs/integration/robots.md`), Fahrzeuge und Splitter (`Util/Stock`, Vorlagen in `StarPals.Assets.Moving`).
 - **Laufwinkel** der Figuren: 50 Grad. Holz bekommt eine eigene Maserung als Textur.
 
 ## 15. Tests im Playtest (Stand 01.01.2027)

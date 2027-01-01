@@ -329,6 +329,501 @@
   ],
   "uri": "rbxassetid://102636127714825&version=1"
  },
+ "bot_carrier_glow_head": {
+  "color": "bff9f1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.3,
+   -4.32,
+   1.7355
+  ],
+  "uri": "rbxassetid://128176069527024&version=1"
+ },
+ "bot_carrier_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.5575,
+   0.95
+  ],
+  "uri": "rbxassetid://92874297357683&version=1"
+ },
+ "bot_carrier_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -4.5575,
+   1.06
+  ],
+  "uri": "rbxassetid://129671932169058&version=1"
+ },
+ "bot_carrier_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.53,
+   0.1
+  ],
+  "uri": "rbxassetid://113494203465233&version=1"
+ },
+ "bot_courier_glow_head": {
+  "color": "bff9f1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -5.4,
+   1.1615
+  ],
+  "uri": "rbxassetid://93542702402343&version=1"
+ },
+ "bot_courier_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.06,
+   -4.136,
+   -0.863
+  ],
+  "uri": "rbxassetid://138074269354571&version=1"
+ },
+ "bot_courier_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -5.42,
+   0.28
+  ],
+  "uri": "rbxassetid://120382048682133&version=1"
+ },
+ "bot_courier_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.7415,
+   -0.319
+  ],
+  "uri": "rbxassetid://95374037944986&version=1"
+ },
+ "bot_courier_wheel": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -1.17,
+   -0.1
+  ],
+  "uri": "rbxassetid://86888094436367&version=1"
+ },
+ "bot_gardener_glow_head": {
+  "color": "bff9f1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -4.329,
+   1.0475
+  ],
+  "uri": "rbxassetid://75696042698091&version=1"
+ },
+ "bot_gardener_leg_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   1.1385,
+   -1.155,
+   0.0145
+  ],
+  "uri": "rbxassetid://127927899569098&version=1"
+ },
+ "bot_gardener_leg_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -1.1015,
+   -1.155,
+   0.0145
+  ],
+  "uri": "rbxassetid://123644476554453&version=1"
+ },
+ "bot_gardener_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -4.3375,
+   0.3185
+  ],
+  "uri": "rbxassetid://101987164113018&version=1"
+ },
+ "bot_gardener_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.0125,
+   -4.4625,
+   0.471
+  ],
+  "uri": "rbxassetid://72191469858534&version=1"
+ },
+ "bot_gardener_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.79,
+   0.12
+  ],
+  "uri": "rbxassetid://117094926090033&version=1"
+ },
+ "bot_marshal_glow_head": {
+  "color": "e1e5cf",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -5.915,
+   0.2815
+  ],
+  "uri": "rbxassetid://77028931686392&version=1"
+ },
+ "bot_marshal_leg_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.55,
+   -1.635,
+   0.14
+  ],
+  "uri": "rbxassetid://132597855435440&version=1"
+ },
+ "bot_marshal_leg_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.55,
+   -1.635,
+   0.14
+  ],
+  "uri": "rbxassetid://98907688312212&version=1"
+ },
+ "bot_marshal_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.8595,
+   -5.0125,
+   -0.157
+  ],
+  "uri": "rbxassetid://107505055514902&version=1"
+ },
+ "bot_marshal_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -5.72,
+   0.25
+  ],
+  "uri": "rbxassetid://75536627624531&version=1"
+ },
+ "bot_marshal_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -3.885,
+   0
+  ],
+  "uri": "rbxassetid://138723164891678&version=1"
+ },
+ "bot_mechanic_glow_head": {
+  "color": "bff9f1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.02,
+   -4.9,
+   1.148
+  ],
+  "uri": "rbxassetid://116281751465753&version=1"
+ },
+ "bot_mechanic_leg_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.95,
+   -1.155,
+   0.14
+  ],
+  "uri": "rbxassetid://111384610323612&version=1"
+ },
+ "bot_mechanic_leg_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.95,
+   -1.155,
+   0.14
+  ],
+  "uri": "rbxassetid://125566570485444&version=1"
+ },
+ "bot_mechanic_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.2455,
+   -3.017,
+   0.614
+  ],
+  "uri": "rbxassetid://96988635433658&version=1"
+ },
+ "bot_mechanic_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -5.315,
+   0.47
+  ],
+  "uri": "rbxassetid://72512103371195&version=1"
+ },
+ "bot_mechanic_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.5745,
+   -3.491,
+   0.14
+  ],
+  "uri": "rbxassetid://132476677196851&version=1"
+ },
+ "bot_surveyor_glow_head": {
+  "color": "bff9f1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -6.51,
+   0.6935
+  ],
+  "uri": "rbxassetid://131169080134271&version=1"
+ },
+ "bot_surveyor_leg_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.7875,
+   -2.025,
+   0.0935
+  ],
+  "uri": "rbxassetid://97189912729613&version=1"
+ },
+ "bot_surveyor_leg_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.7745,
+   -2.025,
+   0.0935
+  ],
+  "uri": "rbxassetid://118150675950965&version=1"
+ },
+ "bot_surveyor_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.1945,
+   -4.943,
+   0.2835
+  ],
+  "uri": "rbxassetid://73806922207236&version=1"
+ },
+ "bot_surveyor_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.03,
+   -6.26,
+   0
+  ],
+  "uri": "rbxassetid://110595535676829&version=1"
+ },
+ "bot_surveyor_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -4.65,
+   0
+  ],
+  "uri": "rbxassetid://83708573743834&version=1"
+ },
+ "bot_trader_glow_head": {
+  "color": "bff9f1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.06,
+   -5.16,
+   1.018
+  ],
+  "uri": "rbxassetid://97047181954935&version=1"
+ },
+ "bot_trader_leg_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.76,
+   -0.99,
+   0.06
+  ],
+  "uri": "rbxassetid://94433136777823&version=1"
+ },
+ "bot_trader_leg_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.76,
+   -0.99,
+   0.06
+  ],
+  "uri": "rbxassetid://89905302716942&version=1"
+ },
+ "bot_trader_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.2205,
+   -3.96,
+   0.2
+  ],
+  "uri": "rbxassetid://104820055109122&version=1"
+ },
+ "bot_trader_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.135,
+   -5.2335,
+   0.48
+  ],
+  "uri": "rbxassetid://118628477347144&version=1"
+ },
+ "bot_trader_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.015,
+   -4.415,
+   0.185
+  ],
+  "uri": "rbxassetid://93116443455208&version=1"
+ },
+ "bot_warden_glow_head": {
+  "color": "bff9f1",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -5.36,
+   0.7255
+  ],
+  "uri": "rbxassetid://110269181246521&version=1"
+ },
+ "bot_warden_leg_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   1.125,
+   -1.365,
+   -0.02
+  ],
+  "uri": "rbxassetid://78109421797712&version=1"
+ },
+ "bot_warden_leg_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -1.1075,
+   -1.365,
+   -0.02
+  ],
+  "uri": "rbxassetid://125796055049254&version=1"
+ },
+ "bot_warden_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.25,
+   -3.621,
+   0.17
+  ],
+  "uri": "rbxassetid://96649992089733&version=1"
+ },
+ "bot_warden_metal_head": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -5.395,
+   0.238
+  ],
+  "uri": "rbxassetid://94147077532274&version=1"
+ },
+ "bot_warden_paint": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -3.907,
+   -0.0455
+  ],
+  "uri": "rbxassetid://129995641800210&version=1"
+ },
  "boulder_medium": {
   "color": "ffffff",
   "double": false,

@@ -1,17 +1,16 @@
 --!strict
--- The friendly inhabitants of each site: look, what they do all day, what they say and their small quest.
--- Data only, a new site is a new block in this list. Their place is a part tagged "Resident" with the
+-- The robots who stay at their place of work: build and paint, what they do all day, what they say and their small
+-- quest. Data only, a new site is a new block in this list. Their place is a part tagged "Resident" with the
 -- attribute ResidentId; the front (-Z) of that part is where they look.
 -- Lines are at most 12 words. Hints must stay true: check Aliens and Conditions when those change.
+-- The ids are in the saves of the players and never change, even if the name does.
 
-local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
+local Robots = require(script.Parent.Robots)
 local SpaceZones = require(script.Parent.SpaceZones)
 
-export type Activity = "water" | "nap" | "dance" | "fish" | "stargaze" | "hum"
-export type Prop = "can" | "rod" | "telescope" | "nightcap" | "maracas" | "none"
-
-export type RobotLook = { shell: Color3, trim: Color3, light: Color3, height: number }
+-- How each of them looks: client/Util/BotModel.pose.
+export type Activity = "water" | "scan" | "look" | "repair"
 
 -- kind: "catch" N of `species`, "spot" N aliens at `spot`, "item" find the QuestItem with this quest's id,
 -- "shards" collect N star shards, "discover" find N hidden catch spots of the site.
@@ -36,26 +35,21 @@ export type ResidentDef = {
 	id: string,
 	site: string,
 	name: string,
-	robot: RobotLook?, -- exactly one of robot and alien
-	alien: Types.Look?,
+	robot: Robots.Look,
 	activity: Activity,
-	prop: Prop,
 	lines: { string }, -- said when somebody comes close
 	hint: string,
 	quest: ResidentQuest,
 }
 
-local rgb = Color3.fromRGB
-
 local list: { ResidentDef } = {
 	{
 		id = "sprinkles",
 		site = "pompom_meadow",
-		name = "Sprinkles",
-		robot = { shell = rgb(150, 226, 176), trim = rgb(255, 226, 140), light = rgb(90, 200, 180), height = 5.4 },
+		name = "Trellis",
+		robot = Robots.look("gardener", 1, 0.5),
 		activity = "water",
-		prop = "can",
-		lines = { "Drink up, little flowers!", "Mind the seedlings, please!", "Every flower here has a name." },
+		lines = { "These beds were bare rock once.", "Mind the seedlings. They grow slowly.", "Every plant here has a number. And a name." },
 		hint = "Noctulip opens at night, up at the Mushroom Ring.",
 		quest = {
 			id = "sprinkles_blumsy",
@@ -66,30 +60,18 @@ local list: { ResidentDef } = {
 			stardust = 80,
 			treat = "star_candy",
 			treatCount = 1,
-			ask = "Blumsy tripped over my flowers! Can you catch 3?",
-			short = "Catch 3 Blumsy for Sprinkles",
-			thanks = "My flowers can stand up again. Thank you!",
+			ask = "Blumsy carry the best pollen. Can you catch 3?",
+			short = "Catch 3 Blumsy for Trellis",
+			thanks = "Good pollen. The next bed will bloom. Thank you.",
 		},
 	},
 	{
 		id = "captain_gill",
 		site = "pompom_meadow",
-		name = "Captain Gill",
-		alien = {
-			beast = "pearlo",
-			body = "shell",
-			primary = rgb(92, 150, 214),
-			secondary = rgb(255, 226, 196),
-			accent = rgb(255, 122, 120),
-			eyes = { count = 2, size = 0.27, style = "round" },
-			extras = { "scarf", "fin" },
-			scale = 3.6,
-			motion = "wobble",
-			cute = true,
-		},
-		activity = "fish",
-		prop = "rod",
-		lines = { "Shh... something is nibbling!", "Best view of the whole lake.", "I only catch old boots. I love it!" },
+		name = "Sluice",
+		robot = Robots.look("warden", 2, 0.65),
+		activity = "look",
+		lines = { "Water level is normal. I checked twice.", "Best view of the whole lake.", "Rust is the only thing I fear." },
 		hint = "Pearlo is Epic. It loves ponds and dark, wet caves.",
 		quest = {
 			id = "gill_pond",
@@ -100,30 +82,18 @@ local list: { ResidentDef } = {
 			stardust = 70,
 			treat = "speedy_snack",
 			treatCount = 2,
-			ask = "Show me how it's done! Catch 5 at Still Pond.",
+			ask = "I count what lives here. Catch 5 at Still Pond.",
 			short = "Catch 5 aliens at Still Pond",
-			thanks = "Five! You are a natural, sailor!",
+			thanks = "Five. The pond is healthy. Good work.",
 		},
 	},
 	{
 		id = "snorri",
 		site = "pompom_meadow",
-		name = "Snorri",
-		alien = {
-			beast = "tuftle",
-			body = "bean",
-			primary = rgb(188, 160, 232),
-			secondary = rgb(240, 226, 255),
-			accent = rgb(255, 176, 196),
-			eyes = { count = 2, size = 0.28, style = "sleepy" },
-			extras = { "ears", "tail" },
-			scale = 3.8,
-			motion = "wobble",
-			cute = true,
-		},
-		activity = "nap",
-		prop = "nightcap",
-		lines = { "Zzz... five more minutes...", "The big tree hums me to sleep.", "Yawn... is it morning yet?" },
+		name = "Pallet",
+		robot = Robots.look("carrier", 3, 0.75),
+		activity = "look",
+		lines = { "My freight list says three. I count two.", "I cannot leave. The list is not complete.", "The big tree hums. Or is that me?" },
 		hint = "Solmellow is Legendary. Bring a Moon Cake for luck!",
 		quest = {
 			id = "snorri_pillow",
@@ -134,30 +104,18 @@ local list: { ResidentDef } = {
 			stardust = 60,
 			treat = "moon_cake",
 			treatCount = 1,
-			ask = "My pillow rolled away! It must be in the forest.",
-			short = "Find Snorri's pillow in the forest",
-			thanks = "So soft! Now I can nap again.",
+			ask = "I lost a crate! It must be in the forest.",
+			short = "Find Pallet's crate in the forest",
+			thanks = "List complete. What a beautiful word.",
 		},
 	},
 	{
 		id = "dot",
 		site = "pompom_meadow",
-		name = "Dot",
-		alien = {
-			beast = "blumsy",
-			body = "star",
-			primary = rgb(255, 160, 196),
-			secondary = rgb(255, 236, 246),
-			accent = rgb(130, 224, 236),
-			eyes = { count = 2, size = 0.28, style = "sparkle" },
-			extras = { "antenna" },
-			scale = 3.4,
-			motion = "bounce",
-			cute = true,
-		},
-		activity = "dance",
-		prop = "maracas",
-		lines = { "One, two, hop! Dance with me!", "Bubble Rain is my favorite song!", "Your feet know the beat!" },
+		name = "Tally",
+		robot = Robots.look("trader", 2, 0.4),
+		activity = "look",
+		lines = { "Everything has a price. Advice is free.", "Fair scales. I calibrate them every morning.", "Bubble Rain is good for business." },
 		hint = "In Bubble Rain, look out for Bubbly aliens!",
 		quest = {
 			id = "dot_shards",
@@ -167,19 +125,18 @@ local list: { ResidentDef } = {
 			stardust = 60,
 			treat = "speedy_snack",
 			treatCount = 1,
-			ask = "My stage needs sparkle! Collect 30 star shards.",
-			short = "Collect 30 star shards for Dot",
-			thanks = "Look how it shines! Encore!",
+			ask = "I want to see real work. Collect 30 star shards.",
+			short = "Collect 30 star shards for Tally",
+			thanks = "Thirty. Counted, weighed, paid.",
 		},
 	},
 	{
 		id = "professor_cap",
 		site = "pompom_meadow",
-		name = "Professor Cap",
-		robot = { shell = rgb(246, 156, 148), trim = rgb(255, 240, 222), light = rgb(150, 190, 255), height = 5.8 },
-		activity = "stargaze",
-		prop = "telescope",
-		lines = { "Fascinating! A star just winked at me.", "Science is just looking twice.", "From up here I see everything. Almost." },
+		name = "Vernier",
+		robot = Robots.look("surveyor", 1, 0.35),
+		activity = "scan",
+		lines = { "Measure twice. Then measure again.", "Yesterday this hill was two millimeters lower.", "From up here I see everything. Almost." },
 		hint = "Something dark visits the Pink Dunes at night...",
 		quest = {
 			id = "cap_hidden",
@@ -191,28 +148,16 @@ local list: { ResidentDef } = {
 			treatCount = 2,
 			ask = "My map has a blank spot. Find a hidden catch spot!",
 			short = "Discover a hidden catch spot",
-			thanks = "Remarkable! I will name it after you.",
+			thanks = "Remarkable. My map is a little less empty.",
 		},
 	},
 	{
 		id = "echo",
 		site = "pompom_meadow",
-		name = "Echo",
-		alien = {
-			beast = "noctulip",
-			body = "jelly",
-			primary = rgb(120, 206, 214),
-			secondary = rgb(214, 246, 244),
-			accent = rgb(196, 160, 255),
-			eyes = { count = 2, size = 0.27, style = "sparkle" },
-			extras = {},
-			scale = 3.4,
-			motion = "float",
-			cute = true,
-		},
-		activity = "hum",
-		prop = "none",
-		lines = { "Hello... hello... hello!", "The cave sings back. Try it!", "Drip, drop. That's my drum." },
+		name = "Sonar",
+		robot = Robots.look("warden", 3, 0.55),
+		activity = "look",
+		lines = { "One ping, four echoes. All is well.", "The cave answers. Always my own words.", "Drip. Drop. I log every drop." },
 		hint = "Cast your bubble right here. This grotto is a catch spot!",
 		quest = {
 			id = "echo_wadlo",
@@ -223,9 +168,9 @@ local list: { ResidentDef } = {
 			stardust = 60,
 			treat = "star_candy",
 			treatCount = 1,
-			ask = "My choir needs voices... voices! Catch 4 Wadlo.",
-			short = "Catch 4 Wadlo for Echo",
-			thanks = "What a choir... choir... choir!",
+			ask = "I study how Wadlo sound in caves. Catch 4.",
+			short = "Catch 4 Wadlo for Sonar",
+			thanks = "Four voices on record. Thank you... thank you.",
 		},
 	},
 }

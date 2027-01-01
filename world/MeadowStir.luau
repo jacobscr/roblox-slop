@@ -1,17 +1,18 @@
 --!strict
 -- Bubble Meadow: something is going on everywhere (docs/KONZEPT.md, "Lebendigkeits-Regel").
--- Swarms with a fixed place, then the gaps: wherever a player can stand, wild aliens, small swarms and things that answer
--- are added until the rule holds. tools/liveliness.py measures the result in a playtest. What answers is mostly the growth
+-- Swarms with a fixed place, then the gaps: wherever a player can stand, small swarms and things that answer are added
+-- until the rule holds, and wild aliens if Config/Life lets them in. tools/liveliness.py measures the result in a playtest. What answers is mostly the growth
 -- itself (bushes and reeds of Growth bend), here come only flowers where nothing else is near.
 
 local CollectionService = game:GetService("CollectionService")
-
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Kit = require(script.Parent.Kit)
 local Lively = require(script.Parent.Lively)
 local Models = require(script.Parent.Models)
 local Plan = require(script.Parent.Meadow3Plan)
+local Switches = (require :: any)(ReplicatedStorage.StarPals.Shared.Config.Life:Clone()) -- a clone: fresh in every build
 
 type Context = Kit.Context
 
@@ -102,10 +103,10 @@ local function inSight(context: Context, rng: Random, x: number, z: number): Vec
 	return placeNear(context, rng, x, z, 12)
 end
 
--- Two small groups right where one stands, so nothing is between them and the player.
+-- Right where one stands, so nothing is between it and the player.
 local function byHand(context: Context, parent: Instance, swarmFolder: Instance, rng: Random, known: { BasePart })
 	for index, place in HAND do
-		for half = 1, 2 do
+		for half = 1, if Switches.wildAliens then 2 else 0 do
 			local at = inSight(context, rng, place[1], place[2])
 			if at then
 				local part = Lively.marker(parent, "WildZone", string.format("Near_%02d_%d", index, half), at)
@@ -229,7 +230,9 @@ function Stir.build(context: Context, parent: Instance, land: Land, wild: Instan
 		end
 	end
 	byHand(context, wild, folder, rng, known)
-	fillWild(context, wild, rng, known)
+	if Switches.wildAliens then
+		fillWild(context, wild, rng, known)
+	end
 	answers(context, folder, rng, land)
 end
 

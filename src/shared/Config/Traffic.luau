@@ -1,9 +1,10 @@
 --!strict
--- Everything that travels along fixed ways: the bubble tram, visitor rockets with their guests, the delivery bot,
+-- Everything that travels along fixed ways: the bubble tram, visitor rockets with their crews, the delivery bot,
 -- balloons, boats and lantern carts. All of it runs on the server clock, so every client sees the same.
 -- Points are local to the site with y = ground (or water). Texts of this system are here as well.
 
 local Freeze = require(script.Parent.Parent.Freeze)
+local Robots = require(script.Parent.Robots)
 local Route = require(script.Parent.Parent.Logic.Route)
 
 export type TramStop = { name: string, district: string, at: Vector3 }
@@ -23,7 +24,7 @@ export type Rockets = {
 	stops: { number }, -- which points of `way` they stop at
 	speed: number,
 	out: number, -- seconds between touchdown and the first hop
-	groups: { { string } }, -- species of a crew
+	groups: { { Robots.Look } }, -- the crews, one after the other
 }
 export type Look = "bot" | "balloon" | "boat" | "cart"
 export type Mover = {
@@ -32,7 +33,6 @@ export type Mover = {
 	speed: number, wait: number,
 	hover: number, -- above the ground
 	fixed: boolean, -- true = heights are exact (air, water)
-	rider: string?, -- species
 	extra: boolean, -- left out on weak devices and with reduced motion
 	color: Color3,
 }
@@ -107,8 +107,15 @@ local rockets: Rockets = {
 	stops = { 8, 12, 15, 18 }, -- above the river, market, kiosk, spawn
 	speed = 4.6,
 	out = 2,
-	-- Guests come from the other sites, so they show what else there is to find.
-	groups = { { "sandoo", "pebbo", "sandoo" }, { "prizzle", "glintle" }, { "chillop", "mittsy", "flurrbo" }, { "breezlo", "fungloo" } },
+	-- Pilots of other outposts, in fresher paint than everybody who works here. One each: with two there are
+	-- often more than four robots in one view at the market.
+	groups = {
+		{ Robots.look("surveyor", 2, 0.15) },
+		{ Robots.look("carrier", 2, 0.3) },
+		{ Robots.look("gardener", 3, 0.2) },
+		{ Robots.look("mechanic", 2, 0.25) },
+		{ Robots.look("trader", 3, 0.15) },
+	},
 }
 
 local movers: { Mover } = {
@@ -120,12 +127,12 @@ local movers: { Mover } = {
 			v3(79.5, 2.9, 76.5), v3(65, 1.8, 61), v3(57, 2.6, 61), v3(50, 2.7, 67.5), v3(40, 3.3, 67.5), v3(31, 2.6, 65),
 			v3(24, 2.7, 55), v3(18, 2.5, 48), v3(12, 2.6, 48.5), v3(9, 2, 42),
 		},
-		stops = { 1, 7, 12, 15, 20 }, speed = 7, wait = 4, hover = 0.2, fixed = false, rider = nil, extra = false, color = rgb(120, 226, 240),
+		stops = { 1, 7, 12, 15, 20 }, speed = 7, wait = 4, hover = 0.2, fixed = false, extra = false, color = rgb(120, 226, 240),
 	},
 	{
 		id = "village_balloon", look = "balloon", district = "village",
 		points = { v3(-34, 38, 72), v3(20, 42, 96), v3(84, 40, 40), v3(70, 38, -14), v3(-6, 40, -10), v3(-30, 38, 8) },
-		stops = {}, speed = 4, wait = 0, hover = 0, fixed = true, rider = "blibbo", extra = false, color = rgb(255, 138, 128),
+		stops = {}, speed = 4, wait = 0, hover = 0, fixed = true, extra = false, color = rgb(255, 138, 128),
 	},
 	{
 		id = "fields_cart", look = "cart", district = "fields", -- CrestEast, there and back
@@ -139,12 +146,12 @@ local movers: { Mover } = {
 			v3(201, 37.6, 250.5), v3(181.5, 37, 256.5), v3(161, 35.6, 260.5), v3(141.5, 35.1, 266.5), v3(121.5, 35.6, 268.5), v3(100, 33, 268.5),
 			v3(79, 32.7, 267), v3(61.5, 35.1, 265), v3(45, 37.4, 264), v3(31, 36.6, 255),
 		},
-		stops = { 1, 8, 15, 24, 29 }, speed = 6, wait = 5, hover = 0, fixed = false, rider = "tuftle", extra = false, color = rgb(190, 150, 255),
+		stops = { 1, 8, 15, 24, 29 }, speed = 6, wait = 5, hover = 0, fixed = false, extra = false, color = rgb(190, 150, 255),
 	},
 	{
 		id = "fields_balloon", look = "balloon", district = "fields",
 		points = { v3(-40, 95, 200), v3(-150, 100, 190), v3(-225, 104, 240), v3(-130, 102, 275), v3(-20, 97, 262) },
-		stops = {}, speed = 4.5, wait = 0, hover = 0, fixed = true, rider = "blumsy", extra = true, color = rgb(255, 158, 178),
+		stops = {}, speed = 4.5, wait = 0, hover = 0, fixed = true, extra = true, color = rgb(255, 158, 178),
 	},
 	{
 		id = "fields_mail", look = "cart", district = "fields", -- CrestWest, there and back
@@ -155,7 +162,7 @@ local movers: { Mover } = {
 			v3(-184, 9.9, 161.5), v3(-200.5, 13.8, 174.5), v3(-217.5, 19.1, 189), v3(-225, 24.3, 206.5), v3(-226, 30.9, 226), v3(-217, 36.9, 239),
 			v3(-200.5, 41.5, 247.5), v3(-180, 44.1, 254), v3(-161.5, 46, 257.5), v3(-140.5, 49.3, 255.5), v3(-120, 50.7, 255), v3(-99.5, 49.5, 256.5),
 		},
-		stops = { 1, 6, 16, 21 }, speed = 6, wait = 5, hover = 0, fixed = false, rider = "blumsy", extra = false, color = rgb(255, 158, 178),
+		stops = { 1, 6, 16, 21 }, speed = 6, wait = 5, hover = 0, fixed = false, extra = false, color = rgb(255, 158, 178),
 	},
 	{
 		id = "west_cart", look = "cart", district = "fields", -- WestTrail, there and back
@@ -164,7 +171,7 @@ local movers: { Mover } = {
 			v3(-263, 25.5, 105.5), v3(-274.5, 23.8, 90), v3(-278, 24.1, 87), v3(-274.5, 23.8, 90), v3(-263, 25.5, 105.5), v3(-251, 26, 114.5),
 			v3(-231, 25.5, 115.5), v3(-210, 22.3, 117.5), v3(-197.5, 18, 126), v3(-185.5, 9.4, 142.5),
 		},
-		stops = { 1, 9 }, speed = 5, wait = 5, hover = 0, fixed = false, rider = "blibbo", extra = false, color = rgb(255, 138, 128),
+		stops = { 1, 9 }, speed = 5, wait = 5, hover = 0, fixed = false, extra = false, color = rgb(255, 138, 128),
 	},
 	{
 		id = "lake_boat", look = "boat", district = "lake", -- the middle of the crater lake
@@ -173,7 +180,7 @@ local movers: { Mover } = {
 			v3(207, WATER, -52), v3(212, WATER, -74), v3(219, WATER, -94), v3(215, WATER, -104), v3(210, WATER, -100), v3(208, WATER, -84),
 			v3(204, WATER, -66), v3(190, WATER, -54), v3(182, WATER, -38),
 		},
-		stops = { 3, 10 }, speed = 5, wait = 6, hover = 0, fixed = true, rider = "wadlo", extra = false, color = rgb(255, 138, 128),
+		stops = { 3, 10 }, speed = 5, wait = 6, hover = 0, fixed = true, extra = false, color = rgb(255, 138, 128),
 	},
 	{
 		id = "forest_cart", look = "cart", district = "forest", -- ForestLane, there and back
@@ -183,7 +190,7 @@ local movers: { Mover } = {
 			v3(-161.5, 20.8, -171.5), v3(-176.5, 21.1, -178), v3(-193, 23, -181), v3(-209.5, 26.2, -191.5), v3(-223.5, 28.7, -207), v3(-233.5, 33.7, -224),
 			v3(-232, 35.6, -232.5), v3(-219, 37.2, -243), v3(-202, 37.7, -250.5), v3(-181, 38.1, -252.5), v3(-159, 38.7, -249), v3(-138, 37.8, -244.5),
 		},
-		stops = { 1, 7, 13 }, speed = 5.5, wait = 5, hover = 0, fixed = false, rider = "tuftle", extra = false, color = rgb(226, 104, 150),
+		stops = { 1, 7, 13 }, speed = 5.5, wait = 5, hover = 0, fixed = false, extra = false, color = rgb(226, 104, 150),
 	},
 	{
 		id = "tree_porter", look = "bot", district = "forest", -- NorthGate, there and back
@@ -193,7 +200,7 @@ local movers: { Mover } = {
 			v3(3.5, 16.7, -160.5), v3(10.5, 14.9, -143), v3(16.5, 12.3, -127), v3(34, 5.3, -114), v3(50.5, 1.7, -102), v3(59.5, 4.5, -87),
 			v3(55.5, 8.8, -66.5), v3(50, 9.1, -50), v3(37.5, 8.1, -32.5), v3(29, 9, -32),
 		},
-		stops = { 1, 12 }, speed = 7, wait = 5, hover = 0.2, fixed = false, rider = nil, extra = true, color = rgb(120, 208, 150),
+		stops = { 1, 12 }, speed = 7, wait = 5, hover = 0.2, fixed = false, extra = true, color = rgb(120, 208, 150),
 	},
 	{
 		id = "hill_balloon", look = "balloon", district = "hill", -- around the mushroom mountain, seen from everywhere
@@ -201,7 +208,7 @@ local movers: { Mover } = {
 			v3(-220, 120, 77), v3(-153, 124, 49), v3(-125, 130, -18), v3(-153, 126, -85), v3(-220, 122, -113), v3(-287, 120, -85),
 			v3(-315, 125, -18), v3(-287, 128, 49),
 		},
-		stops = {}, speed = 4.5, wait = 0, hover = 0, fixed = true, rider = "blibbo", extra = false, color = rgb(214, 84, 130),
+		stops = {}, speed = 4.5, wait = 0, hover = 0, fixed = true, extra = false, color = rgb(214, 84, 130),
 	},
 	{
 		id = "hill_porter", look = "bot", district = "hill", -- MushroomFoot and the first turn of MushroomSpiral, there and back
@@ -211,12 +218,12 @@ local movers: { Mover } = {
 			v3(-236.5, 22.3, 48), v3(-219, 17.5, 51), v3(-201, 13.8, 49.5), v3(-183.5, 15.1, 43.5), v3(-168.5, 13.3, 33), v3(-156, 13.9, 18.5),
 			v3(-147.5, 8.6, 1), v3(-145, 7.7, -13),
 		},
-		stops = { 1, 5, 11 }, speed = 7, wait = 5, hover = 0.2, fixed = false, rider = nil, extra = false, color = rgb(255, 138, 128),
+		stops = { 1, 5, 11 }, speed = 7, wait = 5, hover = 0.2, fixed = false, extra = false, color = rgb(255, 138, 128),
 	},
 	{
 		id = "falls_balloon", look = "balloon", district = "falls",
 		points = { v3(110, 135, -216), v3(180, 139, -204), v3(256, 137, -196), v3(252, 141, -262), v3(170, 143, -276) },
-		stops = {}, speed = 4.5, wait = 0, hover = 0, fixed = true, rider = "lillop", extra = true, color = rgb(120, 226, 240),
+		stops = {}, speed = 4.5, wait = 0, hover = 0, fixed = true, extra = true, color = rgb(120, 226, 240),
 	},
 	{
 		id = "falls_porter", look = "bot", district = "falls", -- FallsClimb, there and back
@@ -225,7 +232,7 @@ local movers: { Mover } = {
 			v3(155, 57.5, -185), v3(157, 66.7, -201.5), v3(157.5, 75.5, -218.5), v3(158, 81.7, -229.5), v3(157.5, 75.5, -218.5), v3(157, 66.7, -201.5),
 			v3(155, 57.5, -185), v3(152, 48.1, -168.5), v3(149, 38.8, -152), v3(145, 36.5, -149.5), v3(128, 25.4, -139), v3(108, 15.9, -147),
 		},
-		stops = { 1, 5, 10 }, speed = 7, wait = 5, hover = 0.2, fixed = false, rider = nil, extra = false, color = rgb(190, 150, 255),
+		stops = { 1, 5, 10 }, speed = 7, wait = 5, hover = 0.2, fixed = false, extra = false, color = rgb(190, 150, 255),
 	},
 }
 

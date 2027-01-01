@@ -78,7 +78,7 @@ def station(y, z=0.0, slope_=0.0, wide=1.0, rim=1.0, thin=0.0, seed=0, rough=0.0
 
 
 def trough(rings, seed, caps=(False, False), moss=0.5, lip=False):
-    """`caps`: closed end faces (uphill, downhill); `lip`: only the floor part of the uphill one."""
+    """`caps`: closed end faces (uphill, downhill); `lip`: the uphill one, across the whole section."""
     n = len(rings[0])
     half = len(INNER)
     verts = [p for ring in rings for p in ring]
@@ -101,7 +101,7 @@ def trough(rings, seed, caps=(False, False), moss=0.5, lip=False):
             quads = [(end * n + j, end * n + j + 1, end * n + n - 2 - j, end * n + n - 1 - j) for j in range(half - 1)]
             faces += [q if end else q[::-1] for q in quads]
     if lip:
-        faces += [(j + 1, j, n - 1 - j, n - 2 - j) for j in range(1, half - 2)]
+        faces += [(j + 1, j, n - 1 - j, n - 2 - j) for j in range(half - 1)]
     ob = shell("Trough", verts, faces, colors)
     return mat(TIMBER, outward(ob, (0, rings[0][3].y * 0.5 + rings[-1][3].y * 0.5, 0), rings))
 
@@ -116,7 +116,8 @@ def outward(ob, _, rings):
 
 
 def lap(a, b, seed=0):
-    """Steel sheet round wood and all from ring a to ring b (downhill), on the inside polished by the riders, its lower edge thick enough to see."""
+    """Steel sheet round wood and all from ring a to ring b (downhill), on the inside polished by the riders, its lower edge thick enough to see.
+    The wood inside ends with it: between inner and outer sheet lies a cap of end grain, in a run it disappears in the next piece."""
     n, half, thick = len(a), len(INNER), 0.07
     steel, dark = mix(C["steel"], C["metal"], 0.35), C["metal_dark"]
 
@@ -128,14 +129,16 @@ def lap(a, b, seed=0):
             out.append(p + V((-d.z, 0, d.x)) * thick)
         return out
 
-    verts = grown(a) + grown(b) + [p.copy() for p in b]
+    verts = grown(a) + grown(b) + [p.copy() for p in b] + [p.copy() for p in b]
     colors = []
     for part in range(3):
         for j in range(n):
             worn = (0.9 if j in (3, 4) else 0.55 if j in (2, 5) else 0.2) if j < half else 0.0
             c = mix(mix(dark, C["rust"], 0.3 + 0.25 * math.sin(j * 2.1 + seed)), steel, worn) if j < half else mix(dark, C["rust"], clamp(0.25 + 0.3 * math.sin(j * 1.7 + seed + part)))
             colors.append(c if part < 2 else mix(c, C["soot"], 0.5))
+    colors += [mix(mix(OLD, GROOVE, 0.55 if j % 3 else 0.2), C["soot"], 0.0 if j < half else 0.35) for j in range(n)]
     faces = [(s * n + j, s * n + (j + 1) % n, (s + 1) * n + (j + 1) % n, (s + 1) * n + j) for s in range(2) for j in range(n)]
+    faces += [(3 * n + j, 3 * n + j + 1, 3 * n + n - 2 - j, 3 * n + n - 1 - j) for j in range(half - 1)]
     return mat(METAL, outward(shell("Lap", verts, faces, colors), None, (a, a, b)))
 
 
@@ -192,7 +195,7 @@ def flume_straight_b():
 
 
 def arrow_board(p, rng, wide=3.0, high=2.1, lean=-4):
-    """Bark board with an arrow down, painted on both sides."""
+    """Bark board with an arrow down, painted on the side to the podium (+Y) only: the back stays plain."""
     parts, t = [], 0.1
     plank = [(-wide / 2, 0.42 * high), (-wide / 2 + 0.1, 0.0), (wide / 2 - 0.05, 0.06), (wide / 2, 0.45 * high)]
     upper = [(-wide / 2 + 0.06, 0.47 * high), (wide / 2 + 0.05, 0.5 * high), (wide / 2 - 0.12, high), (-wide / 2 - 0.04, 0.95 * high)]
@@ -203,9 +206,10 @@ def arrow_board(p, rng, wide=3.0, high=2.1, lean=-4):
         parts.append(mat(TIMBER, make(verts, faces, mix(OLD, C["bark_dark"], 0.35 + tone)))[0])
     a = high * 0.5
     shape = [((-0.27, a + 0.72), (0.25, a + 0.76), (0.27, a - 0.02), (-0.26, a)), ((-0.78, a + 0.02), (0.8, a - 0.04), (0.02, a - 0.86))]
-    for s in (-1, 1):
-        for piece in shape:
-            parts.append(mat(TIMBER, make([(x, s * (t + 0.035), z) for x, z in piece], [tuple(range(len(piece)))], ORANGE, [mix(ORANGE, C["canvas"], rng.uniform(0.05, 0.25)) for _ in piece], face_out=(0, s, 0)))[0])
+    for piece in shape:
+        parts.append(mat(TIMBER, make([(x, t + 0.035, z) for x, z in piece], [tuple(range(len(piece)))], ORANGE, [mix(ORANGE, C["canvas"], rng.uniform(0.05, 0.25)) for _ in piece], face_out=(0, 1, 0)))[0])
+    for _ in range(7):
+        rng.random()  # what comes after the board keeps its dice
     return put(parts, p, pitch=0, roll=lean)
 
 
@@ -254,8 +258,8 @@ def flume_start():
         ob = lathe([(0.2, -0.62), (0.28, -0.5), (0.27, 0.5), (0.2, 0.62)], C["rope"], 4, [C["bark_dark"], C["rope"], mix(C["rope"], C["bark_dark"], 0.3), C["bark_dark"]])
         ob.data.transform(Matrix.Translation((x, 3.3, z_bar)) @ Matrix.Rotation(math.radians(90), 4, "Y"))
         parts += mat(FABRIC, ob)
-    parts += mat(TIMBER, [o.beam((x, 3.3, z_bar + 0.1), (x + 0.1, 3.3, z_bar + 1.1), 0.2, C["bark"], bevel=0) for x in (-0.95, 0.95)])
-    parts += arrow_board((0, 3.3, z_bar + 0.5), rng)
+    parts += mat(TIMBER, [o.beam((x, 3.22, z_bar + 0.1), (x + 0.1 * s, 3.22, z_bar + 2.0 + 0.12 * s), 0.22, C["bark"], bevel=0) for s, x in ((-1, -0.85), (1, 0.85))])  # battens behind the board
+    parts += arrow_board((0, 3.42, z_bar + 0.5), rng)
     parts += jar_lamp((4.3, 3.1, 7.3), rng, 1.0, 0.5)
     # a low rail left, on the right a rest with rolled mats
     parts += qh.rope_rail([(-4.35, 9.2, top), (-4.5, 6.6, top), (-4.75, 4.2, top)], rng, 3.3, 0.15)
@@ -499,19 +503,25 @@ def zip_harness():
         grip = lathe([(0.12, -0.42), (0.21, -0.38), (0.2, 0.42), (0.12, 0.42)], C["rubber"], 5)
         grip.data.transform(Matrix.Translation((s * 1.15, 0, -1.45)) @ Matrix.Rotation(math.radians(90), 4, "Y"))
         metal.append(grip)
-    web, belt = mix(C["canvas"], C["bark"], 0.15), C["olive"]
+    web, belt = mix(C["canvas"], C["bark"], 0.15), mix(ORANGE, C["canvas"], 0.25)
 
     def band(points, wide, color, across, thick=0.05):
         across = V(across) * wide / 2
         return cloth([[V(p) - across, V(p) + across] for p in points], thick, color)
 
-    ring = [(1.18, -0.72), (1.22, 0.72), (-1.22, 0.72), (-1.18, -0.72), (1.18, -0.72)]
-    soft.append(band([(x, y, -4.35) for x, y in ring], 0.55, belt, UP, 0.1))
+    # padded belt that follows the waist, a little lower in front
+    ring = [(0.82, -0.73), (1.21, -0.38), (1.21, 0.38), (0.82, 0.73), (-0.82, 0.73), (-1.21, 0.38), (-1.21, -0.38), (-0.82, -0.73), (0.82, -0.73)]
+    soft.append(band([(x, y * (1 - 0.03 * (i % 2)), -4.3 + 0.08 * y) for i, (x, y) in enumerate(ring)], 0.5, belt, UP, 0.09))
     for s in (-1, 1):
+        # one sling round the bar, a steel link, from there two straps to front and back of the belt, sewn on inside
+        soft.append(make([(s * 0.78 + q * 0.13, y, z) for y, z in ((0.15, -1.45), (0.03, -2.42), (-0.15, -1.45)) for q in (-1, 1)], [(0, 1, 3, 2), (2, 3, 5, 4)], web, [mix(web, C["bark"], 0.25 * (i % 2)) for i in range(6)]))
+        metal.append(box((s * 0.79, 0, -2.5), (0.42, 0.16, 0.2), steel, bevel=0))
         for y in (-0.68, 0.68):
-            soft.append(band([(s * 0.78, y * 0.1, -1.45), (s * 1.02, y * 1.04, -4.2)], 0.24, web, (1, 0, 0)))
-        soft.append(band([(s * 0.55, -0.72, -4.5), (s * 0.55, -0.55, -5.1), (s * 0.55, 0.45, -5.15), (s * 0.55, 0.72, -4.5)], 0.62, web, (1, 0, 0), 0.08))
-    metal.append(box((0, -0.8, -4.35), (0.5, 0.1, 0.42), ORANGE, bevel=0))
+            soft.append(make([(s * x + q * 0.12, v, z) for x, v, z in ((0.8, y * 0.08, -2.55), (0.86, y * 0.98, -4.0), (0.84, y, -4.5)) for q in (-1, 1)], [(0, 1, 3, 2), (2, 3, 5, 4)], web, [mix(web, C["bark"], 0.25 * (i % 2)) for i in range(6)]))
+        metal.append(box((s * 0.84, -0.54, -3.62), (0.34, 0.09, 0.2), ORANGE, (-20, 0, 0), bevel=0))  # slider to shorten it
+        soft.append(make([(s * x + q * 0.26, y, z) for x, y, z in ((0.56, -0.68, -4.46), (0.6, -0.6, -4.97), (0.62, 0.0, -5.18), (0.6, 0.6, -4.97), (0.56, 0.68, -4.4)) for q in (-1, 1)], [(i, i + 1, i + 3, i + 2) for i in (0, 2, 4, 6)], web, [mix(web, C["bark"], 0.1 + 0.25 * (i % 2)) for i in range(10)]))
+    metal.append(box((0, -0.8, -4.36), (0.56, 0.08, 0.4), steel, bevel=0))
+    metal.append(box((0, -0.86, -4.36), (0.3, 0.06, 0.2), dark, bevel=0))
     parts = mat(METAL, metal) + mat(FABRIC, soft)
     ANCHORS["zip_harness"] = {"anchors": {"rope": anchor((0, 0, 0), (0, -1, 0)), "body": anchor((0, 0, -4), (0, -1, 0)), "hands": anchor((0, 0, -1.45))}, "colliders": [],
                               "note": "Hangs from the rope at the origin, travels to -Z. body = place of the HumanoidRootPart, 4 below the rope as ToyController moves it."}

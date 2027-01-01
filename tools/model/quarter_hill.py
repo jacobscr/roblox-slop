@@ -1063,13 +1063,19 @@ def ring_inkcap():
         cap = Cap(tilted(top, 8, lean, 0), reach, gills=n, dome=0.7, umbo=0.07, drop=0.62 if n > 8 else 1.25, flesh=0.1, depth=0.1, inner=0.2, wave=0.08, curl=0.16 if n > 8 else 0, tears=((120, 15, 0.3), (290, 12, 0.24)) if n > 8 else (), rows=4 if n > 8 else 3, under=2, tones=(rgb(178, 158, 122), rgb(150, 132, 108), rgb(58, 52, 54)), seed=seed, green=-0.25, gill=rgb(96, 84, 78))
         parts += stipe([(x, y, -0.4, 0.3 + 0.03 * h), (x, y, 0.35, 0.3 + 0.025 * h), (*(V((x, y, h * 0.5)) + d * h * 0.02), 0.2 + 0.015 * h), (*top, 0.2 + 0.015 * h)], 6, 1, seed, moss=0.3)
         cap_ob = cap.build()
+        ink = rgb(44, 40, 44)
+        rim = [cap.m @ cap.local(1, a, j, down) for j, a in enumerate(cap.angles) for down in (0, cap.body(1))]
+        recolor(cap_ob, lambda p, c: mix(c, ink, 0.8 if any((p - r).length < 0.02 for r in rim) else 0.0))  # the edge turns to ink
         parts.append(cap_ob)
         parts.append(cap.scales(14 if n > 8 else 4, 0.55 if n > 8 else 0.34, first=0.3))
         if n > 8:
             for a in (15, 62, 100, 168, 215, 262, 318):  # ink
-                p = cap.point(0.98, math.radians(a), 1)
                 l = cap.rng.uniform(0.35, 1.0)
-                drops.append(twig([(*(p + UP * 0.15), 0.1), (*(p - UP * l * 0.5), 0.05), (*(p - UP * l), 0)], rgb(44, 40, 44)))
+                j = min(range(0, len(cap.angles), 2), key=lambda j: abs(math.degrees(cap.angles[j]) % 360 - a))
+                p = cap.m @ cap.local(0.99, cap.angles[j], j, cap.body(1) * 0.6)  # out of a corner of the edge itself: a thread that swells to a drop
+                drop = lathe([(0, -l), (0.1, -l + 0.16), (0.04, -l * 0.45), (0.05, 0.0)], ink, 4, [mix(ink, PALE, 0.25), mix(ink, PALE, 0.1), ink, ink])
+                drop.data.transform(Matrix.Translation(p))
+                drops.append(drop)
             glow = lit_gills(cap, 9, t0=0.45, width=0.02)
     spot_solid("ring_inkcap", [qt.trunk_box((0, 0, 0), (0, 0, 4.4), 1.0), qt.trunk_box((1.75, 0.7, 0), (1.75, 0.7, 2.2), 0.8)])
     return fleshy(parts + mat(CAP, drops) + glow)
@@ -1081,7 +1087,7 @@ def ring_funnel():
     for x, y, h, reach, lean, seed, n in ((0, 0, 4.6, 2.9, 165, 2, 20), (1.9, -0.9, 2.1, 1.15, -30, 7, 10)):
         d = at(lean, 1) * 0.16
         rng = random.Random(seed)
-        rows = [(0.0, 0.17), (0.28, 0.15), (0.55, 0.24), (0.78, 0.5), (0.93, 0.83), (0.985, 1.0), (0.94, 1.09)]  # height, radius: outside up to the rolled lip
+        rows = [(0.0, 0.17), (0.28, 0.15), (0.55, 0.24), (0.78, 0.5), (0.91, 0.83), (0.915, 1.0), (0.93, 1.09)]  # height, radius: outside up to the rolled lip, its underside stays below the top skin
         inside = [(1.0, 0.94), (0.93, 0.66), (0.72, 0.3), (0.5, 0.06)]
         verts, colors, faces = [], [], []
         split = 6 if n > 10 else 99
@@ -1145,7 +1151,11 @@ def ring_fallen():
     for i in range(4):  # splinters
         p = V((-2.35, 0.8, 1.85)) + at(i * 90 + 10, 0.27)
         parts.append(mat(CAP, twig([(*(p - UP * 0.3), 0.2), (*(p + UP * rng.uniform(0.35, 1.0) + at(i * 72, 0.1)), 0)], mix(BONE, FURROW, 0.25)))[0])
-    parts += stipe([(-1.9, 0.35, 1.15, 0.33), (-1.3, 0.1, 0.55, 0.4), (0.2, -0.25, 0.42, 0.42), (1.7, -0.45, 1.05, 0.42), (2.6, -0.5, 1.6, 0.5)], 7, 1, 6, moss=0.7, moss_top=2)
+    parts += stipe([(-1.72, 0.05, 0.27, 0.36), (-1.1, 0.0, 0.3, 0.41), (0.2, -0.25, 0.42, 0.42), (1.7, -0.45, 1.05, 0.42), (2.6, -0.5, 1.6, 0.5)], 7, 1, 6, moss=0.7, moss_top=2)
+    for i in range(3):  # its torn fibres lie where it came down, at the foot of the stump
+        a = math.radians(i * 120 + 50)
+        p = V((-1.6, 0.05 + 0.2 * math.cos(a), 0.3 + 0.2 * math.sin(a)))
+        parts.append(mat(CAP, twig([(*p, 0.17), (*(p + V((-0.62 - 0.14 * i, 0.06 * math.cos(a), -0.04))), 0)], mix(BONE, FURROW, 0.25)))[0])
     for a, r, h in ((-1.0, -0.9, 0.9), (0.3, 0.75, 0.7)):  # new ones feed on it
         d = V((a, r, 0))
         parts += small_bonnet(d, h, 0.42 * h ** 0.6, rng, RUSTY)
@@ -1333,7 +1343,24 @@ def crown_nest():
             b = (j + 1) % cols
             faces.append((i * cols + j, i * cols + b, (i + 1) * cols + b, (i + 1) * cols + j))
     faces.append(tuple(range((len(prof) - 1) * cols, len(prof) * cols)))
+    first, own = len(verts), random.Random(5)  # the sole: pressed flat, older and darker than the rest, hollow in the middle; the nest lies open on a fork, one sees it from below
+    for i, (r, z) in enumerate(((NEST_IN + 0.9, -0.06), (2.6, 0.0))):
+        for j in range(cols):
+            a = j / cols * 360
+            verts.append(at(a, r + own.uniform(-0.3, 0.3), z + own.uniform(-0.04, 0.04)))
+            colors.append(mix(mix(C["bark_dark"], C["earth"], 0.35), C["canvas"], 0.04 + 0.16 * ((i + j) % 2)))
+    for i, k_ in ((0, first), (first, first + cols)):
+        for j in range(cols):
+            b = (j + 1) % cols
+            faces.append((k_ + j, k_ + b, i + b, i + j))
+    faces.append(tuple(range(first + 2 * cols - 1, first + cols - 1, -1)))
     sticks.append(shell("Core", verts, faces, colors))
+    for i in range(9):  # bearers under the sole, laid first, across each other
+        a, b = i * 137.5, i * 137.5 + own.uniform(120, 165)
+        p, q = at(a, 8.2, -0.02), at(b, 8.2, -0.12)
+        mid = p.lerp(q, 0.5)
+        tone = mix(C["bark"], OLD, own.random() * 0.8)
+        sticks.append(twig([(*p, 0.2), (mid.x + own.uniform(-0.6, 0.6), mid.y + own.uniform(-0.6, 0.6), -0.16, 0.19), (*q, 0.06)], tone, mix(tone, C["canvas"], 0.25), i))
     # sticks: each follows the ring for a while, climbs or dives through the wall, its end stands out
     tones = (mix(C["bark_dark"], C["bark"], 0.4), C["bark"], OLD, mix(C["canvas"], C["bark"], 0.25), mix(C["metal"], C["bark"], 0.4))
     for i in range(86):
@@ -1610,7 +1637,8 @@ def mycel_tall_c():
 def mycel_cluster_a():
     """Knee-high troop of bonnets round a rotten twig, umber and slate."""
     rng = random.Random(25)
-    parts = mat(CAP, [twig([(-1.9, 0.6, 0.05, 0.28), (-0.2, 0.15, 0.2, 0.25), (1.8, -0.5, 0.0, 0)], C["bark"])])
+    parts = mat(CAP, [fibrous(f.limb([(-1.75, -0.55, 0.03, 0.15), (-0.95, -0.32, 0.1, 0.19), (-0.1, 0.02, 0.07, 0.16), (0.9, 0.12, 0.07, 0.13), (1.75, 0.5, 0.0, 0.07)], sides=5, steps=1, lobes=2, depth=0.1, seed=4), 4, light=C["bark"], dark=C["bark_dark"], moss=0.5, moss_top=0.3),
+                      twig([(-0.5, -0.15, 0.1, 0.09), (-0.62, -0.95, 0.12, 0)], C["bark"])])  # lies between the stems, half sunk
     glow = []
     for i, (x, y, h, r, n) in enumerate(((-0.35, 0.55, 2.3, 0.8, 8), (0.55, 0.45, 1.8, 0.72, 8), (-1.15, 0.1, 1.5, 0.6, 7), (0.1, -0.5, 1.25, 0.56, 6), (1.2, -0.25, 1.0, 0.42, 5), (-0.75, -0.75, 0.75, 0.34, 5))):
         made = small_bonnet((x, y, 0), h, r, rng, SLATE if i in (1, 4) else UMBER, n)

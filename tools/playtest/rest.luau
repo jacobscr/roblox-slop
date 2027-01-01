@@ -130,24 +130,18 @@ for _, group in ROUNDS do
 		local result = play("pompom_meadow_sighting")
 		check("13 catch with less motion", result.ok, { error = result.error })
 	elseif group == "night" then
-		local function near(position)
-			debug("place", position + Vector3.new(0, 30, 0))
-			me:RequestStreamAroundAsync(position, 4)
-			root().Anchored = true
-			workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-			workspace.CurrentCamera.CFrame = CFrame.lookAlong(position + Vector3.new(0, 20, 0), Vector3.new(0, 0, 1))
-			task.wait(5)
-			root().Anchored = false
-			return client(controllers .. "WildlifeController", "getCount")
-		end
-		local zone = debug("tagged", "WildZone", "Species")[1]
+		-- Nobody wild comes out, neither by day nor by night; the robots stay at work.
+		local first = debug("tagged", "Resident", "ResidentId")[1]
 		debug("sky", 300)
-		task.wait(2)
-		local day = near(zone.position)
+		debug("place", first.position + Vector3.new(0, 6, 8))
+		me:RequestStreamAroundAsync(first.position, 4)
+		task.wait(4)
+		local day = client(controllers .. "WildlifeController", "getCount")
 		debug("sky", 1500)
 		task.wait(14)
-		local night = near(zone.position)
-		check("4 night", client("State", "isNight") == true and night > 0, { day = day, night = night })
+		local night = client(controllers .. "WildlifeController", "getCount")
+		local robots = #game:GetService("CollectionService"):GetTagged("SP_Living")
+		check("4 night", client("State", "isNight") == true and day == 0 and night == 0 and robots > 0, { day = day, night = night, robots = robots })
 	elseif group == "expire" then
 		-- E6 a catch that began in time still counts; A2 afterwards nobody can begin
 		debug("sighting", "hummbo")

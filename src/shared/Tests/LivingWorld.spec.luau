@@ -130,7 +130,6 @@ return function(t: any)
 		perSite[def.site] = (perSite[def.site] or 0) + 1
 		t.ok(Residents.byId[def.id] == def and Residents.byQuest[quest.id] == def, def.id .. " lookup")
 		t.ok(Sites.byId[def.site] ~= nil, def.id .. " site exists")
-		t.ok((def.robot == nil) ~= (def.alien == nil), def.id .. " is either a robot or an alien")
 		t.ok(#def.lines >= 3, def.id .. " has something to say")
 		local texts = table.clone(def.lines)
 		table.insert(texts, def.hint)
@@ -151,7 +150,7 @@ return function(t: any)
 			t.ok((quest.places or 0) >= 1, def.id .. " item has places")
 		end
 	end
-	t.eq(perSite.pompom_meadow, 6, "six residents on Bubble Meadow")
+	t.eq(perSite.pompom_meadow, 6, "six robots with a place of work on Bubble Meadow")
 
 	-- Quest rules ------------------------------------------------------------
 	local gardener = Residents.byId.sprinkles

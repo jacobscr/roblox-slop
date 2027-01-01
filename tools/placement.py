@@ -728,7 +728,10 @@ def overlaps(units, only=None):
         if rocks.search(ua.name) or rocks.search(ub.name):
             limit = max(limit, 0.16)
         if share > limit:
-            found.append(("in one another", small, share, f"{share:.0%} of it inside {big.name}", tuple(round(float(c), 1) for c in small.pivot)))
+            words, guilty = f"{share:.0%} of it inside {big.name}", small
+            if "Growth." in big.path and "Growth." not in small.path:  # the rock that grew there by chance has to go, not what was built
+                words, guilty = f"{share:.0%} of {small.name} inside it", big
+            found.append(("in one another", guilty, share, words, tuple(round(float(c), 1) for c in guilty.pivot)))
     return found
 
 

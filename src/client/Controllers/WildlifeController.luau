@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
+local Life = require(Shared.Config.Life)
 local Sites = require(Shared.Config.Sites)
 local Wildlife = require(Shared.Config.Wildlife)
 
@@ -1042,8 +1043,8 @@ function WildlifeController.getCount(): number
 end
 
 function WildlifeController.start()
-	if started then
-		return
+	if started or not Life.wildAliens then
+		return -- catchable aliens do not run around
 	end
 	started = true
 	RunService.PreRender:Connect(Cost.wrap("Wildlife", onFrame))

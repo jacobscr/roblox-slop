@@ -4,6 +4,7 @@
 local Shared = script.Parent.Parent
 local Aliens = require(Shared.Config.Aliens)
 local Critters = require(Shared.Config.Critters)
+local Robots = require(Shared.Config.Robots)
 local Scenes = require(Shared.Config.Scenes)
 local Traffic = require(Shared.Config.Traffic)
 local Choreo = require(Shared.Logic.Choreo)
@@ -174,9 +175,10 @@ return function(t: any)
 				t.eq(Route.flight(plan, begins + duration).phase, "parked", `{siteId}: guests get on at the ground`)
 				t.ok(walk.length / (duration * 0.85) < 8, `{siteId}: guests never run`)
 			end
-			for _, group in rockets.groups do
-				for _, species in group do
-					t.ok(Aliens.byId[species] ~= nil, `guest {species} exists`)
+			for _, crew in rockets.groups do
+				t.ok(#crew >= 1, `{siteId}: nobody flies an empty rocket`)
+				for _, look in crew do
+					t.ok(Robots.kinds[look.kind] ~= nil, `{siteId}: the crew is robots`)
 				end
 			end
 			for step = 0, 200 do
@@ -184,7 +186,7 @@ return function(t: any)
 			end
 		end
 		for _, mover in site.movers do
-			t.ok(mover.rider == nil or Aliens.byId[mover.rider] ~= nil, `{mover.id}: rider exists`)
+			t.eq((mover :: any).rider, nil, `{mover.id}: no alien on board`)
 			local route = Route.new(mover.points, true)
 			for index, point in mover.stops do
 				t.ok(mover.points[point] ~= nil, `{mover.id}: stop {point} exists`)

@@ -410,7 +410,6 @@ return function(t: any)
 
 	-- Residents: format rules of LivingWorld.spec.
 	for _, def in SpaceZones.residents do
-		t.ok((def.robot == nil) ~= (def.alien == nil), def.id .. " is either a robot or an alien")
 		local texts = table.clone(def.lines)
 		table.insert(texts, def.hint)
 		table.insert(texts, def.quest.ask)

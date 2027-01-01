@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local Life = require(Shared.Config.Life)
 local Scenes = require(Shared.Config.Scenes)
 local Sites = require(Shared.Config.Sites)
 local Choreo = require(Shared.Logic.Choreo)
@@ -722,8 +723,8 @@ function SceneController.getCurrent(): string?
 end
 
 function SceneController.start()
-	if started then
-		return
+	if started or not Life.alienScenes then
+		return -- every scene has aliens in it
 	end
 	started = true
 	for index = 1, 4 do
