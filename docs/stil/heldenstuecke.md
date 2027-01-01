@@ -88,6 +88,11 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Hochladen mit Texturlage und Knochen nur über `tools/heroes.py`: ein zweiter Aufbau in `upload_models.py` hat beide verloren (drei Modelle doppelt hochgeladen).
 - Lider, die nur zur Hälfte zugehen: Blinzeln im Bild prüfen, von vorn, seitlich und unten.
 - Werkzeug in der Hand sieht beim Laufen unnatürlich aus, Handbewegung anatomisch falsch (Jacob, 01.01.2027, 18:48): jedes Werkzeug an der Figur beim Stehen, Gehen, Rennen, Springen und Fangen ansehen. Beim Laufen ruhige Tragehaltung nah am Körper, Heben nur beim Locken und Fangen, Handgelenk nie verdreht.
+- Kopf hängt tief zwischen zwei Beinen und liest sich von vorn als Bauch (Palmoo, Boldozy beim Zeichnen, 01.01.2027): Kopf zur Seite drehen oder mit dünnem Hals und Luft ringsum frei stellen.
+- Aufrechtes Rohr mit Lappen und Flossen wirkt als Umriss wie ein Totempfahl (Sandoo): S-Bogen, schlanker Hals, unter dem Kopf Luft lassen.
+- Flossen mit Fingern wirken wie Menschenarme: kurze, breite Paddel mit stumpfen Nägeln.
+- Dünner Schwanz genau hinter dem Tier liest sich von vorn als Zitze oder fehlt: in der Ruhehaltung zur Seite schwingen.
+- Zwei Flieger in derselben Welt (Kitelo, Duskaboo): verschiedener Grundumriss nötig, sonst sind sie klein nicht zu unterscheiden.
 - Umriss von vorn (Blibbo, 01.01.2027): das Erkennungszeichen verschwand im Körper, und die Schwanzspitze hing zwischen den Beinen und wirkte anstößig. Von vorn muss das Merkmal über den Körper
   hinausragen, und zwischen den Beinen darf in keiner Haltung etwas Spitzes hängen. Vor der Farbe prüfen.
 - Hockendes Tier ohne sichtbares Knie (Blibbo): das angewinkelte Bein muss im schwarzen Umriss von der Seite stehen, mit Luft zum Körper.
@@ -119,3 +124,7 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Leuchttier ist nachts tot (Noctulip, Pearlo, 01.01.2027): Nur der Kern leuchtet, der Rest wird schwarz. Das Licht des Kerns auf die Umgebung malen (Blütenblätter, Schale, Hände), Augen bleiben lesbar.
 - Perle sieht aus wie ein Eidotter (Pearlo): Leuchtfarbe zu orange. Mitte fast weiß, Schimmer am Rand, Unterseite dunkler.
 - Ruhe schon so offen wie neugierig (Pearlo): In Ruhe halb zu, damit das Öffnen eine Überraschung bleibt.
+- Leuchten zwischen Rippen an der Kehle liest sich als Zahnreihe (Cometot, 01.01.2027), blasse Zapfen um den Mund als Reißzähne (Snoozle): ein weiches Fenster mit krummen Adern, am Mundrand nichts Spitzes.
+- Langes Band von vorn nur ein Klumpen (Noodlune): Die Schlaufe muss so weit sein, dass man von vorn durch sie hindurchsieht.
+- Kopf und Bauch verschmelzen von vorn (Moofin): Der Kopf hängt deutlich unter oder neben dem Rumpf, bei Seitenaugen liegt keine Flosse darüber (Zippet).
+- Flügelspitze wirkt abgehackt (Eclipsoo): Vorder- und Hinterkante müssen in einem Punkt enden.
