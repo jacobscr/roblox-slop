@@ -1,10 +1,11 @@
 --!strict
 -- Planets, landing sites, catch spots and lighting presets.
--- Spot pools are derived from Aliens.spots, so an alien's location is written down only once.
+-- Spot pools are derived from Aliens.spots and Aliens.habitats, so an alien's location is written down only once.
 
 local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
 local Aliens = require(script.Parent.Aliens)
+local Grounds = require(script.Parent.Grounds)
 local SpaceZones = require(script.Parent.SpaceZones)
 local WorldEvents = require(script.Parent.WorldEvents)
 
@@ -292,6 +293,33 @@ local lighting: { [string]: Types.SiteLighting } = {
 	},
 }
 
+-- Habitats are spots with an area: the pool belongs to the habitat, and its 20 to 30 grounds on the site share it.
+local habitatList: { Types.SpotDef } = {}
+local habitatById: { [string]: Types.SpotDef } = {}
+for _, def in Grounds.habitats.list do
+	local pool: { string } = {}
+	local weights: { [string]: number } = {}
+	for _, alien in Aliens.list do
+		local share = if alien.habitats then alien.habitats[def.id] else nil
+		if share then
+			table.insert(pool, alien.id)
+			weights[alien.id] = share
+		end
+	end
+	local spot: Types.SpotDef = { id = def.id, site = def.site, name = def.name, pool = pool, weights = weights, kind = "ground" }
+	table.insert(habitatList, spot)
+	habitatById[def.id] = spot
+end
+for _, site in list do
+	local ids: { string } = {}
+	for _, def in habitatList do
+		if def.site == site.id then
+			table.insert(ids, def.id)
+		end
+	end
+	site.habitats = if #ids > 0 then ids else nil
+end
+
 local planetById: { [string]: Types.PlanetDef } = {}
 for _, def in planetList do
 	planetById[def.id] = def
@@ -304,6 +332,11 @@ end
 
 local spotById: { [string]: Types.SpotDef } = {}
 for _, def in spotList do
+	spotById[def.id] = def
+end
+
+-- Habitats are only in byId, like everything that is no single place: no ring, no sign, no part in the guide.
+for _, def in habitatList do
 	spotById[def.id] = def
 end
 
@@ -330,11 +363,26 @@ end
 local bookList: { Types.SiteDef } = table.clone(list)
 table.insert(bookList, SpaceZones.site)
 
+-- Pages of the alien book: the habitats, where most of the catching happens, then the special places.
+local pages: { [string]: { string } } = {}
+for _, site in bookList do
+	local ids: { string } = {}
+	for _, id in site.habitats or {} do
+		table.insert(ids, id)
+	end
+	for _, id in site.spots do
+		table.insert(ids, id)
+	end
+	pages[site.id] = ids
+end
+
 return Freeze.deep({
+	pages = pages,
 	list = list,
 	bookList = bookList, -- list and the Starsea; for the alien book and everything that needs every place
 	byId = byId,
-	spots = { list = spotList, byId = spotById },
+	spots = { list = spotList, byId = spotById }, -- byId also knows habitats, sightings and the pools of the Starsea
+	habitats = { list = habitatList, byId = habitatById },
 	planets = { list = planetList, byId = planetById },
 	lighting = lighting,
 	startSite = "pompom_meadow",

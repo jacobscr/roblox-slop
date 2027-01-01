@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Economy = require(Shared.Config.Economy)
+local Sites = require(Shared.Config.Sites)
 local Index = require(Shared.Logic.Index)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
@@ -46,6 +47,12 @@ local function claim(player: Player, key: unknown): any
 	end
 	profile.claimed[key] = true
 	ProfileOps.changed(player, "claimed")
+	-- A full page of a habitat is stamped, like the hidden places.
+	local habitat = Sites.habitats.byId[string.sub(key, 6)]
+	if habitat and string.sub(key, 1, 5) == "spot:" then
+		profile.stamps[habitat.id] = true
+		ProfileOps.changed(player, "stamps")
+	end
 	ProfileOps.addStardust(player, profile, amount)
 	claimed:Fire(player, key)
 	return {

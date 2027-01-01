@@ -15,6 +15,7 @@ local Value = require(Shared.Logic.Value)
 
 local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
+local GroundController = require(script.Parent.GroundController)
 local HiddenSpotController = require(script.Parent.HiddenSpotController)
 local SpotController = require(script.Parent.SpotController)
 
@@ -152,8 +153,12 @@ local function refreshTarget()
 end
 
 local function reportArrival()
-	if step ~= STEP_WALK or SpotController.getCurrent() == nil then
+	local here = SpotController.getCurrent()
+	if step ~= STEP_WALK or here == nil then
 		return
+	end
+	if SpotController.isGround(here) and not GroundController.isInside() then
+		return -- seeing the tall grass from the landing pad is not walking there
 	end
 	local now = os.clock()
 	if now - lastReport < REPORT_EVERY then

@@ -246,6 +246,7 @@ local texts: { [string]: string } = {
 	-- Errors. error.<code> matches the codes returned by the server.
 	["error.full"] = "Bag full! Sell at the kiosk.",
 	["error.far"] = "You are too far away. Go closer!",
+	["error.noGround"] = "No cover there. Look at tall grass or water!",
 	["error.busy"] = "One alien at a time!",
 	["error.locked"] = "You can't do that yet.",
 	["error.poor"] = "Not enough Stardust yet.",
@@ -259,6 +260,15 @@ local texts: { [string]: string } = {
 	["error.flying"] = "Hold on, you are flying!",
 	-- World events
 	["luck.hidden"] = "Hidden spot",
+	-- Large grounds
+	["ground.seek"] = "{name} {distance} studs",
+	["ground.here"] = "Lives here",
+	["ground.fresh"] = "Fresh ground: {luck} luck",
+	["ground.trace"] = "Something moves, {distance} studs",
+	["odds.scanner"] = "{scanner} shows the chance",
+	["book.hint.trace"] = "Only where the cover moves",
+	["luck.trace"] = "Moving cover",
+	["luck.fresh"] = "Fresh ground",
 	["sighting.start"] = "A {rarity} alien is here! Follow the light!",
 	["sighting.title"] = "{rarity} alien spotted!",
 	["sighting.place"] = "{district}, {distance} studs",

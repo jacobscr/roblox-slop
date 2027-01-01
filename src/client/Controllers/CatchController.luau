@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Economy = require(Shared.Config.Economy)
+local Grounds = require(Shared.Config.Grounds)
 local Aliens = require(Shared.Config.Aliens)
 local Rarities = require(Shared.Config.Rarities)
 local CatchSim = require(Shared.Logic.CatchSim)
@@ -21,6 +22,7 @@ local Value = require(Shared.Logic.Value)
 
 local State = require(script.Parent.Parent.State)
 local Request = require(script.Parent.Parent.Util.Request)
+local GroundController = require(script.Parent.GroundController)
 local InputController = require(script.Parent.InputController)
 local SpotController = require(script.Parent.SpotController)
 local TravelController = require(script.Parent.TravelController)
@@ -55,7 +57,8 @@ export type CatchInfo = {
 
 type Catch = {
 	id: number,
-	spotId: string,
+	spotId: string, -- in a ground its habitat
+	look: { number }?, -- direction of the throw, only in a ground
 	startedAt: number,
 	auto: boolean,
 	quick: boolean,
@@ -172,6 +175,10 @@ scheduleAuto = function(delaySeconds: number)
 			scheduleAuto(AUTO_REST_MIN) -- the player is reading; nothing may need an answer now
 			return
 		end
+		if SpotController.isGround(SpotController.getCurrent()) and not GroundController.isResting() then
+			scheduleAuto(AUTO_REST_MIN) -- only looking at it or walking through
+			return
+		end
 		if State.isBackpackFull() then
 			if not fullToastShown then
 				fullToastShown = true
@@ -189,6 +196,7 @@ local function toIdle(catch: Catch, reason: string)
 	stopFrames()
 	current = nil
 	progress = 0
+	GroundController.release()
 	InputController.setCatchActive(false)
 	setPhase("Idle", catch, nil, reason)
 	local rest = AUTO_REST_MIN
@@ -249,6 +257,9 @@ local function settle(catch: Catch, reply: Request.Reply, perfect: boolean)
 	local alien = Aliens.byId[caught.a]
 	local rarity = alien and Rarities.byId[alien.rarity]
 	local suspense = if catch.quick or rarity == nil then 0 else SUSPENSE[rarity.order] or 0
+	if catch.look then
+		GroundController.countCatch()
+	end
 	catch.settled = true
 	catch.settledAt = os.clock() + suspense -- a press cannot skip the surprise itself
 	CatchController.result:Fire({
@@ -464,6 +475,10 @@ local function readReply(catch: Catch, reply: Request.Reply): (boolean, string?)
 	catch.plan = plan
 	catch.rarity = reply.rarity
 	catch.quick = reply.quick == true
+	if catch.look and type(reply.spot) == "string" and type(reply.ground) == "string" and typeof(reply.point) == "Vector3" then
+		catch.spotId = reply.spot -- the server has the last word about the ground as well
+		GroundController.correct(reply.ground, reply.point, if type(reply.trace) == "string" then reply.trace else nil)
+	end
 	return true, nil
 end
 
@@ -474,11 +489,12 @@ local function run(catch: Catch)
 	if current ~= catch then
 		return
 	end
-	local reply = Request.call("Catch.Begin", catch.spotId)
+	local target = if catch.look then Grounds.word else catch.spotId
+	local reply = Request.call("Catch.Begin", target, catch.look)
 	if reply.error == "busy" and type(reply.token) == "string" then
 		-- The server still holds a catch we lost track of. Close it and ask again.
 		Request.call("Catch.Finish", reply.token, {})
-		reply = Request.call("Catch.Begin", catch.spotId)
+		reply = Request.call("Catch.Begin", target, catch.look)
 	end
 	if current ~= catch then
 		if reply.ok and type(reply.token) == "string" then
@@ -548,12 +564,22 @@ begin = function(auto: boolean)
 	end
 	local spotId = SpotController.getCurrent()
 	if spotId == nil then
-		State.showError("far")
+		State.showError(if GroundController.getSeek() then "noGround" else "far")
 		return
 	end
 	if State.isBackpackFull() then
 		State.showError("full")
 		return
+	end
+	local look: { number }? = nil
+	if SpotController.isGround(spotId) then
+		-- Asked again at this very moment: the last look is up to 0.15 s old, and the camera may have turned.
+		local habitat, way = GroundController.take()
+		if habitat == nil then
+			State.showError("noGround")
+			return
+		end
+		spotId, look = habitat, way
 	end
 	if not auto then
 		autoPaused = false
@@ -564,6 +590,7 @@ begin = function(auto: boolean)
 	local catch: Catch = {
 		id = nextId,
 		spotId = spotId,
+		look = look,
 		startedAt = now,
 		auto = auto or autoWanted(),
 		quick = false,
@@ -675,15 +702,16 @@ function CatchController.start()
 		CatchController.cancel("cancel")
 	end)
 
-	SpotController.spotEntered:Connect(function()
+	SpotController.spotEntered:Connect(function(spotId: string)
 		autoPaused = false
-		InputController.setArmed(true)
+		InputController.setArmed(true, SpotController.isGround(spotId))
 		if phase == "Idle" then
 			scheduleAuto(AUTO_REST_MIN)
 		end
 	end)
 	SpotController.spotLeft:Connect(function(spotId: string)
-		InputController.setArmed(SpotController.getCurrent() ~= nil)
+		local here = SpotController.getCurrent()
+		InputController.setArmed(here ~= nil, SpotController.isGround(here))
 		local catch = current
 		if catch and catch.spotId == spotId and phase ~= "Result" and phase ~= "Fled" and not suspended then
 			if localPlayer.Character and isAlive() then

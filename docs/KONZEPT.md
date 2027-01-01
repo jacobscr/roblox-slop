@@ -269,7 +269,7 @@ Wege, Dorfplatz, kahler Boden und Fels sind das „Land“: dort fängt man nich
 
 ### Drei Schichten
 1. **Fanggründe (groß, viele, fest).** Zusammenhängende Flächen aus Deckung. Je Ort **20 bis 30 Fanggründe**, zusammen **35 bis 45 % der begehbaren Fläche**.
-   Von jedem Punkt der Wege ist der nächste Fanggrund **höchstens 60 Studs** entfernt, meist liegt einer direkt am Weg. Kleinster Fanggrund 20 × 20 Studs,
+   An mindestens 95 % der Wegpunkte ist der nächste Fanggrund **höchstens 60 Studs** entfernt, meist liegt einer direkt am Weg. Ausnahmen nur an Felsstraßen, wo Deckung keinen Grund hätte. Kleinster Fanggrund 20 × 20 Studs,
    große bis 120 Studs lang. Man erkennt sie an der Deckung selbst, ohne Schild und ohne Leuchtkreis. Das hohe Gras wiegt sich, Schilf steht im Wasser.
    Jeder Fanggrund gehört zu einem von **8 Lebensräumen** des Ortes. Der Lebensraum bestimmt die Liste der Arten und ihre Chancen.
    Bubble Meadow: Wiese (hohes Gras, Blüten), Felder, Waldboden (Farn, Unterholz), Baumkronen (Laub), See und Ufer (Wasser, Schilf), Bach und Fälle,
@@ -288,6 +288,11 @@ Wege, Dorfplatz, kahler Boden und Fels sind das „Land“: dort fängt man nich
 - Das Tier zeigt sich erst beim Fang, in der Deckung (im Gras, am Schilf, im Felsspalt, auf dem Ast), nie auf dem Weg.
 - **Frischer Grund:** Die ersten 3 Fänge in einem Fanggrund, in dem man 5 Minuten nicht gefangen hat, geben +10 % Glück. Belohnt das Umherziehen, bestraft nichts.
   Keine Erschöpfung, keine Strafe fürs Stehenbleiben. Die Glücksgrenze von +300 % gilt weiter für alles zusammen.
+
+### Wasser ist immer Fanggrund (Entscheidung des Kopfes, 01.01.2027, 14:20)
+Wie in Fisch erwartet der Spieler, dass man in Wasser fangen kann. Der ganze See (Lebensraum See, mit reicheren Teilflächen wie Schilfbucht und Seerosenbucht)
+und der Fluss samt Teich (Lebensraum Bach, in Abschnitten) sind Fanggrund. Ausgenommen: unter Brücken und Stegen und direkt an der Landeplattform.
+Wasser zählt nicht in die 35 bis 45 % der Landfläche. Fanggründe dürfen ineinander liegen: Attribut `Priority`, bei Gleichstand gewinnt die kleinere Fläche.
 
 ### Platzierung der Fanggründe (gilt mit `docs/STIL.md`, Abschnitt Platzierung)
 - Jeder Fanggrund hat einen Grund im Gelände: hohes Gras in feuchten Senken und an Feldrändern, Schilf am Ufer, Farn im Schatten des Waldes, Geröll unter Felswänden,
@@ -314,7 +319,7 @@ besondere Plätze, Spuren sind dort treibende Glimmerschwärme.
 - Ein Fanggrund ist technisch eine Fangstelle mit Fläche statt Kreis (`kind = "ground"`, mit `habitat`), damit `Luck.odds`, Regeln und Buch weiterlaufen.
   Pools stehen weiter nur an einer Stelle, bei der Art (`Aliens`), jetzt je Lebensraum.
 - **Der Server bestimmt den Fanggrund selbst** aus Spielerposition und Zielpunkt. Vom Client kommt nur die Richtung. Reichweite, Takt und Ort werden geprüft.
-- Zuordnung: markierte Flächen in Studio (Tag `CatchGround`, Attribute `GroundId`, `HabitatId`), als Vielecke oder flache Volumen. Der sichtbare Bewuchs wird aus
+- Zuordnung: je Fanggrund ein Ordner in Studio mit Tag `CatchGround` und den Attributen `GroundId`, `HabitatId`, `Title`, `Outline` (Text „x,z;x,z;…“, Vieleck in Weltkoordinaten), `MinY`, `MaxY` (Höhlen liegen unter anderen Flächen). Lebensraum-Ids Bubble Meadow: `meadow`, `fields`, `forest`, `canopy`, `lake`, `brook`, `scree`, `cave`. Der sichtbare Bewuchs wird aus
   denselben Flächen erzeugt, damit Aussehen und Regel nie auseinanderlaufen.
 - Ein Prüfskript misst je Ort: Zahl der Fanggründe, Flächenanteil, größter Abstand vom Weg zum nächsten Fanggrund, keine Überschneidung mit Wegen, Gebäuden und Landeplätzen.
 - Spuren vergibt ein Server-Dienst über `CatchService.addRule` (Glück, Wartezeit). Der Client zeigt nur an.

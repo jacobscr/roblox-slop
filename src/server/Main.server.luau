@@ -25,6 +25,7 @@ local SERVICES = {
 	"ShardService",
 	"ResidentService", -- listens to CatchService and ShardService
 	"ToyService",
+	"GroundService", -- traces and fresh grounds, rules for CatchService
 	"SightingService", -- MeteorService asks it who is on a site
 	"MeteorService",
 	"HiddenSpotService",

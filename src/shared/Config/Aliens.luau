@@ -1,6 +1,7 @@
 --!strict
 -- All 62 species. Order per site: 3 common, 2 uncommon, 2 rare, 2 epic, 1 legendary, (1 mythic).
--- `spots` is the single source for the spot pools (Sites.luau derives them from here).
+-- `spots` is the single source for the pools of the special places, `habitats` for those of the large grounds
+-- (Sites.luau derives both from here). Every habitat needs 4 to 6 species and a common that is always there.
 
 local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
@@ -16,6 +17,7 @@ local list: { Types.AlienDef } = {
 		rarity = "common",
 		site = "pompom_meadow",
 		spots = { "meadow_flowers", "meadow_pinwheel", "meadow_mushroom", "meadow_crown" },
+		habitats = { meadow_grass = 1, meadow_scree = 0.75, meadow_fields = 0.5, meadow_forest = 0.25, meadow_canopy = 0.25 },
 		valueFactor = 0.8,
 		blurb = "Naps in tall grass and wakes up fluffy.",
 		look = {
@@ -37,6 +39,16 @@ local list: { Types.AlienDef } = {
 		rarity = "common",
 		site = "pompom_meadow",
 		spots = { "meadow_flowers", "meadow_pond", "meadow_pinwheel", "meadow_mushroom", "meadow_crown", "meadow_grotto" },
+		habitats = {
+			meadow_canopy = 1,
+			meadow_forest = 0.75,
+			meadow_grass = 0.5,
+			meadow_cave = 0.5,
+			meadow_fields = 0.25,
+			meadow_brook = 0.25,
+			meadow_lake = 0.25,
+			meadow_scree = 0.25,
+		},
 		valueFactor = 0.85,
 		blurb = "Blows a bubble every time it giggles.",
 		look = {
@@ -58,6 +70,7 @@ local list: { Types.AlienDef } = {
 		rarity = "common",
 		site = "pompom_meadow",
 		spots = { "meadow_pond", "meadow_grotto" },
+		habitats = { meadow_lake = 1, meadow_brook = 0.75, meadow_cave = 0.5 },
 		valueFactor = 0.9,
 		blurb = "Loves puddles. Always has wet feet.",
 		look = {
@@ -79,6 +92,7 @@ local list: { Types.AlienDef } = {
 		rarity = "uncommon",
 		site = "pompom_meadow",
 		spots = { "meadow_flowers", "meadow_pinwheel", "meadow_mushroom", "meadow_crown" },
+		habitats = { meadow_fields = 1, meadow_grass = 0.6, meadow_canopy = 0.4, meadow_scree = 0.4 },
 		valueFactor = 0.85,
 		blurb = "Trips over flowers, then says sorry to them.",
 		look = {
@@ -100,6 +114,7 @@ local list: { Types.AlienDef } = {
 		rarity = "uncommon",
 		site = "pompom_meadow",
 		spots = { "meadow_pond", "meadow_mushroom", "meadow_grotto" },
+		habitats = { meadow_lake = 1, meadow_brook = 0.6, meadow_forest = 0.4, meadow_cave = 0.4 },
 		valueFactor = 0.9,
 		blurb = "Rides its lily pad like a tiny boat.",
 		look = {
@@ -121,6 +136,7 @@ local list: { Types.AlienDef } = {
 		rarity = "rare",
 		site = "pompom_meadow",
 		spots = { "meadow_flowers", "meadow_pinwheel", "meadow_mushroom", "meadow_crown" },
+		habitats = { meadow_fields = 1 },
 		valueFactor = 0.9,
 		blurb = "Hums one song all day long.",
 		look = {
@@ -142,6 +158,7 @@ local list: { Types.AlienDef } = {
 		rarity = "rare",
 		site = "pompom_meadow",
 		spots = { "meadow_pond", "meadow_mushroom", "meadow_grotto" },
+		habitats = { meadow_brook = 1 },
 		valueFactor = 0.95,
 		blurb = "Tells secrets underwater. Glub glub!",
 		look = {
@@ -163,6 +180,7 @@ local list: { Types.AlienDef } = {
 		rarity = "epic",
 		site = "pompom_meadow",
 		spots = { "meadow_flowers", "meadow_pinwheel", "meadow_mushroom", "meadow_crown" },
+		habitats = { meadow_forest = 1, meadow_grass = 0.4, meadow_canopy = 0.4 },
 		valueFactor = 1,
 		night = true,
 		blurb = "A sleepy tulip that only opens at night.",
@@ -185,6 +203,7 @@ local list: { Types.AlienDef } = {
 		rarity = "epic",
 		site = "pompom_meadow",
 		spots = { "meadow_pond", "meadow_crown", "meadow_grotto" },
+		habitats = { meadow_cave = 1, meadow_lake = 0.4 },
 		valueFactor = 0.95,
 		blurb = "Polishes its pearl every single morning.",
 		look = {
@@ -206,6 +225,8 @@ local list: { Types.AlienDef } = {
 		rarity = "legendary",
 		site = "pompom_meadow",
 		spots = { "meadow_flowers", "meadow_pond", "meadow_pinwheel", "meadow_mushroom", "meadow_crown", "meadow_grotto" },
+		habitats = { meadow_scree = 1 },
+		onlyAt = "trace", -- it warms the rocks: one sees the air and the stones move, never the animal
 		valueFactor = 1,
 		blurb = "A tiny sun that gives warm hugs.",
 		look = {

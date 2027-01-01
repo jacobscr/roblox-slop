@@ -69,6 +69,8 @@ end
 -- Client side of CatchService.addRule: the display has to use the same rules as the draw.
 export type SpotRule = {
 	luck: ((spotId: string) -> number)?,
+	source: ("hidden" | "trace" | "fresh")?, -- nil = "hidden"
+	trace: ((spotId: string) -> boolean)?, -- the next lure there goes where the cover moves
 	odds: ((spotId: string, base: Types.OddsTable) -> Types.OddsTable?)?,
 }
 local rules: { SpotRule } = {}
@@ -83,14 +85,23 @@ function State.refreshOdds()
 	invalidateOdds()
 end
 
-local function spotLuck(forSpot: string?): number
-	local sum = 0
+local function spotLuck(forSpot: string?): { [string]: number }
+	local sums: { [string]: number } = { hidden = 0, trace = 0, fresh = 0 }
 	if forSpot then
 		for _, rule in rules do
-			sum += if rule.luck then rule.luck(forSpot) else 0
+			sums[rule.source or "hidden"] += if rule.luck then rule.luck(forSpot) else 0
 		end
 	end
-	return sum
+	return sums
+end
+
+local function isTrace(forSpot: string): boolean
+	for _, rule in rules do
+		if rule.trace and rule.trace(forSpot) then
+			return true
+		end
+	end
+	return false
 end
 
 local function applyKey(key: string, value: any)
@@ -259,7 +270,8 @@ end
 function State.getLuckSources(siteId: string?, forSpot: string?): Types.LuckSources
 	local weather = State.getWeather(siteId)
 	local completed = if profile then Index.completedSites(profile.claimed) else 0
-	return Luck.sources(State.getStats(), weather, buddyNear, completed, spotLuck(forSpot))
+	local extra = spotLuck(forSpot)
+	return Luck.sources(State.getStats(), weather, buddyNear, completed, extra.hidden, extra.trace, extra.fresh)
 end
 
 function State.getLuck(siteId: string?, forSpot: string?): number
@@ -284,6 +296,7 @@ function State.getOdds(forSpot: string?): Types.OddsTable?
 		luck = State.getLuck(spot.site, id),
 		night = State.isNight(),
 		weather = State.getWeather(spot.site),
+		trace = isTrace(id),
 	})
 	for _, rule in rules do
 		odds = if rule.odds then rule.odds(id, odds) or odds else odds
