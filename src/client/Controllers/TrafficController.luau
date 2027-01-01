@@ -99,7 +99,7 @@ type Ride = {
 	turner: AlignOrientation,
 	age: number,
 	lost: number,
-	before: Vector3?, -- the seat one frame ago
+	before: Vector3?, nextLook: number, -- the seat one frame ago
 }
 
 local localPlayer = Players.LocalPlayer :: Player
@@ -529,21 +529,9 @@ local function mayBoard(): boolean
 		and CatchController.getPhase() == "Idle"
 end
 
-local function board(tram: TramState)
-	local character = localPlayer.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not mayBoard() or humanoid == nil or humanoid.Health <= 0 or humanoid.Sit then
-		return
-	end
-	if root == nil or not root:IsA("BasePart") or root.Anchored then
-		return
-	end
-	local attachment = root:FindFirstChild("RootAttachment")
-	if attachment == nil or not attachment:IsA("Attachment") then
-		return
-	end
-	-- The nearest place where nobody sits.
+-- The nearest place where nobody sits, 0 without one. Other players are seen where they were a moment ago, so this is
+-- only exact while the tram stands.
+local function freeSeat(tram: TramState, from: Vector3): number
 	local best, bestDistance = 0, N.boardRange + 6
 	for seat = 1, math.min(N.seats, #SEATS) do
 		local place = seatPlace(tram, seat)
@@ -558,11 +546,45 @@ local function board(tram: TramState)
 				free = false
 			end
 		end
-		local distance = (place - root.Position).Magnitude
+		local distance = (place - from).Magnitude
 		if free and distance < bestDistance then
 			best, bestDistance = seat, distance
 		end
 	end
+	return best
+end
+
+-- Two players can press in the same moment and get the same place. While the tram stands, the one with the higher id moves on.
+local function giveWay(current: Ride, place: Vector3)
+	for _, player in Players:GetPlayers() do
+		local other = if player.UserId < localPlayer.UserId then player.Character else nil
+		local otherRoot = other and other:FindFirstChild("HumanoidRootPart")
+		if otherRoot and otherRoot:IsA("BasePart") and (otherRoot.Position - place).Magnitude < 1.6 then
+			local seat = freeSeat(current.tram, place)
+			if seat > 0 then
+				current.seat = seat
+				current.before = nil
+			end
+			return
+		end
+	end
+end
+
+local function board(tram: TramState)
+	local character = localPlayer.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not mayBoard() or humanoid == nil or humanoid.Health <= 0 or humanoid.Sit then
+		return
+	end
+	if root == nil or not root:IsA("BasePart") or root.Anchored then
+		return
+	end
+	local attachment = root:FindFirstChild("RootAttachment")
+	if attachment == nil or not attachment:IsA("Attachment") then
+		return
+	end
+	local best = freeSeat(tram, root.Position)
 	if best == 0 then
 		return
 	end
@@ -585,7 +607,7 @@ local function board(tram: TramState)
 	turner.CFrame = root.CFrame.Rotation
 	turner.Parent = root
 	humanoid.Sit = true
-	ride = { tram = tram, seat = best, humanoid = humanoid, root = root, mover = mover, turner = turner, age = 0, lost = 0, before = nil }
+	ride = { tram = tram, seat = best, humanoid = humanoid, root = root, mover = mover, turner = turner, age = 0, lost = 0, before = nil, nextLook = clock + 0.4 }
 	tram.prompt.Enabled = false -- comes back as "Hop off"
 	AudioController.play("world.lift", { volume = 0.7 })
 	local def = data and data.tram
@@ -614,6 +636,10 @@ local function updateRide(current: Ride, step: number)
 	end
 	local before = current.before or place
 	current.before = place
+	if clock >= current.nextLook and (place - before).Magnitude < step then
+		current.nextLook = clock + 0.4
+		giveWay(current, place)
+	end
 	local drive = (place - before) / math.max(step, 1 / 240)
 	-- Where it will be after this step without a correction, compared with the seat.
 	local miss = place - (root.Position + drive * step)

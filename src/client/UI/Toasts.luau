@@ -15,6 +15,7 @@ local Strings = require(Shared.Config.Strings)
 local State = require(script.Parent.Parent.State)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local CatchView = require(script.Parent.CatchView)
+local FlightController = require(script.Parent.Parent.Controllers.FlightController)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 local Thumb = require(script.Parent.Thumb)
@@ -25,6 +26,7 @@ local MAX_TOASTS = 3
 local MAX_SMALL = 2 -- on phones the catch button starts below the second one
 local MAX_CATCHING = 1 -- phones during a catch: "Stop" starts below the first one
 local TOAST_SECONDS = 2.5
+local FLIGHT_SIDE = 250 -- units kept free for the flight buttons of a phone
 local TOAST_TOP = 112 -- units: below the HUD buttons
 local TOAST_TOP_CATCH = 54 -- phones during a catch: the HUD buttons are gone, but "Stop" needs the room below
 local BANNER_SECONDS = 5
@@ -117,13 +119,16 @@ local function startToasts()
 		local open = Menus.isAnyOpen()
 		local catching = Kit.isSmall() and CatchView.isCatching(CatchView.get().stage)
 		local top = if catching then TOAST_TOP_CATCH else TOAST_TOP
+		-- While flying on a phone the right side belongs to the buttons.
+		local side = if Kit.isSmall() and FlightController.isActive() then FLIGHT_SIDE * Kit.getScale() else 8
 		stack.AnchorPoint = if open then Vector2.new(0.5, 1) else Vector2.new(1, 0)
-		stack.Position = if open then UDim2.new(0.5, 0, 1, -10) else UDim2.new(1, -8, 0, top * Kit.getScale())
+		stack.Position = if open then UDim2.new(0.5, 0, 1, -10) else UDim2.new(1, -side, 0, top * Kit.getScale())
 		layout.HorizontalAlignment = if open then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Right
 	end
 	Menus.changed:Connect(place)
 	CatchView.changed:Connect(place)
 	Kit.onLayout(place)
+	FlightController.stateChanged:Connect(place)
 
 	for _ = 1, MAX_TOASTS do
 		table.insert(slots, newSlot(stack))
