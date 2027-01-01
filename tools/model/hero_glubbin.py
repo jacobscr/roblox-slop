@@ -339,7 +339,7 @@ def jaw(rig):
 
 
 def body(rig):
-    one = d.skinned(rig, head_field, 2040, body_tex, ((-1.05, -0.02, -2.5), (1.05, 1.25, 1.85)), detail, cell=0.024, soft=0.07, weigh=weigh, room=lambda q: np.where(q[:, 2] > 0.7, 1.35, 1.0))
+    one = d.skinned(rig, head_field, 1960, body_tex, ((-1.05, -0.02, -2.5), (1.05, 1.25, 1.85)), detail, cell=0.024, soft=0.07, weigh=weigh, room=lambda q: np.where(q[:, 2] > 0.7, 1.35, 1.0))
     low = jaw(rig)
     def rim(bone, high, out, number, r):  # clean lips lie over both edges of the cut
         line = []
@@ -396,18 +396,18 @@ def gills(rig):
         ends = [(path[-1] + unit(path[-1] - path[-6]) * 0.13 * size, unit(path[-1] - path[-6]), 1.1)]
 
         def leaflet(c, e, bow, up, wide):
-            skin.append(d.loft(rig, bone, [c, bow, e], {0: wide * 0.55, 0.52: wide, 1: wide * 0.24}, {0: 0.018, 0.52: 0.020, 1: 0.008}, leaf_tex, n=(0, 0.52, 1), up=up, sec=[(1, 0), (0, 1), (-1, 0)],
+            skin.append(d.loft(rig, bone, [c, bow, e], {0: wide * 0.55, 0.52: wide, 1: wide * 0.34}, {0: 0.018, 0.52: 0.020, 1: 0.008}, leaf_tex, n=(0, 0.52, 1), up=up, sec=[(1, 0), (0, 1), (-1, 0)],
                                number=float(rng.random()), sharp=35, ends=(0.0, 1.1), room=0.8))
         for i in range(count):
             f = (i + 0.5) / count
             j = int(20 + f * 77)
-            c, dd = path[j], unit(path[min(j + 3, 100)] - path[j - 3])
+            c, dd = path[j] - face * 0.020 * f**2, unit(path[min(j + 3, 100)] - path[j - 3])  # towards the thin tip the roots sit behind the stem
             for q in (-1, 1):
                 w = unit(np.cross(dd, face)) * q
                 out, up = w * math.cos(fold) - face * math.sin(fold), face * math.cos(fold) + w * math.sin(fold)
                 long = 0.40 * size * math.sin(math.pi * (0.16 + 0.70 * f)) * rng.uniform(0.86, 1.10)
                 e = c + unit(out + dd * 0.66) * long
-                leaflet(c, e, ink.lerp(c, e, 0.52) + dd * 0.03 * size, unit(up - dd * 0.08), pace * 0.66)  # tilted a little, so that they lie on each other like tiles
+                leaflet(c, e, ink.lerp(c, e, 0.52) + dd * 0.03 * size, unit(up - dd * 0.08), pace * 0.74)  # tilted a little, so that they lie on each other like tiles
                 if (i + (q > 0)) % 4 == 1:
                     ends.append((e, unit(e - c), 1.0 if g < 2 else 0.85))
         leaflet(path[-1] - face * 0.012, ends[0][0], ink.lerp(path[-1], ends[0][0], 0.5) - face * 0.006, face, pace * 0.60)

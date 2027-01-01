@@ -230,6 +230,47 @@ def tube(rig, path, radii, sides, weights, tex, across=(1, 0, 0), ribs=None, num
     return p
 
 
+def limb(rig, joints, rows, sides, weights, tex, soften=0.11, across=(1, 0, 0), caps=(False, True)):
+    """A leg in one skin. joints = hip, knee, ankle, foot ...; rows = [(place, radius[, shift])], place 1.5 = half way between joint 1 and 2, shift moves
+    the middle (calf). The bends are rounded over `soften` studs. Begin inside the body, where a haunch of the body skin takes the limb up."""
+    J = A(joints, float)
+    length = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(J, axis=0), axis=1))])
+    spot = lambda s: np.stack([np.interp(s, length, J[:, i]) for i in range(3)], axis=-1)
+    path, radii = [], []
+    for place, radius, *shift in rows:
+        s = np.interp(place, np.arange(len(J)), length)
+        room = min(soften, s, length[-1] - s)
+        path.append(spot(s + np.linspace(-room, room, 9)).mean(axis=0) + (A(shift[0], float) if shift else 0))
+        radii.append(radius)
+    return tube(rig, path, radii, sides, weights, tex, across, caps=caps)
+
+
+def paw(rig, bone, ball, way, up, size, triangles, tex, cell, stem, toes=(-0.62, 0.0, 0.62), long=1.9):
+    """Flat pad with soft toes. ball = middle of the pad, way = where the toes point, stem = (place, radius) where the shin comes in."""
+    ball, up = A(ball, float), unit(A(up, float))
+    way = unit(A(way, float) - up * (A(way, float) @ up))
+    side = np.cross(up, way)
+    F = np.stack([side, way, up * 1.45], axis=1)  # flat: heights count more
+
+    def field(p):
+        q = (p - ball) @ F
+        d = s.ell(q, (0, 0, 0), (size * 0.92, size * 1.05, size * 0.85))
+        for a in toes:
+            end = A((math.sin(a), math.cos(a), -0.05)) * size * long
+            d = s.su(size * 0.30, d, s.cone(q, (0, 0, 0), end, size * 0.52, size * 0.40))
+        d = d / 1.2
+        return s.su(size * 0.7, d, s.cone(p, stem[0], ball, stem[1], stem[1] * 0.9))
+    far = size * (long + 1.2)
+    low, high = np.minimum(ball - far, A(stem[0]) - size), np.maximum(ball + far, A(stem[0]) + size)
+    return skin(rig, field, triangles, tex, (tuple(low), tuple(high)), lambda p: np.zeros(len(p)), cell, lambda v: rig.only(len(v), **{bone: 1}), even=False)
+
+
+def slanted(at_, out, deg, tilt=0.0, roll=0.0):
+    """Like m.blink, but the lid also leans down to the outside by `roll` degrees: sad, never sullen."""
+    lean = m.turning(about(A(out), -roll * (1 if at_[0] > 0 else -1)))
+    return m.angles(lean @ m.turning(m.blink(at_, out, deg, tilt=tilt)))
+
+
 def spline(points, n):
     """Smooth curve through the points, n places along it (any number of columns)."""
     p = A(points, float)
@@ -318,6 +359,34 @@ def plant(data, pose, offset, moves, legs):
         if left > 0.02:
             print(" line plant:", foot, "misses by", round(float(left), 3))
         pose[upper], pose[lower], pose[foot] = [round(float(q), 1) for q in x[:3]], [round(float(q), 1) for q in x[3:6]], [round(float(q), 1) for q in x[6:9]]
+    return pose
+
+
+def crouch(data, pose, offset, moves, legs):
+    """Legs of a body that went down, feet flat: legs = [(upper, lower, foot, shift of the foot, swivel)]. swivel turns the knee away from straight up (degrees)."""
+    names, pose = [b["name"] for b in data["bones"]], {key: list(value) for key, value in pose.items()}
+    turn, move, joint = chain_of(data, pose, offset, moves)
+
+    def frames(a, b):
+        z = unit(np.cross(a, b))
+        return [np.stack([unit(x), np.cross(z, unit(x)), z], axis=1) for x in (a, b)]
+    for upper, lower, foot, shift, swivel in legs:
+        u, l, f = (names.index(n) for n in (upper, lower, foot))
+        up = data["bones"][u]["parent"] - 1
+        hip, goal = move[up] + turn[up] @ (joint[u] - joint[up]), joint[f] + A(shift, float)
+        a, b = joint[l] - joint[u], joint[f] - joint[l]
+        la, lb, d = np.linalg.norm(a), np.linalg.norm(b), np.linalg.norm(goal - hip)
+        if d > la + lb:
+            print(" line crouch:", foot, "too far by", round(float(d - la - lb), 3))
+        e = (goal - hip) / d
+        along = np.clip((la ** 2 - lb ** 2 + d ** 2) / (2 * d), -la, la)
+        w = unit(A((0, 1, 0)) - e * e[1])
+        out = math.sqrt(max(la ** 2 - along ** 2, 0)) * (w * math.cos(math.radians(swivel)) + np.cross(e, w) * math.sin(math.radians(swivel)))
+        knee = hip + e * along + out
+        (r1, r2), (n1, n2) = frames(a, b), frames(knee - hip, goal - knee)
+        one, two = n1 @ r1.T, n2 @ r2.T
+        for name, own in ((upper, turn[up].T @ one), (lower, one.T @ two), (foot, two.T)):
+            pose[name] = [round(float(q), 1) for q in m.angles(own)]
     return pose
 
 
@@ -412,6 +481,16 @@ def main(name, build, middle, reach, face):
     out = Path(words[0])
     out.mkdir(parents=True, exist_ok=True)
     what = words[1] if len(words) > 1 else "paint"
+    plain = h.stage
+
+    def stage(*a, **b):  # cleaner shadows in the pictures
+        scene, camera = plain(*a, **b)
+        scene.eevee.taa_render_samples = 96
+        for lamp in (o.data for o in h.bpy.data.objects if o.type == "LIGHT"):
+            lamp.shadow_maximum_resolution, lamp.shadow_filter_radius = 0.002, 2.0
+            lamp.use_shadow_jitter = True
+        return scene, camera
+    h.stage = stage
     if what in ("form", "paint"):
         build(out, what == "form")
         for pose in ("rest", "drawing", "curious", "shy", "step"):

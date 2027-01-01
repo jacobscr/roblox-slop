@@ -22,7 +22,7 @@ import meadow_animals_a as m
 A, unit, hexa, lay, step, noise, line = np.array, m.unit, m.hexa, h.lay, h.step, h.noise, h.line
 TAU = math.tau
 NAMES = {0: "Can Lamp", 1: "Hand Lamp", 2: "Shutter Lamp", 3: "Ring Lamp", 4: "Tri-Arm Lamp", 5: "Heliograph"}
-SCALE = {0: 1.0, 1: 0.86, 2: 0.86, 3: 0.82, 4: 0.82, 5: 0.58}  # as in the template
+SCALE = {0: 0.9, 1: 0.86, 2: 0.86, 3: 0.82, 4: 0.82, 5: 0.58}  # as in the template
 GRIP = {0: (0, -1.857, 0.314), 1: (0, -2.32, 0), 2: (0, -2.16, -0.28), 3: (0, -2.77, 0), 4: (0, -1.96, -0.45), 5: (0, -2.835, -0.3)}  # middle of the wrapped or ribbed stretch, in the measures of the template
 LEAN = {0: -9.0}  # the stick of the can lamp leans: its foot points a little forward
 TIP = {0: (0, 0, 0.8), 1: (0, 0.19, 0.61), 2: (0, 0, 0.76), 3: (0, -0.02, 0), 4: (0, 0, 1.4), 5: (0, 0, 0.78)}
@@ -316,7 +316,7 @@ def scratches(p, seed, freq=9.0, amount=0.25):
     return out
 
 
-def coat(color, deco=(), wear=1.0, grime=1.0, seed=0, under=BARE, fade=0.5, spots=1.0, chips=1.0):
+def coat(color, deco=(), wear=1.0, grime=1.0, seed=0, under=BARE, fade=0.5, spots=1.0, chips=1.0, broken=False):
     """Painted sheet: three tones, decoration, dirt in corners and streaks, rubbed edges, chips down to the metal."""
 
     def paint(s):
@@ -331,7 +331,8 @@ def coat(color, deco=(), wear=1.0, grime=1.0, seed=0, under=BARE, fade=0.5, spot
         dirt = 0.6 * (1 - step(s.nook + 0.02 * noise(p, 12, seed + 5), 0.0, 0.07)) + 0.3 * streak + 0.25 * step(-s.n[:, 2], 0.2, 1.0) + 0.3 * step(noise(p, 3.3, seed + 6), 0.3, 0.9)
         c = lay(c, c * 0.35 + A(GRIME) * 0.45, np.clip(dirt * grime, 0, 0.85))
         rag = s.edge + 0.008 * noise(p, 21, seed + 8) + 0.006 + 0.016 * noise(p, 3.5, seed + 9, 2)
-        c = lay(c, c * 0.6 + A((0.42, 0.38, 0.31)), 0.6 * (1 - step(s.edge, 0.006, 0.02)))
+        here = step(noise(p, 4.5, seed + 31, 2), 0.0, 0.22) if broken else 1.0  # single chips along an edge, no line all round
+        c = lay(c, c * 0.6 + A((0.42, 0.38, 0.31)), 0.6 * here * (1 - step(s.edge, 0.006, 0.02)))
         chip, edge = 1 - step(rag, 0.003 * wear, 0.007 * wear), 1 - step(rag, 0.008 * wear, 0.011 * wear)
         if spots:
             d, _, who = h.cells(p + 0.012 * noise(p, 30, seed + 10)[:, None], 7.5, seed + 11)
@@ -339,6 +340,7 @@ def coat(color, deco=(), wear=1.0, grime=1.0, seed=0, under=BARE, fade=0.5, spot
             some = (who > 1 - 0.14 * spots) * 1.0
             edge = np.maximum(edge, some * (1 - step(d, big, big + 0.05)))
             chip = np.maximum(chip, some * (1 - step(d, big - 0.09, big - 0.05)))
+        edge, chip = edge * here * (0.45 if broken else 1.0), chip * here
         c = lay(c, PRIMER, 0.85 * edge * chips)
         c = lay(c, A(under) * (1 + 0.12 * noise(p, 25, seed + 12))[:, None], chip * chips)
         return lay(c, c * 0.6 + A(under) * 0.3, 0.45 * scratches(p, seed))
@@ -480,8 +482,15 @@ def crinkled(color, seed=0, freq=9.0, depth=1.0, glow=None, seams=()):
 # Tier 0: Can Lamp ----------------------------------------------------------------------------------------------------------------
 
 
+HOLES = ((-0.33, 0.1), (-0.24, 0.28), (-0.35, -0.10))  # let a little light out of the back of the can
+
+
 def can_lamp():
     r = 0.62
+
+    def rusty(c, s, near, seed):  # rust sits where water stays
+        return lay(c, (A(RUST) * 0.62 + A((0.33, 0.17, 0.1)) * 0.38) * (1 + 0.3 * noise(s.p, 26, seed))[:, None], 0.9 * near * step(noise(s.p, 5.5, seed + 1, 3), -0.05, 0.3))
+
     groove = [q for z in (-0.24, -0.08, 0.08) for q in ((r, z - 0.065), (r - 0.06, z - 0.02), (r - 0.06, z + 0.02), (r, z + 0.065))]
     row = [(0, -0.62), (r - 0.06, -0.62), (r + 0.05, -0.605), (r + 0.05, -0.53), (r, -0.49), *groove, (r, 0.50), (r - 0.03, 0.52), (r - 0.05, 0.50)]
     funnel = [(r - 0.05, 0.50), (0.4, 0.25), (0.2, -0.1), (0, -0.1)]
@@ -514,7 +523,7 @@ def can_lamp():
         c = lay(c, (0.97, 0.97, 0.93), 0.5 * step(x, 0.8, 0.95) * (who > 0.35))
         return warmth(s, c)
 
-    zinc = metal(TIN * 0.74, 5, rub=0.7, rust=0.09, oil=0.22)
+    zinc = metal(TIN * 0.74, 5, rub=0.7, oil=0.2)
 
     def tin(s):
         d, _, who = h.cells(s.p * (1, 1, 1), 9, 21, 1.0)
@@ -523,23 +532,34 @@ def can_lamp():
         seam = (s.g - 200 + 180) % 360 - 180
         c = lay(c, c * 0.5, 0.8 * line(seam * 0.0108, 0.01) * (np.abs(s.out) > 0.5))  # soldered seam, away from the eye
         c = lay(c, c * 1.3 + 0.06, 0.6 * line(seam * 0.0108 - 0.024, 0.012) * (np.abs(s.out) > 0.5))
+        wall = np.abs(s.out) > 0.3
+        for z in (-0.24, -0.08, 0.08):
+            c = rusty(c, s, wall * (1 - step(np.abs(s.d - z) + 0.02 * noise(s.p, 8, 91), 0.02, 0.05)), 92)
+        for z in (-0.40, 0.25):
+            c = rusty(c, s, wall * (1 - step(np.abs(np.abs(s.d - z) - 0.1) + 0.02 * noise(s.p, 7, 93), 0.02, 0.06)), 94)
         end = (s.fore < -0.7) & (s.d < -0.57)
         for ring in (0.42, 0.3):
             c = lay(c, c * 0.62, 0.8 * end * line(s.r - ring, 0.012))
             c = lay(c, c * 1.25 + 0.06, 0.7 * end * line(s.r - ring + 0.022, 0.01))
-        for x, y in ((0.12, -0.08),):  # hole for the wire, burnt edge
-            c = lay(c, SOOT, 0.9 * end * (1 - step(np.hypot(s.x - x, s.y - y), 0.045, 0.085)))
+        for x, y in ((0.12, -0.08), *HOLES):  # hole for the wire and three made with a nail, burnt edges
+            c = lay(c, SOOT, 0.9 * end * (1 - step(np.hypot(s.x - x, s.y - y), 0.06, 0.095)))
         return c
 
     out = [lathe(row, tin, 28, bevel=0.012, bend=dents), {**lathe(funnel, foil, 28, bevel=0, bend=dents, angle=80), "lit": False}]  # the funnel carries the light of its bulb in the paint
 
     # the front of the can is cut by hand into seven broad tabs, bent outwards: a collar that throws the light forwards
-    ends = np.cumsum([0, 54, 42, 60, 47, 59, 41, 57]) + 63.0  # no two as wide as each other
+    ends = np.cumsum([0, 54, 34, 70, 40, 66, 30, 66]) + 63.0  # no two as wide as each other
 
     def collar_tab(k):
         out_, skew = (0, 0) if k == 0 else (0.03 * math.sin(k * 2.7 + 1), 0.035 * math.sin(k * 4.1))  # bent a little more or less, one corner further than the other; the first one carries the lid
         middle, half = (ends[k] + ends[k + 1]) / 2, (ends[k + 1] - ends[k]) / 2
         path = A([(0.592, 0.34), (0.625, 0.45), (0.695, 0.56), (0.79 + out_ * 0.4, 0.66), (0.88 + out_ * 0.8, 0.735), (0.93 + out_, 0.772 - out_ * 0.6)])
+        if k == 2:  # bent hard, right back
+            path = A([(0.592, 0.34), (0.625, 0.45), (0.72, 0.545), (0.84, 0.59), (0.95, 0.575), (1.03, 0.52)])
+        if k == 4:  # hardly bent
+            path = A([(0.592, 0.34), (0.615, 0.45), (0.66, 0.57), (0.715, 0.68), (0.765, 0.77), (0.80, 0.83)])
+        if k == 5:  # torn off short, crooked
+            path, skew = A([(0.592, 0.34), (0.612, 0.42), (0.645, 0.49), (0.685, 0.55), (0.72, 0.59), (0.745, 0.615)]), 0.075
         way = np.gradient(path, axis=0)
         way = np.stack([way[:, 1], -way[:, 0]], axis=1) / np.linalg.norm(way, axis=1)[:, None] * 0.02
         wide, cols, v = half - A((0.2, 0.4, 0.9, 1.5, 2.1, 4.6)), 7, []
@@ -565,7 +585,8 @@ def can_lamp():
             return SimpleNamespace(d=p[:, 2], r=q, x=p[:, 0], y=p[:, 1], g=g, inside=(n[:, 0] * p[:, 0] + n[:, 1] * p[:, 1]) / q - n[:, 2] < 0, edge=np.minimum(np.maximum(here - np.abs(g), 0) * 0.0135, np.maximum(path[-1, 0] + skew * g / half - q, 0)), nook=np.maximum(p[:, 2] - 0.5, 0))
 
         def paint(s):
-            c = metal(TIN * 0.86, 15 + k, rub=0.9, rust=0.02, oil=0.12)(s)
+            c = metal(TIN * 0.86, 15 + k, rub=0.9, oil=0.12)(s)
+            c = rusty(c, s, 1 - step(s.edge + 0.02 * noise(s.p, 8, 95 + k), 0.02, 0.075), 96 + k)
             return lay(c, c * (1.2, 1.02, 0.66) + (0.24, 0.16, 0.03), 0.85 * s.inside * (1 - step(s.r, 0.62, 0.95)))  # the bulb shines on the inside
 
         return solid(v, f, spot, paint, angle=40)
@@ -615,7 +636,9 @@ def can_lamp():
     out += put(lid, hinge, askew) + strip([(0.648, 0.37), (0.668, 0.46), (0.742, 0.575), (0.86, 0.69), (0.955, 0.775)])
 
     # bulb in a dark socket that sits on the end of the stick
-    out.append(lathe([(0, -0.1), (0.17, -0.1), (0.17, 0.14), (0.15, 0.17), (0.17, 0.2), (0.15, 0.23), (0.17, 0.26), (0.15, 0.29), (0.16, 0.38), (0, 0.38)], metal(DARK, 11, turned=1.0), 14, bevel=0.0, at=(0, 0, -0.12)))
+    out.append(lathe([(0, -0.1), (0.19, -0.1), (0.19, 0.04), (0.17, 0.07), (0, 0.07)], metal(DARK, 11, turned=1.0), 14, bevel=0.0, at=(0, 0, -0.04)))
+    thread = [q for i in range(4) for q in ((0.125, 0.03 + i * 0.055), (0.155, 0.05 + i * 0.055), (0.155, 0.065 + i * 0.055))] + [(0.125, 0.25), (0.11, 0.27), (0, 0.27)]
+    out.append({**lathe([(0, 0.03), *thread], lambda s, a=metal(hexa("b9a06a"), 12, rub=0.8, oil=0.5): a(s) * 0.9, 16, bevel=0.0, angle=50), "lit": False})  # screw collar of the bulb, in the axis of the can
 
     # stick and cloth strip
     stick = [lathe([(0, -2.72), (0.155, -2.72), (0.155, -2.2), (0.155, -0.9), (0.155, -0.1), (0, -0.1)], timber(WOOD * 0.85, 13), 12, "y", bevel=0.03)]
@@ -651,18 +674,19 @@ def can_lamp():
     out += put(peg, (0, 0.808, -0.28), (-3, 0, 0))
     out.append(block((0.3, 0.14, 0.17), tape(73, "z"), 0.02, (0, 0.715, -0.40)))
 
-    glow = lathe([(0.12, 0.22), (0.2, 0.31)] + [(0.26 * math.cos(a), 0.50 + 0.26 * math.sin(a)) for a in np.radians((-30, 0, 24, 48, 70))] + [(0, 0.76)], None, 20, bevel=0, angle=180)
+    glow = lathe([(0.105, 0.26), (0.115, 0.32), (0.16, 0.39)] + [(0.235 * math.cos(a), 0.55 + 0.235 * math.sin(a)) for a in np.radians((-25, 0, 24, 48, 70))] + [(0, 0.785)], None, 18, bevel=0, angle=180)
     warm = lambda p: lay(np.broadcast_to(A((1.0, 0.76, 0.36)), p.shape), (1.0, 0.99, 0.92), 1 - step(np.hypot(p[:, 0], p[:, 1]), 0.05, 0.24) * step(-p[:, 2], -0.78, -0.50))
     glow["c"] = warm(glow["v"])
-    return out, [glow], [("root", None, GRIP[0], "the whole lamp")], {}
+    sparks = [q for x, y in HOLES for q in put(halo([(0, 0.0), (0.052, 0.0)], [(1.0, 0.84, 0.5), (1.0, 0.62, 0.26)], 8), (x, y, -0.632), (0, 180, 0))]
+    return out, [glow, *sparks], [("root", None, GRIP[0], "the whole lamp")], {}
 
 
 # Tiers 1 and 2: bought lamps, one family of parts ----------------------------------------------------------------------------------
 
 
-def clean(seed, deco=()):
-    """White sheet of a bought lamp: calm, dirt only in the corners, rubbed and chipped edges."""
-    return coat(WHITE, deco, seed=seed, spots=0, grime=0.3, fade=0.12, wear=2.6, chips=0.9)
+def clean(seed, deco=(), wear=1.7):
+    """White sheet of a bought lamp: calm, dirt only in the corners, thin single chips at the edges."""
+    return coat(WHITE, deco, seed=seed, spots=0, grime=0.3, fade=0.12, wear=wear, chips=0.9, broken=True)
 
 
 def grooves(rows, angles):
@@ -760,6 +784,7 @@ def hand_lamp():
 
     # head: white shell, rubber rim with eight bumpers, bowl, cage in front of the bulb
     head = [lathe([(0, -0.62), (0.34, -0.62), (0.42, -0.54), (0.5, 0.0), (0.66, 0.16), (0.66, 0.2)], clean(7, [seam, stripe]), 36, bevel=0.02)]
+    head.append(lathe([(0, -0.645), (0.29, -0.645), (0.3, -0.62), (0.3, -0.6), (0, -0.6)], dark, 24, bevel=0.0))  # seat of the lit ring at the back
     head.append(lathe([(0.13, -0.64), (0.15, -0.70), (0.1, -0.72), (0, -0.72)][::-1] + [(0.15, -0.6)], dark, 14, bevel=0.0))
     head.append(lathe([(0.62, 0.155), (0.71, 0.18), (0.735, 0.24), (0.735, 0.38), (0.69, 0.44), (0.6, 0.44), (0.585, 0.37)], rubber(11), 36, bevel=0.018))
     head.append({**lathe([(0.59, 0.4), (0.47, 0.16), (0.3, 0.02), (0, 0.02)], warm_bowl(0.59), 36, bevel=0, angle=70), "lit": False})
@@ -777,7 +802,7 @@ def hand_lamp():
     # fork: an open U with air round the head, locking screws, cable
     side = [(1.2, 0.12, 0), (1.2, -0.15, 0), (1.15, -0.48, 0), (1.0, -0.80, 0), (0.75, -1.07, 0), (0.41, -1.26, 0), (0.0, -1.32, 0)]
     path = [(-x, y, z) for x, y, z in side[:-1]] + side[::-1]
-    out.append(tube(path, 0.09, steel, 8, flat=1.8))
+    out.append(tube(smooth(path, 2), 0.09, coat(WHITE, seed=6, spots=0, grime=0.0, fade=0.0, wear=1.2, chips=0.6, broken=True), 8, flat=1.8))
     for x in (-1, 1):
         way = "x" if x > 0 else "-x"
         out.append(lathe([(0, -0.12), (0.22, -0.12), (0.22, 0.1), (0, 0.1)], dark, 18, way, bevel=0.028, at=(1.2 * x, 0, 0)))
@@ -786,7 +811,7 @@ def hand_lamp():
     full = cable["a"][:, 0].max()
     cable["share"] = {"head": lambda a: 1 - step(a[:, 0] / full, 0.1, 0.9), "root": lambda a: step(a[:, 0] / full, 0.1, 0.9)}
     out.append(cable)
-    out += put(stem(1.18, 40), (0, -1.375, 0))
+    out += put(stem(1.32, 40), (0, -1.375, 0))
 
     # battery box: a small foot, set back behind the handle
     case = clean(51, [stencil("H-1", 0.25, (0, 0.05), 0.03)])
@@ -795,26 +820,25 @@ def hand_lamp():
         box_.append(block((0.12, 0.36, 0.26), dark, 0.03, (0.475 * x, -0.06, 0)))
     for i in range(3):
         box_.append(bar((0.08, 0.075, 0.46), dark, 0.02, (0.435, 0.33 - i * 0.12, 0)))
-    out += put(box_, (0, -2.97, -0.14), size=0.68)
-    out.append(block((0.5, 0.1, 0.5), dark, 0.03, (0, -2.69, -0.03)))  # shoe between grip and box
+    out += put(box_, (0, -3.2, -0.14), size=0.68)
+    out.append(block((0.5, 0.2, 0.5), dark, 0.03, (0, -2.88, -0.03)))  # shoe between grip and box
 
     bones = [("root", None, GRIP[1], "handle, battery and fork"), ("head", "root", (0, 0, 0), "the lamp tips in the fork")]
     poses = {"rest": {"head": swing_x(17)}, "open": {"head": [0, 0, 0]}}
-    return out, tip_up([dome(0.2, 0.15, start=-50), halo([(0.13, 0.035), (0.30, 0.035), (0.38, 0.1)], [(1.0, 0.95, 0.76), (1.0, 0.86, 0.55), (0.95, 0.64, 0.30)], 28)]), bones, poses
+    return out, tip_up([dome(0.2, 0.15, start=-50), halo([(0.13, 0.035), (0.30, 0.035), (0.46, 0.168), (0.57, 0.375)], [(1.0, 0.95, 0.76), (1.0, 0.86, 0.55), (1.0, 0.72, 0.38), (0.80, 0.50, 0.24)], 28), *put(halo([(0.19, 0), (0.255, 0)], [(1.0, 0.76, 0.42), (1.0, 0.62, 0.28)], 20), (0, 0, -0.652), (0, 180, 0))]), bones, poses
 
 
-DOORS = {"top": (0, 1.16, 1.5, 1.06, 126), "left": (90, 1.0, 0.74, 0.66, 158), "bottom": (180, 1.16, 1.5, 0.58, 126), "right": (-90, 1.0, 0.74, 0.66, 158)}  # turn, widths, length, angle when shut
+DOORS = {"top": (0, 1.16, 1.5, 1.06, 38, 155, 0.90), "left": (90, 1.0, 0.6, 0.63, 48, 178, 0.82), "bottom": (180, 1.16, 1.5, 0.50, 38, 160, 0.90), "right": (-90, 1.0, 0.6, 0.63, 48, 178, 0.82)}  # turn, widths, length, angle when open and shut, place of the hinge; shut: the side flaps meet in the middle, the lower one lies on them, the upper one over all
 
 
 def flap_paint(seed, long):
-    """Polished inside of a flap: lamplight at the hinge, sky at the tip, two streaks."""
+    """Polished inside of a flap: the light of the lens falls off from the hinge to the tip."""
 
     def paint(s):
-        t = s.y / long
-        c = lay(np.broadcast_to(hexa("5f8494"), s.p.shape), hexa("b4d2da"), step(t + 0.15 * s.x, 0.3, 0.85))
-        c = lay(c, (1.0, 0.86, 0.56), 0.9 * (1 - step(t, 0.02, 0.42)))
-        q = s.x * 0.8 + s.y * 0.6 - 0.12 * (seed % 5) - 0.05
-        c = lay(c, (1, 1, 1), 0.8 * (1 - step(np.abs(q), 0.045, 0.053)) + 0.6 * (1 - step(np.abs(q - 0.12), 0.014, 0.02)))
+        t = np.hypot(s.y, 0.8 * s.x) / long
+        c = lay(np.broadcast_to(hexa("567682"), s.p.shape), hexa("7f9fa8"), step(s.x * (1 if seed % 2 else -1), -0.3, 0.5))
+        c = lay(c, (0.80, 0.56, 0.32), 1 - step(t, 0.45, 1.0))
+        c = lay(c, (1.0, 0.88, 0.60), 1 - step(t, 0.08, 0.62))
         return lay(c, SOOT, 0.5 * (1 - step(s.inner, 0.0, 0.025)))
 
     return paint
@@ -826,19 +850,25 @@ def shutter_lamp():
     out, bones, poses = [], [("root", None, GRIP[2], "handle, fork and head")], {"rest": {}, "open": {}}
 
     # head: twelve-sided sheet, slots, fins, square front
-    out.append(lathe([(0, -0.82), (0.34, -0.82), (0.44, -0.74), (r, -0.56), (r, 0.36)], clean(7), 12, bevel=0.0, angle=20))
-    out.append(lathe([(0, -1.03), (0.2, -1.03), (0.2, -0.78)], dark, 14, bevel=0.025))
+    out.append(lathe([(0, -0.82), (0.34, -0.82), (r, -0.50), (r, 0.36)], clean(7), 24, bevel=0.012, angle=35))
+    out.append(lathe([(0, -1.03), (0.24, -1.03), (0.24, -0.78)], dark, 20, bevel=0.025))
+    panel = [block((0.5, 0.3, 0.1), coat(hexa("8b9296"), seed=17, spots=0, grime=0.3, fade=0.1, wear=2, broken=True), 0.03), block((0.15, 0.17, 0.08), coat(ORANGE, seed=18, spots=0, chips=0.3), 0.025, (0, 0, 0.06), (14, 0, 0))]  # plate with the switch, turned towards the player
+    for x in (-1, 1):
+        panel.append(lathe([(0.042, 0.04), (0.038, 0.075), (0, 0.075)], metal(WHITE, 19 + x, rub=0.5), 6, bevel=0.0, at=(0.18 * x, 0, 0)))
+    out += put(panel, (0, 0.475, -0.665), (-90 - math.degrees(math.atan2(0.22, 0.32)), 0, 0), matrix=None)
     for z in (-0.88, -0.97):
         out.append(lathe([(0.15, z - 0.027), (0.3, z - 0.027), (0.3, z + 0.027), (0.15, z + 0.027)], steel, 18, bevel=0.014))
-    out.append(lathe([(r - 0.02, -0.46), (r + 0.05, -0.46), (r + 0.05, -0.3), (r - 0.02, -0.3)], coat(ORANGE, seed=13, spots=0, chips=0.3), 12, bevel=0.0, angle=20))
+    out.append(lathe([(r - 0.02, -0.46), (r + 0.05, -0.46), (r + 0.05, -0.3), (r - 0.02, -0.3)], coat(ORANGE, seed=13, spots=0, chips=0.3), 24, bevel=0.0, angle=35))
     for i in range(12):
-        out += put(block((0.06, 0.14, 0.36), dark, 0.018, (r * 0.966, 0, -0.06)), rot=(0, 0, 15 + 30 * i))
+        out += put(block((0.06, 0.14, 0.36), dark, 0.018, (r * 0.99, 0, -0.06)), rot=(0, 0, 15 + 30 * i))
     half, q = n + 0.04, 0.12
     square = [(sx * (half - q) + math.cos(math.radians(a + b)) * q, sy * (half - q) + math.sin(math.radians(a + b)) * q) for sx, sy, a in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for b in (0, 30, 60, 90)]
     face = lambda s: lay(dark(s), (0.95, 0.72, 0.36), 0.45 * (1 - step(np.hypot(s.x, s.y), 0.52, 0.7)) * s.front)
     out += put(plate(square, 0.26, face, 0.035), (0, 0, 0.44))
+    for x in (-1, 1):  # deep frame, so that the flaps shut in front of the lens
+        out += [block((0.11, 1.32, 0.36), dark, 0.03, (0.605 * x, 0, 0.68)), block((1.2, 0.11, 0.36), dark, 0.03, (0, 0.605 * x, 0.68))]
     for a in (45, 135, 225, 315):
-        out.append(lathe([(0.075, 0), (0.065, 0.06), (0, 0.06)], metal(WHITE, 15 + a, rub=0.5), 6, bevel=0.012, at=(0.75 * math.cos(math.radians(a)), 0.75 * math.sin(math.radians(a)), 0.565)))
+        out.append(lathe([(0.075, 0), (0.065, 0.06), (0, 0.06)], metal(WHITE, 15 + a, rub=0.5), 6, bevel=0.012, at=(0.85 * math.cos(math.radians(a)), 0.85 * math.sin(math.radians(a)), 0.855)))
 
     # lens: dark collar and one ground step round the bulb
     out.append(lathe([(0.57, 0.55), (0.57, 0.6), (0.55, 0.625), (0.51, 0.625), (0.51, 0.57)], dark, 32, bevel=0.0))
@@ -853,21 +883,21 @@ def shutter_lamp():
     out.append({**lathe([(0.54, 0.58), (0.385, 0.66), (0.37, 0.625), (0.2, 0.69), (0, 0.69)], glass, 32, bevel=0, angle=30), "lit": False})
 
     # four flaps on hinges
-    for i, (name, (rz, w0, w1, l, shut)) in enumerate(DOORS.items()):
+    for i, (name, (rz, w0, w1, l, wide, shut, deep)) in enumerate(DOORS.items()):
         at = lambda t: w0 + (w1 - w0) * t
         outline = [(-w0 / 2, 0), (w0 / 2, 0), (at(0.9) / 2, l * 0.9), (-at(0.9) / 2, l * 0.9)]
         pane = [(-at(0.1) / 2 + 0.06, l * 0.1), (at(0.1) / 2 - 0.06, l * 0.1), (at(0.8) / 2 - 0.06, l * 0.8), (-at(0.8) / 2 + 0.06, l * 0.8)]
         cap = [(-at(0.83) / 2 - 0.01, l * 0.83), (at(0.83) / 2 + 0.01, l * 0.83), (w1 / 2 + 0.01, l * 1.02), (-w1 / 2 - 0.01, l * 1.02)]
         glass_, sheet = flap_paint(60 + i, l), clean(70 + i)
         face = lambda s, a=glass_, b=sheet: np.where(s.sunk[:, None], a(s), b(s))
-        flap = [plate(outline, 0.09, face, 0.025, pane, 0.02), plate(cap, 0.17, coat(ORANGE, seed=80 + i, spots=0, chips=0.3), 0.035)]
+        flap = [plate(outline, 0.09, face, 0.025, pane, 0.02), *put(plate(cap, 0.13, coat(ORANGE, seed=80 + i, spots=0, chips=0.3), 0.03), (0, 0, -0.02))]
         flap.append(drum(0.06, w0 * 0.86, dark, 0.018, sides=10, way="x"))
         flap += [block((0.08, l * 0.72, 0.06), dark, 0.018, (w0 * t, l * 0.42, -0.06)) for t in (-0.3, 0.3)]
-        spin, hinge = turn((0, 0, rz)), A((0, n + 0.03, 0.62))
-        out += on(f"flap_{name}", put(put(flap, hinge, (38, 0, 0)), rot=(0, 0, rz)))
+        spin, hinge = turn((0, 0, rz)), A((0, n + 0.03, deep))
+        out += on(f"flap_{name}", put(put(flap, hinge, (wide, 0, 0)), rot=(0, 0, rz)))
         bones.append((f"flap_{name}", "root", tuple(spin @ hinge), "flap, turns in its hinge"))
         poses["open"][f"flap_{name}"] = [0, 0, 0]
-        poses["rest"][f"flap_{name}"] = swing_x(shut - 38, spin)
+        poses["rest"][f"flap_{name}"] = swing_x(shut - wide, spin)
 
     # fork with star knobs, cable, handle
     yoke = [block((1.34, 0.12, 0.32), steel, 0.03, (0, -1.0, 0))]
@@ -882,7 +912,7 @@ def shutter_lamp():
     out += put(yoke, (0, 0, -0.28))
     out.append(tube(smooth([(0, -0.15, -0.95), (0.02, -0.7, -1.14), (0.05, -1.15, -0.95), (0.04, -1.45, -0.62), (0, -1.55, -0.36)], 4), 0.055, sleeve(DARK, 99, ORANGE, 0.06), 7, (False, False)))
     out += put(stem(1.55, 100, "knob"), (0, -1.06, -0.28))
-    return out, [dome(0.23, 0.655, 0.48), halo([(0.395, 0.668), (0.455, 0.637)], [(1.0, 0.90, 0.62), (1.0, 0.76, 0.42)], 32)], bones, poses
+    return out, [dome(0.23, 0.655, 0.48), halo([(0.395, 0.668), (0.455, 0.637)], [(1.0, 0.90, 0.62), (1.0, 0.76, 0.42)], 32), *put(halo([(0.135, 0), (0.195, 0)], [(1.0, 0.76, 0.42), (1.0, 0.62, 0.28)], 20), (0, 0, -1.037), (0, 180, 0))], bones, poses
 
 
 # Tier 3: Ring Lamp ---------------------------------------------------------------------------------------------------------------
@@ -911,7 +941,7 @@ def ring_lamp():
         white = clean(30 + i)
         parts = [lathe(wire, lambda s, c=copper: lamplight(-s.x, c(s)), 9, "y", bevel=0, angle=50, phase=0)]
         for d in (-0.235, 0.235):
-            parts.append(lathe([(0.1, d - 0.042), (0.27, d - 0.042), (0.27, d + 0.042), (0.1, d + 0.042)], lambda s, c=white: lamplight(-s.x, c(s)), 8, "y", bevel=0.018, phase=22.5))
+            parts.append(lathe([(0.15, d - 0.045), (0.255, d - 0.045), (0.272, d - 0.028), (0.272, d + 0.028), (0.255, d + 0.045), (0.15, d + 0.045)], lambda s, c=white: lamplight(-s.x, c(s)), 12, "y", bevel=0, angle=50, phase=15))
         out += put(put(parts, (RING, 0, 0)), rot=(0, 0, 90 + 64.5 + 231 * i / 7))
 
     for p in out[1:]:  # wire and caps end at the channel of the light
@@ -919,8 +949,8 @@ def ring_lamp():
         p["v"] = p["v"] * np.stack([np.maximum(far, 0.91) / far] * 2 + [np.ones(len(far))], axis=1)
     grey = lambda seed: coat(hexa("9aa0a2"), seed=seed, spots=0, grime=0.4, fade=0.2, wear=2.2, chips=0.8)
     out.append(tube(arc(RING, 237, 303, 7), 0.205, grey(54), 8))
-    v, f = grooves([(0.94, -0.125), (0.862, -0.125), (0.862, -0.09), (0.885, -0.085), (0.885, 0.085), (0.862, 0.09), (0.862, 0.125), (0.94, 0.125)], np.linspace(90 + GAP + 3, 450 - GAP - 3, 29))
-    out.append(solid(v, f, lambda p, n, a: SimpleNamespace(d=p[:, 2], edge=np.minimum(np.abs(np.hypot(p[:, 0], p[:, 1]) - 0.862), 1) + np.maximum(0.085 - np.abs(p[:, 2]), 0), nook=np.ones(len(p))), metal(DARK, 75, rub=0.5), angle=50))  # channel of the light
+    v, f = grooves([(0.94, -0.13), (0.842, -0.13), (0.842, -0.078), (0.90, -0.072), (0.90, 0.072), (0.842, 0.078), (0.842, 0.13), (0.94, 0.13)], np.linspace(90 + GAP + 3, 450 - GAP - 3, 33))
+    out.append(solid(v, f, lambda p, n, a: SimpleNamespace(d=p[:, 2], edge=np.minimum(np.abs(np.hypot(p[:, 0], p[:, 1]) - 0.842), 1) + np.maximum(0.085 - np.abs(p[:, 2]), 0), nook=np.ones(len(p))), metal(DARK, 75, rub=0.5), angle=50))  # channel of the light
     out = deep(out, 1.45)
 
     # the ring ends in two electrodes, bent towards each other; they hold the spark between their tips
@@ -949,7 +979,7 @@ def ring_lamp():
     pack = [q for k in range(3) for q in ((0.16, 0.26 + k * 0.1), (0.215, 0.285 + k * 0.1), (0.215, 0.335 + k * 0.1))] + [(0.16, 0.56)]  # coil pack looks forwards, the pilot lamp on its end
     lamp = [lathe(pack, rubber(58, dust=0.2), 12, bevel=0, angle=50)]
     lamp.append(lathe([(0.1, 0.55), (0.26, 0.55), (0.26, 0.66), (0.19, 0.68), (0.17, 0.62), (0, 0.62)], dark, 16, bevel=0.015))
-    upwards = lambda parts: put(parts, (0, -1.27, 0.02), (-18, 0, 0))
+    upwards = lambda parts: put(parts, (0, -1.29, -0.06), (-18, 0, 0), 1.3)
     out += upwards(lamp)
     stack = [(0.15, 0.34), (0.15, 0.42), *[q for k in range(2) for q in ((0.24 - 0.03 * k, 0.48 + 0.22 * k), (0.24 - 0.03 * k, 0.56 + 0.22 * k), (0.12, 0.62 + 0.22 * k))], (0.12, 0.94), (0.15, 0.95), (0.15, 1.08), (0, 1.08)]
     glaze = lambda s, a=grey(61), b=dark: np.where((s.d > 0.925)[:, None] | (s.d < 0.425)[:, None], b(s), a(s))
@@ -968,7 +998,7 @@ def ring_lamp():
     out.append(lathe([(0.19, -0.075), (0.235, -0.07), (0.235, 0.07), (0.19, 0.075)], cloth(77), 16, "y", bevel=0.012, at=(0, -1.8, 0)))  # strip of towel under the igniter, catches the oil
 
     # light: band inside the ring, two runners that climb it, the spark, the pilot lamp
-    v, f = grooves([(0.888, -0.084), (0.80, -0.05), (0.80, 0.05), (0.888, 0.084)], np.linspace(90 + GAP + 4, 450 - GAP - 4, 33))  # seated in the channel
+    v, f = grooves([(0.895, -0.068), (0.802, -0.045), (0.802, 0.045), (0.895, 0.068)], np.linspace(90 + GAP + 3, 450 - GAP - 3, 33) + np.r_[1, np.zeros(31), -1])  # seated in the channel
     band = solid(v, f, None, None, angle=50)
     band["c"] = np.broadcast_to(A((1.0, 0.84, 0.50)), band["v"].shape).copy()
     band = deep(band, 1.45)
@@ -1027,22 +1057,23 @@ def tri_arm_lamp():
 
     # hub: the back stands still, the front turns with the arms
     seam = lambda s, c: lay(c, SOOT, 0.7 * line(s.d + 0.56, 0.01))
-    out.append(lathe([(0, -0.80), (0.24, -0.80), (0.42, -0.66), (0.46, -0.44), (0.46, -0.3)], clean(7, [seam]), 20, bevel=0.02))
+    out.append(lathe([(0, -0.80), (0.24, -0.80), (0.42, -0.66), (0.46, -0.44), (0.46, -0.3)], clean(7, [seam], 2.6), 20, bevel=0.02))
     out.append(lathe([(0, -0.96), (0.15, -0.96), (0.15, -0.78)], dark, 14, bevel=0.025))
     out.append(lathe([(0.44, -0.37), (0.52, -0.37), (0.52, -0.25), (0.44, -0.25)], coat(ORANGE, seed=9, spots=0, chips=0.3), 20, bevel=0.018))
     out.append(lathe([(0, -0.32), (0.38, -0.32), (0.38, -0.15), (0, -0.15)], dark, 16, bevel=0.0))  # axle, a dark gap between the halves
     out = put(out, size=0.88)
-    front = [lathe([(0.4, -0.23), (0.47, -0.23), (0.47, 0.15), (0.53, 0.17), (0.53, 0.28), (0.37, 0.34), (0.31, 0.3)], lambda s, a=clean(11): np.where((s.d > 0.14)[:, None], dark(s), a(s)), 20, bevel=0.018)]
+    front = [lathe([(0.4, -0.23), (0.47, -0.23), (0.47, 0.15), (0.53, 0.17), (0.53, 0.28), (0.37, 0.34), (0.31, 0.3)], lambda s, a=clean(11, (), 2.6): np.where((s.d > 0.14)[:, None], dark(s), a(s)), 20, bevel=0.018)]
     for i in range(6):
         front += put(lathe([(0.055, 0), (0.05, 0.045), (0, 0.045)], metal(WHITE, 13 + i, rub=0.5), 6, bevel=0.01, at=(0.45, 0, 0.3)), rot=(0, 0, 30 + 60 * i))
 
-    def mirror(s):
-        c = lay(np.broadcast_to(MIRROR, s.p.shape), hexa("5f8494"), step(s.r, 0.1, 0.3))
+    def pilot(s):  # dark glass with a small lamp behind it
+        c = lay(np.broadcast_to(hexa("a8622c"), s.p.shape), hexa("2f3a40"), step(s.r, 0.10, 0.24))
         gleam = np.abs((s.g - 125 + 180) % 360 - 180)
-        return lay(c, (0.97, 1, 1), 0.85 * (1 - step(gleam, 16, 24)) * (1 - step(np.abs(s.r - 0.17), 0.05, 0.07)))
+        return lay(c, (0.8, 0.86, 0.88), 0.7 * (1 - step(gleam, 16, 24)) * (1 - step(np.abs(s.r - 0.22), 0.04, 0.06)))
 
-    front.append({**lathe([(0.33, 0.27), (0.3, 0.35), (0.2, 0.43), (0.1, 0.47), (0, 0.48)], mirror, 24, bevel=0, angle=80), "lit": False})
+    front.append({**lathe([(0.33, 0.27), (0.3, 0.35), (0.2, 0.43), (0.1, 0.47), (0, 0.48)], pilot, 24, bevel=0, angle=80), "lit": False})
     out += on("hub", put(front, size=0.88))
+    glow += on("hub", put(halo([(0, 0.492), (0.06, 0.486), (0.125, 0.47)], [(0.92, 0.56, 0.24), (0.80, 0.42, 0.15), (0.45, 0.20, 0.06)], 12), size=0.88))
 
     # three arms like those of a desk lamp: shoulder, two bars and a spring, elbow, two bars, dish
     def frame(p, q, h):
@@ -1068,13 +1099,13 @@ def tri_arm_lamp():
             upper += put(block((0.2, 0.36, 0.17), tape(47, "x", 0.2), 0.03), tuple(shoulder + up[:, 0] * long * 0.52), matrix=up)
 
         # dish: flat socket, bell, wide flat rim, bowl and bulb
-        orange, white = coat(ORANGE, seed=33 + i, spots=0, chips=0.3), clean(36 + i)
-        skin = lambda s, o=orange, w=white: np.where((((s.d > 0.17) & (s.d < 0.25)) | ((s.d > 0.52) & (s.d < 0.585)))[:, None], o(s), w(s))  # two orange rings, the player sees the back most of the time
+        orange, white = coat(ORANGE, seed=33 + i, spots=0, chips=0.3), clean(36 + i, (), 2.8)
+        skin = lambda s, o=orange, w=white: np.where((((s.d > 0.17) & (s.d < 0.25)) | ((s.d > 0.52) & (s.d < 0.585)))[:, None], o(s), np.where(((np.abs(s.d - 0.395) < 0.10) & (np.abs((s.g + 30) % 60 - 30) < 15))[:, None], A(DARK) * 0.6, w(s)))  # two orange rings and six vents, the player sees the back most of the time
         dish = [lathe([(0, -0.04), (0.26, -0.04), (0.26, 0.08), (0, 0.08)], dark, 12, bevel=0.02)]
         dish.append(lathe([(0.24, 0.06), (0.26, 0.3), (0.34, 0.45), (0.46, 0.59), (0.58, 0.66)], skin, 24, bevel=0, angle=35))
         dish.append(lathe([(0.55, 0.65), (0.645, 0.65), (0.645, 0.75), (0.56, 0.75), (0.545, 0.69)], rubber(40 + i, dust=0.1), 24, bevel=0.01))
         dish.append({**lathe([(0.555, 0.72), (0.4, 0.62), (0.22, 0.48), (0, 0.48)], warm_bowl(0.555), 24, bevel=0, angle=70), "lit": False})
-        bulb = [dome(0.21, 0.58, 1.0, 14, -25), halo([(0.10, 0.492), (0.235, 0.50), (0.36, 0.60)], [(1.0, 0.95, 0.76), (1.0, 0.88, 0.58), (0.95, 0.64, 0.30)]), halo([(0.50, 0.695), (0.535, 0.717)], [(1.0, 0.70, 0.32), (0.95, 0.55, 0.22)])]
+        bulb = [dome(0.21, 0.58, 1.0, 14, -25), halo([(0.10, 0.492), (0.235, 0.50), (0.36, 0.60), (0.495, 0.692)], [(1.0, 0.95, 0.76), (1.0, 0.88, 0.58), (1.0, 0.74, 0.40), (0.82, 0.50, 0.23)]), halo([(0.505, 0.699), (0.54, 0.722)], [(1.0, 0.70, 0.32), (0.95, 0.55, 0.22)])]
         side = unit(h - (h @ look) * look)
         stand = np.stack([side, np.cross(look, side), look], axis=1)
         pose = lambda parts: put(parts, tuple(wrist), size=big, matrix=stand)
@@ -1087,6 +1118,11 @@ def tri_arm_lamp():
         early, late = (lambda q, f=full: step(q[:, 0] / f, 0.35, 0.65)), (lambda q, f=full: step(q[:, 0] / f, 0.8, 0.98))
         cable["share"] = {"hub": lambda q, e=early: 1 - e(q), f"arm_{i}": lambda q, e=early, l=late: e(q) - l(q), f"lamp_{i}": late}
         out += on("hub", upper) + on(f"arm_{i}", lower) + on(f"lamp_{i}", pose(dish)) + [cable]
+        for a in range(0, 360, 60):  # light in the vents
+            edge = [(q * math.cos(math.radians(a + w)), q * math.sin(math.radians(a + w)), z) for q, z, w in ((0.289, 0.325, -10), (0.289, 0.325, 10), (0.356, 0.45, 9), (0.356, 0.45, -9))]
+            vent = solid(edge, [(0, 1, 2, 3)], None, None)
+            vent["c"] = np.broadcast_to(A((1.0, 0.70, 0.34)), vent["v"].shape).copy()
+            bulb.append(vent)
         glow += on(f"lamp_{i}", pose(bulb))
         bones += [(f"arm_{i}", "hub", tuple(elbow), "forearm, turns in the elbow"), (f"lamp_{i}", f"arm_{i}", tuple(wrist), "dish, tips at the end of the arm")]
 
@@ -1101,10 +1137,10 @@ def tri_arm_lamp():
         poses["open"] |= {f"arm_{i}": to_game(swing), f"lamp_{i}": to_game(swing.T @ whole)}
 
     # neck, tank, handle: all behind the arms, so that they can pass
-    out.append(block((0.38, 0.62, 0.36), clean(51), 0.06, (0, -0.6, -0.46)))
+    out.append(block((0.38, 0.62, 0.36), clean(51, (), 2.6), 0.06, (0, -0.6, -0.46)))
     out.append(block((0.44, 0.11, 0.42), coat(ORANGE, seed=53, spots=0, chips=0.3), 0.025, (0, -0.76, -0.46)))
     tank = [(0, -0.3), (0.1, -0.28), (0.17, -0.21), (0.19, -0.13), (0.19, 0.16), (0.15, 0.23), (0.08, 0.25), (0.08, 0.33), (0, 0.33)]
-    banded = lambda s, o=coat(ORANGE, seed=55, spots=0, chips=0.3), w=clean(57): np.where((s.d > 0.24)[:, None], dark(s), np.where((np.abs(s.d - 0.02) < 0.06)[:, None], o(s), w(s)))
+    banded = lambda s, o=coat(ORANGE, seed=55, spots=0, chips=0.3), w=clean(57, (), 2.6): np.where((s.d > 0.24)[:, None], dark(s), np.where((np.abs(s.d - 0.02) < 0.06)[:, None], o(s), w(s)))
     out.append(lathe(tank, banded, 14, "y", bevel=0.0, at=(0, -0.72, -0.92)))  # stands upright behind the neck
     out.append(block((0.2, 0.14, 0.24), dark, 0.03, (0, -0.72, -0.7)))
     out += put(stem(1.46, 60, "plug"), (0, -0.86, -0.45))
