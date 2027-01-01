@@ -115,8 +115,8 @@ const biosphere = () => {
     put([ // round hatch in the middle
       lathe([[0.3, -0.06, 'dark'], [0.38, -0.06, 'orange'], [0.38, 0.06], [0.33, 0.1, 'dark'], [0.24, 0.1], [0.22, 0.03, 'glow'], [0, 0.05]], 'orange', { sides: 24 }), bolts(8, 0.285, 0.026, 'white', { at: [0, 0, 0.1] }), ring(3, () => beam([0, 0, 0.1], [0.24, 0, 0.1], 0.045, 'dark'), { from: 90, to: 450 }),
     ], { at: [0, -0.84, 0.93] }),
-    both([ // pumps and pipes that keep the air moving
-      put([cyl(0.17, 0.3, 'dark', { sides: 18 }), band(0.17, 0.2, 0.08, 'white', { sides: 18, at: [0, 0, 0.06] }), ring(5, () => box([0.14, 0.04, 0.02], 'white', { at: [0.07, 0, 0.16], rot: [30, 0, 0], bevel: 0.005 }))], { at: [0.78, -0.82, 0.86] }), tube(smooth([[0.5, -0.74, 0.95], [0.56, -0.62, 1.1], [0.72, -0.5, 1.02], [0.86, -0.56, 0.86]], 5), 0.04, 'orange', { sides: 7 }),
+    both([ // louvres and pipes that keep the air moving; no round ones, two circles beside the hatch look like a face
+put([box([0.42, 0.34, 0.1], 'dark', { bevel: 0.03 }), ...[-0.1, 0, 0.1].map((y) => box([0.36, 0.06, 0.08], 'white', { at: [0, y, 0.05], rot: [30, 0, 0], bevel: 0.01 }))], { at: [0.76, -0.84, 0.92] }), tube(smooth([[0.5, -0.74, 0.95], [0.56, -0.62, 1.1], [0.72, -0.5, 1.02], [0.86, -0.56, 0.86]], 5), 0.04, 'orange', { sides: 7 }),
       box([0.16, 0.1, 0.06], 'glow', { at: [1.08, -0.72, 0.92], bevel: 0.02 }),
     ]),
   ]
@@ -151,9 +151,9 @@ export default [
     brief: 'Sechs Glasgondeln hängen an einem Rad, jede mit eigenem kleinen Garten. Baukasten-Stil mit Zahnkranz, Nabe, Antriebsmotor und zwei Batterien auf einer weißen Rückenplatte. Merkmal ist das Riesenrad: Es dreht beim Laufen langsam weiter, und jede Gondel bleibt aufrecht.',
     palette: { white: P.white, dark: P.dark, orange: P.orange, glass: P.glass, leaf: P.leaf, glow: ['#c8ff9a', 'Knospe, Nabe'] },
     notes: [{ at: [0, 1.05, 1.2], text: 'Glasgondel mit Garten', side: 'l' }, { at: [0, 0.08, 1.02], text: 'Nabe', side: 'l' }, { at: [0.93, 0.0, 0.76], text: 'Zahnkranz', side: 'r' }, { at: [0.66, 0.2, 0.3], text: 'Batterie', side: 'r' }, { at: [0.15, -0.84, 0.6], text: 'Antriebsmotor', side: 'r' }] },
-  { id: 'pack_5', pad: 210, line: 'pack', tier: 5, name: 'Biosphere Pack', feature: 'drei Glastürme mit eigener leuchtender Wildnis.', parts: biosphere, hold: H, moves: 'Pflanzen wiegen sich, Lichter steigen auf, Lüfter drehen, Ladearm klappt beim Verstauen aus', hero: { yaw: 30, pitch: 12 },
-    brief: 'Ein Gewächshaus für 150 Tiere: drei Glastürme mit Rippen und Kuppeln, in jedem wächst eine eigene Wildnis. Baukasten-Stil als Prunkstück, mit Luftschleuse, Lüftern, Rohren, Ladearm und weißem Maschinenfuß. Merkmal sind die Türme, die bei Nacht von innen leuchten; breiter als Schultern plus ein Drittel wird der Rucksack nicht.',
+  { id: 'pack_5', pad: 210, line: 'pack', tier: 5, name: 'Biosphere Pack', feature: 'drei Glastürme mit eigener leuchtender Wildnis.', parts: biosphere, hold: H, moves: 'Pflanzen wiegen sich, Lichter steigen auf, Ladearm klappt beim Verstauen aus', hero: { yaw: 30, pitch: 12 },
+    brief: 'Ein Gewächshaus für 150 Tiere: drei Glastürme mit Rippen und Kuppeln, in jedem wächst eine eigene Wildnis. Baukasten-Stil als Prunkstück, mit Luftschleuse, Lüftungsgittern, Rohren, Ladearm und weißem Maschinenfuß. Merkmal sind die Türme, die bei Nacht von innen leuchten; breiter als Schultern plus ein Drittel wird der Rucksack nicht.',
     palette: { white: P.white, dark: P.dark, orange: P.orange, glass: P.glass, leaf: P.leaf, glow: ['#c8ff9a', 'Leuchtsporen'] },
-    notes: [{ at: [0, 1.2, 1.2], text: 'Hauptturm mit Kuppel', side: 'l' }, { at: [0.86, 0.3, 0.84], text: 'Seitenturm', side: 'r' }, { at: [0, -0.8, 0.95], text: 'Luftschleuse', side: 'l' }, { at: [0.76, -0.8, 0.98], text: 'Lüfter', side: 'r' }, { at: [1.15, -0.02, 0.06], text: 'Ladearm, geklappt', side: 'r' }] },
+    notes: [{ at: [0, 1.2, 1.2], text: 'Hauptturm mit Kuppel', side: 'l' }, { at: [0.86, 0.3, 0.84], text: 'Seitenturm', side: 'r' }, { at: [0, -0.8, 0.95], text: 'Luftschleuse', side: 'l' }, { at: [0.76, -0.8, 0.98], text: 'Lüftungsgitter', side: 'r' }, { at: [1.15, -0.02, 0.06], text: 'Ladearm, geklappt', side: 'r' }] },
 ]
 export const row = { yaw: 30, pitch: 12, first: { name: 'Figur, 5 Studs', line: 'pack', palette: { dark: ['#8d9aa5', ''] }, parts: figure } }

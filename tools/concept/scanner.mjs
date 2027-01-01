@@ -118,7 +118,7 @@ const gimbal = () => {
     box([0.22, 0.22, 0.24], 'white', { at: [0, 0, 0], bevel: 0.04 }), lathe([[0.06, 0.1, 'white'], [0.2, 0.18], [0.29, 0.34], [0.31, 0.34], [0.31, 0.37], [0.27, 0.37, 'mirror'], [0.17, 0.22], [0, 0.16]], 'white', { sides: 18 }), cyl(0.02, 0.24, 'dark', { at: [0, 0, 0.3] }), ball(0.05, 'glow', { at: [0, 0, 0.43], rings: 5, sides: 10 }),
   ], { rot: [-90, 0, 0], at: [0, r + 0.12, 0] })
   const big = hoopPart(1.24, 'white', [0, 0, 20], [pod(1.24), put(pod(1.24), { rot: [0, 0, 120] }), put(pod(1.24), { rot: [0, 0, 240] })].flat())
-  const mid = hoopPart(0.98, 'orange', [0, 32, 24]), small = hoopPart(0.74, 'foil', [52, 0, -16])
+  const mid = hoopPart(0.98, 'orange', [0, 32, 24]), small = hoopPart(0.74, 'foil', [38, -40, 0])
   const core = put([
     ball(0.34, 'glow', { rings: 10, sides: 22 }), ...[0, 60, 120].map((a) => hoop(0.37, 0.022, 'dark', { rot: [0, a, 0], rings: 6, sides: 26 })), hoop(0.37, 0.035, 'dark', { axis: 'y', rings: 6, sides: 26 }),
     ring(4, () => [cyl(0.03, 0.18, 'dark', { axis: 'x', at: [0.42, 0, 0] }), cone(0.07, 0.03, 0.1, 'orange', { rot: [0, 90, 0], at: [0.5, 0, 0] })], { from: 45, to: 405 }),
