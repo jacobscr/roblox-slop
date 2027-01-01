@@ -161,6 +161,7 @@ local function setSeek(new: Seek?)
 	GroundController.seekChanged:Fire()
 end
 
+-- Radians clockwise on the screen from straight ahead to a place on the map (x, z), for every arrow of the UI.
 local function angleTo(from: Vector3, to: Vector2): number
 	local way, look = Vector2.new(to.X - from.X, to.Y - from.Z), lookVector()
 	if way.Magnitude < 0.1 then
@@ -169,6 +170,8 @@ local function angleTo(from: Vector3, to: Vector2): number
 	-- right of the view = (-look.Z, look.X)
 	return math.atan2(way.Y * look.X - way.X * look.Z, way.X * look.X + way.Y * look.Z)
 end
+
+GroundController.angleTo = angleTo
 
 -- Answers the habitat a throw would reach right now, or nil.
 function GroundController.update(position: Vector3): string?

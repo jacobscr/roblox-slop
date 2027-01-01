@@ -147,14 +147,17 @@ def facing(p, inner):
     return p
 
 
-OUTER = [0.02, 0.135] + [q for j in range(2, 8) for q in (j / 7 - 0.012, j / 7 + 0.006)][:-2] + [0.985, 1.0]
-INSIDE = [0.985, 0.90, 0.78, 0.58, 0.36, 0.16, 0.02]
+OUTER = [0.004, 0.135] + [q for j in range(2, 8) for q in (j / 7 - 0.012, j / 7 + 0.006)][:-2] + [0.985, 1.0]
+OUTER_LOW = [0.004, 0.135, 2 / 7 + 0.006, 4 / 7 + 0.006, 6 / 7 + 0.006, 0.985, 1.0]  # the underside needs no built steps
+COLUMNS = 48
+INSIDE = [0.985, 0.90, 0.78, 0.58, 0.36, 0.16, 0.004]
 
 
 def shell(rig, sign, chip, turn_, bone, across, inside):
     """One half: outside with growth steps, over the rim, back along the inside; closed at the two straight sides."""
     ph = np.linspace(-WIDE, WIDE, across + 1)
-    rows = [(r, 1) for r in OUTER] + [(r, 0) for r in inside]
+    outer = OUTER if sign < 0 else OUTER_LOW
+    rows = [(r, 1) for r in outer] + [(r, 0) for r in inside]
     v, a = [], []
     for r, o in rows:
         v.append(shell_at(ph, np.full(len(ph), r), o, sign, chip) @ turn_.T + HINGE)
@@ -164,14 +167,14 @@ def shell(rig, sign, chip, turn_, bone, across, inside):
     for j in (0, w - 1):  # the two straight sides, sewn up from the lock to the rim
         i, e = 0, len(rows) - 1
         while e - i > 1:
-            if rows[i + 1][0] <= rows[e - 1][0] and i + 1 < len(OUTER):
+            if rows[i + 1][0] <= rows[e - 1][0] and i + 1 < len(outer):
                 q, i = (i * w + j, (i + 1) * w + j, e * w + j), i + 1
             else:
                 q, e = (i * w + j, (e - 1) * w + j, e * w + j), e - 1
-            f.append(q if j else q[::-1])
+            f.append(q[::-1] if j else q)
     p = m.part(at(np.concatenate(v)), f, SHELL, rig.only(len(rows) * w, **{bone: 1}))
     deep = at(shell_at(0, 0.5, 1, sign, False) @ turn_.T + HINGE) - at(shell_at(0, 0.5, 0, sign, False) @ turn_.T + HINGE)
-    if p["n"][5 * w + w // 2] @ deep < 0:
+    if p["n"][3 * w + w // 2] @ deep < 0:
         p["f"], p["n"] = p["f"][:, ::-1], -p["n"]
     p["a"], p["tex"] = np.concatenate(a), shell_tex
     return p
@@ -179,12 +182,12 @@ def shell(rig, sign, chip, turn_, bone, across, inside):
 
 def seam(rig):
     """Skin on both straight edges beside the lock: stands on the lower shell and reaches up to the upper one when it is shut."""
-    parts, rs, T = [], np.array([0.05, 0.16, 0.30, 0.45, 0.60, 0.74, 0.86]), upper(OPEN["shy"])
+    parts, rs, T = [], np.array([0.0, 0.16, 0.30, 0.45, 0.60, 0.74, 0.86]), upper(OPEN["shy"])
     for side in (-1, 1):
         ph = np.full(len(rs), side * (WIDE - 0.03))
         low = shell_at(ph, rs, np.zeros(len(rs)), 1) @ LOWER.T + HINGE
         top = shell_at(ph, rs, np.zeros(len(rs)), -1) @ T.T + HINGE
-        top = low + (top - low) * np.array([1, 1, 1, 1, 0.95, 0.6, 0.05])[:, None]  # runs out softly to the side
+        top = low + (top - low) * np.array([2.0, 1, 0.9, 0.85, 0.75, 0.5, 0.05])[:, None]  # runs out softly to the side
         in_ = V(0, 0, 0.035)
         v = np.concatenate([low - (0, 0.02, 0), (low + top) / 2 - in_ * 0.6, top + (0, 0.012, 0), top + (0, 0.012, 0) + in_, low - (0, 0.02, 0) + in_])
         n = len(rs)
@@ -200,15 +203,20 @@ def seam(rig):
 
 def barnacles(rig):
     parts = []
-    for n, (u, r, s) in enumerate(((0.27, 0.62, 0.10), (0.33, 0.70, 0.075), (0.24, 0.74, 0.06), (0.64, 0.45, 0.09), (0.70, 0.52, 0.06))):
+    for n, (u, r, s) in enumerate(((0.28, 0.62, 0.11), (0.35, 0.70, 0.075), (0.24, 0.76, 0.06), (0.63, 0.50, 0.20), (0.55, 0.62, 0.13), (0.71, 0.62, 0.11))):  # the big cluster breaks the line of the closed shell
         ph = (u - 0.5) * 2 * WIDE
         p, px, pr = (shell_at(q, e, 1, -1, True) for q, e in ((ph, r), (ph + 0.03, r), (ph, r + 0.01)))
         up = unit(np.cross(px - p, pr - p))
         up = up * np.sign(up[1])
         T = upper(BUILT)
         p, up = T @ p + HINGE, T @ up
-        pts = [p - up * 0.03, p + up * s * 0.55, p + up * s * 1.0, p + up * s * 0.55]
+        pts = [p - up * 0.012, p + up * s * 0.65, p + up * s * 1.25, p + up * s * 0.75]
         q, _ = loft(pts, A([1.15, 0.86, 0.56, 0.30]) * s, A([1.15, 0.86, 0.56, 0.30]) * s, V(1, 0.1, 0), 4, 7, {"shell": 1}, rig, barnacle_tex, mod=lambda t, j: 1 + 0.05 * math.cos(j * 2.6), number=n, dome=0)
+        foot = (back(q["v"][:7]) - HINGE) @ T  # the foot follows the shell
+        ph_ = np.arctan2(foot[:, 0] / 1.02, foot[:, 2])
+        on = shell_at(ph_, np.hypot(foot[:, 0] / 1.02, foot[:, 2]) / (1.60 * np.cos(ph_ * 0.60) ** 0.75), np.ones(7), -1)
+        foot[:, 1] = on[:, 1] - 0.022
+        q["v"][:7] = at(foot @ T.T + HINGE)
         parts.append(q)
     return parts
 
@@ -221,7 +229,7 @@ def mantle(rig):
     around, rows = 48, (0.0, 0.35, 0.68, 0.86, 1.0)
     v, a = [], []
     for side in (0, 1):
-        for q in rows if not side else rows[::-1][1:4]:
+        for q in rows if not side else (0.62,):
             t = np.arange(around) / around * math.tau
             r = 0.30 + q * (0.40 + 0.05 * np.sin(t * 3))
             wave = 0.072 * fold_wave(t) * q**2
@@ -248,9 +256,12 @@ def trunk_field(p):
 
 def trunk(rig):
     grey = lambda q, n: np.full((len(q), 3), 0.5)
-    p = m.skin(rig, trunk_field, 320, grey, ((-0.8, -1.0, 0.3), (0.8, 1.0, 1.4)), None, 0.04, 0.08, even=False)
+    p = m.skin(rig, trunk_field, 260, grey, ((-0.8, -1.0, 0.3), (0.8, 1.0, 1.4)), None, 0.04, 0.08, even=False)
     p["w"], p["a"], p["tex"] = rig.only(len(p["v"]), body=1), np.zeros((len(p["v"]), 4)), trunk_tex
     return p
+
+
+SEGMENT = {7: 0.90, 8: 0.74, 9: 1.20, 10: 1.10, 12: 0.90, 13: 0.76, 14: 1.16, 15: 1.06}  # rows of a leg: every segment runs out thin, the next one starts broad
 
 
 def limb(rig, up, low, pts, radii, knot, n, sides, number):
@@ -261,7 +272,7 @@ def limb(rig, up, low, pts, radii, knot, n, sides, number):
         t = np.linalg.norm(back(A(v))[:, None] - fine[None], axis=2).argmin(axis=1) / 79
         return hn.along(rig, t, (np.linalg.norm(fine - knot, axis=1).argmin() / 79,), (up, low), 0.055)
 
-    p, _ = loft(pts, radii, A(radii) * 1.06, V(0.1, 1, 0.2), n, sides, share, rig, leg_tex, number=number, dome=0.1)
+    p, _ = loft(pts, radii, A(radii) * 1.06, V(0.1, 1, 0.2), n, sides, share, rig, leg_tex, number=number, dome=0.1, mod=(lambda t, j: SEGMENT.get(int(round(t * (n - 1))), 1)) if number < 4 else None)
     return p
 
 
@@ -270,7 +281,7 @@ def legs(rig):
     for n, (name, (hip, knee, ankle, tip)) in enumerate(LEGS.items()):
         on = lambda a, b, q: a + (b - a) * q
         pts = [hip, on(hip, knee, 0.45) + V(0, 0.050, 0), on(hip, knee, 0.84) + V(0, 0.022, 0), knee, on(knee, ankle, 0.20), on(knee, ankle, 0.50) + V(np.sign(hip[0]) * 0.022, 0.01, 0), ankle, on(ankle, tip, 0.40) + V(0, 0.01, 0), tip + V(0, 0.022, 0)]
-        parts.append(limb(rig, f"leg_{name}", f"shin_{name}", pts, [0.120, 0.146, 0.098, 0.114, 0.092, 0.102, 0.062, 0.060, 0.022], knee, 19, 8, n))
+        parts.append(limb(rig, f"leg_{name}", f"shin_{name}", pts, [0.120, 0.152, 0.118, 0.104, 0.104, 0.088, 0.070, 0.058, 0.018], knee, 19, 8, n))
     return parts
 
 
@@ -292,7 +303,7 @@ def arms(rig):
             o = x * math.cos(g) * 1.08 + y * math.sin(g)
             wide = (0.52, 0.66, 0.58)[i % 3]
             line_ = [w + d * far * 0.30 + o * 0.050, w + d * far * 0.66 + o * 0.092, on(-d + o * 0.36), on(-d + o * wide)]
-            q, _ = loft(line_, [0.021, 0.022, 0.016, 0.008], [0.017, 0.018, 0.013, 0.007], np.cross(d, o), 6, 4, {f"brush_{e}": 1}, rig, bristle_tex, number=i)
+            q, _ = loft(line_, [0.021, 0.022, 0.016, 0.008], [0.017, 0.018, 0.013, 0.007], np.cross(d, o), 5, 4, {f"brush_{e}": 1}, rig, bristle_tex, number=i)
             q["lit"] = np.zeros_like(q["lit"], dtype=bool)
             parts.append(q)
     return parts
@@ -303,7 +314,9 @@ def lid(rig, bone, *about, **more):
     p = m.visor(rig, bone, *about, **more)
     across = more["across"] + 1
     p["a"] = A([(row, 0, 0, 0) for row in range(len(p["v"]) // across) for _ in range(across)], float)
-    p["tex"] = lid_tex
+    p["tex"], p["room"] = blink_tex, 3.0
+    c = A(about[0])
+    p["v"][-across:] = c + (p["v"][-across:] - c) * (1.119 / more["bulge"])  # the back edge lies flush on the housing
     p["lit"] = np.zeros_like(p["lit"])  # no baked shadow: open, the lid lies against the cup and would keep a ragged dark patch
     return p
 
@@ -340,7 +353,7 @@ def eye_stalks(rig):
         ball[0]["room"] = 2.2
         parts += ball
         parts.append(glint(rig, c, out, bone))
-        parts.append(lid(rig, f"lid_{e}", at(c), EYE_R, at(unit(V(out[0] * 0.4, 0.02, 1))), 44, 196, BODY, BODY, across=12, rows=8, bulge=1.16, reach=89))
+        parts.append(lid(rig, f"lid_{e}", at(c), EYE_R, at(unit(V(out[0] * 0.4, 0.02, 1))), 44, 196, BODY, BODY, across=14, rows=8, bulge=1.135, reach=89))
     return parts
 
 
@@ -362,7 +375,7 @@ def rib_light(rig):
     def on_mesh(ph, side, q):
         """A point of the built surface itself: straight between its rows and its columns."""
         i = max(j for j in range(len(rows) - 1) if rows[j] <= q)
-        k_, col = (q - rows[i]) / (rows[i + 1] - rows[i]), ph + np.sign(side) * 2 * WIDE / 36
+        k_, col = (q - rows[i]) / (rows[i + 1] - rows[i]), ph + np.sign(side) * 2 * WIDE / COLUMNS
         line_ = lambda c: grid(c, rows[i]) * (1 - k_) + grid(c, rows[i + 1]) * k_
         return line_(ph) * (1 - abs(side)) + line_(col) * abs(side)
 
@@ -385,10 +398,10 @@ def pearl(rig):
     n = back(p["n"])
     face = n @ unit(V(0.05, 0.42, 0.90))  # 1 in the middle of what one sees
     swirl = 0.5 + 0.5 * np.sin(n[:, 0] * 3.4 + 1.5 * np.sin(n[:, 1] * 3.1) + 0.8)
-    c = mix(hexa("E2C48A"), hexa("EEDAB0"), step(face, 0.40, 0.98))
-    sheen = mix(hexa("D0949A"), hexa("8FADCB"), step(swirl, 0.25, 0.75))  # mother-of-pearl: rose and blue at the edge
-    c = mix(c, sheen, (1 - step(face, 0.0, 0.78)) * 0.8)
-    p["c"] = mix(c, hexa("8A6A58"), step(-(n @ LOWER @ V(-0.2, 1, 0.1)), 0.15, 0.95) * 0.75)
+    c = mix(hexa("A08A64"), hexa("B09E7C"), step(face, 0.40, 0.98))
+    sheen = mix(hexa("B0747C"), hexa("6C8DB0"), step(swirl, 0.25, 0.75))  # mother-of-pearl: rose and blue at the edge
+    c = mix(c, sheen, (1 - step(face, 0.10, 0.86)) * 0.9)
+    p["c"] = mix(c, hexa("5C4238"), step(-(n @ LOWER @ V(-0.2, 1, 0.1)), -0.15, 0.85) * 0.9)
     return [p]
 
 
@@ -500,6 +513,15 @@ def stalk_tex(p, n, a):
     return mix(c, BODY * 0.52, step(k, 0.35, 0.95) * 0.7)
 
 
+def blink_tex(p, n, a):
+    """The lid: skin of the shell around the eye, a dark line where it closes and a soft fold above it."""
+    row = a[:, 0]
+    c = mix(BODY * 0.78, hexa("B5765B"), step(n[:, 2], -0.7, 0.8))
+    c = mix(c, c * 0.80, 1 - step(row, 3.2, 3.5))  # below the line: the lower lid
+    c = mix(c, c * 0.84, np.exp(-(((row - 5.6) / 0.5) ** 2)))
+    return mix(c, BODY * 0.36, np.maximum(line(row - 3.45, 0.20), 1 - step(row, 0.9, 1.6)))
+
+
 def lid_tex(p, n, a):
     """Smooth, one soft change of tone, only the lip is dark."""
     return mix(BODY * 0.55, mix(BODY * 0.78, hexa("B5765B"), step(n[:, 2], -0.7, 0.8)), step(a[:, 0], 0.9, 1.9))
@@ -537,7 +559,7 @@ def poses(rig):
         world, goal, local = {"body": np.eye(3)}, {}, {}
         world["shell"] = upper(OPEN[pose], {"shy": 0}.get(pose, 5)) @ upper(BUILT).T
         if pose == "shy":
-            goal["pearl"] = low_at(0, -0.14, 0.86)
+            goal["pearl"] = low_at(0, -0.11, 0.86)
         for e, s in SIDES:
             p0, el, w = ARMS[e]
             end = w + reach_of(e) * 0.18
@@ -548,8 +570,8 @@ def poses(rig):
                 goal = {n: q for n, q in goal.items() if n not in names}
             if pose == "shy":  # everything lies between the shells
                 one, two = np.linalg.norm(el - p0), np.linalg.norm(w - el)
-                spots = [low_at(s * 0.50, -0.17, 0.10)]
-                for far, way in ((one, V(s * 0.42, 0.02, 0.50)), (two, V(-s * 0.40, 0.06, 0.44)), (0.18, V(-s * 0.5, 0.05, 0.5))):
+                spots = [low_at(s * 0.45, -0.10, 0.19)]
+                for far, way in ((one, V(s * 0.42, 0.02, 0.50)), (two, V(-s * 0.46, -0.01, 0.38)), (0.18, V(-s * 0.5, -0.03, 0.4))):
                     spots.append(spots[-1] + LOWER @ unit(way) * far)
                 chain(world, goal, names, [p0, el, w, end], spots)
             new = {"curious": stalk_up, "shy": stalk_in}.get(pose)
@@ -625,7 +647,7 @@ def build(folder, size=1024, paint=True):
     k.reset()
     rig = m.Rig(bones())
     groups = {
-        "upper": [shell(rig, -1, True, upper(BUILT), "shell", 36, INSIDE)], "lower": [shell(rig, 1, False, LOWER, "body", 36, (0.985, 0.90, 0.62, 0.30, 0.02))], "barnacles": barnacles(rig),
+        "upper": [shell(rig, -1, True, upper(BUILT), "shell", COLUMNS, INSIDE)], "lower": [shell(rig, 1, False, LOWER, "body", COLUMNS, (0.985, 0.90, 0.62, 0.30, 0.004))], "barnacles": barnacles(rig),
         "mantle": [mantle(rig)], "trunk": [trunk(rig), *seam(rig)], "legs": legs(rig), "arms": arms(rig), "eyes": eye_stalks(rig),
     }
     hn.finish(folder, rig, groups, {"pearl": pearl(rig), "ribs": rib_light(rig)}, size, paint, ROOM, 0.45, 0.62, ID, HEIGHT, K, write_rig)

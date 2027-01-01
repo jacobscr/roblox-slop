@@ -262,7 +262,7 @@ def paw(rig, bone, ball, way, up, size, triangles, tex, cell, stem, toes=(-0.62,
         return s.su(size * 0.7, d, s.cone(p, stem[0], ball, stem[1], stem[1] * 0.9))
     far = size * (long + 1.2)
     low, high = np.minimum(ball - far, A(stem[0]) - size), np.maximum(ball + far, A(stem[0]) + size)
-    return skin(rig, field, triangles, tex, (tuple(low), tuple(high)), lambda p: np.zeros(len(p)), cell, lambda v: rig.only(len(v), **{bone: 1}), even=False)
+    return skin(rig, field, triangles, tex, (tuple(low), tuple(high)), lambda p: step(np.linalg.norm((p - ball) * (1, 1, 0), axis=1), size * 1.0, size * 1.5) * 0.65, cell, lambda v: rig.only(len(v), **{bone: 1}), even=False)
 
 
 def slanted(at_, out, deg, tilt=0.0, roll=0.0):

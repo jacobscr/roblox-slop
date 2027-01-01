@@ -108,11 +108,11 @@ def leg(rig, i, end):
     """Thigh and shin in one skin, the foot a flat pad of its own."""
     hip, knee, ankle, foot, *_ = LEG[i]
     way = unit(foot - ankle)
-    rows = [(0.02, 0.120), (0.20, 0.126), (0.36, 0.118), (0.54, 0.103), (0.72, 0.091), (0.84, 0.086), (0.92, 0.085), (1.0, 0.085), (1.05, 0.083), (1.11, 0.079), (1.20, 0.073), (1.34, 0.068), (1.52, 0.061), (1.70, 0.053), (1.84, 0.049),
-            (1.94, 0.054), (2.0, 0.057), (2.09, 0.054), (2.22, 0.046), (2.42, 0.040), (2.64, 0.036), (2.90, 0.036)]
+    rows = [(0.02, 0.120), (0.20, 0.126), (0.54, 0.103), (0.72, 0.091), (0.84, 0.086), (0.92, 0.085), (1.0, 0.085), (1.05, 0.083), (1.11, 0.079), (1.20, 0.073), (1.34, 0.068), (1.70, 0.053), (1.84, 0.049),
+            (1.94, 0.054), (2.0, 0.057), (2.09, 0.054), (2.22, 0.046), (2.50, 0.038), (2.80, 0.030)]
     share = leg_weights(rig, i, end)
     tube = q_.limb(rig, (hip, knee, ankle, foot), rows, 12, lambda v, t: share(v), leg_tex(i), soften=0.10, across=np.cross(knee - hip, ankle - knee) + 1e-6, caps=(False, False))
-    pad = q_.paw(rig, f"foot_{end}", foot - (0, 0, 0.004), (foot - ankle) * (1, 1, 0), (0, 0, 1), 0.076, 420, leg_tex(i), 0.011, (foot - way * 0.12, 0.036), toes=(-0.72, 0.0, 0.72), long=2.0)
+    pad = q_.paw(rig, f"foot_{end}", foot - (0, 0, 0.004), (foot - ankle) * (1, 1, 0), (0, 0, 1), 0.076, 470, leg_tex(i), 0.011, (foot - way * 0.13, 0.039), toes=(-0.72, 0.0, 0.72), long=2.0)
     pad["v"][:, 2] = np.maximum(pad["v"][:, 2], 0.0)
     return [tube, pad]
 
@@ -400,7 +400,7 @@ def touching(data, rig, poses, offsets, moves, grow):
 def build(folder, form=False):
     k.reset()
     rig = m.Rig(BONES)
-    body = q_.skin(rig, body_field, 1400, body_tex, ((-0.45, -0.95, 0.85), (0.45, 0.75, 1.85)), lambda p: step(-p[:, 1], 0.2, 0.35) * 0.45, 0.026, body_weights(rig))
+    body = q_.skin(rig, body_field, 1320, body_tex, ((-0.45, -0.95, 0.85), (0.45, 0.75, 1.85)), lambda p: step(-p[:, 1], 0.2, 0.35) * 0.45, 0.026, body_weights(rig))
     chain = ["head"] + [f"trunk_{j}" for j in range(1, 6)]
     trunk = q_.tube(rig, LINE[FROM:, :3], LINE[FROM:, 3], 13, lambda v, a: q_.links(rig, chain, T0 + (1 - T0) * a[:, 0], (0.065, 0.24, 0.43, 0.61, 0.79), 0.055), trunk_tex, ribs=lambda t: 1 + 0.055 * math.cos((T0 + (1 - T0) * t) * math.tau * RINGS), caps=(False, False))
     parts = [body, trunk]
@@ -408,7 +408,7 @@ def build(folder, form=False):
         parts += leg(rig, i, end)
     parts += [lobe(rig, i) for i in range(7)] + snout(rig) + eye(rig, 1, "l") + eye(rig, -1, "r")
     all_ = h.whole(parts)
-    uv, colors = q_.bake(all_, 256 if form else 1024, folder / "blumsy_skin.png", 0.35, 0.8, {2: (1, 0, 0), 3: (1, 0, -1), 4: (-1, 0, 0), 5: (-1, 0, -1), 6: (0, 1, 0), 7: (0, 1, -1)})
+    uv, colors = q_.bake(all_, 256 if form else 1024, folder / "blumsy_skin.png", 0.35, 0.8, {2: (1, 0, 0), 3: (1, 0, -1), 4: (-1, 0, 0), 5: (-1, 0, -1), 6: (0, 1, 0), 7: (0, 1, -1)}, 0.96)
     grow = 2.10 / np.ptp(all_["v"][:, 2])
     all_["v"], rig.joint = all_["v"] * grow, rig.joint * grow
     extent = all_["v"].max(axis=0) - all_["v"].min(axis=0)

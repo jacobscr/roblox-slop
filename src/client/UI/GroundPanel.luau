@@ -50,7 +50,7 @@ function GroundPanel.start()
 	local fresh = Kit.text(root, { name = "Fresh", size = Kit.TextSize.small, color = Kit.Color.good, order = 4, maxWidth = 300 })
 	local traceRow = Kit.box(root, { name = "Trace", size = UDim2.new(1, 0, 0, 20), order = 5 })
 	C.list(traceRow, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
-	local arrow = Kit.text(traceRow, { name = "Arrow", text = "▲", size = 16, order = 1 })
+	local arrow = Kit.turningArrow(traceRow, 16, 1)
 	local traceText = Kit.text(traceRow, { name = "Word", size = Kit.TextSize.small, order = 2, maxWidth = 270 })
 
 	local cells: { Cell } = {}
