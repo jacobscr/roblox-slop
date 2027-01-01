@@ -104,3 +104,11 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Lidrand als Drahtring neben dem Auge (Blumsy): der Rand liegt auf der Kugel auf und ist dick genug.
 - Schwanz dicker als der Kopf und hinten eingekerbt (Glubbin): im Umriss zwei Köpfe. Der Kopf ist die größte Masse, der Schwanz läuft dünn aus.
 - Stachelige dünne Beine an rundem Bauch (Hummbo): wirkt wie eine Zecke. Weiche Beine mit Polstern, der Kopf klar über den Schultern.
+- Stimmungen unterscheiden sich kaum (Wadlo, Lillop, Glubbin, 01.01.2027, drei Prüfer, 5 bis 6 Punkte): Die Stimmung muss im ganzen Körper und im schwarzen Umriss zu sehen sein, nicht nur an den Lidern.
+  Neugierig: nach oben und vorn gestreckt, Kopf etwa 15 Grad schief, Merkmal offen zum Betrachter, ein Fuß gehoben. Scheu: tiefer, zur Seite gedreht, Merkmal zu, Blick zur Seite. Vor dem Rendern die drei Umrisse nebeneinander legen.
+- Gehobenes Bein lässt den Oberschenkel zurück (Wadlo): Rohr endet am Bauch. Der Oberschenkel geht mit.
+- Kleine runde Dinge mit Ecken (Lichtpunkte, Zehen, Ränder): glätten, mehr Seiten.
+- Leuchtteil wirkt lose (Beamer 3): in eine sichtbare dunkle Rille setzen, nichts sticht durch die Kante.
+- Nachts bleiben nur Kugeln übrig (Beamer 4): Reflektor mit gemaltem Lichtverlauf und schmalem Leuchtring. Höhere Stufe muss nachts reicher aussehen als die niedrigere.
+- Werkzeuge sieht der Spieler meist von hinten: Rückseite genauso ausarbeiten.
+- Jedes Blatt bekommt eine Reihe mit dem schwarzen Umriss.

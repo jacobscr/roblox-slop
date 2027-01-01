@@ -256,20 +256,21 @@ def leg_weights(rig):
     return share
 
 
-LID = (38, 232, -0.10)
+LID = (38, 232, -0.24)
 
 
 def extras(rig):
     lid, edge = BACK * 0.72 + MOSS * 0.3, SPOT * 0.8
     one = q_.bead(rig, "hump_l", EYE, R, LOOK, (0.055, 0.060, 0.070), (0.13, 0.30, 0.30))
-    upper = m.visor(rig, "lid_l", EYE, R, LOOK, LID[0], LID[1], lid, edge, across=12, rows=6, tilt=LID[2], bulge=1.10, reach=90)
-    lower = m.visor(rig, "hump_l", EYE, R, LOOK, -46, -160, lid, edge, rows=5, across=12, bulge=1.06, tilt=LID[2], reach=90)
+    upper = m.visor(rig, "lid_l", EYE, R, LOOK, LID[0], LID[1], lid, edge, across=12, rows=6, tilt=LID[2], bulge=1.075, reach=90)
+    lower = m.visor(rig, "hump_l", EYE, R, LOOK, -46, -160, lid, edge, rows=5, across=12, bulge=1.02, tilt=LID[2], reach=90)
 
     def tex(q, n, a):
         d = (q - EYE) / np.linalg.norm(q - EYE, axis=1, keepdims=True)
         c = lay(np.tile(lid, (len(q), 1)), MOSS, step(d[:, 2] + 0.05 * h.noise(q, 8, 2), 0.72, 0.76) * 0.8)
-        return lay(c, edge, step(a[:, 0], 0.5, 0.9))  # the rim keeps its own dark line
+        return lay(c, edge, step(a[:, 0], 0.10, 0.25))  # the rim keeps its own dark line
     for p in (upper, lower):
+        q_.snug(p, EYE, LOOK, LID[2], r=R)
         p["lit"] = False  # the part that lies in the head when the eye is open must not get its shadow
         p["a"], p["tex"] = (np.abs(p["c"] - edge).sum(axis=1) < 1e-6).astype(float)[:, None], tex
     one += [upper, lower, q_.mark(rig, body_field, {"head": 1}, at(0.070, 1.262, 0.78), 0.019, 0.015, hexa("101413"), across=(1, 0.3, 0.35), lift=0.005)]
@@ -303,7 +304,7 @@ def build(folder, form=False):
     poses = {
         "rest": {},
         "curious": {"body": [7, 0, 0], "head": [2, 9, 5], "hump_l": [7, 6, 0], "hump_r": [-3, -8, 0], "tail": [-7, 0, 0], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -6)},
-        "shy": {"body": [-15, 0, 0], "head": [12, 0, 0], "hump_l": [-10, 0, 0], "hump_r": [-10, 0, 0], "tail": [-10, 0, 0], "lid_l": tilt(1, 30), "lid_r": tilt(-1, 30)},
+        "shy": {"body": [-15, 0, 0], "head": [12, 0, 0], "hump_l": [-10, 0, 0], "hump_r": [-10, 0, 0], "tail": [-10, 0, 0], "lid_l": tilt(1, 10), "lid_r": tilt(-1, 10)},
         "step": {"body": [-24, 0, 0], "head": [20, 0, 0], "sac": [10, 0, 0], "thigh_l": [-136, 0, 0], "thigh_r": [-124, 0, 0], "shank_l": [112, 0, 0], "shank_r": [100, 0, 0], "foot_l": [-66, 0, 0], "foot_r": [-58, 0, 0],
                  "toes_l": [-20, 0, 0], "toes_r": [-14, 0, 0], "tail": [-10, 0, 0]}}
     moves = {"rest": {}, "curious": blow(0.26, 0.13, 0.24), "shy": {**blow(-0.44, -0.50, -0.42), "sac": [0, 0.05, 0.04]}, "step": blow(-0.16, -0.16, -0.14)}

@@ -662,7 +662,7 @@ def can_lamp():
 
 def clean(seed, deco=()):
     """White sheet of a bought lamp: calm, dirt only in the corners, rubbed and chipped edges."""
-    return coat(WHITE, deco, seed=seed, spots=0, grime=0.35, fade=0.3, wear=1.6, chips=0.8)
+    return coat(WHITE, deco, seed=seed, spots=0, grime=0.5, fade=0.35, wear=2.6, chips=0.9)
 
 
 def stem(long, seed=0, end="plain"):
@@ -890,7 +890,7 @@ def ring_lamp():
         wire = [q for k in range(3) for q in ((0.165, k * 0.135 - 0.2), (0.225, k * 0.135 - 0.172), (0.225, k * 0.135 - 0.094))] + [(0.165, 0.2)]
         copper = metal(hexa("9c5f38"), 20 + i, rub=0.5, oil=0.35)  # browner than the warning orange
         white = clean(30 + i)
-        parts = [lathe(wire, lambda s, c=copper: lamplight(-s.x, c(s)), 10, "y", bevel=0, angle=50, phase=18)]
+        parts = [lathe(wire, lambda s, c=copper: lamplight(-s.x, c(s)), 9, "y", bevel=0, angle=50, phase=0)]
         for d in (-0.235, 0.235):
             parts.append(lathe([(0.1, d - 0.042), (0.27, d - 0.042), (0.27, d + 0.042), (0.1, d + 0.042)], lambda s, c=white: lamplight(-s.x, c(s)), 8, "y", bevel=0.018, phase=22.5))
         out += put(put(parts, (RING, 0, 0)), rot=(0, 0, 90 + 64.5 + 231 * i / 7))
@@ -909,7 +909,7 @@ def ring_lamp():
             way = math.radians(turned)
             here = here + A((math.cos(way) * x, math.sin(way), 0)) * far
             spots.append(tuple(here))
-        out.append(tube(spots, [0.17, 0.165, 0.155, 0.14, 0.13, 0.125, 0.11, 0.07], horn, 12))
+        out.append(tube(spots, [0.17, 0.165, 0.155, 0.14, 0.13, 0.125, 0.11, 0.07], horn, 10))
         out.append(tube([spots[2], (0.38 * x, 1.14, 0), (0.2 * x, 1.1, 0)], 0.06, dark, 7, (False, False)))
     nest = (0, 1.33, 0)
     out.append(lathe([(0.08, -0.28), (0.24, -0.26), (0.28, -0.13), (0.28, -0.08), (0.235, -0.08), (0.15, -0.18)], dark, 16, "y", bevel=0, angle=40, at=nest))
@@ -923,7 +923,7 @@ def ring_lamp():
     pack = [q for k in range(3) for q in ((0.16, 0.26 + k * 0.1), (0.215, 0.285 + k * 0.1), (0.215, 0.335 + k * 0.1))] + [(0.16, 0.56)]  # coil pack looks forwards, the pilot lamp on its end
     lamp = [lathe(pack, metal(hexa("9c5f38"), 58, rub=0.5), 14, bevel=0, angle=50)]
     lamp.append(lathe([(0.1, 0.55), (0.26, 0.55), (0.26, 0.66), (0.19, 0.68), (0.17, 0.62), (0, 0.62)], dark, 16, bevel=0.015))
-    upwards = lambda parts: put(parts, (0, -1.22, 0.02), (-22, 0, 0))
+    upwards = lambda parts: put(parts, (0, -1.27, 0.02), (-18, 0, 0))
     out += upwards(lamp)
     stack = [(0.15, 0.34), (0.15, 0.42), *[q for k in range(3) for q in ((0.27 - 0.025 * k, 0.45 + 0.17 * k), (0.27 - 0.025 * k, 0.52 + 0.17 * k), (0.12, 0.57 + 0.17 * k))], (0.12, 0.94), (0.15, 0.95), (0.15, 1.08), (0, 1.08)]
     glaze = lambda s, a=clean(61), b=dark: np.where((s.d > 0.925)[:, None] | (s.d < 0.425)[:, None], b(s), a(s))
@@ -940,9 +940,10 @@ def ring_lamp():
     bones.append(("crank", "root", tuple(axis), "crank of the generator, can be spun round x"))
     poses["open"]["crank"], poses["rest"]["crank"] = [0, 0, 0], swing_x(90)
     out += put(stem(1.46, 74, "loop"), (0, -1.66, 0))
+    out.append(lathe([(0.19, -0.075), (0.235, -0.07), (0.235, 0.07), (0.19, 0.075)], cloth(77), 16, "y", bevel=0.012, at=(0, -1.8, 0)))  # strip of towel under the igniter, catches the oil
 
     # light: band inside the ring, two runners that climb it, the spark, the pilot lamp
-    section = [(0.9, -0.15), (0.84, -0.11), (0.84, 0.11), (0.9, 0.15)]
+    section = [(0.868, -0.135), (0.81, -0.1), (0.81, 0.1), (0.868, 0.135)]  # lies just inside the caps
     angles = np.radians(np.linspace(90 + GAP + 5, 450 - GAP - 5, 41))
     v = [(math.cos(a) * q, math.sin(a) * q, z) for a in angles for q, z in section]
     f = [(i * 4 + j, i * 4 + 4 + j, i * 4 + 4 + (j + 1) % 4, i * 4 + (j + 1) % 4) for i in range(40) for j in range(4)] + [(0, 1, 2, 3), (163, 162, 161, 160)]
@@ -959,19 +960,40 @@ def ring_lamp():
         bones.append((f"run_{side}", "root", middle, "light that climbs the ring to its electrode"))
         poses["open"][f"run_{side}"] = [0, 0, 0]
         poses["rest"][f"run_{side}"] = swing_x(-x * 112, back @ turn((0, -90, 0)))
-    glow += lean(put(dome(0.25, 0.0, 1.0, 14, -50), nest))
+    glow += lean(put(dome(0.25, 0.0, 1.0, 14, -50), nest, (-90, 0, 0)))
     glow += upwards(dome(0.165, 0.615, 0.6, 14, 0))
     return out, glow, bones, poses
 
 
 # Tier 4: Tri-Arm Lamp ------------------------------------------------------------------------------------------------------------
 
-ARMS = (  # shoulder, elbow, wrist, way the dish looks away from the middle: one high and long, one in the middle, one low and short
-    ((-0.10, 0.44, 0.0), (-0.44, 1.22, 0.06), (-0.04, 1.36, 0.56), (0.15, 1.0)),
-    ((-0.44, -0.02, 0.0), (-1.06, -0.34, 0.02), (-0.94, 0.2, 0.42), (-1.0, 0.25)),
-    ((0.36, -0.25, 0.0), (0.70, -0.72, 0.12), (0.92, -0.5, 0.72), (1.0, -0.3)),
+ARMS = (  # shoulder, elbow, wrist, way the dish looks away from the middle, size of the dish: the big one high, the small ones at the side and low far out
+    ((-0.10, 0.44, 0.0), (-0.46, 1.18, 0.0), (-0.04, 1.42, 0.38), (0.15, 1.0), 1.36),
+    ((-0.44, -0.02, 0.0), (-1.06, -0.36, 0.0), (-1.06, 0.06, 0.36), (-1.0, 0.1), 0.83),
+    ((0.36, -0.25, 0.0), (0.92, -0.72, 0.02), (1.40, -0.52, 0.28), (1.0, -0.3), 0.83),
 )
-OUTWARDS, AIM = 33.0, (0, 0, 3.4)  # carried: the dishes look away from each other; working: all three look at one point
+OUTWARDS, AIM = 42.0, (0, 0, 8.0)  # carried: the dishes look away from each other; working: all three look at one point
+
+
+def visor(seed, r=0.63, z=0.68):
+    """Short peak of bent tin on the upper rim (+y of its own form)."""
+    n, v, f = 10, [], []
+    for a in np.linspace(-50, 50, n + 1):
+        w = math.radians(a)
+        long = 0.32 * (1 - 0.5 * abs(a / 50) ** 3)  # corners cut back
+        for q, d in ((r, z), (r + long * 0.42, z + long * 0.9), (r + long * 0.42 + 0.05, z + long * 0.9 - 0.02), (r + 0.05, z - 0.03)):
+            v.append((math.sin(w) * q, math.cos(w) * q, d))
+    for i in range(n):
+        f += [(i * 4 + j, i * 4 + 4 + j, i * 4 + 4 + (j + 1) % 4, i * 4 + (j + 1) % 4) for j in range(4)]
+    f += [(0, 1, 2, 3), tuple(n * 4 + j for j in (3, 2, 1, 0))]
+    tin = metal(hexa("8d979c"), seed, rub=0.9, oil=0.45)
+
+    def spot(p, n_, a):
+        x, y, d = p.T
+        q = np.hypot(x, y)
+        return SimpleNamespace(d=d, r=q, x=x, y=y, g=np.degrees(np.arctan2(y, x)) % 360, out=(n_[:, 0] * x + n_[:, 1] * y) / np.maximum(q, 1e-9), fore=n_[:, 2], edge=np.minimum(np.abs(d - z - 0.9 * 0.32), np.abs(np.degrees(np.arctan2(np.abs(x), y)) - 50) * 0.012), nook=np.ones(len(x)))
+
+    return solid(v, f, spot, tin, angle=40)
 
 
 def tri_arm_lamp():
@@ -1003,7 +1025,7 @@ def tri_arm_lamp():
         x = unit(q - p)
         return np.stack([x, h, np.cross(x, h)], axis=1)
 
-    for i, (shoulder, elbow, wrist, away) in enumerate(ARMS, 1):
+    for i, (shoulder, elbow, wrist, away, big) in enumerate(ARMS, 1):
         shoulder, elbow, wrist = A(shoulder, float), A(elbow, float), A(wrist, float)
         h = unit(np.cross(elbow - shoulder, wrist - elbow))  # axis of the elbow
         up, low = frame(shoulder, elbow, h), frame(elbow, wrist, h)
@@ -1017,6 +1039,9 @@ def tri_arm_lamp():
         upper += put(joint, tuple(elbow), matrix=up)
         lower = rail(elbow, wrist, low, -0.1, 4) + rail(elbow, wrist, low, 0.1, 5) + [tube([elbow, wrist], 0.04, metal(hexa("9c5f38"), 27 + i), 6, (False, False))]
 
+        if i == 3:  # an old break, mended with cloth tape
+            upper += put(block((0.2, 0.36, 0.17), tape(47, "x", 0.2), 0.03), tuple(shoulder + up[:, 0] * long * 0.52), matrix=up)
+
         # dish: flat socket, bell, wide flat rim, bowl and bulb
         orange, white = coat(ORANGE, seed=33 + i, spots=0, chips=0.3), clean(36 + i)
         skin = lambda s, o=orange, w=white: np.where(((s.d > 0.195) & (s.d < 0.295))[:, None], o(s), w(s))
@@ -1028,7 +1053,9 @@ def tri_arm_lamp():
         look = math.sin(math.radians(OUTWARDS)) * unit(A((*away, 0.0))) + math.cos(math.radians(OUTWARDS)) * A((0, 0, 1.0))
         side = unit(h - (h @ look) * look)
         stand = np.stack([side, np.cross(look, side), look], axis=1)
-        pose = lambda parts: put(parts, tuple(wrist), matrix=stand)
+        pose = lambda parts: put(parts, tuple(wrist), size=big, matrix=stand)
+        over = math.degrees(math.atan2(-stand[1, 0], stand[1, 1]))  # the peak sits where the sky is
+        dish += put(visor(46 + i), rot=(0, 0, over))
 
         bow = unit(elbow - (shoulder + wrist) / 2)  # the cable takes the outer way round the elbow
         cable = tube(smooth([shoulder + up[:, 0] * 0.06 + bow * 0.1, (shoulder + elbow) / 2 + bow * 0.17, elbow + bow * 0.28, (elbow + wrist) / 2 + bow * 0.25, wrist + bow * 0.16 + look * 0.02], 5), 0.048, sleeve(DARK, 41 + i, ORANGE, 0.05), 6, (False, False))
@@ -1041,7 +1068,7 @@ def tri_arm_lamp():
 
         # working: the forearm swings towards the axis of the light, the dish looks at the common point
         about = lambda w, t: np.eye(3) * math.cos(t) + math.sin(t) * np.cross(np.eye(3), w) + (1 - math.cos(t)) * np.outer(w, w)
-        swing = min((about(h, math.radians(t)) for t in (-8, 8)), key=lambda q: np.hypot(*(elbow + q @ (wrist - elbow))[:2]))
+        swing = min((about(h, math.radians(t)) for t in (-4, 4)), key=lambda q: np.hypot(*(elbow + q @ (wrist - elbow))[:2]))
         goal = unit(A(AIM, float) - (elbow + swing @ (wrist - elbow)))
         w = np.cross(look, goal)
         whole = about(unit(w), math.atan2(np.linalg.norm(w), look @ goal))

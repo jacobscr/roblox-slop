@@ -135,7 +135,7 @@ def skin_tex(p, n, a):
     moss = lay(np.tile(MOSS, (len(p), 1)), MOSS * 1.25, step(wave, 0.20, 0.24) * 0.7)
     c = lay(c, moss, step(wave, 0.045, 0.07) * back_ * step(0.86 - q[:, 2], 0.0, 0.04))  # the leaf has rubbed off: green islands on back and thighs
     c = lay(c, BODY * 0.66, h.line(wave - 0.055, 0.014) * back_ * step(0.86 - q[:, 2], 0.0, 0.04) * 0.55)
-    c = lay(c, UNDER * 0.95, step(h.noise(p, 9.5, 31), 0.50, 0.53) * back_ * step(0.95 - q[:, 2], 0.0, 0.04) * 0.85)  # a few pink dots
+    c = lay(c, UNDER * 0.95, step(h.noise(p, 11, 31), 0.57, 0.60) * back_ * step(0.95 - q[:, 2], 0.0, 0.04) * 0.85)  # a few pink dots
     seam = np.abs((rings(q) + 0.35 * wave) % 1 - 0.5)
     low = q[:, 1] - 0.535 - 0.035 * wave - 0.10 * step(q[:, 2], 0.6, 0.9)
     belly = step(-low, -0.006, 0.006) * trunk_
@@ -206,11 +206,11 @@ def oar_tex(p, n, a):
 def plate_tex(p, n, a):
     t, u, low, number = a.T
     wave = h.noise(p, 4.5, 23)
-    c = np.tile(MOSS * 0.92, (len(p), 1))
-    c = lay(c, MOSS * 1.28, step(0.24 - np.abs(u - 0.5) + 0.10 * wave, 0.0, 0.03) * 0.6)
-    c = lay(c, hexa("B9B97C"), step(t + 0.04 * wave, 0.84, 0.88) * 0.8)
+    c = np.tile(BODY * 0.90, (len(p), 1))
+    c = lay(c, BODY * 1.12, step(0.24 - np.abs(u - 0.5) + 0.10 * wave, 0.0, 0.03) * 0.6)
+    c = lay(c, MOSS * 1.15, step(t + 0.05 * wave, 0.62, 0.68) * 0.9)
     c = lay(c, MOSS * 0.58, (1 - step(t, 0.10, 0.36)) * 0.75)
-    return lay(c, DARK, low * 0.8)
+    return lay(c, DARK, low * 0.5)
 
 
 def feeler_tex(p, n, a):
@@ -319,17 +319,17 @@ def surface(at, way, far):
 
 
 def plates(rig):
-    """Three overlapping plates on the back in front of the stalk, each rear edge stands off."""
+    """Two overlapping plates on the back in front of the stalk, each rear edge stands off."""
     out = []
-    for number, (z0, z1) in enumerate(((-0.30, -0.02), (-0.08, 0.20), (0.14, 0.42))):
+    for number, (z0, z1) in enumerate(((-0.08, 0.20), (0.14, 0.42))):
         grid = []
         for t in np.linspace(0, 1, 4):  # from the front edge to the rear
             row = []
             for x in np.linspace(-1, 1, 11):
-                q = surface((0, 0.60, z1 + (z0 - z1) * t - 0.03 * abs(x)), (math.sin(x * 1.28), math.cos(x * 1.28), 0), 0.7)
-                row.append(q + unit(q - V(0, 0.45, q[2])) * (0.002 + 0.030 * t))
+                q = surface((0, 0.60, z1 - 0.05 * abs(x) + (z0 - z1) * t * (0.40 + 0.60 * math.cos(x * 1.45))), (math.sin(x * 1.28), math.cos(x * 1.28), 0), 0.7)
+                row.append(q + unit(q - V(0, 0.45, q[2])) * (0.002 + 0.016 * t * (1 - x * x)))
             grid.append(row)
-        out.append(d.plate(rig, "body", grid, 0.020, plate_tex, number=number, sharp=60))
+        out.append(d.plate(rig, "body", grid, 0.012, plate_tex, number=number, sharp=70))
     return named("plates", out)
 
 
@@ -380,7 +380,7 @@ def poses():
     return {
         "rest": {**stand(goals={"f_l": (0, 0, 0.06), "f_r": (0, 0, -0.05), "h_l": (0, 0, -0.03), "h_r": (0, 0, 0.05)}), "shield": [0, 0, 3], "head": [3, 6, 3]},
         "curious": {**stand((5, 0, 0), (0, 0.05, 0.04)), "shield": [14, 0, 5], "head": [6, 14, 13], "tube_1": [-10, 0, 0], "tube_2": [-16, 0, 8]},
-        "shy": {**stand((0, 0, 0), (0, -0.37, 0), {"f": (-0.20, 0, 0.10), "h": (-0.22, 0, -0.02)}, {"f": (1, 0.0, -0.1), "h": (1, 0.0, 0.1)}), "shield": [-26, 0, 7], "head": [-8, 0, 0], "tube_1": [4, 0, 0], "tube_2": [12, 0, 0]},
+        "shy": {**stand((0, 0, 0), (0, -0.346, 0), {"f": (-0.20, 0, 0.10), "h": (-0.22, 0, -0.02)}, {"f": (1, 0.0, -0.1), "h": (1, 0.0, 0.1)}), "shield": [-27, 0, -8], "head": [3, 0, 0], "tube_1": [4, 0, 0], "tube_2": [12, 0, 0]},
         "step": {**stand((8, 0, 0), (0, 0.15, 0.15), {"f": (0, 0, -0.16), "h": (0, 0, -0.08)}), "shield": [-6, 0, 0], "head": [-2, 0, 0], "tube_1": [-10, 0, 0], "tube_2": [-16, 0, 0]},
     }, {"drawn": {**stand(goals={"f_l": (0, 0, 0.25), "f_r": (0, 0, -0.25), "h_l": (0, 0, -0.15), "h_r": (0, 0, 0.15)}), "shield": d.turns(TILT_HERO @ TILT.T)}}
 
@@ -389,8 +389,8 @@ def rig_of(folder):
     table, extra = poses()
     blink = {**d.closing(EYES[0][0], EYES[0][2], 118), **d.closing(EYES[1][0], EYES[1][2], 118, ("lido_l", "lido_r"))}
     table["shy"].update({n: [round(x * 0.45, 1) for x in t] for n, t in blink.items()})
-    d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, table, {"shy": {"head": [0, -0.27, 0.30], "shield": [0, -0.12, 0]}}, blink, [f"paddle_{w}_{s}" for w in "fh" for s in "lr"], extra=extra)
+    d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, table, {"shy": {"head": [0, -0.235, 0.30], "shield": [0, -0.15, 0]}}, blink, [f"paddle_{w}_{s}" for w in "fh" for s in "lr"], extra=extra)
 
 
 if __name__ == "__main__":
-    d.main(ID, build, rig_of, (0, 0.92, 0), 1.95, (0.1, 0.94, 1.03, 0.75, 30, 8))
+    d.main(ID, build, rig_of, (0, 0.92, -0.16), 2.25, (0.1, 0.94, 1.03, 0.75, 30, 8))

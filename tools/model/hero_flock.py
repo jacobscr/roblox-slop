@@ -241,6 +241,19 @@ def about(axis, degrees):
 # Poses -------------------------------------------------------------------------------------------------------------------------
 
 
+def snug(p, c, out, tilt=0.0, least=1.012, r=1.0, up=(0, 0, 1)):
+    """Lays the two corners of a lid (m.visor) down on the eyeball, so that no corner stands off like a wire."""
+    out = unit(out)
+    right = unit(np.cross(up, out))
+    right = right * math.cos(tilt) + np.cross(out, right) * math.sin(tilt)
+    d = p["v"] - c
+    far = np.linalg.norm(d, axis=1)
+    side = np.clip(np.abs(d @ right) / far, 0, 1) ** 3
+    goal = np.minimum(far, far * (1 - side) + r * least * side)
+    p["v"] = c + d * (goal / far)[:, None]
+    return p
+
+
 def chain_of(data, turns, offset, moves):
     """Turn and place of every joint in a pose, as m.posed does it."""
     joint = A([b["joint"] for b in data["bones"]], float)
@@ -331,6 +344,8 @@ def layers(folder, name, pose, loaded=None):
     if pose == "blink":
         turns = {**turns, **{key: [a + b for a, b in zip(turns.get(key, (0, 0, 0)), value)] for key, value in rig["blink"].items()}}
     where = "rest" if pose == "blink" else pose
+    if pose == "shy":  # the glow is nearly out then; in the game the Neon part has to be dimmed as well
+        datas = [{**d, "c": [[int(x * 0.34) for x in c] for c in d["c"]]} if "glow" in d["name"] else d for d in datas]
     return [(d, turns, rig["root_move"][where], rig["moves"].get(where), None if "glow" in d["name"] else folder / f"{name}_skin.png", "glow" in d["name"]) for d in datas]
 
 
@@ -355,7 +370,7 @@ def zoom(folder, name, pose, kind, views, tag, size=560, floor=True, where="zoom
     scene, camera = h.stage(night=kind == "night")
     ground = next(o for o in h.bpy.data.objects if o.type == "MESH")
     for layer in layers(folder, name, pose):
-        dress(h.stand(*layer[:4]), layer, kind)
+        dress(h.stand(*layer[:4]), layer, kind, (0.1, 0.25) if pose == "shy" else (1.1, 2.4))
     for i, (x, y, z, reach, yaw, pitch) in enumerate(views):
         ground.hide_render = pitch < 0 or not floor
         h.around(scene, camera, (x, y, z), reach, [("v", yaw, pitch)], size, lambda _: folder / where / f"{tag}_{i}.png")
@@ -391,7 +406,7 @@ def main(name, build, middle, reach, face):
     if what == "moods":
         for pose in ("curious", "shy", "step", "blink"):
             wide = np.ptp(np.concatenate([m.posed(*layer[:4])[0] for layer in layers(out, name, pose)]), axis=0)
-            far = max(reach * 0.95, 0.78 * float(wide.max()))
+            far = max(reach * 1.0, 0.90 * float(wide.max()))
             zoom(out, name, pose, "done", [(*spot(out, name, pose, middle), far, yaw, pitch) for yaw, pitch in ((0, 6), (40, 14), (90, 6), (180, 14))], f"mood_{pose}", 480, where="look")
     elif what == "zoom":
         zoom(out, name, words[2], words[3], [tuple(map(float, q.split(","))) for q in words[5:]], words[4])
