@@ -93,7 +93,7 @@ function GroundCheck.run(grounds: { Types.Ground }, world: World): Report
 		if size.X < PLAN.sizeMin then
 			problem(string.format("%s is only %.0f studs wide, needs %d", ground.id, size.X, PLAN.sizeMin))
 		end
-		if size.Y > PLAN.sizeMax then
+		if size.Y > PLAN.sizeMax and not isWater(ground) then
 			table.insert(notes, string.format("%s is %.0f studs long, wanted at most %d", ground.id, size.Y, PLAN.sizeMax))
 		end
 	end

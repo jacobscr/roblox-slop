@@ -9,6 +9,11 @@ Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.3, Nacharbeit nach der
 - **Version 176** (01.01.2027): Nacharbeit unten. Direkt davor: Spieltest 83 von 83, Flug 13 von 13, 13 von 13 Katapulten, alle 166 Wege kamen an, fünf davon nur mit Sprüngen (cave_20 in der Blue Grotto, way_01, way_09, way_13, way_17 zurück). Offen: Randprüfung edge_2 und edge_6 nach der Testkorrektur noch nicht wiederholt. Vor dem Speichern drei alte Kopien von `ServerStorage.StarPalsWorld` (je 30 Bauskripte) entfernt, nur auf fremde Ordner geprüft, nicht Skript für Skript verglichen; sie liegen noch in Version 150.
 - **Version 150** (01.01.2027): alle fünf Viertel der neuen Bubble Meadow. Großer Spieltest 83 von 83 direkt davor. Rückweg: Version 136 (nur Dorf), 100 (alte Wiese).
 
+## Große Fanggründe: Code aus der Cloud (01.01.2027, noch nicht im Place, nie in Studio gelaufen)
+- **Fertig geschrieben:** Regeln, Server, Client, Spuren, Anzeige, Buchseiten, Prüfskript und Playtest-Skript. Einbau und Testplan: `docs/integration/fanggruende.md`.
+- **Ohne Studio geprüft:** Specs, echter Server-Code in Lune, Typen gegen den alten Stand.
+- **Fehlt:** Ordner `CatchGround` im Place (`world/MeadowGrounds.luau`), sichtbarer Bewuchs aus denselben Flächen, jeder Playtest, Bilder der Anzeige, Leistung.
+
 ## Nacharbeit nach der dritten Prüfung (01.01.2027)
 - **Prüfung 3: 5,5 von 10** (See 6,5, Wald 6, Hügel 5,5, Fälle 5, Höhlen 3,5, Dorf 7, Weltraum 5,5). Danach geändert:
   Höhlen mit eigenen Felswänden, Geröll und ruhigerem Licht, Sinterterrasse, Insel ohne gerade Kanten, Blaue Grotte geflutet, Felsen am Pilzberg, Wolkenbänke und
