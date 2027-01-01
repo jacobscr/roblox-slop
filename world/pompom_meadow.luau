@@ -4,6 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Big = require(script.Parent.Big)
 local Kit = require(script.Parent.Kit)
 local Lively = require(script.Parent.Lively)
 local Plan = require(script.Parent.Meadow3Plan)
@@ -87,6 +88,7 @@ end
 table.move(Ground.more, 1, #Ground.more, #shapes + 1, shapes)
 for _, flat in { -- level ground for the landmarks of MeadowWilds: x, z, rx, rz, edge, top
 	{ -40, -168, 17, 17, 8, 15 }, { -76, -116, 16, 16, 8, 15 }, { -4, -120, 15, 15, 9, 15 }, -- canopy trees
+	{ -14, -168, 7, 7, 8, 10.5 }, -- foot of the first stair
 	{ -225, -58.7, 11, 10, 5, 47 }, -- hut on the shoulder of the hill
 	{ 228, -231, 9, 8, 4, 91.5 }, -- gauge station beside the upper fall
 } do
@@ -355,8 +357,8 @@ function Site.growth(context: any): { [string]: number }
 	end
 	for _, cave in Site.caves do
 		if cave.kind == "tunnel" then
-			add(quiet, cave.points[1], 11)
-			add(quiet, cave.points[#cave.points], 11)
+			add(quiet, cave.points[1], 14)
+			add(quiet, cave.points[#cave.points], 15)
 			add(clear, cave.points[1], 8)
 			add(clear, cave.points[#cave.points], 8)
 		elseif cave.kind == "shaft" then
@@ -371,6 +373,12 @@ function Site.growth(context: any): { [string]: number }
 		add(quiet, fall.lip + fall.dir * 6, fall.width * 0.8)
 		add(clear, fall.lip + fall.dir * 4, fall.width * 0.7)
 	end
+	for _, at in Big.curve(Plan.TRAM.points, 9) do -- the tram and the residents come past here
+		add(quiet, at, 6)
+		add(clear, at, 5.5)
+	end
+	add(quiet, v3(-150, 0, -25), 12)
+	add(quiet, v3(142, 0, -148), 26)
 	local site = {
 		origin = context.origin, half = 300, seed = 31, height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
 		keep = clear, quiet = quiet, zone = Site.zone,

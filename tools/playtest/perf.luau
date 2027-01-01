@@ -1,7 +1,7 @@
 -- What a picture costs, from the client of a playtest: python tools/server_plan.py perf
 -- One line per place and direction: triangles, draw calls, frame time. Then instances and memory of the whole place.
 local Stats = game:GetService("Stats")
-local SPOTS = { spawn = Vector3.new(-4, 8, 70), pond = Vector3.new(44, 6, -4), market = Vector3.new(38, 9, 84), pad = Vector3.new(-40, 14, 40), pinwheel = Vector3.new(-112, 32, 222), forest = Vector3.new(-60, 14, -150), lake = Vector3.new(150, -18, 0), mushroom = Vector3.new(-174, 60, -60) }
+local SPOTS = { spawn = Vector3.new(-4, 12, 70), market = Vector3.new(38, 10, 84), pinwheel = Vector3.new(-112, 36, 222), forest = Vector3.new(-60, 22, -150), lake = Vector3.new(144, -18, 0), summit = Vector3.new(-205, 103, -45), falls = Vector3.new(200, -20, -110), gauge = Vector3.new(218, 103, -250), nest = Vector3.new(16, 118, -66) }
 local LEVELS = { 3, 21 } -- of the graphics slider: phone, middle, everything
 local camera = workspace.CurrentCamera
 for _, level in LEVELS do

@@ -12,14 +12,18 @@ local GroundCoverController = require(script.Parent.GroundCoverController)
 
 local CELL = 48
 local REACH = { 120, 200, 360 } -- studs, by graphics level 1 to 3
-local TREES = { 90, 150, 260 } -- from here on the coarse copies of trees and cliffs
+local TREES = { 90, 150, 260 } -- from here on the coarse copies of trees
+local ROCKS = 1.5 -- cliffs change this much farther out: their steps are seen longer
 local SLACK = 14 -- a cell on the line must not flicker
 local EVERY = 0.3
 local COARSE = { 130, 240, 420 } -- from here on the coarse copy of a landmark, counted from its edge
+-- Props of the quarters vanish when they are this many times their own size away. Only what is smaller than BIG.
+local PROPS = { 16, 26, 44 }
+local BIG, LEAST = 22, 4 -- studs; smaller things count as LEAST
 local SMALL = { "^bush_", "^flower_", "^fern", "^reeds", "^glow_reed", "^log_", "^boulder_small", "^rubble" }
 
 -- `parts` are small ones, `fine` and `coarse` the two looks of the large ones.
-type Cell = { middle: Vector3, parts: { [BasePart]: boolean }, hidden: boolean, fine: { [BasePart]: boolean }, coarse: { [BasePart]: boolean }, far: boolean }
+type Cell = { middle: Vector3, parts: { [BasePart]: boolean }, hidden: boolean, fine: { [BasePart]: boolean }, coarse: { [BasePart]: boolean }, far: boolean, more: number }
 
 local DistanceController = {}
 
@@ -36,8 +40,12 @@ local function isSmall(name: string): boolean
 	return false
 end
 
+local function isRock(name: string): boolean
+	return string.find(name, "^cliff_") ~= nil or string.find(name, "^outcrop_") ~= nil
+end
+
 local function isLarge(name: string): boolean
-	return string.find(name, "^tree_") ~= nil or string.find(name, "^giant") ~= nil or string.find(name, "^cliff_") ~= nil
+	return string.find(name, "^tree_") ~= nil or string.find(name, "^giant") ~= nil or isRock(name)
 end
 
 local function keyOf(part: BasePart): Vector3
@@ -54,9 +62,13 @@ local function add(instance: Instance)
 		return
 	end
 	local key = keyOf(instance)
+	local rock = isRock(instance.Name)
+	if rock then
+		key += Vector3.yAxis -- cells of their own
+	end
 	local cell = cells[key]
 	if cell == nil then
-		cell = { middle = (key + Vector3.new(0.5, 0, 0.5)) * CELL, parts = {}, hidden = false, fine = {}, coarse = {}, far = false }
+		cell = { middle = (key * Vector3.new(1, 0, 1) + Vector3.new(0.5, 0, 0.5)) * CELL, more = if rock then ROCKS else 1, parts = {}, hidden = false, fine = {}, coarse = {}, far = false }
 		cells[key] = cell
 	end
 	homes[instance] = cell
@@ -85,6 +97,62 @@ local function watch(growth: Instance)
 		add(instance)
 	end
 	watched[growth] = { growth.DescendantAdded:Connect(add), growth.DescendantRemoving:Connect(remove) }
+end
+
+-- Props ----------------------------------------------------------------------------------------------
+
+type Prop = { part: BasePart, size: number, hidden: boolean }
+local props: { [Vector3]: { Prop } } = {} -- by cell
+local propHome: { [Instance]: Vector3 } = {}
+
+local function addProp(instance: Instance)
+	if not instance:IsA("MeshPart") or instance.Transparency >= 1 or propHome[instance] or CollectionService:HasTag(instance, "HiddenMark") then
+		return
+	end
+	local size = instance.Size.Magnitude
+	if size > BIG or instance:FindFirstAncestorWhichIsA("Model") and CollectionService:HasTag(instance:FindFirstAncestorWhichIsA("Model") :: Model, "SP_Near") then
+		return
+	end
+	local key = keyOf(instance)
+	props[key] = props[key] or {}
+	table.insert(props[key], { part = instance, size = math.max(size, LEAST), hidden = false })
+	propHome[instance] = key
+end
+
+local function removeProp(instance: Instance)
+	local key = propHome[instance]
+	if key == nil then
+		return
+	end
+	propHome[instance] = nil
+	for index, prop in props[key] do
+		if prop.part == instance then
+			table.remove(props[key], index)
+			break
+		end
+	end
+end
+
+local lastProps = Vector3.new(0, -1, 0)
+
+local function lookProps(eye: Vector3, force: boolean)
+	if not force and (eye - lastProps).Magnitude < 6 then
+		return
+	end
+	lastProps = eye
+	local times = PROPS[GroundCoverController.detail()]
+	for key, list in props do
+		local middle = (key + Vector3.new(0.5, 0, 0.5)) * CELL
+		local away = (middle - eye).Magnitude
+		for _, prop in list do
+			local limit = prop.size * times + CELL / 2
+			local hide = away > limit + (if prop.hidden then -SLACK else SLACK)
+			if hide ~= prop.hidden then
+				prop.hidden = hide
+				prop.part.LocalTransparencyModifier = if hide then 1 else 0
+			end
+		end
+	end
 end
 
 -- Which landmarks show their coarse copy; the near model may be missing (streamed out).
@@ -121,12 +189,24 @@ local function swap(eye: Vector3)
 	end
 end
 
+local PROP_FOLDERS = { "Quarters", "Spots", "Stir", "Town" }
+local ticks = 0
+
 local function look()
 	local world = workspace:FindFirstChild("World")
 	for _, site in if world then world:GetChildren() else {} do
 		local growth = site:FindFirstChild("Growth")
 		if growth and not watched[growth] then
 			watch(growth)
+		end
+		for _, name in PROP_FOLDERS do
+			local folder = site:FindFirstChild(name)
+			if folder and not watched[folder] then
+				for _, instance in folder:GetDescendants() do
+					addProp(instance)
+				end
+				watched[folder] = { folder.DescendantAdded:Connect(addProp), folder.DescendantRemoving:Connect(removeProp) }
+			end
 		end
 	end
 	local camera = workspace.CurrentCamera
@@ -135,9 +215,11 @@ local function look()
 	end
 	local eye = camera.CFrame.Position * Vector3.new(1, 0, 1)
 	swap(eye)
+	ticks += 1
+	lookProps(eye, ticks % 10 == 0) -- now and then also without a step: things are streamed in
 	local reach, change = REACH[GroundCoverController.detail()], TREES[GroundCoverController.detail()]
 	for _, cell in cells do
-		local far = (cell.middle - eye).Magnitude > change + (if cell.far then -SLACK else SLACK)
+		local far = (cell.middle - eye).Magnitude > change * cell.more + (if cell.far then -SLACK else SLACK)
 		if far ~= cell.far and next(cell.coarse) then
 			cell.far = far
 			for part in cell.fine do

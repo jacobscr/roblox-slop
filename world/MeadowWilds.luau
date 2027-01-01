@@ -105,6 +105,13 @@ local EXTRA: { [string]: (context: Context, folder: Instance, placed: Placed) ->
 			Lively.move(part, { motion = "bob", amount = 0.22, seconds = 5, range = 90 })
 		end
 	end,
+	lift_cage = function(_, _, placed) -- BL-01 throws its rider into it: only the floor is solid
+		for _, part in placed.model:GetChildren() do
+			if part.Name == "Solid" then
+				part:Destroy()
+			end
+		end
+	end,
 	lift_mast = function(context, folder, placed)
 		-- its cage hangs on the cable
 		local top = placed.anchor("cable").Position

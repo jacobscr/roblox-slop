@@ -182,7 +182,7 @@ local SIGHTINGS: { Marked } = {
 	{ district = "Pinwheel Fields", x = 70, z = 178 },
 	{ district = "Pinwheel Fields", x = 178, z = 254 },
 	{ district = "Pinwheel Fields", x = -202, z = 206 },
-	{ district = "Sugar Lake", x = 234, z = 6 },
+	{ district = "Sugar Lake", x = 254, z = -24 },
 	{ district = "Sugar Lake", x = 111, z = 14 },
 	{ district = "Sugar Lake", x = 246, z = 106 },
 	{ district = "Pompom Forest", x = -170, z = -194 },
@@ -190,9 +190,9 @@ local SIGHTINGS: { Marked } = {
 	{ district = "Pompom Forest", x = -46, z = -130 },
 	{ district = "Mushroom Hill", x = -226, z = -106 },
 	{ district = "Mushroom Hill", x = -222, z = 82 },
-	{ district = "Mushroom Hill", x = -202, z = 14 },
+	{ district = "Mushroom Hill", x = -181, z = 0 },
 	{ district = "Bubble Falls", x = 162, z = -286 },
-	{ district = "Bubble Falls", x = 230, z = -238 },
+	{ district = "Bubble Falls", x = 230, z = -274 },
 	{ district = "Bubble Falls", x = 92, z = -174 },
 }
 

@@ -455,13 +455,13 @@ Plan.LAUNCHES = {
 	{ id = "BM-05", from = v3(-20, 17.9, -152), to = v3(-34, 45, -160), arc = 9, size = 7, on = { to = "deck" } },
 	{ id = "BM-06", from = v3(155, 77.8, -222), to = v3(133, 86, -204), arc = 9, size = 7, on = { to = "solid" } },
 	{ id = "BM-07", from = v3(120, 86, -206), to = v3(107, 106, -228), arc = 9, size = 6, on = { from = "solid", to = "solid" } },
-	{ id = "BM-08", from = v3(64, 1, 176), to = v3(50, 57, 194), arc = 12, size = 8, on = { to = "solid" } },
+	{ id = "BM-08", from = v3(71, 1, 183), to = v3(50, 57, 194), arc = 12, size = 8, on = { to = "solid" } },
 	{ id = "BM-09", from = v3(38, 57, 200), to = v3(80, 71, 224), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
 	{ id = "BM-10", from = v3(186, 15.3, -180), to = v3(177, 67, -195), arc = 10, size = 7, on = { to = "solid" } },
 	{ id = "PC-01", from = v3(96, 0, 56), to = v3(233, 15, -4), arc = 40, size = 7, on = { to = "part" } },
 	{ id = "LP-01", from = v3(150, -26, -60), to = v3(157, -26, -70), arc = 5, size = 7, on = { from = "water", to = "water" } },
 	{ id = "LP-02", from = v3(157, -26, -70), to = v3(168, -6, -62), arc = 8, size = 7, on = { from = "water", to = "part" } },
-	{ id = "LP-03", from = v3(180, -26, 24), to = v3(176, 46, 14), arc = 12, size = 7, on = { from = "water", to = "solid" } },
+	{ id = "LP-03", from = v3(202, -26, 19), to = v3(176, 46, 14), arc = 30, size = 7, on = { from = "water", to = "solid" } },
 } :: { Launch }
 
 export type Lift = { id: string, from: Vector3, to: Vector3, deck: boolean, secret: string?, on: On? }
@@ -470,7 +470,7 @@ Plan.LIFTS = {
 	{ id = "BL-02", from = v3(223, -24, -200), to = v3(231, 16, -200), deck = false, on = { from = "cave" } },
 	{ id = "BL-03", from = v3(34, 0.8, -92), to = v3(20, 104, -76), deck = true, secret = "meadow_crown", on = { to = "tree" } },
 	{ id = "BL-04", from = v3(-70, 3, -256), to = v3(-64, 44, -262), deck = false, on = { from = "cave" } },
-	{ id = "BL-06", from = v3(222, 96.3, -272), to = v3(208, 121, -208), deck = false, on = { to = "solid" } },
+	{ id = "BL-06", from = v3(224, 96, -244), to = v3(208, 121, -211), deck = false, on = { to = "solid" } },
 } :: { Lift }
 
 export type Slide = { id: string, points: { Vector3 }, width: number, lanes: number, color: Color3 }
@@ -568,10 +568,12 @@ Plan.STACKS = {
 Plan.TRAM = {
 	order = { "LoopWest", "RavineBridge", "LoopEast", "CandyBridge" },
 	points = {
-		v3(111, 3, 146), v3(90, 3, 168), v3(48, 1, 174), v3(2, 2, 175), v3(-50, 3, 178), v3(-98, 5, 172), v3(-134, 6, 144),
+		v3(111, 3, 146), v3(90, 1, 168), v3(48, 3, 172), v3(2, 2, 175), v3(-26, 3, 175.5), v3(-50, 4, 175.5), v3(-70, 4, 177), v3(-98, 5, 172), v3(-134, 6, 144),
 		v3(-143, 9, 102), v3(-150, 9, 58), v3(-138, 7, 10), v3(-140, 9, -40), v3(-145, 15, -92), v3(-154, 21, -142), v3(-152, 27, -192),
 		v3(-120, 32, -222), v3(-66, 32, -232), v3(-12, 31, -240), v3(36, 26, -247), v3(45, 25.8, -223), v3(55, 20, -198), v3(74, 17, -176),
-		v3(94, 13, -146), v3(103, 7, -112), v3(103, 2, -62), v3(103, 0, 0), v3(103, 0, 50), v3(96, 1, 82), v3(88, 2, 101),
+		v3(94, 13, -146), v3(103.8, 6, -117.8), v3(101.9, 5, -107.3),
+		v3(91.9, 5, -96.3), v3(91.8, 10, -85.3), v3(100.4, 18, -65.2), v3(103.8, 14, -56.5), v3(101.8, 9, -42.1), v3(98.3, 6, -23.5),
+		v3(103.3, 3, -3.8), v3(108.3, 0, 12.2), v3(111.8, 1, 29), v3(109.3, 4, 45.9), v3(107.3, 4.5, 57.8), v3(99.9, 4.5, 73.7), v3(95, 4, 84), v3(88, 2, 101),
 		v3(100, 5, 124),
 	},
 	stops = {
