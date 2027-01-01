@@ -1,0 +1,602 @@
+{
+ "name": "blumsy",
+ "height": 2.1,
+ "size": [
+  1.57,
+  2.1,
+  1.72
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "joint": [
+    0.0,
+    1.1655,
+    0.1166
+   ],
+   "purpose": "root: small trunk high up"
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.3792,
+    -0.1554
+   ],
+   "purpose": "turns frill, eyes and trunk towards you"
+  },
+  {
+   "name": "trunk_1",
+   "parent": "head",
+   "joint": [
+    0.0,
+    1.4084,
+    -0.5439
+   ],
+   "purpose": "root of the trunk"
+  },
+  {
+   "name": "trunk_2",
+   "parent": "trunk_1",
+   "joint": [
+    0.0,
+    1.1655,
+    -0.7965
+   ],
+   "purpose": "middle of the trunk"
+  },
+  {
+   "name": "trunk_3",
+   "parent": "trunk_2",
+   "joint": [
+    0.0,
+    0.913,
+    -0.8256
+   ],
+   "purpose": "tip, picks and straightens flowers"
+  },
+  {
+   "name": "eye_l",
+   "parent": "head",
+   "joint": [
+    -0.1068,
+    1.5541,
+    -0.4079
+   ],
+   "purpose": "short eye stalk"
+  },
+  {
+   "name": "eye_r",
+   "parent": "head",
+   "joint": [
+    0.1068,
+    1.5541,
+    -0.4079
+   ],
+   "purpose": "short eye stalk"
+  },
+  {
+   "name": "lid_l",
+   "parent": "eye_l",
+   "joint": [
+    -0.1671,
+    1.6609,
+    -0.4856
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "lid_r",
+   "parent": "eye_r",
+   "joint": [
+    0.1671,
+    1.6609,
+    -0.4856
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "fan_1",
+   "parent": "head",
+   "joint": [
+    0.0,
+    1.497,
+    -0.0807
+   ],
+   "purpose": "lobe of the frill at 0 degrees (0 = top, + = its left)"
+  },
+  {
+   "name": "fan_2",
+   "parent": "head",
+   "joint": [
+    -0.0923,
+    1.4595,
+    -0.0952
+   ],
+   "purpose": "lobe of the frill at 47 degrees (0 = top, + = its left)"
+  },
+  {
+   "name": "fan_3",
+   "parent": "head",
+   "joint": [
+    0.0908,
+    1.461,
+    -0.0946
+   ],
+   "purpose": "lobe of the frill at -46 degrees (0 = top, + = its left)"
+  },
+  {
+   "name": "fan_4",
+   "parent": "head",
+   "joint": [
+    -0.1261,
+    1.3731,
+    -0.1287
+   ],
+   "purpose": "lobe of the frill at 93 degrees (0 = top, + = its left)"
+  },
+  {
+   "name": "fan_5",
+   "parent": "head",
+   "joint": [
+    0.126,
+    1.371,
+    -0.1294
+   ],
+   "purpose": "lobe of the frill at -94 degrees (0 = top, + = its left)"
+  },
+  {
+   "name": "fan_6",
+   "parent": "head",
+   "joint": [
+    -0.0845,
+    1.2917,
+    -0.1601
+   ],
+   "purpose": "lobe of the frill at 138 degrees (0 = top, + = its left)"
+  },
+  {
+   "name": "fan_7",
+   "parent": "head",
+   "joint": [
+    0.0861,
+    1.2931,
+    -0.1596
+   ],
+   "purpose": "lobe of the frill at -137 degrees (0 = top, + = its left)"
+  },
+  {
+   "name": "thigh_l",
+   "parent": "body",
+   "joint": [
+    -0.1651,
+    1.1364,
+    -0.0583
+   ],
+   "purpose": "hip of a front stilt"
+  },
+  {
+   "name": "shin_l",
+   "parent": "thigh_l",
+   "joint": [
+    -0.4371,
+    0.7673,
+    -0.3302
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "thigh_r",
+   "parent": "body",
+   "joint": [
+    0.1651,
+    1.1364,
+    -0.0583
+   ],
+   "purpose": "hip of a front stilt"
+  },
+  {
+   "name": "shin_r",
+   "parent": "thigh_r",
+   "joint": [
+    0.4371,
+    0.7673,
+    -0.3302
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "thigh_b",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.117,
+    0.3205
+   ],
+   "purpose": "hip of the rear stilt"
+  },
+  {
+   "name": "shin_b",
+   "parent": "thigh_b",
+   "joint": [
+    0.0,
+    0.7673,
+    0.6702
+   ],
+   "purpose": "knee"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "fan_1": [
+    9.0,
+    0.0,
+    -0.0
+   ],
+   "fan_2": [
+    12.6,
+    13.4,
+    3.6
+   ],
+   "fan_3": [
+    7.8,
+    -7.9,
+    -2.5
+   ],
+   "fan_4": [
+    -0.5,
+    6.0,
+    2.4
+   ],
+   "fan_5": [
+    -2.1,
+    -15.7,
+    -6.4
+   ],
+   "fan_6": [
+    -15.6,
+    11.7,
+    6.5
+   ],
+   "fan_7": [
+    -7.5,
+    -6.2,
+    -2.9
+   ],
+   "trunk_2": [
+    4,
+    0,
+    0
+   ]
+  },
+  "curious": {
+   "body": [
+    6,
+    0,
+    0
+   ],
+   "head": [
+    -2,
+    12,
+    6
+   ],
+   "fan_1": [
+    -8.0,
+    0.0,
+    -0.0
+   ],
+   "fan_2": [
+    -2.8,
+    -2.7,
+    -1.1
+   ],
+   "fan_3": [
+    -4.9,
+    4.6,
+    2.0
+   ],
+   "fan_4": [
+    0.2,
+    -8.4,
+    -3.2
+   ],
+   "fan_5": [
+    0.3,
+    4.5,
+    1.7
+   ],
+   "fan_6": [
+    2.7,
+    -2.3,
+    -0.8
+   ],
+   "fan_7": [
+    5.5,
+    4.9,
+    1.6
+   ],
+   "trunk_1": [
+    22,
+    6,
+    0
+   ],
+   "trunk_2": [
+    26,
+    0,
+    0
+   ],
+   "trunk_3": [
+    30,
+    0,
+    0
+   ],
+   "eye_l": [
+    -6,
+    0,
+    -8
+   ],
+   "eye_r": [
+    -6,
+    0,
+    8
+   ],
+   "thigh_l": [
+    -6,
+    0,
+    0
+   ],
+   "thigh_r": [
+    -6,
+    0,
+    0
+   ],
+   "thigh_b": [
+    -6,
+    0,
+    0
+   ]
+  },
+  "shy": {
+   "body": [
+    -6,
+    0,
+    0
+   ],
+   "head": [
+    -20,
+    0,
+    0
+   ],
+   "fan_1": [
+    -54.0,
+    0.0,
+    -0.0
+   ],
+   "fan_2": [
+    -41.3,
+    -27.3,
+    -24.5
+   ],
+   "fan_3": [
+    -50.1,
+    29.0,
+    30.1
+   ],
+   "fan_4": [
+    -8.5,
+    -49.6,
+    -24.8
+   ],
+   "fan_5": [
+    -10.7,
+    54.9,
+    29.1
+   ],
+   "fan_6": [
+    44.2,
+    -37.2,
+    0.6
+   ],
+   "fan_7": [
+    40.7,
+    36.1,
+    0.5
+   ],
+   "eye_l": [
+    -34,
+    0,
+    14
+   ],
+   "eye_r": [
+    -34,
+    0,
+    -14
+   ],
+   "trunk_1": [
+    -34,
+    0,
+    0
+   ],
+   "trunk_2": [
+    -34,
+    0,
+    0
+   ],
+   "trunk_3": [
+    -20,
+    0,
+    0
+   ],
+   "lid_l": [
+    -33.4,
+    -21.3,
+    20.4
+   ],
+   "lid_r": [
+    -33.4,
+    21.3,
+    -20.4
+   ],
+   "thigh_l": [
+    26,
+    0,
+    6
+   ],
+   "shin_l": [
+    -20,
+    0,
+    -6
+   ],
+   "thigh_r": [
+    26,
+    0,
+    -6
+   ],
+   "shin_r": [
+    -20,
+    0,
+    6
+   ],
+   "thigh_b": [
+    -14,
+    0,
+    0
+   ],
+   "shin_b": [
+    20,
+    0,
+    0
+   ]
+  },
+  "step": {
+   "body": [
+    -5,
+    0,
+    -5
+   ],
+   "head": [
+    6,
+    -6,
+    7
+   ],
+   "fan_1": [
+    -2.0,
+    0.0,
+    -0.0
+   ],
+   "fan_2": [
+    14.6,
+    15.6,
+    3.9
+   ],
+   "fan_3": [
+    2.8,
+    -2.7,
+    -1.0
+   ],
+   "fan_4": [
+    0.2,
+    -7.5,
+    -2.9
+   ],
+   "fan_5": [
+    -2.1,
+    -15.9,
+    -6.5
+   ],
+   "fan_6": [
+    -19.3,
+    14.0,
+    8.4
+   ],
+   "fan_7": [
+    -0.3,
+    -0.3,
+    -0.1
+   ],
+   "trunk_1": [
+    8,
+    14,
+    0
+   ],
+   "trunk_2": [
+    14,
+    0,
+    10
+   ],
+   "trunk_3": [
+    10,
+    0,
+    0
+   ],
+   "thigh_l": [
+    52,
+    -10,
+    4
+   ],
+   "shin_l": [
+    -22,
+    0,
+    2
+   ],
+   "thigh_r": [
+    -8,
+    0,
+    2
+   ],
+   "shin_r": [
+    -6,
+    0,
+    2
+   ],
+   "thigh_b": [
+    -4,
+    0,
+    6
+   ],
+   "shin_b": [
+    -4,
+    0,
+    0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   0.0,
+   0
+  ],
+  "curious": [
+   0,
+   0.021,
+   0
+  ],
+  "shy": [
+   0,
+   -0.072,
+   0
+  ],
+  "step": [
+   0,
+   0.115,
+   0
+  ]
+ },
+ "blink": {
+  "lid_l": [
+   -59.6,
+   -44.4,
+   27.1
+  ],
+  "lid_r": [
+   -59.6,
+   44.4,
+   -27.1
+  ]
+ }
+}

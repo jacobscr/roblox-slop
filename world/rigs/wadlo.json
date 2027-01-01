@@ -1,0 +1,391 @@
+{
+ "name": "wadlo",
+ "height": 1.8,
+ "size": [
+  1.37,
+  1.79,
+  2.72
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.9745,
+    0.1846
+   ],
+   "purpose": "root: boat-shaped trunk, rolls from side to side"
+  },
+  {
+   "name": "neck",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.1078,
+    -0.2462
+   ],
+   "purpose": "stretches forward"
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "joint": [
+    0.0,
+    1.4771,
+    -0.4308
+   ],
+   "purpose": "swings the spoon left and right"
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "joint": [
+    0.0,
+    1.4669,
+    -0.636
+   ],
+   "purpose": "lower half of the spoon, clatters"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head",
+   "joint": [
+    -0.1559,
+    1.5746,
+    -0.5744
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head",
+   "joint": [
+    0.1559,
+    1.5746,
+    -0.5744
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "tail",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.0771,
+    0.7386
+   ],
+   "purpose": "short fan, balance"
+  },
+  {
+   "name": "flap_l",
+   "parent": "body",
+   "joint": [
+    -0.3488,
+    1.1181,
+    -0.1026
+   ],
+   "purpose": "stiff flap, rows and balances"
+  },
+  {
+   "name": "thigh_l",
+   "parent": "body",
+   "joint": [
+    -0.2052,
+    0.7796,
+    0.2257
+   ],
+   "purpose": "hip"
+  },
+  {
+   "name": "shank_l",
+   "parent": "thigh_l",
+   "joint": [
+    -0.2564,
+    0.5129,
+    0.1026
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "foot_l",
+   "parent": "shank_l",
+   "joint": [
+    -0.2667,
+    0.1539,
+    0.2359
+   ],
+   "purpose": "ankle"
+  },
+  {
+   "name": "toes_l",
+   "parent": "foot_l",
+   "joint": [
+    -0.2975,
+    0.0821,
+    -0.1436
+   ],
+   "purpose": "front of the foot, curls when lifted"
+  },
+  {
+   "name": "flap_r",
+   "parent": "body",
+   "joint": [
+    0.3488,
+    1.1181,
+    -0.1026
+   ],
+   "purpose": "stiff flap, rows and balances"
+  },
+  {
+   "name": "thigh_r",
+   "parent": "body",
+   "joint": [
+    0.2052,
+    0.7796,
+    0.2257
+   ],
+   "purpose": "hip"
+  },
+  {
+   "name": "shank_r",
+   "parent": "thigh_r",
+   "joint": [
+    0.2564,
+    0.5129,
+    0.1026
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "foot_r",
+   "parent": "shank_r",
+   "joint": [
+    0.2667,
+    0.1539,
+    0.2359
+   ],
+   "purpose": "ankle"
+  },
+  {
+   "name": "toes_r",
+   "parent": "foot_r",
+   "joint": [
+    0.2975,
+    0.0821,
+    -0.1436
+   ],
+   "purpose": "front of the foot, curls when lifted"
+  }
+ ],
+ "poses": {
+  "rest": {},
+  "curious": {
+   "body": [
+    -4,
+    0,
+    0
+   ],
+   "neck": [
+    -52,
+    0,
+    0
+   ],
+   "head": [
+    50,
+    12,
+    8
+   ],
+   "jaw": [
+    -14,
+    0,
+    0
+   ],
+   "tail": [
+    16,
+    0,
+    0
+   ],
+   "flap_l": [
+    0,
+    0,
+    -14
+   ],
+   "flap_r": [
+    0,
+    0,
+    14
+   ],
+   "thigh_l": [
+    4,
+    0,
+    0
+   ],
+   "thigh_r": [
+    4,
+    0,
+    0
+   ]
+  },
+  "shy": {
+   "body": [
+    6,
+    0,
+    -4
+   ],
+   "neck": [
+    34,
+    24,
+    0
+   ],
+   "head": [
+    -46,
+    96,
+    0
+   ],
+   "flap_l": [
+    0,
+    -12,
+    -22
+   ],
+   "thigh_r": [
+    62,
+    0,
+    4
+   ],
+   "shank_r": [
+    -128,
+    0,
+    0
+   ],
+   "foot_r": [
+    60,
+    0,
+    0
+   ],
+   "toes_r": [
+    -30,
+    0,
+    0
+   ],
+   "thigh_l": [
+    -6,
+    0,
+    10
+   ],
+   "foot_l": [
+    0,
+    0,
+    -6
+   ],
+   "tail": [
+    -12,
+    0,
+    0
+   ]
+  },
+  "step": {
+   "body": [
+    0,
+    0,
+    6
+   ],
+   "neck": [
+    -8,
+    0,
+    -4
+   ],
+   "head": [
+    6,
+    -14,
+    -3
+   ],
+   "thigh_r": [
+    44,
+    0,
+    0
+   ],
+   "shank_r": [
+    -52,
+    0,
+    0
+   ],
+   "foot_r": [
+    20,
+    0,
+    0
+   ],
+   "toes_r": [
+    -20,
+    0,
+    0
+   ],
+   "thigh_l": [
+    -20,
+    0,
+    0
+   ],
+   "shank_l": [
+    2,
+    0,
+    0
+   ],
+   "foot_l": [
+    18,
+    0,
+    -6
+   ],
+   "flap_l": [
+    0,
+    0,
+    -18
+   ],
+   "flap_r": [
+    0,
+    0,
+    26
+   ],
+   "tail": [
+    6,
+    0,
+    0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   -0.008,
+   0
+  ],
+  "curious": [
+   0,
+   -0.011,
+   0
+  ],
+  "shy": [
+   0,
+   -0.016,
+   0
+  ],
+  "step": [
+   0,
+   -0.017,
+   0
+  ]
+ },
+ "blink": {
+  "lid_l": [
+   -29.2,
+   -29.8,
+   60.1
+  ],
+  "lid_r": [
+   -29.2,
+   29.8,
+   -60.1
+  ]
+ }
+}

@@ -2,20 +2,20 @@
  "name": "tuftle",
  "height": 1.8,
  "size": [
-  1.67,
-  1.82,
-  2.88
+  1.61,
+  1.8,
+  2.78
  ],
  "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
- "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
  "bones": [
   {
    "name": "body",
    "parent": null,
    "joint": [
     0.0,
-    0.8,
-    0.45
+    0.7617,
+    0.4284
    ],
    "purpose": "root: barrel and hips; lowers the whole animal"
   },
@@ -24,8 +24,8 @@
    "parent": "body",
    "joint": [
     0.0,
-    0.8,
-    0.05
+    0.7617,
+    0.0476
    ],
    "purpose": "breath and shoulders"
   },
@@ -34,8 +34,8 @@
    "parent": "chest",
    "joint": [
     0.0,
-    0.82,
-    -0.62
+    0.7807,
+    -0.5903
    ],
    "purpose": "looks up out of the coat, grazes"
   },
@@ -44,8 +44,8 @@
    "parent": "head",
    "joint": [
     0.0,
-    0.64,
-    -1.18
+    0.6093,
+    -1.1235
    ],
    "purpose": "plucking lip, feels its way forward"
   },
@@ -54,8 +54,8 @@
    "parent": "head",
    "joint": [
     0.0,
-    0.55,
-    -0.92
+    0.5236,
+    -0.8759
    ],
    "purpose": "chews"
   },
@@ -63,9 +63,9 @@
    "name": "lid_l",
    "parent": "head",
    "joint": [
-    -0.315,
-    0.97,
-    -1.0
+    -0.278,
+    0.8854,
+    -0.9711
    ],
    "purpose": "blinks"
   },
@@ -73,9 +73,9 @@
    "name": "lid_r",
    "parent": "head",
    "joint": [
-    0.315,
-    0.97,
-    -1.0
+    0.278,
+    0.8854,
+    -0.9711
    ],
    "purpose": "blinks"
   },
@@ -84,8 +84,8 @@
    "parent": "head",
    "joint": [
     0.0,
-    1.18,
-    -0.72
+    1.1235,
+    -0.6855
    ],
    "purpose": "bristles over the brow"
   },
@@ -93,9 +93,9 @@
    "name": "mane_l",
    "parent": "chest",
    "joint": [
-    -0.04,
-    1.32,
-    -0.3
+    -0.0381,
+    1.2567,
+    -0.2856
    ],
    "purpose": "bristle mat on the shoulders, hinge on the spine"
   },
@@ -103,9 +103,9 @@
    "name": "mane_r",
    "parent": "chest",
    "joint": [
-    0.04,
-    1.32,
-    -0.3
+    0.0381,
+    1.2567,
+    -0.2856
    ],
    "purpose": "bristle mat on the shoulders"
   },
@@ -113,9 +113,9 @@
    "name": "mat_l",
    "parent": "body",
    "joint": [
-    -0.04,
-    1.42,
-    0.5
+    -0.0381,
+    1.352,
+    0.476
    ],
    "purpose": "bristle mat on the flank, hinge on the spine"
   },
@@ -123,9 +123,9 @@
    "name": "mat_r",
    "parent": "body",
    "joint": [
-    0.04,
-    1.42,
-    0.5
+    0.0381,
+    1.352,
+    0.476
    ],
    "purpose": "bristle mat on the flank"
   },
@@ -133,9 +133,9 @@
    "name": "leg_f_l",
    "parent": "chest",
    "joint": [
-    -0.36,
-    0.62,
-    -0.5
+    -0.3427,
+    0.5903,
+    -0.476
    ],
    "purpose": "swings the leg from the shoulder"
   },
@@ -143,9 +143,9 @@
    "name": "foot_f_l",
    "parent": "leg_f_l",
    "joint": [
-    -0.38,
-    0.33,
-    -0.5
+    -0.3618,
+    0.3142,
+    -0.476
    ],
    "purpose": "bends the lower leg"
   },
@@ -153,9 +153,9 @@
    "name": "leg_f_r",
    "parent": "chest",
    "joint": [
-    0.36,
-    0.62,
-    -0.5
+    0.3427,
+    0.5903,
+    -0.476
    ],
    "purpose": "swings the leg from the shoulder"
   },
@@ -163,9 +163,9 @@
    "name": "foot_f_r",
    "parent": "leg_f_r",
    "joint": [
-    0.38,
-    0.33,
-    -0.5
+    0.3618,
+    0.3142,
+    -0.476
    ],
    "purpose": "bends the lower leg"
   },
@@ -173,9 +173,9 @@
    "name": "leg_h_l",
    "parent": "body",
    "joint": [
-    -0.4,
-    0.62,
-    0.72
+    -0.3808,
+    0.5903,
+    0.6855
    ],
    "purpose": "swings the leg from the hip"
   },
@@ -183,9 +183,9 @@
    "name": "foot_h_l",
    "parent": "leg_h_l",
    "joint": [
-    -0.42,
-    0.33,
-    0.72
+    -0.3999,
+    0.3142,
+    0.6855
    ],
    "purpose": "bends the lower leg"
   },
@@ -193,9 +193,9 @@
    "name": "leg_h_r",
    "parent": "body",
    "joint": [
-    0.4,
-    0.62,
-    0.72
+    0.3808,
+    0.5903,
+    0.6855
    ],
    "purpose": "swings the leg from the hip"
   },
@@ -203,9 +203,9 @@
    "name": "foot_h_r",
    "parent": "leg_h_r",
    "joint": [
-    0.42,
-    0.33,
-    0.72
+    0.3999,
+    0.3142,
+    0.6855
    ],
    "purpose": "bends the lower leg"
   }
@@ -230,8 +230,8 @@
     4
    ],
    "lip": [
-    28,
-    8,
+    16,
+    6,
     0
    ],
    "fringe": [
@@ -262,7 +262,7 @@
     0
    ],
    "head": [
-    -20,
+    -14,
     0,
     0
    ],
@@ -272,19 +272,29 @@
     0
    ],
    "fringe": [
-    -14,
+    -26,
     0,
     0
+   ],
+   "lid_l": [
+    -18.4,
+    -4.2,
+    25.3
+   ],
+   "lid_r": [
+    -18.4,
+    4.2,
+    -25.3
    ],
    "mane_l": [
     0,
     0,
-    -16
+    -14
    ],
    "mane_r": [
     0,
     0,
-    16
+    14
    ],
    "mat_l": [
     0,
@@ -297,42 +307,42 @@
     16
    ],
    "leg_f_l": [
-    62,
+    -62,
     0,
-    -20
+    -8
    ],
    "foot_f_l": [
-    -70,
+    -16,
     0,
     0
    ],
    "leg_f_r": [
-    62,
+    -62,
     0,
-    20
+    8
    ],
    "foot_f_r": [
-    -70,
+    -16,
     0,
     0
    ],
    "leg_h_l": [
-    62,
+    66,
     0,
-    -20
+    -10
    ],
    "foot_h_l": [
-    -70,
+    8,
     0,
     0
    ],
    "leg_h_r": [
-    62,
+    66,
     0,
-    20
+    10
    ],
    "foot_h_r": [
-    -70,
+    8,
     0,
     0
    ]
@@ -413,25 +423,25 @@
   ],
   "shy": [
    0,
-   -0.145,
+   -0.187,
    0
   ],
   "step": [
    0,
-   0.051,
+   0.058,
    0
   ]
  },
  "blink": {
   "lid_l": [
-   -32.4,
-   -14.6,
-   47.6
+   -34.8,
+   -16.9,
+   50.7
   ],
   "lid_r": [
-   -32.4,
-   14.6,
-   -47.6
+   -34.8,
+   16.9,
+   -50.7
   ]
  }
 }

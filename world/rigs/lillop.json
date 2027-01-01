@@ -1,0 +1,541 @@
+{
+ "name": "lillop",
+ "height": 2.0,
+ "size": [
+  2.33,
+  2.0,
+  2.52
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.9406,
+    0.196
+   ],
+   "purpose": "root: flat trunk under the shield"
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.9406,
+    -0.4899
+   ],
+   "purpose": "looks out from under the rim"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head",
+   "joint": [
+    -0.1666,
+    0.9798,
+    -0.8622
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head",
+   "joint": [
+    0.1666,
+    0.9798,
+    -0.8622
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "shield",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.1561,
+    0.6466
+   ],
+   "purpose": "opens like a lid, hinge at the back"
+  },
+  {
+   "name": "tube_1",
+   "parent": "body",
+   "joint": [
+    -0.196,
+    1.0386,
+    0.7054
+   ],
+   "purpose": "breathing tube, root"
+  },
+  {
+   "name": "tube_2",
+   "parent": "tube_1",
+   "joint": [
+    -0.2743,
+    1.5284,
+    0.9994
+   ],
+   "purpose": "breathing tube, tip"
+  },
+  {
+   "name": "arm_f_l",
+   "parent": "body",
+   "joint": [
+    -0.3331,
+    0.9014,
+    -0.2939
+   ],
+   "purpose": "shoulder"
+  },
+  {
+   "name": "shin_f_l",
+   "parent": "arm_f_l",
+   "joint": [
+    -0.725,
+    0.6466,
+    -0.4899
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "paddle_f_l",
+   "parent": "shin_f_l",
+   "joint": [
+    -0.7838,
+    0.1372,
+    -0.4801
+   ],
+   "purpose": "ankle, feathers the paddle"
+  },
+  {
+   "name": "arm_f_r",
+   "parent": "body",
+   "joint": [
+    0.3331,
+    0.9014,
+    -0.2939
+   ],
+   "purpose": "shoulder"
+  },
+  {
+   "name": "shin_f_r",
+   "parent": "arm_f_r",
+   "joint": [
+    0.725,
+    0.6466,
+    -0.4899
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "paddle_f_r",
+   "parent": "shin_f_r",
+   "joint": [
+    0.7838,
+    0.1372,
+    -0.4801
+   ],
+   "purpose": "ankle, feathers the paddle"
+  },
+  {
+   "name": "arm_h_l",
+   "parent": "body",
+   "joint": [
+    -0.3527,
+    0.9014,
+    0.5487
+   ],
+   "purpose": "hip"
+  },
+  {
+   "name": "shin_h_l",
+   "parent": "arm_h_l",
+   "joint": [
+    -0.7446,
+    0.6466,
+    0.725
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "paddle_h_l",
+   "parent": "shin_h_l",
+   "joint": [
+    -0.8034,
+    0.1372,
+    0.7348
+   ],
+   "purpose": "ankle, feathers the paddle"
+  },
+  {
+   "name": "arm_h_r",
+   "parent": "body",
+   "joint": [
+    0.3527,
+    0.9014,
+    0.5487
+   ],
+   "purpose": "hip"
+  },
+  {
+   "name": "shin_h_r",
+   "parent": "arm_h_r",
+   "joint": [
+    0.7446,
+    0.6466,
+    0.725
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "paddle_h_r",
+   "parent": "shin_h_r",
+   "joint": [
+    0.8034,
+    0.1372,
+    0.7348
+   ],
+   "purpose": "ankle, feathers the paddle"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "head": [
+    0,
+    5,
+    3
+   ],
+   "arm_f_l": [
+    7,
+    0,
+    0
+   ],
+   "shin_f_l": [
+    -7,
+    0,
+    0
+   ],
+   "arm_h_r": [
+    -7,
+    0,
+    0
+   ],
+   "shin_h_r": [
+    7,
+    0,
+    0
+   ]
+  },
+  "curious": {
+   "body": [
+    4,
+    0,
+    0
+   ],
+   "shield": [
+    20,
+    0,
+    3
+   ],
+   "head": [
+    12,
+    10,
+    4
+   ],
+   "tube_2": [
+    -14,
+    0,
+    0
+   ],
+   "arm_f_l": [
+    -4,
+    0,
+    0
+   ],
+   "arm_f_r": [
+    -4,
+    0,
+    0
+   ],
+   "shin_f_l": [
+    0,
+    0,
+    0
+   ],
+   "shin_f_r": [
+    0,
+    0,
+    0
+   ],
+   "paddle_f_l": [
+    0,
+    0,
+    0
+   ],
+   "paddle_f_r": [
+    0,
+    0,
+    0
+   ],
+   "arm_h_l": [
+    -4,
+    0,
+    0
+   ],
+   "arm_h_r": [
+    -4,
+    0,
+    0
+   ],
+   "shin_h_l": [
+    0,
+    0,
+    0
+   ],
+   "shin_h_r": [
+    0,
+    0,
+    0
+   ],
+   "paddle_h_l": [
+    0,
+    0,
+    0
+   ],
+   "paddle_h_r": [
+    0,
+    0,
+    0
+   ]
+  },
+  "shy": {
+   "body": [
+    0,
+    0,
+    0
+   ],
+   "shield": [
+    -8,
+    0,
+    0
+   ],
+   "head": [
+    -10,
+    0,
+    0
+   ],
+   "lid_l": [
+    -24.8,
+    -15.3,
+    27.4
+   ],
+   "lid_r": [
+    -24.8,
+    15.3,
+    -27.4
+   ],
+   "tube_1": [
+    0,
+    0,
+    0
+   ],
+   "tube_2": [
+    0,
+    0,
+    0
+   ],
+   "arm_f_l": [
+    6,
+    0,
+    -4
+   ],
+   "arm_f_r": [
+    6,
+    0,
+    4
+   ],
+   "shin_f_l": [
+    -88,
+    0,
+    34
+   ],
+   "shin_f_r": [
+    -88,
+    0,
+    -34
+   ],
+   "paddle_f_l": [
+    80,
+    0,
+    -20
+   ],
+   "paddle_f_r": [
+    80,
+    0,
+    20
+   ],
+   "arm_h_l": [
+    40,
+    0,
+    -4
+   ],
+   "arm_h_r": [
+    40,
+    0,
+    4
+   ],
+   "shin_h_l": [
+    -118,
+    0,
+    40
+   ],
+   "shin_h_r": [
+    -118,
+    0,
+    -40
+   ],
+   "paddle_h_l": [
+    76,
+    0,
+    -20
+   ],
+   "paddle_h_r": [
+    76,
+    0,
+    20
+   ]
+  },
+  "step": {
+   "body": [
+    7,
+    0,
+    0
+   ],
+   "shield": [
+    -5,
+    0,
+    0
+   ],
+   "head": [
+    4,
+    0,
+    0
+   ],
+   "tube_1": [
+    -8,
+    0,
+    0
+   ],
+   "tube_2": [
+    -16,
+    0,
+    0
+   ],
+   "arm_f_l": [
+    -34,
+    0,
+    -10
+   ],
+   "arm_f_r": [
+    -34,
+    0,
+    10
+   ],
+   "shin_f_l": [
+    18,
+    0,
+    0
+   ],
+   "shin_f_r": [
+    18,
+    0,
+    0
+   ],
+   "paddle_f_l": [
+    -40,
+    0,
+    0
+   ],
+   "paddle_f_r": [
+    -40,
+    0,
+    0
+   ],
+   "arm_h_l": [
+    -42,
+    0,
+    -10
+   ],
+   "arm_h_r": [
+    -42,
+    0,
+    10
+   ],
+   "shin_h_l": [
+    22,
+    0,
+    0
+   ],
+   "shin_h_r": [
+    22,
+    0,
+    0
+   ],
+   "paddle_h_l": [
+    -46,
+    0,
+    0
+   ],
+   "paddle_h_r": [
+    -46,
+    0,
+    0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   -0.003,
+   0
+  ],
+  "curious": [
+   0,
+   0.022,
+   0
+  ],
+  "shy": [
+   0,
+   -0.396,
+   0
+  ],
+  "step": [
+   0,
+   0.464,
+   0
+  ]
+ },
+ "moves": {
+  "shy": {
+   "head": [
+    0,
+    -0.06,
+    0.22
+   ]
+  }
+ },
+ "blink": {
+  "lid_l": [
+   -42.1,
+   -38.3,
+   48.6
+  ],
+  "lid_r": [
+   -42.1,
+   38.3,
+   -48.6
+  ]
+ }
+}

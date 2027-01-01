@@ -52,7 +52,8 @@ export type BorderPoint = { x: number, z: number, kind: string, top: number }
 -- With `nature` the drawn shapes get what a real highland has: bent outlines, terraces that run out into slopes, soft
 -- bumps. Ways keep their exact height, and so does everything inside the `keep` circles. The Python check knows only
 -- the drawn shapes.
-export type Nature = { keep: { { x: number, z: number, radius: number } } }
+-- `swell` = height of wide waves in the open land, `after` = the shape before which all bumps come (default: the first way).
+export type Nature = { keep: { { x: number, z: number, radius: number } }, swell: number?, after: any }
 export type Spec = { base: number, discY: number, seed: number, shapes: { Shape }, border: { BorderPoint }, nature: Nature? }
 
 -- Rock that hangs in the air. With `parts` it is built from parts and stampSolids leaves it out. `top` and the points are heights of the walkable surface.
@@ -292,10 +293,10 @@ function Relief3.heightAt(spec: Spec, x: number, z: number): (number, number)
 			box = boxOf(shape)
 			boxes[shape] = box
 		end
-		if nature and shape.kind == "road" and not bumped then
+		if nature and not bumped and (shape.kind == "road" or shape == nature.after) then
 			-- all landforms are done: bumps now, the beds of the ways on top of them
 			bumped = true
-			height += (wave(x, z, 33, spec.seed + 30) * 4.2 + wave(x, z, 14, spec.seed + 31) * 1.7) * open * smoothstep(-24, -8, height)
+			height += (wave(x, z, 33, spec.seed + 30) * 4.2 + wave(x, z, 14, spec.seed + 31) * 1.7 + wave(x, z, 71, spec.seed + 33) * (nature.swell or 0)) * open * smoothstep(-24, -8, height)
 		end
 		local much = if nature then BEND[shape.kind] else 0
 		local px, pz = x + bendX * much, z + bendZ * much

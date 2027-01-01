@@ -1,0 +1,466 @@
+{
+ "name": "blibbo",
+ "height": 1.7,
+ "size": [
+  1.48,
+  1.7,
+  1.99
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.6384,
+    0.3617
+   ],
+   "purpose": "root: hips and trunk; tips forward in a jump"
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.1916,
+    -0.0213
+   ],
+   "purpose": "looks around"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head",
+   "joint": [
+    -0.2394,
+    1.5321,
+    -0.3511
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head",
+   "joint": [
+    0.2394,
+    1.5321,
+    -0.3511
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "sac",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.9788,
+    -0.2766
+   ],
+   "purpose": "throat bladder, root"
+  },
+  {
+   "name": "sac_front",
+   "parent": "sac",
+   "joint": [
+    0.0,
+    0.8086,
+    -0.8512
+   ],
+   "purpose": "blows the bladder up: move it forward"
+  },
+  {
+   "name": "sac_l",
+   "parent": "sac",
+   "joint": [
+    -0.2979,
+    0.8724,
+    -0.532
+   ],
+   "purpose": "move it to the side"
+  },
+  {
+   "name": "sac_r",
+   "parent": "sac",
+   "joint": [
+    0.2979,
+    0.8724,
+    -0.532
+   ],
+   "purpose": "move it to the side"
+  },
+  {
+   "name": "sac_low",
+   "parent": "sac",
+   "joint": [
+    0.0,
+    0.5958,
+    -0.532
+   ],
+   "purpose": "move it down"
+  },
+  {
+   "name": "tail",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.4894,
+    0.6384
+   ],
+   "purpose": "short prop, balances the jump"
+  },
+  {
+   "name": "thigh_l",
+   "parent": "body",
+   "joint": [
+    -0.2766,
+    0.6597,
+    0.3405
+   ],
+   "purpose": "hip"
+  },
+  {
+   "name": "shank_l",
+   "parent": "thigh_l",
+   "joint": [
+    -0.532,
+    0.6384,
+    -0.1064
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "foot_l",
+   "parent": "shank_l",
+   "joint": [
+    -0.4894,
+    0.2022,
+    0.4256
+   ],
+   "purpose": "ankle"
+  },
+  {
+   "name": "toes_l",
+   "parent": "foot_l",
+   "joint": [
+    -0.4681,
+    0.0638,
+    -0.0638
+   ],
+   "purpose": "toes, roll off last"
+  },
+  {
+   "name": "thigh_r",
+   "parent": "body",
+   "joint": [
+    0.2766,
+    0.6597,
+    0.3405
+   ],
+   "purpose": "hip"
+  },
+  {
+   "name": "shank_r",
+   "parent": "thigh_r",
+   "joint": [
+    0.532,
+    0.6384,
+    -0.1064
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "foot_r",
+   "parent": "shank_r",
+   "joint": [
+    0.4894,
+    0.2022,
+    0.4256
+   ],
+   "purpose": "ankle"
+  },
+  {
+   "name": "toes_r",
+   "parent": "foot_r",
+   "joint": [
+    0.4681,
+    0.0638,
+    -0.0638
+   ],
+   "purpose": "toes, roll off last"
+  }
+ ],
+ "poses": {
+  "rest": {},
+  "curious": {
+   "body": [
+    6,
+    0,
+    0
+   ],
+   "head": [
+    6,
+    8,
+    5
+   ],
+   "thigh_l": [
+    -6,
+    0,
+    0
+   ],
+   "thigh_r": [
+    -6,
+    0,
+    0
+   ],
+   "tail": [
+    -4,
+    0,
+    0
+   ]
+  },
+  "shy": {
+   "body": [
+    -16,
+    0,
+    0
+   ],
+   "head": [
+    14,
+    0,
+    0
+   ],
+   "thigh_l": [
+    30,
+    0,
+    -6
+   ],
+   "thigh_r": [
+    30,
+    0,
+    6
+   ],
+   "shank_l": [
+    -32,
+    0,
+    0
+   ],
+   "shank_r": [
+    -32,
+    0,
+    0
+   ],
+   "foot_l": [
+    18,
+    0,
+    0
+   ],
+   "foot_r": [
+    18,
+    0,
+    0
+   ],
+   "tail": [
+    -16,
+    0,
+    0
+   ],
+   "lid_l": [
+    -17.4,
+    -12.9,
+    21.8
+   ],
+   "lid_r": [
+    -17.4,
+    12.9,
+    -21.8
+   ]
+  },
+  "step": {
+   "body": [
+    -26,
+    0,
+    0
+   ],
+   "head": [
+    20,
+    0,
+    0
+   ],
+   "sac": [
+    9,
+    0,
+    0
+   ],
+   "thigh_l": [
+    -78,
+    0,
+    0
+   ],
+   "thigh_r": [
+    -70,
+    0,
+    0
+   ],
+   "shank_l": [
+    66,
+    0,
+    0
+   ],
+   "shank_r": [
+    58,
+    0,
+    0
+   ],
+   "foot_l": [
+    -62,
+    0,
+    0
+   ],
+   "foot_r": [
+    -54,
+    0,
+    0
+   ],
+   "toes_l": [
+    -22,
+    0,
+    0
+   ],
+   "toes_r": [
+    -16,
+    0,
+    0
+   ],
+   "tail": [
+    -22,
+    0,
+    0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   0.0,
+   0
+  ],
+  "curious": [
+   0,
+   -0.002,
+   0
+  ],
+  "shy": [
+   0,
+   -0.254,
+   0
+  ],
+  "step": [
+   0,
+   1.325,
+   0
+  ]
+ },
+ "moves": {
+  "rest": {
+   "sac_front": [
+    0,
+    0,
+    0.05
+   ],
+   "sac_l": [
+    0.07,
+    0,
+    0
+   ],
+   "sac_r": [
+    -0.07,
+    0,
+    0
+   ],
+   "sac_low": [
+    0,
+    0.06,
+    0
+   ]
+  },
+  "curious": {
+   "sac_front": [
+    0,
+    0,
+    -0.09
+   ],
+   "sac_l": [
+    -0.09,
+    0,
+    0
+   ],
+   "sac_r": [
+    0.09,
+    0,
+    0
+   ],
+   "sac_low": [
+    0,
+    -0.06,
+    0
+   ]
+  },
+  "shy": {
+   "sac_front": [
+    0,
+    0.06,
+    0.34
+   ],
+   "sac_l": [
+    0.16,
+    0.05,
+    0.06
+   ],
+   "sac_r": [
+    -0.16,
+    0.05,
+    0.06
+   ],
+   "sac_low": [
+    0,
+    0.34,
+    0.14
+   ]
+  },
+  "step": {
+   "sac_front": [
+    0,
+    0.02,
+    0.18
+   ],
+   "sac_l": [
+    0.12,
+    0,
+    0.02
+   ],
+   "sac_r": [
+    -0.12,
+    0,
+    0.02
+   ],
+   "sac_low": [
+    0,
+    0.16,
+    0.04
+   ]
+  }
+ },
+ "blink": {
+  "lid_l": [
+   -33.4,
+   -38.7,
+   47.8
+  ],
+  "lid_r": [
+   -33.4,
+   38.7,
+   -47.8
+  ]
+ }
+}

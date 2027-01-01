@@ -8,6 +8,7 @@ local Relief3 = require(script.Parent.Relief3)
 local Landforms = require(script.Parent.Landforms)
 local Highland = require(script.Parent.Highland)
 local Models = require(script.Parent.Models)
+local Ground = require(script.Parent.MeadowGround)
 
 local v2, v3 = Vector2.new, Vector3.new
 
@@ -40,9 +41,17 @@ local little = { points = bed("LittleStream"), width = 8 }
 Site.little = little
 
 local shapes: { Relief3.Shape } = {}
-for _, shape in Plan.SHAPES do
+for index, shape in Plan.SHAPES do
+	if index <= 10 then -- the old flat village
+		if index == 1 then
+			table.move(Ground.land, 1, #Ground.land, 1, shapes)
+		end
+		if shape.kind ~= "plateau" or shape.x ~= 62 then
+			continue
+		end
+	end
 	if shape.kind == "river" and shape.width == 16 and #shape.points > 10 then
-		table.insert(shapes, { kind = "river", points = river.points, width = 15, wall = 12 })
+		table.insert(shapes, { kind = "river", points = river.points, width = 19, wall = 16 }) -- the bed itself comes after the bumps
 	elseif shape.kind == "basin" and shape.rz == 92 then
 		-- the lake: a shelf to wade on around a deep middle
 		table.insert(shapes, shape)
@@ -62,15 +71,10 @@ for _, sill in {
 	table.insert(shapes, { kind = "ridge", points = sill, width = 4, flank = 5 })
 end
 
-local roads: { Relief3.Road } = {}
-for _, road in Plan.ROADS do
-	local copy = table.clone(road)
-	copy.bed = nil
-	if copy.name == "StumpWay" then -- around the shaft of the Hollow Stump, not through it
-		copy.points = { v3(-66, 32, -232), v3(-50, 38, -243), v3(-44, 42.5, -256), v3(-20, 42, -266) }
-	end
-	table.insert(roads, copy)
-end
+table.move(Ground.more, 1, #Ground.more, #shapes + 1, shapes)
+local channel: Relief3.Shape = { kind = "river", points = river.points, width = 15, wall = 12 }
+table.insert(shapes, channel)
+table.move(Ground.late, 1, #Ground.late, #shapes + 1, shapes)
 
 -- Flat or exact places: here nothing bends and nothing bumps.
 local keep: { { x: number, z: number, radius: number } } = {}
@@ -88,19 +92,27 @@ for _, list in { Plan.SPOTS, Plan.LANDING_PADS } :: { any } do
 	end
 end
 hold(110, 208, 34) -- reed maze
-hold(40, 72, 34) -- market, kiosk and book
-hold(-6, 60, 26) -- spawn
-hold(-65, 22, 40) -- rocket port
+hold(44, 53, 20) -- kiosk and index
+hold(38, 96, 25) -- market
+hold(-4, 64, 16) -- spawn
+hold(-66, 22, 40) -- landing terrace
+hold(16, -66, 42) -- knoll of the elder tree
+hold(-8, 31, 10)
+hold(90, 30, 12)
 for _, bot in Plan.BOTS do
 	hold(bot.x, bot.z, 6)
 end
 hold(205, -236, 34) -- the falls keep their steps
 hold(205, -186, 34)
 
-local spec: Relief3.Spec = {
-	base = 0, discY = Plan.DISC_Y, seed = 11, border = Plan.BORDER, nature = { keep = keep },
-	shapes = Relief3.withRoads(shapes, roads, 5),
+local bare: Relief3.Spec = {
+	base = 1, discY = Plan.DISC_Y, seed = 11, border = Plan.BORDER, nature = { keep = keep, swell = 8, after = channel }, shapes = shapes,
 }
+Site.ways = Ground.ways(function(x, z)
+	return (Relief3.heightAt(bare, x, z))
+end)
+local spec = table.clone(bare)
+spec.shapes = Relief3.withRoads(shapes, Site.ways :: any, 5)
 Site.spec = spec
 
 function Site.height(x: number, z: number): (number, number)
@@ -110,6 +122,12 @@ end
 function Site.water(x: number, z: number, ground: number): number?
 	local bx, bz = Relief3.bent(spec, "river", x, z)
 	local level: number? = nil
+	for _, brook in { Ground.upper, Ground.lower } do
+		local away, along, over = Highland.along(brook.points, bx, bz)
+		if away < 10 and not over then
+			level = Highland.levelOf(brook, along)
+		end
+	end
 	for _, pool in Site.pools do
 		if x > pool.x1 and x < pool.x2 and z > pool.z1 and z < pool.z2 and pool.level - ground < (pool.deep or 40) then
 			level = pool.level
@@ -154,36 +172,28 @@ end
 
 -- Ways -------------------------------------------------------------------------
 
-local ways: { { points: { Vector3 }, half: number, x1: number, x2: number, z1: number, z2: number } } = {}
-local function way(points: { Vector3 }, width: number)
-	local one = { points = points, half = width / 2, x1 = math.huge, x2 = -math.huge, z1 = math.huge, z2 = -math.huge }
-	for _, p in points do
+local ways: { { points: { Vector3 }, half: number, kind: string, x1: number, x2: number, z1: number, z2: number } } = {}
+for _, drawn in Site.ways do
+	local one = { points = drawn.points, half = drawn.width / 2, kind = drawn.kind, x1 = math.huge, x2 = -math.huge, z1 = math.huge, z2 = -math.huge }
+	for _, p in drawn.points do
 		one.x1, one.x2 = math.min(one.x1, p.X - 14), math.max(one.x2, p.X + 14)
 		one.z1, one.z2 = math.min(one.z1, p.Z - 14), math.max(one.z2, p.Z + 14)
 	end
 	table.insert(ways, one)
 end
-for _, path in Plan.VILLAGE_PATHS do
-	local points = {}
-	for _, p in path.points do
-		table.insert(points, v3(p.X, 0, p.Y))
-	end
-	way(points, path.width)
-end
-for _, road in roads do
-	way(road.points, road.width)
-end
+Site.ways = ways :: any
 
-Site.ways = ways
-
-function Site.trod(x: number, z: number): number
-	local nearest = 99
+function Site.trod(x: number, z: number): (number, string)
+	local nearest, kind = 99, "earth"
 	for _, one in ways do
 		if x > one.x1 and x < one.x2 and z > one.z1 and z < one.z2 then
-			nearest = math.min(nearest, (Highland.along(one.points, x, z)) - one.half)
+			local far = Highland.along(one.points, x, z) - one.half
+			if far < nearest then
+				nearest, kind = far, one.kind
+			end
 		end
 	end
-	return nearest
+	return nearest, kind
 end
 
 function Site.woods(x: number, z: number): number
