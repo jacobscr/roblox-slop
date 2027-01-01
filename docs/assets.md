@@ -72,6 +72,7 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Spur: Halm- und Laubstück (01.01.2027, `tools/paint/traces.py`) | 136232804135079 |
 | Spur: Ring im Wasser (01.01.2027, `tools/paint/traces.py`) | 129603717672264 |
 | Spur: Staub und Sporen (01.01.2027, `tools/paint/traces.py`), Zähler Bilder: 81 | 84082860223203 |
+| Tuftle, gemalte Textur 1024 (01.01.2027, `tools/model/hero_tuftle.py`), Zähler Bilder: 82 | 77770381350897 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -176,7 +177,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 927** (814 in Gebrauch, 113 ersetzt)
+**Zähler: 928** (814 in Gebrauch, 114 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -966,7 +967,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | trial_beds_leaves | 114290694978627 |
 | trial_beds_stone | 95701385138117 |
 | trial_beds_wood | 140421477579275 |
-| tuftle_skin | 84266972441296 |
+| tuftle_skin | 108105788452195 |
 | village_pump_metal | 117982564045606 |
 | village_pump_stone | 96643106315982 |
 | village_pump_wood | 98040986924576 |

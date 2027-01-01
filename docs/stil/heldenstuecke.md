@@ -65,4 +65,11 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Farbe vor Form: verdeckt schwache Umrisse. Farbe erst nach bestandenem Umriss-Test.
 - Ausbaustufen unterscheiden sich nur in der Farbe (Raketen, 01.01.2027): jede Stufe braucht einen eigenen Umriss.
 - Tier erscheint beim Fang als dunkler Klumpen frei neben der Figur (01.01.2027): Tier muss aus der Deckung schauen und als Art lesbar sein.
+- Textur oder Farben je Ecke? Getestet am Tuftle (01.01.2027): gemalte Textur (1024) gewinnt aus 10 Studs klar und ist aus 60 Studs noch heller und lesbarer. Also eine Textur je Stück.
+- Flecken-Rauschen auf Haut und Lippe wirkt krank statt reich: ruhige, breite Farbflächen mit klarer Kante, Muster nur, wo das Material es verlangt.
+- Nasenlöcher, Pupillen und andere kleine dunkle Zeichen nicht malen, sondern als eigene kleine Fläche bauen: in der Textur werden sie matschig.
+- Alle Halme gleich breit sehen aus wie Dachziegel: drei Breiten, Länge und Beginn der hellen Spitze je Halm verschieden.
+- Scheue Haltung mit weggedrehten Beinen: Füße hängen in der Luft. Besser legt sich das Tier hin (Knochen verschieben statt drehen).
+- Eine Textur deckt `MeshPart.Color` zu: Glanz, Wetter und Schatten brauchen `SurfaceAppearance.Color`, der Schatten ohne Textur (`AlienBuilder`).
+- Frisch hochgeladene Bilder sind ein bis zwei Minuten lang weiß. Erst danach im Spiel prüfen, nicht neu hochladen.
 - Schrift oder Muster scheint von hinten durch (Schilder, 01.01.2027): jede Fläche von hinten ansehen.

@@ -662,13 +662,20 @@ local function buildAnimal(source: Model, shown: Look, height: number, opts: Bui
 			continue
 		end
 		part.CastShadow = part == body
+		local paint = part:FindFirstChildOfClass("SurfaceAppearance") -- hero pieces have a painted texture that hides part.Color
 		if opts.silhouette then
+			if paint then
+				paint:Destroy()
+			end
 			part.Color = SILHOUETTE
 			part.Material = Enum.Material.SmoothPlastic
 		elseif part == body then -- the paint of the animal is in its vertices, this colour is laid over it
 			local tint = if opts.shiny then mix(WHITE, shown.accent, 0.4) else WHITE
 			part.Color = if weather then mix(tint, weather.color, 0.3) else tint
 			part.Reflectance = if opts.shiny then 0.12 else 0
+			if paint then
+				paint.Color = part.Color
+			end
 		end
 	end
 	if not opts.silhouette then

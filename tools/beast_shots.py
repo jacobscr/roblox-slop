@@ -1,4 +1,4 @@
-"""beast_shots.py OUT_DIR: own playtest, all animals with bones side by side: at rest, curious, shy and walking. Changes nothing in the place."""
+"""beast_shots.py OUT_DIR ["name name"]: own playtest, all animals with bones side by side: at rest, curious, shy and walking. Changes nothing in the place."""
 import sys
 import time
 from pathlib import Path
@@ -7,7 +7,7 @@ from server_plan import CLEAN, HELPERS
 from shots import EVENT_LIB, Camera
 from sync import Studio, push
 
-NAMES = "tuftle blibbo wadlo blumsy lillop hummbo glubbin noctulip pearlo solmellow".split()
+NAMES = (sys.argv[2:3] or ["tuftle blibbo wadlo blumsy lillop hummbo glubbin noctulip pearlo solmellow"])[0].split()
 MAKE = """
 debug("sky", 300) call("Controllers/GuideController", "skip")
 go(Vector3.new(-4, 7, 69), 6)
@@ -38,7 +38,7 @@ def main() -> None:
         studio.call("start_stop_play", {"is_start": True, "studio_id": studio.studio_id})
         time.sleep(9)
         print(studio.run(EVENT_LIB + MAKE % " ".join(NAMES), "Client", 60))
-        view = ([0, 67, 58], [0, 61, 40])
+        view = ([0, 67, 58], [0, 61, 40]) if len(NAMES) > 1 else ([-8, 62.6, 47.5], [-10, 60.9, 39])
         for mood in ("", "curious", "shy"):
             studio.run(MOOD % mood, "Client")
             camera.shoot(mood or "rest", view)

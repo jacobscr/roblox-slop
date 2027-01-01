@@ -1212,7 +1212,7 @@ def posed(data, turns, offset=(0, 0, 0), moves=None):
             move.append(move[up] + turn[up] @ (joint[i] - joint[up] + shift))
     v, f = A(data["v"], float), A(data["f"])
     n = np.zeros_like(v)
-    n[f[:, :3].ravel()] = A(data["n"], float)[f[:, 3:].ravel()]
+    n[f[:, :3].ravel()] = A(data["n"], float)[f[:, 3:6].ravel()]
     at, way = np.zeros_like(v), np.zeros_like(v)
     for i, row in enumerate(data["w"]):
         for b, w in row:

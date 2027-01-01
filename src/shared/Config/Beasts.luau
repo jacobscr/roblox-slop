@@ -74,12 +74,12 @@ local Beasts: { [string]: Beast } = {
 		blink = { },
 	},
 	tuftle = {
-		height = 1.8,
-		rest = { lift = V(0, 0, 0), turns = { head = V(-6, 0, 0), }, moves = { } },
+		height = 1.86,
+		rest = { lift = V(0, 0.009, 0), turns = { head = V(2, 7, 4), leg_f_l = V(7, 0, 0), leg_f_r = V(-5, 0, 0), leg_h_l = V(-4, 0, 0), leg_h_r = V(4, 0, 0), }, moves = { } },
 		curious = { lift = V(0, 0, 0), turns = { chest = V(5, 0, 0), head = V(16, 10, 4), lip = V(16, 6, 0), fringe = V(24, 0, 0), mane_l = V(0, 0, -7), mane_r = V(0, 0, 7), leg_f_l = V(-6, 0, 0), }, moves = { } },
-		shy = { lift = V(0, -0.187, 0), turns = { head = V(-14, 0, 0), lip = V(-10, 0, 0), fringe = V(-26, 0, 0), lid_l = V(-18.4, -4.2, 25.3), lid_r = V(-18.4, 4.2, -25.3), mane_l = V(0, 0, -14), mane_r = V(0, 0, 14), mat_l = V(0, 0, -16), mat_r = V(0, 0, 16), leg_f_l = V(-62, 0, -8), foot_f_l = V(-16, 0, 0), leg_f_r = V(-62, 0, 8), foot_f_r = V(-16, 0, 0), leg_h_l = V(66, 0, -10), foot_h_l = V(8, 0, 0), leg_h_r = V(66, 0, 10), foot_h_r = V(8, 0, 0), }, moves = { } },
-		step = { lift = V(0, 0.058, 0), turns = { body = V(0, 0, 2), head = V(-9, 4, 0), leg_f_l = V(28, 0, 0), foot_f_l = V(-16, 0, 0), leg_h_r = V(26, 0, 0), foot_h_r = V(-16, 0, 0), leg_f_r = V(-24, 0, 0), foot_f_r = V(-4, 0, 0), leg_h_l = V(-24, 0, 0), foot_h_l = V(-4, 0, 0), mat_l = V(0, 0, 4), mat_r = V(0, 0, 5), }, moves = { } },
-		blink = { lid_l = V(-34.8, -16.9, 50.7), lid_r = V(-34.8, 16.9, -50.7), },
+		shy = { lift = V(0, -0.25, 0), turns = { head = V(-5, 0, 0), lip = V(-4, 0, 0), fringe = V(-20, 0, 0), lid_l = V(-16.4, -3.9, 26.8), lid_r = V(-16.4, 3.9, -26.8), mane_l = V(0, 0, -8), mane_r = V(0, 0, 8), mat_l = V(0, 0, -8), mat_r = V(0, 0, 8), leg_f_l = V(0, 0, -10), foot_f_l = V(0, 0, 10), leg_f_r = V(0, 0, 10), foot_f_r = V(0, 0, -10), leg_h_l = V(0, 0, -10), foot_h_l = V(0, 0, 10), leg_h_r = V(0, 0, 10), foot_h_r = V(0, 0, -10), }, moves = { leg_f_l = V(0, 0.25, 0), leg_f_r = V(0, 0.25, 0), leg_h_l = V(0, 0.25, 0), leg_h_r = V(0, 0.25, 0), } },
+		step = { lift = V(0, 0.09, 0), turns = { body = V(0, 0, 2), head = V(-9, 4, 0), leg_f_l = V(28, 0, 0), foot_f_l = V(-16, 0, 0), leg_h_r = V(26, 0, 0), foot_h_r = V(-16, 0, 0), leg_f_r = V(-24, 0, 0), foot_f_r = V(-4, 0, 0), leg_h_l = V(-24, 0, 0), foot_h_l = V(-4, 0, 0), mat_l = V(0, 0, 4), mat_r = V(0, 0, 5), }, moves = { } },
+		blink = { lid_l = V(-30.5, -15.9, 54.3), lid_r = V(-30.5, 15.9, -54.3), },
 	},
 	wadlo = {
 		height = 1.8,

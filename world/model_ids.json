@@ -8654,11 +8654,12 @@
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
-   -0.0387,
-   -0.9,
-   0.0485
+   0.0078,
+   -0.9281,
+   0.1287
   ],
-  "uri": "rbxassetid://84266972441296&version=1"
+  "texture": "rbxassetid://77770381350897&version=1",
+  "uri": "rbxassetid://108105788452195&version=1"
  },
  "village_pump_metal": {
   "color": "ffffff",
