@@ -2,6 +2,8 @@
 -- The one place for player input. Uses the Input Action System (InputContext, InputAction, InputBinding).
 --
 --   primary  : left mouse button, Space, gamepad R2, touch button (UI calls pressPrimary)
+--              In the large grounds Space jumps as everywhere else and only joins in once a catch runs: nobody wants to
+--              throw a treat with every jump across a meadow.
 --   cancel   : Q, gamepad B, touch button (UI calls pressCancel)
 --   interact : E, gamepad X (never sunk, ProximityPrompts keep working)
 --
@@ -38,6 +40,7 @@ local catchContext: InputContext? = nil
 local worldContext: InputContext? = nil
 
 local armed = false -- the player stands at a catch spot
+local jumpFree = false -- ... which is a large ground, so Space starts nothing
 local catchActive = false
 local holdPhase = false -- "hold" matters now, so tap-to-toggle applies
 local tapToggle = false
@@ -62,7 +65,7 @@ local function refreshContexts()
 		-- (endless jumping after "Space to lure"), so wait until nothing is held.
 		if not catchActive then
 			context.Sink = false
-		elseif not (pressed.mouse or pressed.keys) then
+		elseif not (pressed.mouse or pressed.keys or UserInputService:IsKeyDown(Enum.KeyCode.Space)) then
 			context.Sink = true
 		end
 		context.Enabled = open and (armed or catchActive)
@@ -179,15 +182,18 @@ function InputController.start()
 		setSource("mouse", false)
 	end)
 
-	local keys = newAction(catch, "PrimaryKeys", { Enum.KeyCode.Space, Enum.KeyCode.ButtonR2 })
-	keys.Pressed:Connect(function()
-		if UserInputService:GetFocusedTextBox() == nil then
-			setSource("keys", true)
-		end
-	end)
-	keys.Released:Connect(function()
-		setSource("keys", false)
-	end)
+	for name, key in { PrimaryKeys = Enum.KeyCode.ButtonR2, PrimarySpace = Enum.KeyCode.Space } :: { [string]: Enum.KeyCode } do
+		local keys = newAction(catch, name, { key })
+		keys.Pressed:Connect(function()
+			if UserInputService:GetFocusedTextBox() == nil and (key ~= Enum.KeyCode.Space or catchActive or not jumpFree) then
+				setSource("keys", true)
+			end
+		end)
+		keys.Released:Connect(function()
+			setSource("keys", false)
+			refreshContexts() -- a jump that was held while the treat flew is over
+		end)
+	end
 
 	local cancel = newAction(catch, "Cancel", { Enum.KeyCode.Q, Enum.KeyCode.ButtonB })
 	cancel.Pressed:Connect(function()
@@ -293,8 +299,9 @@ end
 
 -- The next three are for CatchController only.
 
-function InputController.setArmed(value: boolean)
+function InputController.setArmed(value: boolean, isGround: boolean?)
 	armed = value
+	jumpFree = isGround == true
 	refreshContexts()
 end
 

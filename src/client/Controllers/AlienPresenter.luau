@@ -915,6 +915,12 @@ local function onLuring(info: CatchController.PhaseInfo)
 	if mode ~= "treat" then
 		return
 	end
+	-- In a large ground the server may have moved the place a little; the treat rests where `home` is.
+	local anchor = if info.spotId and SpotController.isGround(info.spotId) then SpotController.getAnchor(info.spotId) else nil
+	if anchor and (anchor.Position - home.Position).Magnitude > 1 then
+		home = facePlayerFrom(anchor.Position)
+		getRig().ground.CFrame = CFrame.new(anchor.Position + Vector3.new(0, 0.5, 0))
+	end
 	luring = true
 	lureTime = info.seconds or 1
 	nextRustle = clock + RUSTLE_EVERY * 0.5

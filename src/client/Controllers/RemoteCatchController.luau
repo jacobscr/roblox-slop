@@ -52,7 +52,8 @@ local function onFrame(deltaTime: number)
 			continue
 		end
 		any = true
-		local anchor = SpotController.getAnchor(ghost.spot)
+		-- In a habitat the anchor is the one of this player, not of the other.
+		local anchor = if SpotController.isGround(ghost.spot) then nil else SpotController.getAnchor(ghost.spot)
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		-- In space the alien floats in front of the ship of its catcher.

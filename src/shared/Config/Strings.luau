@@ -260,6 +260,14 @@ local texts: { [string]: string } = {
 	["error.flying"] = "Hold on, you are flying!",
 	-- World events
 	["luck.hidden"] = "Hidden spot",
+	-- Large grounds
+	["ground.seek"] = "{name} {distance} studs",
+	["ground.near"] = "{distance} studs",
+	["ground.here"] = "Lives here",
+	["ground.fresh"] = "Fresh ground: {luck} luck",
+	["ground.trace"] = "Something moves, {distance} studs",
+	["odds.scanner"] = "{scanner} shows the chance",
+	["book.hint.trace"] = "Only where the cover moves",
 	["luck.trace"] = "Moving cover",
 	["luck.fresh"] = "Fresh ground",
 	["sighting.start"] = "A {rarity} alien is here! Follow the light!",

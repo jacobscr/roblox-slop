@@ -67,7 +67,8 @@ function GroundMap.ground(id: string, habitat: string, parts: { Shape }): Ground
 			local outline = outlineOf(shape)
 			shape.outline = outline
 			for _, point in outline do
-				low, high = low:Min(point), high:Max(point)
+				low = low:Min(point)
+				high = high:Max(point)
 			end
 			area += polygonArea(outline)
 		end
@@ -148,7 +149,7 @@ function GroundMap.at(list: { Ground }, position: Vector3): Ground?
 end
 
 local function closestOn(ground: Ground, x: number, z: number): Vector2
-	local best, bestDistance = ground.shapes[1].center, math.huge
+	local best: Vector2, bestDistance: number = ground.shapes[1].center, math.huge
 	local function offer(point: Vector2)
 		local distance = (point - Vector2.new(x, z)).Magnitude
 		if distance < bestDistance then

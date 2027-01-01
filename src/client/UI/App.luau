@@ -22,6 +22,7 @@ local CatchView = require(script.Parent.CatchView)
 local Celebrate = require(script.Parent.Celebrate)
 local Dialogue = require(script.Parent.Dialogue)
 local FlightHud = require(script.Parent.FlightHud)
+local GroundPanel = require(script.Parent.GroundPanel)
 local Hud = require(script.Parent.Hud)
 local HudMenu = require(script.Parent.HudMenu)
 local Kiosk = require(script.Parent.Kiosk)
@@ -62,6 +63,7 @@ local PARTS: { { name: string, start: () -> () } } = {
 	{ name = "PipGuide", start = PipGuide.start },
 	{ name = "Marker", start = Marker.start },
 	{ name = "WorldHud", start = WorldHud.start },
+	{ name = "GroundPanel", start = GroundPanel.start },
 	{ name = "Dialogue", start = Dialogue.start },
 	{ name = "Kiosk", start = Kiosk.start },
 	{ name = "Odds", start = Odds.start },

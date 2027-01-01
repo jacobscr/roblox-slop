@@ -66,9 +66,10 @@ end
 
 -- Top of whatever lies there, water included: a ripple is on the water, not on the bed.
 local function surface(ground: Types.Ground, point: Vector2): Vector3
-	local low, high = math.huge, -math.huge
+	local low: number, high: number = math.huge, -math.huge
 	for _, shape in ground.shapes do
-		low, high = math.min(low, shape.low), math.max(high, shape.high)
+		low = math.min(low, shape.low)
+		high = math.max(high, shape.high)
 	end
 	local ignore: { Instance } = {}
 	for _, player in Players:GetPlayers() do
@@ -88,18 +89,19 @@ end
 local function add(siteId: string, ground: Types.Ground, point: Vector2)
 	local list = traces[siteId] or {}
 	traces[siteId] = list
-	table.insert(list, {
+	local trace: Types.Trace = {
 		id = HttpService:GenerateGUID(false),
 		ground = ground.id,
 		habitat = ground.habitat,
 		position = surface(ground, point),
 		endsAt = Workspace:GetServerTimeNow() + RULE.duration * rng:NextNumber(0.75, 1), -- so they do not all jump at once
 		left = RULE.catches,
-	})
+	}
+	table.insert(list, trace)
 end
 
 local function step(siteId: string)
-	local list = traces[siteId] or {}
+	local list: { Types.Trace } = traces[siteId] or {}
 	local grounds = WorldMap.grounds(siteId)
 	if #grounds == 0 or #playersAt(siteId) == 0 then
 		traces[siteId] = nil

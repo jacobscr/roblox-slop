@@ -37,18 +37,21 @@ function GroundCheck.size(ground: Types.Ground): Vector2
 	local narrow, long = math.huge, 0
 	for degrees = 0, 175, 5 do
 		local axis = Vector2.new(math.cos(math.rad(degrees)), math.sin(math.rad(degrees)))
-		local low, high = math.huge, -math.huge
+		local low: number, high: number = math.huge, -math.huge
 		for _, shape in ground.shapes do
 			if shape.radius then
 				local middle = shape.center:Dot(axis)
-				low, high = math.min(low, middle - shape.radius), math.max(high, middle + shape.radius)
+				low = math.min(low, middle - shape.radius)
+				high = math.max(high, middle + shape.radius)
 			else
 				for _, point in shape.outline :: { Vector2 } do
-					low, high = math.min(low, point:Dot(axis)), math.max(high, point:Dot(axis))
+					low = math.min(low, point:Dot(axis))
+					high = math.max(high, point:Dot(axis))
 				end
 			end
 		end
-		narrow, long = math.min(narrow, high - low), math.max(long, high - low)
+		narrow = math.min(narrow, high - low)
+		long = math.max(long, high - low)
 	end
 	return Vector2.new(narrow, long)
 end

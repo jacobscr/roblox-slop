@@ -55,7 +55,7 @@ local function reached(player: Player, step: unknown)
 		end
 	end
 	-- So does any large ground: a newcomer may find the tall grass before the flower patch.
-	if WorldMap.isAtGround(player, profile.site, Grounds.reach) then
+	if WorldMap.isAtGround(player, profile.site, Grounds.reachSlack) then
 		setStep(player, profile, STEP_LURE)
 	end
 end

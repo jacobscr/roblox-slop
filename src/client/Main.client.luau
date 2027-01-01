@@ -14,6 +14,7 @@ local Controllers = StarPals:WaitForChild("Controllers")
 local ORDER = {
 	"AudioController",
 	"InputController",
+	"GroundController", -- SpotController asks it
 	"SpotController",
 	"TravelController",
 	"LightingController",
@@ -33,6 +34,7 @@ local ORDER = {
 	"SightingController", -- listens to CatchController
 	"MeteorController",
 	"HiddenSpotController",
+	"TraceController", -- draws what GroundController knows
 	"ToyController", -- asks CatchController and TravelController
 	"ShardController",
 	"SpaceController", -- asks FlightController

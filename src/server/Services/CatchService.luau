@@ -237,7 +237,7 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 		end
 	end
 	local spotId = spot.id
-	local ruleLuck = { hidden = 0, trace = 0, fresh = 0 }
+	local ruleLuck: { [string]: number } = { hidden = 0, trace = 0, fresh = 0 }
 	local lureMult = 1
 	for _, rule in rules do
 		local refused = if rule.allow then rule.allow(player, spotId, place) else nil

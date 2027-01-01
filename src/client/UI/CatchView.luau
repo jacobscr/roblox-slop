@@ -7,10 +7,13 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 
 local State = require(script.Parent.Parent.State)
+local GroundController = require(script.Parent.Parent.Controllers.GroundController)
+local GuideController = require(script.Parent.Parent.Controllers.GuideController)
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 
-export type Stage = "away" | "ready" | "full" | "wait" | "greet" | "beam" | "done"
+-- "seek": nothing to throw at from here, but a large ground is near enough to show the way.
+export type Stage = "away" | "seek" | "ready" | "full" | "wait" | "greet" | "beam" | "done"
 export type Mood = "curious" | "warning" | "shy"
 export type View = {
 	stage: Stage,
@@ -21,6 +24,7 @@ export type View = {
 	seconds: number?, -- length of the stage; set only when it has just begun
 	quick: boolean,
 	canCancel: boolean,
+	seek: GroundController.Seek?, -- only in the stage "seek"
 	holding: boolean, -- the beam is on, or the finger already waits for it
 }
 
@@ -41,6 +45,8 @@ local function hintFor(holding: boolean): (string, boolean)
 		return "pack.full", false
 	elseif stage == "ready" then
 		return "catch.lure", true
+	elseif stage == "seek" then
+		return "catch.lure", false
 	elseif stage == "wait" then
 		return "catch.waiting", false
 	elseif info.quick then
@@ -89,6 +95,7 @@ local function build(seconds: number?, holding: boolean): View
 		seconds = seconds,
 		quick = info.quick,
 		canCancel = CatchView.isCatching(stage),
+		seek = if stage == "seek" then GroundController.getSeek() else nil,
 		holding = holding,
 	}
 end
@@ -101,7 +108,9 @@ end
 
 local function refreshIdle()
 	if State.getSpot() == nil then
-		stage = "away"
+		-- One thing at a time: Pip or a full bag show their own way.
+		local mayLook = GroundController.getSeek() ~= nil and not GuideController.isRunning() and not State.isBackpackFull()
+		stage = if mayLook then "seek" else "away"
 	elseif State.isBackpackFull() then
 		stage = "full"
 	else
@@ -181,6 +190,13 @@ function CatchView.start()
 			fire(nil)
 		end
 	end)
+	local function refreshIfIdle()
+		if CatchController.getPhase() == "Idle" then
+			refreshIdle()
+		end
+	end
+	GroundController.seekChanged:Connect(refreshIfIdle)
+	GuideController.targetChanged:Connect(refreshIfIdle)
 	State.changed:Connect(function(key: string)
 		if (key == "spot" or key == "backpack" or key == "stats" or key == "profile") and CatchController.getPhase() == "Idle" then
 			refreshIdle()

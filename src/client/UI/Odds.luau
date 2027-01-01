@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
 local Conditions = require(Shared.Config.Conditions)
+local Gear = require(Shared.Config.Gear)
+local Grounds = require(Shared.Config.Grounds)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
@@ -25,7 +27,7 @@ local ROW_HEIGHT = 58
 local ROW_GAP = 6
 
 -- Fixed order of the luck sources; the texts are Strings "luck.<id>".
-local SOURCES = { "scanner", "treat", "weather", "buddy", "index", "hidden" }
+local SOURCES = { "scanner", "treat", "weather", "buddy", "index", "hidden", "trace", "fresh" }
 
 local Odds = {}
 
@@ -96,7 +98,10 @@ local function newRow(parent: Instance, order: number): Row
 end
 
 -- Why an alien cannot come right now.
-local function hintFor(alien: Types.AlienDef): string
+local function hintFor(alien: Types.AlienDef, inGround: boolean): string
+	if inGround and alien.onlyAt == "trace" then
+		return Strings.get("book.hint.trace")
+	end
 	if alien.night and not State.isNight() then
 		return Strings.get("book.hint.night")
 	elseif alien.weatherOnly then
@@ -109,15 +114,25 @@ local function hintFor(alien: Types.AlienDef): string
 	return Strings.get("odds.none")
 end
 
-local function drawRow(row: Row, alien: Types.AlienDef, chance: number)
+-- In the large grounds the scanner has to be good enough for numbers; who lives there is always shown.
+local function needsScanner(): string?
+	local level = State.getGear().scanner
+	if level >= Grounds.scanner.percent then
+		return nil
+	end
+	return Gear.byId.scanner.tiers[Grounds.scanner.percent + 1].name
+end
+
+local function drawRow(row: Row, alien: Types.AlienDef, chance: number, inGround: boolean)
 	local known = State.isKnown(alien.id)
 	local here = chance > 0
 	row.thumb.show(alien, known)
 	row.name.Text = if known then alien.name else Strings.get("book.unknown")
 	row.chip.set(alien.rarity)
-	row.note.Text = if here then "" else hintFor(alien)
-	row.percent.Text = if here then Format.percent(chance) else ""
-	row.oneIn.Text = if here then Format.oneIn(chance) else ""
+	local scanner = if inGround then needsScanner() else nil
+	row.note.Text = if not here then hintFor(alien, inGround) elseif scanner then Strings.get("odds.scanner", { scanner = scanner }) else ""
+	row.percent.Text = if here and scanner == nil then Format.percent(chance) else ""
+	row.oneIn.Text = if here and scanner == nil then Format.oneIn(chance) else ""
 	row.root.Visible = true
 end
 
@@ -170,7 +185,7 @@ local function draw()
 			row = newRow(list, index)
 			rows[index] = row
 		end
-		drawRow(row, alien, odds.aliens[alien.id] or 0)
+		drawRow(row, alien, odds.aliens[alien.id] or 0, spot.kind == "ground")
 	end
 	for index = #pool + 1, #rows do
 		rows[index].root.Visible = false
@@ -249,7 +264,7 @@ end
 
 function Odds.start()
 	State.changed:Connect(function(key: string)
-		if spotId and (key == "odds" or key == "index" or key == "conditions") then
+		if spotId and (key == "odds" or key == "index" or key == "conditions" or key == "gear") then
 			draw()
 		end
 	end)

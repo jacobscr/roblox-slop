@@ -90,7 +90,7 @@ local function siteHasReward(profile: Types.Profile, siteId: string): boolean
 	if isWaiting(profile, "site:" .. siteId) then
 		return true
 	end
-	for _, spotId in Sites.byId[siteId].spots do
+	for _, spotId in Sites.pages[siteId] do
 		if isWaiting(profile, "spot:" .. spotId) then
 			return true
 		end
@@ -318,7 +318,7 @@ local function choose(alienId: string, spotId: string)
 		return
 	end
 	pick = { alien = alienId, spot = spotId }
-	for index, spot in Sites.byId[site].spots do
+	for index, spot in Sites.pages[site] do
 		for order, alien in sortedPool(spot) do
 			sections[index].cards[order].setSelected(spot == spotId and alien.id == alienId)
 		end
@@ -342,7 +342,7 @@ local function drawSection(section: Section, spotId: string)
 		local card = section.cards[order]
 		if card == nil then
 			card = AlienCard.new(section.grid, function()
-				local current = Sites.byId[site].spots[table.find(sections, section) :: number]
+				local current = Sites.pages[site][table.find(sections, section) :: number]
 				local shown = sortedPool(current)[order]
 				if shown then
 					choose(shown.id, current)
@@ -395,7 +395,7 @@ draw = function()
 		drawReward(siteReward, "site:" .. site, def.name, siteFound, siteTotal, Strings.get("book.reward", { reward = reward }))
 	end
 	for index, section in sections do
-		local spotId = def.spots[index]
+		local spotId = Sites.pages[site][index]
 		section.reward.root.Visible = spotId ~= nil
 		section.grid.Visible = spotId ~= nil and HiddenSpotController.shouldMark(spotId)
 		if spotId then
@@ -407,7 +407,7 @@ draw = function()
 	end
 	drawPane()
 	-- The focus belongs on the picked card: gaining it picks a card, so any other place would change the choice.
-	for index, spotId in def.spots do
+	for index, spotId in Sites.pages[site] do
 		for order, alien in sortedPool(spotId) do
 			if pick and pick.spot == spotId and pick.alien == alien.id then
 				window.defaultSelection = sections[index].cards[order].button
@@ -423,7 +423,7 @@ local function showSite(id: string)
 	site = id
 	pick = nil
 	-- Start with a species the player knows, so the first look is a friendly face.
-	local first = Sites.byId[id].spots[1]
+	local first = Sites.pages[id][1]
 	local pool = sortedPool(first)
 	pick = { alien = pool[1].id, spot = first }
 	for _, alien in pool do
@@ -495,7 +495,7 @@ local function build()
 		whole.root.LayoutOrder = if Kit.isSmall() and not whole.button.root.Visible then 100 else 1
 	end)
 	for _, def in Sites.bookList do
-		for index = #sections + 1, #def.spots do
+		for index = #sections + 1, #Sites.pages[def.id] do
 			sections[index] = newSection(scroller, index * 10)
 		end
 	end

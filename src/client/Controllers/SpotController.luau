@@ -2,6 +2,7 @@
 -- Knows every streamed-in catch spot and which one the player stands in.
 -- World convention: a part (or model containing a part "Zone") with the CollectionService tag "CatchSpot"
 -- and the attribute "SpotId"; optional attribute "Radius"; sibling part "AlienAnchor".
+-- Away from all of them GroundController says which large ground a throw would reach; then the current spot is its habitat.
 -- Polls a handful of distances a few times per second, nothing runs per frame.
 
 local CollectionService = game:GetService("CollectionService")
@@ -14,6 +15,7 @@ local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
 
 local State = require(script.Parent.Parent.State)
+local GroundController = require(script.Parent.GroundController)
 
 export type Spot = { id: string, zone: BasePart, radius: number, source: Instance }
 
@@ -107,12 +109,20 @@ end
 
 local function poll()
 	if override then
+		GroundController.clear()
 		setCurrent(override.id)
 		return
 	end
 	local position = rootPosition(localPlayer)
 	if position == nil then
+		GroundController.clear()
 		setCurrent(nil)
+		return
+	end
+	-- A catch in a ground stays where it was thrown, whatever the player looks at or walks past.
+	local isHeld, habitat = GroundController.getHeld(position)
+	if isHeld then
+		setCurrent(habitat)
 		return
 	end
 	if current then
@@ -130,7 +140,12 @@ local function poll()
 			bestDistance = distance
 		end
 	end
-	setCurrent(best)
+	if best then
+		GroundController.clear()
+		setCurrent(best)
+	else
+		setCurrent(GroundController.update(position))
+	end
 end
 
 function SpotController.setOverride(value: Override?)
@@ -183,15 +198,24 @@ function SpotController.getCurrent(): string?
 	return current
 end
 
+-- Is this the id of a habitat and not of a single place?
+function SpotController.isGround(spotId: string?): boolean
+	return spotId ~= nil and Sites.habitats.byId[spotId] ~= nil
+end
+
 function SpotController.getSpot(spotId: string): Spot?
 	return spots[spotId]
 end
 
 -- Where the alien stands: ground position, facing the arrival path. nil while the spot is streamed out.
+-- For a habitat: where the treat of this player lands or has landed, facing the player.
 function SpotController.getAnchor(spotId: string): CFrame?
 	local flying = override
 	if flying and flying.id == spotId then
 		return flying.anchor()
+	end
+	if SpotController.isGround(spotId) then
+		return GroundController.getAnchor(spotId)
 	end
 	local spot = spots[spotId]
 	if spot == nil then

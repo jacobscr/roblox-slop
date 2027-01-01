@@ -10,6 +10,8 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Strings = require(Shared.Config.Strings)
 
+local Sites = require(Shared.Config.Sites)
+
 local State = require(script.Parent.Parent.State)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local CatchView = require(script.Parent.CatchView)
@@ -100,6 +102,9 @@ function CatchButton.start()
 	C.list(top, Enum.FillDirection.Vertical, 0)
 	local symbol = Kit.glyph(top, "Symbol", "", 30, 1)
 	local label = Kit.text(top, { name = "Label", size = 24, order = 2, maxWidth = SIZE - 12 })
+	-- Away from every ground the button is grey and an arrow shows where the next one is.
+	local arrow = Kit.text(top, { name = "Arrow", text = "▲", size = 30, order = 0 })
+	arrow.Visible = false
 
 	local hit = Instance.new("TextButton")
 	hit.Name = "Hit"
@@ -258,6 +263,15 @@ function CatchButton.start()
 		symbol.Text = if view.stage == "full" then Kit.iconGlyph("pack") else look.symbol
 		symbol.Visible = symbol.Text ~= ""
 		label.Text = Strings.get(if view.stage == "full" then "hud.packFull" else key)
+		local seek = view.seek
+		arrow.Visible = seek ~= nil
+		if seek then
+			arrow.Rotation = math.deg(seek.angle)
+			label.Text = `{Sites.spots.byId[seek.habitat].name}\n{math.floor(seek.distance)}`
+			label.TextSize = 15
+			lastHint = view.hint
+			return
+		end
 		-- Two words go on two lines.
 		label.TextSize = if #label.Text > 11 then 20 elseif #label.Text > 8 then 22 else 24
 		if view.hint ~= lastHint and view.act and not pressed then

@@ -363,7 +363,21 @@ end
 local bookList: { Types.SiteDef } = table.clone(list)
 table.insert(bookList, SpaceZones.site)
 
+-- Pages of the alien book: the habitats, where most of the catching happens, then the special places.
+local pages: { [string]: { string } } = {}
+for _, site in bookList do
+	local ids: { string } = {}
+	for _, id in site.habitats or {} do
+		table.insert(ids, id)
+	end
+	for _, id in site.spots do
+		table.insert(ids, id)
+	end
+	pages[site.id] = ids
+end
+
 return Freeze.deep({
+	pages = pages,
 	list = list,
 	bookList = bookList, -- list and the Starsea; for the alien book and everything that needs every place
 	byId = byId,
