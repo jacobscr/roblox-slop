@@ -2,7 +2,9 @@
 -- What happens in the world right now: a banner for a sighting or a star shower, the list of accepted quests of
 -- the residents, and the parties for a golden capsule and a secret spot.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
@@ -11,6 +13,7 @@ local Strings = require(Shared.Config.Strings)
 local Treats = require(Shared.Config.Treats)
 local Format = require(Shared.Logic.Format)
 
+local GroundController = require(script.Parent.Parent.Controllers.GroundController)
 local HiddenSpotController = require(script.Parent.Parent.Controllers.HiddenSpotController)
 local MeteorController = require(script.Parent.Parent.Controllers.MeteorController)
 local ResidentController = require(script.Parent.Parent.Controllers.ResidentController)
@@ -30,6 +33,8 @@ local HURRY = 20 -- seconds left from which the time turns red
 local MAX_ROWS = 3 -- on phones one
 local TOAST_PAUSE = 2.9 -- messages use the same corner; the list steps aside while one shows
 local METEOR_COLOR = Kit.Color.gold
+local ARROW = 24
+local THERE = 12 -- studs from which an arrow would only spin
 
 local WorldHud = {}
 
@@ -64,7 +69,7 @@ local function startBanner()
 		name = "Place",
 		size = 16,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -124, 0, 22),
+		box = UDim2.new(1, -156, 0, 22),
 		position = UDim2.fromOffset(60, 30),
 	})
 	local clock = Kit.text(root, {
@@ -75,13 +80,52 @@ local function startBanner()
 		position = UDim2.new(1, -10, 0.5, 0),
 		anchor = Vector2.new(1, 0.5),
 	})
+	-- The only arrow to the event: turns with the camera.
+	local arrow = Kit.turningArrow(root, ARROW, 0)
+	local arrowPlace = arrow.Parent :: Frame
+	arrowPlace.AnchorPoint = Vector2.new(0.5, 0.5)
+	arrowPlace.Visible = false
+	local target: Vector3? = nil
 
 	-- The banner is narrow on phones: the time moves up beside the title, and the place gets the whole second line.
 	Kit.onLayout(function()
 		local small = Kit.isSmall()
 		clock.Position = UDim2.new(1, -10, 0, if small then 18 else BANNER_HEIGHT / 2)
-		place.Size = UDim2.new(1, if small then -70 else -124, 0, 22)
+		place.Size = UDim2.new(1, if small then -100 else -156, 0, 22)
+		arrowPlace.Position = if small then UDim2.new(1, -24, 0, 41) else UDim2.new(1, -84, 0.5, 0)
 	end)
+
+	local function flatTo(there: Vector3): (number?, Vector3?)
+		local character = (Players.LocalPlayer :: Player).Character
+		local at = character and character:GetPivot().Position
+		return if at then (Vector2.new(there.X, there.Z) - Vector2.new(at.X, at.Z)).Magnitude else nil, at
+	end
+
+	local turning: RBXScriptConnection? = nil
+	local function turn()
+		local there = target
+		local distance, at = nil, nil
+		if there then
+			distance, at = flatTo(there)
+		end
+		arrowPlace.Visible = distance ~= nil and distance > THERE
+		if there and at and arrowPlace.Visible then
+			arrow.Rotation = math.deg(GroundController.angleTo(at, Vector2.new(there.X, there.Z)))
+		end
+	end
+	local function point(there: Vector3?, color: Color3?)
+		target = there
+		if color then
+			arrow.TextColor3 = color
+		end
+		if there and turning == nil then
+			turning = RunService.PreRender:Connect(turn)
+		elseif there == nil and turning then
+			turning:Disconnect()
+			turning = nil
+		end
+		turn()
+	end
 
 	local shown = "" -- what the banner is about
 	local loop = 0
@@ -105,6 +149,7 @@ local function startBanner()
 				district = sighting.district,
 				distance = math.floor(SightingController.getDistance() or 0),
 			})
+			point(sighting.position, title.TextColor3)
 			local left = SightingController.getSecondsLeft()
 			clock.Text = Format.time(left)
 			clock.TextColor3 = if left <= HURRY then Kit.Color.bad else Kit.Color.textHi
@@ -113,9 +158,14 @@ local function startBanner()
 			border.Color = METEOR_COLOR
 			title.TextColor3 = Kit.Color.gold
 			title.Text = Strings.get(if shower.phase ~= "warning" then "meteor.falling" elseif Kit.isSmall() then "meteor.short" else "meteor.title")
-			place.Text = shower.district
+			local distance = flatTo(shower.position)
+			place.Text = if distance then Strings.get("sighting.place", { district = shower.district, distance = math.floor(distance) }) else shower.district
+			point(shower.position, Kit.Color.gold)
 			clock.Text = Format.time(shower.secondsLeft)
 			clock.TextColor3 = Kit.Color.textHi
+		end
+		if key == "" then
+			point(nil)
 		end
 		mark.root.Visible = key ~= "meteor"
 		star.Visible = key == "meteor"

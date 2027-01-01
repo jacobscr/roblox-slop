@@ -1,7 +1,7 @@
 --!strict
--- The one marker that shows the way: above the target while it is on screen, at the edge of the screen otherwise.
--- Pip's target during the tutorial comes first, then a sighting, then a star shower. The frame loop only runs
--- while there is something to point at.
+-- The one marker that shows the way: above the target while it is on screen. Only Pip's target in the tutorial also
+-- gets it at the edge of the screen; for a sighting and a star shower the arrow in the banner (WorldHud) shows the way,
+-- so that there is never more than one arrow. The frame loop only runs while there is something to point at.
 
 local RunService = game:GetService("RunService")
 
@@ -20,6 +20,7 @@ local LOOP_NAME = "StarPalsMarker"
 local SIZE = 46
 local LIFT: { [string]: number } = { spot = 2.5, kiosk = 9, sighting = 9, meteor = 9 } -- studs above the target
 -- Studs at which the marker is only in the way.
+local AT_EDGE: { [string]: boolean } = { spot = true, kiosk = true }
 local ARRIVED: { [string]: number } = { spot = 14, kiosk = 0, sighting = 25, meteor = 25 }
 -- Units kept free at the edges: HUD above, thumbs below.
 local EDGE = { side = 40, top = 120, bottom = 125 }
@@ -101,6 +102,9 @@ function Marker.start()
 				y += math.sin(os.clock() * 5) * 5 * scale
 			end
 			arrow.Rotation = 0
+		elseif not AT_EDGE[target.kind] then
+			root.Visible = false
+			return
 		else
 			local center = (low + high) / 2
 			local relative = camera.CFrame:PointToObjectSpace(position)

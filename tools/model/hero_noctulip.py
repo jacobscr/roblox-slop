@@ -9,7 +9,7 @@ Departures from the drawing (after the outline checks, so that the drawing can f
   - eight short blunt leaf scars, bent down, instead of eleven thorns
   - the five eyes are larger and stand on short stalks around the heart instead of outside at the cup, so that one sees a face from the front; each has a lid
   - the heart is larger and rounder, the ground around it is lit instead of dark
-  - seven small light drops between the eyes; the other light spots are painted, and ten tiny dim lights (two per lobe) sit in the middle of painted spots, so that the lobes still show at night
+  - seven small light drops between the eyes; the other light spots are painted, as is the light of the heart on the lobes
   - shy the uppermost lobe lifts its end a little and one eye looks out of the slit
 
 All measures are those of the drawing (x sideways, y up, z to the front; +x = its own left); K brings them to 2.5 studs at the end.
@@ -44,8 +44,8 @@ HEART, CRACK = hexa("B2D262"), hexa("789A3C")  # the light of the drawing, one s
 STALK = {"rest": [(0, 0.38, -0.06), (0.05, 0.90, -0.33), (0.05, 1.40, -0.44), (0.01, 1.81, -0.26), (0, 1.90, 0.0)],
          "curious": [(0, 0.38, -0.06), (0.03, 0.98, -0.20), (0.04, 1.62, -0.24), (0.02, 2.08, -0.08), (0, 2.20, 0.18)],
          "shy": [(0, 0.38, -0.06), (-0.10, 0.86, -0.36), (-0.12, 1.36, -0.50), (0.05, 1.68, -0.32), (0.18, 1.54, -0.04)],  # bowed, turned to one side
-         "step": [(0, 0.38, -0.06), (0.05, 0.90, -0.30), (0.05, 1.39, -0.39), (0.01, 1.80, -0.20), (0, 1.88, 0.05)]}
-AXIS = {"rest": unit(V(0, 0.03, 1)), "curious": unit(V(0.05, 0.10, 1)), "shy": unit(V(0.50, -0.48, 0.75)), "step": unit(V(0, -0.02, 1))}
+         "step": [(0, 0.38, -0.06), (0.17, 0.86, -0.34), (0.27, 1.34, -0.44), (0.20, 1.76, -0.20), (0.10, 1.84, 0.10)]}
+AXIS = {"rest": unit(V(0, 0.03, 1)), "curious": unit(V(0.05, 0.10, 1)), "shy": unit(V(0.50, -0.48, 0.75)), "step": unit(V(-0.30, -0.12, 1))}
 ROLL = {"curious": 9}  # the flower tilts its head
 HEAD = V(0, 1.90, 0.04)
 AX = AXIS["rest"]
@@ -150,7 +150,7 @@ def hinge(i, j):
 
 EYE_R = 0.104
 eye_foot = lambda i: HEAD + ray(turn_of(i) + 36) * 0.17 + AX * 0.10
-eye_at = lambda i: HEAD + ray(turn_of(i) + 36) * 0.335 + AX * (0.50 + 0.02 * math.sin(i * 2.4))
+eye_at = lambda i: HEAD + ray(turn_of(i) + 36) * (0.335 if i != 2 else 0.385) + AX * (0.50 + 0.02 * math.sin(i * 2.4) + (0.05 if i == 2 else 0))
 eye_out = lambda i: unit(AX + ray(turn_of(i) + 36) * 0.20)
 thread_foot = lambda j: HEAD + ray(turn_of(j)) * 0.13 + AX * 0.08
 
@@ -354,6 +354,7 @@ def eyes(rig):
         p, _ = loft([foot - side * 0.02 - AX * 0.03, (foot + q) / 2 + side * 0.035, q - out * 0.078, q - out * 0.034], [0.046, 0.042, 0.090, EYE_R * 1.07], [0.046, 0.042, 0.090, EYE_R * 1.07], Y, 6, 10, {bone: 1}, rig, socket_tex, number=i, dome=0)
         parts.append(p)
         ball = m.eye(rig, bone, at(q), EYE_R, at(out), hexa("ECFF9C"), pupil=(33, 33), wide=55, sides=14, up=at(Y), rim=tuple(BEAD), glint=False)
+        ball[0]["c"][15:43] = np.clip(mix(hexa("E4FF7A"), hexa("FBFFD0"), np.tile(0.5 - 0.5 * np.sin(np.arange(14) / 14 * math.tau), 2)), 0, 1)  # the iris as bright as paint can be: the light of the heart falls on it
         ball[0]["room"] = 2.6  # a sharp edge for the pupil
         parts += ball
         parts.append(glint(rig, q, out, bone))
@@ -375,36 +376,6 @@ def glint(rig, q, out, bone):
 
 
 CORE = HEAD + AX * 0.25
-
-
-spot_at = lambda i, j: (SPOTS[j][0] * (-1 if i % 2 else 1) + 0.06 * math.sin(i * 7 + j), SPOTS[j][1] + 0.03 * math.sin(i * 5 + j * 3))
-
-
-def on_lobe(x, s, i):
-    """A point of the built inner side of lobe i: straight between the points of its mesh."""
-    a, b = np.searchsorted(ACROSS, x) - 1, np.searchsorted(ALONG, s) - 1
-    p, q = (x - ACROSS[a]) / (ACROSS[a + 1] - ACROSS[a]), (s - ALONG[b]) / (ALONG[b + 1] - ALONG[b])
-    g = lobe_at([ACROSS[a], ACROSS[a + 1]] * 2, [ALONG[b]] * 2 + [ALONG[b + 1]] * 2, [1] * 4, i)
-    return (g[0] * (1 - p) + g[1] * p) * (1 - q) + (g[2] * (1 - p) + g[3] * p) * q
-
-
-def sparks(rig):
-    """Ten tiny dim lights in the middle of painted spots, two per lobe, so that the lobes still show at night."""
-    out = []
-    for i in range(5):
-        for j in (0, 1):
-            x, s = spot_at(i, j)
-            mid = on_lobe(x, s, i)
-            face = unit(np.cross(on_lobe(x + 0.05, s, i) - mid, on_lobe(x, s + 0.05, i) - mid))
-            face = face * np.sign(face @ (HEAD + AX * 0.4 - mid))
-            size = 0.036 * SPOTS[j][2] * 0.66
-            ring = [on_lobe(x + math.cos(t) * size / 0.38, s + math.sin(t) * size / 0.72, i) + face * 0.006 for t in (math.tau * n / 10 for n in range(10))]
-            p = m.part(at(A([mid + face * 0.009] + ring)), [(0, 1 + n, 1 + (n + 1) % 10) for n in range(10)], HEART * 0.80, lobe_share(rig, [s] * 11, i), [at(face)] * 11, lit=False)
-            q = p["f"][0]
-            if np.cross(p["v"][q[1]] - p["v"][q[0]], p["v"][q[2]] - p["v"][q[0]]) @ at(face) < 0:
-                p["f"] = p["f"][:, ::-1]
-            out.append(p)
-    return out
 
 
 def heart_field(p):
@@ -603,12 +574,12 @@ def lobe_tex(p, n, a):
     ax = np.abs(x)
     big, fine = veins_of(x, s)
     # inside
-    field = mix(INN * 0.82, INN * 1.06, step(s + 0.10 * np.sin(x * 5 + i), 0.34, 0.37))
+    field = mix(INN * 0.95, INN * 1.20, step(s + 0.10 * np.sin(x * 5 + i), 0.34, 0.37))
     field = mix(field, PALE, step(s + 0.10 * np.cos(x * 4.2 + i * 2), 0.68, 0.71) * 0.85)
-    field = mix(field, OUT * 0.9, step(ax, 0.90, 0.93))
+    field = mix(field, INN * 0.62, step(ax, 0.84, 1.0) * 0.9)
     field = mix(field, OUT * 0.80, np.maximum(big, fine * 0.45) * step(s, 0.10, 0.16) * (1 - step(s, 0.90, 0.95)))
-    light = (1 - step(s, 0.10, 0.80)) * (0.55 + 0.45 * (1 - ax)) * (1 - 0.5 * np.maximum(big, fine * 0.5))  # the light of the heart runs out over the lobe
-    field = mix(field * (0.80 + 0.20 * step(s, 0.1, 0.5))[:, None], hexa("C2EA62"), light * 0.94) * 0.88
+    light = (1 - step(s, 0.14, 0.86)) * (0.70 + 0.30 * (1 - ax)) * (1 - 0.5 * np.maximum(big, fine * 0.5))  # the light of the heart runs out over the lobe
+    field = mix(field * (0.80 + 0.20 * step(s, 0.1, 0.5))[:, None], hexa("D6F86C"), light)
     # outside
     back_ = mix(OUT * 0.82, OUT * 1.22, step(s + 0.08 * np.sin(x * 6 + i * 3), 0.40, 0.43))
     back_ = mix(back_, INN * 0.95, np.maximum(big, fine * 0.8) * step(s, 0.12, 0.2))
@@ -670,7 +641,7 @@ TIPS = {"rest": 8, "curious": -6, "shy": 0, "step": 8}
 FEET = {"rest": 0, "curious": 4, "shy": 0, "step": 0}  # the hooked ends bend outward a little more than the line asks for
 
 
-CURL = ((40, 66, 92, 116), (40, 67, 91, 113), (40, 66, 91, 114), (40, 65, 90, 112), (40, 66, 90, 112))  # curious: how far each part of a lobe leans out, one smooth curve backwards
+CURL = ((56, 72, 84, 96), (56, 72, 84, 96), (56, 72, 84, 96), (56, 72, 84, 96), (56, 72, 84, 96))  # curious: how far each part of a lobe leans out, one smooth curve backwards
 
 
 PEEK = (0, 0, 2, 11)  # shy: the uppermost lobe lifts its end a little, one eye looks out of the slit
@@ -715,7 +686,7 @@ def flower(pose, world):
 
 SINK = 0.10
 SWEEP = {1: -15, 4: -15, 5: 13, 2: 15, 3: 15, 6: -13}
-RISE = {"step": {n: 0.07 for n in (2, 3, 5)}, "shy": {n: round(SINK * K, 3) for n in range(1, 7)}}  # shy: the body lies down between its feet, they stay where they are
+RISE = {"step": {3: 0.02}, "shy": {n: round(SINK * K, 3) for n in range(1, 7)}}  # shy: the body lies down between its feet, they stay where they are
 
 
 def poses(rig):
@@ -725,6 +696,11 @@ def poses(rig):
         flower(pose, world)
         if pose == "step":  # the roots sweep flat over the ground
             world.update({f"root_{n}": turned((0, 1, 0), SWEEP[n]) for n in SWEEP})
+            for n in (2, 5):  # two roots in the air, their ends hang
+                o = next(q[4] for q in ROOTS if q[3] == n)
+                over = np.cross(unit(o * (1, 0, 1)), (0, 1, 0))
+                world[f"root_{n}"] = turned((0, 1, 0), SWEEP[n] * 1.3) @ turned(over, 34)
+                world[f"root_{n}_low"] = turned((0, 1, 0), SWEEP[n] * 1.3) @ turned(over, -4)
         out[pose] = sm.solve(rig, {"body": np.eye(3), **world}, {})
     return out
 
@@ -789,7 +765,7 @@ def build(folder, size=1024, paint=True):
     core, chambers = heart(rig)
     lines, lights = threads(rig)
     groups["threads"] = [*core, *lines]
-    shine = {"heart": chambers, "lights": lights, "sparks": sparks(rig)}
+    shine = {"heart": chambers, "lights": lights}
     finish(folder, rig, groups, shine, size, paint, ROOM, 0.45, 0.62)
 
 

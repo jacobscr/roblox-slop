@@ -28,7 +28,7 @@ A = np.array
 ID, HEIGHT = "wadlo", 1.8
 BACK, BELLY, CAP, FOOT = (hexa(c) for c in ("527086", "DDD2B3", "334754", "E08A36"))  # a touch lighter than on the sheet: the light of the game swallows dark blue
 PALE = hexa("F0E8CE")
-HEAD = V(0, 1.87, 0.58)
+HEAD = V(0, 1.91, 0.58)
 BILL = HEAD + V(0, -0.02, 0.12)
 EYE, LOOK, R = HEAD + V(0.158, 0.035, 0.085), unit(V(0.9, 0.08, 0.42)), 0.074
 HIP, KNEE, ANKLE = V(0.22, 0.76, -0.06), V(0.325, 0.50, 0.08), V(0.36, 0.15, -0.08)
@@ -41,7 +41,7 @@ limb = lambda a, b, r0, r1: (w3(a), w3(b), r0, r1)
 BONES = [
     ("body", None, V(0, 0.95, -0.18), "trunk, all weight hangs here", [limb((0, 0.92, -0.6), (0, 0.9, 0.2), 0.3, 0.32)]),
     ("neck", "body", V(0, 1.08, 0.26), "swings the spoon to and fro", [limb((0, 1.22, 0.46), (0, 1.64, 0.5), 0.12, 0.12)]),
-    ("head", "neck", V(0, 1.77, 0.46), "nods, turns", [limb(HEAD, HEAD + V(0, 0, 0.1), 0.19, 0.17)]),
+    ("head", "neck", V(0, 1.81, 0.46), "nods, turns", [limb(HEAD, HEAD + V(0, 0, 0.1), 0.19, 0.17)]),
     ("jaw", "head", BILL + V(0, -0.045, 0.0), "lower half of the spoon claps"),
     ("lid_l", "head", EYE, "blink"), ("lid_r", "head", EYE * (-1, 1, 1), "blink"),
     ("tail", "body", V(0, 1.0, -0.68), "fan of the tail"),
@@ -72,7 +72,7 @@ def body_form():
     """(trunk with neck and head, legs)"""
     b = ink.Blob(0.14)
     b.chain([(0, 0.98, -0.66), (0, 0.90, -0.34), (0, 0.88, 0.06), (0, 0.96, 0.33)], [0.16, 0.34, 0.37, 0.235])
-    b.chain([(0, 0.98, 0.34), (0, 1.20, 0.47), (0, 1.42, 0.50), (0, 1.67, 0.50), HEAD], [0.21, 0.112, 0.088, 0.090, 0.185], k=0.06)
+    b.chain([(0, 0.98, 0.34), (0, 1.20, 0.47), (0, 1.42, 0.50), (0, 1.71, 0.50), HEAD], [0.21, 0.112, 0.088, 0.090, 0.185], k=0.06)
     b.ell(HEAD + V(0, 0.01, 0.0), (0.195, 0.185, 0.22), k=0.06)
     b.ell(HEAD + V(0.10, -0.06, 0.06), (0.10, 0.085, 0.13), k=0.05, both=True)  # cheeks: here the bill is anchored
     b.ell(FLAP + V(0.0, -0.01, -0.03), (0.085, 0.09, 0.14), k=0.07, both=True)  # shoulders of the flaps
@@ -80,6 +80,8 @@ def body_form():
     leg = ink.Blob(0.05)
     leg.cone(HIP, 0.175, KNEE, 0.088, both=True)
     leg.cone(KNEE, 0.070, ANKLE + V(0, 0.01, 0), 0.058, k=0.04, both=True)
+    leg.ell(ANKLE, (0.071, 0.071, 0.071), k=0.03, both=True)  # a ball in the joint: no notch when the foot bends
+    leg.ell(KNEE + V(-0.004, 0.030, -0.008), (0.108, 0.075, 0.108), k=0.04, both=True)  # feathered cuff over the knee
     leg.ell(KNEE + V(0.005, 0.01, 0.03), (0.066, 0.076, 0.062), k=0.03, both=True)  # knee cap
     return b, leg
 
@@ -164,7 +166,7 @@ def body_tex(p, n, a):
     around = np.arctan2(s_[:, 0] - KNEE[0], z - KNEE[2])
     leg = LEG.d(q) < TRUNK.d(keel(q)[0]) + 0.01
     tips = np.abs((around * 1.15 + 0.35 * np.sin(around * 2 + 1)) % 1 - 0.5) * 2  # feathers of uneven breadth and length run out over the knee
-    border = KNEE[1] + 0.035 + (0.022 + 0.014 * np.sin(around * 3.1 + 0.7)) * tips**2 + 0.005 * jag - 0.045 * step(KNEE[2] - z, 0.0, 0.05) - y
+    border = KNEE[1] - 0.030 + (0.022 + 0.014 * np.sin(around * 3.1 + 0.7)) * tips**2 + 0.005 * jag - 0.045 * step(KNEE[2] - z, 0.0, 0.05) - y
     c = lay(c, FOOT, step(border, -0.010, 0.010) * leg)
     c = lay(c, scaled(s_, n, y * 15.5 + 0.8 * (z - KNEE[2])), step(border, 0.0, 0.01) * leg)
     c = lay(c, FOOT * 0.55, h.line(border, 0.007) * leg * 0.25)
@@ -263,14 +265,15 @@ def claw_tex(p, n, a):
 # Parts -------------------------------------------------------------------------------------------------------------------------
 
 DIP = ((0, 0, 0), (0, 0.012, 0.23), (0, -0.045, 0.47), (0, -0.200, 0.69), (0, -0.405, 0.85))  # the bill runs level, the spoon at its end hangs: from the front one sees its face
-SPOON = {0: 0.100, 0.13: 0.080, 0.26: 0.068, 0.38: 0.072, 0.48: 0.112, 0.57: 0.186, 0.65: 0.266, 0.74: 0.323, 0.83: 0.334, 0.90: 0.299, 0.955: 0.232, 0.987: 0.168, 1: 0.110}  # half width along the bill
-_at = np.array([0, 0.13, 0.26, 0.38, 0.47, 0.54, 0.60, 0.66, 0.72, 0.78, 0.84, 0.885, 0.925, 0.955, 0.98, 1])
+SPOON = {0: 0.084, 0.13: 0.065, 0.26: 0.056, 0.38: 0.062, 0.48: 0.104, 0.57: 0.186, 0.65: 0.266, 0.74: 0.323, 0.83: 0.334, 0.90: 0.299, 0.955: 0.232, 0.987: 0.136, 1: 0.050}  # half width along the bill
+_at = np.array([0, 0.13, 0.26, 0.37, 0.45, 0.50, 0.545, 0.59, 0.635, 0.68, 0.73, 0.78, 0.825, 0.865, 0.90, 0.93, 0.953, 0.972, 0.987, 0.996, 1])
 _t = np.array(list(SPOON))
 _w, _s = np.array(list(SPOON.values())), np.gradient(np.array(list(SPOON.values())), _t)
 _i = np.clip(np.searchsorted(_t, _at, side="right") - 1, 0, len(_t) - 2)
 _h = _t[_i + 1] - _t[_i]
 _u = (_at - _t[_i]) / _h
 SPOON = dict(zip(_at.tolist(), ((2 * _u**3 - 3 * _u**2 + 1) * _w[_i] + (_u**3 - 2 * _u**2 + _u) * _h * _s[_i] + (3 * _u**2 - 2 * _u**3) * _w[_i + 1] + (_u**3 - _u**2) * _h * _s[_i + 1]).tolist()))  # a round curve through these widths
+SPOON = {t: w if t < 0.82 else 0.333 * math.sqrt(1 - ((t - 0.815) / 0.187) ** 2) for t, w in SPOON.items()}  # the end is a true half round
 RIBS = (-0.48, 0.02, 0.50)
 UPPER = [(1, 0), (0.80, 0.50), (0.52, 0.80), (0.24, 0.90), (0, 1.12), (-0.24, 0.90), (-0.52, 0.80), (-0.80, 0.50), (-1, 0), (-0.62, -0.18), (0, -0.05), (0.62, -0.18)]
 LOWER = [(1, 0.55), (0.66, 0.10), (0, 0.0), (-0.66, 0.10), (-1, 0.55), (-0.86, -0.30), (-0.45, -0.85), (0, -1.0), (0.45, -0.85), (0.86, -0.30)]
@@ -315,7 +318,8 @@ def bill(rig):
 def eyes(rig):
     one = d.eyeball(rig, "head", EYE, R, LOOK, hexa("F0932E"), (31, 31), 66, 20, glint=False)
     one += d.glints(rig, "head", EYE, R, LOOK, [(0.40, 0.20, 0.15, (0.86, 0.89, 0.86)), (-0.26, -0.22, 0.07, (0.42, 0.42, 0.44))])
-    one.append(d.lid(rig, "lid_l", EYE, R, LOOK, 46, 175, BACK * 1.12, CAP * 0.55, bulge=1.095, across=9, rows=5))
+    one.append(d.lid(rig, "lid_l", EYE, R, LOOK, 46, 175, BACK * 0.84, CAP * 0.55, bulge=1.095, across=9, rows=5))
+    one[-1]["lit"] = False  # one colour: no baked stripe when closed
     one.append(d.lid(rig, "head", EYE, R, LOOK, -52, -130, BACK * 0.95, CAP * 0.55, rows=1, bulge=1.055, across=8))
     return named("eyes", one + [h.mirror(p, rig) for p in one])
 
@@ -380,7 +384,7 @@ def build(folder, paint):
     body = d.skinned(rig, body_field, 2500, body_tex, ((-0.8, 0.0, -1.1), (0.8, 1.9, 1.1)), body_detail, cell=0.026, soft=0.085, room=lambda q: np.where(q[:, 1] > 1.3, 1.5, 0.95))
     q = back(body["v"])  # the feathered thigh goes with the leg
     for side, sg in (("l", 1), ("r", -1)):
-        mine = step(0.82 - q[:, 1], 0.0, 0.16) * step(q[:, 0] * sg, 0.07, 0.17) * step(TRUNK.d(keel(q)[0]) - LEG.d(q), -0.05, 0.02)
+        mine = step(0.90 - q[:, 1], 0.0, 0.18) * step(q[:, 0] * sg, 0.07, 0.17) * step(TRUNK.d(keel(q)[0]) - LEG.d(q), -0.09, 0.0)
         trunk_, thigh = rig.names.index("body"), rig.names.index(f"thigh_{side}")
         give = body["w"][:, trunk_] * mine
         body["w"][:, trunk_] -= give
@@ -405,11 +409,11 @@ def sided(table):
 
 wide = lambda by: d.closing(EYE, LOOK, -by)
 POSES = {
-    "rest": {"neck": [0, 2, 0], "head": [9, 6, 3], "tail": [14, 0, 0]},
-    "curious": {**sided({"body": [-9, 0, 0], "neck": [-7, -4, 0], "head": [21, 12, 15], "jaw": [-8, 0, 0], "tail": [-26, 0, 0], "crest": [-48, 0, 0], "flap_": [0, -12, -6], "thigh_l": [9, 0, 0]}),
-                "thigh_r": [84, 0, 0], "shank_r": [-70, 0, 0], "foot_r": [-8, 0, 0], "toes_r": [-20, 0, 0], **wide(9)},
-    "shy": {**sided({"body": [0, -24, 0], "neck": [50, 26, 0], "head": [-50, 74, 0], "tail": [34, 0, 0], "crest": [16, 0, 0], "thigh_": [42, 0, 0], "shank_": [-88, 0, 0], "foot_": [46, 0, 0]}), "flap_l": [0, 2, 0], "flap_r": [0, -2, 0], **d.droop(EYE, LOOK, 24, 32)},
-    "step": {"body": [0, 0, 3], "neck": [-4, 0, -2], "head": [3, -8, 0], "jaw": [-2, 0, 0], "thigh_l": [76, 0, 0], "shank_l": [-50, 0, 0], "foot_l": [-14, 0, 0], "toes_l": [-14, 0, 0], "thigh_r": [-10, 0, 0], "shank_r": [4, 0, 0],
+    "rest": {"neck": [0, 2, 0], "head": [6, 6, 3], "tail": [14, 0, 0]},
+    "curious": {**sided({"body": [-9, 0, 0], "neck": [-7, -4, 0], "head": [27, 12, 15], "jaw": [-8, 0, 0], "tail": [-26, 0, 0], "crest": [-48, 0, 0], "flap_": [0, -12, -6], "thigh_l": [9, 0, 0]}),
+                "thigh_r": [60, 0, 7], "shank_r": [-62, 0, 0], "foot_r": [0, 0, -7], "toes_r": [-14, 0, 0], **wide(9)},
+    "shy": {**sided({"body": [0, -24, 0], "neck": [50, 26, 0], "head": [-50, 74, 0], "tail": [22, 0, 0], "crest": [16, 0, 0], "thigh_": [42, 0, 0], "shank_": [-88, 0, 0], "foot_": [46, 0, 0]}), "flap_l": [0, 2, 0], "flap_r": [0, -2, 0], **d.droop(EYE, LOOK, 24, 32)},
+    "step": {"body": [0, 0, 3], "neck": [-4, 0, -2], "head": [3, -8, 0], "jaw": [-2, 0, 0], "thigh_l": [50, 0, -8], "shank_l": [-66, 0, 0], "foot_l": [10, 0, 8], "toes_l": [-16, 0, 0], "thigh_r": [-10, 0, 0], "shank_r": [4, 0, 0],
              "foot_r": [6, 0, -3], "flap_l": [0, -8, -4], "flap_r": [0, 8, 4], "tail": [-6, 0, 0]},
 }
 MOVES = {"curious": {"head": [0, 0.07, -0.02]}, "shy": {"head": [0, -0.15, 0.02]}}

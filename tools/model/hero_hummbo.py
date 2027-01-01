@@ -259,8 +259,8 @@ def head_tex(p, n, a):
 def tufts():
     """Places of the ruff: (foot, way out, way of the hair, length, half width)."""
     out, golden = [], math.pi * (3 - math.sqrt(5))
-    for j in range(150):  # shoulder
-        y = 1 - 2 * (j + 0.5) / 150
+    for j in range(114):  # shoulder
+        y = 1 - 2 * (j + 0.5) / 114
         r = math.sqrt(1 - y * y)
         way = unit(at(math.cos(j * golden) * r, y, math.sin(j * golden) * r))
         lo, hi = 0.0, 1.0
@@ -353,7 +353,7 @@ def spike(rig, start, way, long, thick, bend, share, color):
 
 def feeler(rig):
     pts = [at(*(H + q)) for q in ((0.105, 0.17, 0.05), (0.25, 0.47, 0.15), (0.55, 0.68, 0.24), (0.89, 0.57, 0.30))]
-    path = q_.spline([[*p, r] for p, r in zip(pts, (0.038, 0.030, 0.024, 0.013))], 15)
+    path = q_.spline([[*p, r] for p, r in zip(pts, (0.038, 0.030, 0.024, 0.013))], 14)
     parts = [q_.tube(rig, path[:, :3], path[:, 3], 7, lambda v, a: rig.only(len(v), feeler_l=1), dark_tex, caps=(False, True))]
     fine = q_.spline([[*p, 0] for p in pts], 20)[:, :3]
     for i in range(8, 20):
@@ -393,9 +393,11 @@ LID = (40, 234, -0.30)
 
 def eyes(rig):
     """Dark ball with lights (skin) and a glowing ring (glow), a lid above, a fixed one below."""
-    ball = q_.bead(rig, "eye_l", EYE, EYE_R, LOOK, (0.055, 0.035, 0.030), (0.35, 0.16, 0.06), sides=20, light=(17, 13), end=100)
+    ball = q_.bead(rig, "eye_l", EYE, EYE_R, LOOK, (0.055, 0.035, 0.030), (0.35, 0.16, 0.06), sides=20, light=(17, 13), end=128)
+    wet = ball[0]["tex"]
+    ball[0]["tex"] = lambda q, n, a: lay(wet(q, n, a), DARK * 1.05, step(0.26 - (q - EYE) @ LOOK / EYE_R, 0.0, 0.05))  # skin in the corner behind the lids
     upper = m.visor(rig, "lid_l", EYE, EYE_R, LOOK, LID[0], LID[1], HORN, SOOT, across=12, rows=6, tilt=LID[2], bulge=1.075, reach=90)
-    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -130, HORN, SOOT, across=12, rows=2, tilt=LID[2], bulge=1.055, reach=90)
+    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -178, HORN, SOOT, across=12, rows=3, tilt=LID[2], bulge=1.055, reach=90)
     for p in (upper, lower):
         q_.snug(p, EYE, LOOK, LID[2], least=1.025 if p is upper else 1.045, r=EYE_R)
         p["lit"] = False
@@ -487,7 +489,7 @@ def leg(rig, name):
     """Hanging leg in one skin: full thigh, soft knee, slim ankle, and a small flat pad with two toes."""
     hip, knee, foot = LEGS[name]
     a, b = unit(knee - hip), unit(foot - knee)
-    rows = [(0.0, 0.088), (0.28, 0.094), (0.56, 0.084), (0.80, 0.068), (0.93, 0.064), (1.03, 0.063), (1.13, 0.060), (1.32, 0.056), (1.55, 0.046), (1.78, 0.034), (1.97, 0.029)]
+    rows = [(0.0, 0.088), (0.28, 0.094), (0.56, 0.084), (0.80, 0.068), (0.95, 0.064), (1.09, 0.062), (1.32, 0.056), (1.55, 0.046), (1.78, 0.034), (1.97, 0.029)]
 
     def share(v, t):
         return q_.chained(rig, len(v), (f"leg_{name}_l", f"shin_{name}_l"), (q_.hinge(v, knee, hip, foot, 0.08),))
@@ -502,8 +504,12 @@ def leg(rig, name):
     way = unit(b * 0.9 + out * 0.75)  # the pad hangs loosely outwards
     up = unit(out - b * 0.5)
     tube = q_.limb(rig, (hip, knee, foot), rows, 8, share, tex, soften=0.10, across=np.cross(a, b) + 1e-6, caps=(False, False))
-    pad = q_.paw(rig, f"shin_{name}_l", foot + way * 0.035, way, up, 0.046, 110, tex, 0.011, (foot - b * 0.03, 0.029), toes=(-0.45, 0.45), long=2.1)
-    return [tube, pad]
+    side, parts = np.cross(up, way), [tube]
+    for turn in (-0.50, 0.50):  # two flat soft toes that grow out of the ankle
+        d = unit(way * math.cos(turn) + side * math.sin(turn))
+        path = [foot - b * 0.045, foot + b * 0.010 + d * 0.012, foot + d * 0.085, foot + d * 0.145]
+        parts.append(q_.tube(rig, path, (0.026, 0.038, 0.039, 0.022), 6, lambda v, t: rig.only(len(v), **{f"shin_{name}_l": 1}), tex, across=np.cross(up, d), caps=(False, True), squeeze=0.68))
+    return parts
 
 
 BONES = [("body", None, at(0, 1.50, 0), "root: shoulder, hovers and sags after every note"), ("head", "body", at(0, 1.60, 0.34), "small head, tilts while it listens"),
@@ -546,8 +552,8 @@ def deepest(data, turns, offset, moves, grow, low):
 def build(folder, form=False):
     k.reset()
     rig = m.Rig(BONES)
-    chest = q_.skin(rig, chest_field, 400, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
-    head = q_.skin(rig, head_field, 820, head_tex, ((-0.5, -1.05, 1.5), (0.5, -0.1, 2.4)), lambda p: np.maximum(step(0.19 - np.linalg.norm(both(p) - EYE, axis=1), 0, 0.05) * 0.8, step(H[1] - 0.17 - p[:, 2], 0, 0.05) * step(-p[:, 1] - H[2], 0, 0.05) * 0.7), 0.016, lambda v: rig.only(len(v), head=1))
+    chest = q_.skin(rig, chest_field, 310, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
+    head = q_.skin(rig, head_field, 750, head_tex, ((-0.5, -1.05, 1.5), (0.5, -0.1, 2.4)), lambda p: np.maximum(step(0.19 - np.linalg.norm(both(p) - EYE, axis=1), 0, 0.05) * 0.8, step(H[1] - 0.17 - p[:, 2], 0, 0.05) * step(-p[:, 1] - H[2], 0, 0.05) * 0.7), 0.016, lambda v: rig.only(len(v), head=1))
     rings, gaps = drum(rig)
     strips, glow_skin = membrane(rig)
     eye = eyes(rig)
@@ -592,7 +598,7 @@ def build(folder, form=False):
     for p in ("curious", "shy", "step"):
         offsets[p] = [0, round(float(0.03 - q_.lowest(data, poses[p], [0, 0, 0], moves[p])), 3), 0]
     offsets["step"][1] = round(offsets["step"][1] + 0.45, 3)  # in flight
-    blink = {"lid_l": tilt(1, 86), "lid_r": tilt(-1, 86)}
+    blink = {"lid_l": tilt(1, 90), "lid_r": tilt(-1, 90)}
     low = {p: round(float(q_.lowest(data, poses[p], offsets[p], moves[p])), 3) for p in poses}
     q_.rig_file(folder, "hummbo", data, rig, info, poses, offsets, moves, blink, ["hummbo_skin", "hummbo_glow_skin"], "It hovers: lift the whole animal about 0.9 studs. Glow goes dark and still when shy, the game has to dim the Neon part.")
     for p in ("rest", "curious", "shy", "step"):

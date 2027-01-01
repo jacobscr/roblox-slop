@@ -1139,10 +1139,13 @@ def rope_bridge_end():
         wood.append(grown([(foot, 0.66), (foot.lerp(top, 0.55) + V((x * 0.25, 0, 0)), 0.52), (top, 0.34)], rng, 6))
         stake = V((x * 8.2, 2.3, -0.4))
         wood.append(peg(stake - UP * 1.6, stake + UP * 1.3 + V((x * 0.35, 0.1, 0)), 0.24, aged(rng), 0.2))
-        tie = foot.lerp(top, 0.78)
-        ropes.append(strand([tie, tie.lerp(stake + UP * 0.9, 0.5) - UP * 0.25, stake + UP * 0.9], 0.13, tint(C["rope"], rng, 0.1)))
+        on = lambda h: foot.lerp(top, h) + V((x * 0.25 * min(h / 0.55, (1 - h) / 0.45), 0, 0))  # axis of the bent post
+        tie = on(0.78)
+        knot = stake + UP * 0.9 + V((x * 0.35 * 2.5 / 2.9, 0.1 * 2.5 / 2.9, 0))  # on the axis of the stake, which leans outwards
+        ropes.append(strand([tie, tie.lerp(knot, 0.5) - UP * 0.25, knot], 0.13, tint(C["rope"], rng, 0.1)))
+        ropes.append(put(lathe([(0.25, -0.2), (0.36, 0), (0.25, 0.2)], C["rope"], 6), knot)[0])
         for h in (0.5, 0.54, 0.78):  # lashings
-            p, q_ = foot.lerp(top, h), foot.lerp(top, h + 0.03)
+            p = on(h)
             ropes.append(put(lathe([(0.58, -0.16), (0.64, 0), (0.58, 0.16)], C["rope"], 6), p)[0])
         # rail of the landing, ends at a post
         end = V((x * 4.75, 3.5, 0))

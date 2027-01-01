@@ -42,6 +42,9 @@ type Carrier = {
 	hold: number, -- 0 the arm of the animation, 1 the pose of this module
 	steps: number, -- radians, grows with the way walked
 	pace: number, -- 0 standing, 1 running
+	bob: number, -- degrees the arm is lifted by a jump, a spring
+	bobSpeed: number,
+	fall: number, -- studs per second downwards in the last step in the air
 	swam: number, -- os.clock() of the last moment in the water
 	upright: Upright?,
 	light: SpotLight?,
@@ -58,6 +61,8 @@ local STEADY = 0.85 -- of the shaking of the chest that the arm takes back
 local PACE_SPEED = 8
 local RUN_SPEED = 16
 local DRY_AFTER = 0.8 -- seconds out of the water until the lamp is taken out again
+-- A jump: the arm trails a little behind the body, floats while falling and gives way on landing.
+local BOB = { stiffness = 190, damping = 15, rising = -4, falling = 5, landing = 4.5, hardest = 50 }
 local STEP_LENGTH = 5.5 -- studs per left and right step together
 local function pitch(degrees: number, outward: number?): CFrame
 	return CFrame.Angles(math.rad(degrees), 0, math.rad(outward or 0))
@@ -86,6 +91,7 @@ local function clear(carrier: Carrier)
 	table.clear(carrier.trunk)
 	carrier.lean = CFrame.identity
 	carrier.upright, carrier.hold = nil, 0
+	carrier.bob, carrier.bobSpeed, carrier.fall = 0, 0, 0
 end
 
 local function templateFor(level: number): Model?
@@ -239,6 +245,27 @@ local function updateSteps(carrier: Carrier, character: Model, deltaTime: number
 	carrier.pace += (math.min(speed / RUN_SPEED, 1.25) - carrier.pace) * (1 - math.exp(-PACE_SPEED * deltaTime))
 end
 
+local function updateBob(carrier: Carrier, character: Model, deltaTime: number)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid == nil or root == nil or not root:IsA("BasePart") or Motion.isReduced() then
+		carrier.bob, carrier.bobSpeed, carrier.fall = 0, 0, 0
+		return
+	end
+	local target = 0
+	if humanoid.FloorMaterial == Enum.Material.Air then
+		local up = root.AssemblyLinearVelocity.Y
+		target = if up > 0 then BOB.rising * math.min(up / BOB.hardest, 1) else BOB.falling * math.min(-up / BOB.hardest, 1)
+		carrier.fall = math.max(-up, 0)
+	elseif carrier.fall > 0 then
+		carrier.bobSpeed -= math.min(carrier.fall, BOB.hardest) * BOB.landing
+		carrier.fall = 0
+	end
+	local step = math.min(deltaTime, 1 / 30) -- a long frame must not make the spring jump
+	carrier.bobSpeed += ((target - carrier.bob) * BOB.stiffness - carrier.bobSpeed * BOB.damping) * step
+	carrier.bob = math.clamp(carrier.bob + carrier.bobSpeed * step, -14, 10)
+end
+
 local function bendArm(carrier: Carrier, deltaTime: number)
 	local swing = math.sin(carrier.steps) * math.min(carrier.pace * 2, 1) * (1 - carrier.open)
 	local chest = CFrame.identity
@@ -257,14 +284,14 @@ local function bendArm(carrier: Carrier, deltaTime: number)
 			* (if swing < 0 then CFrame.identity:Lerp(bend.sway:Inverse(), -swing) else CFrame.identity:Lerp(bend.sway, swing))
 			* CFrame.identity:Lerp(bend.animated, ANIMATION_SHARE)
 		if index == 1 then
-			pose = calm * pose
+			pose = calm * pitch(carrier.bob * (1 - carrier.open)) * pose
 		end
 		bend.joint.Transform = bend.animated:Lerp(pose, carrier.hold)
 		bend.written = bend.joint.Transform
 	end
 	local upright = carrier.upright
 	if upright then
-		local raised = (R6_ARM.rest + (R6_ARM.work - R6_ARM.rest) * carrier.open) * carrier.hold
+		local raised = (R6_ARM.rest + (R6_ARM.work - R6_ARM.rest) * carrier.open + carrier.bob * (1 - carrier.open)) * carrier.hold
 		local grip = CFrame.new(upright.grip.Position) * pitch(-raised - R6_ARM.lean * (1 - carrier.open)) -- only the place: this grip is not turned like the one of R15
 		for _, weld in upright.welds do
 			weld.C0 = grip
@@ -300,6 +327,7 @@ local function onStep(deltaTime: number)
 		carrier.hold = if calm then 1 else carrier.hold + (1 - carrier.hold) * (1 - math.exp(-HOLD_SPEED * deltaTime))
 		if carrier.character then
 			updateSteps(carrier, carrier.character, deltaTime)
+			updateBob(carrier, carrier.character, deltaTime)
 		end
 		bendArm(carrier, deltaTime)
 		for _, one in carrier.bones do -- every frame: the Animator of the character puts all bones back
@@ -315,7 +343,7 @@ local function add(player: Player)
 	if carriers[player] then
 		return
 	end
-	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, trunk = {}, lean = CFrame.identity, open = 0, hold = 0, steps = 0, pace = 0, swam = -math.huge }
+	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, trunk = {}, lean = CFrame.identity, open = 0, hold = 0, steps = 0, pace = 0, bob = 0, bobSpeed = 0, fall = 0, swam = -math.huge }
 	carriers[player] = carrier
 	for _, name in { "BeamerLevel", "FlightMode" } do
 		table.insert(carrier.connections, player:GetAttributeChangedSignal(name):Connect(function()

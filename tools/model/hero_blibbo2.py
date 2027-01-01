@@ -36,9 +36,9 @@ BELLY_LIGHT, BELLY_DARK = hexa("DCE2BE"), hexa("9FAA84")
 SAC_LIGHT, SAC_DARK, SAC_DEEP = hexa("A4EBDD"), hexa("3FA9A4"), hexa("2C7F80")
 IRIS = hexa("8F8A48")
 
-HIP, KNEE, ANKLE, TOE = V(0.27, 0.47, -0.28), V(0.52, 0.50, 0.26), V(0.50, 0.14, -0.34), V(0.52, 0.07, 0.10)
+HIP, KNEE, ANKLE, TOE = V(0.27, 0.47, -0.28), V(0.66, 1.05, -0.20), V(0.52, 0.14, 0.02), V(0.54, 0.07, 0.40)
 TOES = [V(math.sin(sp) * long + 0.02, -0.02, math.cos(sp) * long) for sp, long in ((-0.42, 0.30), (0.05, 0.38), (0.52, 0.30))]
-SACC, SACR = V(0, 0.79, 0.59), V(0.52, 0.34, 0.37)
+SACC, SACR = V(0, 0.74, 0.62), V(0.52, 0.40, 0.42)
 THROAT = V(0, 1.06, 0.36)
 SWELL = 1.75
 LOOK, R = unit(V(0.66, 0.24, 0.71)), 0.112
@@ -97,7 +97,7 @@ def forms():
     c.ell((0, 1.24, 0.32), (0.38, 0.20, 0.34), R=ink.rot((1, 0, 0), 6))  # broad flat head
     c.ell((0, 1.19, 0.54), (0.31, 0.12, 0.17), k=0.10)
     c.ell(BUMP, (0.145, 0.14, 0.15), k=0.07, both=True)  # eye bumps
-    c.chain([(0, 0.24, -0.62), (0, 0.135, -0.82), (0, 0.082, -0.98), (0, 0.055, -1.08), (0, 0.075, -1.15)], [0.135, 0.105, 0.068, 0.04, 0.022], k=0.07)
+    c.chain([(0, 0.24, -0.62), (0, 0.135, -0.82), (0, 0.082, -0.98), (0, 0.055, -1.08), (0, 0.075, -1.15)], [0.105, 0.075, 0.05, 0.032, 0.02], k=0.06)
     c.bump = ridges
     s_ = ink.Blob(0.12)
     s_.ell(SACC, SACR)
@@ -105,9 +105,9 @@ def forms():
     s_.cone((0, 1.00, 0.50), 0.13, SACC + V(0, 0.08, 0.08), 0.28)  # skin from the chin
     s_.bump = pleats
     leg = ink.Blob(0.05)
-    leg.cone(HIP, 0.22, KNEE, 0.088, both=True)
-    leg.ell(ink.lerp(HIP, KNEE, 0.36) + V(0.02, 0.02, 0), (0.17, 0.17, 0.26), k=0.08, both=True)  # the jumping muscle
-    leg.chain([KNEE, ink.lerp(KNEE, ANKLE, 0.34) + V(0.02, 0.01, -0.01), ANKLE], [0.082, 0.108, 0.064], both=True)  # knee: a soft bend, the calf below it
+    leg.cone(HIP, 0.21, KNEE, 0.10, both=True)
+    leg.ell(ink.lerp(HIP, KNEE, 0.30) + V(0.01, 0, -0.02), (0.155, 0.21, 0.19), k=0.08, both=True)  # the jumping muscle
+    leg.chain([KNEE, ink.lerp(KNEE, ANKLE, 0.34) + V(0.015, 0, -0.02), ANKLE], [0.092, 0.122, 0.070], both=True)  # knee: a soft bend, the calf below it
     leg.ell(ANKLE + V(0, -0.01, -0.03), (0.080, 0.082, 0.10), k=0.04, both=True)  # heel
     leg.cone(ANKLE, 0.074, TOE, 0.080, both=True)
     for t in TOES:
@@ -164,7 +164,7 @@ def weights(q):
         out[key] = sac * value / total
     out["sac"] = sac * (1 - sum(share.values()) / total)
     # legs
-    d_thigh, d_shank, d_foot = cap(side, HIP, KNEE, 0.22, 0.09), cap(side, KNEE, ANKLE, 0.095, 0.07), cap(side, ANKLE + V(0, 0, -0.05), TOE + V(0, 0, 0.4), 0.09, 0.2)
+    d_thigh, d_shank, d_foot = cap(side, HIP, KNEE, 0.21, 0.09), cap(side, KNEE, ANKLE, 0.105, 0.075), cap(side, ANKLE + V(0, 0, -0.05), TOE + V(0, 0, 0.4), 0.09, 0.2)
     e = np.exp(-np.stack([d_thigh, d_shank, d_foot], axis=1) / 0.028)
     e /= e.sum(axis=1, keepdims=True)
     toes = step(z - TOE[2], -0.03, 0.07)
@@ -179,7 +179,7 @@ def detail(q):
     side = np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], axis=1)
     eye = np.linalg.norm(side - EYE, axis=1)
     head = step(q[:, 1], 1.0, 1.12) * 0.45
-    toes = step(0.16 - q[:, 1], 0, 0.06) * step(q[:, 2], -0.05, 0.1) * 0.62
+    toes = step(0.16 - q[:, 1], 0, 0.06) * step(q[:, 2] - TOE[2], -0.15, 0.0) * 0.62
     feet = step(0.24 - q[:, 1], 0, 0.06) * step(side[:, 0], 0.3, 0.4) * 0.35
     _, far, rel = fan(q)
     folds = (1 - step(far, 0.42, 0.6)) * step(-rel[:, 1], 0.0, 0.1) * step(q[:, 2], 0.25, 0.4) * 0.42
@@ -213,30 +213,30 @@ def body_tex(p, n, a, ring=1.0):
     c = lay(c, BACK_DARK, step(-up + 0.2 * soft, 0.12, 0.19) * 0.85)
     # a few large dark spots with a pale rim on what looks up and back
     f1, _, who = h.cells(p, 3.1, 11)
-    reach = (0.17 + 0.16 * who) * (who > 0.42)
+    reach = (0.15 + 0.15 * who) * (who > 0.42)
     dorsal = step(np.maximum(nd @ DORSAL, up) + 0.1 * soft, 0.05, 0.2) * (1 - leg) * step(0.80 - z, 0.0, 0.1)
-    c = lay(c, BACK_LIGHT * 1.12, (1 - step(f1, reach + 0.035, reach + 0.05)) * (reach > 0) * dorsal * 0.8)
-    c = lay(c, SPOT, (1 - step(f1, reach - 0.008, reach + 0.008)) * (reach > 0) * dorsal)
+    dorsal = dorsal * step(z, -0.62, -0.50)  # none on the tail
+    c = lay(c, BACK_DARK * 0.88, (1 - step(f1, reach - 0.035, reach + 0.035)) * (reach > 0) * dorsal * 0.9)
     # the ridges carry a pale line
     out = (q - V(0, 0.84, -0.06)) @ DORSAL
     along = (q - V(0, 0.84, -0.06)) @ AXIS
-    on = h.line(ax - (0.215 - 0.07 * np.clip(-along, 0, 1)), 0.016) * step(out, 0.12, 0.2) * step(along, -0.58, -0.45) * (1 - step(along, 0.30, 0.42)) * (1 - leg)
+    on = h.line(ax - (0.215 - 0.07 * np.clip(-along, 0, 1)), 0.016) * step(out, 0.12, 0.2) * step(along, -0.50, -0.36) * (1 - step(along, 0.30, 0.42)) * (1 - leg)
     c = lay(c, hexa("8FB79A"), on * 0.85)
     # legs: dark bars across thigh and shank, on the outside
-    d_thigh, d_shank = cap(side, HIP, KNEE, 0.22, 0.09), cap(side, KNEE, ANKLE, 0.095, 0.07)
+    d_thigh, d_shank = cap(side, HIP, KNEE, 0.21, 0.09), cap(side, KNEE, ANKLE, 0.105, 0.075)
     t_thigh = (side - HIP) @ unit(KNEE - HIP) / np.linalg.norm(KNEE - HIP)
     t_shank = (side - KNEE) @ unit(ANKLE - KNEE) / np.linalg.norm(ANKLE - KNEE)
-    count = np.where(d_thigh < d_shank, t_thigh * 3.6 + 0.12, t_shank * 3.3 + 0.55) + 0.10 * soft
+    count = np.where(d_thigh < d_shank, t_thigh * 3.6 + 0.12, t_shank * 4.4 + 0.55) + 0.10 * soft
     bar = step(np.abs(count % 1 - 0.5), 0.29, 0.31) * step(nd[:, 0] * np.sign(x) + 0.55 * up, -0.05, 0.1) * step(y, 0.20, 0.24)
     c = lay(c, SPOT, bar * leg)
     # belly, chin, inner legs, under the tail: cream in three tones
     cream = np.tile(BELLY, (len(p), 1))
     cream = lay(cream, BELLY_LIGHT, step(nd[:, 2] + 0.2 * soft, 0.5, 0.6) * 0.8)
     cream = lay(cream, BELLY_DARK, step(-up + 0.2 * soft, 0.55, 0.63) * 0.85)
-    belly = step(nd @ V(0, -0.73, 0.68) + 0.10 * soft, 0.30, 0.34) * (1 - leg) * step(1.0 - y, 0.0, 0.05) * step(z, -0.62, -0.5)
+    belly = step(nd @ V(0, -0.73, 0.68) + 0.05 * soft, 0.46, 0.50) * (1 - leg) * step(1.0 - y, 0.0, 0.05) * step(z, -0.62, -0.5)
     chin = step(mouth(q) - 0.012 - y, 0.0, 0.008) * step(y, 0.96, 1.0) * step(z, 0.0, 0.1) * (1 - leg)
-    under_tail = step(-up + 0.1 * soft, 0.45, 0.5) * step(-z, 0.5, 0.6) * (1 - leg)
-    inner = leg * step(-nd[:, 0] * np.sign(x) + 0.12 * soft, 0.38, 0.44) * step(y, 0.16, 0.2)
+    under_tail = step(-up + 0.05 * soft, 0.5, 0.55) * step(-z, 0.5, 0.6) * step(z, -0.74, -0.66) * (1 - leg)
+    inner = leg * step(-up, 0.55, 0.62) * step(y, 0.2, 0.26)
     c = lay(c, cream, np.maximum.reduce([belly, chin, under_tail, inner]))
     # feet: dark toes, a little lighter on the pads
     toe = leg * step(z - TOE[2] + 0.5 * (0.2 - y) + 0.03 * jag, -0.02, 0.0) * step(0.26 - y, 0.0, 0.03)
@@ -303,10 +303,12 @@ I3 = np.eye(3)
 # root turn, root shift (studs of the drawing), chest, head, yaw of the three tail bones, sac (forward, outward, down), other bones
 SPEC = {
     "rest": dict(root=I3, shift=(0, 0, 0), chest=I3, head=ry(7) @ rz(-3), tail=(14, 18, 20), sac=(0, 0, 0), more={}),
-    "curious": dict(root=rx(-6), shift=(0, 0.07, 0.04), chest=rx(-15), head=ry(-12) @ rz(15) @ rx(-4), tail=(-10, -14, -16), sac=(0.16, 0.09, 0.16),
+    "curious": dict(root=rx(-6), shift=(0, 0.07, 0.04), chest=rx(-15), head=ry(-12) @ rz(15) @ rx(-8), tail=(-10, -14, -16), sac=(0.13, 0.10, 0.13),
                     more={"toes_r": [24, 0, 0], **d.closing(EYE, LOOK, -14)}),
-    "shy": dict(root=rx(20), shift=(0, -0.03, -0.03), chest=ry(16) @ rx(14), head=ry(26) @ rx(6) @ rz(-8), tail=(34, 40, 38), sac=(-0.16, -0.22, -0.15),
+    "shy": dict(root=rx(20), shift=(0, -0.03, -0.03), chest=ry(16) @ rx(14), head=ry(26) @ rx(6) @ rz(-8), tail=(34, 40, 38), sac=(-0.20, -0.24, -0.20),
                 more=d.droop(EYE, LOOK, 26, 28)),
+    "step": dict(root=rz(-4) @ rx(-3), shift=(-0.05, 0.03, 0.05), chest=rx(-4), head=ry(-6), tail=(-6, -8, -10), sac=(0.04, 0.03, 0.04), more={},
+                 lift={"l": ((0, 0.22, 0.12), rx(8))}),  # the left foot is in the air, toes hanging
 }
 
 
@@ -324,7 +326,8 @@ def rig_of(folder):
         t = {"body": d.turns(root), "chest": d.turns(spec["chest"]), "head": d.turns(spec["head"]), "tail2": d.turns(ry(spec["tail"][1])), "tail3": d.turns(ry(spec["tail"][2]))}
         for side, sg in (("l", 1), ("r", -1)):
             bones = [f"{b}_{side}" for b in ("thigh", "shank", "foot")]
-            t.update(d.planted(bones, [joint[b] for b in bones], joint[bones[2]], A((sg * 0.5, 0.3, 0.8)), root, shift, joint["body"]))
+            change, sole = spec.get("lift", {}).get(side, ((0, 0, 0), I3))
+            t.update(d.planted(bones, [joint[b] for b in bones], joint[bones[2]] + A(change, float) * grow, A((sg * 0.5, 0.8, -0.25)), root, shift, joint["body"], sole))
         t.update(spec["more"])
         ahead, aside, down = (x * grow * SWELL for x in spec["sac"])
         move = {"body": [float(x) for x in shift * (-1, 1, -1)], "sac_front": [0, 0, -ahead], "sac_l": [-aside, 0, 0], "sac_r": [aside, 0, 0], "sac_low": [0, -down, 0]}
@@ -348,7 +351,7 @@ def rig_of(folder):
     (folder / f"_root/world/rigs/{ID}.json").write_text(json.dumps({**old, "name": ID}))
     m.ROOT = folder / "_root"
     try:
-        d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, poses, moves, d.closing(EYE, LOOK, LID_UP - LID_LOW), ("foot_l", "foot_r", "toes_l", "toes_r"))
+        d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, poses, moves, d.closing(EYE, LOOK, LID_UP - LID_LOW), ("foot_l", "foot_r", "toes_l", "toes_r"), on={"step": ("foot_r", "toes_r")})
     finally:
         m.ROOT = home
 
