@@ -46,7 +46,7 @@ def chained(rig, count, names, shares):
 # Eyes --------------------------------------------------------------------------------------------------------------------------
 
 
-def disc(rig, bone, c, r, way, wide, high, color, up=(0, 0, 1), sides=14, lift=1.012, turn=0.0):
+def disc(rig, bone, c, r, way, wide, high, color, up=(0, 0, 1), sides=18, lift=1.012, turn=0.0):
     """Small flat sign on a ball, such as a light or a pupil; wide and high in degrees."""
     way = unit(way)
     x = unit(np.cross(up, way))
@@ -87,7 +87,7 @@ def bead(rig, bone, c, r, out, deep, shine, sides=16, up=(0, 0, 1), light=(20, 1
     side = np.sign(c[0]) or 1
     way = spot if spot is not None else out + top * 0.5 - right * 0.3 * side
     low = out - top * 0.42 + right * 0.32 * side
-    return [p, disc(rig, bone, c, r, way, *light, (0.95, 0.96, 0.9), up), disc(rig, bone, c, r, low, light[0] * 0.32, light[1] * 0.36, A(shine) * 1.9, up, 8)]
+    return [p, disc(rig, bone, c, r, way, *light, (0.95, 0.96, 0.9), up), disc(rig, bone, c, r, low, light[0] * 0.32, light[1] * 0.36, A(shine) * 1.9, up, 12)]
 
 
 def side_tex(tex, mirrored):
@@ -176,9 +176,22 @@ def bake(all_, size, path, reach, strength, apart, share=0.75):
     real = h.contact
     h.contact = lambda a, uv, n, r: share * real({**a, "v": v}, uv, n, r) + (1 - share) * real(a, uv, n, r)
     try:
-        return h.bake(all_, size, path, reach, strength)
+        if size < 1024:
+            return h.bake(all_, size, path, reach, strength)
+        out = h.bake(all_, size * 2, path, reach, strength, 6.0)  # twice as fine, then halved: no ragged paint edges
     finally:
         h.contact = real
+    image = h.bpy.data.images.load(str(path), check_existing=False)
+    dots = np.zeros(size * size * 16, np.float32)
+    image.pixels.foreach_get(dots)
+    h.bpy.data.images.remove(image)
+    dots = dots.reshape(size, 2, size, 2, 4).mean(axis=(1, 3))
+    image = h.bpy.data.images.new("Paint", size, size)
+    image.pixels.foreach_set(dots.astype(np.float32).reshape(-1))
+    image.filepath_raw, image.file_format = str(path), "PNG"
+    image.save()
+    h.bpy.data.images.remove(image)
+    return out
 
 
 def tube(rig, path, radii, sides, weights, tex, across=(1, 0, 0), ribs=None, number=0.0, caps=(True, True), squeeze=1.0):
@@ -241,7 +254,7 @@ def about(axis, degrees):
 # Poses -------------------------------------------------------------------------------------------------------------------------
 
 
-def snug(p, c, out, tilt=0.0, least=1.012, r=1.0, up=(0, 0, 1)):
+def snug(p, c, out, tilt=0.0, least=1.025, r=1.0, up=(0, 0, 1)):
     """Lays the two corners of a lid (m.visor) down on the eyeball, so that no corner stands off like a wire."""
     out = unit(out)
     right = unit(np.cross(up, out))
@@ -401,7 +414,7 @@ def main(name, build, middle, reach, face):
     what = words[1] if len(words) > 1 else "paint"
     if what in ("form", "paint"):
         build(out, what == "form")
-        for pose in ("rest", "drawing"):
+        for pose in ("rest", "drawing", "curious", "shy", "step"):
             pose_file(out, name, pose, out / f"posed_{pose}.json")
     if what == "moods":
         for pose in ("curious", "shy", "step", "blink"):

@@ -121,7 +121,7 @@ def frog_skin(p, n):
 SPOTS = [(at(x, y, z), r, side) for x, y, z, r, side in (
     (0.42, 1.25, 0.06, 0.085, 0), (0.42, 1.11, 0.16, 0.050, 0), (0.30, 1.34, 0.45, 0.040, 0), (0.30, 1.08, -0.06, 0.050, 0), (0.33, 0.95, -0.20, 0.050, 0),
     (0.07, 1.49, 0.02, 0.050, -1), (0.13, 1.53, 0.14, 0.032, 1), (0.13, 1.34, -0.12, 0.060, 1), (0.22, 1.29, -0.10, 0.034, -1), (0.22, 1.16, -0.24, 0.078, -1), (0.21, 1.12, -0.28, 0.044, 1),
-    (0.02, 1.13, -0.28, 0.030, 1), (0.17, 0.93, -0.40, 0.080, 1), (0.12, 0.98, -0.37, 0.034, -1), (0.15, 0.78, -0.52, 0.064, -1), (0.02, 0.80, -0.51, 0.036, 1), (0.16, 0.70, -0.54, 0.046, 1), (0.05, 0.62, -0.68, 0.054, 1), (0.10, 0.66, -0.62, 0.028, -1))]
+    (0.02, 1.13, -0.28, 0.030, 1), (0.17, 0.93, -0.40, 0.080, 1), (0.12, 0.98, -0.37, 0.034, -1), (0.15, 0.78, -0.52, 0.064, -1), (0.02, 0.80, -0.51, 0.036, 1), (0.16, 0.70, -0.54, 0.046, 1), (0.05, 0.62, -0.68, 0.054, 1))]
 
 
 LANDED = []
@@ -303,17 +303,17 @@ def build(folder, form=False):
     blow = lambda front, wide, low: {"sac_front": [0, 0, -front], "sac_l": [-wide, 0, 0], "sac_r": [wide, 0, 0], "sac_low": [0, -low, 0]}
     poses = {
         "rest": {},
-        "curious": {"body": [7, 0, 0], "head": [2, 9, 5], "hump_l": [7, 6, 0], "hump_r": [-3, -8, 0], "tail": [-7, 0, 0], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -6)},
-        "shy": {"body": [-15, 0, 0], "head": [12, 0, 0], "hump_l": [-10, 0, 0], "hump_r": [-10, 0, 0], "tail": [-10, 0, 0], "lid_l": tilt(1, 10), "lid_r": tilt(-1, 10)},
+        "curious": {"body": [17, 0, 0], "head": [2, 9, 14], "hump_l": [7, 6, 0], "hump_r": [-3, -8, 0], "tail": [-7, 0, 0], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -6)},
+        "shy": {"body": [-13, 14, 0], "head": [6, 24, -7], "hump_l": [-10, 0, 0], "hump_r": [-10, 0, 0], "tail": [-10, 0, 0], "lid_l": tilt(1, 10), "lid_r": tilt(-1, 10)},
         "step": {"body": [-24, 0, 0], "head": [20, 0, 0], "sac": [10, 0, 0], "thigh_l": [-136, 0, 0], "thigh_r": [-124, 0, 0], "shank_l": [112, 0, 0], "shank_r": [100, 0, 0], "foot_l": [-66, 0, 0], "foot_r": [-58, 0, 0],
                  "toes_l": [-20, 0, 0], "toes_r": [-14, 0, 0], "tail": [-10, 0, 0]}}
-    moves = {"rest": {}, "curious": blow(0.26, 0.13, 0.24), "shy": {**blow(-0.44, -0.50, -0.42), "sac": [0, 0.05, 0.04]}, "step": blow(-0.16, -0.16, -0.14)}
-    offsets = {"rest": [0, 0, 0], "curious": [0, 0.03, 0], "shy": [0, -0.17, 0.0], "step": [0, 0.5, 0]}
+    moves = {"rest": {}, "curious": blow(0.26, 0.13, 0.24), "shy": {**blow(-0.44, -0.50, -0.42), "sac": [0, 0.05, 0.04], "head": [0, -0.05, 0.10]}, "step": blow(-0.16, -0.16, -0.14)}
+    offsets = {"rest": [0, 0, 0], "curious": [0, 0.17, -0.14], "shy": [0, -0.20, 0.10], "step": [0, 0.5, 0]}
     legs = [("thigh_l", "shank_l", "foot_l"), ("thigh_r", "shank_r", "foot_r")]
     poses["drawing"], moves["drawing"], offsets["drawing"] = {}, blow(0.16, 0.16, 0.14), [0, 0, 0]
     poses["drawing"] = q_.plant(data, {}, [0, 0, 0], {}, [("thigh_l", "shank_l", "foot_l", (0, 0, -0.1 * grow))])
     for pose in ("curious", "shy"):
-        poses[pose] = q_.plant(data, poses[pose], offsets[pose], moves[pose], legs)
+        poses[pose] = q_.plant(data, poses[pose], offsets[pose], moves[pose], legs if pose == "shy" else [(*legs[0], (0, 0.20, -0.16), (16, 0, 0)), legs[1]])
     offsets["step"][1] = round(0.45 + 0.5 - q_.lowest(data, poses["step"], offsets["step"], moves["step"]), 3)
     blink = {"lid_l": tilt(1, 92), "lid_r": tilt(-1, 92), "hump_l": [-13, 0, 0], "hump_r": [-13, 0, 0]}
     rig_out = q_.rig_file(folder, "blibbo", data, rig, info, poses, offsets, moves, blink, ["blibbo_skin"])

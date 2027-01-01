@@ -5,7 +5,7 @@
 Departures from the drawing (after the outline checks, so that the drawing can follow):
   - lobes broad, round and cupped like a tulip, each of another length (the two lower ones longest); closed they roll over each other to a clean bud; the green tips are small and round
   - the stiff lashes are a soft fringe: fewer, short, curved backwards along the lobes
-  - the stalk is longer; at rest the flower nods and looks slightly down, when it opens the stalk straightens and lifts the head
+  - the stalk is longer; at rest the flower nods and looks slightly down, when it opens the stalk straightens and lifts the head; shy it bows and turns the bud aside
   - eight short blunt leaf scars, bent down, instead of eleven thorns
   - the five eyes are larger and stand on short stalks around the heart instead of outside at the cup, so that one sees a face from the front; each has a lid
   - the heart is larger and rounder, the ground around it is lit instead of dark
@@ -41,10 +41,11 @@ HEART, CRACK = hexa("B2D262"), hexa("789A3C")  # the light of the drawing, one s
 # Lines of the drawing ----------------------------------------------------------------------------------------------------------
 
 STALK = {"rest": [(0, 0.38, -0.06), (0.05, 0.90, -0.33), (0.05, 1.40, -0.44), (0.01, 1.81, -0.26), (0, 1.90, 0.0)],
-         "curious": [(0, 0.38, -0.08), (0.03, 0.94, -0.26), (0.04, 1.50, -0.34), (0.02, 1.90, -0.20), (0, 2.00, 0.02)],
-         "shy": [(0, 0.38, -0.06), (0.05, 0.80, -0.38), (0.05, 1.32, -0.54), (0.02, 1.74, -0.40), (0, 1.76, -0.12)],
+         "curious": [(0, 0.38, -0.06), (0.03, 0.98, -0.20), (0.04, 1.62, -0.24), (0.02, 2.08, -0.08), (0, 2.20, 0.18)],
+         "shy": [(0, 0.38, -0.06), (-0.10, 0.86, -0.36), (-0.12, 1.36, -0.50), (0.05, 1.68, -0.32), (0.18, 1.54, -0.04)],  # bowed, turned to one side
          "step": [(0, 0.38, -0.06), (0.05, 0.90, -0.30), (0.05, 1.39, -0.39), (0.01, 1.80, -0.20), (0, 1.88, 0.05)]}
-AXIS = {"rest": unit(V(0, 0.03, 1)), "curious": unit(V(0.02, 0.02, 1)), "shy": unit(V(0, -0.34, 1)), "step": unit(V(0, -0.02, 1))}
+AXIS = {"rest": unit(V(0, 0.03, 1)), "curious": unit(V(0.05, 0.10, 1)), "shy": unit(V(0.50, -0.48, 0.75)), "step": unit(V(0, -0.02, 1))}
+ROLL = {"curious": 9}  # the flower tilts its head
 HEAD = V(0, 1.90, 0.04)
 AX = AXIS["rest"]
 
@@ -55,7 +56,7 @@ def frame(axis):
 
 
 X, Y, _ = frame(AX).T
-LONG = (0.95, 0.985, 1.03, 1.01, 0.97)  # how far up the egg each lobe reaches; the two lower ones are the longest
+LONG = (0.965, 1.01, 1.035, 1.03, 1.0)  # how far up the egg each lobe reaches; the two lower ones are the longest
 BROAD = (0.98, 1.0, 1.02, 1.04, 0.98)
 BUILT = 0.0  # the lobes are modelled closed
 OPENS = {"rest": (0.33, 0.41, 0.45, 0.44, 0.41), "curious": (0.90, 0.88, 0.93, 0.90, 0.88), "shy": (0, 0, 0, 0, 0), "step": (0.33, 0.39, 0.43, 0.42, 0.39)}
@@ -86,7 +87,7 @@ def profile(s, op, long):
 
 def half_angle(s, x, i):
     """How far a lobe reaches round the bud, in radians: broad at the belly, a round end."""
-    round_ = np.sqrt(np.clip(1 - (np.clip(s - 0.60, 0, 1) / 0.405) ** 2.8, 0, 1))
+    round_ = np.sqrt(np.clip(1 - (np.clip(s - 0.66, 0, 1) / 0.344) ** 3.2, 0, 1))
     wave = 1 + 0.045 * np.sin(s * 13 + i * 2.3 + np.sign(x)) * np.abs(x)
     return 1.06 * BROAD[i] * round_ * wave * (0.72 + 0.28 * step(s, 0.05, 0.35)) + 0.004
 
@@ -99,7 +100,7 @@ def lobe_at(x, s, inner, i):
     dr, dz = r1 - r0, z1 - z0
     far = np.maximum(np.hypot(dr, dz), 1e-6)
     dr, dz = dr / far, dz / far
-    thick = 0.015 * np.sqrt(np.clip(1 - x * x, 0, 1)) * (1 - 0.5 * s) + 0.004
+    thick = 0.021 * np.sqrt(np.clip(1 - x * x, 0, 1)) * (1 - 0.5 * s) + 0.004
     fold = np.exp(-((x / 0.15) ** 2)) + 0.8 * np.exp(-(((np.abs(x) - 0.42 * np.sin(np.pi * s)) / 0.15) ** 2)) * step(s, 0.15, 0.3)
     layer = 0.044 * x * step(s, 0.0, 0.25)  # one edge lies over its neighbour, the other one under it
     push = np.where(inner > 0.5, -1, 1) * thick + 0.008 * fold * np.sin(np.pi * s) + layer
@@ -284,7 +285,7 @@ def lobes(rig):
         e = lobe_at([0, 0, 0], [0.90, 0.985, 0.86], [0, 0, 0], i)
         d = unit(e[1] - e[0])
         o = unit(np.cross(d, np.cross(AX + ray(turn_of(i)) * 0.8, d)))
-        size = (0.60, 0.46, 0.50, 0.48, 0.46)[i]
+        size = (0.56, 0.38, 0.44, 0.40, 0.38)[i]
         q, _ = loft([e[2] - o * 0.012, e[1] - d * 0.02, e[1] + d * 0.035 * size, e[1] + (d * 0.075 + o * 0.016) * size], A([0.024, 0.060, 0.058, 0.030]) * size, A([0.012, 0.036, 0.042, 0.026]) * size, o, 6, 7, {f"lobe_{i + 1}_tip": 1}, rig, hook_tex, number=i)
         parts.append(q)
         for side in (-1, 1):
@@ -292,7 +293,7 @@ def lobes(rig):
     return parts
 
 
-FRINGE = {-1: ((0.74, 0.86), (0.80,), (0.66, 0.76, 0.87), (0.70, 0.84), (0.78,)), 1: ((0.70, 0.84), (0.74, 0.86), (0.62, 0.73, 0.84), (0.66, 0.76, 0.87), (0.72, 0.85))}
+FRINGE = {-1: ((0.74, 0.86), (0.80,), (0.66, 0.76, 0.87), (0.70, 0.84), (0.78,)), 1: ((0.76, 0.87), (0.74, 0.86), (0.66, 0.77, 0.87), (0.66, 0.76, 0.87), (0.72, 0.85))}
 
 
 def lashes(rig, i, side):
@@ -309,7 +310,7 @@ def lashes(rig, i, side):
         away = unit(away * np.sign(away @ (foot - HEAD - AX * 0.40)))  # to the outer side of the lobe
         long = (0.17, 0.13, 0.19, 0.15)[(j + i) % 4]
         fat = (0.0135, 0.0115, 0.0140)[(j + 2 * i) % 3]
-        curve = lambda q: out * 0.52 * math.sin(1.5 * q) + away * (-0.20 if side > 0 else -0.04) * q - go * (0.25 * q + 0.45 * q * q)
+        curve = lambda q: out * 0.78 * math.sin(1.5 * q) + away * (-0.12 if side > 0 else 0.02) * q - go * (0.05 * q + 0.50 * q * q)
         line_ = [rim - out * 0.006 + away * 0.004] + [rim + curve(q) * long for q in (0.20, 0.42, 0.64, 0.84, 1.0)]
         b = len(v)
         for n, c in enumerate(line_):
@@ -330,6 +331,16 @@ def lashes(rig, i, side):
     return p
 
 
+def lid(rig, bone, *about, **more):
+    """Upper lid: m.visor with a dark rim and one soft change of tone."""
+    p = m.visor(rig, bone, *about, **more)
+    across = more["across"] + 1
+    p["a"] = A([(row, 0, 0, 0) for row in range(len(p["v"]) // across) for _ in range(across)], float)
+    p["tex"] = lid_tex
+    p["lit"] = np.zeros_like(p["lit"])  # no baked shadow: open, the lid lies against the cup and would keep a ragged dark patch
+    return p
+
+
 def eyes(rig):
     """Calm eyes on short stalks around the heart, a lid over the upper third."""
     parts = []
@@ -342,7 +353,7 @@ def eyes(rig):
         ball[0]["room"] = 2.6  # a sharp edge for the pupil
         parts += ball
         parts.append(glint(rig, q, out, bone))
-        parts.append(m.visor(rig, f"lid_{i + 1}", at(q), EYE_R, at(out), 31, 188, PALE * 0.98, INN * 0.62, up=at(Y), across=6, rows=4, bulge=1.16, reach=89))
+        parts.append(lid(rig, f"lid_{i + 1}", at(q), EYE_R, at(out), 31, 188, PALE * 0.98, INN * 0.62, up=at(Y), across=6, rows=4, bulge=1.16, reach=89))
     return parts
 
 
@@ -571,10 +582,14 @@ def lobe_tex(p, n, a):
     for j, (sx_, ss, size) in enumerate(SPOTS):  # painted organs with a dark ring
         cx, cs = sx_ * np.where(i % 2 > 0, -1, 1) + 0.06 * np.sin(i * 7 + j), ss + 0.03 * np.sin(i * 5 + j * 3)
         d = np.hypot((x - cx) * 0.38, (s - cs) * 0.72) / (0.036 * size)
-        field = mix(field, OUT * 0.8, 1 - step(d, 1.15, 1.35))
-        field = mix(field, mix(hexa("F2FFC0"), hexa("D6F088"), step(d, 0.3, 0.9)), 1 - step(d, 0.92, 1.05))
+        field = mix(field, OUT * 0.8, 1 - step(d, 1.10, 1.42))
+        field = mix(field, mix(hexa("F2FFC0"), hexa("D6F088"), step(d, 0.3, 0.9)), 1 - step(d, 0.84, 1.10))
     c = np.where((inner > 0.5)[:, None], field, back_)
     return mix(c, mix(STEM * 0.9, MOSS, 1 - ax), step(s - 0.10 * ax, 0.930, 0.940))
+
+
+def lid_tex(p, n, a):
+    return mix(INN * 0.62, mix(INN * 1.05, PALE * 0.98, step(n[:, 2], -0.5, 0.6)), step(a[:, 0], 1.2, 2.2))
 
 
 def lash_tex(p, n, a):
@@ -624,7 +639,7 @@ def flower(pose, world):
     for j in range(3):
         a, b = (stalk_point("rest", marks[j + 1]) - stalk_point("rest", marks[j]), stalk_point(pose, marks[j + 1]) - stalk_point(pose, marks[j]))
         world[f"neck_{j + 1}"] = between(a, b)
-    top = frame(AXIS[pose]) @ frame(AX).T
+    top = turned(AXIS[pose], ROLL.get(pose, 0)) @ frame(AXIS[pose]) @ frame(AX).T
     world["head"] = top
     for i in range(5):
         ends = [*HINGES, 1.0]
@@ -695,6 +710,7 @@ def write_rig(folder, rig, total, size):
     out = lambda i: unit(eye_out(i))
     table = poses(rig)
     for i in range(5):  # shy: the eyes are closed inside the bud
+        table["curious"][f"lid_{i + 1}"] = m.blink(at(eye_at(i)), at(out(i)), -13, at(Y))  # wide open
         table["shy"][f"lid_{i + 1}"] = m.blink(at(eye_at(i)), at(out(i)), BLINK, at(Y))
     old.update(
         height=HEIGHT, triangles=total, size=size,

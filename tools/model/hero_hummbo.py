@@ -356,7 +356,7 @@ def small_eyes(rig):
     y = np.cross(LOOK, x)
     for dx, dy, r in ((-0.020, 0.150, 0.036), (-0.122, 0.090, 0.031), (0.118, 0.098, 0.030), (-0.125, -0.075, 0.027)):
         q, n = q_.land(head_field, EYE + LOOK * 0.05 + x * dx + y * dy)
-        v, f, sides = [q + n * r * 0.85], [], 7
+        v, f, sides = [q + n * r * 0.85], [], 10
         X = unit(np.cross(n, (0.2, 0.3, 1)))
         Y = np.cross(n, X)
         for high, wide in ((0.60, 0.66), (0.10, 1.0), (-0.30, 0.95)):
@@ -379,9 +379,9 @@ def eyes(rig):
     """Dark ball with lights (skin) and a glowing ring (glow), a lid above, a fixed one below."""
     ball = q_.bead(rig, "head", EYE, EYE_R, LOOK, (0.055, 0.035, 0.030), (0.35, 0.16, 0.06), sides=16, light=(13, 10), end=100)
     upper = m.visor(rig, "lid_l", EYE, EYE_R, LOOK, LID[0], LID[1], HORN, SOOT, across=10, rows=5, tilt=LID[2], bulge=1.075, reach=90)
-    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -130, HORN, SOOT, across=10, rows=2, tilt=LID[2], bulge=1.02, reach=90)
+    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -130, HORN, SOOT, across=10, rows=2, tilt=LID[2], bulge=1.055, reach=90)
     for p in (upper, lower):
-        q_.snug(p, EYE, LOOK, LID[2], r=EYE_R)
+        q_.snug(p, EYE, LOOK, LID[2], least=1.025 if p is upper else 1.045, r=EYE_R)
         p["lit"] = False
         p["a"] = (np.abs(p["c"] - SOOT).sum(axis=1) < 1e-6).astype(float)[:, None]
         p["tex"] = lambda q, n, a: lay(lay(np.tile(DARK * 1.15, (len(q), 1)), HORN * 1.15, step(((q - EYE) / EYE_R)[:, 2], 0.45, 0.55) * 0.9), SOOT, step(a[:, 0], 0.10, 0.25))
@@ -515,7 +515,7 @@ def deepest(data, turns, offset, moves, grow, low):
     out = {}
     for j, w in enumerate(data["w"]):
         name = names[w[0][0] - 1]
-        if name.startswith(("leg", "shin", "wing", "feeler")):
+        if name.startswith(("leg", "shin", "wing", "feeler", "head")):
             d = max(float(deep[j]), 0.05 if hoop[j] else 0)
             if d > 0.01:
                 out[name] = max(out.get(name, 0), round(d, 3))
@@ -525,7 +525,7 @@ def deepest(data, turns, offset, moves, grow, low):
 def build(folder, form=False):
     k.reset()
     rig = m.Rig(BONES)
-    chest = q_.skin(rig, chest_field, 560, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
+    chest = q_.skin(rig, chest_field, 470, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
     head = q_.skin(rig, head_field, 880, head_tex, ((-0.5, -1.05, 1.5), (0.5, -0.1, 2.4)), lambda p: np.maximum(step(0.19 - np.linalg.norm(both(p) - EYE, axis=1), 0, 0.05) * 0.8, step(H[1] - 0.17 - p[:, 2], 0, 0.05) * step(-p[:, 1] - H[2], 0, 0.05) * 0.7), 0.016, lambda v: rig.only(len(v), head=1))
     rings, gaps = drum(rig)
     strips, glow_skin = membrane(rig)
@@ -554,12 +554,16 @@ def build(folder, form=False):
         return out
     poses = {
         "rest": {},
-        "curious": {"body": [9, 0, 0], "head": [-3, 10, 15], "belly_1": [11, 0, 0], "belly_2": [4, 0, 0], **pair(wing_front=(0, 0, -16), wing_hind=(0, 0, -12), leg_front=(14, 0, 0), shin_front=(12, 0, -6), leg_mid=(0, 0, -8), shin_mid=(6, 0, -6), leg_hind=(-6, 0, 0)),
-                    "feeler_l": [-14, 0, -6], "feeler_r": [-4, 0, 14], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -12)},
-        "shy": {"body": [-8, 0, 0], "head": [-16, 0, 0], "belly_1": [14, 0, 0], "belly_2": [6, 0, 0], **pair(wing_front=(0, 52, 30), wing_hind=(0, 34, 22), feeler=(38, 0, 10), leg_front=(4, 0, 0), shin_front=(-4, 0, 6), leg_mid=(0, 0, 2), shin_mid=(4, 0, 10), leg_hind=(-4, 0, 0), shin_hind=(10, 0, 4)), "lid_l": tilt(1, 12), "lid_r": tilt(-1, 12)},
+        "curious": {"body": [17, 0, 0], "head": [0, 10, 16], "belly_1": [6, 0, 0], "belly_2": [4, 0, 0], **pair(wing_front=(0, 0, -30), wing_hind=(0, 0, -16), leg_front=(14, 0, 0), shin_front=(12, 0, -6), leg_mid=(0, 0, -8), shin_mid=(6, 0, -6), leg_hind=(-6, 0, 0)),
+                    "leg_front_l": [40, 0, 0], "shin_front_l": [26, 0, -6], "feeler_l": [-34, 0, -6], "feeler_r": [-14, 0, 20], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -12)},
+        "shy": {"body": [-20, 22, 0], "head": [-10, 16, -7], "belly_1": [20, 0, 0], "belly_2": [6, 0, 0], **pair(wing_front=(0, 58, 40), wing_hind=(0, 36, 26), leg_front=(20, 0, -10), shin_front=(4, 0, 8), leg_mid=(14, 0, -8), shin_mid=(4, 0, 14), leg_hind=(20, 0, 0), shin_hind=(14, 0, 6)), "lid_l": tilt(1, 12), "lid_r": tilt(-1, 12)},
         "step": {"body": [-14, 0, 0], "head": [12, 0, 0], "belly_1": [-12, 0, 0], "belly_2": [-4, 0, 0], **pair(wing_front=(0, 0, 26), wing_hind=(0, 0, -18), feeler=(-16, 0, 0), leg_front=(-4, 0, 0), shin_front=(-6, 0, -6), leg_mid=(-14, 0, 0), shin_mid=(-20, 0, 0), leg_hind=(-10, 0, 0), shin_hind=(-16, 0, 0))}}
+    was = unit(at(0.785, 0.40, 0.25))
+    for s, end in ((1, "l"), (-1, "r")):  # shy: the feelers lie back over the collar
+        a, b = was * (s, 1, 1), unit(at(0.38 * s, -0.12, -0.92))
+        poses["shy"][f"feeler_{end}"] = q_.about(np.cross(a, b), math.degrees(math.acos(a @ b)))
     out = lambda d: (m.TURN @ unit(face_at(0, 0, 1) - face_at(0, 0, 0)) * d * grow).round(3).tolist()
-    moves = {"rest": {}, "curious": {"drum": out(0.07)}, "shy": {"drum": out(-0.055)}, "step": {"drum": out(0.02)}, "drawing": {}}
+    moves = {"rest": {}, "curious": {"drum": out(0.07), "head": [0, 0.05, -0.05]}, "shy": {"drum": out(-0.055), "head": [0, -0.08, 0.10]}, "step": {"drum": out(0.02)}, "drawing": {}}
     poses["drawing"] = {"belly_1": [0, 0, -6], **pair(wing_front=(0, 0, -14), wing_hind=(0, 0, -12))}
     offsets = {p: [0, 0, 0] for p in poses}
     for p in ("curious", "shy", "step"):

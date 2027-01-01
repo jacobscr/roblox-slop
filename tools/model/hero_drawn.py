@@ -296,6 +296,16 @@ def closing(at, out, degrees, names=("lid_l", "lid_r")):
     return {names[0]: m.blink(w, o, degrees), names[1]: m.blink(w * flip, o * flip, degrees)}
 
 
+def droop(at, out, degrees, slant, names=("lid_l", "lid_r")):
+    """Half closed lids whose edge falls outwards by `slant` degrees: a shy, soft look instead of a flat, angry one."""
+    low, o = closing(at, out, degrees, names), unit(out)
+    roll = ink.rot(o, -slant)
+    left = turned(low[names[0]])
+    x = turns(roll @ left)
+    flip = np.diag([-1.0, 1, 1])
+    return {names[0]: x, names[1]: turns(flip @ roll @ left @ flip)}
+
+
 def turns(r):
     """Rotation in the axes of the drawing -> angles for a pose (the drawing looks to +z, Roblox to -z)."""
     flip = np.diag([-1.0, 1, -1])

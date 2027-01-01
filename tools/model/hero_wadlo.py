@@ -3,11 +3,11 @@
 A wader with a boat-shaped trunk, a spoon bill, stiff rudder flaps and feet that are far too big. Common: clean outline, calm planes, no spectacle.
 
 Departs from the drawing on purpose, after the blind test of the outline (01.01.2027: read as an ordinary bird):
-  flaps    stiff oars held about 30 degrees out and back: longer, narrow at the shoulder, broad at the end, a gap to the body
-  bill     spoon 1.5 times as wide and round (0.75 instead of 0.5 studs), narrower neck before it; the bill runs level, the spoon hangs
+  flaps    folded against the flank with a shoulder and real thickness, only the tip stands free
+  bill     spoon 1.25 times as wide and round (0.65 instead of 0.5 studs), narrower neck before it; the bill runs level, the spoon hangs
            about 50 degrees; the halves lie together at the base and open only at the spoon
   trunk    hull: narrower below with a round bottom, wider above; legs about 15 percent slimmer, feet 1.15 times as large and a little further apart
-  neck     longer and thinner (head 0.14 higher, three quarters of the thickness): small head, notch, broad paddle from the front
+  neck     longer and thinner (head 0.21 higher, three quarters of the thickness): small head, notch, broad paddle from the front
   tail     fan 1.2 times as long, steeper and wider, it shows above the back from the front
 """
 import json
@@ -28,7 +28,7 @@ A = np.array
 ID, HEIGHT = "wadlo", 1.8
 BACK, BELLY, CAP, FOOT = (hexa(c) for c in ("527086", "DDD2B3", "334754", "E08A36"))  # a touch lighter than on the sheet: the light of the game swallows dark blue
 PALE = hexa("F0E8CE")
-HEAD = V(0, 1.66, 0.58)
+HEAD = V(0, 1.73, 0.58)
 BILL = HEAD + V(0, -0.02, 0.12)
 EYE, LOOK, R = HEAD + V(0.158, 0.035, 0.085), unit(V(0.9, 0.08, 0.42)), 0.074
 HIP, KNEE, ANKLE = V(0.22, 0.76, -0.06), V(0.325, 0.50, 0.08), V(0.36, 0.15, -0.08)
@@ -40,11 +40,12 @@ w3 = lambda p: tuple(float(x) for x in world(A(p, float)))
 limb = lambda a, b, r0, r1: (w3(a), w3(b), r0, r1)
 BONES = [
     ("body", None, V(0, 0.95, -0.18), "trunk, all weight hangs here", [limb((0, 0.92, -0.6), (0, 0.9, 0.2), 0.3, 0.32)]),
-    ("neck", "body", V(0, 1.08, 0.26), "swings the spoon to and fro", [limb((0, 1.24, 0.48), (0, 1.43, 0.5), 0.12, 0.12)]),
-    ("head", "neck", V(0, 1.56, 0.46), "nods, turns", [limb(HEAD, HEAD + V(0, 0, 0.1), 0.19, 0.17)]),
+    ("neck", "body", V(0, 1.08, 0.26), "swings the spoon to and fro", [limb((0, 1.24, 0.48), (0, 1.50, 0.5), 0.12, 0.12)]),
+    ("head", "neck", V(0, 1.63, 0.46), "nods, turns", [limb(HEAD, HEAD + V(0, 0, 0.1), 0.19, 0.17)]),
     ("jaw", "head", BILL + V(0, -0.045, 0.0), "lower half of the spoon claps"),
     ("lid_l", "head", EYE, "blink"), ("lid_r", "head", EYE * (-1, 1, 1), "blink"),
     ("tail", "body", V(0, 1.0, -0.68), "fan of the tail"),
+    ("crest", "head", HEAD + V(0, 0.13, -0.07), "feathers on the head: up when curious, flat when shy"),
 ]
 for side, sg in (("l", 1), ("r", -1)):
     f = A((sg, 1, 1))
@@ -71,7 +72,7 @@ def body_form():
     """(trunk with neck and head, legs)"""
     b = ink.Blob(0.14)
     b.chain([(0, 0.98, -0.66), (0, 0.90, -0.34), (0, 0.88, 0.06), (0, 1.00, 0.34)], [0.16, 0.34, 0.37, 0.25])
-    b.chain([(0, 1.02, 0.34), (0, 1.24, 0.49), (0, 1.46, 0.50), HEAD], [0.23, 0.128, 0.104, 0.185], k=0.07)
+    b.chain([(0, 1.02, 0.34), (0, 1.24, 0.49), (0, 1.53, 0.50), HEAD], [0.23, 0.128, 0.104, 0.185], k=0.07)
     b.ell(HEAD + V(0, 0.01, 0.0), (0.195, 0.185, 0.22), k=0.06)
     b.ell(HEAD + V(0.10, -0.06, 0.06), (0.10, 0.085, 0.13), k=0.05, both=True)  # cheeks: here the bill is anchored
     b.ell(FLAP + V(0.0, -0.01, -0.03), (0.085, 0.09, 0.14), k=0.07, both=True)  # shoulders of the flaps
@@ -159,11 +160,13 @@ def body_tex(p, n, a):
     dark = lay(dark, CAP * 0.72, step(-long, 0.25, 0.4) * 0.5)
     c = lay(c, dark, cap)
     # legs: cream thighs, orange from the knee, rows of scutes in front
-    leg = step(s_[:, 0], 0.14, 0.2) * step(0.64 - y, 0.0, 0.05)
-    border = KNEE[1] + 0.055 + 0.045 * np.sin(np.arctan2(s_[:, 0] - KNEE[0], z - KNEE[2]) * 5) + 0.01 * jag - y
-    c = lay(c, FOOT, step(border, -0.006, 0.006) * step(s_[:, 0], 0.1, 0.16))
-    c = lay(c, scaled(s_, n, y * 15.5 + 0.8 * (z - KNEE[2])), step(border, 0.0, 0.01) * step(s_[:, 0], 0.1, 0.16))
-    c = lay(c, FOOT * 0.55, h.line(border, 0.010) * step(s_[:, 0], 0.1, 0.16) * 0.7)
+    around = np.arctan2(s_[:, 0] - KNEE[0], z - KNEE[2])
+    leg = LEG.d(q) < TRUNK.d(keel(q)[0]) + 0.01
+    tips = np.abs((around * 1.15 + 0.35 * np.sin(around * 2 + 1)) % 1 - 0.5) * 2  # feathers of uneven breadth and length run out over the knee
+    border = KNEE[1] + 0.035 + (0.022 + 0.014 * np.sin(around * 3.1 + 0.7)) * tips**2 + 0.005 * jag - y
+    c = lay(c, FOOT, step(border, -0.010, 0.010) * leg)
+    c = lay(c, scaled(s_, n, y * 15.5 + 0.8 * (z - KNEE[2])), step(border, 0.0, 0.01) * leg)
+    c = lay(c, FOOT * 0.55, h.line(border, 0.007) * leg * 0.25)
     # ring around the eye
     far = np.linalg.norm(s_ - EYE, axis=1)
     c = lay(c, CAP * 0.55, (1 - step(far, R * 1.25, R * 1.36)) * 0.9)
@@ -204,8 +207,8 @@ def bill_tex(p, n, a):
     t, x, y, _ = a.T
     c = np.tile(CAP, (len(p), 1))
     c = lay(c, CAP * 1.4, step(0.34 - np.abs(x), 0.0, 0.05) * step(n[:, 2], 0.4, 0.5) * 0.55)
-    c = lay(c, CAP * 0.75, step(-np.sin(x * 26 + h.noise(p, 6, 3)), 0.55, 0.85) * 0.35)
-    rim = np.abs(x) - (0.80 + 0.28 * (1 - step(t, 0.16, 0.42))) * np.sqrt(np.clip(1 - (np.clip(t - 0.72, 0, 1) / 0.215) ** 2, 0, 1)) + 0.05 * np.sin(t * 31) * step(t, 0.5, 0.7)
+    c = lay(c, CAP * 0.75, step(-np.sin(x * 26), 0.55, 0.85) * step(0.88 - t, 0, 0.1) * 0.30)
+    rim = np.abs(x) - (0.80 + 0.28 * (1 - step(t, 0.16, 0.42))) * np.sqrt(np.clip(1 - (np.clip(t - 0.72, 0, 1) / 0.215) ** 2, 0, 1))
     signal = np.maximum(step(rim, -0.012, 0.012), step(t, 0.915, 0.925)) * step(t, 0.20, 0.22)
     orange = np.tile(FOOT, (len(p), 1))
     orange = lay(orange, hexa("F4B36A"), step(n[:, 2], 0.45, 0.6) * 0.6)
@@ -235,7 +238,7 @@ def flap_tex(p, n, a):
     c = lay(c, BACK * 1.34, step(x + 0.5 * t + 0.25 * wave, 0.52, 0.60) * 0.55)
     c = lay(c, BACK * 0.80, step(-x - 0.3 * t + 0.25 * wave, 0.42, 0.50) * 0.6)
     for at in RIBS:
-        c = lay(c, CAP, h.line(x - at, 0.045) * step(t, 0.16, 0.24) * step(y, 0.0, 0.1) * 0.9)
+        c = lay(c, CAP, h.line(x - at, 0.045) * step(t, 0.24, 0.42) * step(y, 0.0, 0.1) * 0.9)
     tip = step(t - 0.845 - 0.035 * np.cos(x * 8.5), -0.008, 0.008)
     c = lay(c, CAP * (0.95 + 0.1 * wave[:, None]), tip)
     c = lay(c, BACK * 1.45, h.line(t - 0.825 - 0.035 * np.cos(x * 8.5), 0.014) * 0.7)
@@ -259,7 +262,14 @@ def claw_tex(p, n, a):
 # Parts -------------------------------------------------------------------------------------------------------------------------
 
 DIP = ((0, 0, 0), (0, 0.012, 0.23), (0, -0.045, 0.47), (0, -0.215, 0.68), (0, -0.450, 0.83))  # the bill runs level, the spoon at its end hangs: from the front one sees its face
-SPOON = {0: 0.100, 0.13: 0.080, 0.26: 0.068, 0.38: 0.072, 0.48: 0.120, 0.57: 0.210, 0.65: 0.304, 0.74: 0.368, 0.83: 0.380, 0.90: 0.339, 0.955: 0.246, 0.987: 0.141, 1: 0.062}  # half width along the bill
+SPOON = {0: 0.100, 0.13: 0.080, 0.26: 0.068, 0.38: 0.072, 0.48: 0.112, 0.57: 0.186, 0.65: 0.266, 0.74: 0.323, 0.83: 0.334, 0.90: 0.299, 0.955: 0.232, 0.987: 0.168, 1: 0.110}  # half width along the bill
+_at = np.array([0, 0.13, 0.26, 0.38, 0.47, 0.54, 0.60, 0.66, 0.72, 0.78, 0.84, 0.885, 0.925, 0.955, 0.98, 1])
+_t = np.array(list(SPOON))
+_w, _s = np.array(list(SPOON.values())), np.gradient(np.array(list(SPOON.values())), _t)
+_i = np.clip(np.searchsorted(_t, _at, side="right") - 1, 0, len(_t) - 2)
+_h = _t[_i + 1] - _t[_i]
+_u = (_at - _t[_i]) / _h
+SPOON = dict(zip(_at.tolist(), ((2 * _u**3 - 3 * _u**2 + 1) * _w[_i] + (_u**3 - 2 * _u**2 + _u) * _h * _s[_i] + (3 * _u**2 - 2 * _u**3) * _w[_i + 1] + (_u**3 - _u**2) * _h * _s[_i + 1]).tolist()))  # a round curve through these widths
 RIBS = (-0.48, 0.02, 0.50)
 UPPER = [(1, 0), (0.80, 0.50), (0.52, 0.80), (0.24, 0.90), (0, 1.12), (-0.24, 0.90), (-0.52, 0.80), (-0.80, 0.50), (-1, 0), (-0.62, -0.18), (0, -0.05), (0.62, -0.18)]
 LOWER = [(1, 0.55), (0.66, 0.10), (0, 0.0), (-0.66, 0.10), (-1, 0.55), (-0.86, -0.30), (-0.45, -0.85), (0, -1.0), (0.45, -0.85), (0.86, -0.30)]
@@ -287,15 +297,15 @@ def sole_detail(q):
 
 def hang(v):
     """The rims of the spoon hang a little, so that it has a face from the front."""
-    return v - V(0, 1, 0) * (0.030 * np.clip(np.abs(v[:, :1]) / 0.38, 0, 1.1) ** 2)
+    return v - V(0, 1, 0) * (0.030 * np.clip(np.abs(v[:, :1]) / 0.334, 0, 1.1) ** 2)
 
 
 def bill(rig):
     o, f, dn = BILL, V(0, 0, 1), V(0, -0.055, 0)
     up = d.loft(rig, "head", [o + V(*q) for q in DIP], SPOON, {0: 0.085, 0.27: 0.052, 0.5: 0.044, 0.75: 0.046, 0.95: 0.030, 1: 0.016},
-                bill_tex, n=list(SPOON), sec=UPPER, sharp=48, room=1.5, ends=(0.35, 1.6), bend=hang)
+                bill_tex, n=list(SPOON), sec=UPPER, sharp=48, room=1.5, ends=(0.35, 0.5), bend=hang)
     low = d.loft(rig, "jaw", [o + V(*q) * V(1, 1, 0.965) + dn * g for q, g in zip(DIP, (0.55, 0.46, 0.66, 1.20, 1.70))], {t: w * 0.87 for t, w in SPOON.items()}, {0: 0.05, 0.3: 0.030, 0.75: 0.034, 0.95: 0.024, 1: 0.014},
-                 jaw_tex, n=list(SPOON), sec=LOWER, sharp=48, room=1.3, ends=(0.35, 1.6), bend=hang)
+                 jaw_tex, n=list(SPOON), sec=LOWER, sharp=48, room=1.3, ends=(0.35, 0.5), bend=hang)
     at = o + f * 0.27
     holes = [d.spot(rig, "head", [up], at + V(x, 0.3, 0), (0, -1, 0), unit(f + V(x * 2, 0, 0)), 0.036, 0.0105, hexa("10161B")) for x in (0.030, -0.030)]
     return named("bill", [up, low, *holes])
@@ -314,7 +324,7 @@ def crest(rig):
     for i, (dx, long) in enumerate(((-0.05, 0.20), (0.01, 0.27), (0.06, 0.18))):
         p = HEAD + V(dx, 0.13, -0.10)
         line = [p, p + V(dx * 0.6 + 0.02, 0.05, -long * 0.6), p + V(dx * 1.2 + 0.05, 0.03 + 0.03 * i, -long * 1.2)]
-        out.append(d.loft(rig, "head", line, [0.038, 0.046, 0.003], [0.026, 0.022, 0.003], fan_tex, n=5, sec=LEAFY, number=i * 0.7, sharp=30, ends=(0.3, 0.5)))
+        out.append(d.loft(rig, "crest", line, [0.038, 0.046, 0.003], [0.026, 0.022, 0.003], fan_tex, n=5, sec=LEAFY, number=i * 0.7, sharp=30, ends=(0.3, 0.5)))
     return named("crest", out)
 
 
@@ -332,8 +342,13 @@ def tail(rig):
 
 def flaps(rig):
     r0 = FLAP
-    pts = [r0 - V(0.03, 0, 0), r0 + V(0.13, -0.01, -0.17), r0 + V(0.28, -0.07, -0.43), r0 + V(0.41, -0.15, -0.72), r0 + V(0.47, -0.21, -0.92)]
-    one = d.loft(rig, "flap_l", pts, {0: 0.085, 0.14: 0.074, 0.28: 0.082, 0.42: 0.115, 0.56: 0.165, 0.70: 0.212, 0.81: 0.234, 0.90: 0.218, 0.955: 0.172, 0.988: 0.108, 1: 0.050}, [0.060, 0.042, 0.036, 0.030, 0.018], flap_tex, n=(0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.81, 0.90, 0.955, 0.988, 1), sec=FLAPS, up=V(0.9, 0.25, 0.45), sharp=50, room=1.15, ends=(0.35, 2.2))
+    pts = [r0 + V(0.02, 0, 0.05), V(0.415, 1.035, -0.02), V(0.462, 0.985, -0.30), V(0.475, 0.925, -0.60), V(0.515, 0.875, -0.86)]  # lies on the flank, the tip stands free
+
+    def smooth(t, sec):  # the ribs rise only behind the shoulder
+        plain = np.stack([sec[:, 0], np.where(sec[:, 1] < 0, -1, 1) * 0.72 * np.sqrt(np.clip(1 - sec[:, 0] ** 2, 0, 1))], axis=1)
+        keep = float(step(A([t]), 0.16, 0.50)[0])
+        return sec * keep + plain * (1 - keep)
+    one = d.loft(rig, "flap_l", pts, {0: 0.095, 0.14: 0.130, 0.28: 0.160, 0.42: 0.182, 0.56: 0.196, 0.70: 0.198, 0.81: 0.184, 0.90: 0.152, 0.955: 0.112, 0.988: 0.070, 1: 0.035}, [0.070, 0.066, 0.056, 0.042, 0.022], flap_tex, n=(0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.81, 0.90, 0.955, 0.988, 1), sec=FLAPS, flare=smooth, up=V(1, 0.30, 0.10), sharp=50, room=1.15, ends=(0.35, 2.2))
     return named("flaps", [one, h.mirror(one, rig)])
 
 
@@ -347,7 +362,7 @@ def feet(rig):
             row = []
             for u in np.linspace(0, 1, 6):
                 edge = 1.0 - 0.17 * math.sin(math.pi * u)
-                row.append(ANKLE + hub + (a + (b - a) * u - hub) * v * edge + V(0, -0.016 * math.sin(math.pi * u) * v, 0))
+                row.append(ANKLE + hub + (a + (b - a) * u - hub) * v * edge + V(0, -0.016 * math.sin(math.pi * u) * v + 0.045 * math.sin(math.pi * v), 0))
             grid.append(row)
         one.append(d.plate(rig, foot_weights("l"), grid, 0.022, web_tex, sharp=60))
     for _, _, t in TOES:
@@ -361,6 +376,13 @@ def build(folder, paint):
     k.reset()
     rig = m.Rig([(n, up, w3(at), why, *limbs) for n, up, at, why, *limbs in BONES])
     body = d.skinned(rig, body_field, 2500, body_tex, ((-0.8, 0.0, -1.1), (0.8, 1.9, 1.1)), body_detail, cell=0.026, soft=0.085, room=lambda q: np.where(q[:, 1] > 1.3, 1.5, 0.95))
+    q = back(body["v"])  # the feathered thigh goes with the leg
+    for side, sg in (("l", 1), ("r", -1)):
+        mine = step(0.82 - q[:, 1], 0.0, 0.16) * step(q[:, 0] * sg, 0.07, 0.17) * step(TRUNK.d(keel(q)[0]) - LEG.d(q), -0.05, 0.02)
+        trunk_, thigh = rig.names.index("body"), rig.names.index(f"thigh_{side}")
+        give = body["w"][:, trunk_] * mine
+        body["w"][:, trunk_] -= give
+        body["w"][:, thigh] += give
     parts = [*named("body", body), *bill(rig), *eyes(rig), *crest(rig), *tail(rig), *flaps(rig), *feet(rig)]
     d.finish(ID, folder, rig, parts, None, HEIGHT, paint)
 
@@ -379,18 +401,21 @@ def sided(table):
     return out
 
 
+wide = lambda by: d.closing(EYE, LOOK, -by)
 POSES = {
-    "rest": {"neck": [0, 4, 0], "head": [2, 13, 4]},
-    "curious": sided({"body": [5, 0, 0], "neck": [-6, 0, 0], "head": [2, 16, 15], "jaw": [-9, 0, 0], "tail": [-12, 0, 0], "flap_": [0, -14, -20], "thigh_": [-5, 0, 0]}),
-    "shy": {**sided({"body": [-4, 0, 0], "neck": [34, 30, 0], "head": [-34, 92, 0], "tail": [16, 0, 0], "thigh_": [34, 0, 0], "shank_": [-62, 0, 0], "foot_": [32, 0, 0]}), "flap_l": [0, 25, 0], "flap_r": [0, -25, 0]},
-    "step": {"body": [0, 0, 3], "neck": [-4, 0, -2], "head": [3, -8, 0], "jaw": [-2, 0, 0], "thigh_l": [64, 0, 0], "shank_l": [-18, 0, 0], "foot_l": [-40, 0, 0], "toes_l": [-18, 0, 0], "thigh_r": [-10, 0, 0], "shank_r": [4, 0, 0],
-             "foot_r": [6, 0, -3], "flap_l": [0, -10, -16], "flap_r": [0, 10, 26], "tail": [-6, 0, 0]},
+    "rest": {"neck": [0, 3, 0], "head": [2, 9, 3]},
+    "curious": {**sided({"body": [-9, 0, 0], "neck": [-7, -4, 0], "head": [17, 12, 15], "jaw": [-8, 0, 0], "tail": [-26, 0, 0], "crest": [-48, 0, 0], "flap_": [0, -12, -6], "thigh_l": [9, 0, 0]}),
+                "thigh_r": [84, 0, 0], "shank_r": [-70, 0, 0], "foot_r": [-8, 0, 0], "toes_r": [-20, 0, 0], **wide(9)},
+    "shy": {**sided({"body": [0, -24, 0], "neck": [50, 26, 0], "head": [-50, 74, 0], "tail": [34, 0, 0], "crest": [16, 0, 0], "thigh_": [42, 0, 0], "shank_": [-88, 0, 0], "foot_": [46, 0, 0]}), "flap_l": [0, 2, 0], "flap_r": [0, -2, 0], **d.droop(EYE, LOOK, 24, 32)},
+    "step": {"body": [0, 0, 3], "neck": [-4, 0, -2], "head": [3, -8, 0], "jaw": [-2, 0, 0], "thigh_l": [56, 0, 0], "shank_l": [-26, 0, 0], "foot_l": [-24, 0, 0], "toes_l": [-18, 0, 0], "thigh_r": [-10, 0, 0], "shank_r": [4, 0, 0],
+             "foot_r": [6, 0, -3], "flap_l": [0, -8, -4], "flap_r": [0, 8, 4], "tail": [-6, 0, 0]},
 }
+MOVES = {"curious": {"head": [0, 0.07, -0.02]}, "shy": {"head": [0, -0.15, 0.02]}}
 DRAWN = {"head": [0, -14, 0], "thigh_l": [57, 0, 0], "shank_l": [-36, 0, 0], "foot_l": [-51, 0, 0]}
 
 
 def rig_of(folder):
-    d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, POSES, {}, d.closing(EYE, LOOK, 98), ("foot_l", "foot_r", "toes_l", "toes_r"), extra={"drawn": DRAWN}, on={"drawn": ("foot_r", "toes_r"), "step": ("foot_r", "toes_r")})
+    d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, POSES, MOVES, d.closing(EYE, LOOK, 98), ("foot_l", "foot_r", "toes_l", "toes_r"), extra={"drawn": DRAWN}, on={"drawn": ("foot_r", "toes_r"), "step": ("foot_r", "toes_r"), "curious": ("foot_l", "toes_l")})
 
 
 if __name__ == "__main__":

@@ -416,7 +416,7 @@ def build(folder, form=False):
     for i, end in enumerate("lrb"):
         pts = A(LEG[i][3:])
         low, high = pts.min(axis=0) - 0.14, pts.max(axis=0) + (0.14, 0.14, 0.16)
-        parts += [leg_tube(rig, i, end), q_.skin(rig, foot_field(i), 400, leg_tex(i), (tuple(low), tuple(high)), lambda p: step(0.09 - p[:, 2], 0, 0.03) * 0.6, 0.010, lambda v, end=end: rig.only(len(v), **{f"foot_{end}": 1}), even=False)]
+        parts += [leg_tube(rig, i, end), q_.skin(rig, foot_field(i), 480, leg_tex(i), (tuple(low), tuple(high)), lambda p: step(0.09 - p[:, 2], 0, 0.03) * 0.6, 0.010, lambda v, end=end: rig.only(len(v), **{f"foot_{end}": 1}), even=False)]
     parts += [lobe(rig, i) for i in range(7)] + snout(rig) + eye(rig, 1, "l") + eye(rig, -1, "r")
     all_ = h.whole(parts)
     uv, colors = q_.bake(all_, 256 if form else 1024, folder / "blumsy_skin.png", 0.35, 0.8, {2: (1, 0, 0), 3: (1, 0, -1), 4: (-1, 0, 0), 5: (-1, 0, -1), 6: (0, 1, 0), 7: (0, 1, -1)})
@@ -432,11 +432,12 @@ def build(folder, form=False):
     roll = lambda *a: {f"trunk_{i + 1}": list(q) for i, q in enumerate(a)}
     poses = {
         "rest": {},
-        "curious": {"body": [5, 0, 0], "head": [2, 10, 9], **fold((-12, -14, -10, -16, -10, -14, -12)), **roll((26, 4, 0), (24, 0, 0), (26, 0, 0), (18, 0, 0), (-20, 0, 0)), "eye_l": [-10, 0, 0], "eye_r": [-16, 0, 6], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -8)},
-        "shy": {"body": [-6, 0, 0], "head": [-8, 0, 0], **fold((34, 44, 44, 38, 34, 32, 34)), "lid_l": tilt(1, -4), "lid_r": tilt(-1, -4)},
+        "curious": {"body": [14, 0, 0], "head": [2, 10, 15], **fold((-12, -14, -10, -16, -10, -14, -12)), **roll((26, 4, 0), (24, 0, 0), (26, 0, 0), (18, 0, 0), (-20, 0, 0)), "eye_l": [-10, 0, 0], "eye_r": [-16, 0, 6], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -8)},
+        "shy": {"body": [-8, 16, 0], "head": [-10, 20, -6], **fold((34, 44, 44, 38, 34, 32, 34)), "lid_l": tilt(1, -4), "lid_r": tilt(-1, -4)},
         "step": {"body": [-5, 0, -6], "head": [6, -4, 7], **fold((6, -4, 4, -8, 4, -4, 6)), **roll((8, 10, 0), (10, 0, 8), (8, 0, 0), (4, 0, 0), (0, 0, 0)), "eye_l": [5, 0, -4], "eye_r": [5, 0, -4], "thigh_l": [26, 0, 0], "shin_l": [34, 0, 0], "foot_l": [-62, 0, 0]}}
-    offsets = {"rest": [0, 0, 0], "curious": [0, 0.02, -0.03], "shy": [0, -0.16, 0.05], "step": [0.05, -0.03, -0.14], "drawing": [0, 0, 0]}
+    offsets = {"rest": [0, 0, 0], "curious": [0, 0.07, -0.18], "shy": [0, -0.36, 0.10], "step": [0.05, -0.03, -0.14], "drawing": [0, 0, 0]}
     moves = {p: {} for p in offsets}
+    moves["curious"]["head"], moves["shy"]["head"] = [0, 0.04, -0.07], [0, -0.03, 0.10]
     for s, end in ((1, "l"), (-1, "r")):  # the stalks slide into the head
         a, e, _ = eye_places(s)
         goal, root = N(s * 0.096, 0.120, 0.225), a + (e - a) * 0.12
@@ -452,7 +453,7 @@ def build(folder, form=False):
     poses["shy"].update(tuck(data, rig, poses["shy"], offsets["shy"], moves["shy"], grow, curl))
     names = {end: (f"thigh_{end}", f"shin_{end}", f"foot_{end}") for end in "lrb"}
     for pose in ("curious", "shy"):
-        poses[pose] = q_.plant(data, poses[pose], offsets[pose], moves[pose], [names[e] for e in "lrb"])
+        poses[pose] = q_.plant(data, poses[pose], offsets[pose], moves[pose], [names["l"] if pose == "shy" else (*names["l"], (0, 0.30, -0.22), (12, 0, 0)), names["r"], names["b"]])
     poses["step"] = q_.plant(data, poses["step"], offsets["step"], {}, [names["r"], names["b"]])
     poses["drawing"] = q_.plant(data, {}, [0, 0, 0], {}, [
         (*names["l"], rb(0.34 - 0.603, 0.66 - 0.52, 0.44 - 0.188) * grow, between((0.11, -0.47, 0.06), (-0.44, -0.34, 0.18))),
