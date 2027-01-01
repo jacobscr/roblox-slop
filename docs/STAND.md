@@ -3,7 +3,7 @@
 Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.3, Nacharbeit nach der dritten Prüfung; Weltraum-Modelle begonnen).
 
 ## Letzte Speicherung
-- **Version 176** (01.01.2027): Nacharbeit unten. Direkt davor: Spieltest 83 von 83, Flug 13 von 13, 13 von 13 Katapulten, 166 Wege ohne Hängenbleiben.
+- **Version 176** (01.01.2027): Nacharbeit unten. Direkt davor: Spieltest 83 von 83, Flug 13 von 13, 13 von 13 Katapulten, alle 166 Wege kamen an, fünf davon nur mit Sprüngen (cave_20 in der Blue Grotto, way_01, way_09, way_13, way_17 zurück). Offen: Randprüfung edge_2 und edge_6 nach der Testkorrektur noch nicht wiederholt. Vor dem Speichern drei alte Kopien von `ServerStorage.StarPalsWorld` (je 30 Bauskripte) entfernt, nur auf fremde Ordner geprüft, nicht Skript für Skript verglichen; sie liegen noch in Version 150.
 - **Version 150** (01.01.2027): alle fünf Viertel der neuen Bubble Meadow. Großer Spieltest 83 von 83 direkt davor. Rückweg: Version 136 (nur Dorf), 100 (alte Wiese).
 
 ## Nacharbeit nach der dritten Prüfung (01.01.2027)
