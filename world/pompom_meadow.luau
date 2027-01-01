@@ -129,8 +129,20 @@ end
 hold(205, -236, 34) -- the falls keep their steps
 hold(205, -186, 34)
 
+-- Broken off the land, only to be seen: x, z, radius, height
+local STACKS = {
+	{ x = 322, z = -310, radius = 21, top = 2 },
+	{ x = -316, z = -304, radius = 25, top = 18 },
+	{ x = -338, z = -256, radius = 12, top = -16 },
+	{ x = 324, z = 300, radius = 23, top = 4 },
+	{ x = 290, z = 336, radius = 13, top = -22 },
+	{ x = -318, z = 316, radius = 24, top = 12 },
+	{ x = -342, z = 58, radius = 14, top = -14 },
+	{ x = 340, z = 126, radius = 13, top = -8 },
+	{ x = 40, z = 342, radius = 14, top = -18 },
+}
 local bare: Relief3.Spec = {
-	base = 1, discY = Plan.DISC_Y, seed = 11, border = Plan.BORDER, ragged = true, nature = { keep = keep, swell = 8, after = channel }, shapes = shapes,
+	base = 1, discY = Plan.DISC_Y, seed = 11, border = Plan.BORDER, ragged = true, stacks = STACKS, nature = { keep = keep, swell = 8, after = channel }, shapes = shapes,
 }
 Site.ways = Ground.ways(function(x, z)
 	return (Relief3.heightAt(bare, x, z))
@@ -325,6 +337,7 @@ function Site.backdrop(context: any)
 	end
 	for turn = 0, 3 do
 		far("cloud_sea", CFrame.new(origin + v3(0, Site.CLOUD_SEA, 0)) * CFrame.Angles(0, math.rad(90 * turn), 0), 1)
+		far("cloud_far", CFrame.new(origin + v3(0, Site.CLOUD_SEA, 0)) * CFrame.Angles(0, math.rad(90 * turn), 0), 1)
 	end
 	for _, one in Site.banks do
 		far(one[1], CFrame.new(origin + v3(one[2], one[3], one[4])) * CFrame.Angles(0, math.rad(one[5]), 0), one[6])

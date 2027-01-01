@@ -229,6 +229,28 @@ def cloud_sea(folder):
     sheet(folder, "cloud_sea", np.stack([x, h, z], -1), colors, normals)
 
 
+def cloud_far(folder):
+    """A quarter of the sea beyond cloud_sea, coarse: long swells in the haze that bend down at the end, so no rim shows."""
+    turns, rings = 30, 15
+    rng = np.random.default_rng(5)
+    near, far = np.array([226, 233, 239.0]), np.array([176, 202, 214.0])  # as cloud_sea ends, then into the air
+    spots = [(math.cos(k) * r, math.sin(k) * r, rng.uniform(95, 190), rng.uniform(16, 34)) for r in (1080, 1260, 1480, 1740) for k in rng.uniform(0.12, math.pi / 2 - 0.12, 5)]
+    a = np.linspace(0, math.pi / 2, turns + 1)
+    r = 850 + 1180 * np.linspace(0, 1, rings + 1) ** 1.15
+    rr, aa = np.meshgrid(r, a, indexing="ij")
+
+    def height(x, z):
+        far, turn = np.hypot(x, z), np.arctan2(z, x)
+        return -12 + 20 * smooth(850, 1060, far) + 5 * np.sin(turn * 8 + far / 90) + heaps(x, z, spots, 6.0) - 150 * smooth(1350, 2030, far) ** 2
+
+    x, z = np.cos(aa) * rr, np.sin(aa) * rr
+    x[:, -1], z[:, 0] = 0, 0
+    h = height(x, z)
+    normals = np.stack([-(height(x + 12, z) - height(x - 12, z)) / 24, np.ones_like(h), -(height(x, z + 12) - height(x, z - 12)) / 24], -1)
+    normals /= np.linalg.norm(normals, axis=-1)[..., None]
+    sheet(folder, "cloud_far", np.stack([x, h, z], -1), near + (far - near) * smooth(950, 1800, rr)[..., None], normals)
+
+
 def sheet(folder, name, points, colors, normals, closed=False):
     rows, wide = points.shape[:2]
     at = lambda i, k: i * wide + (k % wide if closed else k)
@@ -279,6 +301,7 @@ def cloud_bank(folder, name, seed):
 
 MAKE = {
     "cloud_sea": cloud_sea,
+    "cloud_far": cloud_far,
     "far_range_a": lambda f: far_range(f, "far_range_a", 2.3, [(-70, 0, 190, 78, 56, 1.3), (40, -10, 126, 100, 52, 2.0), (150, 12, 84, 62, 46, 2.6), (-172, 14, 78, 50, 42, 2.2)]),
     "far_range_b": lambda f: far_range(f, "far_range_b", 17.9, [(20, 0, 112, 120, 58, 3.4), (-122, -8, 168, 44, 40, 1.8), (132, 10, 66, 76, 48, 3.0)]),
     "cloud_bank_a": lambda f: cloud_bank(f, "cloud_bank_a", 3),

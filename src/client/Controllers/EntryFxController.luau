@@ -1,8 +1,8 @@
 --!strict
--- The way through the clouds: glow and streaks around the ship, clouds that rush in and close, and a cloud deck that
--- hangs above a landing site until the site is really there. Built from parts, frames and one ColorCorrection, no images.
+-- The way through the clouds: heat at the nose, streaks, vapour that rushes in and closes, and a cloud deck that
+-- hangs above a landing site until the site is really there. Vapour is particles: half clear meshes look like glass.
 -- The clouds stay closed until open() is called, so nobody ever sees an empty world. FlightController decides when.
--- With less motion (settings.calm) it is only a soft white fade: no streaks, no rushing puffs, no glow.
+-- With less motion (settings.calm) it is only a soft white fade: no streaks, no rushing vapour, no glow.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,16 +19,18 @@ local Stock = require(script.Parent.Parent.Util.Stock)
 
 export type Direction = "down" | "up"
 
-local PUFFS = 14
+local VAPOUR = 46 -- particles per second in front of the camera, at full strength
 local STREAKS = 16
-local PUFF_NEAR, PUFF_FAR = 10, 130
+local VAPOUR_FAR = 120
 local STREAK_FAR = 90
 local DECK_PUFFS = 34
 local DECK_RADIUS = 760
-local DECK_OPEN = 0.5 -- transparency of the puffs once the site is there
-local DECK_FADE = 0.8
+local DECK_FADE = 0.28 -- gone at once; the vapour covers it
+local DECK_VAPOUR = 1.5 -- seconds
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local HIDDEN = CFrame.new(0, 12000, 0) -- pooled parts wait here; far above everything
 local WHITE = Color3.fromRGB(255, 252, 255)
+local CLOUD = Color3.fromRGB(205, 215, 224) -- the closed view; pure white blinds
 local HOT = Color3.fromRGB(255, 176, 120)
 local COOL = Color3.fromRGB(150, 200, 255)
 local GUI_ORDER = 8 -- below the HUD, so buttons and texts stay readable
@@ -41,16 +43,17 @@ type Run = {
 	calm: boolean,
 	covered: boolean,
 }
-type Deck = { model: Folder, plate: BasePart, puffs: { BasePart }, height: number, transparency: number, target: number }
+type Deck = { model: Folder, plate: BasePart, puffs: { BasePart }, transparency: number, target: number }
 
 local EntryFxController = {}
 
 local started = false
 local run: Run? = nil
 local deck: Deck? = nil
-local puffs: { Puff } = {}
+local vapour: BasePart? = nil
+local vapourLeft = 0 -- seconds of vapour after the deck has opened
 local streaks: { Puff } = {}
-local shell: BasePart? = nil
+local heat: BasePart? = nil
 local correction: ColorCorrectionEffect? = nil
 local gui: ScreenGui? = nil
 local white: Frame? = nil
@@ -89,6 +92,64 @@ local function cloudPart(name: string, index: number): BasePart
 	return part
 end
 
+-- An invisible part with one emitter on its front.
+local function carrier(name: string, size: Vector3, look: (ParticleEmitter) -> ()): BasePart
+	local part = Fx.egg(name, size, WHITE, Enum.Material.SmoothPlastic)
+	part.Transparency = 1
+	part.CFrame = HIDDEN
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Name = "Emitter"
+	emitter.Enabled = false
+	emitter.Texture = SMOKE
+	emitter.Shape = Enum.ParticleEmitterShape.Box
+	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	look(emitter)
+	emitter.Parent = part
+	part.Parent = Fx.folder()
+	return part
+end
+
+-- Comes towards the camera and is gone before it gets there.
+local function vapourLook(emitter: ParticleEmitter)
+	emitter.EmissionDirection = Enum.NormalId.Back
+	emitter.LockedToPart = true
+	emitter.Lifetime = NumberRange.new(1, 1.35)
+	emitter.Speed = NumberRange.new(70, 84)
+	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 30), NumberSequenceKeypoint.new(1, 52) })
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.3, 0.45),
+		NumberSequenceKeypoint.new(0.75, 0.6),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Color = ColorSequence.new(CLOUD)
+	emitter.LightInfluence = 0.4
+	emitter.Rotation = NumberRange.new(0, 360)
+	emitter.RotSpeed = NumberRange.new(-20, 20)
+end
+
+-- Hot air that tears off at the nose.
+local function heatLook(emitter: ParticleEmitter)
+	emitter.EmissionDirection = Enum.NormalId.Back
+	emitter.LockedToPart = true
+	emitter.Lifetime = NumberRange.new(0.16, 0.28)
+	emitter.Speed = NumberRange.new(40, 62)
+	emitter.SpreadAngle = Vector2.new(16, 10)
+	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 4) })
+	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	emitter.LightEmission = 0.9
+	emitter.LightInfluence = 0
+	emitter.Rotation = NumberRange.new(0, 360)
+end
+
+local function emit(part: BasePart?, rate: number)
+	local emitter = if part then part:FindFirstChildOfClass("ParticleEmitter") else nil
+	if emitter then
+		emitter.Enabled = rate > 0.5
+		emitter.Rate = rate
+	end
+end
+
 local function build()
 	if gui then
 		return
@@ -110,7 +171,7 @@ local function build()
 	cover.Name = "Clouds"
 	cover.BorderSizePixel = 0
 	cover.Size = UDim2.fromScale(1, 1)
-	cover.BackgroundColor3 = WHITE
+	cover.BackgroundColor3 = CLOUD
 	cover.BackgroundTransparency = 1
 	cover.ZIndex = 2
 	cover.Parent = screen
@@ -118,13 +179,7 @@ local function build()
 	screen.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 	gui = screen
 
-	for index = 1, PUFFS do
-		local part = cloudPart("EntryPuff", index)
-		part.CFrame = HIDDEN
-		part.Parent = Fx.folder()
-		local angle = index * 2.4
-		puffs[index] = { part = part, x = math.cos(angle), y = math.sin(angle), z = index / PUFFS, size = rng:NextNumber(26, 44) }
-	end
+	vapour = carrier("EntryVapour", Vector3.new(150, 84, 1), vapourLook)
 	for index = 1, STREAKS do
 		local part = Fx.egg("EntryStreak", Vector3.new(0.25, 0.25, 14), HOT, Enum.Material.Neon)
 		part.CFrame = HIDDEN
@@ -132,11 +187,7 @@ local function build()
 		local angle = index * 2.4
 		streaks[index] = { part = part, x = math.cos(angle), y = math.sin(angle), z = index / STREAKS, size = rng:NextNumber(5, 13) }
 	end
-	local ball = Fx.egg("EntryShell", Vector3.new(16, 14, 22), HOT, Enum.Material.Neon)
-	ball.Transparency = 1
-	ball.CFrame = HIDDEN
-	ball.Parent = Fx.folder()
-	shell = ball
+	heat = carrier("EntryHeat", Vector3.new(7, 2, 1), heatLook)
 
 	-- On the camera: Lighting belongs to LightingController.
 	local color = Instance.new("ColorCorrectionEffect")
@@ -146,14 +197,10 @@ local function build()
 end
 
 local function hideParts()
-	for _, item in puffs do
-		item.part.CFrame = HIDDEN
-	end
+	emit(vapour, 0)
+	emit(heat, 0)
 	for _, item in streaks do
 		item.part.CFrame = HIDDEN
-	end
-	if shell then
-		shell.CFrame = HIDDEN
 	end
 end
 
@@ -165,7 +212,7 @@ local function drawRun(current: Run, deltaTime: number)
 	local camera = workspace.CurrentCamera
 	local tone = if current.direction == "down" then HOT else COOL
 	if white then
-		-- The frame alone closes the view; the puffs only make it look like clouds.
+		-- The frame alone closes the view; the vapour only makes it look like clouds.
 		white.BackgroundTransparency = 1 - look.cloud
 	end
 	for _, edge in edges do
@@ -183,18 +230,10 @@ local function drawRun(current: Run, deltaTime: number)
 	end
 	if camera and not current.calm then
 		local view = camera.CFrame
-		local closing = math.clamp(look.cloud + look.glow * 0.4, 0, 1)
-		for _, item in puffs do
-			item.z -= deltaTime * 1.7
-			if item.z <= 0 then
-				item.z += 1
-			end
-			local away = PUFF_NEAR + (PUFF_FAR - PUFF_NEAR) * item.z
-			local spread = 8 + away * 0.45
-			item.part.Size = Vector3.new(item.size * 1.6, item.size * 0.6, item.size)
-			item.part.Transparency = 1 - closing * 0.75
-			item.part.CFrame = CFrame.new((view * CFrame.new(item.x * spread, item.y * spread, -away)).Position)
+		if vapour then
+			vapour.CFrame = view * CFrame.new(0, 0, -VAPOUR_FAR)
 		end
+		emit(vapour, VAPOUR * math.clamp(look.cloud + look.glow * 0.4, 0, 1))
 		for _, item in streaks do
 			item.z -= deltaTime * 3.2
 			if item.z <= 0 then
@@ -225,12 +264,7 @@ local function drawDeck(current: Deck, deltaTime: number)
 	for _, part in current.puffs do
 		part.Transparency = clear
 	end
-	-- The plate has to be gone early: a half open flat disc looks like glass.
-	current.plate.Transparency = math.clamp(clear * 2.5, 0, 1)
-	local camera = workspace.CurrentCamera
-	if camera and camera.CFrame.Position.Y < current.height - 40 and current.target > 0 then
-		current.target = 1 -- from below the sky is free
-	end
+	current.plate.Transparency = clear
 	if current.target >= 1 and clear > 0.985 then
 		current.model:Destroy()
 		deck = nil
@@ -244,7 +278,15 @@ local function onFrame(deltaTime: number)
 	if deck then
 		drawDeck(deck, deltaTime)
 	end
-	if run == nil and deck == nil and frameConnection then
+	if run == nil and vapourLeft > 0 then
+		vapourLeft = math.max(0, vapourLeft - deltaTime)
+		local camera = workspace.CurrentCamera
+		if vapour and camera then
+			vapour.CFrame = camera.CFrame * CFrame.new(0, 0, -VAPOUR_FAR)
+		end
+		emit(vapour, VAPOUR * 0.8 * vapourLeft / DECK_VAPOUR)
+	end
+	if run == nil and deck == nil and vapourLeft <= 0 and frameConnection then
 		frameConnection:Disconnect()
 		frameConnection = nil
 	end
@@ -296,16 +338,19 @@ function EntryFxController.getShake(): number
 	return FlightSim.entryLook(current.elapsed, current.openedAt, current.calm).shake
 end
 
--- A glowing shell around the nose, placed every frame by whoever knows the ship. glow follows the run.
+-- Heat at the nose, placed every frame by whoever knows the ship. The glow follows the run.
 function EntryFxController.wrap(hull: CFrame)
-	local part, current = shell, run
+	local part, current = heat, run
 	if part == nil or current == nil or current.calm then
 		return
 	end
 	local look = FlightSim.entryLook(current.elapsed, current.openedAt, current.calm)
-	part.Color = if current.direction == "down" then HOT else COOL
-	part.Transparency = 1 - look.glow * (1 - look.cloud) * 0.16
-	part.CFrame = hull * CFrame.new(0, 0, -4)
+	local emitter = part:FindFirstChildOfClass("ParticleEmitter")
+	if emitter then
+		emitter.Color = ColorSequence.new(if current.direction == "down" then HOT else COOL)
+	end
+	part.CFrame = hull * CFrame.new(0, 0, -8)
+	emit(part, 70 * look.glow * (1 - look.cloud))
 end
 
 -- Clouds above a site. Closed (opaque, with a plate) until setDeckReady.
@@ -333,13 +378,16 @@ function EntryFxController.showDeck(origin: Vector3)
 		list[index] = puff
 	end
 	folder.Parent = Fx.folder()
-	deck = { model = folder, plate = plate, puffs = list, height = height, transparency = 0, target = 0 }
+	deck = { model = folder, plate = plate, puffs = list, transparency = 0, target = 0 }
 	wake()
 end
 
 function EntryFxController.setDeckReady()
 	if deck and deck.target == 0 then
-		deck.target = DECK_OPEN
+		deck.target = 1
+		if not Motion.isReduced() then
+			vapourLeft = DECK_VAPOUR
+		end
 	end
 end
 

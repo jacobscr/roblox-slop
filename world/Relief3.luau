@@ -54,7 +54,8 @@ export type BorderPoint = { x: number, z: number, kind: string, top: number }
 -- the drawn shapes.
 -- `swell` = height of wide waves in the open land, `after` = the shape before which all bumps come (default: the first way).
 export type Nature = { keep: { { x: number, z: number, radius: number } }, swell: number?, after: any }
-export type Spec = { base: number, discY: number, seed: number, shapes: { Shape }, border: { BorderPoint }, ragged: boolean?, nature: Nature? }
+export type Spec = { base: number, discY: number, seed: number, shapes: { Shape }, border: { BorderPoint }, ragged: boolean?, stacks: { Stack }?, nature: Nature? }
+export type Stack = { x: number, z: number, radius: number, top: number } -- rock that broke off and stands alone in the clouds
 
 -- Rock that hangs in the air. With `parts` it is built from parts and stampSolids leaves it out. `top` and the points are heights of the walkable surface.
 export type Solid =
@@ -279,7 +280,9 @@ function Relief3.bent(spec: Spec, kind: string, x: number, z: number): (number, 
 end
 
 -- Height of the ground and distance outside the border (0 inside). The border part is the one of Kit.heightAt.
-function Relief3.heightAt(spec: Spec, x: number, z: number): (number, number)
+-- With `ragged` also, outside: studs to the broken edge (negative = still rock) and the height of the land up there, for
+-- a wall with real overhangs (Highland.build).
+function Relief3.heightAt(spec: Spec, x: number, z: number): (number, number, number?, number?)
 	local height = spec.base
 	local nature = spec.nature
 	local bendX, bendZ, soft, open = 0, 0, 0, 0
@@ -324,8 +327,17 @@ function Relief3.heightAt(spec: Spec, x: number, z: number): (number, number)
 	height += sum / weights * smoothstep(0, 20, outside)
 	height += math.noise(x / 22, z / 22, spec.seed) * 4 * smoothstep(6, 16, outside)
 	if spec.ragged then -- seen from above no straight edge: tongues and bays, and nothing below them but cloud
-		local bay = wave(x, z, 58, spec.seed + 51) * 15 + wave(x, z, 21, spec.seed + 52) * 6
-		height += (spec.discY - 60 - height) * smoothstep(23 + bay, 42 + bay, outside)
+		local reach = math.clamp(30 + wave(x, z, 64, spec.seed + 51) * 46 + wave(x, z, 21, spec.seed + 52) * 9, 5, 52)
+		local edge, top = outside - reach, height
+		for _, stack in spec.stacks or {} do
+			local dx, dz = x - stack.x, z - stack.z
+			local away = math.sqrt(dx * dx + dz * dz) - stack.radius * (1 + wave(x, z, 15, spec.seed + 53) * 0.5)
+			if away < edge then
+				edge, top = away, stack.top + wave(x, z, 12, spec.seed + 54) * 4 + math.min(-away, 10) * 0.4
+			end
+		end
+		height = top + (spec.discY - 60 - top) * smoothstep(-8, 9, edge)
+		return height, outside, edge, top
 	else
 		height += (spec.discY - 4 - height) * smoothstep(26, 46, outside)
 	end

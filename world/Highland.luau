@@ -11,6 +11,7 @@ local Highland = {}
 
 local VOXEL, STRIPE, HALF_ROCK = 4, 20, 2 -- the rendered surface lies two studs outside the written one
 local LAYER = 13 -- studs per rock layer
+local BED = 21 -- the same in the outer wall, which is only seen from afar
 local CAVE_SHELL = 9
 
 export type Reach = { from: number, to: number, level: number }
@@ -18,7 +19,7 @@ export type River = { points: { Vector3 }, width: number, reaches: { Reach } } -
 export type Water = (x: number, z: number, ground: number) -> number? -- surface over this column, nil = dry
 export type Spec = {
 	half: number, bottom: number, top: number, seed: number,
-	height: (x: number, z: number) -> (number, number),
+	height: (x: number, z: number) -> (number, number, number?, number?), -- ground, studs outside the border, and there: studs to the broken edge, land above it
 	water: Water,
 	solids: ((x: number, z: number) -> ((y: number) -> (number, string))?)?,
 	caves: { Kit.Cave },
@@ -138,12 +139,15 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 
 	-- Heights of all columns first (one row more on every side for the slope).
 	local heights: { { number } } = table.create(sizeX + 2)
+	local rims: { { number } } = table.create(sizeX + 2) -- studs to the broken edge of the land
 	for i = 0, sizeX + 1 do
-		local row = table.create(sizeX + 2, 0)
+		local row, rim = table.create(sizeX + 2, 0), table.create(sizeX + 2, -99)
 		for k = 0, sizeX + 1 do
-			row[k + 1] = spec.height(-half + (i - 0.5) * VOXEL, -half + (k - 0.5) * VOXEL)
+			local h, _, edge, top = spec.height(-half + (i - 0.5) * VOXEL, -half + (k - 0.5) * VOXEL)
+			row[k + 1] = if top then top else h
+			rim[k + 1] = edge or -99
 		end
-		heights[i + 1] = row
+		heights[i + 1], rims[i + 1] = row, rim
 		if i % 12 == 0 then
 			task.wait()
 		end
@@ -156,7 +160,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 			for k = 1, STRIPE do
 				local row = stripe * STRIPE + k
 				local z = -half + (row - 0.5) * VOXEL
-				local h = heights[i + 1][row + 1]
+				local h, rim = heights[i + 1][row + 1], rims[i + 1][row + 1]
 				local gx = (heights[i + 2][row + 1] - heights[i][row + 1]) / (2 * VOXEL)
 				local gz = (heights[i + 1][row + 2] - heights[i + 1][row]) / (2 * VOXEL)
 				local slope = math.sqrt(gx * gx + gz * gz)
@@ -232,6 +236,17 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 						if y < h - 4 or cover == "slope" then
 							local stripes = noise((y + tilt) / 6.5, seed, x / 160)
 							name = if shelf then (if wild > 0.35 then "dry" else "moss") elseif stripes > 0.12 or crack > 3 then "band" else "slope"
+						end
+					end
+					if fill > 0 and rim > -30 then -- the outer wall: thick beds that stand out, soft ones that fall back, deep clefts
+						local down = h - y
+						local part = (y + tilt * 1.6) / BED % 1
+						local bed = (if part < 0.6 then 7 elseif part < 0.7 then 7 - (part - 0.6) * 170 else -10 + (part - 0.7) * 57) + noise(0.5, math.floor((y + tilt * 1.6) / BED) * 0.37, seed + 9) * 9
+						local cleft = math.max(0, 1 - math.abs(noise(x / 30, z / 30, seed + 7)) * 7) * 13
+						local wall = rim - bed * smooth(0, 9, down) + cleft * smooth(4, 20, down) + math.clamp(down * 0.1, 0, 14) + noise(x / 11, y / 9, z / 11 + seed) * 4
+						fill = math.min(fill, math.clamp(0.5 - wall / VOXEL, 0, 1))
+						if down > 3 and wall > -12 then
+							name = if part > 0.5 and part < 0.66 and down < 70 and wild > -0.1 then "moss" elseif part > 0.64 or cleft > 6 then "band" else "slope"
 						end
 					end
 					if column then

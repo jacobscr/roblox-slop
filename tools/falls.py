@@ -113,8 +113,8 @@ class Fall:
         seed = rng.uniform(0, 20)
         grid = []
         if first == 0:  # the stream that runs to the lip
-            for back in (7, 3.5, 1.2):
-                grid.append([(self.point(start - back, u + k * wide * 0.62, 0.12 - abs(k) * 0.2), mix(DEEP, MID, 0.2 + 0.1 * back)) for k in (-1, -0.5, 0, 0.5, 1)])
+            for back, y in ((1.8, -0.9), (0.7, 0.06)):  # comes up out of the river: a flat piece on the water shows as a plate
+                grid.append([(self.point(start - back, u + k * wide * 0.56, y - abs(k) * 0.2), mix(DEEP, MID, 0.25)) for k in (-1, -0.5, 0, 0.5, 1)])
         for n, (y, out, white) in enumerate(rows):
             t = n / (len(rows) - 1)
             if t < first - 0.001 or t > last + 0.001:
