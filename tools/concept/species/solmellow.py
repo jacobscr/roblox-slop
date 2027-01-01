@@ -1,13 +1,18 @@
 from ink import *
 
 INFO = dict(
-    name="Solmellow", rarity="legendär", kind="Schweber, Langarm mit Wärmekragen · 4,2 × 3,4 × 2,2 Studs", dark=True,
+    name="Solmellow", rarity="legendär", kind="Schweber, Langarm mit Wärmekragen", dark=True,
     air=("#7a4c3c", "#3a2b3a", "#14131f"), float=0.9, night=0.35,
     labels=dict(fur="Fell", ray="Strahlen", tip="Strahlenspitzen", skin="Gesicht, Hände", glow="Glut, Adern (Signal)"),
     profile=["Ein schwebender Verwandter des Faultiers ohne Beine, dessen Kragen aus elf dicken Hautstrahlen tagsüber Sonne sammelt.",
              "Die warme Luft unter dem Kragen trägt ihn, der Körper läuft nach unten in einen Fellschweif aus, die Arme sind länger als der ganze Rumpf.",
              "Nichts an ihm ist hastig, und doch wird es still, wenn er kommt: Steine werden warm, die Luft flimmert."],
     mark="Ein Kranz aus elf rissigen Glutstrahlen, und in der offenen Brust brennt hinter Rippen aus Horn eine kleine Sonne.",
+    motion=[("Elf Strahlen", "Atmen einzeln nacheinander: auf beim Einatmen, zu beim Ausatmen."),
+            ("Arme: Schulter und Ellbogen", "Hängen und schwingen nach, breiten sich aus, wenn es neugierig wird."),
+            ("Hornrippen", "Öffnen sich bei Zutrauen und geben die Sonne frei, bei Scheu schließen sie.")],
+    fit=(1, 3.4), sizes=[("Rumpf ohne Fell", "body"), ("Kopf", "face"), ("Kragen", "collar"), ("Strahl, oben", "ray0"), ("Arm ohne Hand", "arm1"), ("Hand", "hand1"), ("Sonne in der Brust", "ember")],
+    catch=dict(cover="geroell", text="Man sieht es nicht. Zwischen den Felsen glüht es, die Luft flimmert und kleine Steine steigen auf.", hidden=True, heat=True, at=0.5, gap=0.5),
     hero=dict(yaw=27, pitch=-7, eye=11), headroom=300, floor=190)
 
 
@@ -33,14 +38,14 @@ def build(pose):
         out = P.full("fur")
         d = np.linalg.norm((P.p - C) / V(1, 1.12, 1), axis=1)
         return P.pick(out, d < 0.37 + 0.05 * (noise(P.p, 12) - 0.5), "skin")
-    a.add(body, trunk, rough=0.22, grain=(14, 4, 14))
+    a.add(body, trunk, name="body", rough=0.22, grain=(14, 4, 14))
 
     # The ember and the horn ribs that guard it.
     def ember(P):
         out = P.full("glow")
         f1, f2, _ = cells(P.rest, 2.6)
         return P.pick(out, (f2 - f1 < 0.10) & (P.rest[:, 2] < 0.75), "ray")
-    a.add(ball(C - V(0, 0, 0.02), 0.235), ember)
+    a.add(ball(C - V(0, 0, 0.02), 0.235), ember, name="ember")
     for s in (-1, 1):
         for k, (y, L) in enumerate(((0.21, 0.27), (0.07, 0.25 if s < 0 else 0.17), (-0.07, 0.27), (-0.20, 0.25))):
             p = C + V(s * 0.37, y * 1.2 + 0.04, -0.08)
@@ -98,7 +103,7 @@ def build(pose):
         P.pick(out, (((x - 0.058) / 0.030) ** 2 + ((y + 0.075) / 0.020) ** 2 < 1) & (z > 0.36), "ink")
         mouth = np.abs(y + 0.222 + 1.2 * x * x) < 0.0085
         return P.pick(out, mouth & (z > 0.20) & (x < 0.19), "ink")
-    a.add(h.mesh(0.022), face, rough=0.12, grain=(12, 5, 12), gloss=0.2)
+    a.add(h.mesh(0.022), face, name="face", rough=0.12, grain=(12, 5, 12), gloss=0.2)
     for s in (-1, 1):
         R = look((s * 0.42, 0.0, 0.9))
         a.add(ball(H + V(s * 0.172, 0.030, 0.268), 0.082, R), eye_level("glow", 0.20), gloss=0)

@@ -51,3 +51,6 @@ Die IDs im Code bleiben, geändert würden nur die Anzeigenamen in `Config/Gear`
 - Spitze Nase und Flossen machen aus einer Zusatzrakete ein Geschoss. Deshalb stumpfe Kappen ohne Flossen.
 - Eine große Platte hinter den Einzelteilen verschluckt den Umriss (Carousel Pack). Rückenplatten schmal halten.
 - Das Wohnrad reicht bis knapp über den Boden. Vergrößern geht nur, wenn die Mitte mit nach oben wandert.
+
+## Tiere
+Die Blätter der Tiere (10 Arten von Bubble Meadow, Razkorn, `sammelblatt.png`) und alle Texte dazu stehen in `TIERE.md`. Maße und Formen je Art in `tools/concept/species/<id>.py`.

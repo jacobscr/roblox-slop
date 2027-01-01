@@ -407,6 +407,19 @@ def tufts(p, n, flow, length, width, lift=0.35, droop=0.0, thick=0.25, seed=0, s
     return out
 
 
+def lid(c, r, R, tilt=35, open_=0.35, thick=1.13):
+    """Skin over the top of an eyeball. open_ = height of the edge (-1..1 of the radius), tilt in degrees forward."""
+    Q = R @ rot((1, 0, 0), -tilt)
+
+    def fn(u, v):
+        a, b = u * 2 * np.pi, v * math.acos(open_)
+        return np.stack([np.sin(b) * np.sin(a), np.cos(b), np.sin(b) * np.cos(a)], -1) * r * thick
+    m = skin(fn, 40, 12, closed=True)
+    m.v = m.v @ Q.T + np.asarray(c)
+    m.n = unit(m.v - np.asarray(c))
+    return m
+
+
 def eye_level(name="eye", size=0.26, rim=0.30):
     """Calm grazer: coloured iris, level rounded pupil."""
     def f(P):
@@ -421,7 +434,7 @@ def eye_level(name="eye", size=0.26, rim=0.30):
 def eye_bead(P):
     """Dark wet bead with one dull light edge."""
     x, y, z = P.rest.T
-    return P.pick(P.full("ink"), (x + 0.28) ** 2 / 2 + (y - 0.48) ** 2 < 0.022, "shine")
+    return P.pick(P.full("ink"), (x + 0.30) ** 2 / 2 + (y - 0.26) ** 2 < 0.020, "shine")
 
 
 # The animal ----------------------------------------------------------------
@@ -435,12 +448,12 @@ class Animal:
     def i(self, name):
         return self.names.index(name)
 
-    def add(self, mesh, paint, group=None, rough=0.0, gloss=0.0, grain=(6, 6, 6), line=True):
+    def add(self, mesh, paint, group=None, rough=0.0, gloss=0.0, grain=(6, 6, 6), line=True, name=None):
         """paint: colour name, or a function(P) -> array of names/indices. P has .p .rest .n .u .v .tag .back"""
         ms = mesh if isinstance(mesh, list) else [mesh]
         for k, m in enumerate(ms):
             g = len(self.parts) if group is None else group
-            self.parts.append(dict(mesh=m, paint=paint, group=(hash(g) & 0xFFFFF) + 1, rough=rough, gloss=gloss, grain=grain, line=line))
+            self.parts.append(dict(name=name or str(group), mesh=m, paint=paint, group=(hash(g) & 0xFFFFF) + 1, rough=rough, gloss=gloss, grain=grain, line=line))
         return self
 
     def both(self, mesh, paint, **k):
@@ -453,12 +466,18 @@ class Animal:
         self.lamps.append((V(*p), reach, power))
         return self
 
+    def size(self, name):
+        """Width, height, length of everything drawn under one name."""
+        pre = {"bud": "lobe", "collar": "ray", "crown": "col"}.get(name)
+        v = np.concatenate([q["mesh"].v for q in self.parts if (q["name"].startswith(pre) if pre else q["name"] == name)])
+        return v.max(0) - v.min(0)
+
     def scaled(self, k):
         for q in self.parts:
             q["mesh"].v = q["mesh"].v * k
         self.lamps = [(p * k, r * k, w) for p, r, w in self.lamps]
         self.motes = [(p * k, r * k) for p, r in self.motes]
-        self.k = k
+        self.k = getattr(self, "k", 1.0) * k
         return self
 
     def bounds(self):
@@ -742,7 +761,7 @@ class Drawing:
                 hot = cv2.erode(g.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=2 * self.ss).astype(bool)
                 if halo:
                     out.append(f'<path fill="{a.glow}" opacity=".55" filter="url(#glowbig)" d="{d}"/><path fill="{a.glow}" opacity=".8" filter="url(#glowsmall)" d="{d}"/>')
-                out.append(f'<path fill="{a.glow}" d="{d}"/><path fill="{hexa(lerp(glow, np.ones(3), .62))}" d="{trace(hot & ~self.inner)}"/>')
+                out.append(f'<path fill="{a.glow}" d="{d}"/><path fill="{hexa(lerp(glow, rgb(getattr(a, "hotc", "#fffaf0")), getattr(a, "hot", .62)))}" d="{trace(hot & ~self.inner)}"/>')
         out.append(f'<path fill="{ink}" fill-rule="evenodd" d="{trace(self.outline)}"/>')
         return f'<g id="{ident}">' + "".join(out).replace('<path fill=', '<path fill-rule="evenodd" fill=').replace('fill-rule="evenodd" d=', 'd=') + "</g>"
 

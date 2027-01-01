@@ -1,0 +1,133 @@
+# Vorlagen für die Aliens: Bubble Meadow und Razkorn
+
+Ablauf und Maßstäbe: [heldenstuecke.md](../stil/heldenstuecke.md). Arten: [kreaturen.md](../stil/kreaturen.md). Alle auf einen Blick: [sammelblatt.png](sammelblatt.png).
+
+Diese Datei wird erzeugt (`tools/concept/readme.py`), nicht von Hand ändern. Die Texte stehen in `tools/concept/species/<id>.py`.
+
+**Wie die Blätter entstehen:** Jedes Tier ist einmal räumlich beschrieben, in Studs, vorn ist +z. Daraus werden alle Ansichten, der Umriss und die Maße gezeichnet.
+Darum passen vorn, Seite, hinten und schräg genau zusammen. Die Beschreibung ist Zeichenhilfe und keine Spielgeometrie (zu viele Dreiecke, Teile stecken ineinander).
+
+**Maße:** gemessen an der stehenden Zeichnung, Zeilen mit „ca.“ sind geschätzt, weil das Teil mit dem Rumpf verschmolzen ist. Die Höhe entspricht `look.scale` im Spiel.
+Ausnahme Glubbin: auf 4,0 Studs Länge gezeichnet, dabei 2,0 statt 2,3 hoch. Breite und Länge weichen bei einigen Arten von kreaturen.md ab, es gilt das Blatt.
+
+**Merkmal, das hängen bleibt,** haben nur die Arten ab „selten“ (Jacob, 01.01.2027, 17:41).
+
+**Razkorn:** Bubble Meadow hat kein eigenes mythisches Tier. Razkorn lebt in Pink Dunes und ist das erste der drei mythischen.
+
+Neu zeichnen: `python tools/concept/sheet.py tuftle`, Sammelblatt: `python tools/concept/overview.py`. Braucht numpy, numba, scikit-image, opencv-python-headless und Playwright für das PNG.
+
+## Tuftle (`tuftle`), gewöhnlich
+![Tuftle](tuftle.png)
+
+Ein Weidegänger des Hochlands, der unter seinen langen Borsten aussieht wie ein Grasbüschel. Der Rücken ist höher als der Kopf, die Borsten fallen vom Scheitel breit nach beiden Seiten, vorn schaut nur die stumpfe Schaufellippe heraus. Er rupft Gras, zwei Schritte, Pause, und vergisst beim Kauen, dass er sich verstecken wollte.
+
+- **Beim Fang:** Ein Grasbüschel, das kaut. Zuerst rupft nur die rosa Lippe, dann hebt sich der Kopf aus dem hohen Gras.
+- **Bewegung:** *Borstenmatte, links und rechts:* Dreht am Scheitel: liegt beim Grasen, stellt sich bei Warnung halb auf. *Lippe:* Tastet nach vorn und rupft, sie allein macht das Tier neugierig. *Kopf am Hals:* Kommt unter den Borsten hervor oder zieht sich ganz darunter.
+- **Maße (Breite × Höhe × Länge):** 1,7 × 1,8 × 2,8 Studs
+- **Farben:** `#6B7A3C` Borsten · `#A8AE62` Borstenspitzen · `#5B4936` Haut, Beine · `#C08A97` Lippe (Signal) · `#D9A441` Auge
+
+## Blibbo (`blibbo`), gewöhnlich
+![Blibbo](blibbo.png)
+
+Ein zweibeiniger Springer vom Ufer, ohne Arme, mit langen gefalteten Hinterbeinen und kurzem Stützschwanz. Unter dem breiten Maul sitzt ein dehnbarer Kehlsack, aufgeblasen fast so groß wie der Körper. Er wartet lange, springt dann weit und flach, und manchmal erschrickt er vor der eigenen Blase und schaut ihr nach.
+
+- **Beim Fang:** Zwei Augenhöcker über dem Halm, dann bläht sich zwischen den Stängeln der türkise Sack.
+- **Bewegung:** *Kehlsack:* Wächst und pulsiert bei Neugier, fällt bei Scheu zusammen, blitzt bei Warnung. *Ober- und Unterschenkel:* Falten sich in der Pause ganz zusammen und strecken sich beim Sprung. *Augenhöcker:* Sinken beim Blinzeln in den Kopf, blicken sonst einzeln umher.
+- **Maße (Breite × Höhe × Länge):** 1,4 × 1,7 × 2,1 Studs
+- **Farben:** `#3E7A6E` Rücken · `#C6CFA6` Bauch · `#25493F` Flecken, Zehen · `#5CCFC4` Kehlsack (Signal)
+
+## Wadlo (`wadlo`), gewöhnlich
+![Wadlo](wadlo.png)
+
+Ein Watläufer aus dem Flachwasser mit bootsförmigem Rumpf, Löffelschnabel und steifen Ruderlappen statt Flügeln. Seine Schwimmfüße sind ihm sichtbar zu groß, darum hebt er bei jedem Schritt das Knie bis an den Bauch. Er schwenkt den Löffel links und rechts durch Pfützen, siebt Kleintiere heraus und kommt trotz der Füße überall hin.
+
+- **Beim Fang:** Steht bis zum Bauch im Flachwasser, der Löffel zieht Ringe. Der Kopf mit dem Schopf ragt neben dem Schilf heraus.
+- **Bewegung:** *Hals und Löffel:* Schwenkt flach links und rechts, der Unterschnabel klappert leise. *Bein an der Hüfte:* Knie bis an den Bauch, der Fuß klappt beim Aufsetzen platt auf. *Hautlappen:* Rudern beim Gleichgewicht, bei Scheu verschwindet der Löffel darunter.
+- **Maße (Breite × Höhe × Länge):** 1,4 × 1,8 × 2,7 Studs
+- **Farben:** `#4A6678` Rücken · `#D6CBAC` Bauch · `#2C3D49` Kappe, Schwanz · `#DE8A3A` Füße, Löffel (Signal)
+
+## Blumsy (`blumsy`), ungewöhnlich
+![Blumsy](blumsy.png)
+
+Ein kleiner Körper hoch oben auf drei zu langen Beinen, um den Hals ein Fächer aus sieben Hautlappen wie ein Blütenkranz. Der Fächer lockt Bestäuber an, von denen es mit dem langen Rüssel lebt, zwei kurze Stielaugen schauen darüber. Es setzt immer nur ein Bein um, verheddert sich dabei und steht danach betont gerade.
+
+- **Beim Fang:** Eine Blüte zu viel im Feld. Erst wenn sie sich dreht und zwei Stielaugen darüber auftauchen, ist es ein Tier.
+- **Bewegung:** *Drei Beine mit je zwei Gelenken:* Immer nur ein Bein in der Luft, ein weiter Ausfallschritt fängt den Sturz ab. *Sieben Fächerlappen:* Öffnen sich zu dir, bei Scheu klappen sie als Tüte über den Kopf. *Rüssel:* Tastet, rollt sich ein und richtet umgeknickte Blumen wieder auf.
+- **Maße (Breite × Höhe × Länge):** 1,5 × 2,1 × 1,8 Studs
+- **Farben:** `#8A9468` Körper · `#E0AE3C` Fächer · `#8C5A22` Adern, Rand · `#8E3F73` Rüsselspitze (Signal)
+
+## Lillop (`lillop`), ungewöhnlich
+![Lillop](lillop.png)
+
+Ein flacher Wasserkrabbler, der seinen lebenden Rückenschild wie ein schiefes Seerosenblatt über sich trägt. Der Schild hat Blattadern, einen hochgebogenen Rand und hinten eine Kerbe, durch die das Atemrohr ragt, darunter sitzen vier Augen in einer Reihe. Es rudert in ruhigen Zügen und lässt kleine Tiere mitfahren, dann fährt es vorsichtiger.
+
+- **Beim Fang:** Ein Seerosenblatt treibt gegen den Wind. Der Rand hebt sich, darunter glänzt eine Reihe dunkler Augen.
+- **Bewegung:** *Schild am hinteren Gelenk:* Kippt wie ein Deckel hoch, bis man die Augenreihe sieht, klappt bei Scheu flach auf den Boden. *Vier Ruderbeine:* Ziehen paarweise durch, treiben dann. An Land hüpft es mit allen vieren zugleich. *Atemrohr:* Dreht sich und bleibt als Letztes draußen.
+- **Maße (Breite × Höhe × Länge):** 2,6 × 2,0 × 2,6 Studs
+- **Farben:** `#2F664C` Schild · `#93A65A` Schildrand, Adern · `#7A5A4A` Körper · `#B8486A` Unterseite (Signal)
+
+## Hummbo (`hummbo`), selten
+![Hummbo](hummbo.png)
+
+Ein schwerer Käferverwandter mit vier schmalen Flügeln und sechs Beinen, die er im Flug einfach hängen lässt. Unter dem kleinen Kopf hängt ein hohler Trommelbauch, zwischen den Panzerringen spannt sich Haut, die beim Summen schwingt. Er sackt nach jedem Ton etwas ab, fliegt in Bögen von Blüte zu Blüte und singt immer einen Ton daneben.
+
+- **Merkmal:** Der Bauch ist eine echte Trommel: Vorn spannt sich ein großes rundes Fell, das im Takt des Summens aufglüht.
+- **Beim Fang:** Die Blüten zittern im Takt. Dann hebt sich ein kleiner Kopf heraus, und unten glimmt die Trommel zwischen den Stielen.
+- **Bewegung:** *Trommelfell und Spalten:* Glühen und wölben sich im Takt, bei Scheu dunkel und still. *Trommelbauch am Brustgelenk:* Schwingt beim Fliegen nach, kippt beim Landen nach vorn. *Vier Flügel:* Schlagen paarweise versetzt, ein Drittel schlagen, zwei Drittel gleiten.
+- **Maße (Breite × Höhe × Länge):** 2,8 × 2,2 × 1,5 Studs
+- **Farben:** `#B87F2C` Panzerringe · `#3A2A20` Kopf, Beine · `#7F5A2A` Schulter, Flügel · `#D9C48E` Flügelhaut · `#E8743A` Trommelhaut (Signal)
+
+## Glubbin (`glubbin`), selten
+![Glubbin](glubbin.png)
+
+Ein langer, flacher Molch aus dem Bach, der auf langen Fingern über den Grund läuft. Der Flossensaum wächst aus dem Rücken und läuft hoch um den ganzen Schwanz, der Kopf ist breit und flach mit weitem Maul. Er legt den Kopf schief, hört zu und vergisst dabei, den Mund zuzumachen.
+
+- **Merkmal:** Sechs Kiemenäste stehen wie ein Geweih aus rotem Farn um den Kopf, an den Spitzen glimmen Lichtpunkte.
+- **Beim Fang:** Unter dem Überhang wedelt roter Farn, der keiner ist. Dann schiebt sich der breite Kopf aus dem Bach, Blasen steigen auf.
+- **Bewegung:** *Sechs Kiemenäste am Kopf:* Fächern bei Neugier nach vorn, liegen bei Scheu flach am Hals. *Schwanz in vier Gliedern:* Welle von vorn nach hinten, jedes Glied etwas später und weiter. *Unterkiefer und Kopf:* Der Kopf kippt schief, das Maul steht einen Spalt offen.
+- **Maße (Breite × Höhe × Länge):** 2,7 × 2,0 × 4,0 Studs
+- **Farben:** `#206A6B` Rücken · `#DCD2B4` Bauch · `#123E43` Marmorierung · `#D6583C` Kiemen (Signal) · `#FFB48A` Kiemenlicht
+
+## Noctulip (`noctulip`), episch
+![Noctulip](noctulip.png)
+
+Halb Tier, halb Pflanze: ein Bündel aus sechs Wurzelfüßen, ein biegsamer Stiel und ein Kopf aus fünf ledrigen Lappen. Hinter den Lappen sitzen die Lichtorgane, mit denen es Nachtfalter anlockt, zwischen ihnen liegen fünf Augenpunkte. Es gleitet ohne zu schwanken, gähnt mit dem ganzen Kopf und hält still, wenn Falter auf ihm sitzen.
+
+- **Merkmal:** Der Kopf klappt auf wie eine Blüte, und darin schlägt ein grün leuchtendes Herz an Fäden, das man weit durch den Wald sieht.
+- **Beim Fang:** Im dunklen Farn geht ein grüner Spalt auf. Falter kreisen darum, dann öffnet sich Lappen für Lappen der Kopf.
+- **Bewegung:** *Fünf Lappen am Kelch:* Öffnen sich nachts einzeln nacheinander, bei Scheu bleibt nur ein Lichtspalt. *Stiel in zwei Gelenken:* Neigt den Kopf zu dir herunter, folgt dir langsam. *Sechs Wurzelfüße:* Kriechen wellenförmig, der Stiel bleibt dabei ruhig.
+- **Maße (Breite × Höhe × Länge):** 1,7 × 2,5 × 2,1 Studs
+- **Farben:** `#4B3050` Lappen außen · `#8C5B86` Lappen innen · `#3D5A3E` Stiel · `#8A6A3C` Wurzelfüße · `#CFE88A` Leuchtherz (Signal)
+
+## Pearlo (`pearlo`), episch
+![Pearlo](pearlo.png)
+
+Ein Krebstier, das mit einer großen, schief getragenen Doppelschale verwachsen ist. Innen überzieht es ein Leuchtorgan mit Kalk, das ist die Perle, zwei lange Stielaugen spähen über den Schalenrand. Es geht seitlich, setzt die Beine sehr genau und putzt die Perle mit zwei Bürstenarmen. Sein Stolz: Du sollst sie gut sehen.
+
+- **Merkmal:** In der aufgeklappten Schale liegt eine Perle, groß wie ein Kopf, und ihr warmes Licht streift über Rippen aus Perlmutt.
+- **Beim Fang:** Zwischen den Steinen der Höhle steht ein warmer Lichtspalt. Die Schale geht auf, und zwei Stielaugen schieben sich hoch.
+- **Bewegung:** *Obere Schale am Schloss hinten:* Geht bei Neugier weiter auf, das Licht fällt auf dich. Bei Scheu klappt sie zu. *Zwei Bürstenarme:* Putzen die Perle in kleinen Kreisen, auch im Stehen. *Stielaugen:* Drehen einzeln und rutschen beim Schließen als Letztes hinein.
+- **Maße (Breite × Höhe × Länge):** 2,5 × 2,4 × 1,8 Studs
+- **Farben:** `#5C5A45` Schale außen · `#E2D6BF` Schale innen · `#6E9FA3` Perlmuttrand · `#9A5F4B` Körper, Beine · `#FFE9B0` Perle (Signal)
+
+## Solmellow (`solmellow`), legendär
+![Solmellow](solmellow.png)
+
+Ein schwebender Verwandter des Faultiers ohne Beine, dessen Kragen aus elf dicken Hautstrahlen tagsüber Sonne sammelt. Die warme Luft unter dem Kragen trägt ihn, der Körper läuft nach unten in einen Fellschweif aus, die Arme sind länger als der ganze Rumpf. Nichts an ihm ist hastig, und doch wird es still, wenn er kommt: Steine werden warm, die Luft flimmert.
+
+- **Merkmal:** Ein Kranz aus elf rissigen Glutstrahlen, und in der offenen Brust brennt hinter Rippen aus Horn eine kleine Sonne.
+- **Beim Fang:** Man sieht es nicht. Zwischen den Felsen glüht es, die Luft flimmert und kleine Steine steigen auf.
+- **Bewegung:** *Elf Strahlen:* Atmen einzeln nacheinander: auf beim Einatmen, zu beim Ausatmen. *Arme: Schulter und Ellbogen:* Hängen und schwingen nach, breiten sich aus, wenn es neugierig wird. *Hornrippen:* Öffnen sich bei Zutrauen und geben die Sonne frei, bei Scheu schließen sie.
+- **Maße (Breite × Höhe × Länge):** 3,5 × 3,4 × 1,5 Studs
+- **Farben:** `#6A3B20` Fell · `#D8902E` Strahlen · `#F3C566` Strahlenspitzen · `#35252A` Gesicht, Hände · `#FFC65A` Glut, Adern (Signal)
+
+## Razkorn (`razkorn`), mythisch
+![Razkorn](razkorn.png)
+
+Ein Knöchelgänger aus den Rosenfelsen, mit hohen Schultern, abfallendem Rücken und einem Kopf, der tief davor hängt. Seine Haut sind Platten aus Basalt, dazwischen glühen die Fugen, ein Maul sieht man nicht, nur eine Naht. Es geht sehr langsam und völlig lautlos, der Wind hört auf, und es setzt die Hand neben kleinen Tieren ab, nie darauf.
+
+- **Merkmal:** Auf den Schultern trägt es eine Krone aus abgebrochenen Basaltsäulen. Steht es still, ist es ein Fels unter Felsen.
+- **Beim Fang:** Ein Felsen zu viel zwischen den Felsen. Vier schmale Glutspalte gehen auf, und der Wind hört auf.
+- **Bewegung:** *Kopf am tiefen Hals:* Dreht sich allein zu dir, der Körper bleibt stehen. Kein Blinzeln. *Arme: Schulter, Ellbogen, Knöchel:* Passgang, jede Faust wird erst abgelegt, dann belastet. *Fugenglut:* Atmet langsam, bei Scheu erlischt sie bis auf einen Spalt.
+- **Maße (Breite × Höhe × Länge):** 4,8 × 4,0 × 6,1 Studs
+- **Farben:** `#2A242B` Platten · `#54454A` Bruchkanten · `#7A2E22` Heiße Ränder · `#FF5A2E` Fugen, Augen (Signal)
