@@ -77,6 +77,11 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Solmellow, gemalte Textur 1024 (01.01.2027, `tools/model/hero_solmellow.py`), Zähler Bilder: 84 | 112955372640032 |
 | Can Lamp (Beamer 0), gemalte Textur 1024 (01.01.2027, `tools/model/hero_beamer.py`), Zähler Bilder: 85 | 73427567590480 |
 | Heliograph (Beamer 5), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 86 | 73504848874153 |
+| Can Lamp, zweite Fassung (Beamer 0), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 87 | 115075690977530 |
+| Hand Lamp (Beamer 1), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 88 | 123805658146491 |
+| Shutter Lamp (Beamer 2), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 89 | 85474585297045 |
+| Ring Lamp (Beamer 3), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 90 | 101240837910822 |
+| Tri-Arm Lamp (Beamer 4), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 91 | 130038577608654 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -180,8 +185,13 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
+Ersetzt am 01.01.2027, 22:45: erste Can Lamp (Modell 116123121484993, Glut 112500579985634, Textur 73427567590480, Zähler Bilder 85).
+
+Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 82097395423398), und doppelt hochgeladen, weil `upload_models.py` Texturlage und Knochen verlor:
+Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
+
 <!-- modelle -->
-**Zähler: 938** (818 in Gebrauch, 120 ersetzt)
+**Zähler: 948** (826 in Gebrauch, 122 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -193,8 +203,16 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | arrival_board_glow | 107051959698588 |
 | arrival_board_metal | 130140693282387 |
 | arrival_board_wood | 84038181458502 |
-| beamer_0 | 116123121484993 |
-| beamer_0_glow | 112500579985634 |
+| beamer_0 | 114715892160831 |
+| beamer_0_glow | 86445321494555 |
+| beamer_1 | 88213075195963 |
+| beamer_1_glow | 96767629405613 |
+| beamer_2 | 121945178074395 |
+| beamer_2_glow | 94879857959044 |
+| beamer_3 | 79628230595471 |
+| beamer_3_glow | 128895228801569 |
+| beamer_4 | 73448833274837 |
+| beamer_4_glow | 95857757333231 |
 | beamer_5 | 74602014744812 |
 | beamer_5_glow | 121954716910950 |
 | bench_log_leaves | 74341438342121 |
