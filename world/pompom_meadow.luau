@@ -14,6 +14,7 @@ local Models = require(script.Parent.Models)
 local Ground = require(script.Parent.MeadowGround)
 local Growth = require(script.Parent.Growth)
 local Field = require(script.Parent.Field)
+local Place = require(script.Parent.Place)
 local Village = require(script.Parent.MeadowVillage)
 local Life = require(script.Parent.MeadowLife)
 local Town = require(script.Parent.MeadowTown)
@@ -384,6 +385,24 @@ Site.SPOTS = { -- outside the village
 	{ id = "meadow_grotto", name = "Bubble Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, yaw = 138 } },
 } :: { Field.Spot }
 
+-- The cave is dark: a research lamp at the entrance side, glowing reeds along the walls.
+local function grotto(context: any, habitat: Instance, spot: Field.Spot)
+	local before = context.ceiling
+	context.ceiling = (spot.y :: number) + 6
+	Place.model(context, habitat, "field_lamp", Place.ground(context, spot.x + 10, spot.z + 7, 215, -0.1), { lights = { { "", 44, 1.5 } } })
+	local rng = Random.new(5)
+	for number = 1, 16 do
+		local angle, far = number / 16 * 6.28 + rng:NextNumber(-0.15, 0.15), rng:NextNumber(11, 16)
+		local at = Place.ground(context, spot.x + math.cos(angle) * far, spot.z + math.sin(angle) * far, rng:NextNumber(0, 360), -0.15)
+		for _, piece in { "glow_reed_leaves", "glow_reed_glow" } do
+			Models.put(habitat, piece, at, rng:NextNumber(0.55, 0.85), { shadow = false })
+		end
+	end
+	local pool = Kit.carrier(habitat, "GrottoLight", CFrame.new(context.origin + v3(spot.x, (spot.y :: number) + 7, spot.z)))
+	Kit.light(pool, "Light", 40, 0.9, Color3.fromRGB(120, 224, 214))
+	context.ceiling = before
+end
+
 local COVERS = { "grass_meadow", "grass_sedge", "grass_tall", "grass_tussock", "fern", "flower_nod", "flower_umbel", "ground_creeper", "ground_moss", "ground_rosette", "ground_spiky" }
 
 function Site.quarters(context: any, options: any)
@@ -419,7 +438,11 @@ function Site.quarters(context: any, options: any)
 	local spots = Kit.folder(context.container, "Spots")
 	Village.spots(context, spots)
 	for _, spot in Site.SPOTS do
-		Field.spot(context, spots, spot)
+		spot.goals = Village.GOALS
+		local _, habitat = Field.spot(context, spots, spot)
+		if spot.id == "meadow_grotto" then
+			grotto(context, habitat, spot)
+		end
 	end
 	for _, bot in Plan.BOTS do
 		Field.bot(context, folder, bot.id, bot.x, bot.z, bot.yaw)

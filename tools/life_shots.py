@@ -1,4 +1,4 @@
-"""life_shots.py OUT_DIR [1,3,...]: own playtest, one eye-level view per quarter as leben-N.jpg and a small moving
+"""life_shots.py OUT_DIR [1,3,...]: own playtest, one eye-level view per place as leben-N.jpg and a small moving
 leben-N.gif from FRAMES pictures. Only looks, changes nothing in the place."""
 import io
 import sys
@@ -14,12 +14,14 @@ from sync import Studio, push
 FRAMES = 8
 # name, where the player stands, where they look
 VIEWS = [
-    ("Village", (-26, 5, 20), (-6, 2, -14)),
-    ("Pinwheel Fields", (34, 5, 160), (20, 1, 196)),
-    ("Sugar Lake", (112, 4, 50), (180, -4, 30)),
-    ("Pompom Forest", (-14, 25, -226), (-14, 21, -256)),
-    ("Mushroom Hill", (-104, 6, 14), (-190, 30, -20)),
-    ("Bubble Falls", (178, 4, -132), (206, 0, -160)),
+    ("Spawn", (-4, 7, 69), (6, 8, 30)),
+    ("Market", (24, 10, 80), (40, 8, 100)),
+    ("Pond", (30, 5, -20), (58, 0, -8)),
+    ("Landing field", (-20, 6, -20), (-52, 8, 16)),
+    ("Nest", (18, 118, -62), (-20, 80, 60)),
+    ("Pinwheel", (-98, 40, 226), (-124, 34, 206)),
+    ("Mushroom", (-190, 55, -60), (-170, 50, -80)),
+    ("Grotto", (212, -19, -192), (203, -22, -208)),
 ]
 STAND = """debug("sky", 300) call("Controllers/GuideController", "skip") debug("set", "tutorial", 6)
 go(Vector3.new(%s), 6)

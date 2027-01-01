@@ -287,6 +287,7 @@ Village.SPOTS = {
 local SHOP: Field.Goal, BOOK: Field.Goal, ROCKET: Field.Goal = { icon = "sell", x = 40, z = 49 }, { icon = "book", x = 57, z = 54 }, { icon = "rocket", x = -52, z = 22 }
 local FLOWERS: Field.Goal, POND: Field.Goal, MARKET: Field.Goal = { icon = "leaf", x = -8, z = 31 }, { icon = "drop", x = 56, z = -14 }, { icon = "gift", x = 38, z = 97 }
 local NEST: Field.Goal, TOWER: Field.Goal = { icon = "alien", x = 16, z = -66 }, { icon = "scanner", x = -46, z = -46 }
+Village.GOALS = { SHOP, BOOK, ROCKET, FLOWERS, POND, MARKET, NEST, TOWER }
 Village.POSTS = {
 	{ x = 7.5, z = 51, yaw = 168, goals = { SHOP, ROCKET, MARKET, NEST } },
 	{ x = 18, z = -12, yaw = -10, goals = { POND, TOWER, NEST, SHOP } },
@@ -342,6 +343,7 @@ end
 -- The elder tree has to stand: one spot is its nest.
 function Village.spots(context: Context, parent: Instance)
 	for _, spot in Village.SPOTS do
+		spot.goals = Village.GOALS
 		local _, habitat = Field.spot(context, parent, spot)
 		if spot.id == "meadow_flowers" then
 			flowers(context, habitat)

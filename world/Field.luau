@@ -47,14 +47,18 @@ local function picture(parent: Instance, name: string, at: CFrame, size: number,
 	gui.Parent = plate
 end
 
--- Every plate takes the goal that lies best in its direction.
-function Field.signpost(context: Context, parent: Instance, x: number, z: number, yaw: number, goals: { Goal }): Model
-	local at = Place.ground(context, x, z, yaw, -0.15)
-	local model = Place.model(context, parent, "signpost", at, { near = true }).model
-	local pole = Kit.carrier(model, "Solid", at * CFrame.new(0, 4.6, 0), v3(0.8, 9.2, 0.8))
-	pole.CanCollide = true
-	local left = table.clone(goals)
+-- Every free plate takes the goal that lies best in its direction. Goals closer than 20 studs need no sign.
+local function pictures(context: Context, model: Instance, at: CFrame, goals: { Goal }, taken: number?)
+	local left = {}
+	for _, goal in goals do
+		if ((context.origin + v3(goal.x, 0, goal.z) - at.Position) * v3(1, 0, 1)).Magnitude > 20 then
+			table.insert(left, goal)
+		end
+	end
 	for index, plate in PLATES do
+		if index == taken then
+			continue
+		end
 		local way = (at * plate.at):VectorToWorldSpace(v3(plate.way, 0, 0))
 		local best, found = -2, 0
 		for number, goal in left do
@@ -63,11 +67,19 @@ function Field.signpost(context: Context, parent: Instance, x: number, z: number
 				best, found = way:Dot(to.Unit), number
 			end
 		end
-		if found > 0 and best > 0.1 then
+		if found > 0 and best > 0 then
 			picture(model, "Plate_" .. index, at * plate.at, plate.size, left[found].icon)
 			table.remove(left, found)
 		end
 	end
+end
+
+function Field.signpost(context: Context, parent: Instance, x: number, z: number, yaw: number, goals: { Goal }): Model
+	local at = Place.ground(context, x, z, yaw, -0.15)
+	local model = Place.model(context, parent, "signpost", at, { near = true }).model
+	local pole = Kit.carrier(model, "Solid", at * CFrame.new(0, 4.6, 0), v3(0.8, 9.2, 0.8))
+	pole.CanCollide = true
+	pictures(context, model, at, goals)
 	return model
 end
 
@@ -79,6 +91,7 @@ export type Spot = {
 	over: number?, -- local height the alien appears at; else on the ground
 	sign: { x: number, z: number, yaw: number, y: number? },
 	hidden: boolean?,
+	goals: { Goal }?, -- for the two other plates of its signpost
 }
 
 function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Folder)
@@ -150,6 +163,7 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 	local plate = Kit.carrier(post, "Name", at * PLATES[2].at, v3(3.4, 1.1, 0.05))
 	local gui = Kit.sign(plate, "SignGui", "Title", spot.name, INK)
 	gui.MaxDistance = 80
+	pictures(context, post, at, spot.goals or {}, 2)
 	Kit.setPivot(post, pole, at)
 	if spot.hidden then
 		Kit.hiddenMark(post, spot.id)
