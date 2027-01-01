@@ -133,8 +133,35 @@ local WIDE = { tree_moss = 3.2, tree_moss_olive = 3.2, tree_highland = 2.2, tree
 
 -- Walls of rock get real cliffs in front of them, as wide and high as the wall.
 local FACES = { { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_tall", 39.9, 38.8, 17 }, { "cliff_back", 40.5, 35.8, 6.1 }, { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_back", 40.5, 35.8, 6.1 } }
-function Growth.faces(site: Site, parent: Instance): number
-	local rng = Random.new(site.seed + 1)
+-- `again`: a second round at the very end for walls that are still bare. It measures its distances in space and not on the
+-- plan, so a wall below a building gets its rock too. It has its own dice, so nothing else on the island moves.
+export type Again = { all: Instance, keep: { { x: number, z: number, radius: number } }, busy: { { at: Vector3, radius: number, strict: boolean? } } }
+function Growth.faces(site: Site, parent: Instance, again: Again?): number
+	local rng = Random.new(site.seed + (if again then 41 else 1))
+	local covered = RaycastParams.new()
+	covered.FilterType, covered.IgnoreWater, covered.RespectCanCollide = Enum.RaycastFilterType.Include, true, true
+	covered.FilterDescendantsInstances = { if again then again.all else parent, Workspace.Terrain :: Instance }
+	local function bare(front: Vector3, into: Vector3, foot: number, tall: number): boolean
+		local across, open = v3(-into.Z, 0, into.X), 0
+		for _, part in { -9, 0, 9 } do
+			for _, height in { 0.3, 0.7 } do
+				local hit = Workspace:Raycast(site.origin + v3(front.X, foot + tall * height, front.Z) + across * part - into * 9, into * 46, covered)
+				if hit and hit.Instance == Workspace.Terrain then
+					open += 1
+				end
+			end
+		end
+		return open >= 4
+	end
+	local function inUse(front: Vector3, into: Vector3, foot: number, tall: number, room: number): boolean
+		for _, one in (again :: Again).busy do
+			local flat = (one.at - front) * v3(1, 0, 1)
+			if math.abs(flat:Dot(into) - 4) < one.radius + (if one.strict then 7 else room) and math.abs(flat:Dot(v3(-into.Z, 0, into.X))) < one.radius + 13 and one.at.Y > foot - one.radius and one.at.Y < foot + tall + one.radius * 0.5 then
+				return true
+			end
+		end
+		return false
+	end
 	local count = 0
 	local taken: { Vector3 } = {}
 	for pass = 1, 2 do -- first the real walls, then bare steep slopes: rock shows through there too
@@ -170,7 +197,13 @@ function Growth.faces(site: Site, parent: Instance): number
 				end
 				local away = into * -(down + 1)
 				local front = v3(px, 0, pz) + away
-				if not free(site.keep, front.X, front.Z, 4) or not free(site.quiet, px, pz, 8) or not free(site.quiet, front.X, front.Z, 8) then
+				local thin = false
+				if again then
+					thin = inUse(front, into, foot, tall, 7) -- something passes close by: a thin face may still fit behind it
+					if not free(again.keep, front.X, front.Z, 4) or not bare(front, into, foot, tall) or (thin and inUse(front, into, foot, tall, -1)) then
+						continue
+					end
+				elseif not free(site.keep, front.X, front.Z, 4) or not free(site.quiet, px, pz, 8) or not free(site.quiet, front.X, front.Z, 8) then
 					continue
 				end
 				local face = FACES[if tall < 24 then 1 else rng:NextInteger(2, 5)]
@@ -179,7 +212,7 @@ function Growth.faces(site: Site, parent: Instance): number
 				local deep = 1
 				if space < (if pass == 1 then -1 else 7) then
 					continue
-				elseif space < 6 then -- a way runs along the wall: only a thin face
+				elseif space < 6 or thin then -- a way runs along the wall: only a thin face
 					face, deep = FACES[5], 0.75
 				end
 				-- and no way may run through the rock: only along its foot or on top of it
@@ -235,6 +268,9 @@ function Growth.faces(site: Site, parent: Instance): number
 			end
 		end
 	end
+	if again then
+		return count
+	end
 	for _, one in site.cliffs or {} do
 		local at = CFrame.new(site.origin + v3(one[2], one[3], one[4])) * CFrame.Angles(0, math.rad(one[5]), 0)
 		if Growth.put(parent, one[1], at, one[6], true) then
@@ -268,12 +304,21 @@ function Growth.winding(site: Site, parent: Instance, points: { Vector3 }, middl
 				end
 				local top = Workspace:Raycast(high.Position + into * 5 + v3(0, 16, 0), v3(0, -24, 0), params)
 				local tall = math.clamp((if top then top.Position.Y else high.Position.Y + 9) - site.origin.Y - at.Y - lift + 1.5, 10, 24)
-				local name = if rng:NextNumber() < 0.45 then "cliff_back" else "cliff_narrow"
+				-- cliff_narrow has loose blocks at its foot: above the ground floor they would hang in the air
+				local name = if rng:NextNumber() < 0.45 or storey > 0 then "cliff_back" else "cliff_narrow"
 				local up = tall / (if name == "cliff_back" then 35.8 else 42.8)
 				local lean = math.clamp(math.atan((high.Distance - low.Distance) / 7), -0.1, 0.6)
 				local turn = CFrame.lookAt(Vector3.zero, -into) * CFrame.Angles(0, rng:NextNumber(-0.15, 0.15), 0) * CFrame.Angles(lean, 0, rng:NextNumber(-0.06, 0.06))
 				local base = low.Position - turn.UpVector * (4.5 / math.cos(lean))
 				local wide = if name == "cliff_back" then rng:NextNumber(0.5, 0.68) else rng:NextNumber(0.75, 1)
+				-- where the mountain turns away, the edge of a flat face would hang in the air
+				local across = v3(-into.Z, 0, into.X) * ((if name == "cliff_back" then 40.5 else 17) * wide * 0.5)
+				for _, sign in { -1, 1 } do
+					local edge = Workspace:Raycast(site.origin + at + across * sign + v3(0, lift + 7, 0), into * 40, params)
+					if not edge or edge.Distance > low.Distance + 7 then
+						wide *= 0.62
+					end
+				end
 				if Growth.put(parent, name, turn + base + turn.LookVector * (if storey > 0 then -1.2 elseif low.Distance > 7 then 0 else -0.8), v3(wide, up / math.cos(lean), if storey == 0 then 0.5 else 0.75), true) then
 					count += 1
 					last = at
@@ -292,7 +337,7 @@ end
 
 -- The last look at walls that people see from afar: where nothing but ground still shows, a block of rock sits in it
 -- with something growing above, or brackets of fungus. Has its own dice and runs at the end, so nothing else moves.
-function Growth.patch(site: Site, parent: Instance, all: Instance, busy: { { at: Vector3, radius: number } }, areas: { { x: number, z: number, radius: number, fungus: boolean? } }): number
+function Growth.patch(site: Site, parent: Instance, all: Instance, busy: { { at: Vector3, radius: number, strict: boolean? } }, areas: { { x: number, z: number, radius: number, fungus: boolean? } }): number
 	local rng = Random.new(site.seed + 29)
 	local count = 0
 	local rocks = RaycastParams.new()
@@ -361,7 +406,7 @@ function Growth.patch(site: Site, parent: Instance, all: Instance, busy: { { at:
 					local side = v3(-out.Z, 0, out.X) * (if turned > 0 then 4.5 else -4.5) * scale
 					local foot = Workspace:Raycast(hit.Position + side + out * 1.5 + v3(0, 10, 0), v3(0, -22, 0), params)
 					if foot and space > 6 then
-						Growth.put(parent, "boulder_small", CFrame.new(foot.Position - v3(0, 0.8, 0)) * CFrame.Angles(turned, kind * 30, turned), size * 1.5, true)
+						Growth.put(parent, "boulder_small", CFrame.new(foot.Position - v3(0, 1.5, 0) - out * 0.8) * CFrame.Angles(turned, kind * 30, turned), size * 1.5, true)
 					end
 					local ground = Workspace:Raycast(hit.Position - out * 2.5 * scale + v3(0, 12, 0), v3(0, -20, 0), params)
 					if ground then

@@ -69,7 +69,7 @@ local PIP_MAX_TURN = math.rad(75)
 local PIP_BOB, PIP_BOB_SECONDS = 0.3, 2.4
 local BLINK_SECONDS = 0.14
 
-local BUBBLE = rgb(206, 240, 255)
+local BUBBLE = rgb(190, 222, 220)
 local BUBBLE_RADIUS = 110 -- how near a vent must be
 local BUBBLE_EVERY = 1.1
 local BIG_BUBBLE_EVERY = 12
@@ -97,10 +97,6 @@ local GIANT_CHANGE = 0.25 -- of the transparency per step
 
 local EYES_EVERY, EYES_SECONDS = 10, 0.8
 
-local RAINBOW = { rgb(255, 150, 176), rgb(255, 200, 170), rgb(168, 240, 200), rgb(150, 206, 255), rgb(200, 164, 255) }
-local RAINBOW_RADIUS, RAINBOW_STEP, RAINBOW_WIDTH = 160, 6.5, 9.5 -- wider than the step: no gaps from the side
-local RAINBOW_BEHIND, RAINBOW_SINK = 90, 30
-local RAINBOW_CLEAR = 0.5
 
 -- State ----------------------------------------------------------------------
 
@@ -595,8 +591,8 @@ end
 local LOOKS: { [string]: { color: Color3, transparency: number, reflectance: number, material: Enum.Material } } = {
 	rise = { color = BUBBLE, transparency = 0.55, reflectance = 0.1, material = Enum.Material.SmoothPlastic },
 	big = { color = BUBBLE, transparency = 0.6, reflectance = 0.1, material = Enum.Material.SmoothPlastic },
-	fall = { color = rgb(226, 214, 255), transparency = 0.4, reflectance = 0.1, material = Enum.Material.Glass },
-	fluff = { color = rgb(255, 196, 204), transparency = 0.1, reflectance = 0, material = Enum.Material.SmoothPlastic },
+	fall = { color = rgb(196, 226, 226), transparency = 0.72, reflectance = 0.18, material = Enum.Material.SmoothPlastic },
+	fluff = { color = rgb(226, 220, 196), transparency = 0.15, reflectance = 0, material = Enum.Material.SmoothPlastic },
 }
 
 local function addFloater(kind: FloaterKind, position: Vector3, diameter: number, speed: number, life: number, floor: number)
@@ -784,7 +780,7 @@ local function spawnFromVents(site: Scene, life: SiteLife)
 	if clock >= nextBigBubble then
 		nextBigBubble = clock + BIG_BUBBLE_EVERY
 		if countKind("big") == 0 then
-			local figure: Part = shadow or Fx.egg("BubbleGuest", Vector3.new(1.5, 1.8, 1.4), rgb(74, 62, 112), Enum.Material.SmoothPlastic)
+			local figure: Part = shadow or Fx.egg("BubbleGuest", Vector3.new(1.5, 1.8, 1.4), rgb(44, 66, 70), Enum.Material.SmoothPlastic)
 			figure.Transparency = 0.35
 			figure.Parent = Fx.folder()
 			shadow = figure
@@ -806,7 +802,7 @@ local function spawnRainBubble()
 	local from = viewer + Vector3.new(math.sin(angle) * distance, RAIN_HEIGHT, math.cos(angle) * distance)
 	local hit = workspace:Raycast(from, Vector3.new(0, -100, 0), groundParams)
 	if hit then
-		addFloater("fall", from, random:NextNumber(2, 4), random:NextNumber(4, 7), 20, hit.Position.Y)
+		addFloater("fall", from, random:NextNumber(0.7, 1.7), random:NextNumber(4, 7), 20, hit.Position.Y)
 	end
 end
 
@@ -873,82 +869,14 @@ local function followAir()
 	end
 end
 
--- Rainbow behind the landmark while it rains -----------------------------------
-
-local rainbow: { Beam } = {}
-local rainbowCarrier: Part? = nil
-local rainbowFade = 0
-local rainbowShown = -1
-
-local function buildRainbow()
-	local carrier = Fx.carrier("Rainbow")
-	rainbowCarrier = carrier
-	for index, color in RAINBOW do
-		local radius = RAINBOW_RADIUS - (index - 1) * RAINBOW_STEP
-		local left, right = Instance.new("Attachment"), Instance.new("Attachment")
-		-- Both ends point straight up; 4/3 of the radius makes the curve a half circle.
-		left.CFrame = CFrame.new(-radius, 0, 0) * CFrame.Angles(0, 0, math.rad(90))
-		right.CFrame = CFrame.new(radius, 0, 0) * CFrame.Angles(0, 0, math.rad(-90))
-		left.Parent = carrier
-		right.Parent = carrier
-		local beam = Fx.beam(left, right)
-		beam.CurveSize0 = radius * 4 / 3
-		beam.CurveSize1 = radius * 4 / 3
-		beam.Segments = 40
-		beam.Width0 = RAINBOW_WIDTH
-		beam.Width1 = RAINBOW_WIDTH
-		beam.LightEmission = 0.5
-		beam.Color = ColorSequence.new(color)
-		beam.Parent = carrier
-		table.insert(rainbow, beam)
-	end
-end
-
-local function updateRainbow(site: Scene?, deltaTime: number)
-	local landmark = if site then site.landmark else nil
-	local wanted = if weather == "bubble_rain" and landmark ~= nil then 1 else 0
-	if wanted == 0 and rainbowFade == 0 then
-		return
-	end
-	if site and landmark and rainbowFade == 0 then
-		if rainbowCarrier == nil then
-			buildRainbow()
-		end
-		local spawnPart = site.folder:FindFirstChild("Spawn")
-		local target = landmark.pivot.Position
-		local eye = if spawnPart and spawnPart:IsA("BasePart") then spawnPart.Position else viewer
-		local away = Vector3.new(target.X - eye.X, 0, target.Z - eye.Z)
-		away = if away.Magnitude > 1 then away.Unit else -Vector3.zAxis
-		local center = target + away * RAINBOW_BEHIND - Vector3.new(0, RAINBOW_SINK, 0);
-		(rainbowCarrier :: Part).CFrame = CFrame.lookAt(center, center + away)
-	end
-	rainbowFade = math.clamp(rainbowFade + (if wanted == 1 then deltaTime else -deltaTime) / 4, 0, 1)
-	if math.abs(rainbowFade - rainbowShown) > 0.04 or rainbowFade == 0 or rainbowFade == 1 then
-		if rainbowFade ~= rainbowShown then
-			rainbowShown = rainbowFade
-			local clear = 1 - (1 - RAINBOW_CLEAR) * rainbowFade
-			for _, beam in rainbow do
-				beam.Enabled = rainbowFade > 0
-				-- The legs fade out: near the ground the five bands would fall apart into strips.
-				beam.Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 1),
-					NumberSequenceKeypoint.new(0.22, clear),
-					NumberSequenceKeypoint.new(0.78, clear),
-					NumberSequenceKeypoint.new(1, 1),
-				})
-			end
-		end
-	end
-end
-
 -- Puffbees -------------------------------------------------------------------
 
 local function setBees(count: number)
 	while #bees < count do
 		local index = #bees + 1
-		local color = if index % 2 == 0 then rgb(255, 224, 232) else rgb(214, 190, 255)
+		local color = if index % 2 == 0 then rgb(196, 150, 84) else rgb(150, 138, 104)
 		local body = Fx.ball("PuffbeeBody", 0.5, color, Enum.Material.SmoothPlastic)
-		local head = Fx.ball("PuffbeeHead", 0.35, rgb(255, 250, 244), Enum.Material.SmoothPlastic)
+		local head = Fx.ball("PuffbeeHead", 0.35, rgb(70, 60, 50), Enum.Material.SmoothPlastic)
 		body.Parent = Fx.folder()
 		head.Parent = Fx.folder()
 		table.insert(bees, {
@@ -1350,7 +1278,6 @@ local function onFrame(deltaTime: number)
 	end
 	updatePlants(step)
 	updateFloaters(step)
-	updateRainbow(scene, step)
 	followAir()
 	if #moveParts > 0 then
 		workspace:BulkMoveTo(moveParts :: { any }, moveFrames, Enum.BulkMoveMode.FireCFrameChanged)

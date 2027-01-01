@@ -286,10 +286,10 @@ Site.CLOUD_SEA = -92
 Site.far = { -- model, angle, distance, turn, scale. In groups with open sky between them, near ones in front of far ones
 	{ "far_needles", 197, 590, 10, 1.15 }, { "far_range_a", 214, 860, 12, 1.3 },
 	{ "far_mesa", 252, 680, -25, 1.25 }, { "far_range_b", 268, 930, 160, 1.45 },
-	{ "far_arch", 313, 600, 8, 1.3 }, { "far_range_b", 334, 850, 14, 1.35 },
+	{ "far_needles", 313, 720, 80, 1.3 }, { "far_range_b", 334, 850, 14, 1.35 },
 	{ "far_range_a", 12, 900, 190, 1.35 }, { "far_needles", 27, 640, 150, 1.0 },
 	{ "far_mesa", 68, 760, 165, 1.5 }, { "far_range_a", 86, 940, 8, 1.3 },
-	{ "far_arch", 126, 700, -12, 1.1 }, { "far_range_b", 149, 840, 196, 1.3 },
+	{ "far_arch", 126, 1020, -12, 1.5 }, { "far_range_b", 149, 840, 196, 1.3 },
 } :: { { any } }
 
 -- Banks of cloud at the feet of the mountains and along the rim of the island: model, x, y, z, yaw, scale
@@ -348,7 +348,8 @@ function Site.backdrop(context: any)
 	end
 	for _, one in Site.far do
 		local angle = math.rad(one[2])
-		local at = origin + v3(math.cos(angle) * one[3], Site.CLOUD_SEA, math.sin(angle) * one[3])
+		local sunk = if string.find(one[1], "range") then 0 else 30 * one[5] -- steep feet would end in the air between two swells
+		local at = origin + v3(math.cos(angle) * one[3], Site.CLOUD_SEA - sunk, math.sin(angle) * one[3])
 		far(one[1], CFrame.lookAt(at, origin * v3(1, 0, 1) + v3(0, at.Y, 0)) * CFrame.Angles(0, math.rad(one[4]), 0), one[5])
 	end
 end
@@ -503,9 +504,9 @@ function Site.growth(context: any): { [string]: number }
 	end
 	counts.steps = Growth.steps(site, folder, low)
 	counts.shore = Growth.shore(site, folder)
-	local busy: { { at: Vector3, radius: number } } = {}
-	local function hands(at: Vector3, radius: number)
-		table.insert(busy, { at = at, radius = radius })
+	local busy: { { at: Vector3, radius: number, strict: boolean? } } = {}
+	local function hands(at: Vector3, radius: number, strict: boolean?) -- strict: not even a thin face of rock
+		table.insert(busy, { at = at, radius = radius, strict = strict })
 	end
 	for _, one in wild do
 		if one.y then
@@ -538,16 +539,32 @@ function Site.growth(context: any): { [string]: number }
 	end
 	for _, cave in Site.caves do
 		if cave.kind == "tunnel" then
-			hands(cave.points[1], 14)
-			hands(cave.points[#cave.points], 15)
+			hands(cave.points[1], 14, true)
+			hands(cave.points[#cave.points], 15, true)
 		end
 	end
 	for _, at in Town.places() do
 		hands(at, 7)
 	end
+	for _, at in Life.sightings() do
+		hands(at, 20, true)
+	end
 	for _, at in Big.curve(Plan.TRAM.points, 9) do
 		hands(at, 6)
 	end
+	local solid = {} -- what is flat and built on; the falls and the quarters count in space (busy)
+	for _, one in keep do
+		if not (one.x == 205 and one.radius == 34) then
+			table.insert(solid, one)
+		end
+	end
+	table.move(Village.keep(), 1, #Village.keep(), #solid + 1, solid)
+	for _, fall in Site.falls() do
+		for y = fall.foot, fall.lip.Y, 6 do
+			hands(v3(fall.lip.X, y, fall.lip.Z) + fall.dir * 3, fall.width * 0.5 + 1, true)
+		end
+	end
+	counts.again = Growth.faces(site, Kit.folder(folder, "Cliffs2"), { all = folder, keep = solid, busy = busy })
 	counts.patches = Growth.patch(site, Kit.folder(folder, "Patches"), folder, busy, {
 		{ x = Plan.SPIRAL.x, z = Plan.SPIRAL.z, radius = 74, fungus = true }, { x = 200, z = -185, radius = 46 },
 	})

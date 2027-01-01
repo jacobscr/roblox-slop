@@ -130,3 +130,5 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Eine ganze Fahrt testen, nicht nur das Einsteigen.** Die Bahn hielt und nahm Leute mit, warf sie aber an der dritten Station ab: Bewuchs und Gelände standen auf der Strecke.
 - **Zwei Spieler finden andere Fehler.** Beide saßen auf demselben Platz. `tools/two_players.py` startet sie ohne Klick.
 - **Nach dem Gerätetest Studio zurückstellen** (Gerät, Ausrichtung, Grafikstufe vorher aufschreiben).
+- **Aufräumbefehle dürfen nur entfernen, was sie selbst angelegt haben.** `model_preview.py clear` löschte den ganzen Vorrat `StarPalsModels` samt der hochgeladenen Modelle, der nächste Bau ergab 0 Teile. Jetzt fallen nur Modelle ohne ID weg. Ein Bau mit 0 Teilen ist immer ein Fehler, nie ein Ergebnis.
+- **Sperrkreise brauchen eine Höhe.** Der große Pilz auf dem Gipfel hielt auch die ganze Wand darunter frei, deshalb blieb sie kahl. `Growth.patch` misst den Abstand im Raum.
