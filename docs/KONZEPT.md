@@ -13,7 +13,7 @@ Orte je Planet. Je Ort Fangstellen wie bei Fisch. Alle Aliens niedlich, nur die 
 wie möglich. Zwei Planeten und das ganze System in der ersten Fassung.
 
 ## 2. Kernschleife (Ziel: 10 bis 15 Sekunden je Fang)
-1. **Irgendwo stehen bleiben.** Fangen geht überall im Freien (siehe Abschnitt 14, „Fangen überall“). Der Ort bestimmt, was kommt.
+1. **Zum nächsten Fanggrund gehen.** Hohes Gras, Schilf, Farn, Geröll: viele große Flächen, überall in der Nähe (Abschnitt 14). Der Lebensraum bestimmt, was kommt.
 2. **Locken.** Ein Tipp auf den großen Knopf. Ein Leckerli fliegt hin. Warten 2 bis 6 s (erster Fang 1 s).
 3. **Strahl halten.** Das Alien schaut hervor. Halten, solange es neugierig ist. Loslassen, wenn es schüchtern wird.
    Der Vertrauensring füllt sich von 25 % auf 100 %. Kein Zielen, ein Daumen genügt.
@@ -157,7 +157,7 @@ Damit gilt für jeden Landeplatz:
   Pilzhügel mit Aussicht, Blasengrotte hinter dem Wasserfall.
 
 ### Fangstellen
-**Überholt durch Abschnitt 14 „Fangen überall“ (Jacob, 01.01.2027, 13:53).** Die 6 Stellen je Ort bleiben als „besondere Plätze“ bestehen, sind aber nicht mehr die einzigen Orte zum Fangen.
+**Überholt durch Abschnitt 14 „Viele Fanggründe“ (Jacob, 01.01.2027, 13:53).** Die 6 Stellen je Ort bleiben als „besondere Plätze“ bestehen, sind aber nicht mehr die einzigen Orte zum Fangen.
 - **6 je Ort:** 4 sichtbare und 2 versteckte. Versteckte Stellen (hinter einem Wasserfall, auf einer Baumkrone, in einer Grotte) geben +25 % Glück,
   beim ersten Finden eine Belohnung und einen Stempel im Buch.
 - Die 10 Arten je Ort verteilen sich auf die 6 Stellen. Jede Art hat eine „Heimat-Stelle“ mit höherer Chance. Legendäre gibt es an allen,
@@ -255,33 +255,45 @@ und dann im weltraum auch sachen zu machen“. Entscheidungen des Kopfes (Einzel
 - Der erste Flug-Hinweis kommt nach etwa 12 Fängen. Die Startrakete hat jeder von Anfang an.
 - Einzelheiten: `docs/weltraum/KONZEPT-WELTRAUM.md`, `docs/weltraum/TECHNIK-FLUG.md`, `docs/integration/flight.md`, `docs/integration/space-data.md`.
 
-## 14. Fangen überall (Jacob, 01.01.2027, 13:53)
+## 14. Viele Fanggründe, wie das Wasser in Fisch (Jacob, 01.01.2027, 13:53 und 13:54)
 
-Jacob wörtlich: „wie in Fish … dass du halt einfach wirklich sehr viele Orte zum Fangen hast und nicht nur vereinzelt. … Also wir können es so wie in
+Jacob wörtlich, 13:53: „wie in Fish … dass du halt einfach wirklich sehr viele Orte zum Fangen hast und nicht nur vereinzelt. … Also wir können es so wie in
 Pokémon machen, dass du durchs hohe Gras gehst und da dann Sachen findest. … aber überleg dir das noch ein besseres System, damit du halt wirklich nicht
 nur in den kleinen Spots auf dem Planeten fangen kannst, sondern wirklich sehr viel.“
+13:54: „Nicht überall, aber halt schon wirklich viel wie bei Fisch. Also nimm wirklich Fisch als Vorbild.“
 
-**Vorbild Fisch:** Dort wirft man überall aus, wo Wasser ist. Das Gebiet bestimmt, was anbeißt. Besondere Stellen und Bedingungen machen einzelne Orte wertvoll.
-Bei uns ist der ganze Planet das Wasser. Übernommen wird nur diese Logik, keine Namen oder Inhalte.
+**Vorbild Fisch, genau genommen:** Man angelt nicht überall, sondern überall, **wo Wasser ist**. Wasser gibt es sehr viel, man erkennt es ohne Schild, und das
+Gebiet bestimmt, was anbeißt. Dazu kommen besondere Stellen und Bedingungen. Übernommen wird nur diese Logik, keine Namen oder Inhalte.
+**Bei uns ist „Deckung“ das Wasser:** hohes Gras, Schilf und Wasser, Farn und Unterholz, Pilzhaine, Blütenfelder, Geröll, Höhlentümpel, Laub der Baumkronen.
+Wege, Dorfplatz, kahler Boden und Fels sind das „Land“: dort fängt man nichts.
 
 ### Drei Schichten
-1. **Lebensraum (immer, überall).** Die ganze begehbare Fläche eines Ortes ist lückenlos in **8 Lebensräume** geteilt. Jeder Punkt gehört zu genau einem.
-   Locken geht überall im Freien. Der Lebensraum am Zielpunkt bestimmt die Liste der Arten und ihre Chancen.
-   Bubble Meadow: Wiese und Felder, Waldboden, Baumkronen, See und Ufer, Bach und Fälle, Fels und Höhe, Höhlen, Dorfrand.
-2. **Spuren (wandernd).** Gleichzeitig **5 bis 8 je Ort**: raschelndes hohes Gras, aufsteigende Blasen, rieselnder Staub an einer Felswand, frische Fährten,
+1. **Fanggründe (groß, viele, fest).** Zusammenhängende Flächen aus Deckung. Je Ort **20 bis 30 Fanggründe**, zusammen **35 bis 45 % der begehbaren Fläche**.
+   Von jedem Punkt der Wege ist der nächste Fanggrund **höchstens 60 Studs** entfernt, meist liegt einer direkt am Weg. Kleinster Fanggrund 20 × 20 Studs,
+   große bis 120 Studs lang. Man erkennt sie an der Deckung selbst, ohne Schild und ohne Leuchtkreis. Das hohe Gras wiegt sich, Schilf steht im Wasser.
+   Jeder Fanggrund gehört zu einem von **8 Lebensräumen** des Ortes. Der Lebensraum bestimmt die Liste der Arten und ihre Chancen.
+   Bubble Meadow: Wiese (hohes Gras, Blüten), Felder, Waldboden (Farn, Unterholz), Baumkronen (Laub), See und Ufer (Wasser, Schilf), Bach und Fälle,
+   Geröll und Höhe, Höhlen (Tümpel, Pilze).
+   Man lockt **in** den Fanggrund hinein, vom Rand oder mittendrin, so wie man in Fisch ins Wasser auswirft.
+2. **Spuren (wandernd).** Gleichzeitig **5 bis 8 je Ort**, immer in einem Fanggrund: raschelndes Gras, aufsteigende Blasen, rieselnder Staub im Geröll,
    ein Leuchten im Dickicht. Nur Bewegung und Partikel, **kein Tier ist zu sehen** (Regel „keine frei laufenden Fangtiere“ bleibt). Wer an einer Spur lockt,
-   wartet halb so lang und bekommt **+20 % Glück**. Eine Spur verschwindet nach 3 Fängen oder 2 Minuten und taucht woanders wieder auf,
-   bevorzugt in Deckung (hohes Gras, Schilf, Farn, Geröll). Das ist Jacobs Gras-Idee, aber ohne Zufallsbegegnung, die einen beim Gehen unterbricht:
-   Man sieht es rascheln und entscheidet selbst.
-3. **Besondere Plätze (fest).** Die bisherigen 6 Fangstellen je Ort, als Landmarken. Nur dort: das mythische Alien unter seiner Bedingung.
+   wartet halb so lang und bekommt **+20 % Glück**. Eine Spur verschwindet nach 3 Fängen oder 2 Minuten und taucht in einem anderen Fanggrund wieder auf.
+   Das ist Jacobs Gras-Idee ohne Zufallsbegegnung, die einen beim Gehen unterbricht: Man sieht es rascheln und entscheidet selbst.
+3. **Besondere Plätze (fest, wenige).** Die bisherigen 6 Fangstellen je Ort, als Landmarken. Nur dort: das mythische Alien unter seiner Bedingung.
    Versteckte Plätze geben weiter +25 % Glück, eine Belohnung beim ersten Finden und einen Stempel. Tafeln stehen nur noch an den 4 sichtbaren Plätzen.
 
 ### Ablauf
-- Knopf „Locken“ ist überall im Freien aktiv. Das Leckerli fliegt bis zu 30 Studs weit dorthin, wohin man schaut oder tippt. Dann wie bisher: warten, „Sanfter Strahl“, Karte.
-- Das Tier zeigt sich erst beim Fang, an einer passenden Stelle neben dem Weg (Busch, Wasser, Felsspalt, Ast), nie auf dem Weg.
-- Nicht möglich: in Gebäuden, auf der Landeplattform, in der Bahn. Der Knopf ist dort grau und sagt kurz, warum.
-- **Frischer Ort:** Die ersten 3 Fänge in einem Lebensraum, in dem man 5 Minuten nicht gefangen hat, geben +10 % Glück. Belohnt das Umherziehen, bestraft nichts.
-  Keine Erschöpfung von Orten, keine Strafe fürs Stehenbleiben. Die Glücksgrenze von +300 % gilt weiter für alles zusammen.
+- Der Knopf „Locken“ wird aktiv, sobald man in einem Fanggrund steht oder auf einen schaut (bis 30 Studs). Das Leckerli fliegt in die Deckung.
+  Dann wie bisher: warten, „Sanfter Strahl“, Karte. Außerhalb ist der Knopf grau und zeigt die Richtung zum nächsten Fanggrund.
+- Das Tier zeigt sich erst beim Fang, in der Deckung (im Gras, am Schilf, im Felsspalt, auf dem Ast), nie auf dem Weg.
+- **Frischer Grund:** Die ersten 3 Fänge in einem Fanggrund, in dem man 5 Minuten nicht gefangen hat, geben +10 % Glück. Belohnt das Umherziehen, bestraft nichts.
+  Keine Erschöpfung, keine Strafe fürs Stehenbleiben. Die Glücksgrenze von +300 % gilt weiter für alles zusammen.
+
+### Platzierung der Fanggründe (gilt mit `docs/STIL.md`, Abschnitt Platzierung)
+- Jeder Fanggrund hat einen Grund im Gelände: hohes Gras in feuchten Senken und an Feldrändern, Schilf am Ufer, Farn im Schatten des Waldes, Geröll unter Felswänden,
+  Pilze in Höhlen und an totem Holz. Keine Rechtecke, keine gleich großen Flecken in gleichen Abständen.
+- Fanggründe berühren Wege, liegen aber nie auf ihnen. Wege bleiben frei und gut begehbar, durch hohes Gras kann man gehen.
+- Deckung muss auf schwachen Geräten bezahlbar sein: Grasbüschel über den vorhandenen Bodenbewuchs (`GroundCover`), mit Entfernungsstufen. Vor dem Ausrollen messen.
 
 ### Verteilung der Arten
 - Je Lebensraum **4 bis 6 Arten**. Jede Art hat einen Heimat-Lebensraum mit hoher Chance und ein bis zwei Nachbarn mit kleiner Chance.
@@ -290,19 +302,21 @@ Bei uns ist der ganze Planet das Wasser. Übernommen wird nur diese Logik, keine
 - Offen für später: mehr Arten je Ort (heute 10), damit 8 Lebensräume voller werden. Erst wenn die Arten im neuen Stil stehen.
 
 ### Scanner bekommt eine Aufgabe
-- Beim Betreten eines Lebensraums kurz der Name am Rand. Der Scanner zeigt, was hier lebt: bekannte Arten als Bild, unbekannte als „???“.
+- Beim Betreten eines Fanggrunds kurz der Name des Lebensraums am Rand. Der Scanner zeigt, was hier lebt: bekannte Arten als Bild, unbekannte als „???“.
 - Höhere Scanner-Stufen zeigen die Chancen in Prozent und die Richtung zur nächsten Spur.
 - Im Buch je Lebensraum eine Seite. Ein vollständiger Lebensraum gibt einen Stempel.
 
 ### Weltraum
-Gleiches Prinzip: In jeder Zone kann man überall vom Schiff aus fangen, die Zone ist der Lebensraum. Die bisherigen Weltraum-Stellen werden besondere Plätze,
-Spuren sind dort treibende Glimmerschwärme.
+Der Weltraum ist das offene Meer: In jeder Zone kann man überall vom Schiff aus fangen, die Zone ist der Lebensraum. Die bisherigen Weltraum-Stellen werden
+besondere Plätze, Spuren sind dort treibende Glimmerschwärme.
 
 ### Technik (Vertrag)
-- Ein Lebensraum ist technisch eine Fangstelle mit Fläche statt Kreis (`kind = "habitat"`), damit `Luck.odds`, Regeln und Buch weiterlaufen.
-  Pools stehen weiter nur an einer Stelle, bei der Art (`Aliens`).
-- **Der Server bestimmt den Lebensraum selbst** aus Spielerposition und eigenem Strahl nach unten am Zielpunkt. Vom Client kommt nur die Richtung. Reichweite, Takt und Ort werden geprüft.
-- Zuordnung: markierte Volumen in Studio (Tag `Habitat`, Attribute `HabitatId`, `Priority`), darunter als Rückfall Geländematerial und Höhe. Ein Prüfskript läuft
-  die ganze Fläche im Raster ab: kein Punkt ohne Lebensraum, keiner in zweien.
+- Ein Fanggrund ist technisch eine Fangstelle mit Fläche statt Kreis (`kind = "ground"`, mit `habitat`), damit `Luck.odds`, Regeln und Buch weiterlaufen.
+  Pools stehen weiter nur an einer Stelle, bei der Art (`Aliens`), jetzt je Lebensraum.
+- **Der Server bestimmt den Fanggrund selbst** aus Spielerposition und Zielpunkt. Vom Client kommt nur die Richtung. Reichweite, Takt und Ort werden geprüft.
+- Zuordnung: markierte Flächen in Studio (Tag `CatchGround`, Attribute `GroundId`, `HabitatId`), als Vielecke oder flache Volumen. Der sichtbare Bewuchs wird aus
+  denselben Flächen erzeugt, damit Aussehen und Regel nie auseinanderlaufen.
+- Ein Prüfskript misst je Ort: Zahl der Fanggründe, Flächenanteil, größter Abstand vom Weg zum nächsten Fanggrund, keine Überschneidung mit Wegen, Gebäuden und Landeplätzen.
 - Spuren vergibt ein Server-Dienst über `CatchService.addRule` (Glück, Wartezeit). Der Client zeigt nur an.
-- Fertig ist es erst, wenn im Playtest an mindestens 40 zufälligen Punkten je Ort gefangen wurde, jeder Lebensraum seine Liste liefert und die Verteilung über 10.000 Würfe je Lebensraum stimmt.
+- Fertig ist es erst, wenn im Playtest in jedem Fanggrund gefangen wurde, jeder Lebensraum seine Liste liefert, außerhalb nichts geht
+  und die Verteilung über 10.000 Würfe je Lebensraum stimmt.
