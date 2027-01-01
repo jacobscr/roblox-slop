@@ -1,16 +1,19 @@
 # Vorbilder: Wie etablierte Spiele ihre Orte bauen
 
-Stand: 01.01.2027. Auftrag aus dem Haupt-Thread, Anlass ist Jacobs Wunsch, sich an Spielen zu orientieren, die schon funktionieren.
+Stand: 01.01.2027, am selben Tag um Bildauswertungen ergänzt (Abschnitt 1b). Auftrag aus dem Haupt-Thread, Anlass ist Jacobs Wunsch, sich an Spielen zu orientieren, die schon funktionieren.
 Übernommen werden **Grundsätze und Aufbau**, keine Modelle, Namen oder Figuren. Es gilt weiter `docs/STIL.md`, diese Datei ergänzt den Abschnitt „Platzierung“.
 
 **Kennzeichnung**
 - **[B 3]** belegt, Nummer siehe Quellen am Ende. Fan-Wikis sind Fan-Wikis, sie können veraltet sein.
+- **[F 3]** auf einem Bild gesehen und ausgezählt, Nummer siehe Bildquellen am Ende.
 - **[E]** Einschätzung: Hintergrundwissen, eigene Folgerung oder eigener Richtwert. Nirgends belegt, vor Gebrauch im Spiel prüfen.
 
 **Grenzen dieser Recherche**
-- **Bilder der Vorbilder konnte ich nicht ansehen.** Die Spielseiten geben von hier aus nur Text heraus. Alles über Aussehen, Anordnung und Stückzahl
-  im Bild ist deshalb [E], außer es steht eine Quelle dabei. Selbst gespielt habe ich keines der Spiele.
-- **„Wie viele gleiche Objekte sieht man auf einmal?“ beantwortet keine Quelle.** Die Zahlen dazu sind unsere Richtwerte.
+- **Bilder:** Im zweiten Durchgang habe ich rund 650 Bilder auf Übersichtsbögen gesichtet und die 48 unten genannten ausgewertet. Selbst gespielt habe ich keines der Spiele.
+- **Ein Bild zeigt einen Ausschnitt.** Die Zahlen gelten für dieses eine Bild, nicht für das ganze Spiel. Werbebilder sind ausgesucht, Spielerbilder können Selbstgebautes zeigen.
+  Ab etwa zehn Stück sind Zahlen gezählt und gerundet („rund“).
+- **Weiter nicht lesbar:** Fandom-Wikis, wiki.gg, Miraheze, Bulbapedia und Bulbagarden, Nexus Mods, Destructoid, esports.gg, Of Zen and Computing. Diese Seiten sperren automatische Zugriffe selbst.
+  Mit unserem Netzwerk hat das nichts zu tun. Die Aussagen mit [B] aus diesen Wikis stammen aus dem ersten Durchgang und sind nicht an Bildern geprüft, außer es steht [F] dabei.
 - Die Webseiten habe ich über ein Lesewerkzeug ausgewertet, das zusammenfasst. Zahlen sind übernommen, wörtliche Zitate vor einer Weitergabe nachschlagen.
 
 ---
@@ -27,6 +30,82 @@ Stand: 01.01.2027. Auftrag aus dem Haupt-Thread, Anlass ist Jacobs Wunsch, sich 
 8. **Kleine und mittlere Hügel verdecken, große zeigen den Weg.** Was hinter dem Hügel auftaucht, macht neugierig [B 11].
 9. **Im All sind viele verschiedene seltene Dinge besser als wenige häufige.** In No Man's Sky haben 21 von 32 Begegnungen die niedrigste Häufigkeit [B 12].
 10. **Wiederholung fällt sofort auf.** Starfield wird genau dafür kritisiert: gleiche Notizen und gleiche Fundstücke an verschiedenen Orten [B 13].
+
+---
+
+## 1b. Was die Bilder zeigen
+
+### Wie viele gleiche Objekte sieht man auf einmal?
+| Was | Gleiche im Bild | Wo |
+|---|---|---|
+| Wahrzeichen (Halle, Turm, Sternwarte, Haupthaus) | **1** | [F 1, 6, 37, 44] |
+| Zelt | 2, eins offen von vorn, eins von der Seite | [F 43] |
+| Kiste, Werkbank, Feuer, Fackel, Banner im Lager | **je 1** | [F 43] |
+| Waren vor einem Laden | rund 12 Dinge, **höchstens 2 gleiche** (2 Fässer, 2 Krüge) | [F 46] |
+| Fässer am Weidezaun | 2, auf einem steht eine Laterne | [F 48] |
+| Fässer am Siedlungsrand | 3, dicht beisammen | [F 15] |
+| Maschinen auf dem Schrottplatz | 4, **alle verschieden** | [F 16] |
+| Rettungskapsel | **1**, dazu 3 bis 4 Trümmer, sonst nichts | [F 31] |
+| Landefelder | 7 oder 8, **alle gleich** | [F 1, 3, 4] |
+| Lampenmasten am Handelsposten | rund 15 bis 18, alle gleich, nur an Plattenkanten | [F 1] |
+| Lampenmasten auf dem Schrottplatz | 8 bis 9, alle gleich | [F 16] |
+| Laternengalgen am Steg | 5, mit Lichterketten verbunden | [F 25] |
+| Gehege | 4 bis 5, alle am selben Weg | [F 41, 42] |
+| Bäume einer Art auf einer Insel | rund 40 | [F 27] |
+| Gesteinsbrocken im Gürtel | über 100, in etwa drei Größen | [F 17, 20] |
+
+**Ergebnis:** Unser Richtwert „höchstens 2 gleiche im Blick“ passt für **Gebrauchsdinge**. Er passt nicht für drei Gruppen, die in den Vorbildern oft gleich vorkommen:
+Technik in Reihe (Landefeld, Lampe, Geländer, Gehege), Natur (Baum, Gras, Fels) und Häuser derselben Bauart. Dort stört es nicht, weil die Reihe einen sichtbaren Grund hat.
+
+### Landeplätze
+- **Der Handelsposten hat drei Platten mit 2, 2 und 3 Feldern**, nicht sieben einzelne Plätze. Die Halle steht in der Mitte, kurze Rampen führen zu den Platten [F 1].
+- **Die Platten liegen verschieden hoch.** Zu einer führt die Rampe vom Hallenboden hinauf, zu einer hinunter. Alle stehen auf wenigen dicken, schrägen Stützen frei über dem Boden [F 1].
+- Zwischen zwei Feldern auf einer Platte bleibt grob ein Drittel der Feldbreite frei [F 1, 2].
+- **Auf den Platten steht fast nichts:** Geländer, Lampenmasten an Ecken und Kanten, je Feld ein kleiner Bildschirm. Keine Kistenstapel zwischen den Feldern [F 1, 2].
+- Es gibt zwei strengere Formen: acht Felder an kurzen Armen um eine Kuppel und eine runde Scheibe mit acht Feldern um die Mitte [F 3, 4].
+- Für sehr große Schiffe steht **neben** dem Posten eine eigene Rundplatte, deutlich größer als eine Platte mit zwei Feldern [F 5].
+- Am Archiv liegt der Turm hinten, die Felder liegen davor auf der Zugangsseite [F 6].
+- Kleiner Außenposten: **eine** niedrige Platte direkt am Haus, Masten an den Ecken, Geländer, daneben Tanks und eine Antenne [F 7, 8].
+- Astroneer: runde Plattform mit zwei Rampen. Die Pakete stehen **am Rand der Plattform**, der Weg zur Leiter bleibt frei [F 35]. Auch zwei Plätze nebeneinander haben je eigene Rampen [F 36].
+
+### Wege
+- **Dorfstraße:** breite, gerade Erdbahn, links und rechts ein Grasstreifen, dann die Häuser. Auf der Bahn steht nichts. Sie endet am Haupthaus, und dahinter steht genau mittig der Berg [F 44].
+- **Der Verkaufskarren steht neben dem Weg im Gras**, die offene Seite zum Weg [F 45].
+- Die Siedlung in No Man's Sky hat **keine gebauten Wege**. Man orientiert sich am beleuchteten Denkmal in der Mitte, rundherum bleibt ein freier Platz [F 12, 13].
+- Slime Rancher: Pflasterweg, Gehege liegen direkt daran, am Ende sieht man das Wohnhaus [F 41]. Ausgänge in andere Gebiete haben einen **Torbogen** [F 40].
+- Fisch: Der Steg umfasst das Hafenbecken wie ein U. Ganz hinten in der Mitte steht der Bootsbauer, an beiden Spitzen sitzt eine Figur, im Becken liegt ein Boot [F 25].
+  Lichterketten zwischen den Galgen ziehen den Blick nach innen.
+- Fisch, Felsbucht: Felswände links und rechts lenken den Blick auf die Mitte, ein Turm mit Fahne markiert den Rand der Einfahrt [F 28].
+
+### Lager und Läden
+- **Lager in Pokémon-Legenden** [F 43]: Das Feuer ist die Mitte. Zelte, Truhe und Werkbank stehen im Bogen dahinter, Rücken zur Felswand. Händler mit Fackel links, Professor mit Banner rechts.
+  Vorn ist alles offen. Der Boden ist genau so weit kahl, wie das Lager reicht. Breite rund 5 bis 6 Figurenhöhen, bei uns also rund 25 bis 30 Studs.
+- **Banner statt Schild:** Das höchste Teil im Lager ist das Banner, festgemacht an einem Pfahl mit Steinfuß [F 43].
+- **Laden:** Die Ware steht an der Hauswand und auf der Stufe, nichts frei auf der Wiese. Jede Ware hat ihren eigenen Behälter: Trog, Bottich, Korb, Regal [F 46]. Der Kleiderladen zeigt dagegen nur Stoffe [F 47].
+- **Lagerfeuer in Outer Wilds:** Steinring, Kessel, ein Sitz, eine Figur mit Instrument. Mehr ist es nicht, und es reicht [F 39].
+- **Basis in Astroneer:** Landeplatz an einem Ende, Kuppel daneben, Maschinen im Bogen, Sonnenpaneele am äußeren Rand. Die Mitte bleibt für Fahrzeuge frei [F 34].
+
+### Raumstation
+- **Einfahrt:** ein runder Tunnel, am Rand Gruppen roter Pfeile nach innen und weiße Lampenblöcke [F 11].
+- **Halle:** Felder liegen gespiegelt links und rechts der Mittelachse, mindestens fünf im Bild. Dahinter quert der Markt als **Brücke mit zwei Standblöcken**, Treppen links und rechts [F 9, 10].
+  Man sieht den Markt also schon beim Landen, und von dort sieht man die Schiffe.
+- Jeder Stand hat ein rundes Leuchtzeichen in derselben Form, nur das Symbol wechselt [F 10].
+
+### Im All
+- **Außenposten:** eine große runde Plattform, eine kleine runde Mitte, Stege zu drei bis vier Türmen mit **verschiedenem** Umriss (Turm, Kugeltank, Turm mit Schüssel) [F 17].
+  Ein zweites Bild zeigt dieselben Teile anders angeordnet, dazu ein Ring mit drei Tanks [F 18]. Das ist ein Baukasten, der nicht nach Kopie aussieht.
+- **Der Gürtel liegt hinter dem Posten, die Anflugseite ist frei** [F 17].
+- **Drei Größen Fels:** zwei bis drei riesige Brocken, rund zehn mittlere, sehr viele kleine [F 19, 20, 21]. Gebaut wird nur auf den riesigen [F 19, 20].
+- **Brücken verbinden Brocken** [F 19]. So bleibt ein Ort zusammen, obwohl alles schwebt.
+- **Gegenlicht macht das Ziel:** Die Ruine steht genau vor der Sonne [F 20]. Wracks liegen in einer eigenen Nebelfarbe und fallen dadurch auf [F 22].
+- **Fast jedes Bild hat drei Entfernungen:** Schiff oder Figur vorn, der Ort in der Mitte, dahinter ein Planet, oft mit Ring [F 17, 18, 20, 22, 24].
+- **Der Hintergrund ist nicht schwarz**, sondern kräftig gefärbt, je Ort eine Farbe. `STIL.md` verlangt für uns tiefes Blau-Schwarz, das gilt weiter. Eine eigene Nebelfarbe je Zone verträgt sich damit.
+- Zum großen Frachter gehören zwei kleine Begleiter [F 24]. Das zeigt die Größe.
+
+### Spuren von Arbeit
+- Siedlung mit Rohbau: halbhohe Wände, Gerüst, angelehnte Bretter, fertige Häuser direkt daneben [F 14].
+- Basis auf dem Brocken: Brettstapel, Leiter, Eimer und Schubkarre liegen an **einer** Stelle neben der Wand, an der gebaut wird [F 23].
+- Schrottplatz: ein einzelner Reifen im Gras vor der Maschine, zu der er passt [F 16].
 
 ---
 
@@ -54,11 +133,11 @@ Stand: 01.01.2027. Auftrag aus dem Haupt-Thread, Anlass ist Jacobs Wunsch, sich 
 - An einer Ecke jedes Platzes steht ein kleiner Bildschirm. Die Drehung des Platzes bestimmt, wohin das gelandete Schiff schaut. Liegt etwas direkt über dem Platz,
   landen dort keine fremden Schiffe [B 20]. **Freier Luftraum gehört also zum Landeplatz.**
 - Fremde Schiffe landen und starten dauernd. Hello Games musste nachbessern, weil Schiffe an Außenposten aufeinander landeten und am Archiv beim Start ins Gebäude flogen [B 21].
-- Wie die sieben Plätze am Handelsposten liegen, steht in keiner Quelle. Aus der Erinnerung: erhöhte Plattform, Halle in der Mitte, Plätze außen herum, Rampen dazwischen [E].
+- Anordnung der sieben Plätze: drei Platten mit 2, 2 und 3 Feldern um die Halle, verschieden hoch, mit Rampen verbunden [F 1]. Genauer in Abschnitt 1b.
 
 ### Raumstation
 - **8 Landeplätze** in einer langen Halle. Ein blauer Leitstrahl an der Öffnung zieht das Schiff durch einen Gang hinein und setzt es ab [B 4].
-- Zwei Rampen, vorn und hinten, führen zum offenen Markt. Auf Gesetzlosen-Stationen liegt der Reiseverkehr links, der Handel rechts [B 4].
+- Zwei Rampen, vorn und hinten, führen zum offenen Markt. Auf den Bildern quert der Markt die Halle, mit Treppen links und rechts [F 9, 10]. Auf Gesetzlosen-Stationen liegt der Reiseverkehr links, der Handel rechts [B 4].
 - Seit 2024 hat jede Station eigene Formen und Farben, jede Gilde einen eigenen Stand, und die Bewohner prägen die Einrichtung: bei den einen Technikschränke,
   bei den anderen bequeme Sitze und Reklame, bei den dritten Militärkisten [B 22].
 - Verlassene Station: dieselbe Halle, aber ohne Figuren, nur noch zwei Geräte [B 4]. **Leere Stellen erzählen auch etwas.**
@@ -97,11 +176,11 @@ Der Lagerplatz steht genau **vor** dem gefährlichen Teil. Das ist die Regel fü
 
 ### Landeplätze und Wege
 - Einen Landeplatz gibt es nicht, sein Gegenstück ist der Steg: ein großer am Ort, ein kleiner an jeder Nebenstelle [B 26].
-- Jede Insel hat eine eigene Form, die man vom Boot erkennt: Vulkan, Klippen, Pilzsumpf, Riesenstatue, goldene Hügel, Schneeberg [B 27]. Auf See orientiert man sich am Umriss [E].
+- Jede Insel hat eine eigene Form, die man vom Boot erkennt: Vulkan, Klippen, Pilzsumpf, Riesenstatue, goldene Hügel, Schneeberg [B 27]. Die Bilder bestätigen das: Der Dunst nimmt alle Einzelheiten weg, übrig bleibt der Umriss [F 26, 30].
 
 ### Was auf See passiert
 - Strudel mit wanderndem Lichtstrahl, funkelnde Glücksstelle, Haijagd an zufälligem Ort, große Jagd am Wochenende mit roter Markierung [B 28].
-- Zwischen den Hauptinseln liegen sechs Kleinstinseln, eine davon mit einer Luke zu einem Bunker [B 29]. **Ein Zwischenziel darf winzig sein, wenn es eine Sache richtig macht.**
+- Zwischen den Hauptinseln liegen sechs Kleinstinseln, eine davon mit einer Luke zu einem Bunker [B 29]. **Ein Zwischenziel darf winzig sein, wenn es eine Sache richtig macht.** Ein Bild zeigt drei solche Inseln nebeneinander, die mittlere am größten, jede nur mit wenigen Palmen [F 29].
 
 ---
 
@@ -117,7 +196,8 @@ Der Lagerplatz steht genau **vor** dem gefährlichen Teil. Das ist die Regel fü
 - **Drei verlassene Stationen derselben Leute** [B 33]: erst an Land mit Pflanzbeeten, dann in der Höhle, dann in der Tiefe mit Labor. Jede zeigt, warum sie aufgegeben wurde
   (Erdrutsch, Undichtigkeit, Tier). Möbel: Tisch, Stuhl, Bett, Spind, Pflanztopf, Mikroskop, Flaschen. Im Umfeld leere Fundamente, die den Weg zum Haupthaus anzeigen.
 
-Zu „gleiche Objekte auf einmal“: gleiche Wrackteile kommen oft vor, aber halb im Sand, gekippt und überwachsen, darum fällt es weniger auf [E].
+Zu „gleiche Objekte auf einmal“: Eine Kapsel liegt allein, mit 3 bis 4 Trümmern dicht daneben, ringsum nur Sand und Pflanzen [F 31]. Oder sie steckt halb im Gras [F 32].
+Beim großen Wrack liegt ein Hauptteil mit rund zehn Streben und Platten davor [F 33]. Der Hauptteil ist immer klar das Größte.
 
 ---
 
@@ -129,7 +209,7 @@ Zu „gleiche Objekte auf einmal“: gleiche Wrackteile kommen oft vor, aber hal
 - **Funde haben Herkunft:** sechs Arten Satellitenwracks, kaputte Fahrzeuge, Teile von Sonnenpaneelen, Windrädern und Landern, verlorene Rucksäcke, kaputter Forschungsschrank [B 35].
   Jedes Trümmerteil gehört zu einem Gerät, das es im Spiel heil gibt [E]. Dadurch liest man Schrott als Geschichte.
 - **Verlassener Raumhafen:** spendet Luft und Strom und dient als Landeplatz [B 35]. Ein Fund mit Nutzen wird zum eigenen Außenposten.
-- Wege markiert man mit Leinenpfosten, die zugleich Sauerstoff liefern [E]. Der Wegweiser ist also ein Werkzeug.
+- Wege markiert man mit Leinenpfosten, die zugleich Sauerstoff liefern [E]. Auf dem Bild laufen die Leinen vom Lager nach außen [F 34]. Der Wegweiser ist also ein Werkzeug.
 
 ---
 
@@ -143,14 +223,14 @@ Zu „gleiche Objekte auf einmal“: gleiche Wrackteile kommen oft vor, aber hal
   Das untere Lager liegt an einer Kreuzung, sein Zettel nennt die Richtungen zu Stadt, Kanone und Gefahr [B 37, 38]. Der Boden darunter ist unzerstörbar [B 37]. **Ein Rastplatz ist verlässlich.**
 - **Man hört Lager, bevor man sie sieht.** Ein Richtgerät fängt je Ort ein eigenes Signal auf und zeigt die Entfernung. Ohne Entfernungsangabe hielten Tester den nächsten Stein für die Quelle [B 39].
 - **Details nur an wichtigen Stellen.** Zwischen den Zielen ist bewusst nichts, was das Auge fängt. Ein Turm in der Ferne zieht weiter [B 9].
-- **Kleines System, viel drin:** Planeten sind nur Hunderte Meter groß, das Gefühl ist „NASA trifft Zelten“ [B 40]. Von jedem Planeten sieht man die anderen am Himmel [E].
+- **Kleines System, viel drin:** Planeten sind nur Hunderte Meter groß, das Gefühl ist „NASA trifft Zelten“ [B 40]. Vom Dorf aus sieht man andere Himmelskörper am Himmel [F 38].
 
 ---
 
 ## 7. Slime Rancher
 
 - **Hof als Mitte, Wildnis rundherum.** Im Hauptbereich nur 8 Bauplätze neben dem Haus, weitere 18 in vier Erweiterungen hinter Sperren [B 41]. Nicht alles wird auf einmal gezeigt.
-- **Jeder Bauplatz hat genau eine Aufgabe:** Gehege, Beet, Stall, Teich, Silo, Verbrennung [B 41]. Man erkennt sie am Umriss [E].
+- **Jeder Bauplatz hat genau eine Aufgabe:** Gehege, Beet, Stall, Teich, Silo, Verbrennung [B 41]. Man erkennt sie am Umriss, etwa Gehege an vier leuchtenden Eckpfosten [F 41, 42].
 - **Gebiete haben Herkunft:** ausgetrocknetes Riff, gescheiterter Bergbau, verlassene Sprungstation [B 42]. Die Reste der Menschen passen dazu.
 - **Ankündigung am Eingang:** Säulen mit Statuen stehen am Zugang zum Moosgebiet [B 42]. Alte Steintore mit drei Ringen trennen Gebiete oder öffnen Abkürzungen, nur 8 normale im ganzen Spiel [B 43].
 - Teleporter statt Landeplätze, [B 41], paarweise und mit klarer Richtung [E].
@@ -159,7 +239,7 @@ Zu „gleiche Objekte auf einmal“: gleiche Wrackteile kommen oft vor, aber hal
 
 ## 8. Pokémon-Legenden: Arceus
 
-- **Lager:** 11 Stück, 2 bis 3 je Gebiet [B 7]. Immer dabei: offenes Zelt zum Ausruhen, eine Person mit Laden, Lagerkiste, Werkbank, oft der Professor. Ein Besuch, alles erledigt.
+- **Lager:** 11 Stück, 2 bis 3 je Gebiet [B 7]. Immer dabei: offenes Zelt zum Ausruhen, eine Person mit Laden, Lagerkiste, Werkbank, oft der Professor. Ein Besuch, alles erledigt. Anordnung auf dem Bild: Bogen um ein Feuer, siehe 1b [F 43].
 - **Lage der Lager:** das erste am Eingang des Gebiets, das nächste weit drinnen bei einer Landmarke [B 7, 44]. Der Ausrüstungspunkt liegt vor dem schwierigeren Gelände [E].
 - **Dorf Jubilife** [B 45]: zwei Straßen. Die Wohnstraße führt vom Hafentor nach Norden über eine Brücke. Die Marktstraße quert am Ende. Genau dort steht das Haupthaus mit drei Stockwerken.
   Wer ankommt, läuft also zwangsläufig auf das wichtigste Gebäude zu. Weiden im Osten, Felder im Westen: Arbeit mit Platzbedarf liegt am Rand.
@@ -205,15 +285,17 @@ Maße in Studs. Laufgeschwindigkeit etwa 15 Studs je Sekunde (`KONZEPT.md`: 600 
 6. **Gebäude schauen zum Weg oder Platz**, der Eingang ist vom Weg sichtbar und frei. Rückseiten dürfen leer und vollgestellt sein. [E]
 
 ### Landefelder
-7. **Zahl nach Rang:** Messpunkt oder Hütte 0 bis 1, Nebenort 1, Dorf 3, Raumhafen 6. Mehr Felder nur, wenn dort wirklich Schiffe landen. [B 1, 2, 3, 4, Zahlen für uns E]
+7. **Zahl nach Rang:** Messpunkt oder Hütte 0 bis 1, Nebenort 1, Dorf 3, Raumhafen 6. Mehr Felder nur, wenn dort wirklich Schiffe landen. [B 1, 2, 3, 4], [F 1, 7], Zahlen für uns [E]
 8. **Freie Luft:** über dem Feld und in der Anflugschneise steht nichts, auch kein Ast und kein Seil. Kante zu Kante mindestens 12 Studs, keine Überlappung der Flugwege. [B 20, 21]
-9. **Ein Hauptfeld, andere ordnen sich unter.** Fächer oder Staffel am Weg entlang, kein Kleeblatt. Gleiche Technik, aber jedes Feld mit eigener Nutzung: Besucher, Fracht, Werkstatt. [E]
+9. **Felder teilen sich eine Plattform:** zwei bis drei je Platte, rund ein Drittel Feldbreite Abstand, Platten verschieden hoch, Rampe zum Ort. [F 1, 2]
+   Für unser Dorf: eine Platte mit zwei Feldern und eine einzelne, etwas höher oder tiefer. Die Felder selbst dürfen gleich aussehen, die Nutzung daneben unterscheidet sie (Besucher, Fracht, Werkstatt) [E].
 10. **Jedes Feld hat eine Arbeitsseite und eine freie Seite.** Zapfstelle, Kisten und Kabel nur auf der Arbeitsseite, Anflug und Ausstieg über die freie. Der Ausstieg zeigt zum Weg. [B 2, 20]
-11. **Mitte leuchtet, Rand markiert.** Landepunkt als pulsierendes Licht, Randlichter flach im Boden. Frei und besetzt erkennt man an der Farbe **und** am Muster. [B 19, 34]
+    Auf der Platte selbst stehen nur Masten, Geländer und ein Bildschirm, Fracht an den Rand oder daneben. [F 1, 35]
+11. **Mitte leuchtet, Rand markiert.** Landepunkt als pulsierendes Licht, Randlichter flach im Boden oder Masten an den Plattenecken mit Geländer [F 1, 2], aber nie auf der Anflugseite im Weg. Frei und besetzt erkennt man an der Farbe **und** am Muster. [B 19, 34]
 
 ### Wege
 12. **Führe mit Blickzielen, nicht mit Schildern.** Von jeder Kreuzung sieht man mindestens ein Ziel (Licht, Rauch, Turm, Wasserfall). Ein Schild nur, wo keines zu sehen ist. [B 9, 10, 11]
-13. **Wege entstehen durch Benutzung:** außen ausgetreten, in Kurven breiter, vor Türen kahl. Abkürzungen als schmale Spur. [B 50, E]
+13. **Wege entstehen durch Benutzung:** außen ausgetreten, in Kurven breiter, vor Türen kahl. Abkürzungen als schmale Spur. Hauptwege bleiben leer, Stände stehen daneben im Gras. [B 50], [F 44, 45]
 14. **Hügel verstecken das Nächste.** Hinter jeder Kuppe und Biegung taucht etwas auf, das man vorher nicht sah. Langsam enthüllen ist besser als alles zeigen. [B 11]
 15. **Takt aus Natur und Leben, nicht aus Kram.** Die Regel „höchstens 5 Sekunden ohne etwas Neues“ erfüllen Ausblick, Wasser, Tier, Pflanze, Fels. Gebaute Dinge höchstens alle 20 bis 40 Sekunden. [B 47, 48]
 16. **Nebenziele abseits:** an jedem Hauptweg mindestens ein halb sichtbares Ding, für das man den Weg verlässt. Dort wartet immer eine Belohnung. [B 11, 6]
@@ -224,7 +306,8 @@ Maße in Studs. Laufgeschwindigkeit etwa 15 Studs je Sekunde (`KONZEPT.md`: 600 
 19. **Drei Fragen vor jedem Objekt:** Wer hat es hingestellt? Was macht er damit? Wie kam es her? Fehlt eine Antwort, kommt es weg. [B 49, 54]
 20. **Kein Gerät allein.** Messgerät hat Kabel oder Speicher, Lampe hat Strom oder Brennstoff, Kiste hat ein Regal, Dach oder einen Abnehmer in der Nähe. [E]
 21. **Dreiergruppe:** groß, mittel (berührt es), klein (etwas abseits). Ungleiche Abstände. Danach mindestens 20 Studs Ruhe. [B 50, 51]
-22. **Höchstens zwei gleiche im Blick, sechs je Viertel.** Ausnahme sind Reihen mit Grund: Zaunpfosten, Randlichter, Stegpfähle, Bojenkette. Eine Reihe zählt als ein Objekt. [STIL.md, E]
+22. **Höchstens zwei gleiche im Blick, sechs je Viertel.** Ausnahme sind Reihen mit Grund: Zaunpfosten, Randlichter, Stegpfähle, Bojenkette. Eine Reihe zählt als ein Objekt.
+    Gilt für Gebrauchsdinge, nicht für Landefelder, Lampen an Kanten, Gehege und Natur. [STIL.md], [F 1, 43, 46]
 23. **Neue Fassung heißt neuer Umriss.** Nur gedreht, skaliert oder umgefärbt zählt als gleich. Test: Bild auf 64 Pixel verkleinern. [B 25, 51]
 24. **Gelagertes gerade, Benutztes schief.** Kisten an der Wand ausgerichtet, der Stuhl am Tisch verschoben, das Werkzeug dort, wo die Hand war. [B 51]
 25. **Zwei bis drei Spuren je Ort, nicht überall.** Sie beantworten: Was ist gerade passiert, und wann? Frisch (Tasse, Rauch), alt (Moos, Rost) nicht mischen. [B 18, 33, 49, 50]
@@ -232,9 +315,9 @@ Maße in Studs. Laufgeschwindigkeit etwa 15 Studs je Sekunde (`KONZEPT.md`: 600 
 27. **Die Natur antwortet.** Gras am Kistenfuß, Moos auf der Wetterseite, Geröll vor dem Hindernis, nasser Rand am Ufer. Alte Orte stark, neue kaum. [E]
 
 ### Weltraum
-28. **Immer zwei bis drei Ziele in drei Entfernungen:** nah etwas zum Anfassen, mittel ein Umriss, fern ein Planet oder Licht. Dazwischen darf es leer sein, sonst merkt man weder Weite noch Tempo. [B 9, 53, E]
+28. **Immer zwei bis drei Ziele in drei Entfernungen:** nah etwas zum Anfassen, mittel ein Umriss, fern ein Planet oder Licht. Dazwischen darf es leer sein, sonst merkt man weder Weite noch Tempo. [B 9, 53], [F 17, 20, 24]
 29. **Viele Arten, jede selten.** Eine häufige freundliche Begegnung (Lieferschiff), dazu mindestens 12 seltene. Nie zweimal hintereinander dieselbe. [B 12]
-30. **Jedes Ding im All hat eine Bahn oder einen Halt.** Gürtel folgt einer Kurve, Trümmer folgen einer Spur, Bojen stehen an einer Route, Außenposten hängen an einem Fels. Nichts ist gestreut wie Konfetti. [B 23, 53, E]
+30. **Jedes Ding im All hat eine Bahn oder einen Halt.** Gürtel folgt einer Kurve, Trümmer folgen einer Spur, Bojen stehen an einer Route, Außenposten hängen an einem Fels oder stehen frei vor dem Gürtel. Nichts ist gestreut wie Konfetti. [B 23, 53], [F 17, 19]
 
 ---
 
@@ -274,7 +357,7 @@ Spalte **Menge**: höchstens je Viertel, Richtwert [E]. „Reihe“ heißt: zäh
 | Nr. | Objekt | Wo es steht | Warum genau dort | Menge | Modell |
 |---|---|---|---|---|---|
 | 24 | Landefeld auf Stützen oder Fundament | ebener Rand des Ortes, freie Anflugseite | Lärm weg vom Dorf, sicherer Anflug | 3 | `landing_field` |
-| 25 | Randlichter, flach | Kante des Feldes | nachts sichtbar, kein Hindernis | Reihe | neu |
+| 25 | Randlichter, flach, oder Doppellampe auf Mast mit Geländer | Ecken und Kanten der Platte, Anflugseite frei | nachts sichtbar, Platte liest sich als Hafen [F 1] | Reihe | neu |
 | 26 | Windsack | am Rand, von oben sichtbar | Pilot sieht die Windrichtung | 1 je Hafen | neu |
 | 27 | Zapfstelle mit Schlauchtrommel | Arbeitsseite, Schlauch reicht zum Schiff | tanken | 1 | neu |
 | 28 | Fahrbare Treppe | geparkt neben dem Feld, bei Besuch am Schiff | Ausstieg hoher Schiffe | 1 | neu |
@@ -401,6 +484,7 @@ Jede Gruppe hat einen **Kern** (immer), **Auswahl** (zwei bis drei davon, jedes 
 - **Kern:** Kapsel, Arbeitsplatz unter Dach, Sitzplatz, Stromquelle abseits, Spur zum Weg.
 - **Auswahl:** Mast, Wassertank, Wäscheleine, Notiztafel, Kühlkiste, Karren.
 - **Spuren:** Tasse auf der Bank, offene Kiste mit halbem Inhalt, Kabel übers Gras.
+- **Anordnung:** Feuer in der Mitte, alles andere im Bogen dahinter, vorn offen, Boden nur im Lager kahl, rund 25 bis 30 Studs breit [F 43].
 - **Lage:** Rücken am Fels, freie Sicht nach vorn, über der Wasserlinie. Zwei bis drei je Ort, einer am Eingang, einer weit drinnen.
 
 ### Messpunkt (jemand kommt einmal am Tag)
@@ -425,9 +509,11 @@ Jede Gruppe hat einen **Kern** (immer), **Auswahl** (zwei bis drei davon, jedes 
 - **Kern:** Steg bis ins tiefe Wasser, ein Boot am Tau, ein trockener Arbeitsplatz oberhalb der Wasserlinie.
 - **Auswahl:** Netzgestell, Reusen, Boot auf Böcken, Pegellatte, Fischwaage.
 - **Spuren:** nasse Planken, Algenrand, ein Tau ohne Boot (jemand ist draußen).
+- **Form am Ort:** U um ein Becken, Händler hinten in der Mitte, Laternengalgen mit Lichterkette, je Spitze eine Figur [F 25].
 - Großer Anleger am Ort mit Händler, kleiner an der Nebenstelle mit einer einzigen Figur.
 
 ### Landeplatz-Rand
+- **Form:** zwei bis drei Felder auf einer Platte mit Stützen, Geländer und Rampe [F 1].
 - **Kern:** Feld, Randlichter, Weg zum Dorf auf der Ausstiegsseite, Arbeitsseite mit **einer** Aufgabe.
 - **Auswahl je Feld anders:** Besucherfeld mit Wartebank und Tafel. Frachtfeld mit Kran und Paletten. Werkstattfeld mit Düse auf Bock und Treppe.
 - **Einmal je Hafen:** Windsack, Kontrollstand, Zapfstelle.
@@ -437,6 +523,7 @@ Jede Gruppe hat einen **Kern** (immer), **Auswahl** (zwei bis drei davon, jedes 
 - **Kern:** zwei **verschiedene** Stände, gemeinsames Segel, Waage, Platz für vier bis sechs Spieler davor.
 - **Auswahl:** Krüge, Webstuhl, Händlerkarre auf dem Weg zum Hafen, großer Tisch.
 - **Spuren:** ausgetretener Boden nur vor den Theken, leere Kisten **hinter** den Ständen.
+- **Ware** an Wand, Stufe und Theke, rund 12 verschiedene Dinge, höchstens zwei gleiche, jede Art im eigenen Behälter [F 46].
 
 ### Höhleneingang
 - **Kern:** Lampenkiste, erstes Stück Führungsseil, Licht oder Ton aus dem Inneren.
@@ -457,6 +544,7 @@ Jede Gruppe hat einen **Kern** (immer), **Auswahl** (zwei bis drei davon, jedes 
 
 ### Halt im All
 - **Kern:** großer Brocken, angebautes Haus, **ein** Landeplatz, eine Figur, ein Auftragsgerät.
+- **Freie Fassung ohne Brocken:** runde Landeplatte, kleine Mitte, Stege zu drei Türmen mit verschiedenem Umriss [F 17, 18]. Aus denselben Teilen wird der nächste Halt anders gesteckt.
 - **Auswahl:** Staubnetz, Gewächshaus-Kapsel, angeleinter Frachtstapel, Antenne.
 - **Anflug:** Leitlichter, Umriss vor hellem Hintergrund (Planet oder Nebel), damit man ihn aus 800 Studs erkennt.
 
@@ -489,7 +577,7 @@ Gesehen auf `star-pals/viertel-alle.jpg`, `viertel-1-1.jpg` und `viertel-2-see-1
 - An der Dorfkreuzung stehen zwei Wegweiser dicht nebeneinander, obwohl man Laden und Landefelder von dort sieht. Regel 12: einer oder keiner.
 - Stative stehen an mehreren Stellen des Dorfs. Regel 20 und 22: höchstens zwei, verschieden, jedes mit Kabel und Aufgabe.
 - Einzelne Kisten und Bänke stehen frei auf der Wiese. Regel 17, 19, 21: an Stand, Lager oder Aussicht ziehen.
-- Die Landefelder sehen gleich aus. Regel 9 und 10: Besucher, Fracht, Werkstatt.
+- Die Landefelder stehen einzeln und sehen gleich aus. Gleich ist in Ordnung, einzeln eher nicht. Regel 9 und 10: auf Platten zusammenfassen, Nutzung daneben zeigen (Besucher, Fracht, Werkstatt).
 
 **Neue Modelle mit der größten Wirkung, in dieser Reihenfolge:**
 Generator mit Wanne (6), Batteriekasten (9), Arbeitszelt (2), Windsack (26), Zapfstelle (27), Ladekran (30), Brunnen (40), Backofen mit Rauch (39), großer Tisch (47), Boot auf Böcken (72),
@@ -575,3 +663,78 @@ Die ersten fünf machen vorhandene Geräte glaubwürdig, der Rest gibt jedem Vie
 - **[52]** [Level Design Book: Environment Art](https://book.leveldesignbook.com/process/env-art)
 - **[53]** [Game Rant: Everspace 2, Gespräch mit Rockfish](https://gamerant.com/everspace-2-rockfish-ceo-procedural-generation-space-games-good-bad/)
 - **[54]** [US Antarctic Program: Field Camp Operations 2026](https://www.usap.gov/usapgov/travelAndDeployment/documents/USAP-Peninsula-Field-Manual-2026-FieldCampOps.pdf)
+
+---
+
+## Bildquellen
+
+Nur Links, keine Bilder im Repo. Spielerbilder gehören den Spielern, die übrigen den Studios oder den genannten Seiten.
+
+**No Man's Sky**
+
+- **[F 1]** [Handelsposten, drei Platten mit 7 Feldern](https://static.wixstatic.com/media/1c2cb6_64147548eb4e4ef2b9c95e199300fad6~mv2.png) (Fan-Seite, [Artikel](https://www.nomansskyresources.com/buildings/trading-post))
+- **[F 2]** [Handelsposten von vorn](https://static.wixstatic.com/media/1c2cb6_eb116130e61b4e748e01d847dae6a759~mv2.png) (ebenso)
+- **[F 3]** [Posten mit 8 Feldern an Armen](https://static.wixstatic.com/media/1c2cb6_70504d155b3f44e1adacdfc794f866a8~mv2.png) (ebenso)
+- **[F 4]** [Posten als Scheibe mit 8 Feldern](https://static.wixstatic.com/media/1c2cb6_a65b8a80ad9345258abb6409a43ecc08~mv2.png) (ebenso)
+- **[F 5]** [Handelsposten mit großer Rundplatte daneben](https://steamcommunity.com/sharedfiles/filedetails/?id=3828915022) (Spielerbild)
+- **[F 6]** [Archiv: Turm, Felder davor](https://steamcommunity.com/sharedfiles/filedetails/?id=3829150327) (Spielerbild)
+- **[F 7]** [Kleiner Außenposten mit einem Feld](https://steamcommunity.com/sharedfiles/filedetails/?id=742799995) (Spielerbild, 2016)
+- **[F 8]** [Kleiner Außenposten, Feld am Haus](https://steamcommunity.com/sharedfiles/filedetails/?id=1109935099) (Spielerbild)
+- **[F 9]** [Raumstation, leere Halle](https://www.nomanssky.com/media/legacy/uploads/2024/03/space-station-variety-2-1040w.jpg) (Hello Games)
+- **[F 10]** [Raumstation, Halle von der anderen Seite](https://www.nomanssky.com/media/legacy/uploads/2024/03/space-station-redesign-4-1040w.jpg) (Hello Games)
+- **[F 11]** [Einfahrt der Raumstation](https://www.nomanssky.com/media/legacy/uploads/2024/03/nms-orbital-featured-7-1440w.jpg) (Hello Games)
+- **[F 12]** [Siedlung von oben, Denkmal](https://www.nomanssky.com/media/legacy/uploads/2021/09/make-important-decisions-1-1040w.jpg) (Hello Games)
+- **[F 13]** [Siedlung aus der Ferne](https://www.nomanssky.com/media/legacy/uploads/2021/09/nms-frontiers-featured-9-1440w.jpg) (Hello Games)
+- **[F 14]** [Siedlung mit Baustelle](https://www.nomanssky.com/media/legacy/uploads/2021/09/help-settlements-grow-2-1040w.jpg) (Hello Games)
+- **[F 15]** [Siedlung, Platzrand mit Segel und Fässern](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/ss_6824b374ef3b81e3dbbd08b984c8910ee383f636.1920x1080.jpg) (Steam, offiziell)
+- **[F 16]** [Schrottplatz mit vier Maschinen](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/d8708934606f81dd909e971785926ab70a871236/ss_d8708934606f81dd909e971785926ab70a871236.1920x1080.jpg) (Steam, offiziell)
+- **[F 17]** [Außenposten im All vor dem Gürtel](https://www.nomanssky.com/media/0t3ps0bd/outpost-26.jpg) (Hello Games, 2026)
+- **[F 18]** [Außenposten im All, andere Anordnung](https://www.nomanssky.com/media/kvxfi1a5/outpost-7.jpg) (Hello Games, 2026)
+- **[F 19]** [Drei Felsinseln mit Brücken](https://www.nomanssky.com/media/01zjk3v5/sean-07_09_2026-14_38_02.jpg) (Hello Games, 2026)
+- **[F 20]** [Ruine auf einem Brocken vor der Sonne](https://www.nomanssky.com/media/lb0cnqpu/ruin_platform-5-1.jpg) (Hello Games, 2026)
+- **[F 21]** [Eisfeld](https://www.nomanssky.com/media/sy4hlodo/iceasteroidbelts-11.jpg) (Hello Games, 2026)
+- **[F 22]** [Wrack im grünen Nebel](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/ss_92fc5d57fc190444ac2eff27ef8533cb987edf32.1920x1080.jpg) (Steam, offiziell)
+- **[F 23]** [Basis auf einem Brocken mit Baustelle](https://www.nomanssky.com/media/zqxdtnpx/platformbase1-4.jpg) (Hello Games, 2026)
+- **[F 24]** [Frachter mit Begleitschiffen](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/ss_4943fff4921ad1b679ce4ad0e6b8664073bd37e6.1920x1080.jpg) (Steam, offiziell)
+
+**Fisch**
+
+- **[F 25]** [Startinsel vom Boot, mit Halloween-Schmuck](https://static.beebom.com/wp-content/uploads/2026/10/Moosewood.jpg) ([Beebom](https://beebom.com/all-fisch-locations/))
+- **[F 26]** [Roslit Bay vom Boot](https://static.beebom.com/wp-content/uploads/2026/10/Roslit-Bay.jpg) (ebenso)
+- **[F 27]** [Waldinsel von oben](https://static.beebom.com/wp-content/uploads/2026/10/Everturn-Forest.jpg) (ebenso)
+- **[F 28]** [Felsbucht mit Wachturm](https://static.beebom.com/wp-content/uploads/2026/10/Forsaken-Shores.jpg) (ebenso)
+- **[F 29]** [Drei Kleinstinseln](https://static.beebom.com/wp-content/uploads/2026/10/Grand-Reef.jpg) (ebenso)
+- **[F 30]** [Insel mit Wasserfall in der Mitte](https://static.beebom.com/wp-content/uploads/2026/10/Ancient-Isle.jpg) (ebenso)
+
+**Subnautica**
+
+- **[F 31]** [Kapsel auf Sandboden](https://steamcommunity.com/sharedfiles/filedetails/?id=643255642) (Spielerbild)
+- **[F 32]** [Kapsel im roten Gras](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/264710/ss_9fdfcc7572ae22b4afa21e6de3b23c962ca5bb55.1920x1080.jpg) (Steam, offiziell)
+- **[F 33]** [Großes Wrack](https://steamcommunity.com/sharedfiles/filedetails/?id=874858732) (Spielerbild, frühe Fassung)
+
+**Astroneer**
+
+- **[F 34]** [Basis im Bogen](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/361420/ss_a1b3fd7d139ba491aba79a3731af0cf7dec04e0a.1920x1080.jpg) (Steam, offiziell)
+- **[F 35]** [Landeplatz mit Paketen und Rampen](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/361420/ss_0e35ef544d0f7767253e90cad603adb32a026096.1920x1080.jpg) (Steam, offiziell)
+- **[F 36]** [Zwei Landeplätze mit Rampen](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/361420/ea403aee8447a87584b47766630aecd67a484b9e/ss_ea403aee8447a87584b47766630aecd67a484b9e.1920x1080.jpg) (Steam, offiziell)
+
+**Outer Wilds**
+
+- **[F 37]** [Dorf mit Sternwarte und Schiff](https://steamcommunity.com/sharedfiles/filedetails/?id=3397659992) (Spielerbild)
+- **[F 38]** [Himmel über dem Dorf](https://steamcommunity.com/sharedfiles/filedetails/?id=2874928054) (Spielerbild)
+- **[F 39]** [Lagerfeuer](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/ss_fe4a6504c49efa6e7cb9ecda7aeddb6f7451a2cc.1920x1080.jpg) (Steam, offiziell)
+
+**Slime Rancher**
+
+- **[F 40]** [Hof mit Brücke und Toren](https://steamcommunity.com/sharedfiles/filedetails/?id=1628757912) (Spielerbild)
+- **[F 41]** [Gehege am Pflasterweg](https://steamcommunity.com/sharedfiles/filedetails/?id=698861140) (Spielerbild, frühe Fassung)
+- **[F 42]** [Glashaus mit Baum (Teil 2)](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1657630/ss_495cead0fc7f9fe07026bb7d018a005c810bd2c9.1920x1080.jpg) (Steam, offiziell)
+
+**Pokémon-Legenden**
+
+- **[F 43]** [Lager](https://www.gematsu.com/wp-content/uploads/2021/08/Pokemon-Legends-Arceus_2021_08-18-21_022.jpg) (Pressebild, [Gematsu](https://www.gematsu.com/2021/08/pokemon-legends-arceus-discover-the-hisui-region-trailer-details-and-screenshots))
+- **[F 44]** [Dorfstraße mit Haupthaus](https://www.gematsu.com/wp-content/uploads/2021/08/Pokemon-Legends-Arceus_2021_08-18-21_003.jpg) (ebenso)
+- **[F 45]** [Verkaufskarren am Weg](https://www.gematsu.com/wp-content/uploads/2021/08/Pokemon-Legends-Arceus_2021_08-18-21_021.jpg) (ebenso)
+- **[F 46]** [Gemischtwarenladen](https://www.gematsu.com/wp-content/uploads/2021/09/Pokemon-Legends-Arceus_2021_09-28-21_047.jpg) (Pressebild, [Gematsu](https://gematsu.com/2021/09/pokemon-legends-arceus-trailer-details-and-screenshots-arc-phone-alpha-pokemon-ridable-pokemon-and-jubilife-village))
+- **[F 47]** [Kleiderladen](https://www.gematsu.com/wp-content/uploads/2021/09/Pokemon-Legends-Arceus_2021_09-28-21_035.jpg) (ebenso)
+- **[F 48]** [Weide mit Tor](https://www.gematsu.com/wp-content/uploads/2021/09/Pokemon-Legends-Arceus_2021_09-28-21_049.jpg) (ebenso)
