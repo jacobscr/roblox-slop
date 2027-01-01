@@ -15,6 +15,8 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
 - Kein Kampf im Spiel. Keine Robux-Käufe in v1.
 - Stil nach `docs/STIL.md` (Fassung 2): glaubwürdiger fremder Planet, kein Niedlichkeits-Kitsch, echte Modelle aus Blender, keine Gesichter auf Landschaft.
   Aliens sympathisch, aber als echte Tierarten, die mythischen mächtig und etwas unheimlich. Erst Stilprobe, dann ausrollen.
+- **Platzierung, ab jetzt immer (Jacob, 01.01.2027):** Jedes Objekt braucht einen Grund, warum es genau dort steht. Nichts nur zum Füllen. Nichts auf Wegen.
+  Nichts steckt im Gelände oder schwebt. Lieber viele verschiedene Modelle, jedes selten, als wenige sehr oft. Einzelheiten und Prüfung: `docs/STIL.md`, Abschnitt Platzierung.
 - Vor jedem System: LihFolk-Vault durchsuchen (`vault.py`) und `get_best_practices` fragen. Fertige LihFolk-Module nutzen, wo es passt,
   aber erst in Studio testen (sie sind laut Skill ungetestet).
 - LihFolk-Code, Vault-Texte und Pack-Dateien nie ins Git (Lizenz, das Repo ist öffentlich). Nur eigene Adapter und Asset-IDs.
