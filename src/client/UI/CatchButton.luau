@@ -10,8 +10,6 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Strings = require(Shared.Config.Strings)
 
-local Sites = require(Shared.Config.Sites)
-
 local State = require(script.Parent.Parent.State)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local CatchView = require(script.Parent.CatchView)
@@ -267,7 +265,7 @@ function CatchButton.start()
 		arrow.Visible = seek ~= nil
 		if seek then
 			arrow.Rotation = math.deg(seek.angle)
-			label.Text = `{Sites.spots.byId[seek.habitat].name}\n{math.floor(seek.distance)}`
+			label.Text = `{seek.title}\n{math.floor(seek.distance)}`
 			label.TextSize = 15
 			lastHint = view.hint
 			return

@@ -5,9 +5,9 @@
 local Types = require(script.Parent.Parent.Types)
 local Grounds = require(script.Parent.Parent.Config.Grounds)
 
-type Shape = Types.GroundShape
 type Ground = Types.Ground
 
+local SAME_LEVEL = 4 -- studs; less is no reason to prefer a ground over one that lies inside it
 local STEP = 1 -- studs between two looks along a throw
 local FAN = { 0, math.rad(10), math.rad(-10), math.rad(20), math.rad(-20) } -- one need not aim exactly
 
@@ -15,11 +15,11 @@ local GroundMap = {}
 
 -- Building --------------------------------------------------------------------
 
--- "x,z x,z x,z" -> points, or nil if it is not a polygon.
+-- "x,z;x,z;x,z" -> points, or nil if it is not a polygon.
 function GroundMap.parse(text: string): { Vector2 }?
 	local points: { Vector2 } = {}
-	for word in string.gmatch(text, "%S+") do
-		local x, z = string.match(word, "^(%-?[%d%.]+),(%-?[%d%.]+)$")
+	for word in string.gmatch(text, "[^;]+") do
+		local x, z = string.match(word, "^%s*(%-?[%d%.]+)%s*,%s*(%-?[%d%.]+)%s*$")
 		local a, b = tonumber(x), tonumber(z)
 		if a == nil or b == nil then
 			return nil
@@ -38,43 +38,16 @@ local function polygonArea(points: { Vector2 }): number
 	return math.abs(sum) / 2
 end
 
-local function outlineOf(shape: Shape): { Vector2 }
-	if shape.outline then
-		return shape.outline
-	end
-	local half = assert(shape.half, "GroundMap: a shape needs an outline, a radius or a half size")
-	local cos, sin = math.cos(shape.yaw or 0), math.sin(shape.yaw or 0)
-	local points: { Vector2 } = {}
-	for _, corner in { Vector2.new(-1, -1), Vector2.new(1, -1), Vector2.new(1, 1), Vector2.new(-1, 1) } do
-		local x, z = corner.X * half.X, corner.Y * half.Y
-		table.insert(points, shape.center + Vector2.new(x * cos + z * sin, z * cos - x * sin))
-	end
-	return points
-end
-
--- One ground from its parts. `area` adds them up, so overlapping parts count twice; it only orders grounds.
-function GroundMap.ground(id: string, habitat: string, parts: { Shape }): Ground
+function GroundMap.ground(id: string, habitat: string, title: string, outline: { Vector2 }, minY: number, maxY: number, priority: number?): Ground
 	local low, high = Vector2.new(math.huge, math.huge), Vector2.new(-math.huge, -math.huge)
-	local shapes: { Shape } = {}
-	local area = 0
-	for _, part in parts do
-		local shape = table.clone(part)
-		if shape.radius then
-			local reach = Vector2.new(shape.radius, shape.radius)
-			low, high = low:Min(shape.center - reach), high:Max(shape.center + reach)
-			area += math.pi * shape.radius * shape.radius
-		else
-			local outline = outlineOf(shape)
-			shape.outline = outline
-			for _, point in outline do
-				low = low:Min(point)
-				high = high:Max(point)
-			end
-			area += polygonArea(outline)
-		end
-		table.insert(shapes, shape)
+	for _, point in outline do
+		low = low:Min(point)
+		high = high:Max(point)
 	end
-	return { id = id, habitat = habitat, shapes = shapes, low = low, high = high, area = area }
+	return {
+		id = id, habitat = habitat, title = title, outline = outline, minY = minY, maxY = maxY,
+		low = low, high = high, area = polygonArea(outline), priority = priority or 0,
+	}
 end
 
 -- Measuring ------------------------------------------------------------------
@@ -87,12 +60,9 @@ local function segmentDistance(x: number, z: number, a: Vector2, b: Vector2): nu
 	return math.sqrt(ox * ox + oz * oz)
 end
 
-local function shapeDepth(shape: Shape, x: number, z: number): number
-	if shape.radius then
-		local dx, dz = x - shape.center.X, z - shape.center.Y
-		return shape.radius - math.sqrt(dx * dx + dz * dz)
-	end
-	local points = shape.outline :: { Vector2 }
+-- Studs to the edge: positive inside, negative outside.
+function GroundMap.depth(ground: Ground, x: number, z: number): number
+	local points = ground.outline
 	local inside, near = false, math.huge
 	local a = points[#points]
 	for _, b in points do
@@ -105,22 +75,9 @@ local function shapeDepth(shape: Shape, x: number, z: number): number
 	return if inside then near else -near
 end
 
--- Studs to the edge: positive inside, negative outside.
-function GroundMap.depth(ground: Ground, x: number, z: number): number
-	local best = -math.huge
-	for _, shape in ground.shapes do
-		best = math.max(best, shapeDepth(shape, x, z))
-	end
-	return best
-end
-
 -- How far a height is above or below the cover; 0 = inside its range.
 function GroundMap.gap(ground: Ground, y: number): number
-	local best = math.huge
-	for _, shape in ground.shapes do
-		best = math.min(best, math.max(shape.low - y, y - shape.high, 0))
-	end
-	return best
+	return math.max(ground.minY - y, y - ground.maxY, 0)
 end
 
 local function boxDistance(ground: Ground, x: number, z: number): number
@@ -129,7 +86,8 @@ local function boxDistance(ground: Ground, x: number, z: number): number
 	return math.sqrt(dx * dx + dz * dz)
 end
 
--- The ground around a position. Where two overlap, the one on the player's level wins, then the smaller one.
+-- The ground around a position. Only those on the player's level count; of these the highest priority, then the nearest in
+-- height (a cave under a meadow), then the smallest.
 function GroundMap.at(list: { Ground }, position: Vector3): Ground?
 	local best: Ground? = nil
 	local bestGap = math.huge
@@ -141,7 +99,17 @@ function GroundMap.at(list: { Ground }, position: Vector3): Ground?
 		if gap > Grounds.height or GroundMap.depth(ground, position.X, position.Z) < 0 then
 			continue
 		end
-		if best == nil or gap < bestGap or (gap == bestGap and ground.area < best.area) then
+		local better = best == nil
+		if best then
+			if ground.priority ~= best.priority then
+				better = ground.priority > best.priority
+			elseif math.abs(gap - bestGap) > SAME_LEVEL then
+				better = gap < bestGap
+			else
+				better = ground.area < best.area
+			end
+		end
+		if better then
 			best, bestGap = ground, gap
 		end
 	end
@@ -149,27 +117,19 @@ function GroundMap.at(list: { Ground }, position: Vector3): Ground?
 end
 
 local function closestOn(ground: Ground, x: number, z: number): Vector2
-	local best: Vector2, bestDistance: number = ground.shapes[1].center, math.huge
-	local function offer(point: Vector2)
-		local distance = (point - Vector2.new(x, z)).Magnitude
+	local from = Vector2.new(x, z)
+	local points = ground.outline
+	local best: Vector2, bestDistance: number = points[1], math.huge
+	local a = points[#points]
+	for _, b in points do
+		local d = b - a
+		local length = d:Dot(d)
+		local point = a + d * (if length > 0 then math.clamp((from - a):Dot(d) / length, 0, 1) else 0)
+		local distance = (point - from).Magnitude
 		if distance < bestDistance then
 			best, bestDistance = point, distance
 		end
-	end
-	for _, shape in ground.shapes do
-		if shape.radius then
-			local off = Vector2.new(x, z) - shape.center
-			offer(shape.center + (if off.Magnitude > 0 then off.Unit else Vector2.new(1, 0)) * shape.radius)
-		else
-			local points = shape.outline :: { Vector2 }
-			local a = points[#points]
-			for _, b in points do
-				local d = b - a
-				local length = d:Dot(d)
-				offer(a + d * (if length > 0 then math.clamp((Vector2.new(x, z) - a):Dot(d) / length, 0, 1) else 0))
-				a = b
-			end
-		end
+		a = b
 	end
 	return best
 end
@@ -213,14 +173,7 @@ local function settle(ground: Ground, from: Vector2, way: Vector2, first: number
 end
 
 local function lift(ground: Ground, point: Vector2, y: number): Vector3
-	local best, bestGap = y, math.huge
-	for _, shape in ground.shapes do
-		local height = math.clamp(y, shape.low, shape.high)
-		if math.abs(height - y) < bestGap then
-			best, bestGap = height, math.abs(height - y)
-		end
-	end
-	return Vector3.new(point.X, best, point.Y)
+	return Vector3.new(point.X, math.clamp(y, ground.minY, ground.maxY), point.Y)
 end
 
 -- Where a treat lands that is thrown from `position` towards `look` (any length, height ignored); nil = no ground there.

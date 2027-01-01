@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Strings = require(Shared.Config.Strings)
 local Rarities = require(Shared.Config.Rarities)
-local Sites = require(Shared.Config.Sites)
 
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
@@ -273,7 +272,7 @@ function CatchHud.start()
 		readyText.TextSize = if seek then 17 else 24
 		if seek then -- grey: nothing to throw at from here, the arrow shows the way to the nearest ground
 			readyArrow.Rotation = math.deg(seek.angle)
-			readyText.Text = Strings.get("ground.seek", { name = Sites.spots.byId[seek.habitat].name, distance = math.floor(seek.distance) })
+			readyText.Text = Strings.get("ground.seek", { name = seek.title, distance = math.floor(seek.distance) })
 			ready.BackgroundColor3 = Kit.Color.dusk
 			readyBorder.Color = Kit.Color.line
 			Kit.setOutlined(readyText, true)

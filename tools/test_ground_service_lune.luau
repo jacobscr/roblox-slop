@@ -1,6 +1,6 @@
 -- Lures in the large grounds with the real CatchService, GroundService and WorldMap in Lune, without Roblox Studio:
 --   lune run tools/test_ground_service_lune.luau
--- Real: these three services, all configs and rules, tagged parts in a small world. Stand-ins: the other services,
+-- Real: these three services, all configs and rules, tagged folders in a small world. Stand-ins: the other services,
 -- network, profiles, clock, rays. It proves what the server answers, not that the game runs in Studio.
 
 local process = require("@lune/process")
@@ -80,21 +80,25 @@ world.Name, world.Parent = "World", workspace
 local site = Instance.new("Folder")
 site.Name, site.Parent = "pompom_meadow", world
 local tagged = {}
-local function ground(id, habitat, at, size)
-	local part = Instance.new("Part")
-	part.Name, part.Size, part.CFrame = id, size, CFrame.new(at)
-	part:SetAttribute("GroundId", id)
-	part:SetAttribute("HabitatId", habitat)
-	part.Parent = site
-	table.insert(tagged, part)
+local function ground(id, habitat, x, z, minY)
+	local marker = Instance.new("Folder")
+	marker.Name = id
+	marker:SetAttribute("GroundId", id)
+	marker:SetAttribute("HabitatId", habitat)
+	marker:SetAttribute("Title", id)
+	marker:SetAttribute("Outline", `{x - 20},{z - 12};{x + 20},{z - 12};{x + 20},{z + 12};{x - 20},{z + 12}`)
+	marker:SetAttribute("MinY", minY or 0)
+	marker:SetAttribute("MaxY", (minY or 0) + 6)
+	marker.Parent = site
+	table.insert(tagged, marker)
 end
-ground("grass_1", "meadow_grass", V(0, 2, 0), V(40, 8, 24))
-ground("fields_1", "meadow_fields", V(60, 2, 0), V(40, 8, 24))
-ground("lake_1", "meadow_lake", V(120, 2, 0), V(40, 8, 24))
-ground("scree_1", "meadow_scree", V(0, 2, 60), V(40, 8, 24))
-ground("forest_1", "meadow_forest", V(60, 2, 60), V(40, 8, 24))
-ground("brook_1", "meadow_brook", V(120, 2, 60), V(40, 8, 24))
-ground("cave_1", "meadow_caves", V(0, -40, 0), V(30, 10, 20))
+ground("grass_1", "meadow", 0, 0)
+ground("fields_1", "fields", 60, 0)
+ground("lake_1", "lake", 120, 0)
+ground("scree_1", "scree", 0, 60)
+ground("forest_1", "forest", 60, 60)
+ground("brook_1", "brook", 120, 60)
+ground("cave_1", "cave", 0, 0, -45)
 local zone = Instance.new("Part")
 zone.Name, zone.Size, zone.CFrame = "Zone", V(30, 12, 30), CFrame.new(V(-80, 6, 0))
 zone.Position = V(-80, 6, 0)
@@ -192,7 +196,7 @@ local function catch(reply)
 end
 
 -- Grounds ------------------------------------------------------------------------------------------
-eq(#WorldMap.grounds("pompom_meadow"), 7, "all tagged parts are read")
+eq(#WorldMap.grounds("pompom_meadow"), 7, "all tagged folders are read")
 stand(V(0, 5, 0))
 pass(1.5)
 local traces = GroundService.getTraces("pompom_meadow")

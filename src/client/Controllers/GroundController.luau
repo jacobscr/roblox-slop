@@ -22,7 +22,7 @@ local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
 
 -- The nearest ground while none is in reach. angle = radians clockwise on the screen, 0 = straight ahead.
-export type Seek = { habitat: string, distance: number, angle: number }
+export type Seek = { title: string, habitat: string, distance: number, angle: number }
 
 local STILL_SPEED = 2 -- studs per second
 local TURN = math.rad(4) -- a smaller change of the angle is not worth a redraw
@@ -31,7 +31,7 @@ local localPlayer = Players.LocalPlayer :: Player
 
 local GroundController = {}
 
-GroundController.entered = Signal.new() :: Signal.Signal<string> -- habitat id; feet inside, not only looking at it
+GroundController.entered = Signal.new() :: Signal.Signal<Types.Ground> -- feet inside, not only looking at it
 GroundController.seekChanged = Signal.new() :: Signal.Signal<>
 GroundController.tracesChanged = Signal.new() :: Signal.Signal<>
 
@@ -60,7 +60,7 @@ local function siteGrounds(): { Types.Ground }
 	if folder == nil then
 		return {}
 	end
-	local list = GroundScan.site(folder) -- the server names mistakes
+	local list = GroundScan.site(folder, siteId) -- the server names mistakes
 	cached[siteId] = list
 	return list
 end
@@ -98,11 +98,7 @@ end
 
 -- Top of whatever lies at the point of an aim, water included; same rule as Services/GroundService.
 local function surface(target: Types.GroundAim): Vector3
-	local low, high = math.huge, -math.huge
-	for _, shape in target.ground.shapes do
-		low = math.min(low, shape.low)
-		high = math.max(high, shape.high)
-	end
+	local low, high = target.ground.minY, target.ground.maxY + Grounds.headroom
 	local ignore: { Instance } = {}
 	for _, player in Players:GetPlayers() do
 		if player.Character then
@@ -154,7 +150,7 @@ local function setSeek(new: Seek?)
 		or (
 			old ~= nil
 			and new ~= nil
-			and old.habitat == new.habitat
+			and old.title == new.title
 			and math.floor(old.distance) == math.floor(new.distance)
 			and math.abs(old.angle - new.angle) < TURN
 		)
@@ -189,7 +185,7 @@ function GroundController.update(position: Vector3): string?
 	if id ~= inside then
 		inside = id
 		if standing then
-			GroundController.entered:Fire(standing.habitat)
+			GroundController.entered:Fire(standing)
 		end
 	end
 
@@ -197,7 +193,7 @@ function GroundController.update(position: Vector3): string?
 		setSeek(nil)
 	else
 		local ground, distance, edge = GroundMap.nearest(list, position)
-		setSeek(if ground and edge then { habitat = ground.habitat, distance = distance, angle = angleTo(position, edge) } else nil)
+		setSeek(if ground and edge then { title = ground.title, habitat = ground.habitat, distance = distance, angle = angleTo(position, edge) } else nil)
 	end
 	refreshLuck()
 	return if found then found.ground.habitat else nil

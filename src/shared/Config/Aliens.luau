@@ -43,7 +43,7 @@ local list: { Types.AlienDef } = {
 			meadow_canopy = 1,
 			meadow_forest = 0.75,
 			meadow_grass = 0.5,
-			meadow_caves = 0.5,
+			meadow_cave = 0.5,
 			meadow_fields = 0.25,
 			meadow_brook = 0.25,
 			meadow_lake = 0.25,
@@ -70,7 +70,7 @@ local list: { Types.AlienDef } = {
 		rarity = "common",
 		site = "pompom_meadow",
 		spots = { "meadow_pond", "meadow_grotto" },
-		habitats = { meadow_lake = 1, meadow_brook = 0.75, meadow_caves = 0.5 },
+		habitats = { meadow_lake = 1, meadow_brook = 0.75, meadow_cave = 0.5 },
 		valueFactor = 0.9,
 		blurb = "Loves puddles. Always has wet feet.",
 		look = {
@@ -114,7 +114,7 @@ local list: { Types.AlienDef } = {
 		rarity = "uncommon",
 		site = "pompom_meadow",
 		spots = { "meadow_pond", "meadow_mushroom", "meadow_grotto" },
-		habitats = { meadow_lake = 1, meadow_brook = 0.6, meadow_forest = 0.4, meadow_caves = 0.4 },
+		habitats = { meadow_lake = 1, meadow_brook = 0.6, meadow_forest = 0.4, meadow_cave = 0.4 },
 		valueFactor = 0.9,
 		blurb = "Rides its lily pad like a tiny boat.",
 		look = {
@@ -203,7 +203,7 @@ local list: { Types.AlienDef } = {
 		rarity = "epic",
 		site = "pompom_meadow",
 		spots = { "meadow_pond", "meadow_crown", "meadow_grotto" },
-		habitats = { meadow_caves = 1, meadow_lake = 0.4 },
+		habitats = { meadow_cave = 1, meadow_lake = 0.4 },
 		valueFactor = 0.95,
 		blurb = "Polishes its pearl every single morning.",
 		look = {

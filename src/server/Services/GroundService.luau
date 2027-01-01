@@ -66,11 +66,7 @@ end
 
 -- Top of whatever lies there, water included: a ripple is on the water, not on the bed.
 local function surface(ground: Types.Ground, point: Vector2): Vector3
-	local low: number, high: number = math.huge, -math.huge
-	for _, shape in ground.shapes do
-		low = math.min(low, shape.low)
-		high = math.max(high, shape.high)
-	end
+	local low, high = ground.minY, ground.maxY + Grounds.headroom
 	local ignore: { Instance } = {}
 	for _, player in Players:GetPlayers() do
 		if player.Character then

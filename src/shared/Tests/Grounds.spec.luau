@@ -23,8 +23,10 @@ local function tolerance(chance: number): number
 	return 5 * math.sqrt(chance * (1 - chance) / DRAWS) + 1e-9
 end
 
-local function box(x: number, z: number, halfX: number, halfZ: number, low: number?, high: number?): Types.GroundShape
-	return { center = Vector2.new(x, z), half = Vector2.new(halfX, halfZ), low = low or 0, high = high or 4 }
+local function box(id: string, x: number, z: number, halfX: number, halfZ: number, low: number?, high: number?, priority: number?): Types.Ground
+	return GroundMap.ground(id, if low and low < 0 then "meadow_cave" else "meadow_grass", id, {
+		Vector2.new(x - halfX, z - halfZ), Vector2.new(x + halfX, z - halfZ), Vector2.new(x + halfX, z + halfZ), Vector2.new(x - halfX, z + halfZ),
+	}, low or 0, high or 4, priority)
 end
 
 local function trace(id: string, ground: string, x: number, z: number): Types.Trace
@@ -131,7 +133,7 @@ local function chances(t: any)
 	local lake = Luck.odds("meadow_lake", day)
 	t.near(lake.tiers.epic, 0.05 * 0.4, 1e-9, "a neighbour takes only its share")
 	t.near(lake.tiers.uncommon, 0.25 + 0.10 + 0.05 * 0.6, 1e-9, "the rest falls one tier")
-	t.ok(Luck.odds("meadow_caves", day).aliens.pearlo > lake.aliens.pearlo * 2, "home beats neighbour")
+	t.ok(Luck.odds("meadow_cave", day).aliens.pearlo > lake.aliens.pearlo * 2, "home beats neighbour")
 	-- The legendary only where the cover moves.
 	t.eq(Luck.odds("meadow_scree", day).aliens.solmellow, 0, "no Solmellow without a trace")
 	t.near(Luck.odds("meadow_scree", { luck = 0, night = false, weather = nil, trace = true }).aliens.solmellow, 0.01, 1e-9, "Solmellow at a trace")
@@ -151,32 +153,35 @@ local function chances(t: any)
 end
 
 local function geometry(t: any)
-	local points = GroundMap.parse("-10,-10 10.5,-10  10,10 -10,10")
+	local points = GroundMap.parse("-10,-10;10.5,-10; 10,10 ;-10,10")
 	t.ok(points ~= nil and #points == 4 and points[2] == Vector2.new(10.5, -10), "outline is read")
-	t.eq(GroundMap.parse("1,2 3,4"), nil, "two points are no area")
-	t.eq(GroundMap.parse("1,2 3;4 5,6"), nil, "broken outline")
+	t.eq(GroundMap.parse("1,2;3,4"), nil, "two points are no area")
+	t.eq(GroundMap.parse("1,2;3 4;5,6"), nil, "broken outline")
 
-	local meadow = GroundMap.ground("a", "meadow_grass", { box(0, 0, 20, 10) })
+	local meadow = box("a", 0, 0, 20, 10)
 	t.near(meadow.area, 800, 1e-6, "area of a box")
 	t.near(GroundMap.depth(meadow, 0, 0), 10, 1e-6, "depth in the middle")
 	t.near(GroundMap.depth(meadow, 25, 0), -5, 1e-6, "distance outside")
-	local turned = GroundMap.ground("b", "meadow_grass", { { center = Vector2.zero, half = Vector2.new(20, 5), yaw = math.rad(90), low = 0, high = 4 } })
-	t.ok(GroundMap.depth(turned, 0, 18) > 0 and GroundMap.depth(turned, 18, 0) < 0, "turned box")
-	local slanted = GroundMap.ground("b", "meadow_grass", { { center = Vector2.zero, half = Vector2.new(20, 2), yaw = math.rad(30), low = 0, high = 4 } })
-	local tip = (CFrame.Angles(0, math.rad(30), 0) * CFrame.new(18, 0, 0)).Position
-	t.ok(GroundMap.depth(slanted, tip.X, tip.Z) > 1, "turns like a part")
 	-- an L: the corner is not part of it
-	local corner = GroundMap.ground("c", "meadow_grass", { { outline = GroundMap.parse("0,0 30,0 30,10 10,10 10,30 0,30"), center = Vector2.zero, low = 0, high = 4 } })
+	local corner = GroundMap.ground("c", "meadow_grass", "Corner", GroundMap.parse("0,0;30,0;30,10;10,10;10,30;0,30") :: { Vector2 }, 0, 4)
 	t.ok(GroundMap.depth(corner, 5, 25) > 0 and GroundMap.depth(corner, 25, 25) < 0, "outline with a corner")
-	local round = GroundMap.ground("d", "meadow_lake", { { center = Vector2.new(100, 0), radius = 20, low = 0, high = 1 } })
-	t.near(GroundMap.depth(round, 100, 15), 5, 1e-6, "round ground")
+	t.near(corner.area, 500, 1e-6, "area of the L")
 
-	local cave = GroundMap.ground("e", "meadow_caves", { box(0, 0, 8, 8, -40, -30) })
-	local all = { meadow, round, cave }
+	local cave = box("e", 0, 0, 8, 8, -40, -30)
+	local all = { meadow, box("d", 100, 0, 20, 20), cave }
 	t.eq(GroundMap.at(all, Vector3.new(0, 3, 0)), meadow, "above ground")
 	t.eq(GroundMap.at(all, Vector3.new(0, -35, 0)), cave, "in the cave under it")
 	t.eq(GroundMap.at(all, Vector3.new(0, 60, 0)), nil, "far above")
 	t.eq(GroundMap.at(all, Vector3.new(50, 3, 0)), nil, "between two grounds")
+
+	-- One inside the other.
+	local lake, bay = box("lake", 0, 0, 60, 60), box("bay", 30, 0, 10, 10)
+	t.eq(GroundMap.at({ lake, bay }, Vector3.new(30, 3, 0)), bay, "the smaller one without a priority")
+	t.eq(GroundMap.at({ bay, lake }, Vector3.new(0, 3, 0)), lake, "around it the larger one")
+	local first = box("first", 0, 0, 60, 60, 0, 4, 1)
+	t.eq(GroundMap.at({ bay, first }, Vector3.new(30, 3, 0)), first, "priority beats size")
+	t.eq(GroundMap.at({ cave, first }, Vector3.new(0, -35, 0)), cave, "but not another level")
+	t.eq((GroundMap.aim({ lake, bay }, Vector3.new(30, 3, 0), Vector3.new(1, 0, 0), 30) :: Types.GroundAim).ground, bay, "a throw uses the same rule")
 	local ground, distance, edge = GroundMap.nearest(all, Vector3.new(50, 3, 0))
 	t.ok(ground == meadow and edge ~= nil and edge.X == 20, "nearest ground")
 	t.near(distance, 30, 1e-6, "distance to it")
@@ -235,7 +240,7 @@ local function rules(t: any)
 	t.eq(Traces.count(3), 3, "never more than grounds")
 	local list: { Types.Ground } = {}
 	for index = 1, 10 do
-		table.insert(list, GroundMap.ground("g" .. index, "meadow_grass", { box(index * 60, 0, 20, 12) }))
+		table.insert(list, box("g" .. index, index * 60, 0, 20, 12))
 	end
 	local rng = Random.new(9)
 	local traces: { Types.Trace } = {}
@@ -256,42 +261,46 @@ local function rules(t: any)
 end
 
 local function scan(t: any)
-	local function part(ground: any, habitat: any, at: CFrame, size: Vector3, outline: string?): Part
-		local made = Instance.new("Part")
-		made.Size, made.CFrame = size, at
-		made:SetAttribute("GroundId", ground)
-		made:SetAttribute("HabitatId", habitat)
-		made:SetAttribute("Outline", outline)
+	local function marker(values: { [string]: any }): Folder
+		local made = Instance.new("Folder")
+		for name, value in { GroundId = "grass", HabitatId = "meadow", Title = "Wet Hollow", Outline = "0,0;30,0;30,20;0,20", MinY = 2, MaxY = 9 } :: { [string]: any } do
+			if values[name] ~= false then
+				made:SetAttribute(name, if values[name] ~= nil then values[name] else value)
+			end
+		end
+		if values.Priority then
+			made:SetAttribute("Priority", values.Priority)
+		end
 		return made
 	end
-	local wheel = part("lake", "meadow_lake", CFrame.new(50, 0, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(6, 40, 40))
-	wheel.Shape = Enum.PartType.Cylinder
 	local list, problems = GroundScan.read({
-		part("grass", "meadow_grass", CFrame.new(0, 2, 0), Vector3.new(40, 6, 20)),
-		part("grass", "meadow_grass", CFrame.new(0, 2, 20), Vector3.new(10, 6, 30)),
-		part("bent", "meadow_fields", CFrame.new(100, 2, 100) * CFrame.Angles(0, math.rad(90), 0), Vector3.new(30, 6, 30), "0,0 15,0 0,15"),
-		wheel,
-		part("odd", "nowhere", CFrame.new(), Vector3.one),
-		part(nil, "meadow_grass", CFrame.new(), Vector3.one),
-		part("grass", "meadow_lake", CFrame.new(), Vector3.one),
-		part("tilted", "meadow_grass", CFrame.Angles(0.5, 0, 0), Vector3.one),
-		part("text", "meadow_grass", CFrame.new(), Vector3.one, "a,b"),
-	})
-	t.eq(#list, 3, "three grounds")
-	t.eq(#problems, 5, "five mistakes are named")
-	t.ok(list[1].id == "bent" and list[2].id == "grass" and list[3].id == "lake", "ordered by id")
-	t.ok(GroundMap.depth(list[2], 0, 33) > 0 and GroundMap.depth(list[2], 18, 0) > 0, "two parts, one ground")
-	t.near(GroundMap.depth(list[3], 50, 0), 20, 1e-3, "upright cylinder")
-	t.ok(GroundMap.depth(list[1], 103, 97) > 0 and GroundMap.depth(list[1], 97, 103) < 0, "outline turns with the part")
-	t.near(list[1].shapes[1].high, 5, 1e-3, "height range")
+		marker({}),
+		marker({ GroundId = "bay", HabitatId = "lake", Title = false, Priority = 2 }),
+		marker({ GroundId = "odd", HabitatId = "meadow_grass" }),
+		marker({ GroundId = false }),
+		marker({}), -- the same id again
+		marker({ GroundId = "text", Outline = "0,0 30,0 30,20" }),
+		marker({ GroundId = "height", MinY = 9, MaxY = 2 }),
+		marker({ GroundId = "none", MaxY = false }),
+	}, MEADOW)
+	t.eq(#list, 2, "two grounds")
+	t.eq(#problems, 6, "six mistakes are named")
+	t.ok(list[1].id == "bay" and list[2].id == "grass", "ordered by id")
+	t.ok(list[2].habitat == "meadow_grass" and list[2].title == "Wet Hollow" and list[2].minY == 2 and list[2].maxY == 9, "attributes")
+	t.ok(list[1].habitat == "meadow_lake" and list[1].priority == 2 and list[2].priority == 0, "priority")
+	t.eq(list[1].title, Grounds.habitats.byId.meadow_lake.name, "a ground without a title is called like its habitat")
+	t.eq(#(GroundScan.read({ marker({}) }, "pompom_dunes")), 0, "habitats belong to their site")
+	for _, key in { "meadow", "fields", "forest", "canopy", "lake", "brook", "scree", "cave" } do
+		t.eq(#(GroundScan.read({ marker({ HabitatId = key }) }, MEADOW)), 1, "HabitatId " .. key)
+	end
 end
 
 local function check(t: any)
 	local function world(ways: { GroundCheck.Way }, blocked: ((number, number) -> string?)?): GroundCheck.World
 		return {
 			low = Vector2.new(-100, -100), high = Vector2.new(100, 100), step = 4,
-			surface = function(x: number, _z: number): number?
-				return if x > 80 then nil else 0
+			surface = function(x: number, _z: number): (number?, boolean?)
+				return if x > 80 then nil else 0, x > 76
 			end,
 			ways = ways, blocked = blocked,
 		}
@@ -299,13 +308,13 @@ local function check(t: any)
 	local grounds: { Types.Ground } = {}
 	for column = 1, 4 do
 		for row = 1, 5 do
-			table.insert(grounds, GroundMap.ground(`g{column}{row}`, "meadow_grass", { box(-122 + column * 44, -120 + row * 40, 14, 12) }))
+			table.insert(grounds, box(`g{column}{row}`, -122 + column * 44, -120 + row * 40, 14, 12))
 		end
 	end
 	local clean = { { name = "Street", half = 4, points = { Vector3.new(-90, 0, -60), Vector3.new(60, 0, -60) } } }
 	local good = GroundCheck.run(grounds, world(clean))
 	t.eq(good.count, 20, "counts the grounds")
-	t.near(good.share, 20 * 28 * 24 / (180 * 200), 0.03, "share of the surface")
+	t.near(good.share, 20 * 28 * 24 / (176 * 200), 0.03, "share of the surface")
 	t.eq(#good.problems, 0, "nothing to complain: " .. table.concat(good.problems, "; "))
 	t.near(good.sizes.g11.X, 24, 0.5, "narrow side")
 	local bad = GroundCheck.run(grounds, world({ { name = "Street", half = 4, points = { Vector3.new(-90, 0, 0), Vector3.new(60, 0, 0) } } }, function(x: number): string?

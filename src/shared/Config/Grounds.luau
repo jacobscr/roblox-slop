@@ -1,6 +1,6 @@
 --!strict
 -- Catching in large areas, like the water in Fisch: habitats, reach, traces and the bonus for a fresh ground.
--- The areas themselves stand in the world (tag CatchGround, docs/integration/fanggruende.md); which species lives
+-- The areas themselves stand in the world (folders with the tag CatchGround, docs/integration/fanggruende.md); which species lives
 -- where is written down only in Config/Aliens (`habitats`). Times are seconds, distances studs, luck fractions.
 
 local Types = require(script.Parent.Parent.Types)
@@ -10,14 +10,14 @@ local rgb = Color3.fromRGB
 
 -- In the order of the alien book.
 local habitats: { Types.HabitatDef } = {
-	{ id = "meadow_grass", site = "pompom_meadow", name = "Tall Grass", cover = "grass", color = rgb(126, 156, 84) },
-	{ id = "meadow_fields", site = "pompom_meadow", name = "Blossom Fields", cover = "grass", color = rgb(190, 160, 84) },
-	{ id = "meadow_forest", site = "pompom_meadow", name = "Forest Floor", cover = "leaves", color = rgb(74, 116, 82) },
-	{ id = "meadow_canopy", site = "pompom_meadow", name = "Treetops", cover = "leaves", color = rgb(150, 118, 156) },
-	{ id = "meadow_lake", site = "pompom_meadow", name = "Lake and Reeds", cover = "water", color = rgb(78, 140, 150) },
-	{ id = "meadow_brook", site = "pompom_meadow", name = "Brook and Falls", cover = "water", color = rgb(104, 160, 176) },
-	{ id = "meadow_scree", site = "pompom_meadow", name = "High Scree", cover = "stone", color = rgb(150, 140, 126) },
-	{ id = "meadow_caves", site = "pompom_meadow", name = "Caves", cover = "spores", color = rgb(84, 176, 166) },
+	{ id = "meadow_grass", key = "meadow", site = "pompom_meadow", name = "Tall Grass", cover = "grass", color = rgb(126, 156, 84) },
+	{ id = "meadow_fields", key = "fields", site = "pompom_meadow", name = "Blossom Fields", cover = "grass", color = rgb(190, 160, 84) },
+	{ id = "meadow_forest", key = "forest", site = "pompom_meadow", name = "Forest Floor", cover = "leaves", color = rgb(74, 116, 82) },
+	{ id = "meadow_canopy", key = "canopy", site = "pompom_meadow", name = "Under the Treetops", cover = "leaves", color = rgb(150, 118, 156) },
+	{ id = "meadow_lake", key = "lake", site = "pompom_meadow", name = "Lake and Reeds", cover = "water", color = rgb(78, 140, 150) },
+	{ id = "meadow_brook", key = "brook", site = "pompom_meadow", name = "Brook and Falls", cover = "water", color = rgb(104, 160, 176) },
+	{ id = "meadow_scree", key = "scree", site = "pompom_meadow", name = "High Scree", cover = "stone", color = rgb(150, 140, 126) },
+	{ id = "meadow_cave", key = "cave", site = "pompom_meadow", name = "Caves", cover = "spores", color = rgb(84, 176, 166) },
 }
 
 local byId: { [string]: Types.HabitatDef } = {}
@@ -30,7 +30,7 @@ return Freeze.deep({
 
 	-- Attributes of a tagged part; docs/TECHNIK.md, section 7.
 	tag = "CatchGround",
-	attributes = { ground = "GroundId", habitat = "HabitatId", outline = "Outline" },
+	attributes = { ground = "GroundId", habitat = "HabitatId", title = "Title", outline = "Outline", minY = "MinY", maxY = "MaxY", priority = "Priority" },
 
 	word = "ground", -- sent to Catch.Begin instead of a spot id: "wherever this direction leads"
 
@@ -40,6 +40,7 @@ return Freeze.deep({
 	inward = 5, -- thrown this far past the edge when standing outside
 	margin = 1.5, -- never lands closer to the edge than this, if the ground is wide enough
 	height = 14, -- how far above or below the cover the player may stand
+	headroom = 3, -- rays for the surface start this far above MaxY; a cave has to be higher than that
 	snap = 7, -- a throw that passes a trace this closely goes to the trace
 	holdSlack = 8, -- walking this much further than `reach` ends an open catch
 
@@ -71,7 +72,8 @@ return Freeze.deep({
 		countMax = 30,
 		shareMin = 0.35, -- of the ground one can walk on
 		shareMax = 0.45,
-		wayMax = 60, -- from any point of a way to the nearest ground
+		wayMax = 60, -- from a point of a way to the nearest ground ...
+		wayShare = 0.95, -- ... for so many of them; the rest are roads through rock, where cover would have no reason
 		sizeMin = 20, -- the narrow side
 		sizeMax = 120, -- the long side
 	},

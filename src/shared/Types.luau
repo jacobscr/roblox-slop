@@ -50,30 +50,27 @@ export type SpotDef = {
 
 -- One kind of cover that hides aliens, all over a site. Its areas stand in the world, tagged CatchGround.
 export type HabitatDef = {
-	id: string, -- also the id of its SpotDef
+	id: string, -- also the id of its SpotDef, so it is the only one in the game
+	key: string, -- HabitatId in the world; short, unique on its site
 	site: string,
 	name: string,
 	cover: "grass" | "leaves" | "water" | "stone" | "spores", -- what moves there: looks of the traces and of the throw
 	color: Color3,
 }
 
--- A part of the world where one can lure. Positions are in the space of the world, outlines flat in x and z.
-export type GroundShape = {
-	outline: { Vector2 }?, -- a simple polygon, either direction; nil = round or a box
-	center: Vector2,
-	radius: number?, -- round
-	half: Vector2?, -- box: half sizes along its own axes
-	yaw: number?, -- box: turn in radians, same sense as CFrame.Angles(0, yaw, 0)
-	low: number,
-	high: number, -- the cover lies between these heights
-}
+-- A part of the world where one can lure: a simple polygon, either direction, and the heights its cover lies between.
+-- Heights matter: a cave can lie under another ground.
 export type Ground = {
 	id: string,
 	habitat: string,
-	shapes: { GroundShape },
-	low: Vector2, -- box around everything, to find it quickly
+	title: string, -- its own name, for the player
+	outline: { Vector2 }, -- x and z in the world
+	minY: number,
+	maxY: number,
+	low: Vector2, -- box around the outline, to find it quickly
 	high: Vector2,
 	area: number,
+	priority: number, -- grounds may lie inside each other, a bay in the lake: the higher one counts, then the smaller one
 }
 -- Where a treat thrown in some direction lands.
 export type GroundAim = { ground: Ground, point: Vector3, inside: boolean, trace: string? }

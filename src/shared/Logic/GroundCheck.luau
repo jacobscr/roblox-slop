@@ -1,7 +1,7 @@
 --!strict
 -- Measures the grounds of a site against docs/KONZEPT.md, section 14: number, share of the walkable surface, way to the
 -- nearest one, size, and that none lies on a way or under a building. Pure: the caller says what the world looks like.
--- Used by tools/check_grounds.luau (the plan, in Lune) and tools/studio/check_grounds.luau (the real place).
+-- Used by tools/check_grounds.luau in Studio. The plan is made and measured by tools/grounds.py; this looks at what stands there.
 
 local Types = require(script.Parent.Parent.Types)
 local Grounds = require(script.Parent.Parent.Config.Grounds)
@@ -12,19 +12,22 @@ export type World = {
 	low: Vector2,
 	high: Vector2,
 	step: number, -- studs between two samples
-	surface: (x: number, z: number) -> number?, -- height one can stand or swim at; nil = nobody gets there
+	surface: (x: number, z: number) -> (number?, boolean?), -- height one can stand or swim at; nil = nobody gets there. true = water
 	ways: { Way },
 	blocked: ((x: number, z: number) -> string?)?, -- name of the building, pad or place that stands there
 }
 export type Report = {
 	count: number,
 	byHabitat: { [string]: number },
-	share: number, -- of the walkable surface
+	share: number, -- of the walkable land, without water
+	waterShare: number,
 	areas: { [string]: number }, -- ground id -> square studs
 	sizes: { [string]: Vector2 }, -- ground id -> narrow and long side
 	farthest: number, -- from a way to the nearest ground
 	farthestAt: Vector3?,
+	nearShare: number, -- of the points on ways that have a ground within reach
 	problems: { string },
+	notes: { string }, -- worth a look, but no mistake
 }
 
 local PLAN = Grounds.plan
@@ -38,22 +41,18 @@ function GroundCheck.size(ground: Types.Ground): Vector2
 	for degrees = 0, 175, 5 do
 		local axis = Vector2.new(math.cos(math.rad(degrees)), math.sin(math.rad(degrees)))
 		local low: number, high: number = math.huge, -math.huge
-		for _, shape in ground.shapes do
-			if shape.radius then
-				local middle = shape.center:Dot(axis)
-				low = math.min(low, middle - shape.radius)
-				high = math.max(high, middle + shape.radius)
-			else
-				for _, point in shape.outline :: { Vector2 } do
-					low = math.min(low, point:Dot(axis))
-					high = math.max(high, point:Dot(axis))
-				end
-			end
+		for _, point in ground.outline do
+			low = math.min(low, point:Dot(axis))
+			high = math.max(high, point:Dot(axis))
 		end
 		narrow = math.min(narrow, high - low)
 		long = math.max(long, high - low)
 	end
 	return Vector2.new(narrow, long)
+end
+
+local function isWater(ground: Types.Ground): boolean
+	return Grounds.habitats.byId[ground.habitat].cover == "water"
 end
 
 local function covers(ground: Types.Ground, x: number, y: number, z: number): boolean
@@ -78,6 +77,7 @@ end
 
 function GroundCheck.run(grounds: { Types.Ground }, world: World): Report
 	local problems: { string } = {}
+	local notes: { string } = {}
 	local function problem(text: string)
 		table.insert(problems, text)
 	end
@@ -94,37 +94,45 @@ function GroundCheck.run(grounds: { Types.Ground }, world: World): Report
 			problem(string.format("%s is only %.0f studs wide, needs %d", ground.id, size.X, PLAN.sizeMin))
 		end
 		if size.Y > PLAN.sizeMax then
-			problem(string.format("%s is %.0f studs long, at most %d", ground.id, size.Y, PLAN.sizeMax))
+			table.insert(notes, string.format("%s is %.0f studs long, wanted at most %d", ground.id, size.Y, PLAN.sizeMax))
 		end
 	end
-	if #grounds < PLAN.countMin or #grounds > PLAN.countMax then
+	if #grounds > PLAN.countMax then
+		table.insert(notes, `{#grounds} grounds, wanted at most {PLAN.countMax} without the water`)
+	elseif #grounds < PLAN.countMin then
 		problem(`{#grounds} grounds, wanted {PLAN.countMin} to {PLAN.countMax}`)
 	end
 
 	-- Share of the surface.
 	local cell = world.step * world.step
 	local walkable, covered = 0, 0
+	local wetAll, wetCovered = 0, 0
 	local onBuilding: { [string]: { [string]: number } } = {}
 	for x = world.low.X + world.step / 2, world.high.X, world.step do
 		for z = world.low.Y + world.step / 2, world.high.Y, world.step do
-			local y = world.surface(x, z)
+			local y, wet = world.surface(x, z)
 			if y == nil then
 				continue
 			end
-			walkable += 1
 			local hit = false
 			for _, ground in grounds do
 				if covers(ground, x, y, z) then
 					hit = true
 					areas[ground.id] += cell
-					local name = if world.blocked then world.blocked(x, z) else nil
+					local name = if world.blocked and not wet then world.blocked(x, z) else nil
 					if name then
 						onBuilding[ground.id] = onBuilding[ground.id] or {}
 						onBuilding[ground.id][name] = (onBuilding[ground.id][name] or 0) + cell
 					end
 				end
 			end
-			covered += if hit then 1 else 0
+			if wet then
+				wetAll += 1
+				wetCovered += if hit then 1 else 0
+			else
+				walkable += 1
+				covered += if hit then 1 else 0
+			end
 		end
 	end
 	for id, names in onBuilding do
@@ -133,23 +141,30 @@ function GroundCheck.run(grounds: { Types.Ground }, world: World): Report
 		end
 	end
 	local share = if walkable > 0 then covered / walkable else 0
+	local waterShare = if wetAll > 0 then wetCovered / wetAll else 0
 	if share < PLAN.shareMin or share > PLAN.shareMax then
-		problem(string.format("%.1f %% of the walkable surface, wanted %.0f to %.0f %%", share * 100, PLAN.shareMin * 100, PLAN.shareMax * 100))
+		problem(string.format("%.1f %% of the walkable land, wanted %.0f to %.0f %%", share * 100, PLAN.shareMin * 100, PLAN.shareMax * 100))
 	end
 
 	-- Ways: free of cover, and never far from a ground.
 	local farthest, farthestAt = 0, nil :: Vector3?
+	local points, near = 0, 0
 	local onWay: { [string]: { [string]: Vector3 } } = {}
 	for _, way in world.ways do
 		along(way, 4, function(point: Vector3, side: Vector3)
 			local _, distance = GroundMap.nearest(grounds, point)
+			points += 1
+			if distance <= PLAN.wayMax then
+				near += 1
+			end
 			if distance > farthest then
 				farthest, farthestAt = distance, point
 			end
 			for _, across in { -1, -0.5, 0, 0.5, 1 } do
 				local at = point + side * (way.half * across)
 				for _, ground in grounds do
-					if covers(ground, at.X, at.Y, at.Z) then
+					-- bridges and boardwalks may cross the water, that is how one gets to it
+					if not isWater(ground) and covers(ground, at.X, at.Y, at.Z) then
 						onWay[ground.id] = onWay[ground.id] or {}
 						onWay[ground.id][way.name] = onWay[ground.id][way.name] or at
 					end
@@ -162,14 +177,18 @@ function GroundCheck.run(grounds: { Types.Ground }, world: World): Report
 			problem(string.format("%s lies on the way %s near %.0f, %.0f", id, name, at.X, at.Z))
 		end
 	end
+	local nearShare = if points > 0 then near / points else 1
 	if farthestAt and farthest > PLAN.wayMax then
-		problem(string.format("%.0f studs from the way at %.0f, %.0f to the nearest ground, at most %d", farthest, farthestAt.X, farthestAt.Z, PLAN.wayMax))
+		table.insert(notes, string.format("%.0f studs from the way at %.0f, %.0f to the nearest ground", farthest, farthestAt.X, farthestAt.Z))
+	end
+	if nearShare < PLAN.wayShare then
+		problem(string.format("only %.1f %% of the ways have a ground within %d studs, wanted %.0f %%", nearShare * 100, PLAN.wayMax, PLAN.wayShare * 100))
 	end
 
 	table.sort(problems)
 	return {
-		count = #grounds, byHabitat = byHabitat, share = share, areas = areas, sizes = sizes,
-		farthest = farthest, farthestAt = farthestAt, problems = problems,
+		count = #grounds, byHabitat = byHabitat, share = share, waterShare = waterShare, areas = areas, sizes = sizes,
+		farthest = farthest, farthestAt = farthestAt, nearShare = nearShare, problems = problems, notes = notes,
 	}
 end
 
@@ -185,7 +204,10 @@ function GroundCheck.text(grounds: { Types.Ground }, report: Report): string
 		local size = report.sizes[ground.id]
 		table.insert(lines, string.format("  %-16s %-14s %4.0f x %4.0f studs, %6.0f square studs on the surface", ground.id, ground.habitat, size.X, size.Y, report.areas[ground.id]))
 	end
-	table.insert(lines, string.format("%d grounds, %.1f %% of the walkable surface, at most %.0f studs from a way", report.count, report.share * 100, report.farthest))
+	table.insert(lines, string.format("%d grounds, %.1f %% of the walkable land, %.1f %% of the water; %.1f %% of the ways have one within %d studs, the longest way is %.0f", report.count, report.share * 100, report.waterShare * 100, report.nearShare * 100, PLAN.wayMax, report.farthest))
+	for _, text in report.notes do
+		table.insert(lines, "note " .. text)
+	end
 	for _, text in report.problems do
 		table.insert(lines, "PROBLEM " .. text)
 	end

@@ -125,7 +125,7 @@ function WorldMap.isAtSpot(player: Player, spotId: string): boolean
 	return flat <= zoneRadius(zone) + Economy.catch.spotSlack and math.abs(offset.Y) <= Economy.catch.spotHeight
 end
 
--- The large catch grounds of a site (tag CatchGround). Read once, and again when a tagged part comes or goes.
+-- The large catch grounds of a site (tag CatchGround). Read once, and again when a tagged folder comes or goes.
 local grounds: { [string]: { Types.Ground } } = {}
 
 function WorldMap.grounds(siteId: string): { Types.Ground }
@@ -137,7 +137,7 @@ function WorldMap.grounds(siteId: string): { Types.Ground }
 	if folder == nil then
 		return {} -- not built yet, so nothing to remember
 	end
-	local list, problems = GroundScan.site(folder)
+	local list, problems = GroundScan.site(folder, siteId)
 	for _, problem in problems do
 		warn("[StarPals] WorldMap: " .. problem)
 	end
