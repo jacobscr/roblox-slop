@@ -163,7 +163,7 @@ def body_tex(p, n, a):
     around = np.arctan2(s_[:, 0] - KNEE[0], z - KNEE[2])
     leg = LEG.d(q) < TRUNK.d(keel(q)[0]) + 0.01
     tips = np.abs((around * 1.15 + 0.35 * np.sin(around * 2 + 1)) % 1 - 0.5) * 2  # feathers of uneven breadth and length run out over the knee
-    border = KNEE[1] + 0.035 + (0.022 + 0.014 * np.sin(around * 3.1 + 0.7)) * tips**2 + 0.005 * jag - y
+    border = KNEE[1] + 0.035 + (0.022 + 0.014 * np.sin(around * 3.1 + 0.7)) * tips**2 + 0.005 * jag - 0.045 * step(KNEE[2] - z, 0.0, 0.05) - y
     c = lay(c, FOOT, step(border, -0.010, 0.010) * leg)
     c = lay(c, scaled(s_, n, y * 15.5 + 0.8 * (z - KNEE[2])), step(border, 0.0, 0.01) * leg)
     c = lay(c, FOOT * 0.55, h.line(border, 0.007) * leg * 0.25)

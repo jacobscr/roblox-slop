@@ -116,3 +116,6 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Bewegliche Klappen, die in Ruhe nicht schließen (Beamer 2): Ruhehaltung genauso prüfen wie die Arbeitshaltung.
 - Glühbirne ohne Fassung (Beamer 0): wirkt wie eine lose Kugel. Sockel und Hals zeigen.
 - Das Gratisstück darf nicht das größte sein (Beamer 0): Größe in der Hand je Stufe vergleichen.
+- Leuchttier ist nachts tot (Noctulip, Pearlo, 01.01.2027): Nur der Kern leuchtet, der Rest wird schwarz. Das Licht des Kerns auf die Umgebung malen (Blütenblätter, Schale, Hände), Augen bleiben lesbar.
+- Perle sieht aus wie ein Eidotter (Pearlo): Leuchtfarbe zu orange. Mitte fast weiß, Schimmer am Rand, Unterseite dunkler.
+- Ruhe schon so offen wie neugierig (Pearlo): In Ruhe halb zu, damit das Öffnen eine Überraschung bleibt.
