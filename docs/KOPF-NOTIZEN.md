@@ -54,3 +54,9 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - Jacob, 20:40 („das passt“): Hopper ist das Startschiff, sein jetziges Schiff wird Stufe 1 (Scout).
 - **Alles auf Opus (Jacob, 22:59: „alles jetzt auf opus“).** Ersetzt alle Fable-Regeln oben. Kopf, Gerät, Helfer, Prüfer und Threads laufen mit Opus. Fable erst wieder, wenn Jacob es ausdrücklich sagt.
 - Zeichnungen fertig: Bubble Meadow, Pink Dunes, Starsea, Werkzeuge. In Arbeit: Crystal Hollow und Frost Lake.
+
+## 02.01.2027, 00:42: Nach Bubble Meadow ist Schluss
+- Jacob wörtlich: „okay dann stop wenn du fertig mit bubble meadow bist“. Pink Dunes und alles Weitere nicht anfangen, bis er es neu sagt. Gilt vor allen älteren Plänen in diesem Repo.
+- Noch offen für Bubble Meadow: Fundstücke aus der Bildprüfung (Schiff im Landefeld bei Stufe 0, breite Raketen nahe an Bäumen, Schulterkamera mit Rucksack, Hinweis am Rand des Fanggrunds), schwache Technikteile,
+  Tests (zwei Spieler, Bahn, Leistung, Handy, Gamepad), Kritikerrunde, letzter Spieltest, speichern, melden.
+- Der Test zum Fangen im All ist nicht mehr dabei. Jacob kennt Version 362 mit Bildern.
