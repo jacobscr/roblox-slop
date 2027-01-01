@@ -50,3 +50,5 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - Fanggründe (KONZEPT 14) laufen im Place, 39 Flächen, Version 321 gespeichert.
 - Offen von Jacob: Arm mit Beamer beim Laufen unnatürlich (18:48), neue Tragehaltung geschrieben, Test steht aus.
 - Gerät bekommt Jacobs Thread-Nachrichten teils Stunden verspätet. Alte nicht mehr beantworten lassen.
+- **Fable nur, wo wirklich nötig (Jacob, 20:41: „ja nimm dable wenn dus wirklich brauchst“).** Ersetzt „mehr Fable“. Fable für Tiere ab selten, Werkzeugstufen 3 bis 5, neue Raketen, Stücke unter Ziel nach zwei Opus-Runden und deren Schlussprüfer. Sonst Opus.
+- Jacob, 20:40 („das passt“): Hopper ist das Startschiff, sein jetziges Schiff wird Stufe 1 (Scout).
