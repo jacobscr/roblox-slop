@@ -519,7 +519,8 @@ local function readQuality()
 	else
 		wish = if saved <= LOW_LEVEL then 1 elseif saved <= MID_LEVEL then 2 else 3
 	end
-	level = LEVELS[math.max(1, wish - stepsDown)]
+	local test = if RunService:IsStudio() then workspace:GetAttribute("TestDetail") else nil -- tools/playtest/perf.luau
+	level = LEVELS[if type(test) == "number" then test else math.max(1, wish - stepsDown)]
 end
 
 local function findSite(): (Instance?, Vector3)
@@ -739,6 +740,11 @@ end
 
 function GroundCoverController.getCount(): number
 	return shown
+end
+
+-- Graphics level, 1 (phone) to 3, as used for everything that grows.
+function GroundCoverController.detail(): number
+	return table.find(LEVELS, level) or 1
 end
 
 function GroundCoverController.start()

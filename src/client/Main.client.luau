@@ -20,6 +20,7 @@ local ORDER = {
 	"AmbientController", -- listens to LightingController
 	"ScenicController",
 	"GroundCoverController",
+	"DistanceController", -- asks GroundCoverController for the graphics level
 	"AlienPresenter", -- listens to CatchController
 	"CatchController",
 	"RemoteCatchController",

@@ -129,7 +129,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 161** (160 in Gebrauch, 1 ersetzt)
+**Zähler: 175** (160 in Gebrauch, 15 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -137,8 +137,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | bench_log_metal | 78435093651237 |
 | bench_log_stone | 96248402717935 |
 | bench_log_wood | 98959334251323 |
-| boulder_medium | 75206780312772 |
-| boulder_small | 79638502019720 |
+| boulder_medium | 137551381665269 |
+| boulder_small | 140538797182395 |
 | bush_broad_leaves | 138383190914897 |
 | bush_broad_wood | 104982819906452 |
 | bush_cane_leaves | 104623829601715 |
@@ -150,10 +150,10 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cairn_fabric | 84768975369945 |
 | cairn_metal | 135591123792948 |
 | cairn_stone | 140299768709623 |
-| cliff_back | 70435976156360 |
-| cliff_narrow | 94787245285184 |
-| cliff_tall | 102604824867795 |
-| cliff_wide | 127162785410243 |
+| cliff_back | 138897429266635 |
+| cliff_narrow | 98561544102066 |
+| cliff_tall | 130065751120979 |
+| cliff_wide | 119753831142190 |
 | cloud_sea | 137981978053773 |
 | crate_case_metal | 75665866929472 |
 | crate_frame_fabric | 121708610353347 |
@@ -247,7 +247,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | rocket_metal | 112262578755281 |
 | rope_fence_fabric | 121351690895697 |
 | rope_fence_metal | 130603364568834 |
-| rubble_cluster | 116059338175859 |
+| rubble_cluster | 80047049046467 |
 | sample_rack_glow | 108415163525244 |
 | sample_rack_metal | 71435096068980 |
 | shelter_fabric | 109860630344231 |
@@ -266,18 +266,18 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | solar_panel_metal | 88481585357120 |
 | tree_highland_leaves | 126682851022390 |
 | tree_highland_olive_leaves | 133898115040553 |
-| tree_highland_olive_wood | 82591296728043 |
-| tree_highland_wood | 125817642204941 |
+| tree_highland_olive_wood | 136177967348584 |
+| tree_highland_wood | 98599860610689 |
 | tree_highland_young_leaves | 135208386449826 |
-| tree_highland_young_wood | 82792090557438 |
+| tree_highland_young_wood | 96145335618103 |
 | tree_moss_leaves | 126221199104929 |
 | tree_moss_olive_leaves | 74223412992405 |
-| tree_moss_olive_wood | 111265547474991 |
-| tree_moss_wood | 101239053673757 |
+| tree_moss_olive_wood | 129724557221645 |
+| tree_moss_wood | 75261219844998 |
 | tree_moss_young_leaves | 138035378892269 |
-| tree_moss_young_wood | 79931567138647 |
+| tree_moss_young_wood | 139503119888365 |
 | tree_rust_leaves | 139822765122359 |
-| tree_rust_wood | 117648151796342 |
+| tree_rust_wood | 82891999927264 |
 | tree_rust_young_leaves | 108961246440835 |
 | tree_rust_young_wood | 86032733575229 |
 | water_falls | 136560778343523 |

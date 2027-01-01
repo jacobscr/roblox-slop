@@ -18,7 +18,7 @@ from model_preview import WOOD, STOCK, mesh_code
 from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
-REPLACED = 1  # uploaded, but a newer version is in use: count them too
+REPLACED = 15  # uploaded, but a newer version is in use: count them too
 LIMIT = 200  # what Jacob was asked for first; since 31.12.2026 self-made models may go up without a new question
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
