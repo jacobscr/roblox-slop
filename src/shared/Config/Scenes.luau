@@ -1,8 +1,7 @@
 --!strict
 -- Small staged scenes: a few aliens do something together. Only decor on each client, never catchable, no value.
 -- Coordinates are local to the site (docs/integration/meadow3.md, chapter 7.1; heights are the measured ground).
--- `later: x, y, z (landmark)` = where the scene belongs once that landmark stands; until then it plays on the ground nearby. What the numbers of
--- `move` mean: Logic/Choreo and docs/integration/scenes-traffic.md, section 6.
+-- What the numbers of `move` mean: Logic/Choreo and docs/integration/scenes-traffic.md, section 6.
 
 local Freeze = require(script.Parent.Parent.Freeze)
 local Choreo = require(script.Parent.Parent.Logic.Choreo)
@@ -126,7 +125,7 @@ add("fields_maze_parade", "fields", "2.2, 8.1", v3(112, -0.9, 208), 0, 16, {
 	day = act({ kind = "line", closed = true, points = around(14, 14), tempo = 4.5, gap = 3.4 }, 4, { "blumsy", "tuftle", "blibbo" }, { "flower", "horn", "" }),
 	meet = FRIENDS,
 })
-add("fields_painters", "fields", "2.2", v3(192, 38.1, 244), 0, 8, { -- later: 182, 29, 226 (SunflowerTowers)
+add("fields_painters", "fields", "2.2", v3(192, 38.1, 244), 0, 8, {
 	day = act({ kind = "sit", radius = 5, arc = 140 }, 4, { "blumsy", "blibbo", "tuftle" }, { "brush" }),
 	night = act({ kind = "sit", radius = 4, arc = 220, tilt = 30 }, 3, { "blumsy", "blibbo", "tuftle" }),
 	meet = QUIET,
@@ -156,10 +155,11 @@ add("fields_drumhop", "fields", "2.2, zwischen den Ostbahnen", v3(198, 7.8, 144)
 	night = act({ kind = "jump", radius = 4.5, height = 3, tempo = 2 }, 3, { "blibbo", "lillop" }, { "lantern" }),
 	meet = FRIENDS,
 })
-add("fields_tulip_slide", "fields", "5.6 SL-03", v3(28, 23.1, 226), 0, 12, { -- later: 178, 41, 218 (slide SL-03)
+add("fields_tulip_slide", "fields", "5.6 SL-04", v3(-75, 51.4, 240), 0, 12, { -- on the flume SL-04, see world/MeadowToys
+	fixed = true,
 	day = act({
 		kind = "ride", tempo = 17,
-		points = { v3(0, 0, 0), v3(-4.6, -1.1, -6.6), v3(-9.2, -1.7, -13.1), v3(-13.8, -6, -19.7), v3(-18.4, -7.1, -26.2), v3(-22.9, -9.5, -32.8) },
+		points = { v3(0, 0, 0), v3(-5, -7, -16), v3(-4, -15, -30), v3(-1, -23, -42), v3(5, -32, -52), v3(17, -39, -55), v3(31, -44, -55) },
 	}, 4, { "blibbo", "tuftle", "blumsy" }, { "", "cone", "" }),
 	night = act({ kind = "drift", radius = 7, height = 7 }, 3, { "blibbo", "blumsy" }, { "lantern" }),
 	meet = FRIENDS,
@@ -242,9 +242,10 @@ add("lake_beach_dance", "lake", "2.3, Westufer Nord", v3(114, 7.8, -26), 0, 8, {
 	night = act({ kind = "circle", radius = 4.6, tempo = 1.5 }, 4, { "wadlo", "lillop" }, { "lantern" }),
 	meet = PARTY,
 })
-add("lake_lighthouse", "lake", "2.3 Shell Lighthouse", v3(256, -23.3, -4), 0, 14, { -- later: 245, 14, -6 (SpireLighthouse, terrace, fixed)
-	day = act({ kind = "line", closed = true, points = around(12, 14), tempo = 4.5, gap = 3.2 }, 5, { "wadlo", "lillop", "blibbo" }, { "cap" }),
-	night = act({ kind = "sit", radius = 11, tilt = 20, outward = true }, 5, { "wadlo", "lillop", "blibbo" }),
+add("lake_lighthouse", "lake", "2.3 Shell Lighthouse", v3(235.5, 14.5, -6), 0, 14, { -- terrace of the lighthouse
+	fixed = true,
+	day = act({ kind = "sit", radius = 3.6, arc = 220, outward = true }, 4, { "wadlo", "lillop", "blibbo" }, { "cap" }),
+	night = act({ kind = "sit", radius = 3.6, tilt = 20, outward = true }, 4, { "wadlo", "lillop", "blibbo" }),
 	meet = FRIENDS,
 })
 add("lake_divers", "lake", "2.3, Südufer", v3(202, WATER, 28), 0, 12, {
@@ -267,9 +268,10 @@ add("lake_reed_band", "lake", "2.3, Südufer am Schilf", v3(158, 5.7, 138), 30, 
 
 -- 4 The Greatwood ----------------------------------------------------------------------------
 
-add("forest_canopy_conga", "forest", "5.6 Kronenweg", v3(-32, 18, -148), 90, 9, { -- later: -40, 45, -168 (CanopyVillage, lowest deck, fixed)
-	day = act({ kind = "line", points = { v3(-9, 0, -5), v3(-4, 0, 1), v3(2, 0, 2), v3(8, 0, -1), v3(12, 0, 4) }, tempo = 3.6, gap = 2.6 }, 5, { "tuftle", "blibbo", "blumsy" }, { "flower", "drum", "" }),
-	night = act({ kind = "line", points = { v3(-9, 0, -5), v3(-4, 0, 1), v3(2, 0, 2), v3(8, 0, -1), v3(12, 0, 4) }, tempo = 2.4, gap = 3 }, 4, { "tuftle", "blumsy" }, { "lantern" }),
+add("forest_canopy_conga", "forest", "5.6 Kronenweg", v3(-40, 45.1, -168), 0, 18, { -- round the lowest deck of the canopy village
+	fixed = true,
+	day = act({ kind = "line", closed = true, points = around(13, 16), tempo = 3.6, gap = 2.6 }, 5, { "tuftle", "blibbo", "blumsy" }, { "flower", "drum", "" }),
+	night = act({ kind = "line", closed = true, points = around(13, 16), tempo = 2.4, gap = 3 }, 4, { "tuftle", "blumsy" }, { "lantern" }),
 	meet = PARTY,
 })
 add("forest_campfire", "forest", "2.4, Lichtung am Stumpf", v3(-42, 43.6, -270), 0, 9, {
@@ -332,18 +334,12 @@ add("hill_drums", "hill", "5.7 DrumCaps", v3(-168, -1.7, 74), -120, 8, {
 	night = act({ kind = "sit", radius = 6 }, 4, { "blibbo", "blumsy" }, { "drum", "lantern" }),
 	meet = PARTY,
 })
-add("hill_cap_slide", "hill", "5.6 SL-01", v3(-180, 65, -4), 0, 10, { -- later: -168, 135, -18 (KingMushroom, slide SL-01)
-	day = act({
-		kind = "ride", tempo = 21,
-		points = { v3(0, 0, 0), v3(-4, -1, -6.9), v3(-8, -2.3, -13.9), v3(-12, -4.6, -20.8), v3(-16, -7.9, -27.7), v3(-20, -11.4, -34.6), v3(-24, -14.7, -41.6) },
-	}, 5, { "blibbo", "tuftle", "blumsy" }, { "", "cap", "cone" }),
-	night = act({
-		kind = "ride", tempo = 16,
-		points = { v3(0, 0, 0), v3(-4, -1, -6.9), v3(-8, -2.3, -13.9), v3(-12, -4.6, -20.8), v3(-16, -7.9, -27.7), v3(-20, -11.4, -34.6), v3(-24, -14.7, -41.6) },
-	}, 3, { "blibbo", "tuftle" }, { "lantern" }),
+add("hill_cap_slide", "hill", "5.6 SL-01", v3(-64, 7, -82), 0, 10, { -- they cheer where the long slide from the cap ends
+	day = act({ kind = "jump", radius = 4.5, height = 2.6, tempo = 1.4 }, 5, { "blibbo", "tuftle", "blumsy" }, { "", "cap", "cone" }),
+	night = act({ kind = "sit", radius = 4.5 }, 3, { "blibbo", "tuftle" }, { "lantern" }),
 	meet = FRIENDS,
 })
-add("hill_top", "hill", "2.5 Big Cap", v3(-194, 65.7, -2), 0, 14, { -- later: -236, 92, -26 (KingMushroom, summit beside the stem)
+add("hill_top", "hill", "2.5 Big Cap", v3(-202, 96, -14), 0, 14, { -- summit, in the shade of the cap
 	day = act({ kind = "circle", radius = 7.5, tempo = 2.2 }, 5, { "blumsy", "blibbo", "tuftle" }, { "flower", "", "horn" }),
 	night = act({ kind = "sit", radius = 6.5, tilt = 30, outward = true }, 5, { "tuftle", "blumsy", "blibbo" }),
 	meet = PARTY,
@@ -378,10 +374,11 @@ add("falls_bath", "falls", "2.6, Fallbecken", v3(205, WATER, -133), 0, 11, {
 	night = act({ kind = "splash", radius = 5.5, height = 2.4, tempo = 5 }, 4, { "wadlo", "lillop" }, { "lantern" }),
 	meet = FOAM,
 })
-add("falls_wet_slide", "falls", "5.6 SL-02", v3(191, 95.9, -287), 0, 10, { -- later: 167, 63.5, -188 (slide SL-02)
+add("falls_wet_slide", "falls", "5.6 SL-02", v3(167, 63.9, -188), 0, 10, { -- on the flume SL-02
+	fixed = true,
 	day = act({
 		kind = "ride", tempo = 20,
-		points = { v3(0, 0, 0), v3(-5.2, -0.3, 4.4), v3(-10.4, -1.5, 8.7), v3(-15.6, -2.5, 13.1), v3(-20.8, -3.5, 17.5), v3(-26, -4.2, 21.9) },
+		points = { v3(0, 0, 0), v3(9, -20.5, 18), v3(13, -41.5, 36), v3(19, -57.5, 52), v3(23, -73.5, 68), v3(25, -87.5, 84) },
 	}, 4, { "wadlo", "blibbo", "lillop" }, { "ring", "" }),
 	night = act({ kind = "drift", radius = 6, height = 6 }, 3, { "lillop", "wadlo" }, { "lantern" }),
 	meet = FRIENDS,
