@@ -52,3 +52,5 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - Gerät bekommt Jacobs Thread-Nachrichten teils Stunden verspätet. Alte nicht mehr beantworten lassen.
 - **Fable nur, wo wirklich nötig (Jacob, 20:41: „ja nimm dable wenn dus wirklich brauchst“).** Ersetzt „mehr Fable“. Fable für Tiere ab selten, Werkzeugstufen 3 bis 5, neue Raketen, Stücke unter Ziel nach zwei Opus-Runden und deren Schlussprüfer. Sonst Opus.
 - Jacob, 20:40 („das passt“): Hopper ist das Startschiff, sein jetziges Schiff wird Stufe 1 (Scout).
+- **Alles auf Opus (Jacob, 22:59: „alles jetzt auf opus“).** Ersetzt alle Fable-Regeln oben. Kopf, Gerät, Helfer, Prüfer und Threads laufen mit Opus. Fable erst wieder, wenn Jacob es ausdrücklich sagt.
+- Zeichnungen fertig: Bubble Meadow, Pink Dunes, Starsea, Werkzeuge. In Arbeit: Crystal Hollow und Frost Lake.
