@@ -67,7 +67,13 @@ for _, point in POINTS do
 	local top = if ground then ground.Position else Vector3.new(point[1], 0, point[2])
 	me:RequestStreamAroundAsync(top, 2)
 	dev:InvokeServer("place", top + Vector3.new(0, 3, 0))
+	local frames, from = 0, os.clock()
+	local counter = game:GetService("RunService").RenderStepped:Connect(function() frames += 1 end)
 	task.wait(WAIT)
+	counter:Disconnect()
+	local rate = frames / (os.clock() - from)
+	local out = 0
+	for _, item in CS:GetTagged("SP_Living") do if item:IsDescendantOf(workspace) then out += 1 end end
 	local eye = top + Vector3.new(0, 5, 0)
 	local living, livingSeen = count("SP_Living", eye, LIVING)
 	local swarm, swarmSeen = count("SP_Moving", eye, 120)
@@ -77,6 +83,7 @@ for _, point in POINTS do
 	table.insert(result, {
 		x = point[1], z = point[2], living = living, livingSeen = livingSeen, moving = swarm + moves + sway,
 		movingSeen = swarmSeen + movesSeen + swaySeen, answer = math.round(answer * 10) / 10, kind = kind,
+		out = out, rate = math.round(rate),
 	})
 end
 local cost = client:Invoke("call", "Util/Cost", "read")

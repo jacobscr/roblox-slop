@@ -25,11 +25,17 @@ local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerS
 local good, text = pcall(function()
 	local Kit, Plan = require(copy.Kit), require(copy.Meadow3Plan)
 	local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.FilterDescendantsInstances = { workspace.Terrain }
-	local list = {}
+	local list, buried = {}, {}
+	local solid = OverlapParams.new() solid.FilterType = Enum.RaycastFilterType.Exclude solid.FilterDescendantsInstances = { workspace.Terrain } solid.RespectCanCollide = true
 	local function try(x, z)
 		if Kit.borderDistance(Plan.BORDER, x, z) > -9 then return end
 		local hit = workspace:Raycast(Vector3.new(x, 190, z), Vector3.new(0, -270, 0), params)
-		if hit and hit.Normal.Y >= 0.82 and hit.Position.Y >= Plan.WATER_TOP + 0.4 then table.insert(list, { math.round(x), math.round(z) }) end
+		if hit and hit.Normal.Y >= 0.82 and hit.Position.Y >= Plan.WATER_TOP + 0.4 then
+			-- Inside a rock or a house nobody can stand: the same test for every point, and the result names how many there are.
+			local inside = #workspace:GetPartBoundsInBox(CFrame.new(hit.Position + Vector3.new(0, 3.6, 0)), Vector3.new(1.5, 4, 1.5), solid) > 0
+			table.insert(list, { math.round(x), math.round(z) })
+			if inside then table.insert(buried, { math.round(x), math.round(z) }) end
+		end
 	end
 	if MODE == "paths" then
 		for _, path in Plan.PATHS do
@@ -46,7 +52,7 @@ local good, text = pcall(function()
 			try(column * 60, (if column % 2 == 0 then row else -row) * 60) -- a snake, so that every step is short
 		end end
 	end
-	return game:GetService("HttpService"):JSONEncode(list)
+	return game:GetService("HttpService"):JSONEncode({ list = list, buried = buried })
 end)
 copy:Destroy()
 return text
@@ -82,7 +88,8 @@ def main() -> None:
     studio = Studio()
     points, costs, log = [], [], []
     try:
-        grid = json.loads(studio.run(f'local MODE = "{mode}"\n' + WALKABLE))
+        found = json.loads(studio.run(f'local MODE = "{mode}"\n' + WALKABLE))
+        grid, buried = found["list"], found["buried"]
         if mode == "quick":
             grid = grid[::3]
         push(studio, HELPERS, [])
@@ -102,7 +109,8 @@ def main() -> None:
         print(studio.run(CLEAN))
         studio.close()
 
-    text = [f"{len(points)} Prüfpunkte ({mode}), Regel: 5 Lebewesen in Sicht (70 Studs), 8 bewegte Dinge in Sicht, 30 Studs bis zur nächsten Reaktion.", ""]
+    text = [f"{len(points)} Prüfpunkte ({mode}), Regel: 5 Lebewesen in Sicht (70 Studs), 8 bewegte Dinge in Sicht, 30 Studs bis zur nächsten Reaktion.",
+            f"Mitgezählt, obwohl dort Fels, ein Baum oder ein Haus steht: {len(buried)} ({', '.join(f'{x}, {z}' for x, z in buried)}).", ""]
     text += ["| Viertel | Punkte | erfüllt | Lebewesen (Mittel, min) | Bewegtes (Mittel, min) | weitester Weg zu einer Reaktion |", "|---|---|---|---|---|---|"]
     groups = {}
     for p in points:
@@ -119,9 +127,11 @@ def main() -> None:
     worst = {n: max(c[n]["worst"] for c in costs) for n in names}
     text += ["", "Skriptzeit je Bild am PC: " + ", ".join(f"{n} {average[n]:.2f} ms (Spitze {worst[n]:.1f})" for n in names)
              + f". **Zusammen {sum(average.values()):.2f} ms** (Grenze 4 ms)."]
+    text += ["", f"Beim Messen: {min(p['rate'] for p in points)} bis {max(p['rate'] for p in points)} Bilder/s, {min(p['out'] for p in points)} bis {max(p['out'] for p in points)} Lebewesen geladen."]
     bad = [p for p in points if problems(p)]
+    inside = {tuple(b) for b in buried}
     text += ["", "Unter der Regel: " + ("nichts." if not bad else "")]
-    text += [f"- ({p['x']}, {p['z']}) {district(p['x'], p['z'])}: {', '.join(problems(p))}" for p in bad]
+    text += [f"- ({p['x']}, {p['z']}) {district(p['x'], p['z'])}: {', '.join(problems(p))}{' [im Fels]' if (p['x'], p['z']) in inside else ''} ({p['out']} geladen, {p['rate']} B/s)" for p in bad]
     print("\n".join(text))
     for line in log:
         print("console:", line)

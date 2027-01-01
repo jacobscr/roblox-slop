@@ -119,3 +119,10 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Roblox zeichnet Gelände bis zu 5 Studs außerhalb der festen Fläche.** Wandverkleidungen brauchen dahinter Luft (`grow` in den Höhlen).
 - **Glas neben einer Lampe leuchtet wie Lava.** Harz und Bernstein als glatten Kunststoff mit dunkler Farbe bauen.
 - **Der Himmel, `SunRays` und Materialersatz gelten für den ganzen Place**, auch im All. Nach jeder Änderung dort auch den Weltraum ansehen.
+
+## Messen (01.01.2027)
+- Eine Messung ist keine Messung: die Lebendigkeit schwankt zwischen zwei gleichen Läufen um mehrere Punkte. Vor und nach einer Änderung direkt hintereinander messen, gleiche Punkte, gleiche Bildrate, und beide Zahlen nennen.
+- Messregel und Spiel nie in einem Schritt ändern, sonst weiß man nicht, was die Zahl bewegt hat.
+- Nach Änderungen an `src` zuerst `tools/sync.py`, dann erst Flug- und Spieltest. Vorschau-Modelle ohne ID sind im Playtest graue Kästen.
+- Testausgaben ganz in eine Datei schreiben und dann filtern, `tail` hat schon Ergebnisse abgeschnitten.
+- Wirkt Wasser grau, zuerst Spiegelung und Wellen prüfen, nicht den Grund.

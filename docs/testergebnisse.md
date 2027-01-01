@@ -137,23 +137,28 @@ hängen geblieben, kein Sprung nötig. Zwölf Randproben: jedes Mal gestoppt.
 
 ## Lebendigkeits-Regel, gemessen (tools/liveliness.py)
 <!-- liveliness -->
-55 Prüfpunkte (grid), Regel: 5 Lebewesen in Sicht (70 Studs), 8 bewegte Dinge in Sicht, 30 Studs bis zur nächsten Reaktion.
+52 Prüfpunkte (grid), Regel: 5 Lebewesen in Sicht (70 Studs), 8 bewegte Dinge in Sicht, 30 Studs bis zur nächsten Reaktion.
+Mitgezählt, obwohl dort Fels, ein Baum oder ein Haus steht: 14 (-240, -120, -180, -60, -120, -120, -120, 180, -60, 0, 0, -120, 0, -60, 60, 60, 60, -240, 120, -180, 120, 120, 180, 180, 240, -120, 240, 0).
 
 | Viertel | Punkte | erfüllt | Lebewesen (Mittel, min) | Bewegtes (Mittel, min) | weitester Weg zu einer Reaktion |
 |---|---|---|---|---|---|
-| Crater Lake | 9 | 7 | 12.9, 4 | 36.7, 20 | 19 |
-| Spore Mountain | 12 | 12 | 13.5, 6 | 24.3, 10 | 20 |
-| Springhead Falls | 2 | 2 | 20.0, 18 | 24.0, 22 | 18 |
-| The Greatwood | 7 | 6 | 13.1, 3 | 48.3, 27 | 21 |
-| Village | 11 | 10 | 17.7, 6 | 52.9, 26 | 31 |
-| Windward Terraces | 14 | 13 | 10.7, 0 | 36.5, 19 | 24 |
+| Crater Lake | 9 | 7 | 9.9, 3 | 35.8, 17 | 17 |
+| Spore Mountain | 10 | 10 | 14.8, 5 | 24.8, 15 | 21 |
+| Springhead Falls | 2 | 2 | 16.5, 15 | 26.0, 23 | 18 |
+| The Greatwood | 7 | 6 | 13.0, 0 | 39.0, 0 | 18 |
+| Village | 10 | 10 | 16.2, 5 | 52.5, 39 | 26 |
+| Windward Terraces | 14 | 12 | 9.9, 1 | 32.8, 15 | 21 |
 
-Skriptzeit je Bild am PC: Ambient 0.05 ms (Spitze 0.4), Beasts 0.13 ms (Spitze 1.6), Critter 0.05 ms (Spitze 0.9), Distance 0.02 ms (Spitze 4.0), GroundCover 0.15 ms (Spitze 4.0), Reactive 0.04 ms (Spitze 0.7), Resident 0.01 ms (Spitze 1.1), Scene 0.13 ms (Spitze 1.2), Scenic 0.19 ms (Spitze 2.2), Shard 0.05 ms (Spitze 0.6), Townsfolk 0.02 ms (Spitze 1.5), Toy 0.02 ms (Spitze 0.4), Traffic 0.25 ms (Spitze 2.0), Wildlife 0.11 ms (Spitze 1.4). **Zusammen 1.23 ms** (Grenze 4 ms).
+Skriptzeit je Bild am PC: Ambient 0.04 ms (Spitze 0.4), Beasts 0.12 ms (Spitze 1.3), Critter 0.03 ms (Spitze 0.6), Distance 0.02 ms (Spitze 4.0), GroundCover 0.15 ms (Spitze 4.5), Reactive 0.04 ms (Spitze 0.6), Resident 0.01 ms (Spitze 1.0), Scene 0.12 ms (Spitze 1.2), Scenic 0.16 ms (Spitze 2.2), Shard 0.05 ms (Spitze 0.7), Townsfolk 0.02 ms (Spitze 1.7), Toy 0.02 ms (Spitze 0.4), Traffic 0.24 ms (Spitze 2.1), Wildlife 0.11 ms (Spitze 1.2). **Zusammen 1.14 ms** (Grenze 4 ms).
+
+Beim Messen: 60 bis 60 Bilder/s, 51 bis 96 Lebewesen geladen.
 
 Unter der Regel: 
-- (0, -120) Village: 30.8 Studs bis ShardPoint
-- (60, -240) The Greatwood: 3 Lebewesen (nah 15)
-- (120, -180) Crater Lake: 4 Lebewesen (nah 13)
-- (120, -120) Crater Lake: 4 Lebewesen (nah 9)
-- (180, 180) Windward Terraces: 0 Lebewesen (nah 17)
+- (60, -240) The Greatwood: 0 Lebewesen (nah 15), 0 bewegt (nah 87) [im Fels] (75 geladen, 60 B/s)
+- (120, -180) Crater Lake: 3 Lebewesen (nah 13) [im Fels] (78 geladen, 60 B/s)
+- (120, -120) Crater Lake: 4 Lebewesen (nah 8) (80 geladen, 60 B/s)
+- (180, 240) Windward Terraces: 2 Lebewesen (nah 19) (75 geladen, 60 B/s)
+- (180, 180) Windward Terraces: 1 Lebewesen (nah 19) [im Fels] (75 geladen, 60 B/s)
+
+Schwankung: drei Läufe über alle 52 Punkte ergaben 44, 47 und 47; der dritte mit einer Änderung an den Tieren, die nichts brachte und zurückgenommen ist. Zwei weitere Läufe nur über 38 Punkte (ohne die im Fels) ergaben mit derselben Änderung 24 und 29; warum so viel weniger, ist nicht geklärt (Bildrate wurde dabei nicht mitgeschrieben).
 <!-- /liveliness -->
