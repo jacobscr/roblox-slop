@@ -3,8 +3,18 @@
 Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.1, Gelände der ganzen Bubble Meadow auf der Probefläche).
 
 ## Letzte Speicherung
-- **Version 136** (01.01.2027): erstes Viertel ganz, Spieltest 83 von 83 grün direkt davor. Bilder `docs/bilder/viertel-1-1..5.jpg`, `viertel-1.gif`.
-- Code im Repo ist weiter als der Place: Wald, Fälle, Hügel, See (`MeadowWilds`), Fernfassungen und die Zielmarke neben dem Menü sind noch nicht in Studio.
+- **Version 150** (01.01.2027): alle fünf Viertel der neuen Bubble Meadow. Großer Spieltest 83 von 83 direkt davor. Rückweg: Version 136 (nur Dorf), 100 (alte Wiese).
+
+## Etappe 5.3, Viertel 2 bis 5: See, Wald, Hügel, Fälle (01.01.2027, gespeichert)
+- **Steht im Spiel:** Kratersee mit Leuchtturm, großer Wald mit Kronendorf, Pilzberg, Quellplateau mit Fällen. Je Viertel eigene Blender-Modelle
+  (`tools/model/quarter_*.py`), Plätze in `world/places/*.json`, gebaut von `world/MeadowWilds.luau`.
+- **Spielzeug** (`world/MeadowToys.luau`): 13 Dampfkatapulte, 5 Luftschächte, 3 Rutschen, 3 Seilrutschen. Nicht gebaut: SL-03 (kein Turm dort), LP-01 (führt nirgends hin).
+- **Schwebebahn:** große Runde mit 7 Halten durch alle Viertel (`Config/Traffic`, erzeugt mit `tools/tram_way.luau`).
+- **Höhlen** (`world/MeadowCaves.luau`): Felswände, Tropfstein und Leuchtpilze in fünf Höhlen, Plätze durch Strahlen gefunden, nie auf dem Weg.
+- **Ferne:** `<name>_far` je Modell, Umschalten in `DistanceController`. Kleine Dinge verschwinden in der Ferne. Nur die nächsten 7, 10 oder 14 Lampen leuchten wirklich.
+- **Neue Ortsnamen** aus `docs/stil/welten.md` eingetragen (Springhead Falls, The Greatwood, Spore Mountain, Crater Lake, Windward Terraces und die Orte darin).
+- **Leistung (Studio, PC, 9 Stellen, je 4 Richtungen):** Stufe 3 schlimmster Blick **596.000** Dreiecke (Ziel 600.000, vorher 873.000), Stufe 21 1,03 Millionen,
+  60 Bilder/s, etwa 80.000 Instanzen.
 
 ## Etappe 5.3, erstes Viertel: Dorf (01.01.2027, im Place gespeichert)
 - **Gespeichert:** Version 123 (Dorf spielbar), **Version 131** (echte Tiere, neue Bewohner, Gleiter, leichtere Modelle). Rückweg bleibt Version 100.

@@ -37,7 +37,7 @@ local good, text = pcall(function()
 			for index = 1, #path.points - 1 do
 				local a, b = path.points[index], path.points[index + 1]
 				local t = left
-				while t < (b - a).Magnitude do local p = a + (b - a).Unit * t try(p.X, p.Y) t += 40 end
+				while t < (b - a).Magnitude do local p = a + (b - a).Unit * t try(p.X, if typeof(p) == "Vector3" then p.Z else p.Y) t += 40 end
 				left = t - (b - a).Magnitude
 			end
 		end
