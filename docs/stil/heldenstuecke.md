@@ -37,6 +37,8 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 6. **Vergleich mit der Vorlage** nebeneinander. Abweichungen benennen und beheben oder begründen.
 7. **Im Spiel prüfen:** in der Hand oder am Körper der Figur, am Fangort, im Buch, im Shop, bei Tag und Nacht, nah und fern, in Bewegung.
    Nichts steckt in der Figur, nichts verdeckt die Sicht, Pivot und Größe stimmen.
+   **Jedes Werkzeug in der Hand beim Stehen, Gehen, Rennen, Springen, Locken und Fangen ansehen**, je von vorn und von der Seite, mehrere Augenblicke eines Schrittes,
+   mit R15 und R6 (`python tools/catch_shots.py OUT west_fields tuftle --beamer N --walk`, danach ohne `--walk`). Handgelenk nie verdreht, Ellbogen nie überstreckt, Lampe nie im Körper.
 8. **Fehler festhalten:** Jeder Fehler, den Prüfer oder Jacob finden, kommt als eine Zeile in Abschnitt 6 dieser Datei. Die Liste wird vor jedem Bau gelesen.
 
 ## 4. Maßstäbe
@@ -75,3 +77,13 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Schrift oder Muster scheint von hinten durch (Schilder, 01.01.2027): jede Fläche von hinten ansehen.
 - Lider verdecken die Augen (Blibbo, Blumsy, Pearlo beim Zeichnen, 01.01.2027): Lid nach hinten neigen, der Lichtpunkt im Auge muss von vorn und schräg sichtbar sein.
 - Das Besondere liegt auf der abgewandten Seite (Lillops Blatt beim Zeichnen, 01.01.2027): Haltung und Blickwinkel so wählen, dass man das Erkennungszeichen schräg von vorn sieht.
+- Arm mit Lampe beim Laufen unnatürlich (Jacob, 01.01.2027, 18:48): Die Haltung wurde auf die Laufanimation addiert, der angewinkelte Arm schwang voll mit, und geprüft wurde nur
+  im Stehen und beim Fangen. Ein Arm, der etwas trägt, bekommt eine eigene ruhige Haltung, die Laufanimation kommt nur zu einem kleinen Teil durch, der Schwung kommt aus dem Schritt.
+- Haltung auf ein Gelenk addieren, das der Animator nicht jedes Bild neu schreibt (weit entfernte Spieler): sie türmt sich auf. Den zuletzt geschriebenen Wert merken.
+- Knochen eines Modells in der Spielfigur setzt deren Animator jedes Bild zurück: jedes Bild neu stellen (Spiegelkrone stand immer offen).
+- Gekämmte Halme quer über den Scheitel verschwinden unter dem Fell: die oberen Lagen beginnen neben dem Scheitel und legen sich nach hinten.
+- Pupille mit weichem Farbverlauf wirkt unscharf: Rand in höchstens einem Grad.
+- Leuchtteile (Neon) ziehen im Spiel ins Weiße oder Zitronengelbe: `color` in `model_ids.json` zieht Grün heraus (Glut ffb07a, Lampen ffadc2). Nur in Studio beurteilen.
+- Eingefärbte Textur lädt Sekunden lang neu: Schatten beim Fang über die Hervorhebung, nicht über `SurfaceAppearance.Color`.
+- Hochladen mit Texturlage und Knochen nur über `tools/heroes.py`: ein zweiter Aufbau in `upload_models.py` hat beide verloren (drei Modelle doppelt hochgeladen).
+- Lider, die nur zur Hälfte zugehen: Blinzeln im Bild prüfen, von vorn, seitlich und unten.

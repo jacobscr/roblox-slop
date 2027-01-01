@@ -1,7 +1,9 @@
 --!strict
 -- Shows the lamp (beamer) of every player in the right hand, only on this client. The server writes BeamerLevel.
 -- The models come from StarPals.Assets.Held (tools/held.py), grips and poses from Config/Held. A level without its own model
--- shows the best one below it. The arm is bent after the animations of the avatar, so walking still swings the rest of the body.
+-- shows the best one below it.
+-- The arm that carries has its own calm pose: the walk of the avatar only comes through a little (ANIMATION_SHARE), the swing with the
+-- steps is made here, and the wrist stays straight. Adding the pose on top of the walk instead looks broken (Jacob, 01.01.2027).
 -- The attachment BeamerTip at the lens is where AlienPresenter starts the light of a catch.
 
 local Players = game:GetService("Players")
@@ -15,7 +17,16 @@ local Motion = require(script.Parent.Parent.Util.Motion)
 local State = require(script.Parent.Parent.State)
 local CatchController = require(script.Parent.CatchController)
 
-type Bend = { joint: any, rest: CFrame, work: CFrame }
+type Bend = {
+	joint: any,
+	rest: CFrame,
+	work: CFrame,
+	sway: CFrame, -- at the far end of a step
+	animated: CFrame, -- what the animation last wanted
+	written: CFrame?, -- what this module wrote: the Animator skips frames of players far away, the pose must not pile up then
+}
+-- R6 has no elbow: the whole arm is raised and the lamp turned back upright in the hand.
+type Upright = { welds: { Weld }, tip: Attachment?, grip: CFrame }
 type Carrier = {
 	player: Player,
 	connections: { RBXScriptConnection },
@@ -26,6 +37,10 @@ type Carrier = {
 	bones: { { bone: Bone, rest: CFrame, open: CFrame } },
 	bends: { Bend },
 	open: number, -- 0 carried, 1 working
+	hold: number, -- 0 the arm of the animation, 1 the pose of this module
+	steps: number, -- radians, grows with the way walked
+	pace: number, -- 0 standing, 1 running
+	upright: Upright?,
 	light: SpotLight?,
 }
 
@@ -33,9 +48,20 @@ local TOP_LEVEL = 5
 local VIEW_DISTANCE = 140
 local OPEN_SPEED = 7
 local REBUILD_EVERY = 0.5
--- Upper arm and forearm, added to the animation. Carried: elbow bent, the lamp stands upright beside the hip. Working: arm stretched forward.
-local SHOULDER = { rest = CFrame.Angles(math.rad(-8), 0, math.rad(6)), work = CFrame.Angles(math.rad(48), 0, 0) }
-local ELBOW = { rest = CFrame.Angles(math.rad(92), 0, 0), work = CFrame.Angles(math.rad(36), 0, 0) }
+local ANIMATION_SHARE = 0.12 -- of the animated arm that still shows, so that it does not look frozen
+local HOLD_SPEED = 6
+local PACE_SPEED = 8
+local RUN_SPEED = 16
+local STEP_LENGTH = 5.5 -- studs per left and right step together
+local function pitch(degrees: number, outward: number?): CFrame
+	return CFrame.Angles(math.rad(degrees), 0, math.rad(outward or 0))
+end
+-- Carried: upper arm beside the body, elbow bent, the lamp stands upright. Working: the arm is stretched towards the animal.
+local SHOULDER = { rest = pitch(-4, 5), work = pitch(48), sway = pitch(4) }
+local ELBOW = { rest = pitch(88), work = pitch(36), sway = pitch(-2.5) }
+local WRIST = { rest = CFrame.identity, work = pitch(4), sway = pitch(-1.5) } -- works against the swing, the lamp stays upright
+local R6_ARM = { rest = 52, work = 84, sway = 4 } -- degrees the whole arm is raised
+local PHASE_OPEN: { [string]: number } = { Luring = 0.45, Greeting = 1, Beaming = 1 }
 
 local HeldGearController = {}
 
@@ -51,6 +77,7 @@ local function clear(carrier: Carrier)
 	carrier.model, carrier.id, carrier.character, carrier.light = nil, nil, nil, nil
 	table.clear(carrier.bones)
 	table.clear(carrier.bends)
+	carrier.upright, carrier.hold = nil, 0
 end
 
 local function templateFor(level: number): Model?
@@ -78,6 +105,12 @@ local function jointOf(character: Model, part: string, name: string): any
 	return nil
 end
 
+local function addBend(carrier: Carrier, joint: any, pose: { rest: CFrame, work: CFrame, sway: CFrame })
+	if joint then
+		table.insert(carrier.bends, { joint = joint, rest = pose.rest, work = pose.work, sway = pose.sway, animated = joint.Transform, written = nil })
+	end
+end
+
 -- Blended as turns, not as degrees: half open the blades would tilt in their hinges.
 local function turned(degrees: Vector3): CFrame
 	return CFrame.Angles(math.rad(degrees.X), math.rad(degrees.Y), math.rad(degrees.Z))
@@ -91,6 +124,7 @@ local function build(carrier: Carrier, character: Model)
 		return
 	end
 	local held = Held[template.Name]
+	local upright: Upright = { welds = {}, tip = nil, grip = grip.CFrame }
 	local model = template:Clone()
 	model.Name = "HeldLamp"
 	for _, part in model:GetChildren() do
@@ -99,6 +133,7 @@ local function build(carrier: Carrier, character: Model)
 			weld.Part0, weld.Part1 = hand, part
 			weld.C0, weld.C1 = grip.CFrame, part.CFrame:Inverse() -- the template stands with its grip at the origin
 			weld.Parent = part
+			table.insert(upright.welds, weld)
 			part.Massless, part.Anchored = true, false
 			part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
 		end
@@ -108,6 +143,7 @@ local function build(carrier: Carrier, character: Model)
 		tip.Name = "BeamerTip"
 		tip.CFrame = grip.CFrame * CFrame.new(held.tip)
 		tip.Parent = hand
+		upright.tip = tip
 		model.Destroying:Once(function()
 			tip:Destroy()
 		end)
@@ -125,10 +161,21 @@ local function build(carrier: Carrier, character: Model)
 		end
 	end
 	local shoulder = jointOf(character, "RightUpperArm", "RightShoulder")
-	local elbow = jointOf(character, "RightLowerArm", "RightElbow")
-	if shoulder and elbow then
-		table.insert(carrier.bends, { joint = shoulder, rest = SHOULDER.rest, work = SHOULDER.work })
-		table.insert(carrier.bends, { joint = elbow, rest = ELBOW.rest, work = ELBOW.work })
+	if shoulder then
+		addBend(carrier, shoulder, SHOULDER)
+		addBend(carrier, jointOf(character, "RightLowerArm", "RightElbow"), ELBOW)
+		addBend(carrier, jointOf(character, "RightHand", "RightWrist"), WRIST)
+	else
+		local arm = jointOf(character, "Torso", "Right Shoulder")
+		if arm then
+			-- this joint is turned by 90 degrees, its Z lies across the body
+			addBend(carrier, arm, {
+				rest = CFrame.Angles(0, 0, math.rad(R6_ARM.rest)),
+				work = CFrame.Angles(0, 0, math.rad(R6_ARM.work)),
+				sway = CFrame.Angles(0, 0, math.rad(R6_ARM.sway)),
+			})
+			carrier.upright = upright
+		end
 	end
 	model.Parent = character
 	carrier.model, carrier.id, carrier.character = model, template.Name, character
@@ -154,15 +201,53 @@ local function check(carrier: Carrier, eye: Vector3)
 	end
 end
 
-local function isWorking(player: Player): boolean
+local function wantedOpen(player: Player): number
 	if player == localPlayer then
-		local phase = CatchController.getPhase()
-		return phase == "Greeting" or phase == "Beaming"
+		return PHASE_OPEN[CatchController.getPhase()] or 0
 	end
-	return player:GetAttribute("CatchBeam") == true
+	return if player:GetAttribute("CatchBeam") == true then 1 else 0
 end
 
--- PreSimulation: after the Animator wrote its pose, so the bend adds to it.
+-- How far into a step the walk is, from the way the body really moves.
+local function updateSteps(carrier: Carrier, character: Model, deltaTime: number)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local speed = if root and root:IsA("BasePart") then (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude else 0
+	if humanoid == nil or humanoid.FloorMaterial == Enum.Material.Air or Motion.isReduced() then
+		speed = 0 -- in the air the arm stays calm
+	end
+	carrier.steps = (carrier.steps + speed * deltaTime / STEP_LENGTH * math.pi * 2) % (math.pi * 2)
+	carrier.pace += (math.min(speed / RUN_SPEED, 1.25) - carrier.pace) * (1 - math.exp(-PACE_SPEED * deltaTime))
+end
+
+local function bendArm(carrier: Carrier)
+	local swing = math.sin(carrier.steps) * carrier.pace * (1 - carrier.open)
+	for _, bend in carrier.bends do
+		local now: CFrame = bend.joint.Transform
+		if bend.written == nil or now ~= bend.written then
+			bend.animated = now
+		end
+		local pose = bend.rest:Lerp(bend.work, carrier.open)
+			* (if swing < 0 then CFrame.identity:Lerp(bend.sway:Inverse(), -swing) else CFrame.identity:Lerp(bend.sway, swing))
+			* CFrame.identity:Lerp(bend.animated, ANIMATION_SHARE)
+		bend.joint.Transform = bend.animated:Lerp(pose, carrier.hold)
+		bend.written = bend.joint.Transform
+	end
+	local upright = carrier.upright
+	if upright then
+		local raised = (R6_ARM.rest + (R6_ARM.work - R6_ARM.rest) * carrier.open) * carrier.hold
+		local grip = upright.grip * pitch(90 - raised)
+		for _, weld in upright.welds do
+			weld.C0 = grip
+		end
+		local held = if carrier.id then Held[carrier.id] else nil
+		if upright.tip and held then
+			upright.tip.CFrame = grip * CFrame.new(held.tip)
+		end
+	end
+end
+
+-- PreSimulation: after the Animator wrote its pose, before the body moves.
 local function onStep(deltaTime: number)
 	local camera = workspace.CurrentCamera
 	if camera == nil then
@@ -180,11 +265,14 @@ local function onStep(deltaTime: number)
 		if carrier.model == nil then
 			continue
 		end
-		local target = if isWorking(player) then 1 else 0
-		carrier.open = if Motion.isReduced() then target else carrier.open + (target - carrier.open) * (1 - math.exp(-OPEN_SPEED * deltaTime))
-		for _, bend in carrier.bends do
-			bend.joint.Transform = bend.rest:Lerp(bend.work, carrier.open) * bend.joint.Transform
+		local target = wantedOpen(player)
+		local calm = Motion.isReduced()
+		carrier.open = if calm then target else carrier.open + (target - carrier.open) * (1 - math.exp(-OPEN_SPEED * deltaTime))
+		carrier.hold = if calm then 1 else carrier.hold + (1 - carrier.hold) * (1 - math.exp(-HOLD_SPEED * deltaTime))
+		if carrier.character then
+			updateSteps(carrier, carrier.character, deltaTime)
 		end
+		bendArm(carrier)
 		for _, one in carrier.bones do -- every frame: the Animator of the character puts all bones back
 			one.bone.Transform = one.rest:Lerp(one.open, carrier.open)
 		end
@@ -198,7 +286,7 @@ local function add(player: Player)
 	if carriers[player] then
 		return
 	end
-	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, open = 0 }
+	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, open = 0, hold = 0, steps = 0, pace = 0 }
 	carriers[player] = carrier
 	for _, name in { "BeamerLevel", "FlightMode" } do
 		table.insert(carrier.connections, player:GetAttributeChangedSignal(name):Connect(function()

@@ -167,3 +167,9 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Nach jedem Neubau die Prüfungen wiederholen.** Ein Ergebnis gilt nur für den Bau, auf dem es gemessen wurde.
 - **Gedrehtes im Spiel ansehen, nicht nur den Wert lesen.** Der Pfeil am grauen Knopf hatte den richtigen Winkel und stand trotzdem gerade: Was eine `UIListLayout` anordnet, dreht Roblox nicht.
   Lösung `Kit.turningArrow`: Der Platz steht in der Liste, der Pfeil liegt darin.
+- **Was ein Spieler in der Hand hält, in Bewegung prüfen.** Die Lampe war im Stehen und beim Fang richtig, beim Laufen schlug der Arm unnatürlich aus. Jacob hat es gesehen, nicht ich.
+  Prüfschritt: `tools/catch_shots.py … --walk` (stehen, gehen, rennen, springen), vor jeder Meldung „liegt gut in der Hand“.
+- **Nach dem Hochladen das hochgeladene Modell ansehen, nicht nur die Vorschau.** `upload_models.py` hat Modelle ohne „_skin“ im Namen neu aufgebaut und dabei Texturlage und Knochen verloren.
+  Drei Modelle mussten doppelt hochgeladen werden. `heroes.py` gibt jetzt `--ready` mit.
+- **Vorschau-Modelle (ohne ID) gibt es im Playtest nicht.** Die Lampe war dort ein weißer Kasten. Bewegung und Haltung trotzdem erst mit der Vorschau in Edit prüfen, dann hochladen.
+- **Langes Bestücken nicht in `head` leiten:** `head` beendet das Programm nach den ersten Zeilen, der Rest fehlt im Place.

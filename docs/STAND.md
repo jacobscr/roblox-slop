@@ -1,9 +1,25 @@
 # Stand
 
-Zuletzt aktualisiert: 01.01.2027, abends, von Jacobs PC (Etappe 6: Fanggründe im Place, Rest der Platzierung läuft).
+Zuletzt aktualisiert: 01.01.2027, 18:55, von Jacobs PC (Heldenstücke: Pilot fertig, **Studio ist auf Jacobs Wunsch zu**).
+
+## Pause in Studio (01.01.2027, 18:49)
+Jacob schließt Studio. Niemand öffnet es, bis der Kopf sich meldet. **Gespeichert ist Version 321.** Der offene Stand wurde bewusst nicht gespeichert, weil der große Spieltest dafür fehlt.
+**Nur im Repo und als private Uploads, nicht im Place:** überarbeiteter Tuftle, Solmellow, Can Lamp (Beamer 0), Heliograph (Beamer 5), Lampe in der Hand
+(`HeldGearController`, `Config/Held`), Fang mit echter Tierart, die aus der Deckung schaut (`AlienPresenter`, `CatchService` schickt `shape`), neue Kurztexte für Tuftle und Solmellow.
+**Wieder einbauen, wenn Studio offen ist (PlaceId prüfen):**
+1. `python tools/sync.py`, dann `python tools/beasts.py stock` (nicht in `head` leiten) und `python tools/held.py stock`.
+2. **Armhaltung prüfen (Jacobs Punkt von 18:48):** `python tools/catch_shots.py OUT west_fields tuftle --beamer 0 --walk` und `--beamer 5 --walk`: stehen, gehen, rennen, springen, dann ohne `--walk` der Fang. Auch mit einer R6-Figur.
+   Die neue Haltung ist geschrieben, aber **noch nie gelaufen**.
+3. Einheitstests, `server_plan.py` (83 Punkte), `two_players.py`, Vorabprüfung ohne Modelle ohne ID, dann speichern.
+**Im Playtest gesehen (ungespeicherter Stand):** echter Fang von Tuftle, Pearlo und Solmellow bei Tag und Nacht mit Karte, beide Lampen im Stehen und beim Fang, Krone der Stufe 5 öffnet sich, Licht bei Nacht.
+**Nicht geprüft:** Lampe beim Laufen, bei zwei Spielern, in Rakete und Sitz, Handy, Leistung, Einheitstests nach der letzten Änderung am Schatten.
+**Zähler:** Modelle siehe `docs/assets.md` (Grenze 1300, über 1000 nur Heldenstücke und Ersatz), Bilder 86.
 
 ## Letzte Speicherung
-- **Version 310** (01.01.2027, 17:30, aktuell): 39 Fanggründe, neue Spuren, Pfeil am grauen Knopf dreht sich, hohes Gras legt sich beim Fangen um das Tier, Roboterfüße passen sich dem Hang an.
+- **Version 321** (01.01.2027, abends, aktuell): erste Fassung des neuen Tuftle mit gemalter Textur, neue sachliche Namen für Werkzeuge und Leckerlis.
+  Direkt davor: Spieltest 83 von 83, Einheitstests 338.767 ohne Fehler, kein Modell ohne ID. Nicht geprüft: echter Fang mit dem Tuftle, zwei Spieler, Roboterlauf, großer Flugtest, Bahn, Leistung.
+- **Version 316**: Zwischenstand vor dem Tuftle.
+- **Version 310** (01.01.2027, 17:30): 39 Fanggründe, neue Spuren, Pfeil am grauen Knopf dreht sich, hohes Gras legt sich beim Fangen um das Tier, Roboterfüße passen sich dem Hang an.
   Geprüft: Spieltest 83 von 83 und Platzierung (2596 Modelle, 1 bekannter Fund) auf Version 306, danach kam nur das Gras beim Fangen dazu. Damit: ganzer Fang in allen 39 Gründen 109 von 109,
   zwei Spieler 20 von 20 (auch gleichzeitige Landung, der zweite fliegt zum nächsten freien Feld, nach 22 s ist das Feld frei), Einheitstests 338.767 ohne Fehler.
   Nicht geprüft auf diesem Stand: Handy, ganze Bahnrunde, großer Flugtest, Leistung als Ganzes, alle 166 Wege.

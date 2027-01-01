@@ -72,7 +72,11 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Spur: Halm- und Laubstück (01.01.2027, `tools/paint/traces.py`) | 136232804135079 |
 | Spur: Ring im Wasser (01.01.2027, `tools/paint/traces.py`) | 129603717672264 |
 | Spur: Staub und Sporen (01.01.2027, `tools/paint/traces.py`), Zähler Bilder: 81 | 84082860223203 |
-| Tuftle, gemalte Textur 1024 (01.01.2027, `tools/model/hero_tuftle.py`), Zähler Bilder: 82 | 77770381350897 |
+| (ersetzt) Tuftle, gemalte Textur 1024 (01.01.2027, `tools/model/hero_tuftle.py`), Zähler Bilder: 82 | 77770381350897 |
+| Tuftle, überarbeitete Textur 1024 (01.01.2027), Zähler Bilder: 83 | 72476057819895 |
+| Solmellow, gemalte Textur 1024 (01.01.2027, `tools/model/hero_solmellow.py`), Zähler Bilder: 84 | 112955372640032 |
+| Can Lamp (Beamer 0), gemalte Textur 1024 (01.01.2027, `tools/model/hero_beamer.py`), Zähler Bilder: 85 | 73427567590480 |
+| Heliograph (Beamer 5), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 86 | 73504848874153 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.

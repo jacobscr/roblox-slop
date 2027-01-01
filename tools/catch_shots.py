@@ -1,4 +1,4 @@
-"""catch_shots.py OUT_DIR ground_id [species] [--night] [--beamer N]: one real catch in an own playtest, one picture per phase from the camera of the player.
+"""catch_shots.py OUT_DIR ground_id [species] [--night] [--beamer N] [--walk]: one real catch in an own playtest, one picture per phase from the camera of the player.
 Species: the server is told to hand out this one (DebugService), everything else runs as in the game. Changes nothing in the place."""
 import io
 import json
@@ -73,6 +73,26 @@ def main() -> None:
         for name, at in (("h_front", "1.5, 1.2, -6"), ("h_side", "6.5, 1, -1"), ("h_back", "3, 2.5, 6")):
             snap(name, f"r * Vector3.new({at}), r * Vector3.new(0.6, 0.6, -0.8)")
         again = f'debug("next", "{species}") ' if species else ""
+        if "--walk" in sys.argv:  # the thing in the hand: walking, running, jumping, from two sides, several moments of a step
+            for gait, speed, jump in (("walk", 7, "false"), ("run", 16, "false"), ("jump", 16, "true")):
+                studio.run(EVENT_LIB + f"""
+workspace:SetAttribute("Gait", "{gait}")
+task.spawn(function()
+	local human, home, turn = me.Character.Humanoid, me.Character:GetPivot().Position, 0
+	human.WalkSpeed = {speed}
+	while workspace:GetAttribute("Gait") == "{gait}" and human.Parent do
+		turn += 1
+		human:MoveTo(home + Vector3.new(math.cos(turn), 0, math.sin(turn)) * 7)
+		if {jump} then human.Jump = true end
+		task.wait(0.5)
+	end
+end)
+return 1""", "Client")
+                time.sleep(1)
+                for turn, (side, at) in enumerate((("front", "1.5, 1.2, -6"), ("side", "6.5, 1, -1"), ("front", "-1.5, 1.2, -6"), ("back", "3, 2, 6"))):
+                    snap(f"w_{gait}_{turn}{side}", f"r * Vector3.new({at}), r * Vector3.new(0.3, 0.3, 0)")
+            studio.run('workspace:SetAttribute("Gait", nil) return 1', "Client")
+            return
         # the first one is only looked at and goes back into the cover, the second one is caught
         print("peek", studio.run(PHASE % ('client:Invoke("lure")', 30, "Greeting", 1.1), "Client", 60)); snap("2_peek")
         snap("2_near", "r * Vector3.new(-1.5, 2.5, -3), r * Vector3.new(0, -1.5, -10)")
