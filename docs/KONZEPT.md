@@ -194,6 +194,17 @@ Leben kommt **vor** Feinschliff. Ein Viertel gilt erst als fertig, wenn die Rege
 - Alles nur im Client, nichts davon hat Wert. Der Server kennt nur Sichtungen, Schauer, Splitter, Kapseln und Aufträge.
 - Budget: alle Lebens-Systeme zusammen höchstens 4 ms je Bild am PC, mit „Calm“-Einstellung die Hälfte der Mengen.
 
+### Leben ohne frei laufende Fangtiere (Jacob, 01.01.2027, 13:31) – ersetzt die Punkte „Lebewesen“, „Szenen“ und „Wilde Aliens“ der Lebendigkeits-Regel
+Jacob: „Die Aliens sollen nicht einfach vor allem so viele einfach rumrennen, die man fangen kann, sondern als NPCs würde ich eher Roboter machen, die halt sehr viele
+verschiedene Texturen haben, beziehungsweise Arten haben […] Die Schmetterlinge und so, die finde ich gut. Und diese ganzen Partikel sehr gut. […] aber die Tiere selber nicht rumrennen lassen.“
+- **Fangbare Tiere laufen nicht mehr frei herum.** Wildtier-Zonen und Tier-Szenen sind aus. Ein Tier sieht man beim Fangen an der Fangstelle, als eigenen Begleiter,
+  im Buch und bei einer Sichtung (ein einzelnes seltenes Tier an einem Ort, als Ereignis). So bleibt jede Begegnung etwas Besonderes.
+- **NPCs sind Roboter** in vielen deutlich verschiedenen Bauarten und Lackierungen (mindestens 8 Bauarten, je mehrere Farbfassungen und Gebrauchsspuren):
+  Träger, Vermesser, Gärtner, Mechaniker, Händler, Lotse am Landefeld, Wächter der Fangstelle, Bote. Jeder hat eine Aufgabe, einen Platz und einen Weg, der Sinn ergibt.
+  Es gilt die Platzierungs-Regel: lieber wenige mit Grund als viele zum Füllen. Richtwert 12 bis 16 je Ort, höchstens 4 im selben Blick. Aufträge und Tipps kommen von ihnen.
+- **Es bleiben:** Schmetterlinge, Vögel, Fische und andere Kleintiere, die man nicht fängt; Partikel (Sporen, Blätter, Glühen, Gischt); bewegte Natur; Verkehr (Bahn, Besucherschiff, Lieferroboter).
+- Messung „überall etwas los“ zählt ab jetzt: Kleintiere, Partikel, bewegte Natur, Verkehr, Roboter, Dinge zum Tun. Keine Mindestzahl an Tieren mehr.
+
 ### Gelände Fassung 3 (nach Jacobs Rückmeldung vom 31.12.2026, 22:33: „es geht um die welt, das terrain, nicht nur flach, richtig viel los“)
 Bewohner sind nicht der Schwerpunkt. Die Landschaft selbst muss stark sein. Die Größe (rund 600 × 600) bleibt. Harte Regeln je Landeplatz:
 - **Relief:** Höhenunterschied mindestens 140 Studs. Keine ebene Fläche größer als 50 × 50 Studs außer Wasser und Dorfplatz. Wege steigen, fallen, führen durch und über etwas.
