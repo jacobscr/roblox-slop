@@ -20,6 +20,7 @@ local Place = require(script.Parent.Place)
 local Village = require(script.Parent.MeadowVillage)
 local Wilds = require(script.Parent.MeadowWilds)
 local Toys = require(script.Parent.MeadowToys)
+local Caves = require(script.Parent.MeadowCaves)
 local Life = require(script.Parent.MeadowLife)
 local Town = require(script.Parent.MeadowTown)
 local Stir = require(script.Parent.MeadowStir)
@@ -377,8 +378,12 @@ function Site.growth(context: any): { [string]: number }
 		add(quiet, at, 6)
 		add(clear, at, 5.5)
 	end
-	add(quiet, v3(-150, 0, -25), 12)
-	add(quiet, v3(142, 0, -148), 26)
+	for _, at in Town.places() do
+		add(quiet, at, 9)
+	end
+	for _, at in Life.sightings() do
+		add(quiet, at, 21)
+	end
 	local site = {
 		origin = context.origin, half = 300, seed = 31, height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
 		keep = clear, quiet = quiet, zone = Site.zone,
@@ -404,9 +409,9 @@ end
 
 -- Buildings, signs and everything the game code looks for (docs/TECHNIK.md, section 7). Needs the growth to stand already.
 Site.SPOTS = { -- outside the village
-	{ id = "meadow_pinwheel", name = "Pinwheel Field", x = -120, z = 212, radius = 15, yaw = -36, sign = { x = -107, z = 208, yaw = -90 } },
+	{ id = "meadow_pinwheel", name = "Windward Field", x = -120, z = 212, radius = 15, yaw = -36, sign = { x = -107, z = 208, yaw = -90 } },
 	{ id = "meadow_mushroom", name = "Mushroom Ring", x = -174, z = -76, radius = 13, yaw = 100, sign = { x = -187, z = -68, yaw = 32 } },
-	{ id = "meadow_grotto", name = "Bubble Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, yaw = 138 } },
+	{ id = "meadow_grotto", name = "Waterfall Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, yaw = 138 } },
 } :: { Field.Spot }
 
 -- Old, torn and fallen mushrooms in a circle: model, x, z, yaw, scale.
@@ -589,6 +594,7 @@ function Site.quarters(context: any, options: any)
 	Village.build(context, folder, options)
 	Wilds.build(context, folder)
 	Toys.build(context, folder)
+	Caves.build(context, folder)
 	local at = Kit.at((Kit.ground(context, Village.SPAWN.x, Village.SPAWN.z)), Village.SPAWN.yaw)
 	local spawnPart = Instance.new("SpawnLocation")
 	spawnPart.Name = "Spawn"

@@ -41,6 +41,17 @@ local ROUTES: { [string]: string } = {
 
 local Town = {}
 
+-- Every place the residents walk to: no cliff may be put there.
+function Town.places(): { Vector3 }
+	local list = {}
+	for _, route in ROUTES do
+		for x, z in string.gmatch(route, "%((%-?[%d%.]+),(%-?[%d%.]+)") do
+			table.insert(list, Vector3.new(tonumber(x) :: number, 0, tonumber(z) :: number))
+		end
+	end
+	return list
+end
+
 local function groundAt(context: Context, x: number, z: number, y: number?): Vector3
 	if y then
 		local params = RaycastParams.new()

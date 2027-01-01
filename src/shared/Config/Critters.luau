@@ -58,7 +58,7 @@ zone("village", "hopper", 26, 6, 104, 18, 5)
 zone("village", "hopper", 46, 9.5, -58, 16, 4)
 zone("village", "bubbles", -30, 9.8, -50, 7, 5)
 zone("village", "fish", 58, -1.5, -16, 9, 2)
--- 2 Pinwheel Fields
+-- 2 Windward Terraces
 zone("fields", "butterfly", -76, 1.9, 170, 24, 6)
 zone("fields", "butterfly", 34, 15, 190, 26, 6)
 zone("fields", "butterfly", 174, 18.4, 172, 26, 6)
@@ -80,7 +80,7 @@ zone("fields", "puff", 62, 34, 246, 22, 5)
 zone("fields", "puff", -2, 29.5, 240, 16, 4)
 zone("fields", "puff", 128, -4, 188, 14, 4)
 zone("fields", "puff", 198, 32.1, 116, 12, 4)
--- 3 Sugar Lake
+-- 3 Crater Lake
 zone("lake", "fish", 142, WATER, -10, 14, 4)
 zone("lake", "fish", 176, WATER, -72, 18, 4)
 zone("lake", "fish", 212, WATER, 46, 18, 4)
@@ -93,7 +93,7 @@ zone("lake", "hopper", 108, 6, -26, 14, 4)
 zone("lake", "firefly", 100, 4, 14, 40, 12)
 zone("lake", "firefly", 215, 35.7, 110, 36, 9)
 zone("lake", "firefly", 246, -24.8, -14, 20, 7)
--- 4 Pompom Forest
+-- 4 The Greatwood
 zone("forest", "puff", -62, 29.5, -226, 16, 6)
 zone("forest", "puff", 22, 28.6, -240, 16, 6)
 zone("forest", "puff", -146, 25.3, -204, 24, 6)
@@ -108,7 +108,7 @@ zone("forest", "firefly", -10, 31.5, -235, 45, 14)
 zone("forest", "firefly", -234, 18.4, -160, 36, 9)
 zone("forest", "puff", -150, 22.5, -180, 12, 4)
 zone("forest", "puff", -114, 31.7, -222, 16, 4)
--- 5 Mushroom Hill
+-- 5 Spore Mountain
 zone("hill", "puff", -150, 7.6, 36, 20, 5)
 zone("hill", "puff", -198, 68.4, 4, 20, 6)
 zone("hill", "puff", -236, 91.9, -20, 14, 5)
@@ -126,7 +126,7 @@ zone("hill", "butterfly", -268, 4.7, -90, 20, 5)
 zone("hill", "puff", -148, 5.9, 52, 10, 4)
 zone("hill", "puff", -206, 69.1, 20, 12, 4)
 zone("hill", "bubbles", -150, 6.1, 98, 12, 4)
--- 6 Bubble Falls
+-- 6 Springhead Falls
 zone("falls", "bubbles", 205, WATER, -133, 20, 10)
 zone("falls", "bubbles", 205, -25, -212, 14, 5)
 zone("falls", "fish", 206, WATER, -108, 14, 4)

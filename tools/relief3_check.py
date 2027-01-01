@@ -810,7 +810,7 @@ class Checker:
                 extra = " after the jump from the nest"
             seconds = sells[start] / SPEED
             self.say(seconds <= SELL_SECONDS, f"{spot.id}: {seconds:.1f} s to the nearest sell point{extra}, {kiosk[start] / SPEED:.1f} s to the kiosk, rule {SELL_SECONDS} s")
-        for name, x, z in (("Pinwheel Field", -120, 212), ("windmill", -60, 246), ("lighthouse", 238, -8), ("lake beach", 172, -98), ("ravine ramp", -32, -178), ("stump", -60, -250), ("fairy ring", -174, -76), ("summit", -208, -18), ("spring", 222, -284)):
+        for name, x, z in (("Windward Field", -120, 212), ("windmill", -60, 246), ("lighthouse", 238, -8), ("lake beach", 172, -98), ("ravine ramp", -32, -178), ("stump", -60, -250), ("fairy ring", -174, -76), ("summit", -208, -18), ("spring", 222, -284)):
             node = self.cell(x, z)
             print(f"        spawn to {name}: {out[node] / SPEED:.0f} s" if node in out else f"        spawn to {name}: only with a toy")
 

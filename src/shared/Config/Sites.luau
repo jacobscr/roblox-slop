@@ -14,7 +14,7 @@ local planetList: { Types.PlanetDef } = {
 	{
 		id = "pompom",
 		name = "Pompom",
-		blurb = "A soft and sweet candy world.",
+		blurb = "A green highland of cliffs, waterfalls and giant fungi.",
 		color = rgb(255, 160, 205),
 		sites = { "pompom_meadow", "pompom_dunes" },
 	},
@@ -138,11 +138,11 @@ local MEADOW_WEIGHTS: { [string]: { [string]: number } } = {
 
 local spotList: { Types.SpotDef } = {
 	{ id = "meadow_flowers", site = "pompom_meadow", name = "Flower Patch", pool = poolOf("meadow_flowers") },
-	{ id = "meadow_pond", site = "pompom_meadow", name = "Bubble Pond", pool = poolOf("meadow_pond") },
-	{ id = "meadow_pinwheel", site = "pompom_meadow", name = "Pinwheel Field", pool = poolOf("meadow_pinwheel") },
+	{ id = "meadow_pond", site = "pompom_meadow", name = "Still Pond", pool = poolOf("meadow_pond") },
+	{ id = "meadow_pinwheel", site = "pompom_meadow", name = "Windward Field", pool = poolOf("meadow_pinwheel") },
 	{ id = "meadow_mushroom", site = "pompom_meadow", name = "Mushroom Ring", pool = poolOf("meadow_mushroom") },
 	{ id = "meadow_crown", site = "pompom_meadow", name = "Crown Nest", pool = poolOf("meadow_crown"), hidden = true },
-	{ id = "meadow_grotto", site = "pompom_meadow", name = "Bubble Grotto", pool = poolOf("meadow_grotto"), hidden = true },
+	{ id = "meadow_grotto", site = "pompom_meadow", name = "Waterfall Grotto", pool = poolOf("meadow_grotto"), hidden = true },
 	{ id = "dunes_oasis", site = "pompom_dunes", name = "Oasis", pool = poolOf("dunes_oasis") },
 	{ id = "dunes_rocks", site = "pompom_dunes", name = "Wind Rocks", pool = poolOf("dunes_rocks") },
 	{ id = "hollow_garden", site = "glimmer_hollow", name = "Crystal Garden", pool = poolOf("hollow_garden") },

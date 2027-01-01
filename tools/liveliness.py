@@ -55,14 +55,14 @@ return text
 
 def district(x: float, z: float) -> str:
     if x > 110 and -185 < z < 125:
-        return "Sugar Lake"
+        return "Crater Lake"
     if x > 100 and z <= -120:
-        return "Bubble Falls"
+        return "Springhead Falls"
     if z < -120:
-        return "Pompom Forest"
+        return "The Greatwood"
     if z > 128:
-        return "Pinwheel Fields"
-    return "Mushroom Hill" if x < -105 else "Village"
+        return "Windward Terraces"
+    return "Spore Mountain" if x < -105 else "Village"
 
 
 def problems(p: dict) -> list:

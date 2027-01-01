@@ -157,21 +157,21 @@ local CAPSULES: { Marked } = {
 	{ district = "Village", x = -74, z = -43 },
 	{ district = "Village", x = 70, z = 92 },
 	{ district = "Village", x = -14, z = -84 },
-	{ district = "Pinwheel Fields", x = 82, z = 278 },
-	{ district = "Pinwheel Fields", x = -261, z = 266 },
-	{ district = "Pinwheel Fields", x = 262, z = 262 },
-	{ district = "Sugar Lake", x = 230, z = 12 },
-	{ district = "Sugar Lake", x = 238, z = -33 }, -- later: 176, 43, 14 (Pearl Isle, needs LP-03)
-	{ district = "Sugar Lake", x = 244, y = -50, z = -26 }, -- Blue Grotto
-	{ district = "Pompom Forest", x = -196, z = -262 },
-	{ district = "Pompom Forest", x = -250, z = -238 },
-	{ district = "Pompom Forest", x = 66, z = -262 },
-	{ district = "Mushroom Hill", x = -236, y = 15, z = -22 }, -- Spore Cave
-	{ district = "Mushroom Hill", x = -262, z = 13 },
-	{ district = "Mushroom Hill", x = -136, z = -77 },
-	{ district = "Bubble Falls", x = 262, z = -262 },
-	{ district = "Bubble Falls", x = 112, y = -1, z = -230 }, -- back door of the grotto
-	{ district = "Bubble Falls", x = 147, z = -169 },
+	{ district = "Windward Terraces", x = 82, z = 278 },
+	{ district = "Windward Terraces", x = -261, z = 266 },
+	{ district = "Windward Terraces", x = 262, z = 262 },
+	{ district = "Crater Lake", x = 230, z = 12 },
+	{ district = "Crater Lake", x = 238, z = -33 }, -- later: 176, 43, 14 (Pearl Isle, needs LP-03)
+	{ district = "Crater Lake", x = 244, y = -50, z = -26 }, -- Blue Grotto
+	{ district = "The Greatwood", x = -196, z = -262 },
+	{ district = "The Greatwood", x = -250, z = -238 },
+	{ district = "The Greatwood", x = 66, z = -262 },
+	{ district = "Spore Mountain", x = -236, y = 15, z = -22 }, -- Spore Cave
+	{ district = "Spore Mountain", x = -262, z = 13 },
+	{ district = "Spore Mountain", x = -136, z = -77 },
+	{ district = "Springhead Falls", x = 262, z = -262 },
+	{ district = "Springhead Falls", x = 112, y = -1, z = -230 }, -- back door of the grotto
+	{ district = "Springhead Falls", x = 147, z = -169 },
 }
 
 -- Flat: less than 4 studs between the highest and the lowest ground within 9 studs.
@@ -179,30 +179,38 @@ local SIGHTINGS: { Marked } = {
 	{ district = "Village", x = 18, z = 26 },
 	{ district = "Village", x = -44, z = -82 },
 	{ district = "Village", x = 78, z = 54 },
-	{ district = "Pinwheel Fields", x = 70, z = 178 },
-	{ district = "Pinwheel Fields", x = 178, z = 254 },
-	{ district = "Pinwheel Fields", x = -202, z = 206 },
-	{ district = "Sugar Lake", x = 254, z = -24 },
-	{ district = "Sugar Lake", x = 111, z = 14 },
-	{ district = "Sugar Lake", x = 246, z = 106 },
-	{ district = "Pompom Forest", x = -170, z = -194 },
-	{ district = "Pompom Forest", x = 26, z = -270 },
-	{ district = "Pompom Forest", x = -46, z = -130 },
-	{ district = "Mushroom Hill", x = -226, z = -106 },
-	{ district = "Mushroom Hill", x = -222, z = 82 },
-	{ district = "Mushroom Hill", x = -181, z = 0 },
-	{ district = "Bubble Falls", x = 162, z = -286 },
-	{ district = "Bubble Falls", x = 230, z = -274 },
-	{ district = "Bubble Falls", x = 92, z = -174 },
+	{ district = "Windward Terraces", x = 70, z = 178 },
+	{ district = "Windward Terraces", x = 178, z = 254 },
+	{ district = "Windward Terraces", x = -202, z = 206 },
+	{ district = "Crater Lake", x = 254, z = -24 },
+	{ district = "Crater Lake", x = 111, z = 14 },
+	{ district = "Crater Lake", x = 246, z = 106 },
+	{ district = "The Greatwood", x = -170, z = -194 },
+	{ district = "The Greatwood", x = 26, z = -270 },
+	{ district = "The Greatwood", x = -46, z = -130 },
+	{ district = "Spore Mountain", x = -226, z = -106 },
+	{ district = "Spore Mountain", x = -222, z = 82 },
+	{ district = "Spore Mountain", x = -181, z = 0 },
+	{ district = "Springhead Falls", x = 162, z = -286 },
+	{ district = "Springhead Falls", x = 230, z = -274 },
+	{ district = "Springhead Falls", x = 92, z = -174 },
 }
+
+function Life.sightings(): { Vector3 }
+	local list = {}
+	for _, place in SIGHTINGS do
+		table.insert(list, v3(place.x, 0, place.z))
+	end
+	return list
+end
 
 local METEORS = {
 	{ district = "Village", x = 24, z = 70, radius = 28 },
-	{ district = "Pinwheel Fields", x = -90, z = 262, radius = 38 },
-	{ district = "Sugar Lake", x = 232, z = 4, radius = 24 },
-	{ district = "Pompom Forest", x = -60, z = -130, radius = 28 },
-	{ district = "Mushroom Hill", x = -240, z = 90, radius = 34 },
-	{ district = "Bubble Falls", x = 240, z = -262, radius = 32 },
+	{ district = "Windward Terraces", x = -90, z = 262, radius = 38 },
+	{ district = "Crater Lake", x = 232, z = 4, radius = 24 },
+	{ district = "The Greatwood", x = -60, z = -130, radius = 28 },
+	{ district = "Spore Mountain", x = -240, z = 90, radius = 34 },
+	{ district = "Springhead Falls", x = 240, z = -262, radius = 32 },
 }
 
 -- Residents of Config/Residents. The model is built by the client; the front looks where they are busy.

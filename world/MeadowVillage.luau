@@ -280,7 +280,7 @@ end
 
 Village.SPOTS = {
 	{ id = "meadow_flowers", name = "Flower Patch", x = -8, z = 31, radius = 11, yaw = 150, sign = { x = 2, z = 39, yaw = 150 } },
-	{ id = "meadow_pond", name = "Bubble Pond", x = 56, z = -14, radius = 14, yaw = 95, over = -1.7, sign = { x = 44, z = -24, yaw = 75 } },
+	{ id = "meadow_pond", name = "Still Pond", x = 56, z = -14, radius = 14, yaw = 95, over = -1.7, sign = { x = 44, z = -24, yaw = 75 } },
 	{ id = "meadow_crown", name = "Crown Nest", x = 16, z = -66, y = 113, radius = 12, yaw = 18, sign = { x = 9, z = -74, yaw = 9 }, hidden = true },
 } :: { Field.Spot }
 

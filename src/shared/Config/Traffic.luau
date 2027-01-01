@@ -71,7 +71,7 @@ local tram: Tram = {
 		v3(107.4, 4.2, 138.7),
 	},
 	stops = {
-		{ name = "Pinwheel Stop", district = "fields", at = v3(-8.8, 2.3, 175.4) },
+		{ name = "Terrace Stop", district = "fields", at = v3(-8.8, 2.3, 175.4) },
 		{ name = "West Bank Stop", district = "village", at = v3(-141.7, 7.1, 26.3) },
 		{ name = "Mushroom Stop", district = "hill", at = v3(-142.1, 9.8, -66) },
 		{ name = "Forest Stop", district = "forest", at = v3(-94.4, 31.6, -228.4) },

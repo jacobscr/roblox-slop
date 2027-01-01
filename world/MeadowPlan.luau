@@ -74,7 +74,7 @@ Plan.SHAPES = {
 	mound(16, -66, 40, 40, 7), -- the hill of the great tree
 	mound(-62, -46, 34, 34, 5), -- Puff Nook
 	mound(-72, 14, 26, 26, 3),
-	plateau(62, -22, 13, 13, 6, -2), -- Bubble Pond
+	plateau(62, -22, 13, 13, 6, -2), -- Still Pond
 	plateau(-50, 22, 15, 15, 6, 0), -- landing pad
 	-- The main path climbs the tree hill in one even slope, so that its flat plates fit.
 	ramp(13.3, -24, 14.7, -46, 12, 0, 3.7),
@@ -83,13 +83,13 @@ Plan.SHAPES = {
 	mound(52, 118, 32, 18, 7),
 	mound(-84, -86, 26, 24, 8),
 	mound(84, -88, 30, 22, 8),
-	plateau(-200, -20, 84, 82, 12, 10), -- Mushroom Hill in three steps
+	plateau(-200, -20, 84, 82, 12, 10), -- Spore Mountain in three steps
 	plateau(-200, -20, 64, 54, 10, 22),
 	plateau(-200, -20, 36, 34, 8, 34),
 	ramp(-92, 10, -134, 10, 14, 0, 10),
 	ramp(-160, 50, -223, 18, 12, 10, 22),
 	ramp(-246, -50, -222, -10, 8, 22, 34),
-	plateau(-95, -215, 115, 62, 16, 10), -- Pompom Forest
+	plateau(-95, -215, 115, 62, 16, 10), -- The Greatwood
 	plateau(-20, -238, 76, 42, 12, 20),
 	ramp(-100, -190, -52, -222, 14, 10, 20),
 	plateau(205, -238, 85, 62, 8, 36), -- cliff of the falls
@@ -98,13 +98,13 @@ Plan.SHAPES = {
 	ramp(-196, -178, -238, -160, 12, 10, 0),
 	ramp(-118, -128, -104, -180, 14, 0, 10),
 	ramp(12, -132, -10, -212, 14, 0, 20),
-	plateau(225, -20, 95, 115, 14, -7.6), -- Sugar Lake
+	plateau(225, -20, 95, 115, 14, -7.6), -- Crater Lake
 	plateau(205, -160, 24, 14, 5, -7.6),
 	plateau(222, -25, 28, 24, 12, 3), -- island
 	plateau(178, 38, 10, 7, 4, -5.2), -- sandbanks
 	plateau(262, 52, 12, 8, 4, -5.2),
 	plateau(190, -98, 9, 7, 4, -5.2),
-	mound(-215, 215, 70, 60, 12), -- Pinwheel Fields
+	mound(-215, 215, 70, 60, 12), -- Windward Terraces
 	plateau(-120, 215, 24, 24, 24, 6),
 	mound(25, 235, 60, 45, 9),
 	mound(215, 215, 70, 55, 14),
@@ -206,7 +206,7 @@ Plan.PATHS = {
 -- New catch spots; the two old ones stay in pompom_meadow.
 Plan.SPOTS = {
 	{
-		id = "meadow_pinwheel", name = "Pinwheel Field", x = -120, y = 6, z = 215, radius = 16,
+		id = "meadow_pinwheel", name = "Windward Field", x = -120, y = 6, z = 215, radius = 16,
 		anchorY = 6.4, anchorYaw = -36, sign = { x = -117, y = 6, z = 196, yaw = -90 }, accent = C.lilac,
 	},
 	{
@@ -218,7 +218,7 @@ Plan.SPOTS = {
 		anchorY = 72.4, anchorYaw = 18, sign = { x = 7, y = 72, z = -77, yaw = 9 }, accent = C.pink,
 	},
 	{
-		id = "meadow_grotto", name = "Bubble Grotto", x = 205, y = -2, z = -212, radius = 14, hidden = true,
+		id = "meadow_grotto", name = "Waterfall Grotto", x = 205, y = -2, z = -212, radius = 14, hidden = true,
 		anchorY = -1.6, anchorYaw = 180, sign = { x = 215, y = -2, z = -197, yaw = 138 }, accent = C.violet,
 	},
 } :: { Kit.SpotSpec }

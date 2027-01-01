@@ -885,10 +885,10 @@
   "material": "SmoothPlastic",
   "pivot": [
    -500,
-   -26.395,
+   -26.49,
    -500
   ],
-  "uri": "rbxassetid://137981978053773&version=1"
+  "uri": "rbxassetid://123253337384840&version=1"
  },
  "crate_case_metal": {
   "color": "ffffff",
@@ -933,6 +933,17 @@
    -0.0005
   ],
   "uri": "rbxassetid://96703335359345&version=1"
+ },
+ "crown_nest_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.4635,
+   -2.8265,
+   -0.6205
+  ],
+  "uri": "rbxassetid://128627394264548&version=1"
  },
  "crown_nest_lining": {
   "color": "ffffff",
@@ -1065,6 +1076,17 @@
    2.855
   ],
   "uri": "rbxassetid://87974934153709&version=1"
+ },
+ "elder_tree_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.5925,
+   -51.42,
+   1.2855
+  ],
+  "uri": "rbxassetid://77522301145505&version=1"
  },
  "elder_tree_glow": {
   "color": "f6dcbc",
@@ -1214,22 +1236,22 @@
   "double": false,
   "material": "Basalt",
   "pivot": [
-   -3.37,
-   -93.345,
-   1.775
+   -4.235,
+   -93.21,
+   1.725
   ],
-  "uri": "rbxassetid://90313064525818&version=1"
+  "uri": "rbxassetid://77463997985224&version=1"
  },
  "far_range_b": {
   "color": "ffffff",
   "double": false,
   "material": "Basalt",
   "pivot": [
-   -23.83,
-   -81.09,
-   -0.255
+   -23.7,
+   -80.195,
+   0.065
   ],
-  "uri": "rbxassetid://97837989628311&version=1"
+  "uri": "rbxassetid://83628578132699&version=1"
  },
  "fern_leaves": {
   "color": "ffffff",
@@ -2581,6 +2603,17 @@
   ],
   "uri": "rbxassetid://133128847144922&version=1"
  },
+ "kiosk_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0135,
+   -8.497,
+   0.531
+  ],
+  "uri": "rbxassetid://94612454091709&version=1"
+ },
  "kiosk_glow": {
   "color": "e7e9ce",
   "double": false,
@@ -2613,6 +2646,17 @@
    5.35
   ],
   "uri": "rbxassetid://109052440107271&version=1"
+ },
+ "landing_field_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.4,
+   0
+  ],
+  "uri": "rbxassetid://137085075082916&version=1"
  },
  "landing_field_glow": {
   "color": "ffe1be",
@@ -3043,6 +3087,17 @@
   ],
   "uri": "rbxassetid://121990194991705&version=1"
  },
+ "market_awning_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -6.6745,
+   0
+  ],
+  "uri": "rbxassetid://131067813453309&version=1"
+ },
  "market_awning_glow": {
   "color": "fadab9",
   "double": false,
@@ -3086,6 +3141,17 @@
    0.4275
   ],
   "uri": "rbxassetid://93333298132488&version=1"
+ },
+ "market_stall_a_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.2075,
+   -5.3075,
+   1.082
+  ],
+  "uri": "rbxassetid://104198397637573&version=1"
  },
  "market_stall_a_glow": {
   "color": "fadab9",
@@ -3141,6 +3207,17 @@
    1.706
   ],
   "uri": "rbxassetid://139731341652514&version=1"
+ },
+ "market_stall_b_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.153,
+   -4.7915,
+   1.855
+  ],
+  "uri": "rbxassetid://122900209676062&version=1"
  },
  "market_stall_b_glow": {
   "color": "ffe1be",
@@ -3318,6 +3395,17 @@
   ],
   "uri": "rbxassetid://75013247962898&version=1"
  },
+ "mycel_shelf_rock_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.6455,
+   -1.8715,
+   -0.326
+  ],
+  "uri": "rbxassetid://118584851500343&version=1"
+ },
  "mycel_shelf_rock_glow": {
   "color": "b1d1cb",
   "double": false,
@@ -3417,6 +3505,17 @@
   ],
   "uri": "rbxassetid://73408907210252&version=1"
  },
+ "mycel_tall_b_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   1.132,
+   -10.665,
+   0.7745
+  ],
+  "uri": "rbxassetid://80772951155365&version=1"
+ },
  "mycel_tall_b_glow": {
   "color": "aedfd8",
   "double": false,
@@ -3449,6 +3548,17 @@
    -0.886
   ],
   "uri": "rbxassetid://77900526736244&version=1"
+ },
+ "mycel_tall_c_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.7535,
+   -8.017,
+   -1.246
+  ],
+  "uri": "rbxassetid://100577051588539&version=1"
  },
  "mycel_tall_c_glow": {
   "color": "b3ece4",
@@ -3692,6 +3802,17 @@
   ],
   "uri": "rbxassetid://92782013297847&version=1"
  },
+ "pinwheel_tower_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -7.8835,
+   -2.754
+  ],
+  "uri": "rbxassetid://99643336700238&version=1"
+ },
  "pinwheel_tower_glow": {
   "color": "b7f8ef",
   "double": false,
@@ -3790,6 +3911,17 @@
    1.0455
   ],
   "uri": "rbxassetid://108653006557069&version=1"
+ },
+ "pod_house_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.1165,
+   -9.4165,
+   2.4655
+  ],
+  "uri": "rbxassetid://76640401068766&version=1"
  },
  "pod_house_glow": {
   "color": "f8d8b7",
@@ -4154,6 +4286,17 @@
   ],
   "uri": "rbxassetid://74249009476441&version=1"
  },
+ "root_gate_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.713,
+   -5.0445,
+   -0.0895
+  ],
+  "uri": "rbxassetid://135631410806833&version=1"
+ },
  "root_gate_glow": {
   "color": "fbdbba",
   "double": false,
@@ -4440,6 +4583,17 @@
   ],
   "uri": "rbxassetid://109860630344231&version=1"
  },
+ "shelter_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.412,
+   -5.902,
+   3.939
+  ],
+  "uri": "rbxassetid://122704129779014&version=1"
+ },
  "shelter_glow": {
   "color": "f3dfc3",
   "double": false,
@@ -4538,6 +4692,17 @@
    0.1285
   ],
   "uri": "rbxassetid://128575257761870&version=1"
+ },
+ "signal_tower_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.03,
+   -22.8695,
+   -2.0775
+  ],
+  "uri": "rbxassetid://97100379467492&version=1"
  },
  "signal_tower_glow": {
   "color": "ffe1be",
@@ -4758,6 +4923,17 @@
    -0.5875
   ],
   "uri": "rbxassetid://131479240813640&version=1"
+ },
+ "spore_gate_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.003,
+   -8.255,
+   0.052
+  ],
+  "uri": "rbxassetid://112489769956682&version=1"
  },
  "spore_gate_glass": {
   "color": "ffffff",
@@ -4989,6 +5165,17 @@
    -0.2935
   ],
   "uri": "rbxassetid://90052079862107&version=1"
+ },
+ "stilt_house_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.0115,
+   -1.652,
+   -0.534
+  ],
+  "uri": "rbxassetid://98477966701105&version=1"
  },
  "stilt_house_glow": {
   "color": "fee1be",

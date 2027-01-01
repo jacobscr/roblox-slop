@@ -16,7 +16,7 @@ local TREES = { 90, 150, 260 } -- from here on the coarse copies of trees
 local ROCKS = 1.5 -- cliffs change this much farther out: their steps are seen longer
 local SLACK = 14 -- a cell on the line must not flicker
 local EVERY = 0.3
-local COARSE = { 130, 240, 420 } -- from here on the coarse copy of a landmark, counted from its edge
+local COARSE = { 130, 240, 420 } -- from here on the coarse copy of a landmark, counted from its edge; large ones later
 -- Props of the quarters vanish when they are this many times their own size away. Only what is smaller than BIG.
 local PROPS = { 16, 26, 44 }
 local BIG, LEAST = 22, 4 -- studs; smaller things count as LEAST
@@ -155,6 +155,19 @@ local function lookProps(eye: Vector3, force: boolean)
 	end
 end
 
+local lamps: { [Light]: boolean } = {}
+local lampSites: { [Instance]: boolean } = {}
+
+local function addLamp(instance: Instance)
+	if instance:IsA("Light") and not CollectionService:HasTag(instance, "HiddenMark") then
+		lamps[instance] = true
+	end
+end
+
+local function removeLamp(instance: Instance)
+	lamps[instance :: Light] = nil
+end
+
 -- Which landmarks show their coarse copy; the near model may be missing (streamed out).
 local coarseNow: { [Instance]: boolean } = {}
 local nearOf: { [Instance]: Instance } = {}
@@ -178,7 +191,7 @@ local function swap(eye: Vector3)
 		local away = ((box.Position - eye) * Vector3.new(1, 0, 1)).Magnitude - math.max(size.X, size.Z) / 2
 		local model = near[coarse:GetAttribute("FarId") :: number]
 		local was = coarseNow[coarse]
-		local far = model == nil or away > from + (if was then -SLACK else SLACK)
+		local far = model == nil or away > from * (1 + math.clamp((size.Magnitude - 60) / 160, 0, 0.6)) + (if was then -SLACK else SLACK)
 		if far ~= was or model ~= nearOf[coarse] then
 			coarseNow[coarse], nearOf[coarse] = far, model :: any
 			setShown(coarse, far)
@@ -186,6 +199,29 @@ local function swap(eye: Vector3)
 				setShown(model, not far)
 			end
 		end
+	end
+end
+
+-- Lights ---------------------------------------------------------------------------------------------
+-- Only the nearest lamps of the site really give light; the glass of the others glows anyway.
+
+local LIGHTS = { 7, 10, 14 }
+
+local function dim(eye: Vector3)
+	local list: { { light: Light, away: number } } = {}
+	for light in lamps do
+		local holder = light.Parent
+		local at = if holder:IsA("Attachment") then holder.WorldPosition elseif holder:IsA("BasePart") then holder.Position else nil
+		if at then
+			table.insert(list, { light = light, away = (at - eye).Magnitude - (light :: any).Range })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.away < b.away
+	end)
+	local most = LIGHTS[GroundCoverController.detail()]
+	for index, one in list do
+		one.light.Enabled = index <= most and one.away < 160
 	end
 end
 
@@ -198,6 +234,14 @@ local function look()
 		local growth = site:FindFirstChild("Growth")
 		if growth and not watched[growth] then
 			watch(growth)
+		end
+		if not lampSites[site] then
+			lampSites[site] = true
+			for _, instance in site:GetDescendants() do
+				addLamp(instance)
+			end
+			site.DescendantAdded:Connect(addLamp)
+			site.DescendantRemoving:Connect(removeLamp)
 		end
 		for _, name in PROP_FOLDERS do
 			local folder = site:FindFirstChild(name)
@@ -215,6 +259,7 @@ local function look()
 	end
 	local eye = camera.CFrame.Position * Vector3.new(1, 0, 1)
 	swap(eye)
+	dim(camera.CFrame.Position)
 	ticks += 1
 	lookProps(eye, ticks % 10 == 0) -- now and then also without a step: things are streamed in
 	local reach, change = REACH[GroundCoverController.detail()], TREES[GroundCoverController.detail()]

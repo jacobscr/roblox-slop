@@ -115,7 +115,7 @@ add("village_wreaths", "village", "2.1, am Südtor", v3(12, 6, 96), 0, 8, {
 	meet = PARTY,
 })
 
--- 2 Pinwheel Fields --------------------------------------------------------------------------
+-- 2 Windward Terraces --------------------------------------------------------------------------
 
 add("fields_maze", "fields", "2.2, 8.1", v3(110, -0.8, 208), 0, 12, {
 	day = act({ kind = "hide", radius = 6 }, 5, { "tuftle", "blibbo", "blumsy" }),
@@ -212,7 +212,7 @@ add("fields_pinwheel_shop", "fields", "2.2, an der SouthLane", v3(-106, 50.8, 27
 	meet = meet({ room = true, hat = "flower" }),
 })
 
--- 3 Sugar Lake -------------------------------------------------------------------------------
+-- 3 Crater Lake -------------------------------------------------------------------------------
 
 add("lake_race", "lake", "2.3, Sandbank S", v3(222, WATER, 50), 0, 20, {
 	fixed = true,
@@ -265,7 +265,7 @@ add("lake_reed_band", "lake", "2.3, Südufer am Schilf", v3(158, 5.7, 138), 30, 
 	meet = PARTY,
 })
 
--- 4 Pompom Forest ----------------------------------------------------------------------------
+-- 4 The Greatwood ----------------------------------------------------------------------------
 
 add("forest_canopy_conga", "forest", "5.6 Kronenweg", v3(-32, 18, -148), 90, 9, { -- later: -40, 45, -168 (CanopyVillage, lowest deck, fixed)
 	day = act({ kind = "line", points = { v3(-9, 0, -5), v3(-4, 0, 1), v3(2, 0, 2), v3(8, 0, -1), v3(12, 0, 4) }, tempo = 3.6, gap = 2.6 }, 5, { "tuftle", "blibbo", "blumsy" }, { "flower", "drum", "" }),
@@ -320,7 +320,7 @@ add("forest_swing", "forest", "5.7 SwingTwo", v3(-166, 40.7, -266), 0, 8, {
 	meet = FRIENDS,
 })
 
--- 5 Mushroom Hill ----------------------------------------------------------------------------
+-- 5 Spore Mountain ----------------------------------------------------------------------------
 
 add("hill_trampolines", "hill", "2.5, zweite Stufe", v3(-154, 5.2, 48), 0, 9, {
 	day = act({ kind = "jump", radius = 4.6, height = 7, tempo = 1.7 }, 5, { "blibbo", "blumsy", "lillop", "blibbo" }),
@@ -370,7 +370,7 @@ add("hill_cloud_watch", "hill", "5.7 Fernrohr West", v3(-278, 6.7, -80), 90, 9, 
 	meet = QUIET,
 })
 
--- 6 Bubble Falls -----------------------------------------------------------------------------
+-- 6 Springhead Falls -----------------------------------------------------------------------------
 
 add("falls_bath", "falls", "2.6, Fallbecken", v3(205, WATER, -133), 0, 11, {
 	fixed = true,
@@ -391,7 +391,7 @@ add("falls_shells", "falls", "2.6, Strand", v3(124, 9, -166), -90, 8, {
 	night = act({ kind = "sit", radius = 3.8 }, 4, { "wadlo", "lillop" }, { "lantern", "" }),
 	meet = QUIET,
 })
-add("falls_choir", "falls", "2.6, Bubble Grotto", v3(205, -25.2, -217), 180, 9, {
+add("falls_choir", "falls", "2.6, Waterfall Grotto", v3(205, -25.2, -217), 180, 9, {
 	day = act({ kind = "stage", gap = 2.8 }, 4, { "wadlo", "lillop", "blibbo" }, { "lantern" }),
 	night = act({ kind = "stage", gap = 2.8 }, 5, { "wadlo", "lillop", "blibbo" }, { "lantern" }),
 	meet = QUIET,

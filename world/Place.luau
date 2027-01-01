@@ -150,7 +150,9 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 		coarse:SetAttribute("FarId", FAR)
 		for _, piece in farAway do
 			local source = Models.original(`{name}_{piece}`) :: MeshPart
-			Models.put(coarse, `{name}_{piece}`, at, scale, { material = source.Material, shadow = false }).LocalTransparencyModifier = 1 -- shown by DistanceController
+			local part = Models.put(coarse, `{name}_{piece}`, at, scale, { material = source.Material, shadow = false })
+			part.LocalTransparencyModifier = 1 -- shown by DistanceController
+			part.DoubleSided = true -- cloth, leaves and roofs are single sheets
 		end
 		CollectionService:AddTag(coarse, "SP_Far")
 	end

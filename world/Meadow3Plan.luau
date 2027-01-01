@@ -5,8 +5,8 @@
 --
 -- HEIGHTS TO REMEMBER: village 0, river floor -4 to -19, lake water -26, lake bed -28.5, blue hole -48, cloud sea -76,
 -- fields crest 50, forest hills 42, spring plateau 96, mushroom summit 96
--- (with the King Mushroom on it 177). The builders in world/meadow3 set these numbers: falls 120 over the lake in steps
--- of 40, 84 and 120; King Mushroom needs a flat summit of radius 24; lighthouse and sea stacks bring their own rock.
+-- (with the High Cap on it 177). The builders in world/meadow3 set these numbers: falls 120 over the lake in steps
+-- of 40, 84 and 120; The High Cap needs a flat summit of radius 24; lighthouse and sea stacks bring their own rock.
 
 local Kit = require(script.Parent.Kit)
 local Old = require(script.Parent.MeadowPlan)
@@ -68,7 +68,7 @@ Plan.SHAPES = {
 	-- Rocket port: level ground for the three flower pads (world/meadow3/village/RocketPort, front to the east).
 	{ kind = "plateau", x = -65, z = 22, rx = 30, rz = 46, edge = 6, top = 0 },
 
-	-- Pompom Forest: a shelf behind the village, two cliffs higher up in the north.
+	-- The Greatwood: a shelf behind the village, two cliffs higher up in the north.
 	{ kind = "plateau", x = -60, z = -166, rx = 150, rz = 54, edge = 18, top = 15 },
 	{ kind = "mound", x = -60, z = -146, rx = 17, rz = 17, height = 4 },
 	{ kind = "mound", x = -20, z = -146, rx = 17, rz = 17, height = 4 },
@@ -80,25 +80,25 @@ Plan.SHAPES = {
 	},
 	{ kind = "mound", x = -226, z = -140, rx = 60, rz = 44, height = 16 },
 
-	-- Mushroom Hill: the mountain is one path that winds up. Beside it the terrace of the fairy ring.
+	-- Spore Mountain: the mountain is one path that winds up. Beside it the terrace of the fairy ring.
 	{ kind = "plateau", x = -220, z = -18, rx = 84, rz = 84, edge = 24, top = 8 },
 	Plan.SPIRAL,
 	{ kind = "plateau", x = -220, z = -18, rx = 26, rz = 26, edge = 5, top = 96 }, -- the foot of the giant fungus
 	{ kind = "spire", x = -174, z = -76, radius = 17, top = 53, flank = 11 },
 	{ kind = "ridge", points = { v3(-290, 30, 118), v3(-250, 26, 112), v3(-206, 20, 116) }, width = 14, flank = 30 },
 
-	-- Pinwheel Fields: four flower terraces up to a crest over the clouds.
+	-- Windward Terraces: four flower terraces up to a crest over the clouds.
 	{
 		kind = "steps", radius = 10, foot = 2, count = 4, tread = 19, cliff = 8, wobble = 5,
 		points = { v3(-222, 40, 258), v3(-150, 48, 262), v3(-60, 50, 262), v3(20, 40, 266), v3(100, 32, 268), v3(210, 38, 252) },
 	},
 	{ kind = "plateau", x = -60, z = 256, rx = 23, rz = 20, edge = 8, top = 50 }, -- the windmill and its yard
-	{ kind = "plateau", x = -120, z = 212, rx = 17, rz = 16, edge = 8, top = 24 }, -- Pinwheel Field
+	{ kind = "plateau", x = -120, z = 212, rx = 17, rz = 16, edge = 8, top = 24 }, -- Windward Field
 	{ kind = "mound", x = 222, z = 146, rx = 54, rz = 34, height = 15 },
 	{ kind = "mound", x = 150, z = 146, rx = 36, rz = 24, height = 10 },
-	{ kind = "plateau", x = 182, z = 226, rx = 13, rz = 13, edge = 7, top = 29 }, -- Sunflower Towers
+	{ kind = "plateau", x = 182, z = 226, rx = 13, rz = 13, edge = 7, top = 29 }, -- Sunstalk Towers
 
-	-- Bubble Falls: a high plateau, two walls of rock that run south to the lake, three steps between them.
+	-- Springhead Falls: a high plateau, two walls of rock that run south to the lake, three steps between them.
 	{
 		kind = "steps", radius = 27, foot = 12, count = 2, tread = 17, cliff = 9, wobble = 3,
 		points = { v3(152, 92, -258), v3(205, 97, -266), v3(258, 95, -254) },
@@ -113,7 +113,7 @@ Plan.SHAPES = {
 	{ kind = "river", points = { v3(205, -28.5, -150), v3(205, -28.5, -100) }, width = 34, wall = 10 },
 	{ kind = "river", points = { v3(198, 90, -262), v3(180, 90, -262), v3(150, 89, -252), v3(128, 88, -246) }, width = 8, wall = 7 }, -- to Little Falls
 
-	-- Sugar Lake: a rim with a gap in the east, then the crater cut out of it.
+	-- Crater Lake: a rim with a gap in the east, then the crater cut out of it.
 	{ kind = "ridge", points = { v3(272, 26, -108), v3(288, 20, -70), v3(293, 14, -34), v3(293, 4, -6) }, width = 14, flank = 12 },
 	{ kind = "ridge", points = { v3(293, 4, 42), v3(286, 20, 68), v3(258, 32, 96), v3(214, 36, 112), v3(170, 24, 112), v3(150, 12, 118) }, width = 18, flank = 16 },
 	{ kind = "basin", x = 206, z = -12, rx = 76, rz = 92, floor = -28.5, wall = 11 },
@@ -179,7 +179,7 @@ Plan.ROADS = {
 		name = "NorthGate", width = 8,
 		points = { v3(15, 3.8, -49), v3(44, 2, -58), v3(48, 1, -92), v3(20, 10, -130), v3(2, 15, -160), v3(-2, 17, -184) },
 	},
-	-- Mushroom Hill
+	-- Spore Mountain
 	{ name = "MushroomSpiral", width = 8, bed = false, points = Relief3.spiralPoints(Plan.SPIRAL, 15) },
 	{ name = "MushroomFoot", width = 8, points = { v3(-138, 7, 4), v3(-150, 8, -18) } },
 	-- Forest
@@ -216,7 +216,7 @@ Plan.ROADS = {
 	{ name = "MazeWay", width = 7, points = { v3(48, 1, 174), v3(70, -1, 186), v3(90, -4, 200) } },
 	{ name = "RiverSteps", width = 7, points = { v3(-8, 0, 118), v3(-30, -4, 128), v3(-54, -12, 138), v3(-66, -14.4, 141) } },
 	{ name = "WestTrail", width = 6, stones = true, points = { v3(-170, 10, 154), v3(-206, 20, 122), v3(-250, 26, 112), v3(-282, 26, 84) } },
-	-- Bubble Falls and the rim of the crater
+	-- Springhead Falls and the rim of the crater
 	{
 		name = "FallsClimb", width = 8,
 		points = { v3(94, 13, -146), v3(108, 16, -147), v3(128, 26, -139), v3(149, 39, -152), v3(157, 64, -196), v3(158, 88, -241) },
@@ -242,13 +242,13 @@ Plan.BRIDGES = {
 	{ name = "SouthBridge", kind = "arch", width = 10, over = "Ribbon River", points = { v3(2, 0.4, 127), v3(2, 4, 150), v3(2, 2, 174) } },
 	{ name = "WestBridge", kind = "rope", width = 8, over = "Ribbon River", points = { v3(-90, 8, 12), v3(-112, 5.4, 11), v3(-134, 7, 10) } },
 	{ name = "NorthRopeBridge", kind = "rope", width = 7, over = "Ribbon River", points = { v3(-2, 17, -184), v3(-4, 23, -208), v3(-7, 31, -232) } },
-	{ name = "PearlBridge", kind = "arch", width = 8, over = "Sugar Lake", to = "part", points = { v3(105, 0, -4), v3(150, 9, -5), v3(196, 14, -6), v3(230, 14.4, -6) } },
+	{ name = "PearlBridge", kind = "arch", width = 8, over = "Crater Lake", to = "part", points = { v3(105, 0, -4), v3(150, 9, -5), v3(196, 14, -6), v3(230, 14.4, -6) } },
 	{ name = "OutflowBridge", kind = "arch", width = 7, over = "outflow", points = { v3(292, 4, -6), v3(292, 8, 18), v3(292, 4, 42) } },
 	{ name = "RainbowArch", kind = "stone", width = 9, over = "middle pool", points = { v3(164, 63.5, -196), v3(207, 71, -194), v3(250, 67, -194) } },
 	{ name = "FootFall", kind = "stilt", width = 5, over = "Little Falls stream", points = { v3(158, 88, -241), v3(161, 91.5, -256), v3(168, 92, -268) } },
 	{ name = "CanopyCrossing", kind = "rope", width = 6, over = "Ribbon River", points = { v3(-40, 45, -183), v3(-40, 39, -208), v3(-42, 32, -231) } },
 	{
-		name = "Boardwalk", kind = "stilt", width = 7, over = "Sugar Lake",
+		name = "Boardwalk", kind = "stilt", width = 7, over = "Crater Lake",
 		points = { v3(172, -24.4, -98), v3(150, -24.4, -72), v3(142, -24.4, -34), v3(144, -24.4, 10), v3(160, -24.4, 36), v3(178, -24.4, 42), v3(206, -24.4, 34), v3(222, -24, 8) },
 	},
 } :: { Bridge }
@@ -270,7 +270,7 @@ Plan.UNDER_PATHS = {
 -- Below the ground ---------------------------------------------------------------
 
 Plan.CAVES = {
-	-- Bubble Grotto: mouth behind the lowest fall, back door behind Little Falls, bubble shaft up to the ledge.
+	-- Waterfall Grotto: mouth behind the lowest fall, back door behind Little Falls, bubble shaft up to the ledge.
 	{ kind = "dome", x = 205, z = -204, floor = -24, rx = 24, ry = 24, rz = 22 },
 	{ kind = "tunnel", points = { v3(205, -28.5, -158), v3(205, -24, -178), v3(205, -24, -196) }, width = 17, height = 14 },
 	{ kind = "tunnel", points = { v3(190, -24, -208), v3(184, -24, -210), v3(140, -10, -222), v3(100, 5, -234), v3(91, 6, -236) }, width = 12, height = 11 },
@@ -288,7 +288,7 @@ Plan.CAVES = {
 	{ kind = "dome", x = -220, z = -18, floor = 16, rx = 28, ry = 34, rz = 27 },
 	{ kind = "tunnel", points = { v3(-178, 15.4, 36), v3(-184, 16, 27), v3(-198, 16, 8), v3(-206, 16, -4) }, width = 13, height = 12 },
 	{ kind = "tunnel", points = { v3(-240, 17, -9), v3(-252, 22, -3), v3(-275, 30, 10) }, width = 13, height = 12 },
-	-- Honey Cellar below the terraces: from the maze to the river.
+	-- Resin Cellar below the terraces: from the maze to the river.
 	{ kind = "dome", x = 28, z = 216, floor = -7, rx = 18, ry = 17, rz = 14 },
 	{ kind = "tunnel", points = { v3(86, -4, 210), v3(56, -6, 218), v3(38, -7, 217) }, width = 12, height = 11 },
 	{ kind = "tunnel", points = { v3(24, -7, 206), v3(16, -11, 186), v3(16, -16, 157) }, width = 12, height = 11 },
@@ -324,7 +324,7 @@ Plan.SOLIDS = {
 
 export type WaterFall = { id: string, lip: Vector3, foot: Vector3, width: number }
 Plan.WATER = {
-	spring = { x = 205, y = 91.5, z = -274, diameter = 18 }, -- bubbles up out of the plateau, Bubble Geysers around it
+	spring = { x = 205, y = 91.5, z = -274, diameter = 18 }, -- bubbles up out of the plateau, Spring Geysers around it
 	-- Flat water: centre, top, size. Where the ground is higher it hides the edge.
 	pools = {
 		{ id = "SpringPool", x = 205, y = 91.5, z = -266, sx = 28, sz = 32 },
@@ -367,34 +367,34 @@ Plan.WATER = {
 export type Slot = { id: string, name: string, district: string, hero: boolean, x: number, y: number, z: number, radius: number, yaw: number, height: number, on: string? }
 -- y = ground, radius = room on the ground, yaw = front, height = how tall it may get (or has to).
 Plan.LANDMARK_SLOTS = {
-	{ id = "GreatDreamTree", name = "Great Dream Tree", district = "village", hero = true, x = 16, y = 7, z = -66, radius = 38, yaw = 174, height = 110 },
+	{ id = "GreatDreamTree", name = "The Elder Tree", district = "village", hero = true, x = 16, y = 7, z = -66, radius = 38, yaw = 174, height = 110 },
 	{ id = "RocketPort", name = "Rocket Port", district = "village", hero = false, x = -65, y = 0, z = 22, radius = 46, yaw = -90, height = 38 },
 	{ id = "MarketStreet", name = "Market Street", district = "village", hero = false, x = 34, y = 0, z = 94, radius = 32, yaw = 90, height = 21 },
-	{ id = "BubbleClockTower", name = "Bubble Clock Tower", district = "village", hero = false, x = -30, y = 0, z = -48, radius = 11, yaw = -166, height = 47 },
+	{ id = "BubbleClockTower", name = "Signal Tower", district = "village", hero = false, x = -30, y = 0, z = -48, radius = 11, yaw = -166, height = 47 },
 
-	{ id = "GrandPinwheel", name = "Grand Pinwheel", district = "fields", hero = true, x = -60, y = 50, z = 256, radius = 21, yaw = -10, height = 90 },
-	{ id = "TulipMaze", name = "Tulip Maze", district = "fields", hero = false, x = 110, y = -0.6, z = 208, radius = 33, yaw = 90, height = 8 },
-	{ id = "SunflowerTowers", name = "Sunflower Towers", district = "fields", hero = false, x = 182, y = 29, z = 226, radius = 13, yaw = 20, height = 46 },
+	{ id = "GrandPinwheel", name = "The Windworks", district = "fields", hero = true, x = -60, y = 50, z = 256, radius = 21, yaw = -10, height = 90 },
+	{ id = "TulipMaze", name = "The Reed Maze", district = "fields", hero = false, x = 110, y = -0.6, z = 208, radius = 33, yaw = 90, height = 8 },
+	{ id = "SunflowerTowers", name = "Sunstalk Towers", district = "fields", hero = false, x = 182, y = 29, z = 226, radius = 13, yaw = 20, height = 46 },
 	{ id = "WaterWheels", name = "Canal Water Wheels", district = "fields", hero = false, x = 44, y = -16.5, z = 148, radius = 7, yaw = 0, height = 24 },
 
 	{ id = "SpireLighthouse", name = "Spire Lighthouse", district = "lake", hero = true, x = 245, y = -25, z = -6, radius = 30, yaw = 90, height = 86 },
-	{ id = "LakeArch", name = "Sweetheart Arch", district = "lake", hero = false, x = 215, y = -28.5, z = 58, radius = 21, yaw = 0, height = 36 },
+	{ id = "LakeArch", name = "The Sunken Arch", district = "lake", hero = false, x = 215, y = -28.5, z = 58, radius = 21, yaw = 0, height = 36 },
 	{ id = "StiltVillage", name = "Stilt Boardwalk", district = "lake", hero = false, x = 144, y = -28.5, z = -12, radius = 10, yaw = -90, height = 16 },
 	{ id = "BlueWell", name = "Blue Well", district = "lake", hero = false, x = 216, y = -48, z = -57, radius = 17, yaw = 60, height = 17 },
 
-	{ id = "PompomTitan", name = "Pompom Titan", district = "forest", hero = false, x = -106, y = 42.7, z = -262, radius = 13, yaw = 160, height = 104 },
+	{ id = "PompomTitan", name = "The Titan Tree", district = "forest", hero = false, x = -106, y = 42.7, z = -262, radius = 13, yaw = 160, height = 104 },
 	{ id = "CanopyVillage", name = "Canopy Village", district = "forest", hero = true, x = -40, y = 15, z = -142, radius = 60, yaw = 180, height = 120 },
 	{ id = "HollowStump", name = "Hollow Stump", district = "forest", hero = false, x = -64, y = 44, z = -264, radius = 12, yaw = 180, height = 22 },
 	{ id = "RopeCrossing", name = "Rope Bridge Crossing", district = "forest", hero = false, x = -4, y = 0, z = -207, radius = 8, yaw = 0, height = 42 },
 
-	{ id = "KingMushroom", name = "King Mushroom", district = "hill", hero = true, x = -220, y = 96, z = -18, radius = 24, yaw = 36, height = 81 },
-	{ id = "FairyRing", name = "Fairy Ring", district = "hill", hero = false, x = -174, y = 53, z = -76, radius = 16, yaw = 135, height = 12 },
+	{ id = "KingMushroom", name = "The High Cap", district = "hill", hero = true, x = -220, y = 96, z = -18, radius = 24, yaw = 36, height = 81 },
+	{ id = "FairyRing", name = "The Spore Ring", district = "hill", hero = false, x = -174, y = 53, z = -76, radius = 16, yaw = 135, height = 12 },
 	{ id = "CrystalGate", name = "Spore Crystal Gate", district = "hill", hero = false, x = -182, y = 15.5, z = 35, radius = 6, yaw = 145, height = 18 },
 	{ id = "SporeIsles", name = "Spore Isles", district = "hill", hero = false, x = -210, y = 90, z = -124, radius = 13, yaw = 0, height = 20, on = "solid" },
 
 	{ id = "ThreeStepFalls", name = "Three-Step Falls", district = "falls", hero = true, x = 205, y = 12.5, z = -186, radius = 60, yaw = 180, height = 120 },
-	{ id = "SpringGeysers", name = "Bubble Geysers", district = "falls", hero = false, x = 232, y = 95.6, z = -266, radius = 11, yaw = 180, height = 30 },
-	{ id = "RainbowArch", name = "Rainbow Arch", district = "falls", hero = false, x = 205, y = 12.5, z = -194, radius = 10, yaw = 180, height = 46 },
+	{ id = "SpringGeysers", name = "Spring Geysers", district = "falls", hero = false, x = 232, y = 95.6, z = -266, radius = 11, yaw = 180, height = 30 },
+	{ id = "RainbowArch", name = "Mist Arch", district = "falls", hero = false, x = 205, y = 12.5, z = -194, radius = 10, yaw = 180, height = 46 },
 	{ id = "LittleFalls", name = "Little Falls", district = "falls", hero = false, x = 86, y = 6, z = -236, radius = 8, yaw = -90, height = 84 },
 } :: { Slot }
 
@@ -408,7 +408,7 @@ Plan.LANDING_PADS = {
 
 Plan.SPOTS = {
 	{
-		id = "meadow_pinwheel", name = "Pinwheel Field", x = -120, y = 24, z = 212, radius = 15,
+		id = "meadow_pinwheel", name = "Windward Field", x = -120, y = 24, z = 212, radius = 15,
 		anchorY = 24.4, anchorYaw = -36, sign = { x = -107, y = 24, z = 208, yaw = -90 }, accent = Plan.COLORS.lilac,
 	},
 	{
@@ -420,7 +420,7 @@ Plan.SPOTS = {
 		anchorY = 104.4, anchorYaw = 18, sign = { x = 9, y = 104, z = -75, yaw = 9 }, accent = Plan.COLORS.pink,
 	},
 	{
-		id = "meadow_grotto", name = "Bubble Grotto", x = 205, y = -24, z = -204, radius = 14, hidden = true,
+		id = "meadow_grotto", name = "Waterfall Grotto", x = 205, y = -24, z = -204, radius = 14, hidden = true,
 		anchorY = -23.6, anchorYaw = 180, sign = { x = 216, y = -24, z = -190, yaw = 138 }, accent = Plan.COLORS.violet,
 	},
 } :: { Kit.SpotSpec }
@@ -475,7 +475,7 @@ Plan.LIFTS = {
 
 export type Slide = { id: string, points: { Vector3 }, width: number, lanes: number, color: Color3 }
 Plan.SLIDES = {
-	{ -- Summit Slide: from the slide deck of the King Mushroom (deck to the east, 39 over the summit) over loop and river into the soft rim of the village
+	{ -- Summit Slide: from the slide deck of the High Cap (deck to the east, 39 over the summit) over loop and river into the soft rim of the village
 		id = "SL-01", width = 6, lanes = 2, color = Plan.COLORS.pink,
 		points = { v3(-168, 135, -18), v3(-140, 116, -20), v3(-116, 98, -36), v3(-112, 80, -62), v3(-128, 62, -84), v3(-118, 44, -106), v3(-94, 28, -104), v3(-76, 11, -88) },
 	},
@@ -554,13 +554,13 @@ Plan.VIEWPOINTS = {
 -- Three levels on top of each other, heights of the three floors at (x, z).
 export type Stack = { id: string, x: number, z: number, low: number, middle: number, high: number, what: string }
 Plan.STACKS = {
-	{ id = "Falls", x = 205, z = -194, low = -24, middle = 12.5, high = 71, what = "Bubble Grotto, middle pool, Rainbow Arch" },
+	{ id = "Falls", x = 205, z = -194, low = -24, middle = 12.5, high = 71, what = "Waterfall Grotto, middle pool, Mist Arch" },
 	{ id = "Tree", x = 16, z = -66, low = -26, middle = 7, high = 104, what = "Root Cellar, village, Crown Nest" },
-	{ id = "Mountain", x = -220, z = -18, low = 16, middle = 96, high = 146, what = "Spore Crystal Cave, summit, brim of the King Mushroom" },
+	{ id = "Mountain", x = -220, z = -18, low = 16, middle = 96, high = 146, what = "Spore Crystal Cave, summit, brim of the High Cap" },
 	{ id = "Stump", x = -66, z = -250, low = 3, middle = 41, high = 64, what = "Glow Cave, forest hill, roof of the Hollow Stump" },
 	{ id = "Lighthouse", x = 243, z = -18, low = -49, middle = -25, high = 14, what = "Blue Grotto, beach, terrace of the lighthouse rock" },
 	{ id = "Ravine", x = -22, z = -203, low = -1, middle = 23, high = 40, what = "river, rope bridge, canopy walkway" },
-	{ id = "Terraces", x = 38, z = 206, low = -7, middle = 20, high = 56, what = "Honey Cellar, flower terrace, Petal Isle" },
+	{ id = "Terraces", x = 38, z = 206, low = -7, middle = 20, high = 56, what = "Resin Cellar, flower terrace, Petal Isle" },
 	{ id = "Lake", x = 176, z = 14, low = -28.5, middle = 12, high = 46, what = "lake bed, Pearl Bridge beside it, Pearl Isle" },
 } :: { Stack }
 
@@ -577,7 +577,7 @@ Plan.TRAM = {
 		v3(100, 5, 124),
 	},
 	stops = {
-		{ name = "Pinwheel Stop", district = "fields", at = v3(-24, 2.5, 176.5) },
+		{ name = "Terrace Stop", district = "fields", at = v3(-24, 2.5, 176.5) },
 		{ name = "Village Stop", district = "village", at = v3(-138.7, 7.2, 20) },
 		{ name = "Mushroom Stop", district = "hill", at = v3(-142.3, 11.8, -64) },
 		{ name = "Forest Stop", district = "forest", at = v3(-93, 32, -227) },
