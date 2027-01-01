@@ -181,7 +181,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 929** (814 in Gebrauch, 115 ersetzt)
+**Zähler: 938** (818 in Gebrauch, 120 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -193,6 +193,10 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | arrival_board_glow | 107051959698588 |
 | arrival_board_metal | 130140693282387 |
 | arrival_board_wood | 84038181458502 |
+| beamer_0 | 116123121484993 |
+| beamer_0_glow | 112500579985634 |
+| beamer_5 | 74602014744812 |
+| beamer_5_glow | 121954716910950 |
 | bench_log_leaves | 74341438342121 |
 | bench_log_metal | 78435093651237 |
 | bench_log_stone | 96248402717935 |
@@ -795,8 +799,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | sinter_terrace_water | 133039349773348 |
 | slab_tilted | 106855551038921 |
 | solar_panel_metal | 88481585357120 |
-| solmellow_glow_skin | 82097395423398 |
-| solmellow_skin | 86523370833143 |
+| solmellow_glow_skin | 138239895990915 |
+| solmellow_skin | 135640263324163 |
 | space_buoy_glow | 127724151397461 |
 | space_buoy_metal | 110433866338267 |
 | space_comet | 86085029690890 |

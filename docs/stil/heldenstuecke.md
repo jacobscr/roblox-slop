@@ -87,3 +87,4 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Eingefärbte Textur lädt Sekunden lang neu: Schatten beim Fang über die Hervorhebung, nicht über `SurfaceAppearance.Color`.
 - Hochladen mit Texturlage und Knochen nur über `tools/heroes.py`: ein zweiter Aufbau in `upload_models.py` hat beide verloren (drei Modelle doppelt hochgeladen).
 - Lider, die nur zur Hälfte zugehen: Blinzeln im Bild prüfen, von vorn, seitlich und unten.
+- Werkzeug in der Hand sieht beim Laufen unnatürlich aus, Handbewegung anatomisch falsch (Jacob, 01.01.2027, 18:48): jedes Werkzeug an der Figur beim Stehen, Gehen, Rennen, Springen und Fangen ansehen. Beim Laufen ruhige Tragehaltung nah am Körper, Heben nur beim Locken und Fangen, Handgelenk nie verdreht.
