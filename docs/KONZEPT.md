@@ -13,7 +13,7 @@ Orte je Planet. Je Ort Fangstellen wie bei Fisch. Alle Aliens niedlich, nur die 
 wie möglich. Zwei Planeten und das ganze System in der ersten Fassung.
 
 ## 2. Kernschleife (Ziel: 10 bis 15 Sekunden je Fang)
-1. **Zur Fangstelle gehen.** Leuchtender Bereich mit Schild, von weitem erkennbar.
+1. **Irgendwo stehen bleiben.** Fangen geht überall im Freien (siehe Abschnitt 14, „Fangen überall“). Der Ort bestimmt, was kommt.
 2. **Locken.** Ein Tipp auf den großen Knopf. Ein Leckerli fliegt hin. Warten 2 bis 6 s (erster Fang 1 s).
 3. **Strahl halten.** Das Alien schaut hervor. Halten, solange es neugierig ist. Loslassen, wenn es schüchtern wird.
    Der Vertrauensring füllt sich von 25 % auf 100 %. Kein Zielen, ein Daumen genügt.
@@ -157,6 +157,7 @@ Damit gilt für jeden Landeplatz:
   Pilzhügel mit Aussicht, Blasengrotte hinter dem Wasserfall.
 
 ### Fangstellen
+**Überholt durch Abschnitt 14 „Fangen überall“ (Jacob, 01.01.2027, 13:53).** Die 6 Stellen je Ort bleiben als „besondere Plätze“ bestehen, sind aber nicht mehr die einzigen Orte zum Fangen.
 - **6 je Ort:** 4 sichtbare und 2 versteckte. Versteckte Stellen (hinter einem Wasserfall, auf einer Baumkrone, in einer Grotte) geben +25 % Glück,
   beim ersten Finden eine Belohnung und einen Stempel im Buch.
 - Die 10 Arten je Ort verteilen sich auf die 6 Stellen. Jede Art hat eine „Heimat-Stelle“ mit höherer Chance. Legendäre gibt es an allen,
@@ -253,3 +254,55 @@ und dann im weltraum auch sachen zu machen“. Entscheidungen des Kopfes (Einzel
 - Vastara ist das dritte „harte“ Alien (mythisch, nur in der Quiet Deep bei Kometenpass). Damit 62 Arten.
 - Der erste Flug-Hinweis kommt nach etwa 12 Fängen. Die Startrakete hat jeder von Anfang an.
 - Einzelheiten: `docs/weltraum/KONZEPT-WELTRAUM.md`, `docs/weltraum/TECHNIK-FLUG.md`, `docs/integration/flight.md`, `docs/integration/space-data.md`.
+
+## 14. Fangen überall (Jacob, 01.01.2027, 13:53)
+
+Jacob wörtlich: „wie in Fish … dass du halt einfach wirklich sehr viele Orte zum Fangen hast und nicht nur vereinzelt. … Also wir können es so wie in
+Pokémon machen, dass du durchs hohe Gras gehst und da dann Sachen findest. … aber überleg dir das noch ein besseres System, damit du halt wirklich nicht
+nur in den kleinen Spots auf dem Planeten fangen kannst, sondern wirklich sehr viel.“
+
+**Vorbild Fisch:** Dort wirft man überall aus, wo Wasser ist. Das Gebiet bestimmt, was anbeißt. Besondere Stellen und Bedingungen machen einzelne Orte wertvoll.
+Bei uns ist der ganze Planet das Wasser. Übernommen wird nur diese Logik, keine Namen oder Inhalte.
+
+### Drei Schichten
+1. **Lebensraum (immer, überall).** Die ganze begehbare Fläche eines Ortes ist lückenlos in **8 Lebensräume** geteilt. Jeder Punkt gehört zu genau einem.
+   Locken geht überall im Freien. Der Lebensraum am Zielpunkt bestimmt die Liste der Arten und ihre Chancen.
+   Bubble Meadow: Wiese und Felder, Waldboden, Baumkronen, See und Ufer, Bach und Fälle, Fels und Höhe, Höhlen, Dorfrand.
+2. **Spuren (wandernd).** Gleichzeitig **5 bis 8 je Ort**: raschelndes hohes Gras, aufsteigende Blasen, rieselnder Staub an einer Felswand, frische Fährten,
+   ein Leuchten im Dickicht. Nur Bewegung und Partikel, **kein Tier ist zu sehen** (Regel „keine frei laufenden Fangtiere“ bleibt). Wer an einer Spur lockt,
+   wartet halb so lang und bekommt **+20 % Glück**. Eine Spur verschwindet nach 3 Fängen oder 2 Minuten und taucht woanders wieder auf,
+   bevorzugt in Deckung (hohes Gras, Schilf, Farn, Geröll). Das ist Jacobs Gras-Idee, aber ohne Zufallsbegegnung, die einen beim Gehen unterbricht:
+   Man sieht es rascheln und entscheidet selbst.
+3. **Besondere Plätze (fest).** Die bisherigen 6 Fangstellen je Ort, als Landmarken. Nur dort: das mythische Alien unter seiner Bedingung.
+   Versteckte Plätze geben weiter +25 % Glück, eine Belohnung beim ersten Finden und einen Stempel. Tafeln stehen nur noch an den 4 sichtbaren Plätzen.
+
+### Ablauf
+- Knopf „Locken“ ist überall im Freien aktiv. Das Leckerli fliegt bis zu 30 Studs weit dorthin, wohin man schaut oder tippt. Dann wie bisher: warten, „Sanfter Strahl“, Karte.
+- Das Tier zeigt sich erst beim Fang, an einer passenden Stelle neben dem Weg (Busch, Wasser, Felsspalt, Ast), nie auf dem Weg.
+- Nicht möglich: in Gebäuden, auf der Landeplattform, in der Bahn. Der Knopf ist dort grau und sagt kurz, warum.
+- **Frischer Ort:** Die ersten 3 Fänge in einem Lebensraum, in dem man 5 Minuten nicht gefangen hat, geben +10 % Glück. Belohnt das Umherziehen, bestraft nichts.
+  Keine Erschöpfung von Orten, keine Strafe fürs Stehenbleiben. Die Glücksgrenze von +300 % gilt weiter für alles zusammen.
+
+### Verteilung der Arten
+- Je Lebensraum **4 bis 6 Arten**. Jede Art hat einen Heimat-Lebensraum mit hoher Chance und ein bis zwei Nachbarn mit kleiner Chance.
+  Gewöhnliche gibt es in mehreren Lebensräumen, seltene nur in einem, legendäre nur in einem und nur unter einer Bedingung (Tageszeit, Wetter) oder an einer Spur.
+- Die Seltenheitsstufen (60/25/10/4/0,9/0,1) gelten je Lebensraum. Fehlt eine Stufe im Lebensraum, fällt ihr Anteil an die nächsttiefere.
+- Offen für später: mehr Arten je Ort (heute 10), damit 8 Lebensräume voller werden. Erst wenn die Arten im neuen Stil stehen.
+
+### Scanner bekommt eine Aufgabe
+- Beim Betreten eines Lebensraums kurz der Name am Rand. Der Scanner zeigt, was hier lebt: bekannte Arten als Bild, unbekannte als „???“.
+- Höhere Scanner-Stufen zeigen die Chancen in Prozent und die Richtung zur nächsten Spur.
+- Im Buch je Lebensraum eine Seite. Ein vollständiger Lebensraum gibt einen Stempel.
+
+### Weltraum
+Gleiches Prinzip: In jeder Zone kann man überall vom Schiff aus fangen, die Zone ist der Lebensraum. Die bisherigen Weltraum-Stellen werden besondere Plätze,
+Spuren sind dort treibende Glimmerschwärme.
+
+### Technik (Vertrag)
+- Ein Lebensraum ist technisch eine Fangstelle mit Fläche statt Kreis (`kind = "habitat"`), damit `Luck.odds`, Regeln und Buch weiterlaufen.
+  Pools stehen weiter nur an einer Stelle, bei der Art (`Aliens`).
+- **Der Server bestimmt den Lebensraum selbst** aus Spielerposition und eigenem Strahl nach unten am Zielpunkt. Vom Client kommt nur die Richtung. Reichweite, Takt und Ort werden geprüft.
+- Zuordnung: markierte Volumen in Studio (Tag `Habitat`, Attribute `HabitatId`, `Priority`), darunter als Rückfall Geländematerial und Höhe. Ein Prüfskript läuft
+  die ganze Fläche im Raster ab: kein Punkt ohne Lebensraum, keiner in zweien.
+- Spuren vergibt ein Server-Dienst über `CatchService.addRule` (Glück, Wartezeit). Der Client zeigt nur an.
+- Fertig ist es erst, wenn im Playtest an mindestens 40 zufälligen Punkten je Ort gefangen wurde, jeder Lebensraum seine Liste liefert und die Verteilung über 10.000 Würfe je Lebensraum stimmt.
