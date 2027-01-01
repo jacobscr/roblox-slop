@@ -240,7 +240,7 @@ Plan.BRIDGES = {
 	{ name = "RavineBridge", kind = "arch", width = 12, over = "Ribbon River", points = { v3(36, 26, -247), v3(45, 25.8, -223), v3(55, 20, -198) } },
 	{ name = "CandyBridge", kind = "arch", width = 12, over = "Ribbon River", points = { v3(88, 2, 101), v3(100, 5, 124), v3(111, 3, 146) } },
 	{ name = "SouthBridge", kind = "arch", width = 10, over = "Ribbon River", points = { v3(2, 0.4, 127), v3(2, 4, 150), v3(2, 2, 174) } },
-	{ name = "WestBridge", kind = "rope", width = 8, over = "Ribbon River", points = { v3(-90, 1, 12), v3(-112, 2.4, 11), v3(-134, 7, 10) } },
+	{ name = "WestBridge", kind = "rope", width = 8, over = "Ribbon River", points = { v3(-90, 8, 12), v3(-112, 5.4, 11), v3(-134, 7, 10) } },
 	{ name = "NorthRopeBridge", kind = "rope", width = 7, over = "Ribbon River", points = { v3(-2, 17, -184), v3(-4, 23, -208), v3(-7, 31, -232) } },
 	{ name = "PearlBridge", kind = "arch", width = 8, over = "Sugar Lake", to = "part", points = { v3(105, 0, -4), v3(150, 9, -5), v3(196, 14, -6), v3(230, 14.4, -6) } },
 	{ name = "OutflowBridge", kind = "arch", width = 7, over = "outflow", points = { v3(292, 4, -6), v3(292, 8, 18), v3(292, 4, 42) } },

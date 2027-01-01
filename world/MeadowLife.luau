@@ -10,6 +10,7 @@ local Kit = require(script.Parent.Kit)
 local Big = require(script.Parent.Big)
 local Place = require(script.Parent.Place)
 local Wilds = require(script.Parent.MeadowWilds)
+local Toys = require(script.Parent.MeadowToys)
 local Plan = require(script.Parent.Meadow3Plan)
 
 type Context = Kit.Context
@@ -22,8 +23,10 @@ local Life = {}
 -- What stands by now. Everything with `needs` waits for its landmark or toy and is not built before: add the id here as soon
 -- as the thing is there (ids of Plan.LANDMARK_SLOTS and of the toys in Plan).
 local BUILT: { [string]: boolean } = { GreatDreamTree = true }
-for _, id in Wilds.BUILT do
-	BUILT[id] = true
+for _, list in { Wilds.BUILT, Toys.BUILT } do
+	for _, id in list do
+		BUILT[id] = true
+	end
 end
 
 local function isReady(needs: string?): boolean
@@ -335,13 +338,13 @@ function Life.build(context: Context, parent: Instance)
 		part:SetAttribute("Species", zone.species)
 		part:SetAttribute("SpotId", zone.spot)
 	end
-	-- They go down the slides, one after another. Plan.SLIDES are drawn, not built: put the id into BUILT when one stands.
+	-- They go down the slides, one after another. What stands: MeadowToys.
 	for index, slide in Plan.SLIDES do
 		if not isReady(slide.id) then
 			continue
 		end
 		local way: { string } = {}
-		for _, point in Big.curve(slide.points, 5) do
+		for _, point in Toys.line(slide.id) do
 			table.insert(way, string.format("%.1f,%.1f,%.1f", context.origin.X + point.X, context.origin.Y + point.Y + 0.4, context.origin.Z + point.Z))
 		end
 		local middle = slide.points[3]

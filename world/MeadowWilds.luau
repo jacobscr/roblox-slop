@@ -5,7 +5,6 @@
 
 local Big = require(script.Parent.Big)
 local Kit = require(script.Parent.Kit)
-local Field = require(script.Parent.Field)
 local Lively = require(script.Parent.Lively)
 local Place = require(script.Parent.Place)
 local Plan = require(script.Parent.Meadow3Plan)
@@ -141,8 +140,10 @@ local function bridges(context: Context, parent: Instance)
 		end
 		for _, index in { 1, #ground } do -- the ends lie on the bank
 			local bank = Kit.ground(context, ground[index].X - context.origin.X, ground[index].Z - context.origin.Z)
-			if math.abs(bank.Y - ground[index].Y) < 4 then
-				ground[index] = v3(ground[index].X, bank.Y + 0.1, ground[index].Z)
+			local up = bank.Y + 0.1 - ground[index].Y
+			if math.abs(up) < 9 then
+				ground[index] += v3(0, up, 0)
+				ground[2] += v3(0, up / 2, 0) -- all of them have one point between the banks
 			end
 		end
 		local line = Big.curve(ground, 12 * how.scale)
@@ -186,11 +187,6 @@ function Wilds.build(context: Context, parent: Instance)
 		task.wait()
 	end
 	bridges(context, all)
-	for _, lift in Plan.LIFTS do
-		if lift.id ~= "BL-03" then -- the nest has its own, MeadowVillage
-			Field.lift(context, all, lift.id, lift.from, lift.to)
-		end
-	end
 end
 
 -- Circles where nothing grows.

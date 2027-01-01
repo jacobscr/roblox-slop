@@ -635,10 +635,6 @@ def crook(rng):
             parts += mat(METAL, panel(p, C["paint"] if i == 12 else mix(C["paint"], C["rust"], 0.5), 0.1, out=out_))
     power = [corner(i, 2) - CROOK_SIDE * 0.25 for i in range(0, CELLS + 1, 2)]
     parts += mat(METAL, strands([power], 0.17, C["rubber"]))
-    for i in range(1, 12, 3):
-        for h in (0.5,):
-            m0, m1 = corner(i, 0).lerp(corner(i + 1, 0), h), corner(i, 1).lerp(corner(i + 1, 1), h)
-            parts += mat(METAL, rod(m0.lerp(m1, 0.28), m0.lerp(m1, 0.72), 0.06, C["steel"], 3))
     # head block
     end = V(CROOK[-1])
     parts += mat(METAL, [box(end + UP * 0.1, (2.0, 2.0, 1.5), dark, (0, 0, 30), edge=True), rod(end, CAGE + UP * 6.2, 0.26, C["steel"], 7)])
@@ -726,7 +722,7 @@ def core(rows, n=8):
 
 def light_rock():
     turf = []
-    parts = [core([(-2, 17), (4, 14), (9, 10.6), (22, 9.4), (36, 7.0), (50, 6.2), (60.5, 5.6)], 9), basalt(rock_top, 27, 4.05, -4.0, plug, 11, water=-1.0, turf=turf, joints=(11, 22))]
+    parts = [core([(-2, 17), (4, 14), (9, 11.4), (22, 10.6), (36, 7.0), (50, 6.2), (60.5, 6.4)], 9), basalt(rock_top, 27, 4.05, -4.0, plug, 11, water=-1.0, turf=turf, joints=(11, 22))]
     rng = random.Random(6)
     for i, (a, r, long, turn, thick) in enumerate(((236, 24.5, 7.5, 20, 1.5), (226, 22.8, 5, 75, 1.3), (252, 25.5, 4.2, -30, 1.4), (150, 24, 6.5, 60, 1.4), (166, 26, 4, 10, 1.2), (40, 25, 5, 100, 1.4))):
         p, d = around(r, a, 0.1), around(long / 2, turn, 0.5)

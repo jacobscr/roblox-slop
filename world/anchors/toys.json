@@ -2,12 +2,12 @@
  "flume_straight": {
   "size": [
    10.0,
-   3.8,
+   3.9,
    9.9
   ],
   "triangles": {
    "metal": 106,
-   "timber": 141
+   "timber": 151
   },
   "anchors": {
    "top": { "at": [  0.0,  0.0,  4.0 ], "yaw": 180.0
@@ -35,7 +35,7 @@
   ],
   "triangles": {
    "metal": 106,
-   "timber": 141
+   "timber": 151
   },
   "anchors": {
    "top": { "at": [  0.0,  0.0,  4.0 ], "yaw": 180.0
@@ -63,8 +63,8 @@
   ],
   "triangles": {
    "glow": 20,
-   "metal": 132,
    "timber": 434,
+   "metal": 132,
    "fabric": 303
   },
   "anchors": {
@@ -109,9 +109,9 @@
   ],
   "triangles": {
    "rock": 56,
+   "metal": 42,
    "leaves": 216,
-   "timber": 142,
-   "metal": 42
+   "timber": 142
   },
   "anchors": {
    "trough": { "at": [  0.0,  0.0,  0.0 ], "yaw": 180.0
@@ -159,9 +159,9 @@
    }
   },
   "colliders": [
-   { "at": [  2.97,  7.75,  0.12 ], "size": [  0.9,  0.9,  15.69 ], "turn": [  83.9,  72.6,  0.0 ], "walk": false
+   { "at": [  3.38,  7.8,  0.25 ], "size": [  0.9,  0.9,  15.69 ], "turn": [  83.7,  73.1,  0.0 ], "walk": false
    },
-   { "at": [  -2.97,  7.75,  0.12 ], "size": [  0.9,  0.9,  15.69 ], "turn": [  83.9,  -72.6,  0.0 ], "walk": false
+   { "at": [  -3.38,  7.8,  0.25 ], "size": [  0.9,  0.9,  15.69 ], "turn": [  83.7,  -73.1,  0.0 ], "walk": false
    }
   ],
   "note": "Top at 16 = underside of the trough = floor - 1.56 / cos(pitch). Height scale = (that height - ground) / 16, good from 0.25 to 2.5. X across the trough."
@@ -173,11 +173,11 @@
    12.8
   ],
   "triangles": {
-   "metal": 328,
-   "rock": 84,
    "glow": 20,
-   "fabric": 489,
-   "timber": 263
+   "metal": 328,
+   "timber": 263,
+   "rock": 84,
+   "fabric": 489
   },
   "anchors": {
    "rope": { "at": [  0.0,  8.0,  1.6 ], "yaw": 0.0
@@ -194,9 +194,9 @@
   "colliders": [
    { "at": [  0.0,  -0.05,  0.0 ], "size": [  6.2,  1.0,  6.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
    },
-   { "at": [  1.64,  5.39,  2.64 ], "size": [  1.1,  1.1,  12.11 ], "turn": [  67.6,  65.7,  0.0 ], "walk": false
+   { "at": [  2.1,  5.6,  2.85 ], "size": [  1.1,  1.1,  12.11 ], "turn": [  67.6,  65.7,  0.0 ], "walk": false
    },
-   { "at": [  -1.64,  5.39,  2.64 ], "size": [  1.1,  1.1,  12.11 ], "turn": [  67.6,  -65.7,  0.0 ], "walk": false
+   { "at": [  -2.1,  5.6,  2.85 ], "size": [  1.1,  1.1,  12.11 ], "turn": [  67.6,  -65.7,  0.0 ], "walk": false
    },
    { "at": [  -0.1,  2.6,  4.7 ], "size": [  2.2,  3.0,  2.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
    },
@@ -213,9 +213,9 @@
   ],
   "triangles": {
    "metal": 130,
-   "fabric": 408,
+   "rock": 52,
    "timber": 99,
-   "rock": 52
+   "fabric": 408
   },
   "anchors": {
    "rope": { "at": [  0.0,  8.0,  0.0 ], "yaw": 0.0
@@ -232,9 +232,9 @@
    },
    { "at": [  -3.1,  4.3,  1.5 ], "size": [  0.9,  9.0,  0.9 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
    },
-   { "at": [  2.93,  3.12,  3.45 ], "size": [  0.7,  0.7,  7.67 ], "turn": [  59.4,  -0.7,  0.0 ], "walk": false
+   { "at": [  2.93,  3.3,  3.75 ], "size": [  0.7,  0.7,  7.67 ], "turn": [  59.4,  -0.7,  0.0 ], "walk": false
    },
-   { "at": [  -2.93,  3.12,  3.45 ], "size": [  0.7,  0.7,  7.67 ], "turn": [  59.4,  0.7,  0.0 ], "walk": false
+   { "at": [  -2.93,  3.3,  3.75 ], "size": [  0.7,  0.7,  7.67 ], "turn": [  59.4,  0.7,  0.0 ], "walk": false
    }
   ],
   "note": "Front (-Z) looks against the arriving rope. Anchor rope = end of the rope, 8 above the ground. The mattress begins 0.4 in front of the origin, so let the last stop lie at least 4 in front of it."
@@ -264,7 +264,7 @@
   "size": [
    9.4,
    4.7,
-   9.6
+   9.7
   ],
   "triangles": {
    "rock": 90,
@@ -300,11 +300,11 @@
    10.2
   ],
   "triangles": {
-   "fabric": 243,
+   "metal": 341,
    "glow": 20,
    "timber": 90,
-   "rock": 200,
-   "metal": 341
+   "fabric": 243,
+   "rock": 200
   },
   "anchors": {
    "air": { "at": [  0.0,  0.6,  0.0 ], "yaw": 0.0

@@ -225,14 +225,9 @@ function Field.lift(context: Context, parent: Instance, id: string, from: Vector
 	local model = Kit.model(parent, id)
 	local height = to.Y - from.Y
 	local at = Kit.at(context.origin + from, math.deg(math.atan2(from.X - to.X, from.Z - to.Z)))
-	local base = Kit.part(model, "Base", "Upright", v3(7, 1.2, 7), at, rgb(74, 78, 82), { collide = true, material = Enum.Material.Slate })
-	Kit.part(model, "Throat", "Upright", v3(4.6, 1.3, 4.6), at, rgb(24, 26, 28), { material = Enum.Material.Slate })
-	for number = 1, 9 do
-		local angle = number / 9 * math.pi * 2
-		local stone = at * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.1, 3.7) * CFrame.Angles(0.2, number * 2, 0.1)
-		Place.stone(model, stone, 0.42 + (number * 7 % 4) * 0.07)
-	end
-	Kit.part(model, "Bubble", "Ball", Vector3.one * 6, at * CFrame.new(0, 5.4, 0), rgb(206, 240, 255), { material = Enum.Material.Glass, transparency = 0.72 })
+	local base = Kit.part(model, "Base", "Upright", v3(7, 1.2, 7), at, rgb(74, 78, 82), { transparency = 1 })
+	base.CastShadow = false
+	Place.model(context, model, "air_lift", at, {})
 	local column = Kit.carrier(model, "Column", at * CFrame.new(0, 1, 0), v3(3.4, 0.4, 3.4))
 	local air = Instance.new("ParticleEmitter")
 	air.Texture = "rbxasset://textures/particles/smoke_main.dds"

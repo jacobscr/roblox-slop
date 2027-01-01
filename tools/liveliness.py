@@ -19,16 +19,16 @@ from sync import ROOT, Studio, push, read
 
 STEP, WAIT, CHUNK = 60, 3.4, 12
 MARK = ("<!-- liveliness -->", "<!-- /liveliness -->")
-# Grid points on which a player can walk, from the built world. The same test as MeadowBustle.walkable.
+# Grid points on which a player can walk, from the built world. The plan is Meadow3Plan.
 WALKABLE = """
 local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
 local good, text = pcall(function()
-	local Kit, Plan = require(copy.Kit), require(copy.MeadowPlan)
+	local Kit, Plan = require(copy.Kit), require(copy.Meadow3Plan)
 	local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.FilterDescendantsInstances = { workspace.Terrain }
 	local list = {}
 	local function try(x, z)
 		if Kit.borderDistance(Plan.BORDER, x, z) > -9 then return end
-		local hit = workspace:Raycast(Vector3.new(x, 120, z), Vector3.new(0, -200, 0), params)
+		local hit = workspace:Raycast(Vector3.new(x, 190, z), Vector3.new(0, -270, 0), params)
 		if hit and hit.Normal.Y >= 0.82 and hit.Position.Y >= Plan.WATER_TOP + 0.4 then table.insert(list, { math.round(x), math.round(z) }) end
 	end
 	if MODE == "paths" then

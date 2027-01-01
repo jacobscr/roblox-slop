@@ -13,7 +13,7 @@ local Growth = {}
 
 local v3 = Vector3.new
 local CELL = 23
-local PIECES = { "", "_wood", "_stalk", "_leaves", "_rock", "_glow" }
+local PIECES = { "", "_wood", "_stalk", "_leaves", "_rock", "_glow", "_far", "_far_wood", "_far_leaves", "_far_rock" } -- _far: coarse copy, DistanceController
 
 export type Site = {
 	origin: Vector3, half: number, seed: number,
@@ -88,14 +88,18 @@ function Growth.put(parent: Instance, name: string, at: CFrame, scale: number | 
 			continue
 		end
 		found = true
-		local rock = piece == "_rock" or (piece == "" and source.Material == Enum.Material.Rock)
+		local far = string.sub(piece, 1, 4) == "_far"
+		local rock = piece == "_rock" or piece == "_far_rock" or piece == "_far" or (piece == "" and source.Material == Enum.Material.Rock)
 		local part = Models.put(parent, name .. piece, at, scale, {
-			solid = solid and rock, material = if rock then now.stone.material else source.Material,
-			color = if rock then now.stone.color elseif piece == "_leaves" then now.leaf else nil,
-			shadow = piece ~= "_glow" and not FLAT[name] and not (piece == "_wood" and string.sub(name, 1, 5) == "bush_"),
+			solid = solid and rock and not far, material = if rock then now.stone.material else source.Material,
+			color = if rock then now.stone.color elseif piece == "_leaves" or piece == "_far_leaves" then now.leaf else nil,
+			shadow = piece ~= "_glow" and not far and not FLAT[name] and not (piece == "_wood" and string.sub(name, 1, 5) == "bush_"),
 		})
 		part.RenderFidelity = Enum.RenderFidelity.Performance -- a tenth fewer triangles, no difference to be seen
-		if piece == "_leaves" then
+		if far then
+			part.LocalTransparencyModifier = 1
+		end
+		if piece == "_leaves" or piece == "_far_leaves" then
 			part.DoubleSided = true
 		end
 	end

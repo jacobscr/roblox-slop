@@ -997,7 +997,10 @@ def piece(at, size, seed, turn=None, tone=None, worn=0.0, wet=None, corners=5):
     turn = turn or (rng.uniform(-14, 14), rng.uniform(-14, 14), rng.uniform(0, 360))
     m = Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn[2]), 4, "Z") @ Matrix.Rotation(math.radians(turn[1]), 4, "Y") @ Matrix.Rotation(math.radians(turn[0]), 4, "X")
     bm.transform(m)
+    bm.normal_update()  # recalc reads the old normals: without this every second turned stone came out inside out
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:  # a sliver from the bevel can still fool it
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
     tone = tone or rng.choices((LIGHT, WARM, STONE, DULL), (3, 6, 5, 1))[0]
     much = rng.uniform(0.92, 1.04)  # lighter or darker, never another hue
     c = tuple(x * much for x in tone)
