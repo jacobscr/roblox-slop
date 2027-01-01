@@ -99,8 +99,11 @@ local function onStep(deltaTime: number)
 		look = Vector3.new(0, 0, -(hull.Size.Z / 2 + Flight.catching.ahead) * 0.8)
 	else
 		local back = if FlightController.getSite() then numbers.siteBack else numbers.back
-		place = Vector3.new(0, numbers.up, back)
-		look = Vector3.new(0, 0, -numbers.ahead)
+		local ship = hull.Parent
+		local tier = ship and ship:GetAttribute("Tier")
+		local tall = if type(tier) == "number" then numbers.tall[tier] else nil
+		place = Vector3.new(0, numbers.up + (if tall then tall.up else 0), back + (if tall then tall.back else 0))
+		look = Vector3.new(0, if tall then tall.look else 0, -numbers.ahead)
 	end
 
 	local turnRate = if calm then numbers.calmTurn else numbers.followTurn

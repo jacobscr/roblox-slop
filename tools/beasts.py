@@ -122,7 +122,7 @@ def stock(studio: Studio) -> None:
         else:
             order = [b["name"] for b in bones]
             bones = [{"name": b["name"], "parent": order.index(b["parent"]) + 1 if b["parent"] else 0, "joint": b["joint"]} for b in bones]
-        meshes = [[f"{name}_skin", "Body"]] + ([[f"{name}_glow_skin", "Glow"]] if f"{name}_glow_skin" in ids else [])
+        meshes = [[f"{name}_skin", "Body"]] + [[f"{name}_{part}_skin", look] for part, look in (("glow", "Glow"), ("eyes", "EyesGlow")) if f"{name}_{part}_skin" in ids]
         for mesh, _ in meshes:
             studio.run(STOCK % json.dumps([mesh]))
             studio.run(take(mesh, ids[mesh]))
@@ -144,7 +144,7 @@ def config() -> None:
             moves = "".join(f" {bone} = {lua(move)}," for bone, move in rig.get("moves", {}).get(pose, {}).items())
             rows.append(f"\t\t{pose} = {{ lift = {lua(lift.get(pose, (0, 0, 0)))}, turns = {{{turns} }}, moves = {{{moves} }} }},\n")
         blink = rig.get("blink") or rig["poses"].get("blink") or {}
-        rows.append("\t\tblink = {" + "".join(f" {bone} = {lua(turn)}," for bone, turn in blink.items()) + " },\n\t},\n")
+        rows.append("\t\tblink = {" + "".join(f" {bone} = {lua(turn)}," for bone, turn in blink.items()) + " },\n" + (f"\t\tdim = {rig['dim']['shy']},\n" if rig.get("dim") else "") + "\t},\n")
     head = """--!strict
 -- Poses of the animals with bones. WRITTEN BY tools/beasts.py config from world/rigs/*.json, do not edit by hand.
 -- Degrees in the axes of the animal (right +X, up +Y, front -Z): Bone.Transform = CFrame.new(move) * CFrame.Angles(rad x, rad y, rad z).
@@ -153,7 +153,7 @@ def config() -> None:
 local V = Vector3.new
 
 export type Pose = { lift: Vector3, turns: { [string]: Vector3 }, moves: { [string]: Vector3 } }
-export type Beast = { height: number, rest: Pose, curious: Pose, shy: Pose, step: Pose, blink: { [string]: Vector3 } }
+export type Beast = { height: number, rest: Pose, curious: Pose, shy: Pose, step: Pose, blink: { [string]: Vector3 }, dim: number? }
 
 local Beasts: { [string]: Beast } = {
 """

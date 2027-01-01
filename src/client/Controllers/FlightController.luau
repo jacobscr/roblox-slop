@@ -790,6 +790,11 @@ end
 
 local function onDown(current: FlightData, reply: Request.Reply)
 	resync(current, reply.look)
+	-- The server has set the ship on its feet; what this client simulated last may still show it a little off.
+	if typeof(reply.position) == "Vector3" and (current.hull.Position - reply.position).Magnitude > 0.1 then
+		local look = if typeof(reply.look) == "Vector3" then reply.look else current.hull.CFrame.LookVector
+		current.model:PivotTo(CFrame.lookAlong(reply.position, look))
+	end
 	setState("Landed")
 	AudioController.play("travel.land")
 	AudioController.haptic("success")

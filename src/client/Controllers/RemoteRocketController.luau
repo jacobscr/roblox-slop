@@ -17,12 +17,14 @@ local FlightSim = require(Shared.Logic.FlightSim)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
 
-type Flame = { part: BasePart, size: Vector3, thrust: number, clear: number }
+type Flame = { part: BasePart, size: Vector3, thrust: number, clear: number, isBooster: boolean }
+type Turner = { joint: JointInstance, base: CFrame, axis: Vector3, speed: number } -- a habitat wheel, a dish
 type Rocket = {
 	model: Model,
 	hull: BasePart,
 	isOwn: boolean,
 	flames: { Flame },
+	turners: { Turner },
 	legs: { BasePart },
 	legsUp: number, -- eased: 0 = out, 1 = folded away
 	trails: { Trail },
@@ -38,6 +40,7 @@ local JUMP = 400 -- studs in one frame = the server moved it
 local LEGS_SPEED = 30 -- faster than this the legs are folded away
 local PUFFS = 6
 local PUFF_TIME = 0.9
+local BOOSTER_FROM, BOOSTER_FULL = 1.02, 1.3 -- power at which the boosters light and burn fully
 local TRAIL_SIDE = 0.3 -- share of the width, where the engines sit
 local FLAME = Color3.fromRGB(255, 190, 120) -- trail
 local CORE = Color3.fromRGB(255, 244, 214)
@@ -81,6 +84,15 @@ local function findParts(rocket: Rocket)
 				size = part.Size,
 				thrust = if type(thrust) == "number" then math.clamp(thrust, 0.1, 3) else 1,
 				clear = part.Transparency,
+				isBooster = part:GetAttribute("Booster") == true,
+			})
+		end
+		if part:IsA("JointInstance") and part:GetAttribute("TurnSpeed") then
+			table.insert(rocket.turners, {
+				joint = part,
+				base = part.C0,
+				axis = part:GetAttribute("TurnAxis") :: Vector3? or Vector3.zAxis,
+				speed = part:GetAttribute("TurnSpeed") :: number,
 			})
 		end
 	end
@@ -97,10 +109,11 @@ end
 -- 0 = off, 1 = the length the flame was built with.
 local function setFlames(rocket: Rocket, power: number, flicker: number)
 	for _, flame in rocket.flames do
-		if power < 0.05 then
+		local own = if flame.isBooster then math.clamp((power - BOOSTER_FROM) / (BOOSTER_FULL - BOOSTER_FROM), 0, 1) else power
+		if own < 0.05 then
 			flame.part.Transparency = 1
 		else
-			local length = math.max(0.1, flame.size.Z * power * flame.thrust * flicker)
+			local length = math.max(0.1, flame.size.Z * own * flame.thrust * flicker)
 			flame.part.Transparency = flame.clear
 			flame.part.Size = Vector3.new(flame.size.X, flame.size.Y, length)
 		end
@@ -111,10 +124,20 @@ end
 local function addTrail(rocket: Rocket)
 	local hull = rocket.hull
 	rocket.trails = {}
-	for _, side in { -1, 1 } do
+	local ends: { Vector3 } = {}
+	for _, flame in rocket.flames do
+		if flame.part:GetAttribute("Trail") then
+			table.insert(ends, hull.CFrame:PointToObjectSpace(flame.part.Position))
+		end
+	end
+	if #ends == 0 then
+		for _, side in { -1, 1 } do
+			table.insert(ends, Vector3.new(hull.Size.X * TRAIL_SIDE * side, 0, hull.Size.Z / 2))
+		end
+	end
+	for _, at in ends do
 		local upper, lower = Instance.new("Attachment"), Instance.new("Attachment")
 		upper.Name, lower.Name = "TrailUpper", "TrailLower"
-		local at = Vector3.new(hull.Size.X * TRAIL_SIDE * side, 0, hull.Size.Z / 2)
 		upper.Position, lower.Position = at + Vector3.new(0, 0.14, 0), at - Vector3.new(0, 0.14, 0)
 		upper.Parent, lower.Parent = hull, hull
 		local trail = Instance.new("Trail")
@@ -172,6 +195,11 @@ local function draw(rocket: Rocket, deltaTime: number)
 		rocket.legsUp += math.clamp(folded - rocket.legsUp, -deltaTime * 4, deltaTime * 4)
 		for _, part in rocket.legs do
 			part.LocalTransparencyModifier = rocket.legsUp
+		end
+	end
+	if not Motion.isReduced() then
+		for _, one in rocket.turners do
+			one.joint.C0 = one.base * CFrame.fromAxisAngle(one.axis, math.rad(clock * one.speed))
 		end
 	end
 	for _, trail in rocket.trails do
@@ -242,6 +270,36 @@ end
 -- rest on its invisible box, twenty studs over the pad.
 local STAND_EVERY, STAND_CLEAR = 0.5, 16
 local gone: { [Instance]: boolean } = {}
+local shownShips: { [Instance]: { level: number, model: Model } } = {}
+
+-- The ship in the stand is a clone of StarPals.Assets.Ships (tools/rocket_stock.py) of the player's own rocket level.
+local function dress(stand: Instance, box: BasePart)
+	local level = localPlayer:GetAttribute("RocketLevel")
+	local now = shownShips[stand]
+	if type(level) ~= "number" or now and now.level == level and now.model.Parent == stand then
+		return
+	end
+	local assets = ReplicatedStorage.StarPals:FindFirstChild("Assets")
+	local ships = assets and assets:FindFirstChild("Ships")
+	local design = ships and ships:FindFirstChild("Ship_" .. level)
+	if not design or not design:IsA("Model") then
+		return
+	end
+	if now then
+		now.model:Destroy()
+	end
+	local model = design:Clone()
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = true, false, false, false
+			part.LocalTransparencyModifier = if gone[stand] then 1 else 0
+		end
+	end
+	model:PivotTo(box.CFrame)
+	model.Name = "Visual"
+	model.Parent = stand
+	shownShips[stand] = { level = level, model = model }
+end
 
 local function lookAtStands()
 	local world = Workspace:FindFirstChild("World")
@@ -251,6 +309,7 @@ local function lookAtStands()
 		if not stand or not box or not box:IsA("BasePart") then
 			continue
 		end
+		dress(stand, box)
 		local away = false
 		for _, rocket in rockets do
 			if rocket.isOwn or ((rocket.hull.Position - box.Position) * Vector3.new(1, 0, 1)).Magnitude < STAND_CLEAR then
@@ -284,6 +343,7 @@ local function add(model: Instance)
 		hull = hull,
 		isOwn = model:GetAttribute("OwnerId") == localPlayer.UserId,
 		flames = {},
+		turners = {},
 		legs = {},
 		legsUp = 0,
 		trails = {},

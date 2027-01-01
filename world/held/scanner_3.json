@@ -1,0 +1,146 @@
+{
+ "name": "Sweep Radar",
+ "tier": 3,
+ "triangles": 7234,
+ "size": [
+  1.794,
+  3.215,
+  1.117
+ ],
+ "above_grip": 2.493,
+ "axes": "Roblox: up +Y, front -Z, screen looks to +Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "hand": "left",
+ "tip": [
+  0.0,
+  1.7,
+  0.0
+ ],
+ "glow_triangles": 576,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "handle, box and mast"
+  },
+  {
+   "name": "antenna",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.7,
+    0.0
+   ],
+   "purpose": "toothed ring and radar bar, turns about the upright mast (y)",
+   "turns": "y",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "pinion",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.7,
+    -0.302
+   ],
+   "purpose": "wheel of the motor, turns about y, 3 times as fast and the other way",
+   "turns": "y",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -3
+  },
+  {
+   "name": "sweep",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.985,
+    0.23
+   ],
+   "purpose": "beam on the screen, turns about z",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "limit": [
+    -180,
+    180
+   ]
+  }
+ ],
+ "poses": {
+  "rest": {
+   "antenna": [
+    0,
+    0,
+    0
+   ],
+   "pinion": [
+    0,
+    0,
+    0
+   ],
+   "sweep": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open": {
+   "antenna": [
+    0.0,
+    -60.0,
+    0.0
+   ],
+   "pinion": [
+    0,
+    0,
+    0
+   ],
+   "sweep": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scale": 0.65
+}

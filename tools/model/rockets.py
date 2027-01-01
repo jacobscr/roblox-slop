@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent))
 import bpy
-from mathutils import Matrix, Vector, noise
+from mathutils import Euler, Matrix, Vector, noise
 
 import glider as g
 import kit as k
@@ -183,7 +183,7 @@ def nose_lamp(r, at, seed=0):
 
 def nose_face(y):
     """Dark end plate of the bow."""
-    return panel([Vector((p.x, y, p.z)) for p in section(y)], DARK, 0.1, 0, 0.05, 0.08, out=(0, -1, 0))
+    return panel([Vector((p.x, y, p.z)) for p in section(y)], DARK, 0.1, 0, 0.05, 0.3, out=(0, -1, 0))  # edge reaches in under the plates, no daylight
 
 
 def hatch(y, z, s, wide=1.1, high=0.92, color=STEEL):
@@ -348,7 +348,7 @@ def hopper():
     rng = random.Random(23)
     metal = [hull_core(HOPPER, HOPPER_WELL, 2)]
     low = {0: GUN}
-    metal += hull_plates(-3.82, -2.97, (0, 1, 2, 3), PAINT, rng, rim=0, colors=low) + nose_floor(-3.82, -2.97, rng)
+    metal += hull_plates(-3.82, -2.97, (0, 1, 2, 3), PAINT, rng, rim=0, colors=low) + nose_floor(-3.82, -2.97, rng) + [rib(-3.80, 0.14, 0.05)]
     metal += hull_plates(-2.83, -1.98, (0, 1, 2, 3), CREAM, rng, colors=low, amount=0.07)
     metal += hull_plates(-1.82, 1.79, (1, 2), CREAM, rng, cuts=2, amount=0.07, odd=5)
     metal += hull_plates(-1.82, 1.79, (0,), GUN, rng)
@@ -390,13 +390,17 @@ def hopper():
         metal.append(box((s * 1.04, TB, at.z - 0.3), (0.28, 0.34, 0.26), DARK, bevel=0))
         for e, z in ((1, 0.92), (-1, -0.95)):
             metal += [beam((s * 1.0, TB, z), (s * 1.95, TB, z), 0.15, DARK, bevel=0), box((s * 1.9, TB, 0.02 + e * 0.89), (0.42, 0.4, 0.14), GUN, bevel=0)]
-        face = Vector((s * 0.42, 0.86, 0.3)).normalized()
-        p = at + face * 0.84
-        if s > 0:  # pressure gauge with its line to the valve
-            metal += [rod(p - face * 0.06, p + face * 0.1, 0.19, DARK, 10), rod(p + face * 0.1, p + face * 0.115, 0.15, CREAM, 10), rod(p + face * 0.125 - Vector((0.05, 0, 0.04)), p + face * 0.125 + Vector((0.06, 0, 0.07)), 0.018, PAINT, 4)]
-            metal.append(tube([p + UP * 0.12, at + Vector((0.2, 0.6, 0.66)), at + Vector((0.08, 0.2, 0.92))], 0.035, STEEL, 4, 3))
-        else:
-            metal += [rod(p - face * 0.06, p + face * 0.045, 0.23, STEEL, 8), rivets([p + face * 0.045 + face.to_track_quat("Z", "Y") @ Vector((math.cos(q / 4 * TAU) * 0.15, math.sin(q / 4 * TAU) * 0.15, 0)) for q in range(4)], face, 0.035, DARK)]
+        if s > 0:  # small pressure gauge on the outside, with its line to the valve; the two tanks must not look like a pair of eyes
+            face = Vector((0.82, 0.5, 0.28)).normalized()
+            p = at + face * 0.84
+            metal += [rod(p - face * 0.06, p + face * 0.1, 0.16, DARK, 10), rod(p + face * 0.1, p + face * 0.115, 0.125, CREAM, 10), rod(p + face * 0.125 - UP * 0.04, p + face * 0.125 + Vector((-0.03, 0.03, 0.07)), 0.016, PAINT, 4)]
+            metal.append(tube([p + UP * 0.1, at + Vector((0.42, 0.34, 0.7)), at + Vector((0.08, 0.14, 0.92))], 0.035, STEEL, 4, 3))
+        else:  # a riveted repair sheet, high and crooked
+            face = Vector((-0.5, 0.62, 0.62)).normalized()
+            turn = face.to_track_quat("Z", "Y") @ Euler((0, 0, 0.16)).to_quaternion()
+            spot = lambda u, v, d: at + turn @ Vector((u, v, d))
+            metal.append(panel([spot(u, v, 0.85) for u, v in ((-0.34, -0.19), (0.34, -0.19), (0.34, 0.19), (-0.34, 0.19))], STEEL, 0.05, 0, 0.03, 0.12, out=face))
+            metal.append(rivets([spot(u, v, 0.9) for u in (-0.25, 0, 0.25) for v in (-0.11, 0.11)], face, 0.032, DARK))
         metal += put([lathe([(0.2, 0.8), (0.2, 0.96), (0.12, 0.98), (0.12, 1.1), (0, 1.1)], DARK, 8, [GUN, worn(GUN), DARK, DARK, DARK])], tuple(at))
         metal.append(tube([(at.x, 3.2, 1.05), (at.x, 3.05, 1.24), (s * 1.66, 2.6, 1.28), (s * 1.3, 2.2, 1.05), (s * 1.24, 1.9, 0.95)], 0.07, STEEL, 5, 3))
         metal.append(box((s * 1.24, 1.98, 0.95), (0.26, 0.14, 0.26), DARK, bevel=0))
@@ -518,7 +522,7 @@ def ranger():
     g.HULL = RANGER
     low = {0: GUN}
     metal = scout_hull(RANGER, 3, rng, 5)
-    metal += hull_plates(-7.4, -5.78, (0, 1, 2, 3), PAINT, rng, rim=0.1, colors=low) + nose_floor(-7.4, -5.78, rng)
+    metal += hull_plates(-7.4, -5.78, (0, 1, 2, 3), PAINT, rng, rim=0.1, colors=low) + nose_floor(-7.4, -5.78, rng) + [rib(-7.38, 0.14, 0.05)]
     metal += hull_plates(-5.62, -4.17, (0, 1, 2, 3), CREAM, rng, colors=low, amount=0.07) + hull_plates(-4.03, -2.55, (0, 1, 2, 3), CREAM, rng, colors=low, amount=0.07)
     metal += hull_plates(-5.62, -4.17, (7,), BELLY, rng) + hull_plates(-4.03, -2.55, (7,), BELLY, rng)
     metal += [rib(-5.7, 0.18, 0.15), rib(-4.1, 0.14, 0.13)] + plate_rivets(-5.62, -4.17, 3, count=4) + plate_rivets(-5.62, -4.17, 1, count=3) + plate_rivets(-4.03, -2.55, 2, count=3)
@@ -624,7 +628,10 @@ def cabin(i, rng):
     rows = {0: wide, 1: square, 2: three, 3: square, 4: wide, 5: square, 6: three, 7: wide}[i]
     for q, (y, long, off) in enumerate(rows):
         y *= -way
-        out += window((0.74 * f, y * f, off), Z, Y, X, 0.34 if rows is not square else 0.46, long * f)
+        if rows is wide:  # round the corner from the wide one: small and off the middle, so that the two never pair up
+            out += window((0.74 * f, 0.3 * way * f, 0.16), Z, Y, X, 0.24, 0.24 * f)
+        else:
+            out += window((0.74 * f, y * f, off), Z, Y, X, 0.34 if rows is not square else 0.46, long * f)
         for s in (-1, 1):
             if i in (4, 7) and s > 0:  # a small one instead, off the middle
                 out += window(((0.06 + 0.16 * way) * f, -0.3 * way * f, s * 0.74 * f), X, Y, Z * s, 0.2, 0.2)
@@ -649,13 +656,14 @@ def wheel(rng):
         out += put(put(cabin(i, rng), (R, 0, 0)), yaw=a)
         # ring tube to the next cabin: three straight lengths, flange in the middle
         pts = [Vector((math.cos(t) * R, math.sin(t) * R, 0)) for t in [math.radians(a + d) for d in (10.5, 18.5, 26.5, 34.5)]]
-        out += [rod(p, q, 0.24, STEEL if (i + j) % 5 else mix(STEEL, CREAM, 0.5), 8) for j, (p, q) in enumerate(zip(pts, pts[1:]))]
+        rings = [[p + p.normalized() * math.cos(q / 8 * TAU) * 0.24 + UP * math.sin(q / 8 * TAU) * 0.24 for q in range(8)] for p in pts]
+        out += [make(u + v, [(q, 8 + q, 8 + (q + 1) % 8, (q + 1) % 8) for q in range(8)], STEEL if (i + j) % 5 else mix(STEEL, CREAM, 0.5), name="Tube") for j, (u, v) in enumerate(zip(rings, rings[1:]))]
         t = math.radians(a + 22.5)
         d, along = Vector((math.cos(t) * R, math.sin(t) * R, 0)), Vector((-math.sin(t), math.cos(t), 0))
-        out.append(rod(d - along * 0.1, d + along * 0.1, 0.34, DARK, 10))
+        out.append(rod(d - along * 0.1, d + along * 0.1, 0.34, DARK, 8))
     for i in range(4):
         d = Vector((math.cos((i + 0.5) * math.pi / 2), math.sin((i + 0.5) * math.pi / 2), 0))
-        out += [rod(d * 1.4, d * (R - 0.45), 0.15, CREAM, 8), rod(d * 2.3, d * 2.56, 0.31, PAINT, 10), rod(d * (R - 0.75), d * (R - 0.48), 0.3, DARK, 10), rod(d * 1.5, d * 1.74, 0.3, DARK, 10)]
+        out += [rod(d * 1.4, d * (R - 0.45), 0.15, CREAM, 8), rod(d * 2.3, d * 2.56, 0.31, PAINT, 10), rod(d * (R - 0.75), d * (R - 0.48), 0.3, DARK, 8), rod(d * 1.5, d * 1.74, 0.3, DARK, 8)]
         out += [rod(d * 1.5 + UP * s * 0.5, d * 2.34 + UP * s * 0.2, 0.055, DARK, 5) for s in (-1, 1)]  # end inside the clamp
         if i % 2:  # lift cable or pipe along two of the spokes
             side = Vector((-d.y, d.x, 0)) * 0.2
@@ -709,7 +717,7 @@ def cruiser():
     g.HULL = CRUISER
     low = {0: GUN}
     metal = scout_hull(CRUISER, 3, rng, 1)
-    metal += hull_plates(-6.9, -6.08, (0, 1, 2, 3), PAINT, rng, rim=0, colors=low) + nose_floor(-6.9, -6.08, rng)
+    metal += hull_plates(-6.9, -6.08, (0, 1, 2, 3), PAINT, rng, rim=0, colors=low) + nose_floor(-6.9, -6.08, rng) + [rib(-6.88, 0.14, 0.05)]
     metal += hull_plates(-5.92, -4.58, (0, 1, 2, 3), CREAM, rng, colors=low, amount=0.07) + hull_plates(-4.42, -2.55, (0, 1, 2, 3), CREAM, rng, colors=low, amount=0.07)
     metal += hull_plates(-5.92, -4.58, (7,), BELLY, rng) + hull_plates(-4.42, -2.55, (7,), BELLY, rng)
     metal += [rib(-6.0, 0.16, 0.14), rib(-4.5, 0.18, 0.15)] + plate_rivets(-4.42, -2.55, 3, count=5) + plate_rivets(-5.92, -4.58, 3, count=4) + plate_rivets(-4.42, -2.55, 2, count=3)
@@ -742,13 +750,13 @@ def cruiser():
     for a in (30, 150, 270, 90, 210, 330):
         spine.append(beam(polar(a, 0.95, 6.72), polar(a, 1.98 if a in (90, 210, 330) else 1.4, 6.69), 0.13, GUN, 0.16, bevel=0))
     for i, a in enumerate((72, 108, 192, 228, 312, 348)):
-        c = (CREAM, STEEL, mix(STEEL, CREAM, 0.5), CREAM, STEEL, mix(STEEL, CREAM, 0.6))[i]
+        c = (CREAM, mix(STEEL, CREAM, 0.4), CREAM, CREAM, mix(STEEL, CREAM, 0.4), CREAM)[i]
         w = 15.5
         spine.append(panel([polar(a - w, 1.1), polar(a + w, 1.1), polar(a + w, 2.0), polar(a - w, 2.0)], tint(c, rng, 0.05), 0.07, 0, 0.03, 0.08, out=UP))
-        spine.append(rivets([polar(a + q, 1.86, 6.725) for q in (-11, 0, 11)] + [polar(a + q, 1.27, 6.725) for q in (-9, 9)], UP, 0.045, mix(STEEL, DARK, 0.5)))
+        spine.append(rivets([polar(a + q, 1.86, 6.725) for q in (-11, 11)] + [polar(a, 1.27, 6.725)], UP, 0.045, mix(STEEL, DARK, 0.5)))
     spine += [panel([polar(228 + q, t, 6.72) for q, t in ((-8, 1.38), (8, 1.38), (7, 1.76), (-7, 1.76))], GUN, 0.05, 0, 0.02, 0.05, out=UP), beam(polar(224, 1.57, 6.8), polar(232, 1.57, 6.8), 0.06, PAINT, bevel=0)]
-    spine.append(tube([polar(118, 1.15, 6.75), polar(112, 1.5, 6.84), polar(128, 1.8, 6.84), polar(139, 1.8, 6.9)], 0.055, RUBBER, 4, 3))
-    spine.append(tube([polar(300, 1.1, 6.78), polar(308, 1.55, 6.84), polar(348, 1.55, 6.84), polar(362, 1.5, 6.9)], 0.05, PAINT, 4, 3))
+    spine.append(tube([polar(118, 1.15, 6.75), polar(112, 1.5, 6.84), polar(128, 1.8, 6.84), polar(139, 1.8, 6.62)], 0.055, RUBBER, 4, 2))
+    spine.append(tube([polar(300, 1.1, 6.78), polar(308, 1.55, 6.84), polar(348, 1.55, 6.84), polar(356, 1.5, 6.66)], 0.05, PAINT, 4, 2))
     metal += stern(spine, (0, 0, z0))
     for s in (-1, 1):
         metal += [rod((s * 1.35, 2.95, -0.85), (s * 0.72, 3.56, 0.2), 0.11, STEEL, 6), rod((s * 1.95, 2.95, 0.35), (s * 1.3, 3.56, 0.85), 0.11, STEEL, 6)]

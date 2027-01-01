@@ -1,0 +1,262 @@
+{
+ "name": "pack_5",
+ "title": "Biosphere Pack",
+ "tier": 5,
+ "triangles": 8568,
+ "size": [
+  2.072,
+  2.942,
+  2.188
+ ],
+ "axes": "Roblox: up +Y, front -Z (to the wearer), origin = middle of the back plane of an R15 UpperTorso",
+ "glow_triangles": 827,
+ "seat": {
+  "part": "UpperTorso",
+  "offset": [
+   0,
+   0,
+   0.5
+  ],
+  "note": "pack CFrame = UpperTorso.CFrame * CFrame.new(0, 0, UpperTorso.Size.Z / 2); made for an UpperTorso of 2 x 1.6 x 1. R6: Torso.CFrame * CFrame.new(0, 0.2, 0.5)"
+ },
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "machine, glass houses, straps"
+  },
+  {
+   "name": "plants_main",
+   "parent": "root",
+   "joint": [
+    0.0,
+    -0.34,
+    0.64
+   ],
+   "purpose": "plants and lit buds of this house, sway (rz)",
+   "turns": "z",
+   "limit": [
+    -1.5,
+    1.5
+   ]
+  },
+  {
+   "name": "plants_left",
+   "parent": "root",
+   "joint": [
+    -0.685,
+    -0.47,
+    0.405
+   ],
+   "purpose": "plants and lit buds of this house, sway (rz)",
+   "turns": "z",
+   "limit": [
+    -3,
+    3
+   ]
+  },
+  {
+   "name": "plants_right",
+   "parent": "root",
+   "joint": [
+    0.685,
+    -0.47,
+    0.405
+   ],
+   "purpose": "plants and lit buds of this house, sway (rz)",
+   "turns": "z",
+   "limit": [
+    -3,
+    3
+   ]
+  },
+  {
+   "name": "spores_1",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.4,
+    0.7
+   ],
+   "purpose": "lit seeds, drift: move up and down by 0.05, each group at its own pace",
+   "drift": [
+    0,
+    0.05,
+    0
+   ]
+  },
+  {
+   "name": "spores_2",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.4,
+    0.7
+   ],
+   "purpose": "lit seeds, drift: move up and down by 0.05, each group at its own pace",
+   "drift": [
+    0,
+    0.05,
+    0
+   ]
+  },
+  {
+   "name": "spores_3",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.4,
+    0.7
+   ],
+   "purpose": "lit seeds, drift: move up and down by 0.05, each group at its own pace",
+   "drift": [
+    0,
+    0.05,
+    0
+   ]
+  },
+  {
+   "name": "fan",
+   "parent": "root",
+   "joint": [
+    -0.64,
+    -0.925,
+    0.935
+   ],
+   "purpose": "fan of the air plant (rz)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "needle",
+   "parent": "root",
+   "joint": [
+    0.855,
+    -0.87,
+    1.0
+   ],
+   "purpose": "hand of the gauge; fill of the pack: rz from 85 (empty) to -155 (full)",
+   "limit": [
+    -155,
+    85
+   ],
+   "hinge": "z"
+  },
+  {
+   "name": "crane",
+   "parent": "root",
+   "joint": [
+    -0.6,
+    0.68,
+    0.34
+   ],
+   "purpose": "mast of the loading crane (ry)",
+   "limit": [
+    -10,
+    60
+   ],
+   "hinge": "y"
+  },
+  {
+   "name": "arm",
+   "parent": "crane",
+   "joint": [
+    -0.6,
+    1.37,
+    0.34
+   ],
+   "purpose": "boom (rz)",
+   "limit": [
+    -15,
+    15
+   ],
+   "hinge": "z"
+  },
+  {
+   "name": "claw",
+   "parent": "arm",
+   "joint": [
+    -0.865,
+    1.68,
+    0.34
+   ],
+   "purpose": "rope and claw, hang from the end of the boom: turn back as far as the boom turned",
+   "limit": [
+    -15,
+    15
+   ],
+   "hinge": "z"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "claw": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open": {
+   "crane": [
+    0,
+    50,
+    0
+   ],
+   "arm": [
+    0,
+    0,
+    12
+   ],
+   "claw": [
+    0,
+    0,
+    -12
+   ]
+  }
+ },
+ "swing": {
+  "claw": [
+   9,
+   0,
+   7
+  ]
+ },
+ "room": {
+  "bag_x": [
+   -0.97,
+   0.97
+  ],
+  "bag_y": [
+   -0.985,
+   1.957
+  ],
+  "bag_z": [
+   0.018,
+   1.085
+  ],
+  "below_head_top_2.0": 0.043,
+  "above_hips_-1.0": 0.015,
+  "head": 0.1,
+  "arm_r15": [
+   0.03,
+   -60
+  ],
+  "arm_r6": [
+   0.03,
+   -70
+  ],
+  "leg_free_to": 35,
+  "strap_points_in_torso": 0,
+  "strap_beside_torso": 0.036,
+  "strap_to_head": 0.0
+ }
+}

@@ -1,0 +1,234 @@
+{
+ "name": "Gimbal Array",
+ "tier": 5,
+ "triangles": 9656,
+ "size": [
+  1.763,
+  3.614,
+  1.013
+ ],
+ "above_grip": 2.959,
+ "axes": "Roblox: up +Y, front -Z, screen looks to +Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "hand": "left",
+ "tip": [
+  0.0,
+  1.17,
+  0.0
+ ],
+ "glow_triangles": 2328,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "handle and box"
+  },
+  {
+   "name": "antenna",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.17,
+    0.0
+   ],
+   "purpose": "cradle with all rings, turns about the upright mast (y)",
+   "turns": "y",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "ring_big",
+   "parent": "antenna",
+   "joint": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "purpose": "big ring with its three dishes, nods in the cradle",
+   "turns": "axis",
+   "axis": [
+    0.9397,
+    0.342,
+    0.0
+   ],
+   "limit": [
+    -20,
+    20
+   ]
+  },
+  {
+   "name": "ring_mid",
+   "parent": "ring_big",
+   "joint": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "purpose": "orange ring, spins about its two pins in the big ring",
+   "turns": "axis",
+   "axis": [
+    -0.3746,
+    0.9272,
+    0.0
+   ],
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "ring_small",
+   "parent": "ring_mid",
+   "joint": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "purpose": "golden ring, spins about its two pins in the orange ring",
+   "turns": "axis",
+   "axis": [
+    -0.5708,
+    -0.2306,
+    0.788
+   ],
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "core",
+   "parent": "ring_small",
+   "joint": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "purpose": "core in its cage, spins about its two long pins",
+   "axis": [
+    -0.4211,
+    -0.7417,
+    -0.5221
+   ],
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "sweep",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.805,
+    0.25
+   ],
+   "purpose": "beam on the screen, turns about z",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "limit": [
+    -180,
+    180
+   ]
+  }
+ ],
+ "poses": {
+  "rest": {
+   "antenna": [
+    0,
+    0,
+    0
+   ],
+   "ring_big": [
+    0,
+    0,
+    0
+   ],
+   "ring_mid": [
+    0,
+    0,
+    0
+   ],
+   "ring_small": [
+    0,
+    0,
+    0
+   ],
+   "core": [
+    0,
+    0,
+    0
+   ],
+   "sweep": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open": {
+   "antenna": [
+    0.0,
+    -40.0,
+    0.0
+   ],
+   "ring_big": [
+    13.2,
+    4.7,
+    -0.5
+   ],
+   "ring_mid": [
+    -38.8,
+    57.2,
+    21.7
+   ],
+   "ring_small": [
+    -31.0,
+    -36.8,
+    56.4
+   ],
+   "core": [
+    -41.3,
+    -32.2,
+    -45.9
+   ],
+   "sweep": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scale": 0.67
+}

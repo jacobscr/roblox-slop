@@ -1161,6 +1161,16 @@ function FlightService.start()
 		addPrompt(instance)
 	end
 
+	-- The ship in the stand is solid for walkers only: a landing one must not come to rest on top of its box.
+	local world = Workspace:FindFirstChild("World")
+	for _, site in if world then world:GetChildren() else {} do
+		local stand = site:FindFirstChild("Rocket")
+		local box = stand and stand:FindFirstChild("Hitbox")
+		if box and box:IsA("BasePart") then
+			box.CollisionGroup = Flight.collisionGroup
+		end
+	end
+
 	Players.PlayerAdded:Connect(watchPlayer)
 	for _, player in Players:GetPlayers() do
 		watchPlayer(player)

@@ -225,7 +225,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 981** (841 in Gebrauch, 140 ersetzt)
+**Zähler: 1008** (868 in Gebrauch, 140 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -560,6 +560,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | hollow_stump_leaves | 102437992052375 |
 | hollow_stump_timber | 136804567218872 |
 | hollow_stump_wood | 121140436058343 |
+| hopper_ship_glass | 97830276028370 |
+| hopper_ship_glow | 121362299177450 |
+| hopper_ship_legs_metal | 90601384936302 |
+| hopper_ship_metal | 127123934730331 |
 | hopper_skin | 127389146704826 |
 | hummbo_glow_skin | 101035909797940 |
 | hummbo_skin | 140377921501987 |
@@ -722,6 +726,12 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | pack_1 | 111200582498255 |
 | pack_2 | 124374853521651 |
 | pack_2_glow | 122902993405882 |
+| pack_3 | 77483511988512 |
+| pack_3_glow | 117109034245218 |
+| pack_4 | 79179664205534 |
+| pack_4_glow | 102177909708008 |
+| pack_5 | 115113676938688 |
+| pack_5_glow | 122822162274320 |
 | paint_place_fabric | 101152003631040 |
 | paint_place_metal | 82274313627611 |
 | paint_place_wood | 85112151881275 |
@@ -758,6 +768,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | power_pole_metal | 135410707227691 |
 | power_pole_stone | 118169785985419 |
 | power_pole_wood | 103647462125787 |
+| ranger_ship_glass | 135800019812717 |
+| ranger_ship_glow | 106674517828302 |
+| ranger_ship_legs_metal | 124568104133127 |
+| ranger_ship_metal | 105005967140520 |
 | reed_bed_a_leaves | 127320886659930 |
 | reed_bed_b_leaves | 124708985069752 |
 | reed_bed_c_leaves | 81900110837233 |
@@ -780,6 +794,13 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | ring_inkcap_glow | 82093297709934 |
 | ring_parasol_flesh | 87436260712479 |
 | ring_parasol_glow | 125874813676009 |
+| ring_ship_dish_metal | 93476155049477 |
+| ring_ship_glass | 73813176540756 |
+| ring_ship_glow | 136480366153485 |
+| ring_ship_legs_metal | 79132099344378 |
+| ring_ship_metal | 122258874731575 |
+| ring_ship_wheel_glow | 102918687485078 |
+| ring_ship_wheel_metal | 100932568905313 |
 | ring_young_flesh | 112193674618098 |
 | ring_young_glow | 120028025079490 |
 | rock_bridge_fabric | 124497394670274 |
@@ -816,6 +837,12 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | scanner_1_glow | 138304268558173 |
 | scanner_2 | 98705434883854 |
 | scanner_2_glow | 132615242103993 |
+| scanner_3 | 108703845196413 |
+| scanner_3_glow | 71436431571327 |
+| scanner_4 | 91151523672491 |
+| scanner_4_glow | 96718137725568 |
+| scanner_5 | 105377162751106 |
+| scanner_5_glow | 109535354728350 |
 | scree_bed_a_leaves | 116629327152553 |
 | scree_bed_a_rock | 82697936824598 |
 | scree_bed_b_leaves | 117699258864303 |

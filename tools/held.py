@@ -56,7 +56,7 @@ def config() -> None:
     for name, rig in rigs():
         turns = {pose: "".join(f" {bone} = {lua(turn)}," for bone, turn in rig.get("poses", {}).get(pose, {}).items() if any(turn)) for pose in ("rest", "open")}
         axes = {"x": "V(1, 0, 0)", "y": "V(0, 1, 0)", "z": "V(0, 0, 1)"}
-        turning = "".join(f" {b['name']} = {{ axis = {axes[b['turns']]}, limit = {max(map(abs, b.get('limit', [180])))}, ratio = {b.get('ratio', 1)} }}," for b in rig["bones"] if b.get("turns"))
+        turning = "".join(f" {b['name']} = {{ axis = {lua(b['axis']) if b['turns'] == 'axis' else axes[b['turns']]}, limit = {max(map(abs, b.get('limit', [180])))}, ratio = {b.get('ratio', 1)} }}," for b in rig["bones"] if b.get("turns"))
         swing = "".join(f" {bone} = {lua(turn)}," for bone, turn in rig.get("swing", {}).items())
         lies = rig.get("ground")
         ground = f"\t\tground = {{ turn = {lua(lies['turn'])}, height = {lies['height']} }},\n" if lies else ""

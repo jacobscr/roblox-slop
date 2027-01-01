@@ -66,22 +66,19 @@ end
 -- The field lies free: nothing else stands on it, the ground is lower everywhere.
 Village.FIELD = { x = -52, y = 10.7, z = 10 }
 
-local function field(context: Context, parent: Instance, rocketLevel: number)
+local function field(context: Context, parent: Instance)
 	local at = Kit.at(context.origin + v3(Village.FIELD.x, Village.FIELD.y, Village.FIELD.z), 0)
 	local placed = Place.model(context, parent, "landing_deck", at, { lights = { { "lamp_1", 24, 0.9 }, { "lamp_3", 28, 1 }, { "lamp_4", 28, 1 } } })
 	placed.model.Name = "LandingDeck"
 	local stand = placed.anchor("stand_1")
 	Field.pad(context, context.container, "LandingPad", "LandingPad", stand, 10.5)
-	local own = stand * CFrame.Angles(0, math.rad(-60), 0)
+	-- Empty here: every client shows its own player's ship in it (RemoteRocketController), turned as the ship that takes off.
 	local rocket = Kit.model(context.container, "Rocket")
-	local hitbox = Kit.carrier(rocket, "Hitbox", own * CFrame.new(0, 6, 0), v3(6, 12, 6))
+	local hitbox = Kit.carrier(rocket, "Hitbox", stand * CFrame.new(0, 3.4, 0), v3(6, 6.8, 12))
 	hitbox.CanCollide = true
-	local promptPart = Kit.carrier(rocket, "PromptPart", own * CFrame.new(0, 4, -5))
+	local promptPart = Kit.carrier(rocket, "PromptPart", stand * CFrame.new(0, 4, 0))
 	Kit.prompt(promptPart, { name = "StarMap", action = "Star Map", object = "Rocket", distance = 12 })
-	local visual = Place.model(context, rocket, "rocket", own, {}).model
-	visual.Name = "Visual"
-	visual:SetAttribute("RocketLevel", rocketLevel)
-	Kit.setPivot(rocket, hitbox, own)
+	Kit.setPivot(rocket, hitbox, stand)
 end
 
 -- Kiosk and index ---------------------------------------------------------------
@@ -300,7 +297,7 @@ function Village.build(context: Context, parent: Instance, options: { rocketLeve
 	local folder = Kit.folder(parent, "Village")
 	elder(context, context.container)
 	tower(context, folder)
-	field(context, Kit.folder(folder, "Port"), options.rocketLevel or 0)
+	field(context, Kit.folder(folder, "Port"))
 	kiosk(context, context.container)
 	index(context, context.container)
 	market(context, folder)

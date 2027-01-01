@@ -6,7 +6,7 @@
 local V = Vector3.new
 
 export type Pose = { lift: Vector3, turns: { [string]: Vector3 }, moves: { [string]: Vector3 } }
-export type Beast = { height: number, rest: Pose, curious: Pose, shy: Pose, step: Pose, blink: { [string]: Vector3 } }
+export type Beast = { height: number, rest: Pose, curious: Pose, shy: Pose, step: Pose, blink: { [string]: Vector3 }, dim: number? }
 
 local Beasts: { [string]: Beast } = {
 	blibbo = {

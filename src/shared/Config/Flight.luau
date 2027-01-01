@@ -147,6 +147,7 @@ return Freeze.deep({
 	camera = {
 		back = 27,
 		up = 8.5,
+		tall = { [3] = { up = 4.5, back = 5, look = 1.5 } }, -- ships with something high behind the seat: seen from farther above
 		siteBack = 24,
 		landBack = 20,
 		landUp = 30,

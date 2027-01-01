@@ -1,0 +1,410 @@
+{
+ "ship": "ranger_ship",
+ "axes": "Roblox, relative to the middle of the physics box, nose -Z",
+ "ground": -3.4,
+ "SeatPoint": [
+  0.0,
+  1.1,
+  0.5
+ ],
+ "BeamMount": [
+  0.0,
+  -0.47,
+  -7.95
+ ],
+ "NoseLamp": [
+  0.0,
+  -0.47,
+  -7.8
+ ],
+ "Nozzles": [
+  {
+   "name": "NozzleRight",
+   "kind": "main",
+   "position": [
+    1.29,
+    0.05,
+    6.336
+   ],
+   "radius": 0.95,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "flames": [
+    {
+     "part": "outer",
+     "size": [
+      1.14,
+      1.14,
+      5.94
+     ],
+     "position": [
+      1.29,
+      0.05,
+      6.633
+     ]
+    },
+    {
+     "part": "core",
+     "size": [
+      0.64,
+      0.64,
+      3.96
+     ],
+     "position": [
+      1.29,
+      0.05,
+      6.633
+     ]
+    }
+   ]
+  },
+  {
+   "name": "NozzleLeft",
+   "kind": "main",
+   "position": [
+    -1.29,
+    0.05,
+    6.336
+   ],
+   "radius": 0.95,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "flames": [
+    {
+     "part": "outer",
+     "size": [
+      1.14,
+      1.14,
+      5.94
+     ],
+     "position": [
+      -1.29,
+      0.05,
+      6.633
+     ]
+    },
+    {
+     "part": "core",
+     "size": [
+      0.64,
+      0.64,
+      3.96
+     ],
+     "position": [
+      -1.29,
+      0.05,
+      6.633
+     ]
+    }
+   ]
+  },
+  {
+   "name": "NozzleTop",
+   "kind": "main",
+   "position": [
+    0.0,
+    1.5,
+    5.504
+   ],
+   "radius": 0.6,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "flames": [
+    {
+     "part": "outer",
+     "size": [
+      0.72,
+      0.72,
+      3.75
+     ],
+     "position": [
+      0.0,
+      1.5,
+      5.691
+     ]
+    },
+    {
+     "part": "core",
+     "size": [
+      0.41,
+      0.41,
+      2.5
+     ],
+     "position": [
+      0.0,
+      1.5,
+      5.691
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BoosterRight",
+   "kind": "booster",
+   "position": [
+    3.95,
+    1.78,
+    5.763
+   ],
+   "radius": 0.72,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "flames": [
+    {
+     "part": "outer",
+     "size": [
+      0.86,
+      0.86,
+      4.5
+     ],
+     "position": [
+      3.95,
+      1.78,
+      5.987
+     ]
+    },
+    {
+     "part": "core",
+     "size": [
+      0.49,
+      0.49,
+      3.0
+     ],
+     "position": [
+      3.95,
+      1.78,
+      5.987
+     ]
+    }
+   ]
+  },
+  {
+   "name": "BoosterLeft",
+   "kind": "booster",
+   "position": [
+    -3.95,
+    1.78,
+    5.763
+   ],
+   "radius": 0.72,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "flames": [
+    {
+     "part": "outer",
+     "size": [
+      0.86,
+      0.86,
+      4.5
+     ],
+     "position": [
+      -3.95,
+      1.78,
+      5.987
+     ]
+    },
+    {
+     "part": "core",
+     "size": [
+      0.49,
+      0.49,
+      3.0
+     ],
+     "position": [
+      -3.95,
+      1.78,
+      5.987
+     ]
+    }
+   ]
+  }
+ ],
+ "Lamps": [
+  {
+   "name": "Nose",
+   "position": [
+    0.0,
+    -0.47,
+    -7.8
+   ],
+   "direction": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "search"
+  },
+  {
+   "name": "WingLeftFront",
+   "position": [
+    -6.95,
+    0.34,
+    2.6
+   ],
+   "direction": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "position"
+  },
+  {
+   "name": "WingRightFront",
+   "position": [
+    6.95,
+    0.34,
+    2.6
+   ],
+   "direction": [
+    0,
+    0,
+    -1
+   ],
+   "kind": "position"
+  },
+  {
+   "name": "WingLeftRear",
+   "position": [
+    -6.95,
+    0.72,
+    5.56
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "kind": "position"
+  },
+  {
+   "name": "WingRightRear",
+   "position": [
+    6.95,
+    0.72,
+    5.56
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "kind": "position"
+  },
+  {
+   "name": "FinRear",
+   "position": [
+    0.0,
+    4.16,
+    5.97
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "kind": "position"
+  }
+ ],
+ "physicsBox": [
+  6,
+  5,
+  12
+ ],
+ "reach": {
+  "min": [
+   -7.1,
+   -3.4,
+   -9.22
+  ],
+  "max": [
+   7.1,
+   4.36,
+   6.34
+  ],
+  "size": [
+   14.2,
+   7.76,
+   15.56
+  ]
+ },
+ "beyondBox": {
+  "front": 3.22,
+  "back": 0.34,
+  "left": 4.1,
+  "right": 4.1,
+  "up": 1.86,
+  "down": 0.9
+ },
+ "spans": {
+  "ranger_ship_legs_metal": [
+   [
+    -3.19,
+    -3.4,
+    -4.69
+   ],
+   [
+    3.19,
+    -1.28,
+    3.29
+   ]
+  ],
+  "ranger_ship_glass": [
+   [
+    -1.97,
+    1.87,
+    -2.44
+   ],
+   [
+    1.97,
+    3.02,
+    -0.7
+   ]
+  ],
+  "ranger_ship_metal": [
+   [
+    -7.1,
+    -1.94,
+    -9.22
+   ],
+   [
+    7.1,
+    4.36,
+    6.34
+   ]
+  ],
+  "ranger_ship_glow": [
+   [
+    -7.05,
+    -0.78,
+    -7.66
+   ],
+   [
+    7.05,
+    4.26,
+    5.96
+   ]
+  ]
+ },
+ "triangles": {
+  "ranger_ship_legs_metal": 496,
+  "ranger_ship_glass": 36,
+  "ranger_ship_metal": 12656,
+  "ranger_ship_glow": 234,
+  "total": 13422
+ }
+}

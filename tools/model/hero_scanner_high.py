@@ -415,7 +415,7 @@ def one_leaf(k):
         outer, mid = s.r > 0.64, (s.r > 0.42) & (s.r <= 0.64)
         pane = A(MIRROR) * tone
         c = np.where(outer[:, None], A(tip, float), np.where(mid[:, None], pane, A(WHITE, float) * tone))
-        a = math.radians(360 * k / LEAVES)  # one reflection of the sky across the whole dish
+        a = math.radians(360 * k / LEAVES + 15)  # one reflection of the sky across the whole dish
         glint = (s.x * math.cos(a) - s.y * math.sin(a)) * -0.55 + (s.x * math.sin(a) + s.y * math.cos(a)) * 0.83
         c = lay(c, (0.90, 0.97, 1.0), inside * mid * np.maximum(0.7 * (1 - step(np.abs(glint - 0.10), 0.075, 0.080)), 0.6 * (1 - step(np.abs(glint + 0.045), 0.016, 0.020))))
         c = lay(c, A(MIRROR) * (0.62, 0.72, 0.78), 0.55 * inside * mid * step(0.47 - s.r, 0, 0.03))
@@ -440,7 +440,7 @@ def one_leaf(k):
 
 def leaf_turn(i, up, twist, lean=0):
     """Turn of leaf i about its hinge, in the axes of the dish."""
-    a = turn((0, 0, 360 * i / LEAVES))
+    a = turn((0, 0, 360 * i / LEAVES + 15))  # 15: a seam over each pin of the fork, no rib
     return a @ turn((0, -up, 0)) @ turn((twist, 0, 0)) @ turn((0, 0, lean)) @ a.T
 
 
@@ -517,7 +517,7 @@ def deep_dish():
     bones = [("root", None, (0, 0, 0), "handle, box and tanks"), ("antenna", "root", (0, 1.28, 0), "toothed ring, fork and dish, turns about the upright mast (y)"), ("dish", "antenna", (0, PIVOT, 0), "dish, tips in the fork about its two pins"), ("sweep", "root", (*eye, face), "beam on the screen, turns about z")]
     rest = {"antenna": [0, 0, 0], "dish": b.to_game(turn((0, YAW, 0)) @ turn((-STAND, 0, 0)) @ turn((0, -YAW, 0))), "sweep": [0, 0, 0]}
     for i in range(LEAVES):
-        r = turn((0, 0, 360 * i / LEAVES))
+        r = turn((0, 0, 360 * i / LEAVES + 15))
         out += on(f"leaf_{i + 1}", put(put(one_leaf(i), matrix=r), place((0, 0, 0)), matrix=D))
         bones.append((f"leaf_{i + 1}", "dish", tuple(place(r @ KNEE)), "leaf of the dish, turns in its hinge"))
         rest[f"leaf_{i + 1}"] = b.to_game(D @ leaf_turn(i, *FOLD) @ D.T)

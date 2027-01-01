@@ -1,0 +1,193 @@
+{
+ "name": "pack_3",
+ "title": "Porthole Pack",
+ "tier": 3,
+ "triangles": 6402,
+ "size": [
+  2.072,
+  3.02,
+  2.151
+ ],
+ "axes": "Roblox: up +Y, front -Z (to the wearer), origin = middle of the back plane of an R15 UpperTorso",
+ "glow_triangles": 272,
+ "seat": {
+  "part": "UpperTorso",
+  "offset": [
+   0,
+   0,
+   0.5
+  ],
+  "note": "pack CFrame = UpperTorso.CFrame * CFrame.new(0, 0, UpperTorso.Size.Z / 2); made for an UpperTorso of 2 x 1.6 x 1. R6: Torso.CFrame * CFrame.new(0, 0.2, 0.5)"
+ },
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "shell, bowl, tanks, straps"
+  },
+  {
+   "name": "hatch",
+   "parent": "root",
+   "joint": [
+    -0.72,
+    -0.15,
+    0.83
+   ],
+   "purpose": "round window on its hinge; opens with ry from 0 to -85 (further it would reach the arm)",
+   "limit": [
+    -85,
+    0
+   ],
+   "hinge": "y"
+  },
+  {
+   "name": "latch",
+   "parent": "root",
+   "joint": [
+    0.72,
+    -0.15,
+    0.855
+   ],
+   "purpose": "handle of the latch; turn it rz 0 to 90 before the window opens",
+   "limit": [
+    0,
+    90
+   ],
+   "hinge": "z"
+  },
+  {
+   "name": "plants",
+   "parent": "root",
+   "joint": [
+    0.05,
+    -0.42,
+    0.5
+   ],
+   "purpose": "upper half of the plants with the lit buds, sways (rz, rx up to 6)",
+   "turns": "z",
+   "limit": [
+    -4,
+    4
+   ]
+  },
+  {
+   "name": "needle",
+   "parent": "root",
+   "joint": [
+    -0.17,
+    0.92,
+    0.64
+   ],
+   "purpose": "hand of the gauge; fill of the pack: rz from 80 (empty) to -150 (full)",
+   "limit": [
+    -150,
+    80
+   ],
+   "hinge": "z"
+  },
+  {
+   "name": "antenna_1",
+   "parent": "root",
+   "joint": [
+    0.19,
+    0.92,
+    0.46
+   ],
+   "purpose": "antenna on its spring (rx, rz up to 12)"
+  },
+  {
+   "name": "antenna_2",
+   "parent": "antenna_1",
+   "joint": [
+    0.21,
+    1.4,
+    0.48
+   ],
+   "purpose": "upper half of the antenna (rx, rz up to 15)"
+  }
+ ],
+ "swing": {
+  "antenna_1": [
+   6,
+   0,
+   6
+  ],
+  "antenna_2": [
+   9,
+   0,
+   9
+  ]
+ },
+ "poses": {
+  "rest": {
+   "antenna_1": [
+    0,
+    0,
+    0
+   ],
+   "antenna_2": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open": {
+   "latch": [
+    0,
+    0,
+    90
+   ],
+   "hatch": [
+    0,
+    -80,
+    0
+   ]
+  }
+ },
+ "spots": {
+  "guest": {
+   "at": [
+    -0.06,
+    -0.37,
+    0.62
+   ],
+   "radius": 0.17,
+   "purpose": "free moss behind the window: here sits the last caught animal"
+  }
+ },
+ "room": {
+  "bag_x": [
+   -0.974,
+   0.974
+  ],
+  "bag_y": [
+   -0.97,
+   2.05
+  ],
+  "bag_z": [
+   0.022,
+   1.054
+  ],
+  "below_head_top_2.0": -0.05,
+  "above_hips_-1.0": 0.03,
+  "head": 0.054,
+  "arm_r15": [
+   0.026,
+   -80
+  ],
+  "arm_r6": [
+   0.026,
+   -90
+  ],
+  "leg_free_to": 40,
+  "strap_points_in_torso": 0,
+  "strap_beside_torso": 0.036,
+  "strap_to_head": 0.0
+ }
+}

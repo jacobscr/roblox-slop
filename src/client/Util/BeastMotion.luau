@@ -31,6 +31,8 @@ local SOFT: { { any } } = {
 	{ "^flap", 3, 1.4 }, { "^tube", 5, 1 }, { "^belly", 2, 1.6 }, { "^brush", 8, 1.9 }, { "^sac", 0, 0 }, { "^head", 3, 0.7 }, { "^chest", 1, 1.6 }, { "^body", 0.8, 1.6 },
 }
 
+local BLACK = Color3.new(0, 0, 0)
+
 type Joint = {
 	bones: { Bone }, -- the same bone in the skin and in the glowing part
 	root: boolean,
@@ -41,6 +43,7 @@ type Joint = {
 type Animal = {
 	model: Model, skin: BasePart, joints: { Joint }, gait: Gait, full: number, -- height it was modelled with
 	lifts: { rest: Vector3, curious: Vector3, shy: Vector3, step: Vector3 },
+	glows: { { part: BasePart, color: Color3 } }, dim: number, -- share of the glow that is left when it is shy
 	last: Vector3, seen: number, phase: number, speed: number, moving: number, curious: number, shy: number, blinkAt: number, shift: number,
 }
 
@@ -85,6 +88,11 @@ local function pose(animal: Animal, now: number, stepTime: number)
 		ahead, behind = animal.moving * 0.8, 0
 	end
 	local curious, shy = animal.curious * (1 - animal.moving * 0.5), animal.shy
+	if animal.dim < 1 then
+		for _, one in animal.glows do
+			one.part.Color = one.color:Lerp(BLACK, shy * (1 - animal.dim))
+		end
+	end
 	local still = if calm then 0.3 elseif mood == "warning" then 0 else 1
 	local closed = 0
 	if now >= animal.blinkAt then
@@ -204,7 +212,14 @@ function BeastMotion.adopt(model: Model)
 		joints[name] = joint
 		table.insert(list, joint)
 	end
+	local glows = {}
+	for _, part in model:GetChildren() do
+		if beast.dim and part:IsA("BasePart") and part.Name == "Glow" then
+			table.insert(glows, { part = part, color = part.Color })
+		end
+	end
 	local animal: Animal = {
+		glows = glows, dim = beast.dim or 1,
 		model = model, skin = skin, joints = list, gait = GAITS[id :: string] or WALK, full = skin.Size.Y / math.max(0.01, model:GetScale()),
 		lifts = { rest = beast.rest.lift, curious = beast.curious.lift, shy = beast.shy.lift, step = beast.step.lift },
 		last = model:GetPivot().Position, seen = 0, phase = math.random() * 6, speed = 0, moving = 0, curious = 0, shy = 0,

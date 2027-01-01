@@ -1,0 +1,211 @@
+{
+ "name": "pack_4",
+ "title": "Carousel Pack",
+ "tier": 4,
+ "triangles": 7971,
+ "size": [
+  2.072,
+  2.96,
+  2.366
+ ],
+ "axes": "Roblox: up +Y, front -Z (to the wearer), origin = middle of the back plane of an R15 UpperTorso",
+ "glow_triangles": 216,
+ "seat": {
+  "part": "UpperTorso",
+  "offset": [
+   0,
+   0,
+   0.5
+  ],
+  "note": "pack CFrame = UpperTorso.CFrame * CFrame.new(0, 0, UpperTorso.Size.Z / 2); made for an UpperTorso of 2 x 1.6 x 1. R6: Torso.CFrame * CFrame.new(0, 0.2, 0.5)"
+ },
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "back plate, base, motor, batteries, straps"
+  },
+  {
+   "name": "wheel",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.22,
+    0.62
+   ],
+   "purpose": "toothed ring with spokes and hub, turns slowly about the axle (rz)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "pod_1",
+   "parent": "wheel",
+   "joint": [
+    0.0,
+    0.92,
+    0.99
+   ],
+   "purpose": "cabin, hangs on its pin: must turn back as far as the wheel turned (rz = -wheel)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -1
+  },
+  {
+   "name": "pod_2",
+   "parent": "wheel",
+   "joint": [
+    -0.606,
+    0.57,
+    0.99
+   ],
+   "purpose": "cabin, hangs on its pin: must turn back as far as the wheel turned (rz = -wheel)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -1
+  },
+  {
+   "name": "pod_3",
+   "parent": "wheel",
+   "joint": [
+    -0.606,
+    -0.13,
+    0.99
+   ],
+   "purpose": "cabin, hangs on its pin: must turn back as far as the wheel turned (rz = -wheel)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -1
+  },
+  {
+   "name": "pod_4",
+   "parent": "wheel",
+   "joint": [
+    0.0,
+    -0.48,
+    0.99
+   ],
+   "purpose": "cabin, hangs on its pin: must turn back as far as the wheel turned (rz = -wheel)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -1
+  },
+  {
+   "name": "pod_5",
+   "parent": "wheel",
+   "joint": [
+    0.606,
+    -0.13,
+    0.99
+   ],
+   "purpose": "cabin, hangs on its pin: must turn back as far as the wheel turned (rz = -wheel)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -1
+  },
+  {
+   "name": "pod_6",
+   "parent": "wheel",
+   "joint": [
+    0.606,
+    0.57,
+    0.99
+   ],
+   "purpose": "cabin, hangs on its pin: must turn back as far as the wheel turned (rz = -wheel)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -1
+  },
+  {
+   "name": "pinion",
+   "parent": "root",
+   "joint": [
+    0.684,
+    -0.396,
+    0.6
+   ],
+   "purpose": "little wheel of the motor, 6 times as fast as the wheel and the other way (rz)",
+   "turns": "z",
+   "limit": [
+    -180,
+    180
+   ],
+   "ratio": -6
+  },
+  {
+   "name": "cups",
+   "parent": "root",
+   "joint": [
+    -0.33,
+    1.73,
+    0.38
+   ],
+   "purpose": "wind meter, turns about its mast (ry), faster when the wearer runs",
+   "turns": "y",
+   "limit": [
+    -180,
+    180
+   ]
+  }
+ ],
+ "poses": {
+  "rest": {},
+  "open": {}
+ },
+ "swing": {},
+ "room": {
+  "bag_x": [
+   -0.93,
+   0.93
+  ],
+  "bag_y": [
+   -0.97,
+   1.99
+  ],
+  "bag_z": [
+   0.022,
+   1.267
+  ],
+  "below_head_top_2.0": 0.01,
+  "above_hips_-1.0": 0.03,
+  "head": 0.071,
+  "arm_r15": [
+   0.07,
+   -35
+  ],
+  "arm_r6": [
+   0.07,
+   -45
+  ],
+  "leg_free_to": 35,
+  "strap_points_in_torso": 0,
+  "strap_beside_torso": 0.036,
+  "strap_to_head": 0.0
+ }
+}

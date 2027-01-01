@@ -3649,6 +3649,50 @@
   ],
   "uri": "rbxassetid://121140436058343&version=1"
  },
+ "hopper_ship_glass": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glass",
+  "pivot": [
+   -0.0005,
+   -1.9905,
+   1.304
+  ],
+  "uri": "rbxassetid://97830276028370&version=1"
+ },
+ "hopper_ship_glow": {
+  "color": "eee0c7",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0205,
+   -0.475,
+   -0.587
+  ],
+  "uri": "rbxassetid://121362299177450&version=1"
+ },
+ "hopper_ship_legs_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.109,
+   2.036,
+   0.3
+  ],
+  "uri": "rbxassetid://90601384936302&version=1"
+ },
+ "hopper_ship_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.2675,
+   -0.88,
+   -0.963
+  ],
+  "uri": "rbxassetid://127123934730331&version=1"
+ },
  "hopper_skin": {
   "pivot": [
    0,
@@ -5435,6 +5479,75 @@
   ],
   "uri": "rbxassetid://122902993405882&version=1"
  },
+ "pack_3": {
+  "color": "60625b",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.34,
+   0.0213
+  ],
+  "texture": "rbxassetid://118484206629084&version=1",
+  "uri": "rbxassetid://77483511988512&version=1"
+ },
+ "pack_3_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.0406,
+   -0.0224,
+   -0.72
+  ],
+  "uri": "rbxassetid://117109034245218&version=1"
+ },
+ "pack_4": {
+  "color": "686558",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.31,
+   -0.0842
+  ],
+  "texture": "rbxassetid://103752691057439&version=1",
+  "uri": "rbxassetid://79179664205534&version=1"
+ },
+ "pack_4_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -0.5296,
+   -1.08
+  ],
+  "uri": "rbxassetid://102177909708008&version=1"
+ },
+ "pack_5": {
+  "color": "778666",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.286,
+   0.0092
+  ],
+  "texture": "rbxassetid://72351634268418&version=1",
+  "uri": "rbxassetid://115113676938688&version=1"
+ },
+ "pack_5_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -0.2463,
+   -0.6024
+  ],
+  "uri": "rbxassetid://122822162274320&version=1"
+ },
  "paint_place_fabric": {
   "color": "ffffff",
   "double": true,
@@ -5832,6 +5945,50 @@
   ],
   "uri": "rbxassetid://103647462125787&version=1"
  },
+ "ranger_ship_glass": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glass",
+  "pivot": [
+   0.0005,
+   -2.441,
+   1.575
+  ],
+  "uri": "rbxassetid://135800019812717&version=1"
+ },
+ "ranger_ship_glow": {
+  "color": "f5ddc3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.738,
+   0.85
+  ],
+  "uri": "rbxassetid://106674517828302&version=1"
+ },
+ "ranger_ship_legs_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   2.342,
+   0.7
+  ],
+  "uri": "rbxassetid://124568104133127&version=1"
+ },
+ "ranger_ship_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -1.2085,
+   1.442
+  ],
+  "uri": "rbxassetid://105005967140520&version=1"
+ },
  "reed_bed_a_leaves": {
   "color": "ffffff",
   "double": true,
@@ -6073,6 +6230,83 @@
    0.218
   ],
   "uri": "rbxassetid://125874813676009&version=1"
+ },
+ "ring_ship_dish_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -2.6305,
+   -4.2955,
+   -2.2105
+  ],
+  "uri": "rbxassetid://93476155049477&version=1"
+ },
+ "ring_ship_glass": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glass",
+  "pivot": [
+   0.0005,
+   -2.441,
+   1.575
+  ],
+  "uri": "rbxassetid://73813176540756&version=1"
+ },
+ "ring_ship_glow": {
+  "color": "f3dec5",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.4325,
+   -0.8325
+  ],
+  "uri": "rbxassetid://136480366153485&version=1"
+ },
+ "ring_ship_legs_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   2.342,
+   0.85
+  ],
+  "uri": "rbxassetid://79132099344378&version=1"
+ },
+ "ring_ship_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -1.034,
+   -1.354
+  ],
+  "uri": "rbxassetid://122258874731575&version=1"
+ },
+ "ring_ship_wheel_glow": {
+  "color": "fbe1c3",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.4,
+   -4.9
+  ],
+  "uri": "rbxassetid://102918687485078&version=1"
+ },
+ "ring_ship_wheel_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -1.4,
+   -4.9
+  ],
+  "uri": "rbxassetid://100932568905313&version=1"
  },
  "ring_young_flesh": {
   "color": "ffffff",
@@ -6472,6 +6706,75 @@
    -0.1909
   ],
   "uri": "rbxassetid://132615242103993&version=1"
+ },
+ "scanner_3": {
+  "color": "655d58",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0633,
+   -0.8856,
+   -0.0281
+  ],
+  "texture": "rbxassetid://125150013374805&version=1",
+  "uri": "rbxassetid://108703845196413&version=1"
+ },
+ "scanner_3_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0997,
+   -1.437,
+   -0.3018
+  ],
+  "uri": "rbxassetid://71436431571327&version=1"
+ },
+ "scanner_4": {
+  "color": "635d59",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.1072,
+   -1.0484,
+   -0.2281
+  ],
+  "texture": "rbxassetid://114442449390703&version=1",
+  "uri": "rbxassetid://91151523672491&version=1"
+ },
+ "scanner_4_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.0073,
+   -1.5552,
+   -0.2821
+  ],
+  "uri": "rbxassetid://96718137725568&version=1"
+ },
+ "scanner_5": {
+  "color": "655b4f",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.1518,
+   0
+  ],
+  "texture": "rbxassetid://115591294895361&version=1",
+  "uri": "rbxassetid://105377162751106&version=1"
+ },
+ "scanner_5_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0726,
+   -1.2169,
+   -0.003
+  ],
+  "uri": "rbxassetid://109535354728350&version=1"
  },
  "scree_bed_a_leaves": {
   "color": "ffffff",

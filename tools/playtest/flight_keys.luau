@@ -24,7 +24,7 @@ local function hull() return workspace.StarPalsFlights["Rocket_" .. me.UserId].H
 
 -- Logs a flight with real keys (tools/flight_keys.py presses them): time, speed, height, heading, nose, camera against the ship.
 local RunService = game:GetService("RunService")
-check("K1 board", getIn("grey_1"))
+check("K1 board", getIn(if pad("grey_1") then "grey_1" else "LandingPad"))
 RS:SetAttribute("FlightKeysReady", true)
 local cam, last, worst, frame, gaps = workspace.CurrentCamera, nil, 0, 0, {}
 local began, nextLog, where = os.clock(), 0, hull().Position
