@@ -30,7 +30,7 @@ export type AlienDef = {
 	site: string,
 	spots: { string },
 	habitats: { [string]: number }?, -- habitat id -> share of its tier there: 1 = at home, less = a neighbour that visits
-	onlyAt: "trace"?, -- in a habitat only where the cover moves (Services/TraceService); the special places do not care
+	onlyAt: "trace"?, -- in a habitat only where the cover moves (Services/GroundService); the special places do not care
 	valueFactor: number,
 	night: boolean?,
 	weatherOnly: boolean?,
@@ -77,6 +77,9 @@ export type Ground = {
 }
 -- Where a treat thrown in some direction lands.
 export type GroundAim = { ground: Ground, point: Vector3, inside: boolean, trace: string? }
+
+-- What the server found out about a lure in a ground. Goes to the rules and signals of CatchService.
+export type GroundPlace = { ground: Ground, point: Vector3, trace: string? }
 
 -- A place where the cover moves. Same for every player of the site.
 export type Trace = { id: string, ground: string, habitat: string, position: Vector3, endsAt: number, left: number }

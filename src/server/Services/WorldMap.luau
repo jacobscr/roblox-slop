@@ -9,6 +9,9 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
 local SpaceZones = require(Shared.Config.SpaceZones)
+local GroundScan = require(Shared.GroundScan)
+local Grounds = require(Shared.Config.Grounds)
+local GroundMap = require(Shared.Logic.GroundMap)
 local SpaceRules = require(Shared.Logic.SpaceRules)
 local Types = require(Shared.Types)
 
@@ -120,6 +123,52 @@ function WorldMap.isAtSpot(player: Player, spotId: string): boolean
 	local offset = root.Position - zone.Position
 	local flat = Vector2.new(offset.X, offset.Z).Magnitude
 	return flat <= zoneRadius(zone) + Economy.catch.spotSlack and math.abs(offset.Y) <= Economy.catch.spotHeight
+end
+
+-- The large catch grounds of a site (tag CatchGround). Read once, and again when a tagged part comes or goes.
+local grounds: { [string]: { Types.Ground } } = {}
+
+function WorldMap.grounds(siteId: string): { Types.Ground }
+	local known = grounds[siteId]
+	if known then
+		return known
+	end
+	local folder = WorldMap.siteFolder(siteId)
+	if folder == nil then
+		return {} -- not built yet, so nothing to remember
+	end
+	local list, problems = GroundScan.site(folder)
+	for _, problem in problems do
+		warn("[StarPals] WorldMap: " .. problem)
+	end
+	grounds[siteId] = list
+	return list
+end
+
+local function forgetGrounds()
+	table.clear(grounds)
+end
+CollectionService:GetInstanceAddedSignal(Grounds.tag):Connect(forgetGrounds)
+CollectionService:GetInstanceRemovedSignal(Grounds.tag):Connect(forgetGrounds)
+
+-- The ground this player's treat lands in when it is thrown towards `look`. The position is the server's own, so it lies a
+-- little behind what the player sees; `reachSlack` makes up for it.
+function WorldMap.groundAt(player: Player, siteId: string, look: Vector3, traces: { Types.Trace }?): Types.GroundAim?
+	local root = WorldMap.root(player)
+	if root == nil then
+		return nil
+	end
+	return GroundMap.aim(WorldMap.grounds(siteId), root.Position, look, Grounds.reach + Grounds.reachSlack, traces)
+end
+
+-- Is the player's living character in or next to some ground?
+function WorldMap.isAtGround(player: Player, siteId: string, distance: number): boolean
+	local root = WorldMap.root(player)
+	if root == nil then
+		return false
+	end
+	local ground, away = GroundMap.nearest(WorldMap.grounds(siteId), root.Position)
+	return ground ~= nil and away <= distance and GroundMap.gap(ground, root.Position.Y) <= Grounds.height
 end
 
 -- Is the player's living character next to a kiosk of this site? Small robots (KioskKind = "bot") only buy

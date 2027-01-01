@@ -1,5 +1,5 @@
 --!strict
--- Where the cover moves. Pure rules for Services/TraceService.
+-- Where the cover moves. Pure rules for Services/GroundService.
 
 local Types = require(script.Parent.Parent.Types)
 local Grounds = require(script.Parent.Parent.Config.Grounds)
@@ -25,12 +25,18 @@ end
 
 -- A point well inside the ground, away from other traces; nil if the dice do not find one.
 function Traces.point(rng: Random, ground: Types.Ground, others: { Types.Trace }): Vector2?
+	local near: { Types.Trace } = {}
+	for _, other in others do
+		if GroundMap.gap(ground, other.position.Y) <= Grounds.height then -- a cave does not care about the meadow above it
+			table.insert(near, other)
+		end
+	end
 	for try = 1, RULE.tries do
 		local x = rng:NextNumber(ground.low.X, ground.high.X)
 		local z = rng:NextNumber(ground.low.Y, ground.high.Y)
 		-- a narrow ground may have no point with the full margin
 		local margin = RULE.margin * (1 - (try - 1) / RULE.tries)
-		if GroundMap.depth(ground, x, z) >= margin and clearOf(Vector2.new(x, z), others) then
+		if GroundMap.depth(ground, x, z) >= margin and clearOf(Vector2.new(x, z), near) then
 			return Vector2.new(x, z)
 		end
 	end

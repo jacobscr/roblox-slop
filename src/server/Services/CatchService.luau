@@ -12,6 +12,7 @@ local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Aliens = require(Shared.Config.Aliens)
 local Economy = require(Shared.Config.Economy)
+local Grounds = require(Shared.Config.Grounds)
 local Sites = require(Shared.Config.Sites)
 local CatchSim = require(Shared.Logic.CatchSim)
 local Index = require(Shared.Logic.Index)
@@ -32,7 +33,8 @@ local SWEEP_TIME = 5
 type OpenCatch = {
 	token: string,
 	profile: Types.Profile,
-	spot: string,
+	spot: string, -- in a ground the id of its habitat
+	place: Types.GroundPlace?, -- only in a ground
 	plan: Types.Plan,
 	startedAt: number, -- os.clock
 	lureTime: number,
@@ -50,6 +52,7 @@ export type CaughtInfo = {
 	caught: Types.CaughtAlien,
 	rarity: Types.RarityId,
 	spot: string,
+	place: Types.GroundPlace?,
 	night: boolean,
 	perfect: boolean,
 	quick: boolean,
@@ -59,7 +62,7 @@ export type CaughtInfo = {
 
 local CatchService = {}
 
-local begun: Signal.Signal<Player, string> = Signal.new() -- spot id
+local begun: Signal.Signal<Player, string, Types.GroundPlace?> = Signal.new() -- spot id, place in a ground
 local caughtSignal: Signal.Signal<Player, CaughtInfo> = Signal.new()
 -- reason: "fled" (played and lost), "missed" (never held, or Back), "expired", "cancelled"
 local lost: Signal.Signal<Player, string> = Signal.new()
@@ -74,10 +77,13 @@ local open: { [Player]: OpenCatch } = {}
 local nextPeekAt: { [Player]: number } = {}
 local forced: { [Player]: { alien: string, size: Types.SizeId?, shiny: boolean?, variant: boolean? } } = {}
 
--- Rules of other services for single spots (sightings, hidden spots). None of these functions may yield.
+-- Rules of other services for spots and grounds (sightings, hidden spots, traces). None of these functions may yield.
+-- `place` is only there in a ground; spotId is its habitat then.
 export type SpotRule = {
-	allow: ((player: Player, spotId: string) -> string?)?, -- an error code refuses the lure
-	luck: ((player: Player, spotId: string) -> number)?, -- added to the luck as source "hidden"
+	allow: ((player: Player, spotId: string, place: Types.GroundPlace?) -> string?)?, -- an error code refuses the lure
+	luck: ((player: Player, spotId: string, place: Types.GroundPlace?) -> number)?, -- added to the luck as `source`
+	source: ("hidden" | "trace" | "fresh")?, -- nil = "hidden"
+	lure: ((player: Player, spotId: string, place: Types.GroundPlace?) -> number)?, -- the waiting time is multiplied by this
 	odds: ((player: Player, spotId: string, base: Types.OddsTable) -> Types.OddsTable?)?, -- nil = unchanged
 	-- last word on what was drawn; not asked for the very first catch of a player
 	settle: ((
@@ -100,6 +106,13 @@ local placeCheck: ((player: Player, spotId: string) -> boolean?)? = nil
 
 function CatchService.setPlaceCheck(check: (player: Player, spotId: string) -> boolean?)
 	placeCheck = check
+end
+
+-- Where the cover moves on a site right now; a throw that passes close by goes there (GroundMap.aim).
+local tracesOf: ((siteId: string) -> { Types.Trace })? = nil
+
+function CatchService.setTraces(list: (siteId: string) -> { Types.Trace })
+	tracesOf = list
 end
 
 -- Studio tests only: decides what the player's next lure brings.
@@ -164,12 +177,28 @@ local function treatFor(player: Player, profile: Types.Profile): string?
 	return nil
 end
 
-local function begin(player: Player, spotId: unknown): any
-	if type(spotId) ~= "string" then
+-- { x, z } from the client as a direction, or nil. Only the direction comes from there, never the place.
+local function direction(look: unknown): Vector3?
+	if type(look) ~= "table" then
+		return nil
+	end
+	local x, z = (look :: any)[1], (look :: any)[2]
+	if type(x) ~= "number" or type(z) ~= "number" or x ~= x or z ~= z then
+		return nil
+	end
+	local way = Vector3.new(math.clamp(x, -1, 1), 0, math.clamp(z, -1, 1))
+	return if way.Magnitude > 0.01 then way.Unit else nil
+end
+
+-- wanted = id of a single place, or Grounds.word with a direction.
+local function begin(player: Player, wanted: unknown, look: unknown): any
+	if type(wanted) ~= "string" then
 		return { ok = false, error = "invalid" }
 	end
-	local spot = Sites.spots.byId[spotId]
-	if spot == nil then
+	local way = if wanted == Grounds.word then direction(look) else nil
+	local spot = Sites.spots.byId[wanted]
+	-- A habitat can not be asked for by name: which one it is depends on where the player stands.
+	if way == nil and (spot == nil or spot.kind == "ground") then
 		return { ok = false, error = "invalid" }
 	end
 	local profile = ProfileOps.get(player)
@@ -187,20 +216,36 @@ local function begin(player: Player, spotId: unknown): any
 		-- The token lets a client that lost track close the old catch with Finish(token, {}).
 		return { ok = false, error = "busy", token = current.token }
 	end
-	local placed = if placeCheck then placeCheck(player, spotId) else nil
-	if placed == nil then
-		placed = profile.site == spot.site and WorldMap.isAtSpot(player, spotId)
+	local place: Types.GroundPlace? = nil
+	if way then
+		-- Nobody throws out of a ship: any answer but nil means that the player is flying one.
+		local aim = if placeCheck and placeCheck(player, Grounds.word) ~= nil
+			then nil
+			else WorldMap.groundAt(player, profile.site, way, if tracesOf then tracesOf(profile.site) else nil)
+		if aim == nil then
+			return { ok = false, error = "noGround" }
+		end
+		place = { ground = aim.ground, point = aim.point, trace = aim.trace }
+		spot = Sites.spots.byId[aim.ground.habitat]
+	else
+		local placed = if placeCheck then placeCheck(player, wanted) else nil
+		if placed == nil then
+			placed = profile.site == spot.site and WorldMap.isAtSpot(player, wanted)
+		end
+		if not placed then
+			return { ok = false, error = "far" }
+		end
 	end
-	if not placed then
-		return { ok = false, error = "far" }
-	end
-	local spotLuck = 0
+	local spotId = spot.id
+	local ruleLuck = { hidden = 0, trace = 0, fresh = 0 }
+	local lureMult = 1
 	for _, rule in rules do
-		local refused = if rule.allow then rule.allow(player, spotId) else nil
+		local refused = if rule.allow then rule.allow(player, spotId, place) else nil
 		if refused then
 			return { ok = false, error = refused }
 		end
-		spotLuck += if rule.luck then rule.luck(player, spotId) else 0
+		ruleLuck[rule.source or "hidden"] += if rule.luck then rule.luck(player, spotId, place) else 0
+		lureMult *= if rule.lure then rule.lure(player, spotId, place) else 1
 	end
 	if InventoryService.isFull(profile) then
 		return { ok = false, error = "full" }
@@ -216,9 +261,22 @@ local function begin(player: Player, spotId: unknown): any
 	local stats = Stats.withFleeStreak(Stats.of(profile.gear, treat), profile.fleeStreak)
 	local conditions = ConditionService.getContext(spot.site)
 	local luck = Luck.total(
-		Luck.sources(stats, conditions.weather, buddyNear(player), Index.completedSites(profile.claimed), spotLuck)
+		Luck.sources(
+			stats,
+			conditions.weather,
+			buddyNear(player),
+			Index.completedSites(profile.claimed),
+			ruleLuck.hidden,
+			ruleLuck.trace,
+			ruleLuck.fresh
+		)
 	)
-	local ctx: Types.CatchContext = { luck = luck, night = conditions.night, weather = conditions.weather }
+	local ctx: Types.CatchContext = {
+		luck = luck,
+		night = conditions.night,
+		weather = conditions.weather,
+		trace = place ~= nil and place.trace ~= nil,
+	}
 
 	local alienId: string, size: Types.SizeId, shiny: boolean, variant: boolean
 	if isFirst then
@@ -235,15 +293,17 @@ local function begin(player: Player, spotId: unknown): any
 			end
 		end
 	end
-	local wanted = forced[player]
-	if wanted then
+	local fixed = forced[player]
+	if fixed then
 		forced[player] = nil
-		alienId, size = wanted.alien, wanted.size or size
-		shiny, variant = wanted.shiny == true, wanted.variant == true
+		alienId, size = fixed.alien, fixed.size or size
+		shiny, variant = fixed.shiny == true, fixed.variant == true
 	end
 	local alien = Aliens.byId[alienId]
 	local plan = CatchSim.plan(rng:NextInteger(1, MAX_SEED), alien.rarity, stats)
-	local lureTime = CatchSim.lureTime(rng, stats, isFirst) + math.max(0, (nextPeekAt[player] or 0) - now)
+	-- The stretch against rerolls is added after the rules, so no rule can shorten it.
+	local lureTime = math.max(CatchSim.lureTime(rng, stats, isFirst) * lureMult, Economy.catch.lureFloor)
+		+ math.max(0, (nextPeekAt[player] or 0) - now)
 
 	local entry = profile.index[alienId]
 	local quick = entry ~= nil
@@ -255,6 +315,7 @@ local function begin(player: Player, spotId: unknown): any
 		token = token,
 		profile = profile,
 		spot = spotId,
+		place = place,
 		plan = plan,
 		startedAt = now,
 		lureTime = lureTime,
@@ -276,7 +337,7 @@ local function begin(player: Player, spotId: unknown): any
 		profile.treats[treat] -= 1
 		ProfileOps.changed(player, "treats")
 	end
-	begun:Fire(player, spotId)
+	begun:Fire(player, spotId, place)
 	return {
 		ok = true,
 		token = token,
@@ -286,6 +347,11 @@ local function begin(player: Player, spotId: unknown): any
 		quick = quick,
 		isNew = entry == nil,
 		treat = treat,
+		spot = spotId,
+		ground = if place then place.ground.id else nil,
+		point = if place then place.point else nil,
+		trace = if place then place.trace else nil,
+		fresh = ruleLuck.fresh > 0,
 	}
 end
 
@@ -339,6 +405,7 @@ local function succeed(player: Player, current: OpenCatch, perfect: boolean, qui
 		caught = caught,
 		rarity = current.plan.rarity,
 		spot = current.spot,
+		place = current.place,
 		night = current.night,
 		perfect = perfect,
 		quick = quick,

@@ -32,6 +32,8 @@ return Freeze.deep({
 	tag = "CatchGround",
 	attributes = { ground = "GroundId", habitat = "HabitatId", outline = "Outline" },
 
+	word = "ground", -- sent to Catch.Begin instead of a spot id: "wherever this direction leads"
+
 	reach = 30, -- from the player to where the treat lands
 	reachSlack = 4, -- the server sees the player a little later than the player does
 	ahead = 14, -- thrown this far when standing inside
@@ -53,7 +55,6 @@ return Freeze.deep({
 		perGrounds = 4, -- one trace for so many grounds, within min and max
 		duration = 120,
 		catches = 3, -- by all players together
-		closeGrace = 60, -- a catch that began at a trace keeps what it began with; only to clean up
 		luck = 0.20,
 		lure = 0.5, -- share of the normal waiting time
 		margin = 4, -- from the edge of the ground
