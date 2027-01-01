@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from server_plan import CLEAN, HELPERS, PROFILE
+from server_plan import CLEAN, HELPERS, PROFILE, warnings
 from sync import ROOT, Studio, push
 
 PLAY = ROOT / "tools" / "playtest"
@@ -82,6 +82,7 @@ def main() -> None:
             finally:
                 done.set()
                 camera.join()
+        warnings(studio)  # prints FAIL for errors of our own scripts
         print(str(studio.call("get_console_output", {"studio_id": studio.studio_id}))[-3500:])
     finally:
         studio.call("start_stop_play", {"is_start": False, "studio_id": studio.studio_id})

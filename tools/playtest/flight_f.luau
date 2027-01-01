@@ -58,7 +58,7 @@ check("F10 below the clouds", waitState("SiteFlight", 25))
 
 local landing = os.clock()
 flight("press", "autoLand")
-check("F11 landed", waitState("OnFoot", 45), { state = flight("getState"), seconds = os.clock() - landing })
+check("F11 landed", waitState("OnFoot", 45) and os.clock() - landing < 20, { -- after 28 s the ship is only carried home state = flight("getState"), seconds = os.clock() - landing })
 check("F12 saved", debug("get").landed.pompom_meadow == true)
 check("F13 controls back", game:GetService("GuiService").TouchControlsEnabled and workspace.CurrentCamera.CameraType == Enum.CameraType.Custom)
 return table.concat(lines, '\n')

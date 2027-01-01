@@ -25,15 +25,15 @@ Caves.LIST = {
 	},
 	{
 		id = "SporeCave", model = "cave_spore", x = -220, z = -18, floor = 16, glow = rgb(184, 166, 214), seed = 8,
-		lamps = { { 36, 1.6, rgb(194, 186, 206) }, { 20, 1.1, rgb(176, 162, 214) }, { 30, 1.1, rgb(226, 186, 142) } },
+		lamps = { { 34, 1.5, rgb(208, 204, 210) }, { 16, 1.1, rgb(176, 162, 214) }, { 30, 1.2, rgb(236, 200, 160) } },
 	},
 	{
 		id = "RootCellar", model = "cave_root", x = 16, z = -66, floor = -26, glow = rgb(214, 178, 122), seed = 15,
-		lamps = { { 30, 1.6, rgb(255, 196, 124) }, { 24, 1.1, rgb(168, 190, 186) }, { 20, 1.1, rgb(236, 180, 116) } },
+		lamps = { { 28, 1.5, rgb(255, 214, 168) }, { 26, 1.2, rgb(168, 192, 200) }, { 20, 0.9, rgb(236, 204, 168) } },
 	},
 	{
 		id = "MoleRun", model = "cave_mole", x = 28, z = 216, floor = -7, glow = rgb(226, 166, 96), seed = 16,
-		lamps = { { 26, 1.6, rgb(240, 172, 96) }, { 18, 1.1, rgb(228, 156, 92) }, { 22, 1.1, rgb(206, 190, 168) } },
+		lamps = { { 22, 1.1, rgb(246, 206, 156) }, { 18, 0.9, rgb(232, 190, 146) }, { 26, 1.2, rgb(188, 200, 204) } },
 	},
 	{
 		id = "BlueGrotto", model = "cave_blue", x = 244, z = -20, floor = -49, glow = rgb(140, 184, 214), seed = 23,
@@ -81,7 +81,8 @@ function Caves.build(context: Context, parent: Instance)
 		CollectionService:AddTag(lining.model, "SP_Cave") -- DistanceController hides it from above
 		for piece, part in lining.pieces do
 			if piece == "glass" and cave.id == "MoleRun" then
-				part.Transparency, part.Color = 0.05, rgb(158, 196, 160) -- old resin, not lava
+				part.Material, part.Reflectance = Enum.Material.SmoothPlastic, 0.04 -- as glass it glows like lava beside a lamp
+				part.Transparency, part.Color = 0, rgb(176, 172, 168)
 			elseif piece == "glow" and cave.id == "RootCellar" then
 				part.Color = rgb(255, 204, 196) -- a flame, not a lemon
 			end

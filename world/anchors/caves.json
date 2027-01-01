@@ -6,8 +6,9 @@
    "glow": 120,
    "water": 75,
    "sinter": 986,
-   "leaves": 243,
-   "flesh": 480
+   "leaves": 168,
+   "flesh": 480,
+   "floor": 1442
   },
   "materials": {
    "stone": "Slate",
@@ -15,7 +16,8 @@
    "water": "SmoothPlastic",
    "sinter": "Sandstone",
    "leaves": "SmoothPlastic",
-   "flesh": "SmoothPlastic"
+   "flesh": "SmoothPlastic",
+   "floor": "Slate"
   },
   "anchors": {
    "lamp_1": {
@@ -234,18 +236,20 @@
  "cave_spore": {
   "size": [57.8, 35.1, 54.2],
   "triangles": {
-   "stone": 8485,
+   "stone": 8613,
    "glow": 258,
-   "flesh": 1494,
-   "glass": 414,
-   "leaves": 30
+   "flesh": 1740,
+   "glass": 522,
+   "leaves": 30,
+   "floor": 1439
   },
   "materials": {
    "stone": "Slate",
    "glow": "Neon",
    "flesh": "SmoothPlastic",
    "glass": "Glass",
-   "leaves": "SmoothPlastic"
+   "leaves": "SmoothPlastic",
+   "floor": "Slate"
   },
   "anchors": {
    "lamp_1": {
@@ -492,16 +496,18 @@
   "triangles": {
    "stone": 7349,
    "metal": 124,
-   "wood": 1784,
+   "wood": 2236,
    "sinter": 343,
-   "glow": 24
+   "glow": 24,
+   "floor": 1432
   },
   "materials": {
    "stone": "Slate",
    "metal": "Metal",
    "wood": "Wood",
    "sinter": "Sandstone",
-   "glow": "Neon"
+   "glow": "Neon",
+   "floor": "Slate"
   },
   "anchors": {
    "lamp_1": {
@@ -764,17 +770,19 @@
   "size": [37.2, 20.9, 29.7],
   "triangles": {
    "stone": 7386,
-   "glass": 2104,
-   "glow": 126,
+   "glass": 2295,
+   "glow": 78,
    "wood": 230,
-   "metal": 40
+   "metal": 40,
+   "floor": 1193
   },
   "materials": {
    "stone": "Slate",
    "glass": "Glass",
    "glow": "Neon",
    "wood": "Wood",
-   "metal": "Metal"
+   "metal": "Metal",
+   "floor": "Slate"
   },
   "anchors": {
    "lamp_1": {
@@ -984,13 +992,15 @@
    "stone": 7927,
    "glow": 306,
    "flesh": 897,
-   "leaves": 330
+   "leaves": 330,
+   "floor": 1436
   },
   "materials": {
    "stone": "Slate",
    "glow": "Neon",
    "flesh": "SmoothPlastic",
-   "leaves": "SmoothPlastic"
+   "leaves": "SmoothPlastic",
+   "floor": "Slate"
   },
   "anchors": {
    "lamp_1": {

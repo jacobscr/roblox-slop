@@ -20,6 +20,7 @@ local InputController = require(script.Parent.Parent.Controllers.InputController
 local SpotController = require(script.Parent.Parent.Controllers.SpotController)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
+local SignRoom = require(script.Parent.SignRoom)
 
 local PILL = UDim.new(0.5, 0)
 local MIDDLE = Vector2.new(0.5, 0.5)
@@ -392,7 +393,7 @@ function FlightHud.start()
 	end
 
 	local atBorder: { Vector2 } = {} -- places taken in this frame
-	local function drawSign(item: Sign, mark: FlightController.Mark, from: Vector3, isTarget: boolean)
+	local function drawSign(item: Sign, index: number, mark: FlightController.Mark, from: Vector3, isTarget: boolean)
 		local camera = Workspace.CurrentCamera
 		if camera == nil then
 			item.root.Visible = false
@@ -434,7 +435,9 @@ function FlightHud.start()
 			elseif mark.kind == "pad" then PAD_COLOR
 			else GATE_COLOR
 		item.dot.BackgroundColor3 = color
-		item.name.Visible = not isOut or mark.kind == "gate"
+		local hasRoom = SignRoom.take(`flight{index}`, x, y, index, Kit.getScale())
+		item.name.Visible = hasRoom and (not isOut or mark.kind == "gate")
+		item.distance.Visible = hasRoom
 		local site = Sites.byId[mark.siteId]
 		local label = if mark.kind == "gate" and site then site.name else Strings.get("flight.pad")
 		if mark.locked then
@@ -482,9 +485,10 @@ function FlightHud.start()
 		for index, item in signs do
 			local mark = list[index]
 			if mark then
-				drawSign(item, mark, from, mark == target)
+				drawSign(item, index, mark, from, mark == target)
 			else
 				item.root.Visible = false
+				SignRoom.leave(`flight{index}`)
 			end
 		end
 	end
@@ -574,6 +578,9 @@ function FlightHud.start()
 		boost.release()
 		brake.release()
 		gui.Enabled, padGui.Enabled, signGui.Enabled = false, false, false
+		for index in signs do
+			SignRoom.leave(`flight{index}`)
+		end
 		sign.Visible = false
 	end
 

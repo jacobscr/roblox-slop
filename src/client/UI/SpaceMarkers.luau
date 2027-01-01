@@ -17,6 +17,7 @@ local State = require(script.Parent.Parent.State)
 local CatchView = require(script.Parent.CatchView)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
+local SignRoom = require(script.Parent.SignRoom)
 local Thumb = require(script.Parent.Thumb)
 
 local MAX, MAX_SMALL = 4, 3
@@ -177,6 +178,7 @@ function SpaceMarkers.start()
 			local mark = list[index]
 			if mark == nil then
 				sign.root.Visible = false
+				SignRoom.leave(`mark{index}`)
 				continue
 			end
 			dress(sign, mark)
@@ -204,7 +206,9 @@ function SpaceMarkers.start()
 			end
 			sign.root.Position = UDim2.fromOffset(point.X, point.Y)
 			sign.root.Visible = true
-			sign.name.Visible = not isOut
+			local hasRoom = SignRoom.take(`mark{index}`, point.X, point.Y, 10 + index, scale)
+			sign.name.Visible = not isOut and hasRoom
+			sign.distance.Visible = hasRoom
 			local distance = math.floor((mark.position - hull.Position).Magnitude / 10 + 0.5) * 10
 			local text = Strings.get("flight.distance", { distance = distance })
 			if sign.distance.Text ~= text then
@@ -226,6 +230,9 @@ function SpaceMarkers.start()
 		elseif not wanted and frame then
 			frame:Disconnect()
 			frame = nil
+			for index in signs do
+				SignRoom.leave(`mark{index}`)
+			end
 		end
 	end
 	SpaceController.marksChanged:Connect(function()

@@ -154,7 +154,7 @@ Plan.VILLAGE_PATHS = {
 	{ name = "PadArm", width = 8, points = { v2(0, 72), v2(-24, 62), v2(-42, 37) } },
 	{ name = "PondArm", width = 8, points = { v2(12, 4), v2(27, -9), v2(41, -16) } },
 	{ name = "BookArm", width = 6, stones = true, points = { v2(24, 59), v2(36, 63), v2(54, 52) } },
-	{ name = "NookArm", width = 6, stones = true, points = { v2(12, -4), v2(-20, -22), v2(-57, -42) } },
+	{ name = "NookArm", width = 6, stones = true, points = { v2(12, -4), v2(-20, -22), v2(-47, -36) } },
 	{ name = "SouthGate", width = 10, points = { v2(0, 78), v2(2, 128) } },
 	{ name = "EastGate", width = 8, points = { v2(12, 4), v2(44, 8), v2(72, 4), v2(103, 0) } },
 	{ name = "KioskGate", width = 8, points = { v2(48, 62), v2(80, 78), v2(98, 80) } },

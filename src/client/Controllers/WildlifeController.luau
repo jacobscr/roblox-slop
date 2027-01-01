@@ -25,6 +25,7 @@ local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local AudioController = require(script.Parent.AudioController)
+local GroundCoverController = require(script.Parent.GroundCoverController)
 local SpotController = require(script.Parent.SpotController)
 
 local N = Wildlife.numbers

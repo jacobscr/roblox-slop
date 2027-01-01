@@ -9,6 +9,7 @@ Blender (x, y, z) = (middle X - X, Z - middle Z, Y - floor); kit.export turns th
 import json
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -97,6 +98,8 @@ class Cave:
             x, z, r, high = plan["launch"]
             self.start = (*self.at(x, 0, z)[:2], r, high)
         self.rest = self._rest()
+        self.rings = []  # (x, y, radius): things that stand on the floor and get stones round their foot
+        self._floor()
 
     def at(self, x, y, z):
         return V((self.middle[0] - x, z - self.middle[2], y - self.floor))
@@ -152,6 +155,28 @@ class Cave:
             weight = np.where(sure, 1.0, np.minimum(w, 1) * 0.9)
         self.sure = sure
         return filled.astype(np.float32)
+
+    def _floor(self):
+        """Height of the ground from the rays that met it, on a grid of half studs."""
+        p = (np.array(self.eye, np.float32) + self.rays() * self.far[..., None])[self.far > 0]
+        out = np.hypot(p[:, 0] / self.half[0], p[:, 1] / self.half[1])
+        p = p[(p[:, 2] < 1.7) & (out < 0.93)]
+        nx, ny = int(self.half[0] * 4) + 9, int(self.half[1] * 4) + 9
+        x, y = (np.arange(nx) - nx // 2) * 0.5, (np.arange(ny) - ny // 2) * 0.5
+        rows = []
+        for v in x:
+            d = (p[None, :, 0] - v) ** 2 + (p[None, :, 1] - y[:, None]) ** 2
+            w = 1 / (d + 0.25) ** 2
+            rows.append((w * p[None, :, 2]).sum(1) / w.sum(1))
+        self.ground_map = np.array(rows, np.float32)
+
+    def ground(self, x, y):
+        m = self.ground_map
+        i, j = np.clip(np.asarray(x) * 2 + m.shape[0] // 2, 0, m.shape[0] - 1.001), np.clip(np.asarray(y) * 2 + m.shape[1] // 2, 0, m.shape[1] - 1.001)
+        a, b = np.floor(i).astype(int), np.floor(j).astype(int)
+        u, v = i - a, j - b
+        out = (m[a, b] * (1 - v) + m[a, b + 1] * v) * (1 - u) + (m[a + 1, b] * (1 - v) + m[a + 1, b + 1] * v) * u
+        return float(out) if np.ndim(out) == 0 else out.astype(np.float32)
 
     def gap(self, p):
         """Terrain without the floor: below 0 in the air. Also how far outside the hall a point is, and the local floor."""
@@ -359,13 +384,16 @@ def dripstones(c, tree):
         out.append(stone(p, long, r, c.seed * 11 + i, True, 8 if long > 3 else 6, 6 if long > 3 else 4, tree))
         if stand:
             high = min(long * 0.75 + 0.8, 5.0)
-            out.append(stone(V((x, y, -0.1)), high, r * 1.15, c.seed * 13 + i, False, 8, 6))
+            melts = c.name == "spore"  # the other four keep the stone that is uploaded; their floor piece covers the feet
+            out.append(stone(V((x, y, c.ground(x, y) if melts else -0.1)), high, r * 1.15, c.seed * 13 + i, False, 8, 6, None, melts))
+            c.rings.append((x, y, r * 1.9))
             a = max((i / 12 * TAU for i in range(12)), key=lambda a: c.off_way(x + math.cos(a) * 2, y + math.sin(a) * 2))  # on the side away from the way
-            out.append(stone(V((x + math.cos(a) * r * 2.3, y + math.sin(a) * r * 2.3, -0.1)), high * 0.45, r * 0.75, c.seed * 17 + i, False, 6, 4))
+            out.append(stone(V((x + math.cos(a) * r * 2.3, y + math.sin(a) * r * 2.3, c.ground(x + math.cos(a) * r * 2.3, y + math.sin(a) * r * 2.3) if melts else -0.1)), high * 0.45, r * 0.75, c.seed * 17 + i, False, 6, 4, None, melts))
+            c.rings.append((x + math.cos(a) * r * 2.3, y + math.sin(a) * r * 2.3, r * 1.3))
     return out
 
 
-def stone(at, long, r, seed, down, sides, rows, tree=None):
+def stone(at, long, r, seed, down, sides, rows, tree=None, skirt=False):
     """Flowstone cone. Hanging: a broad collar, then slim with a fine tip. Standing: a stack of worn rings with a blunt top."""
     rng = random.Random(seed)
     sign, phase, lobes = -1 if down else 1, rng.uniform(0, TAU), rng.choice((3, 4))
@@ -383,17 +411,22 @@ def stone(at, long, r, seed, down, sides, rows, tree=None):
             w *= 1 + (0.1 if i % 2 else -0.06) * (1 - s)
         else:
             w = 1.0 - 0.72 * s + 0.22 * max(1 - s / 0.2, 0) ** 2 + (0.2 if t < 0 else 0)
-            w *= rng.uniform(1.1, 1.2) if i % 2 else rng.uniform(0.82, 0.92)
+            own = rng.uniform(1.1, 1.2) if i % 2 else rng.uniform(0.82, 0.92)
+            if skirt:
+                own = (own + 2) / 3
+            w *= own
+            if skirt and i < 4:  # from the third ring down it only gets wider: 0.25 over the ground, then under it
+                w = (2.3, 1.7, 1.38, 1.12)[i]
         ring, paint = [], []
         for q in range(sides):
             a = q / sides * TAU
             f = 1 + 0.15 * math.cos(lobes * a + phase + s * 1.5) + rng.uniform(-0.05, 0.05)
-            e = at + lean * s * s + V((math.cos(a) * r * w * f, math.sin(a) * r * w * f, sign * long * t + 0.12 * r * math.sin(a * 2 + i)))
+            e = at + lean * s * s + V((math.cos(a) * r * w * f, math.sin(a) * r * w * f, (sign * long * t if not skirt or i > 2 else (-0.95, 0.0, 0.6)[i]) + 0.12 * r * math.sin(a * 2 + i) * (not skirt or i > 1)))
             if tree and i < 2:  # the collar lies on the roof wherever that is
                 roof, _ = qf.hit(tree, (e.x, e.y, at.z - 2.5), UP, 6)
                 e.z = at.z + min(max((roof.z if roof else at.z) - at.z, -0.9), 1.3) + (0.35 if i == 0 else -0.12)
             ring.append(e)
-            c = mix(base, WORN, min(s * 1.05 + (0.15 if i % 2 else 0) * (s > 0), 0.85))
+            c = mix(mix(base, GAP, 0.45 if skirt and i < 2 else 0), WORN, min(s * (0.75 if skirt else 1.05) + (0.15 if i % 2 else 0) * (s > 0), 0.85))
             paint.append(mix(c, GAP, 0.5 * max(0, -math.cos(lobes * a + phase + s * 1.5)) * (1 - s)))
         rings.append(ring)
         tones.append(paint)
@@ -427,6 +460,49 @@ def settle(ob, clay, field):
     bm.to_mesh(ob.data)
     bm.free()
     print("SETTLE", moved, "moves", len(stray), "stray", count, "needles")
+
+
+def lump(at, size, seed, corners=8, tone=1.0, turn=None, lie=UP):
+    """Broken stone from few corners: hull of points on a squared ball. 2 x corners - 4 triangles."""
+    rng = random.Random(seed)
+    spin = rng.uniform(0, TAU) if turn is None else turn
+    lean = min(size[2] / max(size[:2]) * 1.2, 1)  # plates lie flat
+    tilt = UP.rotation_difference(V(lie)).to_matrix() @ Matrix.Rotation(spin, 3, "Z") @ Matrix.Rotation(rng.uniform(-0.22, 0.22) * lean, 3, "X") @ Matrix.Rotation(rng.uniform(-0.22, 0.22) * lean, 3, "Y")
+    bm = bmesh.new()
+    for i in range(corners):
+        z = 1 - 2 * (i + 0.5) / corners
+        a = i * 2.399963 + rng.uniform(-0.4, 0.4)
+        q = V((math.cos(a) * math.sqrt(1 - z * z), math.sin(a) * math.sqrt(1 - z * z), z))
+        q = q / max(abs(x) for x in q) * 0.62 + q * 0.36
+        bm.verts.new(V(at) + tilt @ V([x * e / 2 * rng.uniform(0.85, 1.1) for x, e in zip(q, size)]))
+    bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.normal_update()
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    ob = k._object("Lump", bm, SIDE)
+    low, high = min(v.co.z for v in ob.data.vertices), max(v.co.z for v in ob.data.vertices)
+    k._paint(ob, [mix(mix(GAP, SIDE, 0.75), TOP, (v.co.z - low) / max(high - low, 0.01)) if tone == 1.0 else tuple(x * tone for x in mix(mix(GAP, SIDE, 0.75), TOP, (v.co.z - low) / max(high - low, 0.01))) for v in ob.data.vertices])
+    return ob
+
+
+def sockets(c, tree):
+    """Spore cave: stones round the crystals in the wall, so that they grow out of a pocket."""
+    c.pockets, out = [], []
+    if c.name != "spore":
+        return out
+    for n, (a, z) in enumerate(((math.radians(-62), 8.5), (math.radians(-118), 12.0))):
+        p, d = wall(c, tree, a, z)
+        flat = V((-d.y, d.x, 0))
+        c.pockets.append((p, d))
+        side = -1 if n else 1
+        for i, (u, up, size) in enumerate(((0.2, -1.5, (3.8, 2.6, 1.7)), (-1.75, -0.2, (1.7, 2.3, 2.9)), (1.85, 0.1, (1.5, 2.1, 2.2)), (-0.6, 1.9, (3.0, 2.2, 1.5)))):
+            at, _ = wall(c, tree, a + side * u / 24, z + up)  # broken blocks of the bed: a broad one below, a lintel above
+            out.append(lump(at.lerp(p + flat * side * u + UP * up, 0.5) + d * 0.25, size, 700 + n * 20 + i, 10, 1.0, a + math.pi / 2 + 0.2 * math.sin(i * 2.3)))
+            geo.paint(out[-1], lambda q, m, ob=out[-1]: geo.blend(np.array([x.color[:3] for x in ob.data.color_attributes["Col"].data]), *violet_tone(c, q, m)))
+    return out
 
 
 def lifted(ob, least=0.44):
@@ -481,7 +557,7 @@ def lining(c):
 
     geo.paint(ob, fn)
     c.tree = k._tree_of(ob)
-    ob = k.keep([ob] + dripstones(c, c.tree), "Rock")
+    ob = k.keep([ob] + dripstones(c, c.tree) + sockets(c, c.tree), "Rock")
     for layer in [a.name for a in ob.data.attributes if a.name == "edge"]:
         ob.data.attributes.remove(ob.data.attributes[layer])
     return lifted(k.finish(ob, shade=0.3, shade_color=(0.5, 0.48, 0.52), light=0.05, ground=0.0, reach=4, mottled=0.05, smooth_angle=34))
@@ -492,6 +568,7 @@ def lining(c):
 SHADE = (0.45, 0.42, 0.5)
 TEAL, AMBER, VIOLET, BLUE = rgb(110, 176, 168), rgb(226, 160, 84), rgb(164, 150, 196), rgb(112, 160, 208)  # the only colours that glow
 HONEY, RESIN_DEEP, RESIN_PALE = rgb(172, 104, 46), rgb(88, 48, 30), rgb(214, 160, 92)
+RESIN_RIM, RESIN = rgb(120, 72, 26), rgb(196, 128, 48)  # old resin: dark where it is thin over rock, warm where it is thick, never a pale seam
 BONE, OCHRE = qf.BONE, qf.OCHRE
 
 
@@ -578,7 +655,7 @@ def shroom_group(c, tree, flesh, glow, angle, seed, count, big, color, light):
         p = foot + flat * (0 if i == 0 else rng.uniform(-1, 1) * big * 1.5) - d * (0 if i == 0 else rng.uniform(0.2, 1.4))
         if c.off_way(p.x, p.y) < 5.0 + s:
             continue
-        shroom(flesh, glow, (p.x, p.y, 0), s * 3.1, s, (-d.x * 0.14 + rng.uniform(-0.1, 0.1), -d.y * 0.14 + rng.uniform(-0.1, 0.1)), seed + i, color, light, 9 if s > 0.7 else 7)
+        shroom(flesh, glow, (p.x, p.y, c.ground(p.x, p.y) + 0.05 if c.name == "spore" else 0), s * 3.1, s, (-d.x * 0.14 + rng.uniform(-0.1, 0.1), -d.y * 0.14 + rng.uniform(-0.1, 0.1)), seed + i, color, light, 9 if s > 0.7 else 7)
 
 
 def crystal(at, way, long, r, color, tip):
@@ -602,9 +679,9 @@ def crystals(at, way, seed, count, long, glow, light=VIOLET):
         off = (a * math.cos(t) + way.cross(a) * math.sin(t)) * (0 if i == 0 else 1)
         high = long * (1 if i == 0 else rng.uniform(0.35, 0.75))
         aim = (way + off * rng.uniform(0.35, 0.7)).normalized()
-        color = mix(rgb(120, 110, 142), rgb(150, 140, 162), rng.random())
+        color = mix(rgb(88, 78, 112), rgb(112, 102, 130), rng.random())
         p = V(at) + off * long * 0.14
-        out += crystal(p, aim, high, high * 0.1 + 0.1, color, rgb(198, 190, 214))
+        out += crystal(p, aim, high, high * 0.1 + 0.1, color, rgb(146, 134, 172))
         if i < 2:
             bead(glow, p + aim * (high + 0.04), 0.09, light, 1.3)
     return out
@@ -673,12 +750,6 @@ def glow_detail(c, tree):
     parts = mat(SINTER, o.recolor([a for a, _ in bowls], lambda p, q: mix(q, rgb(112, 106, 104), 0.5)) + [crust(c, tree, angle, 0.34, lambda u: -0.8 + 2.2 * abs(u) ** 3, lambda u: 12.6 - 5.5 * abs(u - 0.2) ** 1.5 + 0.8 * math.sin(u * 7), 13, 15, thick, tone)]) + mat(WATER, spread_out(o.recolor([b for _, b in bowls], lambda p, q: mix(q, rgb(58, 92, 96), 0.45))))
     x, y, r, *_ = c.chimney
     rng = random.Random(7)
-    for i in range(15):  # roots and green where the daylight enters, outside the flight of the launcher
-        a = i / 15 * TAU + rng.uniform(-0.1, 0.1)
-        d = fl.polar(a)
-        p = roof_at(tree, x + d.x * (r + 1.9), y + d.y * (r + 1.9), 11)
-        long = rng.uniform(1.2, 3.4)
-        leaves.strip([p + UP * 0.6, p - UP * long * 0.35 + d * 0.3, p - UP * long * 0.7 + d * 0.15, p - UP * long + d * 0.4], fl.polar(a + 1.2), rng.uniform(0.16, 0.34), (fl.C["bark"], fl.C["moss"], fl.C["olive"]), -d + UP * 0.3)
     for a, s in ((angle + 0.3, 1.5), (angle - 0.45, 1.6)):
         p, d = wall(c, tree, a, 3.2 if a > angle else 2.2)
         qf.fern_at(leaves, p, -d, s, rng, 4)
@@ -736,15 +807,28 @@ def spore_detail(c, tree):
     bm.to_mesh(cap.data)
     bm.free()
     parts += mat(FLESH, cap)
-    for z, turn, size in ((4.6, 2.0, 2.3), (6.2, 1.2, 1.5), (11.2, 2.5, 1.9)):  # shelves on the stem
-        i = next(i for i, q in enumerate(path) if q[2] > z)
-        f = (z - path[i - 1][2]) / (path[i][2] - path[i - 1][2])
-        at = V(path[i - 1][:3]).lerp(V(path[i][:3]), f)
-        d = fl.polar(turn)
-        s = V((-d.y, d.x, 0))
-        arc = [at + (d * math.cos(q) + s * math.sin(q)) * (1.5 + size * max(math.cos(q), 0) ** 0.5) + UP * 0.05 * math.sin(q * 5) for q in np.linspace(-1.5, 1.5, 8)]
-        flesh.patch([at + d * 1.1 + UP * 0.55, *arc], [(0, j + 1, j + 2) for j in range(7)], [old] + [pale if j % 2 else skin for j in range(8)], UP + d * 0.3)
-        flesh.patch([at + d * 1.0 - UP * 0.6, *arc], [(0, j + 1, j + 2) for j in range(7)], [old] + [pale] * 8, -UP)
+    bark = k._tree_of(trunk)
+    for z, turn, size in ((4.4, 2.2, 1.9), (5.9, 1.0, 1.3), (7.3, 2.6, 1.5), (11.0, 1.7, 1.25)):  # half brackets on the outside of the stem
+        f = next(i for i, q in enumerate(path) if q[2] > z)
+        t = (z - path[f - 1][2]) / (path[f][2] - path[f - 1][2])
+        axis, rows, tones = V(path[f - 1][:3]).lerp(V(path[f][:3]), t), [], []
+        for j, (reach, lift) in enumerate(((-0.35, 0.5), (0.45, 0.42), (0.85, 0.2), (1.0, -0.04), (0.8, -0.2), (0.35, -0.42), (-0.35, -0.8))):
+            row, paint = [], []
+            for i in range(7):
+                q = (-1 + i / 3) * 0.62
+                e = fl.polar(turn + q)
+                at = axis + UP * lift * size
+                on, _ = qf.hit(bark, at + e * 8, -e)
+                on = on if on else at + e * 1.8
+                round_ = math.sqrt(max(1 - (i / 3 - 1) ** 2, 0)) if 0 < j < 6 else 1
+                row.append(on + e * (reach * size * round_ - 0.12) + UP * 0.05 * math.sin(i * 2.3 + z))
+                paint.append((old, old, skin if i % 2 else old, pale, mix(pale, skin, 0.4), mix(pale, old, 0.5), old)[j])
+            rows.append(row)
+            tones.append(paint)
+        verts, paints = [q for row in rows for q in row], [q for row in tones for q in row]
+        faces = [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(6) for i in range(6)]
+        shelf = make(verts, faces, old, paints, face_out=tuple(fl.polar(turn)), name="Shelf")
+        parts += mat(FLESH, shelf)
     for i in range(0, n, 2):  # threads of spores below the edge
         p = edge[i]
         if math.hypot(p.x / c.half[0], p.y / c.half[1]) > 0.72:
@@ -758,11 +842,11 @@ def spore_detail(c, tree):
         pts = [q + d * 1.4 + UP * 0.9, q + d * long * 0.45 + UP * 0.2 + fl.polar(turn + 1.57) * 0.6, q + d * long * 0.8 - UP * 0.02 - fl.polar(turn + 1.57) * 0.3, q + d * long - UP * 0.6]
         ob = fl.limb([(*p, r * f) for p, f in zip(pts, (1.3, 0.8, 0.5, 0.25))], sides=5, steps=2, lobes=2, depth=0.1, seed=int(turn * 9))
         parts += mat(FLESH, o.recolor(ob, lambda p, q: mix(pale, old, 0.45 + 0.3 * noise.noise(p))))
-    for at, aim, seed, count, long in (((8.2, -18.2, -0.1), (-0.2, 0.35, 1), 1, 6, 3.6), ((-5.8, -19.6, -0.1), (0.15, 0.3, 1), 2, 5, 2.7), ((-13.5, -12.8, -0.1), (0.4, 0.3, 1), 3, 4, 2.2)):
-        parts += crystals(at, aim, seed, count, long, glow)
-    for a, z, seed in ((math.radians(-62), 8.5, 4), (math.radians(-118), 12.0, 5)):  # in the wall, where spores caught on a ledge
-        p, d = wall(c, tree, a, z)
-        parts += crystals(p + d * 0.1, -d + UP * 0.5, seed, 4, 2.0, glow)
+    for at, aim, seed, count, long in (((8.2, -18.2), (-0.2, 0.35, 1), 1, 6, 4.0), ((-5.8, -19.6), (0.15, 0.3, 1), 2, 5, 3.1), ((-13.5, -12.8), (0.4, 0.3, 1), 3, 4, 2.6)):
+        parts += crystals((*at, c.ground(*at) - 0.45), aim, seed, count, long, glow)
+        c.rings.append((*at, 0.95))
+    for (p, d), seed in zip(c.pockets, (4, 5)):  # in the wall: a third of their length sits in the pocket
+        parts += crystals(p + d * 0.5, -d + UP * 0.45, seed, 7, 3.5, glow)
     shroom_group(c, tree, flesh, glow, math.radians(165), 520, 5, 2.1, rgb(126, 98, 100), VIOLET)
     shroom_group(c, tree, flesh, glow, math.radians(-25), 540, 3, 1.0, rgb(140, 112, 92), VIOLET)
     facts = lamps_of(((0.5, -5.5, 13.0), (178, 172, 208), 36), ((7.0, -13.5, 4.0), (176, 162, 214), 20), ((-11.0, 7.0, 9.0), (226, 186, 142), 30))
@@ -788,14 +872,22 @@ def root_detail(c, tree):
             return mix(mix(t, C["earth"], max(1 - p.z / 1.5, 0) * 0.5), fl.C["moss"], 0.35 * max(noise.noise(p * 0.45 + V((3, 0, 0))), 0))
         return mat(WOOD, o.recolor(ob, f))
 
+    up = lambda x, y: roof_at(tree, x, y).z
+    a, b, e = up(7.6, -7.0), up(4.6, -7.9), up(9.6, -7.8)
     roots = [
-        [(7.4, -7.0, 16.0, 2.5), (6.8, -8.3, 11.2, 1.3), (5.3, -10.2, 6.8, 1.0), (5.6, -11.3, 3.2, 0.95), (7.4, -10.0, 0.7, 0.75), (9.6, -8.6, -0.7, 0.35)],
-        [(4.6, -7.6, 16.0, 2.2), (3.6, -9.0, 10.6, 1.1), (4.5, -11.2, 5.6, 0.85), (3.2, -12.0, 2.2, 0.8), (0.8, -11.4, 0.5, 0.6), (-1.6, -10.2, -0.7, 0.3)],
-        [(8.8, -7.0, 15.5, 1.7), (9.8, -8.4, 10.0, 0.85), (10.4, -9.8, 5.0, 0.68), (12.0, -9.6, 1.6, 0.58), (13.6, -8.4, -0.7, 0.28)],
+        [(7.9, -6.5, a + 1.4, 2.7), (7.5, -7.1, a - 0.5, 2.0), (7.1, -7.8, a - 2.4, 1.5), (6.5, -8.7, 9.2, 1.2), (5.3, -10.2, 6.8, 1.0), (5.6, -11.3, 3.2, 0.95), (7.4, -10.0, 0.7, 0.75), (9.6, -8.6, -0.7, 0.35)],
+        [(4.7, -7.3, b + 1.3, 2.2), (4.4, -7.9, b - 0.5, 1.6), (4.0, -8.5, b - 2.3, 1.2), (3.7, -9.4, 8.6, 1.0), (4.5, -11.2, 5.6, 0.85), (3.2, -12.0, 2.2, 0.8), (0.8, -11.4, 0.5, 0.6), (-1.6, -10.2, -0.7, 0.3)],
+        [(9.3, -7.0, e + 1.2, 1.6), (9.6, -7.8, e - 0.6, 1.15), (9.8, -8.5, 9.0, 0.85), (10.4, -9.8, 5.0, 0.68), (12.0, -9.6, 1.6, 0.58), (13.6, -8.4, -0.7, 0.28)],
         [(5.5, -11.2, 3.6, 0.6), (4.6, -9.6, 1.6, 0.5), (4.0, -7.6, 0.25, 0.36), (3.4, -6.6, -0.6, 0.2)],
     ]
     for i, points in enumerate(roots):
         parts += grown(points, 9 if i < 2 else 7 if i == 2 else 5, i + 2)
+    for (x, y, z), turn, r in (((7.1, -7.6, a), -0.35, 0.95), ((7.5, -7.3, a), 1.75, 0.8), ((7.0, -8.2, a), -1.3, 0.75), ((4.3, -8.1, b), 2.9, 0.85), ((4.5, -7.8, b), 1.9, 0.6)):  # side roots that part from the trunk and go back into the rock
+        d, pts = fl.polar(turn), [(x, y, z - 3.0, r * 0.9)]
+        for far, lift, f in ((1.5, -0.85, 1.0), (2.7, -0.15, 0.8), (4.0, 0.2, 0.6), (5.4, 0.9, 0.35)):
+            q = V((x, y, 0)) + d * far + V((-d.y, d.x, 0)) * 0.3 * math.sin(far * 1.7 + turn)
+            pts.append((q.x, q.y, up(q.x, q.y) + lift, r * f))
+        parts += grown(pts, 6, int(turn * 10) % 7, 1)
     for line, r in (([(5.0, -7.0), (3.4, -2.5), (0.5, 2.0), (-0.5, 6.5), (-3.5, 9.5)], 0.62), ([(8.4, -6.8), (11.0, -2.0), (11.6, 3.0), (13.5, 7.0)], 0.5)):  # creep along the roof
         fine = [V((*p, 0)).lerp(V((*q, 0)), t) for p, q in zip(line, line[1:]) for t in (0, 0.33, 0.67)] + [V((*line[-1], 0))]
         pts = [roof_at(tree, q.x + 0.35 * math.sin(i * 1.9), q.y + 0.35 * math.cos(i * 2.3)) + UP * (0.15 if i else 0.4) for i, q in enumerate(fine)]
@@ -843,52 +935,97 @@ def mole_detail(c, tree):
     """Resin of old trees ran out of the rock and set: thin it lets light through, thick it is dark. Somebody taps it."""
     glow, parts, rng = qf.skin_of(31), [], random.Random(9)
 
-    def vein(angle, spread, middle, tall, level, triangles, seed, drops):
-        """Resin that filled the joints and clefts of the wall up to one smooth face: the rock that stands out further frames it."""
-        ends = np.array([wall(c, tree, angle + u * spread * 1.1, 4)[0][:] for u in np.linspace(-1, 1, 9)])
-        clay = geo.Clay((*(ends.min(0)[:2] - 2.5), middle - tall - 1), (*(ends.max(0)[:2] + 2.5), middle + tall + 1), 0.27)
+    strata = strata_of(c)
+
+    def mass(limbs, triangles, seed, blend=0.5, cell=0.2):
+        """One body of resin from thick limbs (from, to, radius, radius). What lies deeper than 0.7 in the rock is dropped, so its rim always ends inside."""
+        ends = np.array([[*q] for a, b, _, _ in limbs for q in (a, b)], np.float32)
+        most = max(max(m, n) for _, _, m, n in limbs) + 0.6
+        clay = geo.Clay(tuple(float(x) for x in ends.min(0) - most), tuple(float(x) for x in ends.max(0) + most), cell)
         p = clay.p
-        rock = rock_field(c, strata_of(c), p)
-        gap, _, _ = c.gap(p)
-        turn = (np.arctan2(p[..., 1], p[..., 0]) - angle + np.pi) % TAU - np.pi
-        far = np.hypot(turn / spread, (p[..., 2] - middle) / tall) + geo.noise(p, 2.6, seed) * 0.3
-        fill = -(gap + level + geo.noise(p, 3.2, seed + 1) * 0.3 - 3.2 * geo.step(0.72, 1.1, far))
-        hidden = lambda q: (geo.sample(rock, clay, q) < -0.12) | (geo.sample(gap, clay, q) > 0.2)
-        ob = geo.calm(clay.mesh(fill, triangles, hidden, 1, 0.0, "Resin"))
+        rock, body = rock_field(c, strata, p), None
+        for a, b, ra, rb in limbs:
+            d = geo.limb(p, tuple(a), tuple(b + V((0.01, 0, 0))), ra, rb)
+            body = d if body is None else geo.smin(body, d, blend)
+        body = body + geo.noise(p * np.array([1, 1, 0.55], np.float32), 1.5, seed) * 0.13
+        ob = geo.calm(clay.mesh(body, triangles, lambda q: geo.sample(rock, clay, q) < -0.7, 1, 0.0, "Resin"))
 
         def fn(q, n):
-            deep = np.clip(geo.sample(rock, clay, q) / 1.1, 0, 1)
-            swirl = geo.noise(q * np.array([1, 1, 0.45], np.float32) + geo.noise(q, 2.0, seed + 3)[:, None] * 0.8, 1.1, seed + 2)
-            col = geo.blend(np.array(RESIN_PALE) * np.ones((len(q), 1)), np.array(HONEY), np.clip(deep * 2.2, 0, 1))
-            return geo.blend(col, np.array(RESIN_DEEP), np.clip(deep * 1.1 - 0.15 + 0.8 * swirl, 0, 0.92))
+            out = np.clip(geo.sample(rock, clay, q) / 1.0, 0, 1)
+            streak = geo.noise(q * np.array([1, 1, 0.3], np.float32), 0.9, seed + 2)
+            return geo.blend(np.array(RESIN_RIM) * np.ones((len(q), 1)), np.array(RESIN), np.clip(out * 1.1 - 0.14 + 0.55 * streak * out, 0, 1))
 
         geo.paint(ob, fn)
-        out, used, r = [ob], [], random.Random(seed)
-        lips = [v for v in ob.data.vertices if v.normal.z < -0.25 and v.co.z > 1.6]
-        r.shuffle(lips)
-        for v in lips:  # it ran on over the lower edge
-            if len(used) >= drops or any((v.co - u).length < 1.1 for u in used):
-                continue
-            used.append(v.co.copy())
-            long = r.uniform(0.5, 1.7)
-            fat, lean = 0.1 + long * 0.08, V((r.uniform(-0.1, 0.1), r.uniform(-0.1, 0.1), 0))
-            rings = [[v.co + lean * max(t, 0) - UP * long * t + fl.polar(q * TAU / 5 + t) * fat * w for q in range(5)] for t, w in ((-0.25, 0.9), (0.25, 0.5), (0.78, 1.0))] + [[v.co + lean - UP * long]]
-            drop = qf.outward(qf.loft(rings, [[HONEY] * len(ring) for ring in rings]))
-            top, low = v.co.z, v.co.z - long
-            out += o.recolor(drop, lambda q, _, top=top, low=low: mix(HONEY, RESIN_PALE, min(max((top - q.z) / (top - low), 0), 1)))
-            bead(glow, V((*v.co.to_2d(), low + 0.22)), 0.05, AMBER, 1.8)
-        print("VEIN", seed, [qf.count_of(x) for x in out][:1], len(used), "drops")
-        return mat(GLASS, out)
+        above = geo.sample(rock, clay, geo.places(ob))
+        print("RESIN", seed, qf.count_of(ob), "stands out", np.round(np.percentile(above, [0, 50, 90, 100]), 2))
+        return ob
 
-    parts += vein(math.radians(92), 0.72, 5.6, 5.8, 1.72, 720, 2, 8) + vein(math.radians(-24), 0.36, 5.2, 4.4, 1.62, 330, 5, 5) + vein(math.radians(-128), 0.36, 5.4, 4.4, 1.62, 330, 8, 5)
-    for x, y, long, r in ((-3.4, 7.6, 2.6, 0.34), (3.0, 7.8, 2.0, 0.3), (-6.0, -6.2, 2.0, 0.28)):  # drops that set while they fell
-        p = roof_at(tree, x, y)
-        ob = stone(p, long, r, int(x * 10) + 99, True, 6, 5, tree)
-        parts += mat(GLASS, o.recolor(ob, lambda q, _, p=p, long=long: mix(mix(RESIN_DEEP, HONEY, min((p.z - q.z) / long * 1.4, 1)), RESIN_PALE, max((p.z - q.z) / long - 0.55, 0) * 1.6)))
-        bead(glow, p - UP * (long + 0.02), 0.06, AMBER)
+    def tip(body, at):
+        """A point of light at the lowest end of a drop that really is there."""
+        low = min((v.co for v in body.data.vertices if (v.co - at).length < 0.9), key=lambda q: q.z, default=None)
+        if low and qf.hit(tree, (low.x * 0.7, low.y * 0.7, low.z), (low.x, low.y, 0), low.to_2d().length * 0.3)[0] is None:
+            bead(glow, low - UP * 0.02, 0.05, AMBER, 1.5)
+
+    def strand(angle, high, foot, r, seed, ends):
+        """One run: follows the skin of the rock, hangs free below a ledge, gets thicker to its lower end and sets there as a drop or on the floor."""
+        line, last, reach, sides, heights = [], None, [], [], np.arange(high, foot - 0.01, -0.7)
+        for z in heights:
+            a = angle + 0.022 * math.sin(z * 0.8 + seed)
+            p, d = wall(c, tree, a, z)
+            far = (p + d * 0.05).to_2d().length
+            far = max(min(far, last + 0.22), far - 1.05) if last else far
+            last = far
+            reach.append(far)
+            sides.append(d)
+        for _ in range(2):  # no steps in the run where the rock has one
+            reach = [(reach[max(i - 1, 0)] + 2 * q + reach[min(i + 1, len(reach) - 1)]) / 4 for i, q in enumerate(reach)]
+        for z, d, far in zip(heights, sides, reach):
+            t = (high - z) / (high - foot)
+            line.append((d * far + UP * z, r * (0.72 + 0.4 * t + 0.14 * math.sin(z * 2.1 + seed * 1.3))))
+        p, m = line[-1]
+        if ends:
+            line += [(p - UP * 0.55, m * 0.62), (p - UP * 1.05, m * 0.3), (p - UP * 1.55, 0.1)]
+        else:
+            d = V((p.x, p.y, 0)).normalized()
+            line.append((V((p.x - d.x * 0.35, p.y - d.y * 0.35, c.ground(p.x - d.x * 0.5, p.y - d.y * 0.5) - 0.1)), m * 1.25))
+        return [(a, b, m, n) for (a, m), (b, n) in zip(line, line[1:])]
+
+    def curtain(angle, high, runs, seed, triangles):
+        """Runs that part from one joint: (turn beside the middle, start below `high`, lower end, radius, hangs free)."""
+        limbs, tops = [], []
+        for i, (turn, later, foot, r, ends) in enumerate(runs):
+            limbs += strand(math.radians(angle + turn), high - later, foot, r, seed + i, ends)
+            p, d = wall(c, tree, math.radians(angle + turn), high - later)
+            tops.append((turn, p + d * 0.05, max(r, 0.45) * 1.15))
+        tops.sort(key=lambda q: q[0])
+        limbs += [(p, u, m, n) for (_, p, m), (_, u, n) in zip(tops, tops[1:])]  # the joint it came out of
+        body = mass(limbs, triangles, seed, 0.34, 0.16)
+        for i, (turn, later, foot, r, ends) in enumerate(runs):
+            if ends and i % 2 == 0:
+                a, b, _, _ = strand(math.radians(angle + turn), high - later, foot, r, seed + i, ends)[-1]
+                tip(body, b)
+        return mat(GLASS, body)
+
+    parts += curtain(93, 9.8, ((-17, 2.6, 5.0, 0.3, True), (-13, 1.7, 0.4, 0.46, False), (-9, 0.6, 4.7, 0.42, True), (-5, 0.3, 3.0, 0.52, True), (-1, 0.0, 5.9, 0.36, True), (3, 0.1, 3.3, 0.58, True), (7, 0.5, 4.9, 0.4, True), (11, 1.5, 3.7, 0.44, True), (15, 2.4, 5.6, 0.3, True)), 2, 860)
+    parts += curtain(-25, 8.6, ((-8, 1.4, 5.3, 0.32, True), (-4.5, 0.6, 3.1, 0.46, True), (-1, 0.0, 4.9, 0.4, True), (2.5, 0.3, 2.3, 0.5, True), (6, 1.2, 5.0, 0.34, True)), 12, 400)
+    parts += curtain(-129, 8.9, ((-8, 1.2, 4.6, 0.36, True), (-4.5, 0.4, 2.4, 0.48, True), (-1, 0.1, 5.2, 0.38, True), (2.5, 0.0, 3.4, 0.5, True), (6, 1.0, 5.6, 0.32, True)), 18, 400)
+    for x, y, long, turn in ((-3.4, 7.6, 2.5, 0.4), (3.0, 7.8, 1.9, 2.9), (-6.0, -6.2, 1.9, 1.2)):  # the same under the roof: out of a crack, in drops of different length
+        seed, line, limbs = int(x * 10) + 99, [], []
+        for i, (t, f, m) in enumerate(((-1.7, 0.3, 0.45), (-0.75, 0.62, 0.7), (0.15, 1.0, 0.85), (1.0, 0.45, 0.6), (1.8, 0.2, 0.42))):
+            q = V((x, y, 0)) + fl.polar(turn) * t + fl.polar(turn + 1.57) * 0.25 * math.sin(i * 2.2)
+            p = roof_at(tree, q.x, q.y)
+            line.append((p + UP * 0.3, m))
+            end = long * f
+            limbs += [(p + UP * 0.2, p - UP * end * 0.5, m * 0.75, m * 0.42), (p - UP * end * 0.5, p - UP * end * 0.85, m * 0.42, m * 0.34), (p - UP * end * 0.85, p - UP * (end + 0.25), m * 0.34, 0.08)]
+            if i == 2:
+                lowest = p - UP * (end + 0.25)
+        limbs += [(p, u, m, n) for (p, m), (u, n) in zip(line, line[1:])]
+        body = mass(limbs, 190, seed, 0.3, 0.13)
+        tip(body, lowest)
+        parts += mat(GLASS, body)
     for x, y, s in ((-4.4, 10.6, 1.3), (-5.4, 9.6, 0.8), (3.6, 10.9, 1.1), (4.5, 10.1, 0.65)):  # broken lumps
-        ob = geo.piece((x, y, s * 0.22), (s * 1.3, s, s * 0.9), int(s * 50), None, HONEY, 0.0, None, 4)
-        parts += mat(GLASS, o.recolor(ob, lambda q, _, s=s: mix(RESIN_DEEP, mix(HONEY, RESIN_PALE, 0.5), min(max(q.z / s, 0), 1))))
+        ob = geo.piece((x, y, c.ground(x, y) + s * 0.16), (s * 1.3, s, s * 0.9), int(s * 50), None, RESIN, 0.0, None, 4)
+        parts += mat(GLASS, o.recolor(ob, lambda q, _, s=s: mix(RESIN_RIM, RESIN, min(max(q.z / s, 0), 1))))
     # the tap: a bark gutter on forked sticks, a pail below
     foot, d = wall(c, tree, math.radians(90), 2.6)
     start, end = foot + V((0.3, 0.3, 0.2)), foot + V((0.7, -3.0, -0.5))
@@ -905,7 +1042,7 @@ def mole_detail(c, tree):
     pail = (end.x, end.y - 0.35, -0.05)
     parts += mat(WOOD, o.put(o.lathe([(0.62, 0), (0.78, 1.15), (0.68, 1.15), (0.64, 0.8), (0, 0.84)], qt.LOG, 10, [C["bark_dark"], qt.LOG, mix(qt.LOG, BONE, 0.2), C["bark"], HONEY]), pail))
     parts += mat(METAL, [o.put(o.lathe([(0.67 + 0.08 * i, 0), (0.7 + 0.08 * i, 0.13)], C["metal_dark"], 10), (pail[0], pail[1], 0.15 + 0.62 * i))[0] for i in range(2)])
-    parts += mat(GLASS, qf.lrod(end + V((0, -0.05, -0.1)), V((end.x, pail[1], 0.8)), 0.05, RESIN_PALE, 3))
+    parts += mat(GLASS, qf.lrod(end + V((0, -0.05, -0.1)), V((end.x, pail[1], 0.8)), 0.05, RESIN, 3))
     facts = lamps_of(((0.5, 8.0, 4.0), (240, 172, 96), 26), ((9.0, -4.0, 5.0), (228, 156, 92), 18), ((-7.0, -3.5, 7.5), (206, 190, 168), 22))
     facts["anchors"].update(tap=qt.spot(end.x, end.y - 2.6, 0, (0, 1)), drip=qt.spot(end.x, pail[1], 0.9))
     facts["boxes"] = pillar_boxes(c) + [qt.solid((pail[0], pail[1], 0.55), (1.5, 1.5, 1.3)), qt.solid(((start.x + end.x) / 2, (start.y + end.y) / 2, 1.3), (1.2, 3.0, 2.8))]
@@ -996,6 +1133,8 @@ def wet_tone(c, p, n):
     return np.array(rgb(140, 146, 138)), np.clip(0.45 + geo.noise(p, 8, 5) * 0.5, 0, 0.8) * (n[:, 2] > -0.3)
 
 
+# the plan draws some ways a little beside the tunnel that is carved: both stay free
+PATHS = {"mole": [(84, -4, 210), (56, -6, 218), (28, -7, 214), (16, -11, 186), (16, -16, 154)]}
 LOOK = {"glow": {"detail": glow_detail}, "spore": {"detail": spore_detail, "tone": violet_tone}, "root": {"detail": root_detail}, "mole": {"detail": mole_detail, "tone": resin_tone}, "blue": {"detail": blue_detail, "tone": wet_tone}}
 
 # ---------------------------------------------------------------- checks
@@ -1123,18 +1262,129 @@ def check(c, ob):
         print("CHECK launcher blocked", block, "of 120; straight up free:", tree.ray_cast(V((x, y, 1)), UP, 60)[0] is None)
 
 
+# ---------------------------------------------------------------- the floor
+
+FLOOR, SLATE = "floor", (0.57, 0.65, 0.78)
+FLOOR_MOST = {"mole": 1200}
+
+
+def rubble(c, tree, pieces, facts):
+    """Scree, flat slabs and single stones on the measured ground: dense at the foot of the wall, nothing on the ways. Painted as slate already, needs no tint."""
+    rng, out, lying, count = random.Random(c.seed * 7 + 1), [], [], {"scree": 0, "slab": 0, "stone": 0, "ring": 0}
+    others = [k._tree_of(ob) for m, ob in pieces.items() if m != STONE]
+    spots = [(-a["at"][0], a["at"][2]) for name, a in facts["anchors"].items() if not name.startswith("lamp") and a["at"][1] < 3]
+    extra = PATHS.get(c.name, [])
+    walks = list(zip(c.way, c.way[1:])) + [(c.at(*a), c.at(*b)) for a, b in zip(extra, extra[1:])]
+
+    def room(x, y, r):
+        q = np.array([[x, y, 0]], np.float32)
+        if min(float(along(q, a, b)[0][0]) for a, b in walks) - r < 4.8 or (c.start and math.hypot(x - c.start[0], y - c.start[1]) - r < 8.1):
+            return False
+        return all(math.hypot(x - u, y - v) - r > 1.9 for u, v in spots) and all(math.hypot(x - u, y - v) - r > w * 1.0 for u, v, w in c.pillars)
+
+    def bed(x, y, r):
+        """Lowest ground under a stone, or the skirt of the wall if that covers it. None where the wall itself stands."""
+        around = [c.ground(x + r * 0.7 * math.cos(a), y + r * 0.7 * math.sin(a)) for a in (0, 1.57, 3.14, 4.71)]
+        if r > 0.8 and max(around) - min(around) > 0.9:
+            return None
+        g = min(c.ground(x, y), sum(around) / 4)
+        on, n = qf.hit(tree, (x, y, 3.2), -UP, 6)
+        if on is not None and on.z > g:
+            if n.z < 0.45 or on.z > g + (1.6 if r < 0.8 else 0.25):  # only small ones lie on the skirt
+                return None
+            g = on.z - 0.1
+        elif c.gap(np.array([[x, y, 1.5]], np.float32))[0][0] > -0.6 or qf.hit(tree, (x, y, 3.2), UP, 1.2)[0]:
+            return None
+        return g
+
+    def slope(x, y, r):
+        r = max(r, 0.6)
+        return V((c.ground(x - r, y) - c.ground(x + r, y), c.ground(x, y - r) - c.ground(x, y + r), 2 * r)).normalized()
+
+    most = FLOOR_MOST.get(c.name, 1440)
+    total = lambda: sum(len(ob.data.polygons) for ob in out)
+
+    def put(x, y, size, kind, seed, corners, much=0.8):
+        if total() > most - 8:
+            return False
+        r = max(size[:2]) * 0.52
+        if not room(x, y, r) or any(math.hypot(x - u, y - v) < (r + w) * much for u, v, w in lying):
+            return False
+        g = bed(x, y, r)
+        if g is None or any((t.find_nearest(V((x, y, g + 0.4)))[3] or 9) < r + 0.1 for t in others):
+            return False
+        sink = min(max(size[2] * 0.3, 0.2), 0.5)
+        ob = lump((x, y, g - sink + size[2] / 2), size, seed, corners, rng.uniform(0.82, 1.08), None, slope(x, y, r))
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.co.z < c.ground(v.co.x, v.co.y) - 0.1 for v in f.verts) and f.normal.z < 0.1], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
+        lying.append((x, y, r))
+        out.append(ob)
+        count[kind] += 1
+        return True
+
+    def foot(a):
+        """Where the wall meets the floor in this direction, and the way back into the hall."""
+        p, d = wall(c, tree, a, 1.1)
+        return p, d
+
+    fans, tries = [], 0
+    while len(fans) < 7 and tries < 300:  # scree: big stones up at the wall, small ones run out
+        tries += 1
+        a = rng.uniform(0, TAU)
+        p, d = foot(a)
+        if any((p - q).length < 8 for q in fans) or c.off_way(p.x, p.y) < 7 or p.to_2d().length > 1.02 * c.half[0] * c.half[1] / math.hypot(c.half[1] * d.x, c.half[0] * d.y):
+            continue
+        side, got = V((-d.y, d.x, 0)), 0
+        for i in range(21):
+            t = min((i / 21) ** 0.8 + rng.uniform(0, 0.06), 1)  # 0 at the wall
+            s = (1.9 - 1.35 * t) * rng.uniform(0.75, 1.2)
+            q = p - d * (0.5 + t * 4.2) + side * rng.gauss(0, 0.7 + 1.5 * t)
+            got += put(q.x, q.y, (s * rng.uniform(1.0, 1.4), s, min(s * rng.uniform(0.6, 0.85), 1.5 if t > 0.4 else 2.2)), "scree", int(a * 1000) + i, 10 if s > 1.1 else 8, 0.62)
+        if got > 4:
+            fans.append(p)
+    for x, y, w in c.rings:  # round the feet of standing stones
+        n = 6
+        for i in range(n):
+            a, s = i / n * TAU + x, rng.uniform(0.55, 1.0)
+            put(x + math.cos(a) * (w + 0.05), y + math.sin(a) * (w + 0.05), (s * 1.3, s, s * 0.75), "ring", int(x * 90) + i, 8, 0.55)
+    tries = 0
+    while count["slab"] < 11 and tries < 500:  # plates that came off the roof
+        tries += 1
+        a, f = rng.uniform(0, TAU), 0.97 * rng.uniform(0.25, 1) ** 0.5
+        s = rng.uniform(1.6, 3.2)
+        put(math.cos(a) * c.half[0] * f, math.sin(a) * c.half[1] * f, (s * rng.uniform(1.1, 1.5), s, rng.uniform(0.5, 0.75)), "slab", 3000 + tries, 10)
+    tries = 0
+    while total() < most - 8 and tries < 1500 and count["stone"] < 60:
+        tries += 1
+        a, f = rng.uniform(0, TAU), 0.97 * rng.uniform(0.12, 1) ** 0.4
+        s = rng.uniform(0.5, 1.15) * (0.7 + 0.5 * f)
+        put(math.cos(a) * c.half[0] * f, math.sin(a) * c.half[1] * f, (s * 1.25, s, min(s * 0.8, 1.1)), "stone", 5000 + tries, 8)
+    ob = k.keep(out, name="Floor")
+    if "tone" in LOOK[c.name]:
+        geo.paint(ob, lambda p, n: geo.blend(np.array([d.color[:3] for d in ob.data.color_attributes["Col"].data]), *LOOK[c.name]["tone"](c, p, n)))
+    ob = k.finish(ob, shade=0.34, shade_color=(0.5, 0.48, 0.52), light=0.05, ground=0.0, reach=1.5, mottled=0.06, smooth_angle=26)
+    for d in ob.data.color_attributes["Col"].data:
+        d.color = (*(x * y for x, y in zip(d.color[:3], SLATE)), 1)
+    p = np.array([v.co[:] for v in ob.data.vertices])
+    print("FLOOR", c.name, count, "fans", len(fans), "triangles", qf.count_of(ob), "nearest to the way", round(min(c.off_way(*q[:2]) for q in p), 2), "height over ground", np.round(np.percentile(p[:, 2] - c.ground(p[:, 0], p[:, 1]), [0, 50, 95, 100]), 2))
+    return ob
+
+
 # ---------------------------------------------------------------- pictures
 
 
 def terrain(c):
     """The terrain of the hall and the first studs of its tunnels, floor included."""
-    clay = geo.Clay((-c.half[0] - 24, -c.half[1] - 24, -12), (c.half[0] + 24, c.half[1] + 24, c.half[2] + 16), 1.3)
+    clay = geo.Clay((-c.half[0] - 24, -c.half[1] - 24, -12), (c.half[0] + 24, c.half[1] + 24, c.half[2] + 16), 0.9)
     p = clay.p
     gap, dome, low = c.gap(p)
     tube, floor = c.tunnel(p)
-    air = np.minimum(np.maximum(np.minimum(dome, c.hole(p)), -p[..., 2]), np.maximum(tube, floor - p[..., 2]))
+    air = np.minimum(np.maximum(np.minimum(dome, c.hole(p)), c.ground(p[..., 0], p[..., 1]) - p[..., 2]), np.maximum(tube, floor - p[..., 2]))
     edge = lambda q: (np.abs(q[:, 0]) > c.half[0] + 23) | (np.abs(q[:, 1]) > c.half[1] + 23) | (q[:, 2] > c.half[2] + 15)
-    ob = clay.mesh(-air + geo.noise(p, 5, 3) * 0.12, 14000, edge, 1, name="Floor")
+    ob = clay.mesh(-air + geo.noise(p, 5, 3) * 0.05, 26000, edge, 1, name="Floor")
     geo.paint(ob, lambda q, n: geo.blend(np.array(rgb(98, 92, 88)), np.array(rgb(72, 72, 76)), np.clip(0.5 + geo.noise(q, 6, 3), 0, 1)))
     ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
     ob["scene"], ob["look"] = 1, "plain"
@@ -1166,29 +1416,20 @@ def outlooks(c):
     }
 
 
-def anchors(folder, names, facts):
-    """world/anchors/caves.json and a copy beside the meshes, same form as falls.json."""
+NEW = {"glow": (LEAVES, FLOOR), "spore": (STONE, GLASS, FLESH, GLOW, FLOOR), "root": (WOOD, FLOOR), "mole": (GLASS, GLOW, FLOOR), "blue": (FLOOR,)}  # what this round changes; the rest stays as uploaded
+
+
+def anchors(folder, names):
+    """Only `triangles` and `materials` of the pieces in final2; everything else in world/anchors/caves.json belongs to others by now."""
     path = ROOT / "world" / "anchors" / "caves.json"
-    table = json.loads(path.read_text()) if path.exists() else {}
+    table = json.loads(path.read_text(encoding="utf-8"))
     for name in names:
-        one, model, low, high, tris, kinds = facts[name], f"cave_{name}", [1e9] * 3, [-1e9] * 3, {}, {}
-        for file in one["files"]:
-            data = json.loads(file.read_text())
-            piece = file.stem[len(model) + 1 :]
-            tris[piece], kinds[piece] = len(data["f"]), data["info"]["material"]
-            for axis in range(3):
-                low[axis], high[axis] = min(low[axis], *(v[axis] for v in data["v"])), max(high[axis], *(v[axis] for v in data["v"]))
-        plan = CAVES[name]
-        table[model] = {"size": [round(b - a, 1) for a, b in zip(low, high)], "triangles": tris, "materials": kinds, "anchors": one["anchors"], "colliders": one["boxes"], "far": False, "place": one["place"],
-                        "note": f"Lining of {plan['id']}: origin at ({', '.join(f'{x:g}' for x in one['place'])}), yaw 0, scale 1, no mesh collides. {one['light']} {one['note']}".strip()}
-        print("ANCHORS", model, table[model]["size"], sum(tris.values()), list(one["anchors"]), len(one["boxes"]), "boxes")
-    rows = []
-    for name, entry in table.items():
-        inner = [f'    "{key}": ' + (json.dumps(value) if key not in ("anchors", "colliders") or not value else ("{\n" + ",\n".join(f'      "{a}": {json.dumps(b)}' for a, b in value.items()) + "\n    }" if key == "anchors" else "[\n" + ",\n".join("      " + json.dumps(b) for b in value) + "\n    ]")) for key, value in entry.items()]
-        rows.append(f'  "{name}": {{\n' + ",\n".join(inner) + "\n  }")
-    text = "{\n" + ",\n".join(rows) + "\n}\n"
-    path.write_text(text)
-    (folder / "caves.json").write_text(text)
+        for piece in NEW[name]:
+            data = json.loads((folder / "final2" / f"cave_{name}_{piece}.json").read_text())
+            table[f"cave_{name}"]["triangles"][piece], table[f"cave_{name}"]["materials"][piece] = len(data["f"]), data["info"]["material"]
+        print("ANCHORS", name, table[f"cave_{name}"]["triangles"], sum(table[f"cave_{name}"]["triangles"].values()))
+    text = re.sub(r"\[\s+(-?[\d.]+),\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]", r"[\1, \2, \3]", json.dumps(table, indent=1))  # same form as tools/cave_walls.py
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
 def lamp(at, power, color, size=0.6):
@@ -1204,8 +1445,7 @@ def clear():
 
 
 def run(folder, names, args):
-    (folder / "final").mkdir(exist_ok=True)
-    known = {}
+    (folder / "final2").mkdir(exist_ok=True)
     for name in names:
         clear()
         c = Cave(name, folder)
@@ -1216,12 +1456,13 @@ def run(folder, names, args):
         if detail and "--bare" not in args:
             extra, facts = detail(c, k._tree_of(pieces[STONE]))
             pieces.update(extra)
+            pieces[FLOOR] = rubble(c, k._tree_of(pieces[STONE]), pieces, facts)
         for m, ob in pieces.items():
             ob.name = f"cave_{name}_{m}"
-            ob["look"] = qf.ROCK if m == STONE else m
-            k.export(ob, folder / "final" / f"cave_{name}_{m}.json", {"material": ROBLOX[m]})
+            ob["look"] = qf.ROCK if m == STONE else "plain" if m == FLOOR else m
+            if m in NEW[name] and "--dry" not in args and "--bare" not in args:
+                k.export(ob, folder / "final2" / f"cave_{name}_{m}.json", {"material": "Slate" if m == FLOOR else ROBLOX[m]})
         print("TOTAL", name, {m: qf.count_of(ob) for m, ob in pieces.items()}, "detail", sum(qf.count_of(ob) for m, ob in pieces.items() if m != STONE))
-        known[name] = {**facts, "files": [folder / "final" / f"cave_{name}_{m}.json" for m in pieces], "place": [c.middle[0], c.floor, c.middle[2]]}
         way_of_detail(c, pieces, facts["boxes"])
         if "--quick" in args:
             continue
@@ -1235,11 +1476,13 @@ def run(folder, names, args):
         views = LOOK[name].get("views") or outlooks(c)
         if name == "mole":
             views = {**views, "behind": (V((2, 0.5, 5)), V((11, 1.1, 8.3))), "behind2": (V((3, 6, 5)), V((11, 1.1, 8.3)))}
+        views["up"] = {"glow": (V((2, 2, 3)), V((4, -8, 18))), "spore": (V((5, -12, 7)), V((11, -21, 8.5))), "root": (V((-2, -1, 3)), V((6, -8, 13))), "mole": (V((1, 1, 4)), V((-5, -10, 6))), "blue": (V((-4, 3, 5)), V((-11, -6, 1)))}[name]
+        views["ground"] = {"glow": (V((-3, 3, 5)), V((-16, 2, 0))), "spore": (V((0, 2, 5)), V((-1, -12, 0))), "root": (V((0, 0, 5)), V((-9, 10, 0))), "mole": (V((2, 4, 5)), V((8, 11, 0))), "blue": (V((-3, -2, 5)), V((-9, -9, 0)))}[name]
         if "--boxes" in args:
             qf.box_frames(facts["boxes"], (0, 0, 0))
         qf.frames(folder, name, {n: (eye, to, 17, (1200, 800)) for n, (eye, to) in views.items()}, args)
-    if "--bare" not in args:
-        anchors(folder, names, known)
+    if "--bare" not in args and "--dry" not in args:
+        anchors(folder, names)
 
 
 if __name__ == "__main__":

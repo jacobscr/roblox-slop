@@ -582,6 +582,7 @@ local MOVING = {
 	tram_engine = { "metal", "fabric", "glow" }, tram_car = { "metal", "fabric", "glow" },
 	survey_balloon = { "fabric", "wood", "metal", "glow" }, reed_boat = { "wood", "fabric", "metal", "glow" },
 	track_cart = { "metal", "leaves", "fabric", "glow" }, service_bot = { "metal", "fabric", "glow" },
+	rocket = { "metal", "fabric", "glow" }, cloud_bank = { "a", "b" },
 	star_shard = { "stone", "glow" }, golden_capsule = { "metal", "glass", "glow" },
 }
 

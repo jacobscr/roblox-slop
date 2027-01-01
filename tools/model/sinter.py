@@ -34,7 +34,8 @@ ROBLOX = {"sinter": "Sandstone", "water": "SmoothPlastic", "rock": "Rock", "gras
 ORIGIN = (227.0, 95.9, -265.0)
 CREAM, BONE, OCHRE, RUST, BROWN = rgb(216, 204, 178), rgb(200, 184, 150), rgb(182, 140, 82), rgb(142, 86, 52), rgb(98, 76, 58)
 ALGAE = rgb(112, 112, 62)
-DEEP, MIDDLE, SHALLOW = rgb(30, 78, 88), rgb(70, 126, 120), rgb(178, 172, 138)
+SLATE = rgb(112, 105, 94)  # wet stone: what the lime turns into at its border
+DEEP, MIDDLE, SHALLOW = rgb(18, 84, 92), rgb(62, 132, 124), rgb(186, 172, 128)
 ANCHORS = {}
 GROUND = {}  # (x, z) -> height, measured
 
@@ -101,8 +102,9 @@ def road_gap(x, z):
 # pools in Roblox studs from the origin: x, z, radius, height of the lip, depth
 POOLS = [(3.1, -3.1, 2.25, 3.75, 0.75), (-1.1, -1.4, 2.95, 2.75, 0.8), (5.1, 0.7, 2.5, 2.6, 0.65), (0.9, 3.3, 3.15, 1.65, 0.8),
          (-5.7, -2.6, 2.7, 1.5, 0.65), (-4.7, 2.8, 2.8, 0.55, 0.7), (5.9, 5.7, 2.1, 0.75, 0.5), (-8.7, 1.6, 2.0, -0.75, 0.55)]
+LEVEL = (3.5, 2.65, 2.5, 1.48, 1.38, 0.45, 0.42, -1.0)  # water, 0.15 to 0.25 below the lowest point of the finished lip; `levels` checks it
 TINT = (0.1, 0.0, 0.5, 0.2, 0.85, 0.55, 1.0, 0.95)  # share of algae and iron: cooler pools are browner
-SPILLS = [(0, 1, 1.3), (0, 2, 0.7), (1, 3, 1.5), (1, 4, 0.9), (2, 3, 0.7), (3, 5, 1.3), (2, 6, 0.9), (4, 5, 0.8), (5, 7, 1.4)]  # from, to, width
+SPILLS = [(0, 1, 1.0), (0, 2, 0.7), (1, 3, 1.25), (3, 5, 1.6), (2, 6, 0.9), (5, 7, 1.15)]  # from, to, width: one clear way from the top to the pond
 VENTS = [(5.3, -5.4, 1.6, 6.0, 0.55, 0.5, 0.45), (-3.1, -5.0, 1.3, 4.2, 0.42, -0.4, 0.25), (9.3, 3.3, 1.15, 2.3, 0.36, 0.15, -0.25)]  # x, z, radius, height, mouth, lean
 RUNNEL = [(-9.9, 2.2), (-10.8, 3.1), (-11.9, 3.0), (-13.2, 4.0)]
 
@@ -136,23 +138,35 @@ def shore(i, a, gap):
     return out
 
 
-def notch(i, a):
-    """The lip is worn down where water runs over it."""
-    out = 0
-    for one, two, wide in SPILLS:
-        if one == i:
-            way = math.atan2(POOLS[two][1] - POOLS[i][1], -(POOLS[two][0] - POOLS[i][0]))
-            turn = np.abs((a - way + math.pi) % TAU - math.pi) * POOLS[i][2]
-            out = out + 0.13 * geo.step(wide * 0.75, wide * 0.3, turn)
-    if i == 7:
-        out = 0.13 * geo.step(1.2, 0.5, np.abs(a - 0.15) * POOLS[7][2])
+def outlets(i):
+    """Direction (Blender angle) and width of every place where a pool runs over."""
+    out = [(math.atan2(POOLS[two][1] - POOLS[i][1], -(POOLS[two][0] - POOLS[i][0])), wide) for one, two, wide in SPILLS if one == i]
+    return out + ([(0.15, 1.2)] if i == 7 else [])
+
+
+def outlet(i, a):
+    """1 in the gap of the lip where the water leaves, 0 beside it."""
+    out = np.zeros_like(a)
+    for way, wide in outlets(i):
+        turn = np.abs((a - way + math.pi) % TAU - math.pi) * POOLS[i][2]
+        out = np.maximum(out, geo.step(wide * 0.5 + 0.16, wide * 0.42, turn))
     return out
+
+
+def crest(i, x, y):
+    """Height of the lip: uneven, raised above the wall, open at the outlets."""
+    a, _ = around(i, x, y)
+    top = POOLS[i][3]
+    q = flat(x, y)
+    high = top + 0.24 + 0.1 * np.clip(geo.noise(q, 1.5, 80 + i) * 1.6, -1, 1) + 0.07 * geo.noise(q, 0.6, i)
+    gone = outlet(i, a)
+    return high * (1 - gone) + (LEVEL[i] - 0.06) * gone
 
 
 def apron(x, y):
     """Studs inside the ragged border of the lime, below 0 outside. Keeps off the road and the launcher."""
     p = np.stack([x, y, np.zeros_like(x)], -1).astype(np.float32)
-    wobble = 1.5 * geo.noise(p, 4.2, 3) + 0.8 * geo.noise(p, 1.7, 5) + 0.35 * geo.noise(p, 0.8, 8)
+    wobble = 2.3 * geo.noise(p, 4.0, 3) + 1.5 * geo.noise(p, 1.9, 5) + 0.45 * geo.noise(p, 0.8, 8)
     rx, rz = -x, y
     body = 1 - np.sqrt(((rx - 0.3) / 12.2) ** 2 + ((rz + 0.2) / 10.6) ** 2)
     far = body * 10 + wobble
@@ -172,37 +186,57 @@ def qh_path_gap(rx, rz):
     return best
 
 
+def islands():
+    """Scraps of lime in front of the border: x, y, radius."""
+    rng, out = random.Random(11), []
+    for _ in range(4000):
+        x, y = rng.uniform(-13.5, 15), rng.uniform(-12.5, 11.5)
+        far = float(apron(np.array([x]), np.array([y]))[0])
+        r = rng.uniform(0.35, 0.95)
+        wx, wz = ORIGIN[0] - x, ORIGIN[2] + y
+        if -1.9 < far < -0.7 - r * 0.5 and all(math.hypot(x - a, y - b) > 2.6 for a, b, _ in out) and road_gap(wx, wz) > 3.3 + r and math.hypot(wx - SELLER[0], wz - SELLER[1]) > 2.5 + r and under(x, y) > -4:
+            out.append((x, y, r))
+        if len(out) == 11:
+            break
+    return out
+
+
+SKIRT = 1.9  # studs the lime goes on below the ground
+
+
 def crust(x, y):
-    """Upper side of the lime skin."""
+    """Upper side of the lime skin. It thins out, runs on just under the ground and only then dips away."""
     inside = apron(x, y)
-    p = np.stack([x, y, np.zeros_like(x)], -1).astype(np.float32)
-    top = under(x, y) - 1.0 + 0.95 * geo.step(-1.3, 0.3, inside) + 0.42 * geo.step(0.0, 3.4, inside) + 0.07 * geo.noise(p, 1.1, 12)
+    p = flat(x, y)
+    ground = under(x, y)
+    top = 0.3 * geo.step(0.6, 3.6, inside) + 0.07 * np.clip(inside, 0, 2) - 0.2 * np.clip(-inside, 0, 1.5) + 0.05 * geo.noise(p, 1.1, 12) + 0.05 * geo.noise(p, 0.5, 13)
     ripple = np.abs(np.sin(inside * 2.1 + 1.6 * geo.noise(p, 2.4, 14)))
-    top = top + 0.13 * np.exp(-((ripple / 0.28) ** 2)) * geo.step(0.8, 2.0, inside)  # small rims where films of water dried
+    top = top + 0.11 * np.exp(-((ripple / 0.28) ** 2)) * geo.step(1.4, 2.8, inside)  # small rims where films of water dried
     gap = qh_path_gap(-x, y)
-    return top + 0.2 * np.exp(-(((gap - 0.85) / 0.3) ** 2)) - 0.2 * geo.step(0.75, 0.35, gap)
+    top = top + 0.16 * np.exp(-(((gap - 1.0) / 0.3) ** 2)) * geo.step(0.0, 1.0, inside) - 0.2 * geo.step(0.9, 0.3, gap)
+    top = top - 2.3 * geo.step(-1.0, -2.4, inside)
+    for ix, iy, r in islands():
+        far = np.hypot(x - ix, (y - iy) * 1.25) / r + 0.35 * geo.noise(p, 0.7, 21)
+        top = np.maximum(top, 0.2 - 0.26 * far**2)
+    return ground + np.maximum(top, -2.4)
 
 
-def terrace_field(p, plain=False):
+def terrace_field(p):
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     flat_x, flat_y = x[:, :, 0], y[:, :, 0]
     land, d = (z - crust(flat_x, flat_y)[:, :, None]) * 0.8, None
     for i, (_, _, r, top, deep) in enumerate(POOLS):
         a, _ = around(i, flat_x, flat_y)
         far = beside(i, flat_x, flat_y)[:, :, None]
-        lip = (top + 0.07 * np.sin(4 * a + i) + 0.06 * geo.noise(flat(flat_x, flat_y), 0.9, i) - notch(i, a))[:, :, None]
+        lip = crest(i, flat_x, flat_y)[:, :, None]
         below = np.clip(lip - z, 0, 9)
         stair = below / (0.62 + 0.1 * (i % 3)) + 0.5 * geo.noise(p, 2.2, 70 + i)  # small ledges, each once a rim
         stair = (np.floor(stair) + geo.step(0.45, 1.0, stair % 1) - 0.5 * geo.noise(p, 2.2, 70 + i)) * (0.62 + 0.1 * (i % 3))
         folds = np.abs(np.sin(a * (3 + 1.7 * r) + 1.3 * np.sin(a * 3 + i)))[:, :, None]
-        if plain:
-            part = np.maximum(far - 0.6 * below, z - lip)
-            d = part if d is None else np.minimum(d, part)
-            continue
-        wall = far - 0.26 * below - 0.36 * np.clip(stair, 0, 9) + (0.2 * folds - 0.1) * geo.step(0.1, 0.5, below)
+        wall = far - 0.26 * below - 0.36 * np.clip(stair, 0, 9) + (0.2 * folds - 0.1) * geo.step(0.1, 0.5, below) - 0.1 * np.exp(-(((below - 0.16) / 0.16) ** 2))  # the lip stands out a little
         bowl = geo.smax(wall * 0.85, z - lip, 0.1)
-        floor = lip - deep * np.clip(-far / (r * 0.62), 0.1, 1) ** 0.6
-        hollow = np.maximum(far + 0.26, floor - z)
+        floor = top - (deep + 0.3) * np.clip(-far / (r * 0.62), 0.1, 1) ** 0.6
+        hollow = np.maximum(far + 0.3 + 0.06 * np.sin(5 * a + i)[:, :, None], floor - z)
         land = np.maximum(land, -hollow)  # the ground does not fill a pool
         part = geo.smax(bowl, -hollow, 0.08)
         d = part if d is None else np.minimum(d, part)
@@ -216,9 +250,6 @@ def terrace_field(p, plain=False):
         rings = 0.09 * np.sin(z * 4.2 + 1.5 * np.sin(a + i)) + 0.07 * np.abs(np.sin(a * 4 + i + 0.4 * z))
         cone = (far - size - rings) * 0.85
         cone = geo.smax(cone, (z - high + 0.5 * np.sin(a + 1.3 * i) + 0.12 * np.sin(2 * a + 1)) * 0.8, 0.12)
-        if plain:
-            d = np.minimum(d, np.maximum(far - size * 1.1, z - high))
-            continue
         cone = np.maximum(cone, mouth * (1 + 0.15 * np.sin(3 * a + i)) * np.clip((z - high + 3) * 0.9, 0, 1) - far)
         d = geo.smin(d, cone, 0.25) if i == 2 else np.minimum(d, cone)
     return d
@@ -242,16 +273,19 @@ def terrace_colours(ob):
         out = geo.blend(out, out * 0.74, bed * 0.45 * upright)
         level = 1 - upright  # lime on the ground: cream by the pools, ochre, rust, then earth
         far = inside + 1.1 * geo.noise(q, 1.5, 40)
-        out = geo.blend(out, np.array(OCHRE), geo.step(3.6, 1.8, far) * 0.75 * level * (over < 0.9))
-        out = geo.blend(out, np.array(RUST), geo.step(2.1, 0.9, far) * 0.75 * (over < 0.9))
-        out = geo.blend(out, np.array(BROWN), geo.step(1.1, 0.0, far) * 0.92 * (over < 0.9))
+        low = geo.step(1.1, 0.6, over)
+        out = geo.blend(out, np.array(OCHRE), geo.step(4.4, 2.4, far) * 0.7 * level * low)
+        out = geo.blend(out, np.array(RUST), geo.step(3.0, 1.7, far) * 0.55 * low)
+        out = geo.blend(out, np.array(mix(BROWN, SLATE, 0.5)), geo.step(2.3, 1.1, far) * 0.8 * low)
+        out = geo.blend(out, np.array(SLATE) * (1 + 0.1 * geo.noise(q, 0.7, 41)[:, None]), geo.step(1.5, 0.5, far) * low)
+        out = geo.blend(out, np.array(SLATE) * 0.9, geo.step(0.35, 0.0, over))  # also where a wall meets the soil
         for i, (_, _, r, top, deep) in enumerate(POOLS):
             far = beside(i, x, y)
-            lip = np.exp(-(((z - top + 0.06) / 0.17) ** 2)) * geo.step(0.4, 0.05, far) * geo.step(-0.6, -0.3, far)
+            lip = geo.step(top - 0.12, top + 0.02, z) * geo.step(0.4, 0.05, far) * geo.step(-0.6, -0.3, far)
             worn = np.clip(0.35 + 1.1 * geo.noise(q, 1.3, 2), 0, 0.85)
             out = geo.blend(out, np.array(CREAM) * 1.02, lip * worn)
             out = geo.blend(out, np.array(mix(OCHRE, RUST, TINT[i])), lip * np.clip(0.75 * TINT[i] + 0.6 * geo.noise(q, 0.8, 90), 0, 0.7))
-            bowl = geo.step(-0.1, -0.35, far) * (z < top - 0.1) * (z > top - deep - 0.35)
+            bowl = geo.step(-0.1, -0.35, far) * (z < top - 0.08) * (z > top - deep - 0.7)
             tone = geo.blend(np.array(mix(mix(OCHRE, CREAM, 0.45), ALGAE, TINT[i] * 0.6)), np.array(mix(DEEP, CREAM, 0.25)), geo.step(-0.4, -r * 0.6, far))
             out = np.where(bowl[:, None] > 0.02, geo.blend(out, tone, bowl * 0.95), out)
             for one, two, wide in SPILLS:  # where it runs over, living colour on the wall
@@ -279,81 +313,169 @@ def terrace_colours(ob):
     return geo.paint(ob, fn)
 
 
-def water_sheets(tree, rock):
-    sheets = []
+def levels(tree):
+    """Water level of every pool, measured on the finished rock: 0.18 below the lowest point of the lip beside the outlets."""
+    out = []
+    for i, (px, pz, r, top, _) in enumerate(POOLS):
+        tops = []
+        for q in range(72):
+            a = q / 72 * TAU
+            if float(outlet(i, np.array([a]))[0]) > 0.02:
+                continue
+            e = shore(i, a, -0.15)
+            hits = [tree.ray_cast(V((-px + math.cos(a) * (e + t), pz + math.sin(a) * (e + t), 12)), -UP, 30)[0] for t in (-0.25, -0.15, -0.05, 0.05, 0.15, 0.25)]
+            tops.append(max(h.z for h in hits if h))
+        out.append(LEVEL[i])
+        gap = min(tops) - LEVEL[i]
+        print("LEVEL pool", i + 1, "water", LEVEL[i], "lowest lip", round(gap, 2), "above it", "" if 0.145 <= gap <= 0.255 else "ERROR set LEVEL to %.2f" % (min(tops) - 0.19))
+    return out
+
+
+def tones_of(i):
+    """Water from the middle to the shore."""
+    iron = mix(ALGAE, OCHRE, 0.35)
+    return [mix(c, iron, TINT[i] * w) for c, w in ((DEEP, 0.15), (mix(DEEP, MIDDLE, 0.5), 0.25), (mix(MIDDLE, SHALLOW, 0.25), 0.4), (mix(SHALLOW, CREAM, 0.15), 0.35))]
+
+
+def water_sheets(tree):
+    sheets, level = [], levels(tree)
     for i, (px, pz, r, top, deep) in enumerate(POOLS):
-        z, n = top - 0.17, 16
-        iron = mix(ALGAE, OCHRE, 0.35)
-        tones = [mix(c, iron, TINT[i] * w) for c, w in ((DEEP, 0.3), (mix(DEEP, MIDDLE, 0.45), 0.4), (mix(MIDDLE, SHALLOW, 0.3), 0.55), (SHALLOW, 0.5))]
-        ox, oy = 0.18 * r * math.cos(i * 2.1), 0.18 * r * math.sin(i * 2.1)
-        verts, colors = [V((-px + ox, pz + oy, z))], [tones[0]]
-        for j, t in enumerate((0.45, 0.8, 1.0)):
+        z, n, tones = level[i], 26, tones_of(i)
+        bank = []  # every few degrees: where the rock rises out of the water and where it drops below it again
+        for q in range(n * 4):
+            a = q / n / 4 * TAU
+            here, rise, fall = 0.4, None, None
+            end = shore(i, a, 0.0)
+            while here < end + 1.0:
+                hit = tree.ray_cast(V((-px + math.cos(a) * here, pz + math.sin(a) * here, 12)), -UP, 30)[0]
+                dry = hit is not None and hit.z > z + 0.02
+                if dry and rise is None:
+                    rise = here
+                if rise is not None and not dry:
+                    fall = here - 0.03
+                    break
+                here += 0.03
+            gap = float(outlet(i, np.array([a]))[0]) > 0.02
+            bank.append((end, end + 0.1) if rise is None or gap and rise > end else (rise, here if fall is None else fall))
+        rims = [min(bank[4 * q][0] + 0.08, sum(bank[4 * q]) / 2) for q in range(n)]
+        for _ in range(60):  # the straight pieces between the points stay on the lip, too
+            bad = 0
+            for q in range(4 * n):
+                j, u = q // 4, (q % 4) / 4
+                turn = TAU / n
+                one, two = rims[j], rims[(j + 1) % n]
+                far = one * two * math.sin(turn) / (one * math.sin(u * turn) + two * math.sin((1 - u) * turn))
+                much = 0.02 if far < bank[q][0] else -0.02 if far > bank[q][1] else 0
+                bad += bool(much)
+                for m, w in ((j, 1 - u), ((j + 1) % n, u)):
+                    rims[m] = min(max(rims[m] + much * w, bank[4 * m][0]), bank[4 * m][1])
+            if not bad:
+                break
+        print("LEVEL pool", i + 1, "border points off the lip:", bad, "of", 4 * n)
+        verts, colors = [V((-px, pz, z))], [tones[0]]
+        for j, t in enumerate((0.5, 0.84, 1.0)):
             for q in range(n):
-                a = (q + 0.5 * (j == 1)) / n * TAU
-                e = shore(i, a, -0.2)
-                verts.append(V((-px + math.cos(a) * e * t + ox * (1 - t), pz + math.sin(a) * e * t + oy * (1 - t), z)))
+                a = q / n * TAU
+                verts.append(V((-px + math.cos(a) * rims[q] * t, pz + math.sin(a) * rims[q] * t, z)))
                 sway = 0.5 + 0.5 * math.sin(2 * a + i) * math.cos(a * 3 + 2 * i)
-                colors.append(mix(tones[j + 1], tones[min(j + 2, 3)], 0.35 * sway))
+                colors.append(mix(tones[j + 1], tones[max(j, 0)], 0.3 * sway))
         faces = [(0, 1 + q, 1 + (q + 1) % n) for q in range(n)]
-        for q in range(n):
-            w = (q + 1) % n
-            faces += [(1 + q, 1 + n + q, 1 + w), (1 + w, 1 + n + q, 1 + n + w), (1 + n + q, 1 + 2 * n + q, 1 + 2 * n + w), (1 + n + q, 1 + 2 * n + w, 1 + n + w)]
+        for j in (0, 1):
+            for q in range(n):
+                w, m = (q + 1) % n, 1 + j * n
+                faces += [(m + q, m + n + q, m + n + w), (m + q, m + n + w, m + w)]
+        open_ = [float(outlet(i, np.array([q / n * TAU]))[0]) > 0.0 for q in range(n)]
+        fold = {}
+        for q in range(n):  # at an outlet the sheet folds down onto the sill, so that nobody looks under it
+            if open_[q] or open_[q - 1] or open_[(q + 1) % n]:
+                a, far = q / n * TAU, rims[q] + 0.14
+                hit = tree.ray_cast(V((-px + math.cos(a) * far, pz + math.sin(a) * far, z + 2)), -UP, 30)[0]
+                fold[q] = len(verts)
+                verts.append(V((-px + math.cos(a) * far, pz + math.sin(a) * far, max(min(hit.z if hit else z, z) - 0.04, z - 0.6))))
+                colors.append(tones[2])
+        faces += [(1 + 2 * n + q, fold[q], fold[(q + 1) % n], 1 + 2 * n + (q + 1) % n) for q in fold if (q + 1) % n in fold]
         sheets.append(make(verts, faces, MIDDLE, colors, face_out=UP))
 
-    def film(points, widths, floor, seed):
-        """Running water = the rock it runs over, cut out along a line and lifted a little."""
-        out = []
-        for j, (a, b) in enumerate(zip(points, points[1:])):
-            a, b = V((*a, 0)), V((*b, 0))
-            way = (b - a).normalized()
-            side = V((-way.y, way.x, 0))
-            bm = bmesh.new()
-            bm.from_mesh(rock.data)
-            middle, reach = (a + b) / 2, (b - a).length / 2 + widths[j] + 1.2
-            bmesh.ops.delete(bm, geom=[q for q in bm.faces if (V((*q.calc_center_median()[:2], 0)) - middle).length > reach + 0.8 or q.normal.z < -0.1], context="FACES")
-            before = (way + (a - V((*points[j - 1], 0))).normalized()).normalized() if j else way
-            after = (way + (V((*points[j + 2], 0)) - b).normalized()).normalized() if j + 2 < len(points) else way
-            lean = side * (b - a).length
-            w0, w1 = widths[j] / 2, widths[j + 1] / 2
-            edge_l, edge_r = (b + side * w1) - (a + side * w0), (b - side * w1) - (a - side * w0)
-            for at_, normal in ((a, -before), (b, after), (a + side * w0, V((-edge_l.y, edge_l.x, 0))), (a - side * w0, V((edge_r.y, -edge_r.x, 0))), (V((0, 0, floor)), -UP)):
-                bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=at_, plane_no=normal.normalized(), clear_outer=True, dist=0.02)
-            if not bm.faces:
-                bm.free()
-                continue
-            mesh = bpy.data.meshes.new("Film")
-            for v in bm.verts:
-                v.co += v.normal * 0.05
-            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.09)
-            bmesh.ops.triangulate(bm, faces=bm.faces)
-            bm.to_mesh(mesh)
-            bm.free()
-            ob = bpy.data.objects.new("Film", mesh)
-            bpy.context.collection.objects.link(ob)
-            ob["color"] = MIDDLE
-
-            def colour(p, n, a=a, side=side, w=(w0 + w1) / 2):
-                off = np.abs((p[:, :2] - np.array(a[:2])) @ np.array(side[:2])) / w
-                steep = 1 - np.clip(n[:, 2], 0, 1)
-                c = geo.blend(np.array(MIDDLE), np.array(SHALLOW), np.clip(off * 0.8, 0, 0.8))
-                streak = np.clip(0.3 + geo.noise(p * np.array([1, 1, 0.2], np.float32), 0.4, seed), 0, 1)
-                return geo.blend(c, np.array(geo.FOAM), np.clip(steep * 0.75 * streak + 0.45 * geo.step(floor + 0.4, floor, p[:, 2]), 0, 0.8))
-
-            out.append(geo.paint(ob, colour))
-        return out
+    def film(line, widths, start, stop, tones, seed):
+        """A thin skin of water: sampled from the rock, smoothed, arched across and sunk into the rock at both sides."""
+        across = (-0.5, -0.28, 0.0, 0.28, 0.5)
+        sides, rows = [], []
+        for j, c in enumerate(line):
+            way = (V(line[min(j + 1, len(line) - 1)]) - V(line[max(j - 1, 0)])).normalized()
+            sides.append(V((-way.y, way.x, 0)))
+        for c, side, w in zip(line, sides, widths):
+            row = []
+            for s in across:
+                q = V((c[0], c[1], 0)) + side * s * w
+                hit = tree.ray_cast(V((q.x, q.y, start + 0.9)), -UP, 30)[0]
+                row.append([q.x, q.y, max(hit.z if hit else stop, stop - 0.12)])
+            rows.append(row)
+        rock = [[p[2] for p in row] for row in rows]
+        for _ in range(2):  # no corner of the rock shows through, but the water does not copy every one
+            new = [[p[2] for p in row] for row in rows]
+            for j in range(1, len(rows) - 1):
+                for m in range(5):
+                    near = [rows[j - 1][m][2], rows[j + 1][m][2], rows[j][max(m - 1, 0)][2], rows[j][min(m + 1, 4)][2]]
+                    new[j][m] = max(rock[j][m], 0.4 * rows[j][m][2] + 0.6 * sum(near) / 4)
+            for j, row in enumerate(new):
+                for m, value in enumerate(row):
+                    rows[j][m][2] = value
+        for _ in range(4):  # lifted wherever the rock stands above the skin between two points
+            for j in range(len(rows) - 1):
+                for m in range(4):
+                    four = [rows[j][m], rows[j][m + 1], rows[j + 1][m], rows[j + 1][m + 1]]
+                    short = 0
+                    for u, w in ((0.5, 0.5), (0.5, 0.0), (0.0, 0.5), (0.5, 1.0), (1.0, 0.5)):
+                        part = [(1 - u) * (1 - w), (1 - u) * w, u * (1 - w), u * w]
+                        q = [sum(t * p[c] for t, p in zip(part, four)) for c in range(3)]
+                        hit = tree.ray_cast(V((q[0], q[1], start + 0.9)), -UP, 30)[0]
+                        if hit and hit.z > stop - 0.05:
+                            short = max(short, hit.z - q[2])
+                    if short > 0.01:
+                        for p in four:
+                            p[2] += min(short, 0.3) * 0.6
+        verts, colors, count = [], [], 0
+        for j, row in enumerate(rows):
+            before, after = rows[max(j - 1, 0)], rows[min(j + 1, len(rows) - 1)]
+            along = V(after[2]) - V(before[2])
+            normal = sides[j].cross(along)
+            normal = (normal if normal.z > 0 else -normal).normalized()
+            for m, (s, p) in enumerate(zip(across, row)):
+                lift = (-0.05, 0.06, 0.1, 0.06, -0.05)[m]
+                v = V(p) + normal * lift
+                if j and v.z < stop - 0.05:  # ends just below the surface it falls into, no sheet lies under it
+                    last = verts[-5]
+                    v = last.lerp(v, min(max((last.z - stop + 0.05) / max(last.z - v.z, 1e-4), 0.0), 1.0))
+                if j == 0:
+                    v.z = start - 0.03
+                v.z = min(v.z, start + (0.0 if m in (0, 4) else 0.03))  # water does not climb over the lip
+                verts.append(v)
+                steep = 1 - normal.z
+                streak = 0.5 + 0.5 * math.sin(s * 9 + seed * 2 + 0.25 * j)
+                c = mix(tones[1], tones[2], min(0.25 + steep * 0.6, 1))
+                c = mix(c, tones[3], (0.75, 0.25, 0.0, 0.25, 0.75)[m])
+                colors.append(mix(c, geo.FOAM, 0.22 * streak * steep * (m in (1, 2, 3)) + (0.22 if p[2] < stop + 0.25 and j > 2 and stop > -3 else 0)))
+            count += 1
+            if sorted(p[2] for p in row)[2] <= stop - 0.02:
+                break
+        faces = [(5 * j + m, 5 * j + m + 1, 5 * j + m + 6, 5 * j + m + 5) for j in range(count - 1) for m in range(4)]
+        return make(verts, faces, MIDDLE, colors, face_out=UP)
 
     for n_, (a_, b_, wide) in enumerate(SPILLS):
         a, b = POOLS[a_], POOLS[b_]
-        way = V((-(b[0] - a[0]), b[1] - a[1], 0)).normalized()
+        angle = math.atan2(b[1] - a[1], -(b[0] - a[0]))
+        way = V((math.cos(angle), math.sin(angle), 0))
         side = V((-way.y, way.x, 0))
-        e = shore(a_, math.atan2(way.y, way.x), 0.0)
-        start = V((-a[0], a[1], 0)) + way * (e - 0.14)
-        for shift, part in (((-0.26, 0.55), (0.34, 0.3)) if wide > 1.2 else ((0, 0.8),)):  # a wide spill parts into two
-            one = start + side * wide * shift
-            line = [one, one + way * 0.9 + side * 0.1 * shift, one + way * 2.9 + side * 0.5 * shift]
-            sheets.extend(film([tuple(q[:2]) for q in line], [wide * part, wide * part * 1.1, wide * part * 1.35], b[3] - 0.17, n_))
-    line = k.curve([(-x, z, 0) for x, z in [(0.3 - 8.7 - shore(7, 0.15, 0.0), 1.9)] + RUNNEL[1:]], 2)
-    sheets.extend(film([(q[0], q[1]) for q in line], [0.8 + 0.07 * j for j in range(len(line))], 91.45 - ORIGIN[1], 20))
+        e = shore(a_, angle, 0.0)
+        steps = (-0.22, 0.0, 0.16, 0.34, 0.56, 0.82, 1.12, 1.46, 1.84, 2.26, 2.7, 3.2)
+        line = [tuple((V((-a[0], a[1], 0)) + way * (e + t) + side * 0.1 * math.sin(t * 2.1 + n_) * max(t, 0))[:2]) for t in steps]
+        sheets.append(film([(*q, 0) for q in line], [wide * max(1.0, e / a[2]) * (1.2 + 0.1 * max(t, 0)) for t in steps], level[a_], level[b_], tones_of(b_), n_))
+    out = shore(7, 0.15, 0.0)
+    path = [(-(-8.7 - math.cos(0.15) * (out + t)), 1.6 + math.sin(0.15) * (out + t), 0) for t in (-0.22, 0.1)] + [(-x, z, 0) for x, z in RUNNEL[2:]]
+    path = k.curve([(p[0], p[1], 0) for p in path], 4)
+    sheets.append(film([(p[0], p[1], 0) for p in path], [1.4 + 0.03 * j for j in range(len(path))], level[7], 91.4 - ORIGIN[1], tones_of(5), 9))
+    for ob in sheets:
+        ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
     return sheets
 
 
@@ -364,7 +486,7 @@ def sinter_stones(tree, spots):
         if h is None:
             print("WARN stone beside the lime", rx, rz)
             continue
-        out.append(qh_stone((-rx, rz, h.z + 0.05), (w, w * 0.8, w * 0.62), i + 5, mix(OCHRE, BONE, 0.25 + 0.15 * (i % 3))))
+        out.append(qh_stone((-rx, rz, h.z - 0.06 * w), (w, w * 0.8, w * 0.55), i + 5, mix(OCHRE, BONE, 0.25 + 0.15 * (i % 3))))
     return out
 
 
@@ -377,21 +499,72 @@ def qh_stone(at_, size, seed, tone=None, **more):
     return ob
 
 
-AIM = 3930
-LOW, HIGH = (-12.9, -12.0, -5.6), (14.6, 11.0, 7.3)
+AIM = 4100
+LOW, HIGH = (-16.4, -14.6, -7.8), (17.2, 13.6, 7.3)
+
+
+def spare(ob, triangles, weight):
+    """Fewer triangles, but not where `weight(points)` is near 1."""
+    group = ob.vertex_groups.new(name="Keep")
+    for v, w in zip(ob.data.vertices, weight(geo.places(ob))):
+        group.add([v.index], float(1 - 0.95 * min(max(w, 0.0), 1.0)), "REPLACE")
+    k._select([ob])
+    ob.data.calc_loop_triangles()
+    m = ob.modifiers.new("Less", "DECIMATE")
+    m.ratio = triangles / len(ob.data.loop_triangles)
+    m.vertex_group, m.vertex_group_factor = "Keep", 4.0  # weight 0 would lock a point, low weights only make it dear
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    return ob
+
+
+def worth(p):
+    """Where the eye needs the points: the lips and the strip where the lime ends."""
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    out = 0.35 * np.exp(-((apron(x, y) / 1.0) ** 2)) * (z > under(x, y) - 0.7)
+    for i, (_, _, _, top, _) in enumerate(POOLS):
+        far = beside(i, x, y)
+        out = np.maximum(out, (np.abs(far + 0.12) < 0.35) * (np.abs(z - top) < 0.4) * 1.0)
+    for vx, vz, _, high, mouth, lx, lz in VENTS:  # the mouths of the spouts
+        out = np.maximum(out, 0.9 * (np.hypot(x + vx + lx, y - vz - lz) < mouth * 2.4) * (z > high - 1.7))
+    return out * (z > under(x, y) - 1.0)
+
+
+def crumbs(tree):
+    """Broken lime along the border, half sunk."""
+    rng, out = random.Random(5), []
+    for _ in range(3000):
+        x, y = rng.uniform(-13.5, 15), rng.uniform(-12.5, 11.5)
+        far = float(apron(np.array([x]), np.array([y]))[0])
+        wx, wz = ORIGIN[0] - x, ORIGIN[2] + y
+        if not -1.5 < far < 0.9 or under(x, y) < -4 or road_gap(wx, wz) < 3.3 or math.hypot(wx - SELLER[0], wz - SELLER[1]) < 3.2 or any(math.hypot(x - a, y - b) < 1.7 for a, b in out):
+            continue
+        out.append((x, y))
+        if len(out) == 20:
+            break
+    parts = []
+    for i, (x, y) in enumerate(out):
+        w = (0.8, 0.36, 0.55, 0.3, 0.45)[i % 5] * rng.uniform(0.85, 1.15)
+        tone = mix(mix(OCHRE, BONE, rng.uniform(0.1, 0.7)), SLATE, rng.uniform(0.25, 0.75))
+        parts.append(qh_stone((x, y, float(under(x, y)) + w * 0.02), (w, w * rng.uniform(0.6, 0.9), w * 0.62), i + 40, tone, corners=2))
+    return parts
 
 
 def sinter_terrace(cell=0.14):
     clay = geo.Clay(LOW, HIGH, cell)
     d = terrace_field(clay.p)
-    drop = lambda c: c[:, 2] < under(c[:, 0], c[:, 1]) - 0.55
-    ob = geo.calm(clay.mesh(d, AIM, drop, 1, 0.005, name="Sinter"))
+    drop = lambda c: c[:, 2] < under(c[:, 0], c[:, 1]) - SKIRT
+    ob = geo.calm(spare(clay.mesh(d, 10**9, drop, 1, 0.0005, name="Sinter"), AIM, worth))
     terrace_colours(ob)
     tree = k._tree_of(ob)
-    sheets = water_sheets(tree, ob)
-    stones = sinter_stones(tree, ((8.4, -2.4, 0.8), (-3.0, -7.6, 1.1), (-4.1, -7.0, 0.55), (-1.9, 7.2, 0.85), (-1.1, 7.7, 0.45), (8.9, 5.9, 0.6), (-7.4, 5.4, 0.7)))
+    sheets = water_sheets(tree)
+    stones = sinter_stones(tree, ((8.4, -2.4, 0.8), (-3.0, -7.6, 1.1), (-4.1, -7.0, 0.55), (-1.9, 7.2, 0.85), (-1.1, 7.7, 0.45), (8.9, 5.9, 0.6), (-7.4, 5.4, 0.7))) + crumbs(tree)
     ob = k.finish(k.keep([ob] + stones, "Sinter"), shade=0.55, shade_color=(0.5, 0.42, 0.4), light=0.03, ground=0.0, reach=1.6, mottled=0.03, smooth_angle=42)
-    terrace_facts(tree)
+    known = ROOT / "world" / "anchors" / "sinter.json"
+    if known.exists() and "--facts" not in sys.argv:  # anchors and boxes stay as they are in the game
+        ANCHORS["sinter_terrace"] = json.loads(known.read_text(encoding="utf-8"))["sinter_terrace"]
+        check_boxes(tree, ANCHORS["sinter_terrace"]["colliders"])
+    else:
+        terrace_facts(tree)
     return {"sinter": ob, "water": k.keep(sheets, "Water")}
 
 
@@ -456,14 +629,23 @@ def terrace_facts(tree):
 
 
 def sinter_terrace_far():
-    clay = geo.Clay(LOW, HIGH, 0.34)
-    ob = geo.calm(clay.mesh(terrace_field(clay.p, True), 256, lambda c: c[:, 2] < under(c[:, 0], c[:, 1]) - 0.1, 1, 0.02, name="Far"))
+    clay = geo.Clay((-13.5, -12.5, -6.2), (15.0, 12.0, 7.0), 0.34)
+    flat_x, flat_y = clay.p[:, :, 0, 0], clay.p[:, :, 0, 1]
+    skin = under(flat_x, flat_y) - 0.7 + 0.95 * geo.step(-0.8, 1.2, apron(flat_x, flat_y))
+    d = (clay.p[..., 2] - skin[:, :, None]) * 0.8
+    for i, pool in enumerate(POOLS):
+        far = beside(i, flat_x, flat_y)[:, :, None]
+        d = np.minimum(d, np.maximum(far - 0.6 * np.clip(pool[3] + 0.1 - clay.p[..., 2], 0, 9), clay.p[..., 2] - pool[3] - 0.1))
+    ob = geo.calm(clay.mesh(d, 238, lambda c: c[:, 2] < under(c[:, 0], c[:, 1]) - 0.45, 1, 0.02, name="Far"))
     terrace_colours(ob)
-    discs = []
+    parts = [ob]
     for i, (px, pz, r, top, _) in enumerate(POOLS):
-        ring = [V((-px + math.cos(a) * shore(i, a, -0.3), pz + math.sin(a) * shore(i, a, -0.3), top + 0.05)) for a in (q / 7 * TAU + i for q in range(7))]
-        discs.append(make(ring, [tuple(range(7))], MIDDLE, [mix(mix(MIDDLE, DEEP, 0.45), ALGAE, TINT[i] * 0.4)] * 7, face_out=UP))
-    return {"far": k.finish(k.keep([ob] + discs, "Far"), shade=0.35, shade_color=(0.5, 0.42, 0.4), light=0.03, ground=0, reach=2.5, mottled=0.02, smooth_angle=45)}
+        ring = [V((-px + math.cos(a) * shore(i, a, -0.3), pz + math.sin(a) * shore(i, a, -0.3), top + 0.16)) for a in (q / 7 * TAU + i for q in range(7))]
+        parts.append(make(ring, [tuple(range(7))], MIDDLE, [mix(mix(MIDDLE, DEEP, 0.55), ALGAE, TINT[i] * 0.3)] * 7, face_out=UP))
+    for vx, vz, r, high, mouth, lx, lz in VENTS:
+        rows = [V((-vx - lx * t * t + math.cos(a) * w, vz + lz * t * t + math.sin(a) * w, z_)) for t, w, z_ in ((0, r * 1.1, -0.7), (1, mouth * 1.6, high)) for a in (q / 6 * TAU for q in range(6))]
+        parts.append(make(rows, [(q, (q + 1) % 6, 6 + (q + 1) % 6, 6 + q) for q in range(6)] + [tuple(range(6, 12))], OCHRE, [BONE] * 6 + [mix(OCHRE, RUST, 0.5)] * 6))
+    return {"far": k.finish(k.keep(parts, "Far"), shade=0.35, shade_color=(0.5, 0.42, 0.4), light=0.03, ground=0, reach=2.5, mottled=0.02, smooth_angle=45)}
 
 
 # ---------------------------------------------------------------- crusted patches
@@ -471,46 +653,62 @@ def sinter_terrace_far():
 def patch(seed, half, basins, plates, stones, tufts, cone=None):
     """A dried-up spring: a skin of lime with a ragged border, small empty basins, lifted plates at one end, stones and straw."""
     rng = random.Random(seed)
-    clay = geo.Clay((-half[0] * 1.35, -half[1] * 1.35, -1.0), (half[0] * 1.35, half[1] * 1.35, 1.3 if not cone else cone[3] + 0.3), 0.1)
+    clay = geo.Clay((-half[0] * 1.95, -half[1] * 2.1, -1.5), (half[0] * 1.95, half[1] * 2.1, 1.3 if not cone else cone[3] + 0.3), 0.1)
     p = clay.p
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
 
     def inner(x, y):
         q = flat(x, y)
-        return (1 - np.sqrt((x / half[0]) ** 2 + (y / half[1]) ** 2)) * min(half) + 0.75 * geo.noise(q, 2.0, seed) + 0.4 * geo.noise(q, 0.9, seed + 1)
+        return (1 - np.sqrt((x / half[0]) ** 2 + (y / half[1]) ** 2)) * min(half) + 1.1 * geo.noise(q, 1.9, seed) + 0.65 * geo.noise(q, 0.9, seed + 1)
 
     fx, fy = x[:, :, 0], y[:, :, 0]
-    top = -0.75 + 0.9 * geo.step(-0.9, 0.9, inner(fx, fy)) + 0.05 * geo.noise(flat(fx, fy), 0.7, seed + 2)
-    for bx, by, r, high in basins:
-        a = np.arctan2(fy - by, fx - bx)
-        far = np.hypot(fx - bx, fy - by) - r * (1 + 0.16 * np.sin(2 * a + bx) + 0.1 * np.sin(3 * a + seed))
-        broken = geo.step(-0.55, 0.1, np.sin(a + seed * 1.3) + 0.3)
-        top = np.maximum(top, np.where(far < 0, 0.14, 0.14 + high * broken * geo.step(0.55, 0.12, far) - 1.5 * geo.step(0.4, 1.5, far)))
-    d = (z - top[:, :, None]) * 0.8
-    if cone:
-        cx, cy, r, h = cone
-        far, a = np.hypot(x - cx - 0.2 * z, y - cy), np.arctan2(y - cy, x - cx)
-        spout = geo.smax(far - (r * 0.42 + r * 0.58 * np.clip(1 - z / h, 0, 1.3) ** 1.6) * (1 + 0.12 * np.sin(2 * a)), z - h - 0.16 * np.sin(a + 1), 0.06)
-        d = np.minimum(d, np.maximum(spout, r * 0.24 * np.clip((z - h + 0.7) * 3, 0, 1) - far))
-    used = 24 * len(plates) + 24 * len(stones)
-    ob = geo.calm(clay.mesh(d, 330 - used, lambda c: c[:, 2] < -0.45, 0, name="Patch"))
+    edge = inner(fx, fy)
+    top = 0.17 * geo.step(-0.2, 1.3, edge) - 0.5 * np.clip(-edge, 0, 3) + 0.05 * geo.noise(flat(fx, fy), 0.7, seed + 2)
+    bits = []
+    for _ in range(900):  # scraps in front of the border
+        q = (rng.uniform(-half[0] * 1.5, half[0] * 1.5), rng.uniform(-half[1] * 1.5, half[1] * 1.5))
+        if -1.3 < float(inner(np.array([q[0]]), np.array([q[1]]))[0]) < -0.45 and all(math.hypot(q[0] - b[0], q[1] - b[1]) > 2.0 for b in bits):
+            bits.append(q)
+        if len(bits) == 2:
+            break
+    d = (z - np.maximum(top, -1.45)[:, :, None]) * 0.8
+    used = 24 * len(plates) + 24 * len(stones) + 16 * len(bits) + 84 * len(basins) + (52 if cone else 0)
+
+    def worth_(q):
+        out = 0.3 * np.exp(-((inner(q[:, 0], q[:, 1]) / 0.8) ** 2))
+        return out * (q[:, 2] > -0.6)
+
+    ob = geo.calm(spare(clay.mesh(d, 10**9, lambda c: c[:, 2] < -1.1, 0, 0.0005, name="Patch"), (385 if cone is None else 369) - used, worth_))
 
     def fn(q, n):
         far = inner(q[:, 0], q[:, 1]) + 0.35 * geo.noise(q, 0.8, seed + 20)
         out = geo.blend(np.array(BONE), np.array(CREAM), np.clip(0.5 + geo.noise(q, 1.2, seed + 9), 0, 1))
         out = geo.blend(out, np.array(OCHRE), np.clip(geo.step(1.7, 0.6, far) * 0.8 + 0.5 * geo.noise(q, 1.5, seed + 4), 0, 0.85))
-        out = geo.blend(out, np.array(RUST), geo.step(0.75, 0.1, far) * 0.7 * (q[:, 2] < 0.35))
-        out = geo.blend(out, np.array(BROWN), geo.step(0.3, -0.25, far) * 0.9 * (q[:, 2] < 0.3))
-        for bx, by, r, _ in basins:
-            floor = (np.hypot(q[:, 0] - bx, q[:, 1] - by) < r * 0.9) & (q[:, 2] < 0.22)
-            out = np.where(floor[:, None], np.array(mix(RUST, ALGAE, 0.35)) * (1 + 0.15 * geo.noise(q, 0.6, 3)[:, None]), out)
-        if cone:
-            hole = (np.hypot(q[:, 0] - cone[0] - 0.2 * q[:, 2], q[:, 1] - cone[1]) < cone[2] * 0.33) & (q[:, 2] < cone[3] - 0.12)
-            out = np.where(hole[:, None], np.array((0.15, 0.12, 0.11)), out)
+        out = geo.blend(out, np.array(RUST), geo.step(1.3, 0.6, far) * 0.5 * (q[:, 2] < 0.35))
+        out = geo.blend(out, np.array(SLATE) * (1 + 0.1 * geo.noise(q, 0.6, seed + 30)[:, None]), np.maximum(geo.step(0.3, -0.35, far) * (q[:, 2] < 0.45), geo.step(-0.06, -0.26, q[:, 2])))
         return out
 
     parts = [geo.paint(ob, fn)]
     ground = k._tree_of(ob)
+    for bx, by, r, high in basins:  # an empty basin: foot, worn lip, hollow
+        n, rows, tones = 12, [], (mix(OCHRE, SLATE, 0.35), CREAM, mix(BONE, OCHRE, 0.5), mix(RUST, ALGAE, 0.4))
+        for j, (wide, up_) in enumerate(((1.75, 0), (1.14, 1), (0.98, 0.8), (0.72, 0))):
+            for q in range(n):
+                a = q / n * TAU
+                w = r * wide * (1 + 0.16 * math.sin(2 * a + bx) + 0.1 * math.sin(3 * a + seed) + rng.uniform(-0.04, 0.04))
+                worn = float(geo.step(-0.5, 0.9, np.array(math.sin(a + seed * 1.3) + 0.35 * math.sin(3 * a + seed))))
+                x_, y_ = bx + math.cos(a) * w, by + math.sin(a) * w
+                hit = ground.ray_cast(V((x_, y_, 3)), -UP, 6)[0]
+                base = hit.z if hit else -0.3
+                rows.append(V((x_, y_, base - 0.1 if j == 0 else 0.17 if j == 3 else max(base, 0.1) + 0.05 + high * up_ * worn * rng.uniform(0.85, 1.1))))
+        rows.append(V((bx, by, 0.15)))
+        faces = [(j * n + q, j * n + (q + 1) % n, (j + 1) * n + (q + 1) % n, (j + 1) * n + q) for j in range(3) for q in range(n)] + [(3 * n + q, 3 * n + (q + 1) % n, 4 * n) for q in range(n)]
+        parts.append(make(rows, faces, OCHRE, [mix(t, OCHRE, 0.35 * (q % 4 == 1)) for t in tones for q in range(n)] + [mix(RUST, SLATE, 0.5)], face_out=UP))
+    if cone:  # a spout that went dry
+        cx, cy, r, h = cone
+        rows = [V((cx + 0.16 * z_ + math.cos(a) * w * (1 + 0.14 * math.sin(2 * a + 1)), cy + math.sin(a) * w, z_ + 0.16 * math.sin(a + 2) * (z_ > 0.9))) for w, z_ in ((r * 1.15, -0.1), (r * 0.62, h * 0.45), (r * 0.42, h), (r * 0.22, h * 0.55)) for a in (q / 8 * TAU for q in range(8))]
+        faces = [(8 * j + q, 8 * j + (q + 1) % 8, 8 * j + 8 + (q + 1) % 8, 8 * j + 8 + q) for j in range(3) for q in range(8)] + [tuple(range(24, 32))]
+        parts.append(make(rows, faces, OCHRE, [mix(t, RUST, 0.4 * (q % 3 == 0)) for t in (mix(OCHRE, SLATE, 0.3), BONE, CREAM, (0.13, 0.11, 0.1)) for q in range(8)], face_out=UP))
     for i, (px, py, size, lift) in enumerate(plates):  # thin sheets that dried, broke and curled up
         n = 5
         while True:  # slides towards the middle until it lies on the lime
@@ -518,7 +716,7 @@ def patch(seed, half, basins, plates, stones, tufts, cone=None):
             if all(hits) and min(h.z for h in hits) > 0.0 or math.hypot(px, py) < 0.3:
                 break
             px, py = px * 0.93, py * 0.93
-        rest = max(h.z for h in hits if h) + 0.02 + 0.07 * i
+        rest = max(h.z for h in hits if h) + 0.02 + 0.1 * i
         turn, tone = rng.uniform(0, TAU), mix(CREAM, BONE, rng.uniform(0, 1))
         corners = [f.polar(turn + q / n * TAU + rng.uniform(-0.25, 0.25)) * size * rng.uniform(0.75, 1.2) for q in range(n)]
         slope = f.polar(turn + 1.0) * lift
@@ -528,7 +726,10 @@ def patch(seed, half, basins, plates, stones, tufts, cone=None):
         parts.append(make([mid] + up + low + [mid - UP * 0.24], [(0, 1 + q, 1 + (q + 1) % n) for q in range(n)] + [(1 + q, 1 + n + q, 1 + n + (q + 1) % n, 1 + (q + 1) % n) for q in range(n)] + [(2 * n + 1, 1 + n + (q + 1) % n, 1 + n + q) for q in range(n)], tone,
                           [tone] + [mix(tone, CREAM, 0.5)] * n + [OCHRE] * n + [RUST]))
     for i, (sx, sy, size) in enumerate(stones):
-        parts.append(qh_stone((sx, sy, size[2] * 0.22), size, seed * 10 + i, mix(geo.STONE, BONE, 0.35 if i else 0.1), corners=3))
+        parts.append(qh_stone((sx, sy, size[2] * 0.12), size, seed * 10 + i, mix(geo.STONE, BONE, 0.35 if i else 0.1), corners=3))
+    for i, (bx, by) in enumerate(bits):
+        w = (0.6, 0.4, 0.5, 0.35)[i % 4]
+        parts.append(qh_stone((bx, by, -0.24), (w, w * 0.75, w * 1.2), seed * 20 + i, mix(mix(OCHRE, BONE, 0.5), SLATE, 0.3 + 0.15 * i), corners=1))
     leaves = f.Skin(seed)
     straw = (mix(C["earth"], C["canvas"], 0.3), rgb(150, 132, 84), rgb(196, 178, 122))
     for tx, ty, high, blades in tufts:
@@ -537,7 +738,7 @@ def patch(seed, half, basins, plates, stones, tufts, cone=None):
             way = f.polar(a)
             h = high * rng.uniform(0.6, 1.1)
             at_ = V((tx, ty, -0.15)) + way * 0.13 * (i % 3)
-            leaves.strip([at_, at_ + UP * h * 0.6 + way * h * 0.16, at_ + UP * h * (0.85 if i % 4 else 0.5) + way * h * 0.62], f.polar(a + 1.57), 0.13, straw, way * 0.5 + UP, soft=0)
+            leaves.strip([at_ - UP * 0.4, at_ + UP * h * 0.6 + way * h * 0.16, at_ + UP * h * (0.85 if i % 4 else 0.5) + way * h * 0.62], f.polar(a + 1.57), 0.13, straw, way * 0.5 + UP, soft=0)
     ob = k.finish(k.keep(parts, "Sinter"), shade=0.5, shade_color=(0.5, 0.42, 0.4), light=0.03, ground=0.0, reach=0.7, mottled=0.05, smooth_angle=36)
     grass = k.finish(k.keep([leaves.object("Straw")], "Straw"), shade=0.25, shade_color=(0.5, 0.45, 0.4), light=0.0, ground=0.1, reach=0.4, mottled=0.05, smooth_angle=60)
     return {"sinter": ob, "grass": grass}
@@ -545,12 +746,12 @@ def patch(seed, half, basins, plates, stones, tufts, cone=None):
 
 def sinter_patch_a():
     ANCHORS["sinter_patch_a"] = {"anchors": {}, "colliders": [], "note": "Lies on the ground, 0.3 high, no boxes. Skirt reaches 0.4 below."}
-    return patch(3, (3.5, 2.5), ((-0.7, 0.1, 1.35, 0.36),), ((1.6, -0.3, 0.7, 0.26), (2.5, 0.2, 0.5, 0.35), (1.3, -1.35, 0.55, -0.25)), ((2.3, 1.5, (1.3, 1.0, 0.95)), (-2.8, -1.0, (0.75, 0.6, 0.5))), ((-2.6, 1.3, 1.35, 9), (2.9, 0.5, 1.0, 7), (-0.4, -2.2, 0.85, 6)))
+    return patch(3, (3.5, 2.5), ((-0.7, 0.1, 1.3, 0.24),), ((1.75, -0.45, 0.7, 0.26), (2.5, 0.35, 0.5, 0.35)), ((2.3, 1.5, (1.3, 1.0, 0.95)), (-2.8, -1.0, (0.75, 0.6, 0.5))), ((-2.6, 1.3, 1.35, 9), (2.9, 0.5, 1.0, 7), (-0.4, -2.2, 0.85, 6)))
 
 
 def sinter_patch_b():
     ANCHORS["sinter_patch_b"] = {"anchors": {"steam": {"at": [-1.1, 0.95, 0.3]}}, "colliders": [], "note": "Like sinter_patch_a, with a spout that went dry; a thin wisp of steam may come from it."}
-    return patch(8, (3.2, 2.6), ((-1.2, 0.7, 0.85, 0.34),), ((-0.4, -1.3, 0.6, 0.28), (0.6, -1.6, 0.48, -0.3), (-1.5, -0.9, 0.5, 0.2)), ((-2.5, -1.3, (1.5, 1.1, 0.9)), (-1.7, -2.1, (0.6, 0.55, 0.45))), ((-2.8, 0.6, 1.2, 8), (2.6, -1.2, 1.1, 8)), (1.2, 0.4, 1.05, 1.1))
+    return patch(8, (3.2, 2.6), ((-1.2, 0.7, 0.85, 0.2),), ((0.3, -1.35, 0.62, 0.28),), ((-2.5, -1.3, (1.5, 1.1, 0.9)), (-1.7, -2.1, (0.6, 0.55, 0.45))), ((-2.8, 0.6, 1.2, 8), (2.6, -1.2, 1.1, 8)), (1.2, 0.4, 1.05, 1.1))
 
 
 # ---------------------------------------------------------------- rock for the edge
@@ -634,7 +835,7 @@ def place_rows():
 
 BUILD = {"sinter_terrace": (sinter_terrace, ["sinter", "water"]), "sinter_terrace_far": (sinter_terrace_far, ["far"]), "sinter_patch_a": (sinter_patch_a, ["sinter", "grass"]), "sinter_patch_b": (sinter_patch_b, ["sinter", "grass"]),
          "rim_rocks_a": (rim_rocks_a, ["rock"]), "rim_rocks_b": (rim_rocks_b, ["rock"])}
-MOST = {"sinter_terrace": 5000, "sinter_terrace_far": 300, "sinter_patch_a": 400, "sinter_patch_b": 400, "rim_rocks_a": 900, "rim_rocks_b": 900}
+MOST = {"sinter_terrace": 5862, "sinter_terrace_far": 340, "sinter_patch_a": 446, "sinter_patch_b": 417, "rim_rocks_a": 900, "rim_rocks_b": 900}
 
 
 def look(kind):
@@ -712,14 +913,15 @@ def scene(stock, folder, shots):
     steep = geo.step(0.55, 1.0, np.hypot(sx, sy))
     c = geo.blend(np.array(rgb(92, 98, 50)), np.array(rgb(112, 106, 60)), np.clip(0.5 + geo.noise(p3, 5, 7), 0, 1))
     c = geo.blend(geo.blend(c, np.array(rgb(86, 78, 72)), way), np.array(rgb(84, 82, 82)), steep)
-    land = make([V(q) for q in zip(gx.ravel().tolist(), gy.ravel().tolist(), (h - ORIGIN[1] + 0.05 * geo.noise(p3, 1.2, 9)).ravel().tolist())], [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)], C["earth"], [tuple(q) for q in c.reshape(-1, 3).tolist()], face_out=UP)
+    sunk = next((float(a[7:]) for a in sys.argv if a.startswith("--sink=")), 0.0)  # what if the real ground lies lower than measured
+    land = make([V(q) for q in zip(gx.ravel().tolist(), gy.ravel().tolist(), (h - sunk - ORIGIN[1] + 0.05 * geo.noise(p3, 1.2, 9)).ravel().tolist())], [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)], C["earth"], [tuple(q) for q in c.reshape(-1, 3).tolist()], face_out=UP)
     land.data.polygons.foreach_set("use_smooth", [True] * len(land.data.polygons))
     land["look"] = "Land"
     pond = make([to_scene(x, 91.4, z) for x, z in ((195, -276), (217.2, -276), (217.2, -236), (195, -236))], [(0, 1, 2, 3)], MIDDLE, [rgb(52, 100, 108)] * 4, face_out=UP)
     pond["look"] = "water"
     views = {  # world coordinates: eye, goal, lens
         "q8": ((246, 112, -240), (224, 97, -268), 24), "east": ((244.5, 99.8, -259), (228, 97, -266), 24), "north": ((226, 100.9, -283), (228, 97.4, -266), 24), "west": ((207, 96.5, -256), (225, 95, -266), 26),
-        "near": ((237.5, 100.2, -255), (228.5, 97.2, -265), 26), "south": ((228, 101.0, -252), (227, 97.0, -268), 24), "rim": ((250, 97.5, -284), (230, 95.5, -298), 26), "rimlow": ((236, 90, -312), (228, 93.5, -297), 30), "patch": ((210, 101, -270.5), (215.5, 95.5, -277), 30), "patchb": ((227, 101.2, -285), (232.5, 96.5, -291.5), 30), "rimfar": ((222, 99, -328), (224, 94, -298), 30), "top": ((227, 130, -262), (227, 95, -266), 36)}
+        "near": ((237.5, 100.2, -255), (228.5, 97.2, -265), 26), "south": ((228, 101.0, -252), (227, 97.0, -268), 24), "rim": ((250, 97.5, -284), (230, 95.5, -298), 26), "rimlow": ((236, 90, -312), (228, 93.5, -297), 30), "out": ((214.5, 98.5, -259), (222.5, 96, -263), 34), "star": ((227, 99, -254), (222.5, 96, -262.5), 40), "patch": ((210, 101, -270.5), (215.5, 95.5, -277), 30), "patchb": ((227, 101.2, -285), (232.5, 96.5, -291.5), 30), "rimfar": ((222, 99, -328), (224, 94, -298), 30), "top": ((227, 130, -262), (227, 95, -266), 36)}
     qv.scene_for({}, None, [tuple(to_scene(x, float(height(x, z)), z)) for x, z in (SELLER, (218.5, -256.5), (237, -285))])
     for ob in list(bpy.data.objects):
         if ob.name.startswith("Floor"):
@@ -747,7 +949,8 @@ def scene(stock, folder, shots):
 def main():
     arguments = sys.argv[sys.argv.index("--") + 1:]
     folder = Path(arguments[0])
-    (folder / "final").mkdir(parents=True, exist_ok=True)
+    target = folder / next((a[5:] for a in arguments if a.startswith("--to=")), "final")
+    target.mkdir(parents=True, exist_ok=True)
     load_ground(arguments[1])
     shots = next((a[8:].split(",") for a in arguments if a.startswith("--shots=")), None)
     names = [a for a in arguments[2:] if a[0] != "-"] or list(BUILD)
@@ -760,7 +963,7 @@ def main():
         counts = {}
         for m, ob in pieces.items():
             ob.name = f"{name}_{m}" if m != "far" else name
-            k.export(ob, folder / "final" / f"{ob.name}.json", {"material": ROBLOX[m]})
+            k.export(ob, target / f"{ob.name}.json", {"material": ROBLOX[m]})
             counts[m] = len(ob.data.loop_triangles)
         points = [v.co for ob in pieces.values() for v in ob.data.vertices]
         low, high = ([fn(p[i] for p in points) for i in range(3)] for fn in (min, max))
@@ -774,7 +977,8 @@ def main():
             far_ = pieces
             for ob in pieces.values():
                 ob.hide_render = True
-    file.write_text(json.dumps(known, indent=1, ensure_ascii=False).replace("\n    ", " ").replace("\n   ]", "]") + "\n", encoding="utf-8")
+    if "--facts" in arguments:
+        file.write_text(json.dumps(known, indent=1, ensure_ascii=False).replace("\n    ", " ").replace("\n   ]", "]") + "\n", encoding="utf-8")
     solid = [(f"vent {i + 1}", v[0], v[1], v[2]) for i, v in enumerate(VENTS)] + [(f"pool {i + 1}", p_[0], p_[1], p_[2] + 0.5) for i, p_ in enumerate(POOLS)]
     for label, x, z, r in solid:
         gap = float(road_gap(ORIGIN[0] + x, ORIGIN[2] + z)) - r
@@ -782,7 +986,8 @@ def main():
             print("TOTAL close to the middle of the road:", label, round(gap, 1))
     print("TOTAL nearest to PipBot", min((round(math.hypot(ORIGIN[0] + x - SELLER[0], ORIGIN[2] + z - SELLER[1]) - r, 1), label) for label, x, z, r in solid), "to the launcher", min((round(math.hypot(ORIGIN[0] + x - LAUNCH[0], ORIGIN[2] + z - LAUNCH[1]) - r, 1), label) for label, x, z, r in solid))
     print("TOTAL patches, middle to road", [round(float(road_gap(p_[1], p_[2])), 1) for p_ in PATCHES], "rocks", [round(float(road_gap(p_[1], p_[2])), 1) for p_ in ROCKS])
-    (folder / "places.json").write_text("[\n" + ",\n".join(json.dumps(row) for row in place_rows()) + "\n]\n", encoding="utf-8")
+    if "--facts" in arguments:
+        (folder / "places.json").write_text("[\n" + ",\n".join(json.dumps(row) for row in place_rows()) + "\n]\n", encoding="utf-8")
     if "--far" in arguments:  # pictures with the distance copy in its place
         for ob in stock["sinter_terrace"].values():
             ob.hide_render = True

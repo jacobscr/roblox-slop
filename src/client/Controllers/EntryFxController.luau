@@ -15,6 +15,7 @@ local FlightSim = require(Shared.Logic.FlightSim)
 local AudioController = require(script.Parent.AudioController)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Stock = require(script.Parent.Parent.Util.Stock)
 
 export type Direction = "down" | "up"
 
@@ -75,6 +76,19 @@ local function newEdge(parent: Instance, name: string, size: UDim2, position: UD
 	return frame
 end
 
+-- A bank of cloud from Blender; an egg as long as the stock is not there.
+local function cloudPart(name: string, index: number): BasePart
+	local pieces = Stock.pieces("cloud_bank")
+	local part: BasePart
+	if pieces then
+		part = pieces[index % #pieces + 1].part
+		part.Name, part.CastShadow, part.Color = name, false, WHITE
+	else
+		part = Fx.egg(name, Vector3.one, WHITE, Enum.Material.SmoothPlastic)
+	end
+	return part
+end
+
 local function build()
 	if gui then
 		return
@@ -105,7 +119,7 @@ local function build()
 	gui = screen
 
 	for index = 1, PUFFS do
-		local part = Fx.egg("EntryPuff", Vector3.new(30, 18, 30), WHITE, Enum.Material.SmoothPlastic)
+		local part = cloudPart("EntryPuff", index)
 		part.CFrame = HIDDEN
 		part.Parent = Fx.folder()
 		local angle = index * 2.4
@@ -177,7 +191,7 @@ local function drawRun(current: Run, deltaTime: number)
 			end
 			local away = PUFF_NEAR + (PUFF_FAR - PUFF_NEAR) * item.z
 			local spread = 8 + away * 0.45
-			item.part.Size = Vector3.new(item.size, item.size * 0.6, item.size)
+			item.part.Size = Vector3.new(item.size * 1.6, item.size * 0.6, item.size)
 			item.part.Transparency = 1 - closing * 0.75
 			item.part.CFrame = CFrame.new((view * CFrame.new(item.x * spread, item.y * spread, -away)).Position)
 		end
@@ -290,7 +304,7 @@ function EntryFxController.wrap(hull: CFrame)
 	end
 	local look = FlightSim.entryLook(current.elapsed, current.openedAt, current.calm)
 	part.Color = if current.direction == "down" then HOT else COOL
-	part.Transparency = 1 - look.glow * (1 - look.cloud) * 0.45
+	part.Transparency = 1 - look.glow * (1 - look.cloud) * 0.16
 	part.CFrame = hull * CFrame.new(0, 0, -4)
 end
 
@@ -308,7 +322,8 @@ function EntryFxController.showDeck(origin: Vector3)
 		local angle = index * 2.39996
 		local reach = DECK_RADIUS * math.sqrt(index / DECK_PUFFS)
 		local size = rng:NextNumber(150, 270)
-		local puff = Fx.egg("DeckPuff", Vector3.new(size, size * 0.26, size * 0.85), WHITE, Enum.Material.SmoothPlastic)
+		local puff = cloudPart("DeckPuff", index)
+		puff.Size = Vector3.new(size * 1.5, size * 0.3, size)
 		puff.CFrame = CFrame.new(
 			origin.X + math.cos(angle) * reach,
 			height + rng:NextNumber(-14, 14),

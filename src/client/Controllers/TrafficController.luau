@@ -750,9 +750,18 @@ local function newRocket()
 		{ size = Vector3.new(1, 2.8, 1.8), at = CFrame.Angles(0, math.rad(300), 0) * CFrame.new(0, 1.9, -1.9), color = paint },
 		{ size = Vector3.one * 0.6, at = CFrame.new(0, 8.7, 0), color = LANTERN, material = NEON },
 		{ size = Vector3.new(1.7, 3.4, 1.7), at = CFrame.new(0, -0.4, 0), color = rgb(255, 206, 226), material = NEON },
-	})
+	}, "rocket")
 	local parts = vehicle.parts
-	rocket = { vehicle = vehicle, flame = parts[8], paint = { parts[2], parts[4], parts[5], parts[6] } }
+	if #parts == 8 then
+		rocket = { vehicle = vehicle, flame = parts[8], paint = { parts[2], parts[4], parts[5], parts[6] } }
+		return
+	end
+	-- the real model: unpainted, and a flame of its own
+	local flame = Fx.egg("Flame", Vector3.new(1.9, 4.6, 1.9), rgb(255, 196, 120), NEON)
+	flame.Parent = vehicle.model
+	table.insert(parts, flame)
+	table.insert(vehicle.offsets, CFrame.new(0, -0.6, 0))
+	rocket = { vehicle = vehicle, flame = flame, paint = {} }
 end
 
 local function dropGuests(index: number)

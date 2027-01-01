@@ -7,6 +7,7 @@
   python tools/server_plan.py --clean    remove the helpers
 """
 
+import re
 import sys
 import time
 
@@ -43,6 +44,10 @@ def warnings(studio: Studio) -> list:
     counts = {}
     for line in lines:
         counts[line] = counts.get(line, 0) + 1  # an error in a frame loop would fill the log
+    # An error of our own client switches a whole system off without any check noticing: say it loudly.
+    broken = [line for line in counts if re.search(r"StarPals.*:\d+: |: attempt to ", line)]
+    if broken:
+        print("FAIL own script error:", broken[0], flush=True)
     return [f"{line} (x{count})" if count > 1 else line for line, count in counts.items()]
 
 
