@@ -10,7 +10,7 @@ The owner's own words: "es soll kein niedlichkeits slop werden", "die ganzen ass
 - Blender 4.3.1, headless: `"/c/Program Files/Blender Foundation/Blender 4.3/blender.exe" -b --factory-startup --python FILE -- ARGS`. At most TWO Blender processes of yours at a
   time, other people model on the same machine. Python scripts inside Bash need Windows paths (`D:/...`).
 - No git, no Roblox Studio, no uploads, no network, no sub-agents. Write only your modules, your anchor file and pictures into your scratch folder. Never delete files you did not make.
-- 1 unit = 1 stud, Z up, front is -Y in Blender (= -Z in Roblox; Roblox = (x, z, y) of Blender). A player is 5 studs tall, a door 7 to 8, a step at most 1.5, a walkable
+- 1 unit = 1 stud, Z up, front is -Y in Blender (= -Z in Roblox; Roblox = (-x, z, y) of Blender, that is what kit.export writes; anchors and colliders must use it too). A player is 5 studs tall, a door 7 to 8, a step at most 1.5, a walkable
   slope at most 40 degrees, a walkway at least 6 wide with a rail where one could fall more than 8 studs.
 - One mesh = one Roblox material, at most 20,000 triangles each (hard limit) and better below 10,000. Names `<model>_wood`, `_stone`, `_metal`, `_fabric`, `_leaves`, `_glow` ...
   All pieces of a model share one origin: ground, middle. Glow pieces tiny.
