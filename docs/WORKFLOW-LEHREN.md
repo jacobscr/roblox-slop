@@ -188,3 +188,6 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
   die Lage des Servers übernehmen, nicht die zuletzt selbst gerechnete.
 - **Köder liegen im hohen Gras.** Was der Spieler sehen soll, braucht Platz: Das Gras legt sich beim Aufprall etwas zur Seite.
 - **Im Flug überschreibt die Flugkamera jede Testkamera.** Für Bilder von außen zuerst `UnbindFromRenderStep("StarPalsFlightCamera")`.
+- **Flügel und Rad ragten durch Felsen,** weil nur die Kiste des Rumpfs fest war. Was über den Rumpf hinausragt, bekommt eigene unsichtbare Stoßteile (`BUMPERS` in `tools/rocket_stock.py`), dann gegen Felsen, Bäume und Weltrand fliegen.
+- **Falsches Schiff auf dem Foto:** Auf dem Platz stand noch das gelandete Schiff des vorigen Testlaufs. Nach einem Kauf räumt der Server das alte Schiff jetzt weg. Für Blattfotos immer mit frischem Spielstand beginnen.
+- **Ob etwas die Sicht stört, nur mit der echten Spielkamera beurteilen** (`catch_shots.py … --beamer 5 --full`), nicht mit einer Testkamera direkt an der Schulter.
