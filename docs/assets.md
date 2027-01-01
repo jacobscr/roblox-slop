@@ -930,7 +930,7 @@ Geprüft nach dem Hochladen: tree_highland_wood (erste Fassung, ID 1208131009322
 
 ## Modelle aus dem LihFolk-Paket (privat auf Jacobs Konto, eigener Zähler)
 Erlaubt von Jacob (Karte vom 31.12.2026, 18:19 „Ja, hochladen“, Ordner am 01.01.2027 freigegeben). Dateien und Vorschaubilder nie ins Git. Weg: `open_cloud_invoke` direkt aus dem Ordner.
-**Zähler: 1.** `MeshPart.Color` kommt grau an und muss weiß gesetzt werden.
+**Zähler: 1, und dabei bleibt es.** Jacob am 01.01.2027, 13:53: „du machst das schon richtig gut mit dem 3D-Modellieren, deswegen brauchst du, glaube ich, auch nicht dieses Asset-Pack.“ Das Fass liegt ungenutzt auf dem Konto. `MeshPart.Color` kommt grau an und muss weiß gesetzt werden.
 
 | Nr. | Modell | Asset-ID | MeshId | Urteil |
 |---|---|---|---|---|
