@@ -2,16 +2,19 @@
 -- Grass, flowers, ferns, moss and creepers on the ground around the camera (Logic/GroundCover says what grows where).
 -- Runs on sites whose folder in Workspace.World has the attribute GroundCover = true (origin: attribute Origin). The
 -- plants are clones of the MeshParts in ReplicatedStorage.StarPals.Assets.GroundCover, one per kind, pivot on the
--- ground; without them nothing happens. Pooled, never resized, moved with one BulkMoveTo per frame. Client only.
+-- ground; the tall cover of the catch grounds (Logic/Cover, folders tagged CatchGround) grows the same way; without them nothing happens. Pooled, never resized, moved with one BulkMoveTo per frame. Client only.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local Cover = require(Shared.Logic.Cover)
 local GroundCover = require(Shared.Logic.GroundCover)
+local GroundMap = require(Shared.Logic.GroundMap)
 
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Cost = require(script.Parent.Parent.Util.Cost)
@@ -22,9 +25,9 @@ local Motion = require(script.Parent.Parent.Util.Motion)
 -- limit = plants at the same time; near, middle, far = radius of the rings in studs; sway = plants that move in the wind
 type Level = { limit: number, near: number, middle: number, far: number, sway: number }
 local LEVELS: { Level } = {
-	{ limit = 200, near = 24, middle = 46, far = 76, sway = 0 }, -- graphics 1..3
-	{ limit = 540, near = 36, middle = 76, far = 130, sway = 40 }, -- 4..7
-	{ limit = 1100, near = 50, middle = 108, far = 190, sway = 60 }, -- 8 and more
+	{ limit = 300, near = 26, middle = 52, far = 100, sway = 0 }, -- graphics 1..3
+	{ limit = 800, near = 40, middle = 80, far = 160, sway = 60 }, -- 4..7
+	{ limit = 1700, near = 58, middle = 112, far = 230, sway = 110 }, -- 8 and more
 }
 local LOW_LEVEL, MID_LEVEL = 3, 7
 
@@ -45,6 +48,7 @@ local SETTLE_SECONDS = 1.5 -- after the arrival nothing grows, it is there
 
 local SWAY_RADIUS, SWAY_FADE = 32, 10
 local SWAY_STEP = 1 / 20
+local PUSH_RADIUS, PUSH = 4.5, math.rad(26) -- the tall cover leans away from the player who walks through it
 
 local SLOW_FRAME, FAST_FRAME = 1 / 35, 1 / 45
 local STEP_DOWN_SECONDS, STEP_UP_SECONDS = 8, 10
@@ -87,9 +91,10 @@ type Cell = {
 	plants: { [number]: Plant },
 	grounds: { [number]: GroundCover.Ground }, -- by clump: what its middle stands on
 	centers: { [number]: Vector3 },
+	look: number, -- ring whose models the tall cover shows
 	waitUntil: number,
 }
-type Found = { kind: string, position: Vector3, normal: Vector3 }
+type Found = { kind: string, size: number?, position: Vector3, normal: Vector3 }
 
 local GroundCoverController = {}
 
@@ -128,6 +133,8 @@ local checkAt = 1
 local around: { Vector3 } = {}
 local aroundRadius = -1
 local spots: { GroundCover.Spot } = {}
+local areas: { Cover.Area } = {}
+local areaCount = 0
 
 local moving: { Plant } = {}
 local swaying: { Plant } = {}
@@ -142,6 +149,9 @@ local rays, clones = 0, 0 -- in this frame
 local groundParams = RaycastParams.new()
 groundParams.FilterType = Enum.RaycastFilterType.Include
 groundParams.IgnoreWater = false
+local bedParams = RaycastParams.new()
+bedParams.FilterType = Enum.RaycastFilterType.Include
+bedParams.IgnoreWater = true
 
 -- Plants -------------------------------------------------------------------------
 
@@ -179,11 +189,13 @@ local function findSources()
 	if models == nil then
 		return
 	end
-	for name in GroundCover.KINDS do
-		local part = models:FindFirstChild(name) or models:FindFirstChild(name .. "_leaves")
-		if part and part:IsA("MeshPart") then
-			sources[name] = { part = part, pivot = part.PivotOffset }
-			hasSources = true
+	for _, kinds in { GroundCover.KINDS, Cover.KINDS } do
+		for name in kinds do
+			local part = models:FindFirstChild(name) or models:FindFirstChild(name .. "_leaves")
+			if part and part:IsA("MeshPart") then
+				sources[name] = { part = part, pivot = part.PivotOffset }
+				hasSources = true
+			end
 		end
 	end
 end
@@ -202,14 +214,14 @@ end
 
 local function newPlant(name: string, size: number, pool: string): Plant
 	local source = sources[name]
-	local kind = GroundCover.KINDS[name]
+	local kind = GroundCover.KINDS[name] or Cover.KINDS[name]
 	local scale = kind.sizes[size]
 	local part = source.part:Clone()
 	part.Name = name
 	part.Size = source.part.Size * scale
 	part.PivotOffset = CFrame.new(source.pivot.Position * scale) * source.pivot.Rotation
 	part.Anchored = true
-	part.CanCollide = false
+	part.CanCollide = kind.solid == true
 	part.CanTouch = false
 	part.CanQuery = false
 	part.CastShadow = false
@@ -291,7 +303,7 @@ end
 
 local function place(cell: Cell, index: number, found: Found)
 	local item = (cell.plan :: GroundCover.Plan).items[index]
-	local plant = takePlant(found.kind, item.size)
+	local plant = takePlant(found.kind, found.size or item.size)
 	plant.rest = GroundCover.stand(found.position, found.normal, item.yaw, plant.kind.lean)
 	plant.goal = 1
 	cell.plants[index] = plant
@@ -353,11 +365,40 @@ local function probe(x: number, z: number): (GroundCover.Ground?, Vector3, Vecto
 	return "rock", from, Vector3.xAxis
 end
 
+-- The same for a clump of the tall cover. Reeds stand on the bed, not on the water.
+local function evaluateCover(cell: Cell, item: GroundCover.Item, clump: GroundCover.Clump, cover: string): (boolean, Found?)
+	local ground, position, normal = probe(clump.x, clump.z)
+	if ground == nil then
+		return false, nil
+	end
+	local deep = 0
+	if ground == "water" then
+		rays += 1
+		local bed = Workspace:Raycast(position, Vector3.new(0, -12, 0), bedParams)
+		if bed == nil then
+			return true, nil
+		end
+		deep = position.Y - bed.Position.Y
+		position, normal = bed.Position, bed.Normal
+	end
+	if not Cover.stands(cover, ground, normal.Y, deep) then
+		return true, nil
+	end
+	local kind, size = Cover.look(cover, item, cell.look)
+	if sources[kind] == nil then
+		return true, nil
+	end
+	return true, { kind = kind, size = size, position = position, normal = normal }
+end
+
 -- What stands at item `index`: a plant, or nothing. false = the ground is not here yet.
 local function evaluate(cell: Cell, index: number): (boolean, Found?)
 	local plan = cell.plan :: GroundCover.Plan
 	local item = plan.items[index]
 	local clump = plan.clumps[item.clump]
+	if clump.cover then
+		return evaluateCover(cell, item, clump, clump.cover)
+	end
 	local x: number, z: number
 	local ground: GroundCover.Ground?, position: Vector3, normal: Vector3
 	if item.lead then
@@ -412,13 +453,45 @@ end
 
 -- Cells ------------------------------------------------------------------------------
 
+-- The cell came closer or went away: its tall cover changes between the real models and the coarse ones, at the same places.
+local function relook(cell: Cell)
+	local plan = cell.plan :: GroundCover.Plan
+	cell.look = cell.ring
+	for index, plant in cell.plants do
+		local item = plan.items[index]
+		local cover = plan.clumps[item.clump].cover
+		if cover == nil or plant.goal == 0 then
+			continue
+		end
+		local kind, size = Cover.look(cover, item, cell.look)
+		if plant.pool == `{kind} {size}` or sources[kind] == nil then
+			continue
+		end
+		local new = takePlant(kind, size)
+		new.rest, new.goal, new.lift = plant.rest, 1, 1
+		move(new, new.rest * new.toPart)
+		cell.plants[index] = new
+		if plant.moving then
+			plant.lift, plant.goal = 0, 0
+		else
+			park(plant)
+		end
+	end
+end
+
 -- Plants a cell as far as the budget of this frame goes. true = nothing left to do for now.
 local function work(cell: Cell, deadline: number): boolean
 	if cells[cell.key] ~= cell or clock < cell.waitUntil then
 		return true
 	end
 	if cell.plan == nil then
-		cell.plan = GroundCover.plan(cell.x, cell.z)
+		cell.plan = Cover.extend(GroundCover.plan(cell.x, cell.z), cell.x, cell.z, areas, spots)
+		cell.look = cell.ring
+	elseif cell.look ~= cell.ring then
+		if clones >= MAX_CLONES or os.clock() > deadline then
+			return false
+		end
+		relook(cell)
 	end
 	while cell.tried < wantedItems(cell) do
 		if rays >= MAX_RAYS or clones >= MAX_CLONES or os.clock() > deadline then
@@ -556,6 +629,36 @@ local function findSpots(here: Instance)
 	end
 end
 
+-- The tall cover grows where the folders of the catch grounds say, the same line the server asks.
+local function findAreas(here: Instance): boolean
+	local found: { Instance } = {}
+	for _, tagged in CollectionService:GetTagged("CatchGround") do
+		local style = tagged:GetAttribute("Cover")
+		if type(style) == "string" and Cover.STYLES[style] and tagged:IsDescendantOf(here) then
+			table.insert(found, tagged)
+		end
+	end
+	if #found == areaCount then
+		return false -- they never change while one plays
+	end
+	areaCount = #found
+	table.clear(areas)
+	for _, tagged in found do
+		local outline, cover = tagged:GetAttribute("Outline"), tagged:GetAttribute("Cover") :: string
+		if type(outline) ~= "string" then
+			continue
+		end
+		local points = GroundMap.parse(outline)
+		if points then
+			for index, point in points do
+				points[index] = point - Vector2.new(origin.X, origin.Z)
+			end
+			table.insert(areas, { cover = cover, ground = GroundMap.ground(tagged.Name, "", "", points, 0, 0) })
+		end
+	end
+	return true
+end
+
 -- How high the camera is above the ground. Over nothing it flies.
 local function measureClearance()
 	local hit = Workspace:Raycast(viewer, Vector3.new(0, -CAMERA_RAY, 0), groundParams)
@@ -620,14 +723,14 @@ local function updateCells()
 			end
 			cell = {
 				key = key, x = x, z = z, ring = ring, distance = distance, plan = nil, tried = 0,
-				plants = {}, grounds = {}, centers = {}, waitUntil = 0,
+				plants = {}, grounds = {}, centers = {}, look = ring, waitUntil = 0,
 			}
 			cells[key] = cell
 		else
 			cell.ring = GroundCover.ring(cell.distance, near, middle, far, cell.ring, MARGIN)
 		end
 		table.insert(standing, cell)
-		if cell.plan == nil or cell.tried < wantedItems(cell) then
+		if cell.plan == nil or cell.look ~= cell.ring or cell.tried < wantedItems(cell) then
 			table.insert(queue, cell)
 		end
 	end
@@ -658,7 +761,14 @@ local function chooseSwaying()
 	end
 end
 
+local function walker(): Vector3?
+	local character = Players.LocalPlayer and Players.LocalPlayer.Character
+	local root = character and character.PrimaryPart
+	return root and root.Position
+end
+
 local function updateSwaying()
+	local here = walker()
 	for _, plant in swaying do
 		if plant.lift ~= 1 or plant.goal ~= 1 then
 			continue
@@ -666,7 +776,15 @@ local function updateSwaying()
 		local at = plant.rest.Position
 		local strength = math.clamp((SWAY_RADIUS - (at - viewer).Magnitude) / SWAY_FADE, 0, 1)
 		local angle = GroundCover.wind(clock, at.X, at.Z) * plant.kind.sway * strength
-		move(plant, CFrame.new(at) * CFrame.fromAxisAngle(WIND_AXIS, angle) * plant.rest.Rotation * plant.toPart)
+		local turn = CFrame.fromAxisAngle(WIND_AXIS, angle)
+		if here and Cover.KINDS[plant.part.Name] then
+			local away = (at - here) * Vector3.new(1, 0, 1)
+			local far = away.Magnitude
+			if far < PUSH_RADIUS and far > 0.05 and math.abs(at.Y - here.Y) < 7 then
+				turn = CFrame.fromAxisAngle(Vector3.yAxis:Cross(away.Unit), PUSH * (1 - far / PUSH_RADIUS)) * turn
+			end
+		end
+		move(plant, CFrame.new(at) * turn * plant.rest.Rotation * plant.toPart)
 	end
 end
 
@@ -687,7 +805,10 @@ local function scan()
 		clearance, misses = 0, 0
 		if here then
 			groundParams.FilterDescendantsInstances = { Workspace.Terrain :: Instance, here }
+			bedParams.FilterDescendantsInstances = { Workspace.Terrain :: Instance }
 		end
+		areaCount = 0
+		table.clear(areas)
 	end
 	if here == nil then
 		if folder and clock - leftAt > FORGET_SECONDS then
@@ -696,6 +817,9 @@ local function scan()
 		return
 	end
 	findSpots(here)
+	if findAreas(here) then
+		clearAll() -- the plans of the cells know the old ones
+	end
 	measureClearance()
 	updateCells()
 	chooseSwaying()

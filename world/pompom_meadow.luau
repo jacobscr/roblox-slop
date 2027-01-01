@@ -2,6 +2,7 @@
 -- Bubble Meadow, stage 5: the plan of Meadow3Plan as a natural highland (docs/STIL.md, version B).
 -- Built by tools/build_world.py pompom_meadow. Until it replaces the old site it stands on the test stage.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Big = require(script.Parent.Big)
@@ -792,6 +793,38 @@ local function robots(assets: Instance)
 	end
 end
 
+-- The catch grounds: one folder each, read by Shared/GroundScan (where one may catch) and GroundCoverController (what grows there).
+-- `Site.GROUNDS` = nil: all of them; a list of ids: only these, for a trial.
+Site.GROUNDS = nil :: { string }?
+local function grounds(context: any)
+	local old = context.container:FindFirstChild("Grounds")
+	if old then
+		old:Destroy()
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Grounds"
+	for _, one in require(script.Parent.MeadowGrounds) :: any do
+		if Site.GROUNDS and not table.find(Site.GROUNDS, one.id) then
+			continue
+		end
+		local corners = {}
+		for index = 1, #one.outline, 2 do
+			table.insert(corners, string.format("%.1f,%.1f", one.outline[index] + context.origin.X, one.outline[index + 1] + context.origin.Z))
+		end
+		local marker = Instance.new("Folder")
+		marker.Name = one.id
+		for name, value in {
+			GroundId = one.id, HabitatId = one.habitat, Title = one.title, Cover = one.cover, Outline = table.concat(corners, ";"),
+			MinY = one.low + context.origin.Y, MaxY = one.high + context.origin.Y, Priority = one.priority,
+		} do
+			marker:SetAttribute(name, value)
+		end
+		CollectionService:AddTag(marker, "CatchGround")
+		marker.Parent = folder
+	end
+	folder.Parent = context.container -- last, so that nobody reads half of them
+end
+
 function Site.quarters(context: any, options: any)
 	for _, name in { "BL-03", "Far", "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
 		local old = context.container:FindFirstChild(name)
@@ -812,6 +845,16 @@ function Site.quarters(context: any, options: any)
 		local part = Models.put(covers, name .. "_leaves", CFrame.identity, 1, { shadow = false, color = Look.now().leaf })
 		part.Name, part.DoubleSided = name, true
 	end
+	for name in require(ReplicatedStorage.StarPals.Shared.Logic.Cover).KINDS do -- the tall cover of the catch grounds
+		if Models.has(name .. "_leaves") and not Models.has(name .. "_rock") then
+			local part = Models.put(covers, name .. "_leaves", CFrame.identity, 1, { shadow = false, color = Look.now().leaf })
+			part.Name, part.DoubleSided = name, true
+		elseif Models.has(name .. "_rock") then
+			local stone = Look.now().stone
+			Models.put(covers, name .. "_rock", CFrame.identity, 1, { shadow = false, color = stone.color, material = stone.material }).Name = name
+		end
+	end
+	grounds(context)
 	local old = ReplicatedStorage.StarPals.Assets:FindFirstChild("Bot") -- for client/Util/BotModel
 	if old then
 		old:Destroy()
