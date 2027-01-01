@@ -1,11 +1,11 @@
 {
  "name": "Can Lamp",
  "tier": 0,
- "triangles": 5462,
+ "triangles": 6990,
  "size": [
-  1.329,
-  3.972,
-  2.784
+  1.772,
+  4.049,
+  2.383
  ],
  "axes": "Roblox: up +Y, front -Z, origin = middle of the grip",
  "grip": {
@@ -27,11 +27,11 @@
  },
  "tip": [
   0.0,
-  1.58,
-  -0.29
+  1.671,
+  -0.437
  ],
- "glow_triangles": 260,
- "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); open = as modelled",
+ "glow_triangles": 294,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
  "bones": [
   {
    "name": "root",
@@ -47,5 +47,5 @@
  "poses": {
   "rest": {}
  },
- "scale": 0.75
+ "scale": 0.66
 }
