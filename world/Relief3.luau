@@ -46,6 +46,7 @@ export type Shape =
 	| Spiral
 	-- Bed of a way: cut and fill, so the slope of a way is exactly the slope of its points.
 	| { kind: "road", points: { Vector3 }, width: number, shoulder: number }
+	| { kind: "bank", at: Vector3, out: Vector3, half: number, reach: number, fall: number } -- end of a bridge: level land in front of it, air below its planks
 
 export type Spiral = { kind: "spiral", x: number, z: number, r1: number, r2: number, y1: number, y2: number, turns: number, start: number, width: number, cliff: number }
 export type BorderPoint = { x: number, z: number, kind: string, top: number }
@@ -204,6 +205,14 @@ local function evaluate(shape: Shape, height: number, x: number, z: number, soft
 		end
 		local summit = shape.r2 - shape.width / 2 - shape.cliff
 		return raise(height, shape.y2, 1 - smoothstep(summit, summit + shape.cliff, reach))
+	elseif shape.kind == "bank" then
+		local dx, dz = x - shape.at.X, z - shape.at.Z
+		local along, side = dx * shape.out.X + dz * shape.out.Z, math.abs(dx * shape.out.Z - dz * shape.out.X)
+		if along >= 0 then
+			return height + (shape.at.Y - height) * (1 - smoothstep(shape.half, shape.half + 4, side)) * (1 - smoothstep(shape.reach, shape.reach + 5, along))
+		end
+		local deck = shape.at.Y + shape.fall * along
+		return lower(height, deck - math.clamp((-along - 1) * 0.5, 0, 3.5), (1 - smoothstep(shape.half, shape.half + 3, side)) * (1 - smoothstep(11, 15, -along)))
 	else
 		local side, target = lineDistance(shape.points, x, z)
 		return height + (target - height) * (1 - smoothstep(shape.width / 2, shape.width / 2 + shape.shoulder, side))
@@ -239,6 +248,8 @@ local function boxOf(shape: Shape): Box
 		return around(shape.points, shape.radius + shape.count * shape.tread + shape.cliff + (shape.wobble or 0))
 	elseif shape.kind == "river" then
 		return around(shape.points, shape.width / 2 + shape.wall + (if shape.shelf then shape.shelf.width else 0))
+	elseif shape.kind == "bank" then
+		return around({ shape.at }, shape.half + shape.reach + 16)
 	elseif shape.kind == "spire" then
 		return around({ Vector3.new(shape.x, 0, shape.z) }, shape.radius + shape.flank)
 	elseif shape.kind == "spiral" then
@@ -249,7 +260,7 @@ local function boxOf(shape: Shape): Box
 end
 
 -- How far the outline of a kind follows the bending of the land. The path mountain stays exact, its path is its shape.
-local BEND: { [string]: number } = { mound = 1, ridge = 0.9, steps = 1.3, plateau = 0.5, river = 0.45, basin = 0.7, spire = 0.5, spiral = 0, ramp = 0, road = 0 }
+local BEND: { [string]: number } = { mound = 1, ridge = 0.9, steps = 1.3, plateau = 0.5, river = 0.45, basin = 0.7, spire = 0.5, spiral = 0, ramp = 0, road = 0, bank = 0 }
 
 local function wave(x: number, z: number, size: number, seed: number): number
 	return math.clamp(math.noise(x / size, z / size, seed), -1, 1)

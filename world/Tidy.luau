@@ -172,9 +172,11 @@ function Tidy.run(origin: Vector3, growths: { Instance }, solids: { Instance }, 
 			local half, by = part.Size / 2, v3(x, 0, z) - v3(thing.at.X, 0, thing.at.Z)
 			for a = -0.84, 0.85, 0.42 do
 				for b = -0.84, 0.85, 0.42 do
-					local foot = part.CFrame * v3(a * half.X, 3 - half.Y, b * half.Z) + by
-					if trod(foot.X, foot.Y, foot.Z) < 1 then
-						return nil, "way"
+					for _, up in { 3 - half.Y, 0, half.Y } do -- its head as well: a wall from below can come up through a bridge
+						local spot = part.CFrame * v3(a * half.X, up, b * half.Z) + by
+						if trod(spot.X, spot.Y, spot.Z) < 1 then
+							return nil, "way"
+						end
 					end
 				end
 			end

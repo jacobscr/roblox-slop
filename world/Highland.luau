@@ -26,6 +26,7 @@ export type Spec = {
 	flood: { x: number, z: number, radius: number, level: number }?, -- caves inside stand under water
 	woods: (x: number, z: number) -> number, -- 0..1, how much the ground is that of a forest
 	trod: (x: number, z: number) -> (number, string?), -- studs to the edge of the nearest way, negative on it
+	calm: ((x: number, z: number) -> number)?, -- the same for bridges: below and beside them no rock pushes out
 }
 
 local function noise(x: number, y: number, z: number): number
@@ -187,7 +188,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 				local over = if level then h - level else 99
 				if level and over < -0.4 then
 					cover = if wild > 0.25 then "gravel" else "bed"
-				elseif trod < -1.4 then
+				elseif trod < 0.1 + wild * 0.9 then -- the worn way is painted into the ground, out to its rim
 					cover = if tread == "gravel" then "track" else "path"
 				elseif edge > 1.08 then
 					cover = "slope"
@@ -212,7 +213,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 				end
 
 				-- Rock layers push out and pull back by height; on a slope that is the same as a higher or lower ground.
-				local cliff = smooth(0.85, 1.7, slope) * smooth(-1.5, 2.5, trod)
+				local cliff = smooth(0.85, 1.7, slope) * smooth(-1.5, 2.5, if spec.calm then math.min(trod, spec.calm(x, z)) else trod)
 				local tilt = x * 0.07 + z * 0.045 + noise(x / 52, z / 52, seed + 3) * 12
 				local norm = math.sqrt(1 + slope * slope)
 				local column = spec.solids and spec.solids(x, z)
@@ -283,6 +284,25 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 						liquid[i][j][k] = math.clamp((level - low) / VOXEL, 0, 1)
 					elseif dug and flooded and y < flooded then
 						liquid[i][j][k] = 1
+					end
+				end
+			end
+		end
+		-- Single voxels that stick out of a crest look like torn cardboard: what has air above and fewer than two neighbours goes.
+		for _ = 1, 2 do
+			for i = 2, sizeX - 1 do
+				local here, left, right = solid[i], solid[i - 1], solid[i + 1]
+				for j = sizeY - 1, 2, -1 do
+					local line, over = here[j], here[j + 1]
+					for k = 1, STRIPE do
+						if line[k] > 0 and over[k] < 0.05 then
+							local beside = (if left[j][k] > 0.1 then 1 else 0) + (if right[j][k] > 0.1 then 1 else 0)
+								+ (if k == 1 or line[k - 1] > 0.1 then 1 else 0) + (if k == STRIPE or line[k + 1] > 0.1 then 1 else 0)
+							if beside < 2 then
+								line[k] = 0
+								count.fins = (count.fins or 0) + 1
+							end
+						end
 					end
 				end
 			end

@@ -157,6 +157,7 @@ Site.ways = Ground.ways(function(x, z)
 end)
 local spec = table.clone(bare)
 spec.shapes = Relief3.withRoads(shapes, Site.ways :: any, 5)
+table.move(Ground.banks(), 1, #Ground.ends, #spec.shapes + 1, spec.shapes)
 Site.spec = spec
 
 function Site.height(x: number, z: number): (number, number)
@@ -234,6 +235,26 @@ for _, drawn in Site.ways do
 	table.insert(ways, one)
 end
 Site.ways = ways :: any
+Site.trails = table.clone(ways) -- with the bridges: no rock comes through their railings either
+for _, one in Ground.ends do
+	local a: Vector3, b: Vector3 = one[1], one[2]
+	table.insert(Site.trails, {
+		points = { a, b }, half = one[3] + 0.5, kind = "bridge",
+		x1 = math.min(a.X, b.X) - 18, x2 = math.max(a.X, b.X) + 18, z1 = math.min(a.Z, b.Z) - 18, z2 = math.max(a.Z, b.Z) + 18,
+	})
+end
+
+function Site.calm(x: number, z: number): number
+	local nearest = 99
+	for _, one in Ground.ends do
+		local at: Vector3, on: Vector3 = one[1], one[2]
+		if math.abs(x - at.X) < 30 and math.abs(z - at.Z) < 30 then
+			local stop = at + ((on - at) * v3(1, 0, 1)).Unit * 13
+			nearest = math.min(nearest, Highland.along({ at, stop }, x, z) - one[3])
+		end
+	end
+	return nearest
+end
 
 function Site.trod(x: number, z: number): (number, string)
 	local nearest, kind = 99, "earth"
@@ -365,7 +386,7 @@ end
 function Site.terrain(origin: Vector3): { [string]: number }
 	return Highland.build(origin, {
 		half = 360, bottom = -104, top = 152, seed = 11,
-		height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
+		height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod, calm = Site.calm,
 		solids = Landforms.solids(solids, 11, { icing = 1.4, band = 7 }),
 		caves = Site.caves, flood = { x = 240, z = -8, radius = 72, level = Site.LAKE },
 	})
@@ -624,21 +645,21 @@ Site.SPOTS = { -- outside the village
 
 -- Old, torn and fallen mushrooms in a circle: model, x, z, yaw, scale.
 local RING = {
-	{ "ring_parasol", -161.3, -71.6, 91, 1.0 },
-	{ "ring_young", -162.7, -67.1, 92, 1.25 },
-	{ "ring_inkcap", -166.6, -64.1, 162, 1.05 },
-	{ "ring_fallen", -171.4, -64.0, 4, 1.15 },
+	{ "ring_parasol", -164.5, -72.7, 91, 1.0 },
+	{ "ring_young", -164.8, -68.7, 92, 1.25 },
+	{ "ring_inkcap", -167.6, -65.6, 162, 1.05 },
+	{ "ring_fallen", -171.8, -65.6, 4, 1.15 },
 	{ "ring_young", -175.7, -63.9, 182, 1.0 },
-	{ "ring_parasol", -178.9, -63.9, 53, 0.74 },
+	{ "ring_parasol", -178.5, -65.0, 53, 0.74 },
 	{ "ring_funnel", -181.6, -66.3, 342, 0.95 },
-	{ "ring_young", -186.3, -74.3, 218, 1.3 },
-	{ "ring_funnel", -186.8, -77.6, 63, 1.3 },
+	{ "ring_young", -185.9, -74.4, 218, 1.3 },
+	{ "ring_funnel", -184.2, -77.3, 63, 1.3 },
 	{ "ring_inkcap", -185.3, -81.0, 256, 0.85 },
-	{ "ring_parasol", -183.5, -85.2, 196, 0.95 },
+	{ "ring_parasol", -181.9, -83.6, 196, 0.95 },
 	{ "ring_young", -180.0, -86.4, 310, 1.1 },
-	{ "ring_fallen", -175.3, -88.7, 200, 0.95 },
-	{ "ring_inkcap", -163.9, -83.9, 18, 1.15 },
-	{ "ring_funnel", -162.6, -80.4, 191, 0.85 },
+	{ "ring_fallen", -175.3, -88.1, 200, 0.95 },
+	{ "ring_inkcap", -164.5, -83.4, 18, 1.15 },
+	{ "ring_funnel", -162.8, -80.3, 191, 0.85 },
 	{ "ring_young", -161.4, -77.8, 108, 1.45 },
 }
 local GILLS = { glow = Color3.fromRGB(84, 190, 178) }
@@ -928,7 +949,7 @@ function Site.quarters(context: any, options: any)
 	})
 	local growth = context.container:FindFirstChild("Growth")
 	if growth then
-		local counts = Tidy.run(context.origin, { growth, context.container:FindFirstChild("Falls") or growth:FindFirstChildOfClass("Model") or growth }, { folder, context.container.Spots, context.container.Landmark }, Site.ways :: any, (rooms()))
+		local counts = Tidy.run(context.origin, { growth, context.container:FindFirstChild("Falls") or growth:FindFirstChildOfClass("Model") or growth }, { folder, context.container.Spots, context.container.Landmark }, Site.trails :: any, (rooms()))
 		local text = {}
 		for name, count in counts do
 			table.insert(text, name .. " " .. count)

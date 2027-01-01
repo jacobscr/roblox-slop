@@ -62,7 +62,7 @@ Zuletzt aktualisiert: 01.01.2027, abends, von Jacobs PC (Etappe 6: Fanggründe i
 - **Was neu ist:** Gelände am echten Platz, Dorf aus eigenen Modellen, 10 echte Tierarten mit Knochen, Bewohner als Tiere und Roboter, Flugschiff, eigener Himmel
   (Tag, Ereignis, Nacht), Grotte mit Wasserfall, Pilzring, Windrad, Nest, Tram, Ballon, Boote, Splitter, Schilder mit Symbol und Wort, Ufersteine.
 - **Bauen nach einer Änderung:** neue Modelle hochladen (`upload_models.py ORDNER namen`, dann `--stock namen`), `highland.py grow` nur bei Bewuchs,
-  `highland.py quarters`, `sync.py`. Ändert sich das Gelände: erst `highland.py build`, `falls.py lay`, `highland.py lay -`, `backdrop`, `grow`.
+  `highland.py quarters`, `sync.py`. Ändert sich das Gelände: erst `highland.py build`, `falls.py lay`, `backdrop`, `grow`.
 - **Leistung (Studio, PC, vor den letzten Modellen gemessen):** 60 Bilder/s, aber schlimmster Blick 873.000 Dreiecke auf Stufe 3 und 1,16 Millionen auf Stufe 21.
   Ziel sind 600.000. Nicht erreicht.
 - **Nicht geprüft:** Handy und Geräteansicht, Lebendigkeit nach der Regel, Spielgeräte und Ereignisse auf der neuen Karte, zwei Spieler.

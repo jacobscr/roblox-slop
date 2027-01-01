@@ -92,7 +92,8 @@ Ground.level = {
 	{ 23, 41, 7, 6.5, 4, 1.8 }, -- village pump
 	{ 42.5, -18.5, 8, 5, 3.5, 0.2 }, -- field laboratory at the pond
 	{ 3, -35.5, 5, 4.5, 4, 9.4 }, -- signpost of the north crossing
-	{ -44, 24, 3.5, 12, 4, 3.5 }, -- step in the slope for the legs of the landing field
+	{ -69, -244.5, 8, 6, 5, 39.5 }, -- below the big root of the hollow stump, it ended in the air
+	{ -42.5, 24, 5.5, 15, 3, 4.7 }, -- step in the slope for the legs of the landing field
 	{ 263, -262, 19, 18, 7, 92.4 }, -- landing field of the gauge station
 	{ 270, -237, 17, 6, 4, 92.4 }, -- its shelter and mast
 	{ -84, 190, 5.5, 5, 5, 6.5 }, { -153, -44, 5.5, 5.5, 4, 9.2 }, { 109, -156, 5.5, 4.5, 4, 14.5 }, { 226, -274.5, 5, 4, 4, 96 }, -- the four PipBots
@@ -102,7 +103,7 @@ Ground.level = {
 	{ -24, -262, 7, 6, 4, 42.6 }, -- hide of the observers
 	{ -45, 189.5, 11, 5.5, 3, 6.8 }, { -62, 190.5, 7, 4.5, 3, 10.3 }, -- where the long slide comes out
 	{ -75, 240, 6, 6, 4, 49.8 }, { 182, -270, 4.5, 4.5, 3, 92.3 }, -- start of the long slide, mast of the falls zip line
-	{ -116, 215, 6, 6, 4, 24 }, { 182, 226.5, 6, 5, 4, 29 }, { 131, -235, 5, 5, 4, 89.3 }, { 236, -245, 6.5, 6.5, 4, 94.6 }, { -187, 58.5, 5, 4, 3, 11.5 }, { 13, -178, 6, 7, 4, 16 }, -- weather kite, core drill, painter, kit at the cave, rope workshop
+	{ -116, 215, 6, 6, 4, 24 }, { 182, 226.5, 6, 5, 4, 29 }, { 131, -235, 5, 5, 4, 89.3 }, { 236, -245, 8.5, 8.5, 4, 94.6 }, { -187, 58.5, 5, 4, 3, 11.5 }, { 13, -178, 6, 7, 4, 16 }, -- weather kite, core drill, painter, kit at the cave, rope workshop
 } :: { { number } }
 
 -- Ways --------------------------------------------------------------------------
@@ -298,5 +299,29 @@ Ground.bridges = {
 	{ name = "BrookBridge", from = v3(11, 1.5, 20), to = v3(13, 1.5, -4), width = 11 },
 	{ name = "PadBridge", from = v3(-21, 5, 63), to = v3(-45, 6, 57), width = 9 },
 }
+
+-- Where bridges meet the land: end of the planks, a point further out on the bridge, half width. The bank is level across the whole
+-- width, and below the first studs of the planks the ground falls away, so that it never comes up through them.
+Ground.ends = {
+	{ v3(36, 26, -247), v3(45, 25.8, -223), 7 }, { v3(55, 20, -198), v3(45, 25.8, -223), 7 }, -- RavineBridge
+	{ v3(88, 2, 101), v3(100, 5, 124), 7 }, { v3(111, 3, 146), v3(100, 5, 124), 7 }, -- CandyBridge
+	{ v3(2, 0.4, 127), v3(2, 4, 150), 6.5 }, { v3(2, 2, 174), v3(2, 4, 150), 6.5 }, -- SouthBridge
+	{ v3(-90, 8, 12), v3(-112, 5.4, 11), 5 }, { v3(-134, 7, 10), v3(-112, 5.4, 11), 5 }, -- WestBridge
+	{ v3(-2, 17, -184), v3(-4, 23, -208), 4.5 }, { v3(-7, 30.5, -232), v3(-4, 23, -208), 4.5 }, -- NorthRopeBridge
+	{ v3(-42, 31.9, -231), v3(-40, 39, -208), 4 }, -- CanopyCrossing
+	{ v3(292, 3.5, -6), v3(292, 7, 18), 5 }, -- OutflowBridge
+	{ v3(11, 1.5, 20), v3(13, 1.5, -4), 6.5 }, { v3(13, 1.5, -4), v3(11, 1.5, 20), 6.5 }, -- BrookBridge
+	{ v3(-19.5, 5.1, 63.4), v3(-45, 6, 57), 5.5 }, { v3(-46.4, 6.2, 56.6), v3(-21, 5, 63), 5.5 }, -- PadBridge
+} :: { { any } }
+function Ground.banks(): { Relief3.Shape }
+	local all: { Relief3.Shape } = {}
+	for _, one in Ground.ends do
+		local at: Vector3, on: Vector3, half: number = one[1], one[2], one[3]
+		local flat = (at - on) * v3(1, 0, 1)
+		local fall = math.max(0, (at.Y - on.Y) / flat.Magnitude) * 1.6 -- a hanging bridge drops fastest at its ends
+		table.insert(all, { kind = "bank", at = at, out = flat.Unit, half = half, reach = half * 0.8, fall = fall })
+	end
+	return all
+end
 
 return Ground
