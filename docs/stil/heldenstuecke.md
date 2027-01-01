@@ -112,3 +112,7 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Nachts bleiben nur Kugeln übrig (Beamer 4): Reflektor mit gemaltem Lichtverlauf und schmalem Leuchtring. Höhere Stufe muss nachts reicher aussehen als die niedrigere.
 - Werkzeuge sieht der Spieler meist von hinten: Rückseite genauso ausarbeiten.
 - Jedes Blatt bekommt eine Reihe mit dem schwarzen Umriss.
+- Von hinten kein Licht (Beamer 4, 01.01.2027): Der Spieler sieht Werkzeuge fast immer von hinten. Ein kleiner Leuchtspalt oder Ring hinten, höchstens einer je Kopf.
+- Bewegliche Klappen, die in Ruhe nicht schließen (Beamer 2): Ruhehaltung genauso prüfen wie die Arbeitshaltung.
+- Glühbirne ohne Fassung (Beamer 0): wirkt wie eine lose Kugel. Sockel und Hals zeigen.
+- Das Gratisstück darf nicht das größte sein (Beamer 0): Größe in der Hand je Stufe vergleichen.
