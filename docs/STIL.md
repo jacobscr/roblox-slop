@@ -49,6 +49,22 @@ Natur, Weite, Geheimnis, schönes Licht. Stilisiert, aber nicht verkitscht. Freu
 7. Gezackte Wegränder, schwebende Teile, Flimmern, glatte Wasserplatten.
 8. Sieht nach billiger KI aus (Klumpen, verschmolzene Glieder, Fleckentextur, gemischte Stile).
 
+## Platzierung (Jacob, 01.01.2027, 11:41: „die ganzen assets sollen sinn ergeben wo sie stehen und pass auf dass nichts ins gelände buggt“)
+**Jedes Ding steht dort, weil es dort hingehört.**
+- Pflanzen nach Standort: Schilf und Wasserpflanzen nur am Wasser, Pilze im Schatten, in Höhlen und an totem Holz, Hochlandbäume nicht im Wasser, nichts wächst auf Wegen, Dächern oder Landefeldern.
+- Felsen: Geröll am Fuß von Wänden, Findlinge in Gruppen, keine einzelnen Steine mitten auf Wegen. Schwebende Felsen nur dort, wo es der Ort erklärt.
+- Dinge der Bewohner und Forscher haben einen Zweck und einen Weg dorthin: Kisten am Lager, Lampen an Wegen und Türen, Wegweiser an Kreuzungen und in die richtige Richtung, Brücken nur über Lücken, Leitern und Treppen führen irgendwohin, Kabel enden an einem Gerät.
+- Gebäude stehen auf ebenem oder gestütztem Grund (Fundament, Stelzen, Terrasse), Türen sind erreichbar, nichts versperrt einen Weg.
+- Tiere und Szenen passen zum Platz: Schwimmer im Wasser, Kletterer am Fels, keine Herde im Shop.
+
+**Nichts steckt im Gelände, nichts schwebt.**
+- Kein Modell ragt sichtbar durch Boden, Fels, Wasseroberfläche, ein anderes Modell oder eine Höhlendecke. Kein Modell schwebt über dem Boden (außer es soll schweben).
+- Am Hang: Stamm und Fundament tief genug, dass talseitig keine Lücke bleibt, bergseitig aber nichts Wichtiges (Tür, Schild, Krone) im Hang verschwindet. Zu steile Plätze bekommen kein Gebäude.
+- Nach jeder Geländeänderung wird alles darauf neu gesetzt. Spawn, Landefelder, Fangstellen, Wege, Rutschen und Startpunkte von Spielgeräten liegen frei über dem Boden.
+- Tiere, Bewohner und Fahrzeuge laufen auf dem Boden, nicht darin und nicht in der Luft, auch an Hängen und auf Brücken.
+
+**Prüfung vor jeder Lieferung:** ein Skript, das für jedes Modell Einsinken, Schweben, Überschneidung, Hangneigung und Standort-Regel misst und eine Liste der Verstöße ausgibt, plus ein Rundgang mit Bildern, auf dem ein frischer Prüfer nur nach Durchdringungen und Unsinn sucht. Ein sichtbarer Verstoß ist ein Ausschlussgrund.
+
 ## Ablauf
 1. **Stilprobe:** ein kleiner Ausschnitt (etwa 150 × 150 Studs) fertig im neuen Stil: Fels, Bäume, Bewuchs, Wasser, Licht, ein Außenposten, zwei bis drei Aliens.
    Davon Bilder für Jacob, in zwei Farbfassungen zur Wahl.
