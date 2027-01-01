@@ -172,7 +172,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 724** (668 in Gebrauch, 56 ersetzt)
+**Zähler: 726** (668 in Gebrauch, 58 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -362,9 +362,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | gauge_station_wood | 138685719912761 |
 | giant_far_leaves | 123568306992467 |
 | giant_far_wood | 98731542440808 |
-| giant_glow | 130117683410635 |
+| giant_glow | 104053265204719 |
 | giant_leaves | 86622291662971 |
-| giant_stalk | 123281906559084 |
+| giant_stalk | 90162649365457 |
 | glider_glass | 103904994423683 |
 | glider_glow | 122200402823875 |
 | glider_legs_metal | 107262473721953 |

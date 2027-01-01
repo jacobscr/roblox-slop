@@ -5,6 +5,7 @@
   python tools/highland.py ways OUT_DIR            worn paths as ribbons on the real ground, way_01.json ...
   python tools/highland.py lay DIR                 puts way_*.json on the stage (preview, nothing uploaded)
   python tools/highland.py backdrop                only the far scenery again, after stocking new models
+  python tools/highland.py shores                  wet, dark ground along every waterline, after build and all digging
   python tools/highland.py grow                    only trees, bushes and rocks again (models must be in stock)
   python tools/highland.py quarters [still]        only buildings, spots, signs and what lives there again (still: without life)
   python tools/highland.py clear                   empties the stage and restores the light; always before save_place
@@ -219,6 +220,12 @@ local Look = require(copy) Look.apply() Look.applyLight("{'dusk' if sys.argv[2] 
             return
         if sys.argv[1] == "clear":
             print(studio.run(stil.CLEAR.replace('"landform_lab"', '"landform_lab", "pompom_meadow"').replace("for y = -48, 240, 96", "for y = -144, 240, 96")))
+            return
+        if sys.argv[1] == "shores":
+            build_world.push_site(studio, "pompom_meadow")
+            print(studio.run("""local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
+local good, answer = pcall(function() return require(copy.Highland).shores(Vector3.zero, 360, -72, 200) end)
+copy:Destroy() return "wet voxels " .. tostring(answer)"""))
             return
         if sys.argv[1] == "grow":
             build_world.push_site(studio, "pompom_meadow")

@@ -6,7 +6,8 @@ local RS = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Tests = game:GetService("StudioTestService")
 assert(game:GetService("RunService"):IsStudio(), "test helper outside Studio")
-if Tests:GetTestArgs() ~= "two" then return end
+local MODE = Tests:GetTestArgs()
+if MODE ~= "two" and MODE ~= "tram" then return end
 local run = Instance.new("RemoteFunction") run.Name = "TwoRun" run.Parent = RS
 local hello = Instance.new("RemoteEvent") hello.Name = "TwoHello" hello.Parent = RS
 local ready, lines = {}, {}
@@ -48,6 +49,22 @@ local function test()
 		waitFor(30, function() return root(player) and debug(player, "get") end)
 		debug(player, "reset") debug(player, "set", "tutorial", 6) debug(player, "set", "stats", { catches = 5, flees = 0, playtime = 0, sold = 0 }) debug(player, "gear", "rocket", 3)
 		ask(player, "call", "Controllers/GuideController", "skip")
+	end
+	if MODE == "tram" then -- only getting on, many times
+		local stop = require(RS.StarPals.Shared.Config.Traffic).sites.pompom_meadow.tram.stops[1].at
+		local function hop(player) return ask(player, "hop", 75) end
+		local function trace(player) return ask(player, "trace", 14) end
+		for round = 1, 2 do
+			put(a, stop + Vector3.new(3, 5, 4)) put(b, stop + Vector3.new(4.5, 5, 2))
+			task.wait(1)
+			local on, too = both(a, b, hop, hop)
+			local wayA, wayB = both(a, b, trace, trace)
+			local gap = (root(a).Position - root(b).Position).Magnitude
+			check("T" .. round, gap < 30 and on.on and too.on, { a = show(on) .. " " .. wayA, b = show(too) .. " " .. wayB, gap = gap })
+			ask(a, "call", "Controllers/TrafficController", "leave") ask(b, "call", "Controllers/TrafficController", "leave")
+			task.wait(2)
+		end
+		return
 	end
 	-- Companions (test plan 8.6)
 	debug(a, "fill", 1, "blibbo")
@@ -92,16 +109,17 @@ local function test()
 	local on, too = both(a, b, hop, hop)
 	check("M6 both get on the tram", on and on.on and too and too.on, { a = show(on), b = show(too) })
 	if on and on.on and too and too.on then
-		task.wait(10)
+		local wayA, wayB = both(a, b, function(p) return ask(p, "trace", 10) end, function(p) return ask(p, "trace", 10) end)
 		local gap = (root(a).Position - root(b).Position).Magnitude
-		check("M7 on different seats of the same ride", gap > 1.5 and gap < 30, { studs = gap })
+		check("M7 on different seats of the same ride", gap > 1.5 and gap < 30, { studs = gap, a = gap >= 30 and wayA or nil, b = gap >= 30 and wayB or nil })
 		local worst = 0
 		for _ = 1, 20 do
 			task.wait(0.25)
 			local mine, other = both(a, b, function(p) return ask(p, "where", a.Name) end, function(p) return ask(p, "where", a.Name) end)
 			worst = math.max(worst, (mine - other).Magnitude)
 		end
-		check("M8 b sees a in the tram", worst < 8, { behind = worst })
+		-- The two answers are up to half a second apart and the tram runs 19 studs/s.
+		check("M8 b sees a in the tram", worst < 12, { behind = worst })
 	end
 	ask(a, "call", "Controllers/TrafficController", "leave") ask(b, "call", "Controllers/TrafficController", "leave")
 	task.wait(2)

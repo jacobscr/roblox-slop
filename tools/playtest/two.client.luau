@@ -35,6 +35,24 @@ local actions = {
 		return ship and ship:FindFirstChild("Hull") and ship.Hull.Position
 	end,
 	steer = function(x, y) return dev:Invoke("call", "Controllers/FlightController", "setTouchSteer", x and Vector2.new(x, y)) end,
+	trace = function(seconds) -- where the ride leads, and what is in the way when it suddenly slows down
+		local out, last, pace = {}, nil, 0
+		local near = OverlapParams.new()
+		near.RespectCanCollide = true
+		near.FilterDescendantsInstances = { me.Character }
+		for _ = 1, seconds * 2 do
+			local p = me.Character.HumanoidRootPart.Position
+			local now = if last then (p - last).Magnitude else 0
+			local text = string.format("%d,%d,%d%s", p.X, p.Y, p.Z, if dev:Invoke("call", "Controllers/TrafficController", "isRiding") then "" else "!")
+			if pace > 4 and now < pace * 0.7 then
+				for _, part in workspace:GetPartBoundsInBox(CFrame.new(p), Vector3.new(7, 7, 7), near) do text ..= " <" .. part:GetFullName() .. ">" end
+			end
+			table.insert(out, text)
+			last, pace = p, now
+			task.wait(0.5)
+		end
+		return table.concat(out, " ") .. " ended: " .. dev:Invoke("call", "Controllers/TrafficController", "getLastEnd")
+	end,
 	hop = function(seconds)
 		local began, closest = os.clock(), math.huge
 		local traffic = "Controllers/TrafficController"
@@ -44,12 +62,12 @@ local actions = {
 				if item:IsA("ProximityPrompt") and item.Name == "Tram" then
 					local away = (item.Parent.WorldPosition - me.Character.HumanoidRootPart.Position).Magnitude
 					if item.Enabled then closest = math.min(closest, away) end
-					if item.Enabled and away < item.MaxActivationDistance then
+					if item.Enabled and away < item.MaxActivationDistance then task.wait(0.4) -- a hint counts only once it is on the screen
 						item:InputHoldBegin() task.wait(item.HoldDuration + 0.1) item:InputHoldEnd()
 						task.wait(0.2)
 						local early = dev:Invoke("call", traffic, "isRiding")
 						task.wait(1)
-						return { on = dev:Invoke("call", traffic, "isRiding"), early = early, away = away, after = os.clock() - began, sit = me.Character.Humanoid.Sit }
+						return { on = dev:Invoke("call", traffic, "isRiding"), early = early, away = away, after = os.clock() - began, sit = me.Character.Humanoid.Sit, ended = dev:Invoke("call", traffic, "getLastEnd") }
 					end
 				end
 			end

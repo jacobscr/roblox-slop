@@ -298,4 +298,57 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 	return count
 end
 
+-- Ground that touches the top of any water becomes wet: dark rock on walls, mud on flat banks. Without it the water ends in a
+-- clean cut. Works on the finished terrain, so it also finds basins and channels that were dug later; running it twice is fine.
+function Highland.shores(origin: Vector3, half: number, bottom: number, top: number): number
+	local terrain = workspace.Terrain :: any
+	Look.apply()
+	local slots = Look.slots()
+	local rock = { [slots.slope.slot] = true, [slots.band.slot] = true, [slots.cave.slot] = true }
+	local changed = 0
+	bottom = bottom // VOXEL * VOXEL
+	local sizeX, sizeY = half * 2 // VOXEL, (top - bottom) // VOXEL
+	for stripe = 0, sizeX // STRIPE - 1 do
+		-- One voxel more on both sides, only the middle is written back.
+		local corner = origin + Vector3.new(-half, bottom, -half + (stripe * STRIPE - 1) * VOXEL)
+		local region = Region3.new(corner, corner + Vector3.new(sizeX, sizeY, STRIPE + 2) * VOXEL)
+		local got = terrain:ReadVoxelChannels(region, VOXEL, { "SolidMaterialIndex", "SolidOccupancy", "LiquidOccupancy" })
+		local materials, solid, liquid = got.SolidMaterialIndex, got.SolidOccupancy, got.LiquidOccupancy
+		local touched = false
+		for i = 2, sizeX - 1 do
+			for j = 2, sizeY - 1 do
+				for k = 1, STRIPE + 2 do
+					-- The top of a water: water here and none above.
+					if liquid[i][j][k] <= 0.02 or liquid[i][j + 1][k] > 0.02 or solid[i][j + 1][k] > 0.9 then
+						continue
+					end
+					for di = -1, 1 do
+						for dk = -1, 1 do
+							for dj = -1, 1 do
+								local a, b, c = i + di, j + dj, k + dk
+								if c > 1 and c < STRIPE + 2 and solid[a][b][c] > (if dj < 1 then 0 else 0.3) then
+									local now = materials[a][b][c]
+									local wet = if rock[now] then slots.wet.slot elseif dj < 1 and now ~= slots.wet.slot and now ~= slots.path.slot and now ~= slots.track.slot then slots.bed.slot else now
+									if wet ~= now then
+										materials[a][b][c] = wet
+										changed += 1
+										touched = true
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		if touched then
+			terrain:WriteVoxelChannels(region, VOXEL, { SolidMaterialIndex = materials, SolidOccupancy = solid, LiquidOccupancy = liquid })
+		end
+		if stripe % 4 == 0 then
+			task.wait()
+		end
+	end
+	return changed
+end
+
 return table.freeze(Highland)

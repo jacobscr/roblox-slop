@@ -49,6 +49,7 @@ function Look.slots(): { [string]: Slot }
 		earth = { slot = 49, material = M.Ground, color = rgb(108, 90, 68) },
 		track = { slot = 51, material = M.Ground, color = rgb(132, 124, 110) }, -- gravel ways
 		gravel = { slot = 50, material = M.Ground, color = rgb(118, 112, 102) },
+		wet = { slot = 52, material = now.rock.material, color = now.rock.color:Lerp(rgb(18, 30, 34), 0.55) }, -- rock at the waterline
 	}
 end
 

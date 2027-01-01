@@ -226,7 +226,7 @@ local METEORS = {
 type Home = { id: string, x: number, y: number, z: number, yaw: number, under: boolean? } -- under: something is over them
 local RESIDENTS: { Home } = {
 	{ id = "dot", x = 10, y = 3.8, z = 66, yaw = -40 },
-	{ id = "sprinkles", x = -72, y = 5, z = 173, yaw = -150 },
+	{ id = "sprinkles", x = -78, y = 5, z = 186, yaw = -30 },
 	{ id = "captain_gill", x = 227, y = -25, z = 14, yaw = 60 },
 	{ id = "snorri", x = -36, y = 26.5, z = -226, yaw = -140 },
 	{ id = "professor_cap", x = -240, y = 96, z = -30, yaw = 120 },
