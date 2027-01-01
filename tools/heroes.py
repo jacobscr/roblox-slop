@@ -124,7 +124,7 @@ def upload(studio: Studio, folder: Path, name: str) -> None:
             uri = answer[3:].strip()
             kept.write_text(json.dumps({"uri": uri}))
     put(studio, folder, name)
-    subprocess.run([sys.executable, str(ROOT / "tools/upload_models.py"), str(folder), name], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools/upload_models.py"), str(folder), name, "--ready"], check=True)
     ids = json.loads(IDS.read_text())
     if uri and name in ids:
         ids[name]["texture"] = uri

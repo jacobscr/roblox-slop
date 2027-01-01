@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local BeastMotion = require(script.Parent.BeastMotion)
 
-export type BuildOptions = { size: string?, shiny: boolean?, weatherVariant: string?, silhouette: boolean? }
+export type BuildOptions = { size: string?, shiny: boolean?, weatherVariant: string?, silhouette: boolean?, dusk: boolean? }
 export type Built = {
 	model: Model,
 	lift: number, -- studs from the feet to the pivot, at the scale it was built with

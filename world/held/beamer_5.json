@@ -1,0 +1,414 @@
+{
+ "name": "Heliograph",
+ "tier": 5,
+ "triangles": 7957,
+ "size": [
+  2.7,
+  4.659,
+  1.462
+ ],
+ "axes": "Roblox: up +Y, front -Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "tip": [
+  0.0,
+  1.644,
+  -0.626
+ ],
+ "glow_triangles": 648,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); open = as modelled",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "grip, fork, head and lens"
+  },
+  {
+   "name": "blade_1",
+   "parent": "root",
+   "joint": [
+    -0.635,
+    1.307,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_1",
+   "parent": "root",
+   "joint": [
+    -0.636,
+    1.306,
+    -0.06
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_2",
+   "parent": "root",
+   "joint": [
+    -0.719,
+    1.663,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_2",
+   "parent": "root",
+   "joint": [
+    -0.678,
+    1.662,
+    -0.041
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_3",
+   "parent": "root",
+   "joint": [
+    -0.616,
+    2.015,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_3",
+   "parent": "root",
+   "joint": [
+    -0.678,
+    2.051,
+    -0.091
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_4",
+   "parent": "root",
+   "joint": [
+    -0.354,
+    2.27,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_4",
+   "parent": "root",
+   "joint": [
+    -0.401,
+    2.353,
+    -0.102
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_5",
+   "parent": "root",
+   "joint": [
+    0.0,
+    2.364,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_5",
+   "parent": "root",
+   "joint": [
+    0.0,
+    2.53,
+    -0.134
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_6",
+   "parent": "root",
+   "joint": [
+    0.354,
+    2.27,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_6",
+   "parent": "root",
+   "joint": [
+    0.401,
+    2.353,
+    -0.102
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_7",
+   "parent": "root",
+   "joint": [
+    0.616,
+    2.015,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_7",
+   "parent": "root",
+   "joint": [
+    0.678,
+    2.051,
+    -0.091
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_8",
+   "parent": "root",
+   "joint": [
+    0.719,
+    1.663,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_8",
+   "parent": "root",
+   "joint": [
+    0.678,
+    1.662,
+    -0.041
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  },
+  {
+   "name": "blade_9",
+   "parent": "root",
+   "joint": [
+    0.635,
+    1.307,
+    -0.232
+   ],
+   "purpose": "mirror blade, turns in its hinge"
+  },
+  {
+   "name": "push_9",
+   "parent": "root",
+   "joint": [
+    0.636,
+    1.306,
+    -0.06
+   ],
+   "purpose": "push rod, turns in the mouth of its sleeve"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "blade_1": [
+    55.3,
+    -57.1,
+    31.8
+   ],
+   "push_1": [
+    24.1,
+    -37.5,
+    8.3
+   ],
+   "blade_2": [
+    -5.2,
+    -73.9,
+    -3.9
+   ],
+   "push_2": [
+    -0.9,
+    -32.1,
+    -0.3
+   ],
+   "blade_3": [
+    -54.8,
+    -53.7,
+    -29.4
+   ],
+   "push_3": [
+    -38.1,
+    -45.7,
+    -16.6
+   ],
+   "blade_4": [
+    -78.5,
+    -29.0,
+    -23.9
+   ],
+   "push_4": [
+    -64.4,
+    -27.0,
+    -17.2
+   ],
+   "blade_5": [
+    -70.0,
+    -0.0,
+    -0.0
+   ],
+   "push_5": [
+    -69.8,
+    -0.0,
+    -0.0
+   ],
+   "blade_6": [
+    -78.5,
+    29.0,
+    23.9
+   ],
+   "push_6": [
+    -64.4,
+    27.0,
+    17.2
+   ],
+   "blade_7": [
+    -54.8,
+    53.7,
+    29.4
+   ],
+   "push_7": [
+    -38.1,
+    45.7,
+    16.6
+   ],
+   "blade_8": [
+    -5.2,
+    73.9,
+    3.9
+   ],
+   "push_8": [
+    -0.9,
+    32.1,
+    0.3
+   ],
+   "blade_9": [
+    55.3,
+    57.1,
+    -31.8
+   ],
+   "push_9": [
+    24.1,
+    37.5,
+    -8.3
+   ]
+  },
+  "open": {
+   "blade_1": [
+    0,
+    0,
+    0
+   ],
+   "push_1": [
+    0,
+    0,
+    0
+   ],
+   "blade_2": [
+    0,
+    0,
+    0
+   ],
+   "push_2": [
+    0,
+    0,
+    0
+   ],
+   "blade_3": [
+    0,
+    0,
+    0
+   ],
+   "push_3": [
+    0,
+    0,
+    0
+   ],
+   "blade_4": [
+    0,
+    0,
+    0
+   ],
+   "push_4": [
+    0,
+    0,
+    0
+   ],
+   "blade_5": [
+    0,
+    0,
+    0
+   ],
+   "push_5": [
+    0,
+    0,
+    0
+   ],
+   "blade_6": [
+    0,
+    0,
+    0
+   ],
+   "push_6": [
+    0,
+    0,
+    0
+   ],
+   "blade_7": [
+    0,
+    0,
+    0
+   ],
+   "push_7": [
+    0,
+    0,
+    0
+   ],
+   "blade_8": [
+    0,
+    0,
+    0
+   ],
+   "push_8": [
+    0,
+    0,
+    0
+   ],
+   "blade_9": [
+    0,
+    0,
+    0
+   ],
+   "push_9": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scale": 0.85
+}

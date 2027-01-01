@@ -19,7 +19,7 @@ local list: { Types.AlienDef } = {
 		spots = { "meadow_flowers", "meadow_pinwheel", "meadow_mushroom", "meadow_crown" },
 		habitats = { meadow_grass = 1, meadow_scree = 0.75, meadow_fields = 0.5, meadow_forest = 0.25, meadow_canopy = 0.25 },
 		valueFactor = 0.8,
-		blurb = "Naps in tall grass and wakes up fluffy.",
+		blurb = "Grazes under long bristles. Looks like a tuft of grass that chews.",
 		look = {
 			beast = "tuftle",
 			body = "bean",
@@ -228,7 +228,7 @@ local list: { Types.AlienDef } = {
 		habitats = { meadow_scree = 1 },
 		onlyAt = "trace", -- it warms the rocks: one sees the air and the stones move, never the animal
 		valueFactor = 1,
-		blurb = "A tiny sun that gives warm hugs.",
+		blurb = "Carries a small sun in its chest. Rocks stay warm where it slept.",
 		look = {
 			beast = "solmellow",
 			body = "puff",

@@ -65,6 +65,7 @@ local FORGET_SECONDS = 30
 local RUSTLE, RUSTLE_SPEED = math.rad(13), 26 -- how far tall cover shakes, radians per second of the shaking
 local MAX_RUSTLE = 12 -- plants in one go
 local OPEN_RADIUS, OPEN_LANE, OPEN_LENGTH = 7, 3.2, 15 -- the cover lies down around a caught alien and on the line to the camera, or nobody sees it
+local OPEN_BEHIND = 2.6 -- behind it the cover stays up: that is where it looks out of
 local OPEN_LEAN, OPEN_SECONDS, OPEN_AGAIN = math.rad(74), 0.35, 0.4
 local WIND_AXIS = Vector3.new(0.6, 0, -0.8) -- across the wind of GroundCover.wind
 
@@ -863,6 +864,9 @@ local function findBent(at: Vector3)
 			local on = math.clamp(offset:Dot(along), 0, length)
 			local aside = offset - along * on
 			local wide = if on > 0 then OPEN_LANE + (OPEN_RADIUS - OPEN_LANE) * math.max(1 - on / OPEN_RADIUS, 0) else OPEN_RADIUS
+			if offset:Dot(along) < 0 then
+				wide = OPEN_BEHIND + (OPEN_RADIUS - OPEN_BEHIND) * math.max(1 + offset:Dot(along) / OPEN_BEHIND, 0)
+			end
 			local far = aside.Magnitude
 			if far < wide then
 				local out = if far > 0.1 then aside / far else Vector3.new(-along.Z, 0, along.X)

@@ -6,6 +6,7 @@
 -- every state can interrupt every other one. The beam reacts inside the input event, not a frame later.
 -- Readability: each mood has a face, a pose, a symbol, a sound and a colour.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -54,6 +55,8 @@ local SHRINK_TIME = 0.2
 local FLIGHT_TIME = 0.45
 local LEAVE_TIME = 0.35
 local STEP_EVERY = 0.09 -- between two footprints
+local HIDE_DEPTH = 4.5 -- studs into the cover
+local DUSK_FILL = 0.4 -- how much of the animal shows through its shadow while nobody knows the species
 local STEP_FADE = 1.1
 local HEART_RATE = 8
 
@@ -287,6 +290,8 @@ local calm = false -- reduced motion
 local home = CFrame.identity -- feet of the alien, facing the player
 local built: AlienModels.Built? = nil
 local builtIsMystery = false
+local builtIsAnimal = false -- a black shape of a real species: it has its own head and moves by itself
+local hideout: number? = nil -- rise of the ground per stud behind `home`; nil = nothing to walk into, it comes up from below
 local mystery: { [string]: AlienModels.Built } = {}
 local appliedScale = 1
 local appliedEye = -1
@@ -423,9 +428,35 @@ local function hideEyes(rig: Rig)
 	appliedEye = -1
 end
 
+-- How far it is still back in the cover. A player sees it walk out of the grass instead of growing out of the ground.
+local function retreat(): CFrame
+	if hideout == nil then
+		return CFrame.identity
+	end
+	local back = math.clamp(1 - rise.value, -0.1, 1) * HIDE_DEPTH
+	return CFrame.new(0, back * hideout, back) -- +Z = away from the player
+end
+
+-- Looks at the ground behind the spot. A wall or a hole there means: no way to walk.
+local function findHideout(): number?
+	if State.isInSpace() then
+		return nil
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain }
+	local behind = (home * CFrame.new(0, 4, HIDE_DEPTH)).Position
+	local hit = workspace:Raycast(behind, Vector3.new(0, -8, 0), params)
+	if hit == nil then
+		return nil
+	end
+	local slope = (hit.Position.Y - home.Position.Y) / HIDE_DEPTH
+	return if math.abs(slope) < 0.7 then slope else nil
+end
+
 local function chestPosition(): Vector3
 	local height = if built then built.size.Y else 2
-	return home.Position + Vector3.new(0, height * 0.5 * math.clamp(rise.value, 0.3, 1) * size.value, 0)
+	return (home * retreat()).Position + Vector3.new(0, height * 0.5 * math.clamp(rise.value, 0.3, 1) * size.value, 0)
 end
 
 local function placeBeam(rig: Rig)
@@ -505,23 +536,36 @@ local function useModel(rig: Rig, new: AlienModels.Built, isMystery: boolean, co
 	removeAlien(rig)
 	built = new
 	builtIsMystery = isMystery
+	builtIsAnimal = isMystery and new.model:GetAttribute("Beast") ~= nil
 	appliedScale = -1 -- forces ScaleTo in the next pose
 	rig.highlight.OutlineColor = color
 	rig.highlight.OutlineTransparency = 0.5
 	-- On the black of space a dark shape is invisible, there it is a pale one.
 	rig.highlight.FillColor = if State.isInSpace() then color:Lerp(WHITE, 0.35) else DARK
-	rig.highlight.FillTransparency = if isMystery then (if State.isInSpace() then 0.45 else 0.2) else 1
+	rig.highlight.FillTransparency = if not isMystery then 1 elseif State.isInSpace() then 0.45 elseif builtIsAnimal then DUSK_FILL else 0.2
+	if builtIsAnimal then
+		rig.highlight.OutlineTransparency = 0.55 -- a soft rim; the leaves in front of it cut it into pieces
+	end
 	rig.highlight.Adornee = new.model
 	rig.glow.Color = color
 	rig.glow.Enabled = true
 	new.model:SetAttribute("Mood", currentMood)
 end
 
-local function getMystery(hard: boolean): AlienModels.Built
-	local key = if hard then "hard" else "cute"
+local function getMystery(hard: boolean, shape: string?): AlienModels.Built
+	local species = if shape then Aliens.byId[shape] else nil
+	local key = if species and species.look.beast then species.id elseif hard then "hard" else "cute"
 	local existing = mystery[key]
 	if existing then
 		return existing
+	end
+	if species and species.look.beast then
+		local animal = AlienModels.build(species.look, { dusk = true })
+		if animal.model:GetAttribute("Beast") then
+			mystery[key] = animal
+			return animal
+		end
+		animal.model:Destroy()
 	end
 	local created = AlienModels.build(if hard then MYSTERY_HARD else MYSTERY_CUTE, { silhouette = true })
 	-- The presenter draws its own eyes, because only they can change with the mood.
@@ -572,9 +616,10 @@ local function poseAlien(rig: Rig, extraHeight: number)
 		appliedEye = -1 -- eyes scale with the body
 		model.model:ScaleTo(model.scale * scale)
 	end
-	local hidden = (1 - rise.value) * (model.size.Y * scale + 0.4)
+	local hidden = if hideout then 0 else (1 - rise.value) * (model.size.Y * scale + 0.4)
+	local place = home * retreat()
 	local shake = if shiver > 0 and not calm then math.sin(clock * 55) * 0.06 * shiver else 0
-	local feet = home
+	local feet = place
 		* CFrame.new(shake, extraHeight - hidden, 0)
 		* CFrame.Angles(0, turn.value, 0)
 		* CFrame.Angles(lean.value, 0, 0)
@@ -585,7 +630,7 @@ local function poseAlien(rig: Rig, extraHeight: number)
 	if model.model.Parent == nil then
 		model.model.Parent = Fx.folder()
 		rig.highlight.Parent = Fx.folder()
-		if builtIsMystery then
+		if builtIsMystery and not builtIsAnimal then
 			for _, eye in rig.eyes do
 				eye.white.Parent = Fx.folder()
 				eye.pupil.Parent = Fx.folder()
@@ -593,10 +638,10 @@ local function poseAlien(rig: Rig, extraHeight: number)
 			end
 		end
 	end
-	if builtIsMystery then
+	if builtIsMystery and not builtIsAnimal then
 		poseEyes(rig, feet, model, scale)
 	end
-	rig.emotePart.CFrame = home * CFrame.new(0, extraHeight - hidden + model.size.Y * scale + 1.4, 0)
+	rig.emotePart.CFrame = place * CFrame.new(0, extraHeight - hidden + model.size.Y * scale + 1.4, 0)
 end
 
 -- Mood targets. Curious leans in and bounces, warning freezes with wide eyes, shy turns away and hides.
@@ -948,7 +993,13 @@ local function onGreeting(info: CatchController.PhaseInfo)
 	revealColor = color
 	local hard = info.rarity == "mythic"
 	motionId = if hard then "hover" else "bounce"
-	useModel(rig, getMystery(hard), true, color)
+	local shape = getMystery(hard, info.shape)
+	hideout = if shape.model:GetAttribute("Beast") then findHideout() else nil
+	if shape.model:GetAttribute("Beast") then
+		local species = Aliens.byId[info.shape :: string]
+		motionId = species.look.motion
+	end
+	useModel(rig, shape, true, color)
 	rig.sparkle.Color = ColorSequence.new(color, WHITE)
 
 	GroundCoverController.open(home.Position) -- tall grass lies down, so that one sees what comes out
@@ -957,7 +1008,7 @@ local function onGreeting(info: CatchController.PhaseInfo)
 	Spring.snap(lean, 0)
 	Spring.snap(turn, 0)
 	Spring.snap(eyeOpen, 1)
-	rise.target = 0.8 -- peeks out, stands up once the beam starts
+	rise.target = if hideout then 0.5 else 0.8 -- peeks out, comes out once the beam starts
 	size.target = 1
 	liveliness = 0.4
 	shiver = 0
@@ -1125,6 +1176,23 @@ local function onCaught(info: CatchController.CatchInfo)
 	end
 end
 
+-- The painted animals and lamps would stay white for a second on the first card they appear on.
+local function preloadPaint()
+	local assets = ReplicatedStorage.StarPals:FindFirstChild("Assets")
+	local wanted: { Instance } = {}
+	for _, name in { "Beasts", "Held" } do
+		local folder = assets and assets:FindFirstChild(name)
+		for _, paint in if folder then folder:GetDescendants() else {} do
+			if paint:IsA("SurfaceAppearance") then
+				table.insert(wanted, paint)
+			end
+		end
+	end
+	if #wanted > 0 then
+		ContentProvider:PreloadAsync(wanted)
+	end
+end
+
 function AlienPresenter.start()
 	if started then
 		return
@@ -1132,6 +1200,7 @@ function AlienPresenter.start()
 	started = true
 	getRig() -- built now, so the first throw does not stutter
 	task.spawn(getMystery, false)
+	task.spawn(preloadPaint)
 	CatchController.phaseChanged:Connect(onPhase)
 	CatchController.moodChanged:Connect(onMood)
 	CatchController.holdingChanged:Connect(onHolding)

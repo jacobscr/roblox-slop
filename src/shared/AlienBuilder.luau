@@ -14,7 +14,7 @@ local Conditions = require(script.Parent.Config.Conditions)
 local Economy = require(script.Parent.Config.Economy)
 
 type Look = Types.Look
-export type BuildOptions = { size: Types.SizeId?, shiny: boolean?, weatherVariant: string?, silhouette: boolean? }
+export type BuildOptions = { size: Types.SizeId?, shiny: boolean?, weatherVariant: string?, silhouette: boolean?, dusk: boolean? }
 export type Animation = {
 	base: CFrame, -- where the alien stands; change it to move the alien
 	stop: (self: Animation) -> (),
@@ -651,6 +651,10 @@ local function template(id: string?): Model?
 	return if found and found:IsA("Model") then found else nil
 end
 
+-- Still in the shade of its cover: one sees what kind of animal it is, not yet its colours.
+-- A painted texture stays as it is (a tinted one takes seconds to load), the highlight of AlienPresenter darkens it.
+local DUSK = Color3.fromRGB(88, 92, 122)
+
 local function buildAnimal(source: Model, shown: Look, height: number, opts: BuildOptions, weather: any): Model
 	local model = source:Clone()
 	model.Name = "Alien"
@@ -669,6 +673,9 @@ local function buildAnimal(source: Model, shown: Look, height: number, opts: Bui
 			end
 			part.Color = SILHOUETTE
 			part.Material = Enum.Material.SmoothPlastic
+		elseif opts.dusk then
+			part.Color = if part == body then DUSK else mix(part.Color, DUSK, 0.6)
+			part.Material = Enum.Material.SmoothPlastic -- nothing glows yet
 		elseif part == body then -- the paint of the animal is in its vertices, this colour is laid over it
 			local tint = if opts.shiny then mix(WHITE, shown.accent, 0.4) else WHITE
 			part.Color = if weather then mix(tint, weather.color, 0.3) else tint
@@ -678,7 +685,7 @@ local function buildAnimal(source: Model, shown: Look, height: number, opts: Bui
 			end
 		end
 	end
-	if not opts.silhouette then
+	if not opts.silhouette and not opts.dusk then
 		if opts.shiny then
 			sparkles(body, ColorSequence.new(WHITE, brighter(shown.accent)), height, 5)
 		end

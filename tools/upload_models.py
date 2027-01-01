@@ -19,8 +19,8 @@ from model_preview import WOOD, STOCK, mesh_code
 from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
-REPLACED = 114  # uploaded, but a newer version is in use: count them too
-LIMIT = 1000  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
+REPLACED = 120  # uploaded, but a newer version is in use: count them too
+LIMIT = 1300  # since 01.01.2027, above 1000 only hero pieces and replacements
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
 local good, answer = pcall(function()
@@ -106,13 +106,13 @@ def main() -> None:
             for name in wanted:
                 print(studio.run(take(name, ids[name])), flush=True)
             return
-        folder = Path(sys.argv[1])
-        for name in sys.argv[2:]:
+        folder, ready = Path(sys.argv[1]), "--ready" in sys.argv  # --ready: tools/heroes.py already put the piece there, with its bones and UVs
+        for name in [one for one in sys.argv[2:] if one != "--ready"]:
             if name in ids:
                 print("already there:", name)
                 continue
             assert sum("twin" not in one for one in ids.values()) + REPLACED < LIMIT, "limit reached"
-            if not name.endswith("_skin"):  # animals with bones: put there by tools/skin.py
+            if not ready and not name.endswith("_skin"):  # animals with bones: put there by tools/skin.py
                 studio.run(STOCK % json.dumps([name]))
                 print(studio.run(mesh_code(folder / f"{name}.json")))
             answer = studio.run('local HttpService = game:GetService("HttpService")\n' + SEND % (name, name))

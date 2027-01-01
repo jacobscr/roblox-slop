@@ -21,11 +21,11 @@ import species as s
 from species import both, chain, cone, cut, ell, slope, step, su
 
 A, unit, hexa, lay = np.array, h.unit, h.hexa, h.lay
-DEEP, LEAF, TIP, SKIN, LIP, IRIS = (hexa(c) for c in ("2C3A1E", "6B7A3C", "A8AE62", "5B4936", "C08A97", "D9A441"))
+DEEP, LEAF, TIP, SKIN, LIP, IRIS = (hexa(c) for c in ("2C3A1E", "6B7A3C", "A8AE62", "7C6653", "C2959B", "D9A441"))  # skin and lip lighter than on the sheet: the light of the game swallows them (measured at the catch ground)
 PALE = hexa("CDD08A")  # the light side of a tip, as in the drawing
 at = lambda x, y, z: A((x, -z, y), float)  # the drawing has y up and looks to +z
 EYE, LOOK, R = at(0.325, 0.765, 1.055), unit(at(0.88, 0.04, 0.55)), 0.108
-LEGS = ((-0.56, 0.44), (0.75, 0.46))
+LEGS = ((-0.56, 0.50), (0.75, 0.50))  # a little wider than drawn: two clear feet with a gap from the front
 NOSTRIL = at(0.1, 0.665, 1.46)
 top = lambda z: 1.44 - 0.34 * ((z + 0.25) / 1.25) ** 2  # line of the back in the drawing
 wid = lambda z: 0.74 - 0.20 * ((z + 0.15) / 1.25) ** 2
@@ -36,9 +36,11 @@ def lip_field(p):
     q, parts = both(p), []
     for i in range(4):
         t_ = i / 3
-        x = 0.30 * t_
-        parts.append(cone(q, at(x * 0.8, 0.63 - 0.05 * t_ * t_, 1.36 - 0.16 * t_ * t_), at(x * 1.12, 0.395, 1.50 - 0.17 * t_ * t_), 0.115, 0.084))
-    return su(0.1, *parts, ell(p, at(0, 0.57, 1.28), (0.30, 0.18, 0.17)))
+        x = 0.345 * t_  # wider than drawn, it is the sign of the animal from afar
+        parts.append(cone(q, at(x * 0.82, 0.62 - 0.05 * t_ * t_, 1.35 - 0.20 * t_ * t_), at(x * 1.06, 0.41 + 0.02 * t_ * t_, 1.475 - 0.24 * t_ * t_), 0.125, 0.102))
+    d = su(0.1, *parts, ell(p, at(0, 0.57, 1.28), (0.32, 0.2, 0.18)))
+    d = cut(0.035, d, cone(p, at(0, 0.50, 1.63), at(0, 0.33, 1.63), 0.035, 0.06))  # the cleft in the middle, with it the lip plucks
+    return cut(0.02, d, ell(q, at(0.1, 0.665, 1.475), (0.05, 0.03, 0.034)))  # nostrils lie in small hollows
 
 
 def head_field(p):
@@ -88,13 +90,14 @@ def skin_tex(p, n, a):
     rim = lip_field(p)
     lip = np.tile(LIP, (len(p), 1))  # broad calm planes: light on top, the signal colour, dark below
     soft = 0.04 * h.noise(p, 2.2, 14)
-    lip = lay(lip, hexa("CD99A3"), step(n[:, 2] * 0.8 - n[:, 1] * 0.45 + soft, 0.42, 0.47) * 0.85)
+    lip = lay(lip, hexa("D8B1B3"), step(n[:, 2] * 0.8 - n[:, 1] * 0.45 + soft, 0.60, 0.65) * 0.85)
     lip = lay(lip, LIP * 0.8, step(-n[:, 2] + soft, 0.1, 0.15) * 0.8)
     pleat = np.abs(np.sin(p[:, 0] * 15 + 0.4))
     lip = lay(lip, LIP * 0.72, (1 - step(pleat, 0.02, 0.2)) * step(0.48 - p[:, 2], 0.0, 0.1) * 0.5)  # a few pleats, with them it plucks
-    lip = lay(lip, hexa("8C5A68"), step(0.40 - p[:, 2], 0.0, 0.015) * 0.75)
+    lip = lay(lip, LIP * 0.86, step(0.54 - p[:, 2] + soft, 0.0, 0.03) * 0.6)  # deeper pink towards the edge
+    lip = lay(lip, hexa("8C5A68"), step(0.43 - p[:, 2] - 0.03 * (p[:, 0] / 0.35) ** 2, 0.0, 0.012) * 0.85)  # the crease of the mouth
     back = (p[:, 2] - 0.67) * 0.8 - (-p[:, 1] - 1.34) * 0.75 + 0.012 * h.noise(p, 5, 31)  # where the pink ends
-    c = lay(c, lip, (1 - step(rim, 0.05, 0.075)) * (1 - step(back, 0.072, 0.08)))
+    c = lay(c, lip, (1 - step(rim, 0.05, 0.075)) * (1 - step(back, 0.064, 0.084)))
     return c
 
 
@@ -152,7 +155,8 @@ def mat(rig):
                 z = 0.74 - 0.05 * layer + (-1.78 + 0.1 * layer) * (i + 0.25 * (side > 0)) / (many - 0.75) + rng.uniform(-0.03, 0.03)
                 reach = (1.02, 0.84, 0.64, 0.42)[layer] * rng.uniform(0.78, 1.08) * (0.93 if z < -0.45 else 1)
                 push = 0.015 + 0.05 * layer
-                sweep = 0.16 * (z + 0.15) + rng.uniform(-0.07, 0.04)
+                sweep = 0.16 * (z + 0.15) + (rng.uniform(-0.07, 0.04) if layer < 2 else rng.uniform(-0.42, -0.02))  # the upper ones lie across each other, all a little backwards
+                over = rng.uniform(0.0, 0.16) if layer == 3 else 0  # some begin beyond the parting: from above there is no combed line
                 high, out_x = top(z), wid(z)
                 path, ups = [], []
                 for t in np.linspace(min(first, reach * 0.45), reach, 5):
@@ -160,16 +164,17 @@ def mat(rig):
                     flare = 0.05 * max(0, t - 0.7) * (1 + math.sin(z * 9))
                     x = 0.02 + (out_x + 0.06 + push) * math.sin(angle) + flare
                     y = 0.84 + (high - 0.84 + push) * math.cos(angle) - max(0, t - 0.55) * 1.22
-                    path.append(at(side * x, max(y, 0.1), z + sweep * t ** 1.6))
+                    x = side * (x - over * (1 - t) ** 3) + (0.06 * math.sin(z * 6.1) + 0.03 * math.sin(z * 15)) * (1 - t) ** 2  # the parting wanders
+                    path.append(at(x, max(y + over * 0.25 * (1 - t) ** 3, 0.1), z + sweep * t ** 1.2))
                     ups.append(at(side * (0.35 + math.sin(angle)), math.cos(angle) + 0.1, 0))
                 put(("mane_" if z > -0.1 else "mat_") + ("l" if side > 0 else "r"), path, ups, wide * rng.uniform(*((0.065, 0.1), (0.07, 0.105), (0.085, 0.115), (0.1, 0.125))[layer]), dark=(0, 0.02, 0.08, 0.14)[layer])
-    for layer, many in ((0, 12), (1, 9), (2, 7)):  # rump: they fall backwards
+    for layer, many in ((0, 11), (1, 9), (2, 7)):  # rump: they fall backwards
         for i in range(many):
-            t = (i - (many - 1) / 2) / ((many - 1) / 2) * (1 - 0.15 * layer)
-            x, y, long = 0.5 * t, top(-0.92) - 0.02 + 0.05 * layer, (1 - 0.18 * abs(t)) * (0.93, 0.58, 0.3)[layer] * rng.uniform(0.82, 1.1)
+            t = (i - (many - 1) / 2) / ((many - 1) / 2) * (1 - 0.12 * layer) + (0.06 if layer == 1 else 0)
+            x, y, long = 0.5 * t, top(-0.92) - 0.02 + 0.06 * layer, (1 - 0.18 * abs(t)) * (0.95, 0.66, 0.37)[layer] * rng.uniform(0.9, 1.06)
             z = -1.24 - 0.03 * layer
             line = [(x * 0.35, y + 0.03, -0.72), (x * 0.85, y - 0.035, -1.0), (x * 1.1, y - 0.2 * long - 0.04, z + 0.07), (x * 1.22, y - 0.62 * long, z + 0.08 * t * t), (x * 1.3, y - 1.08 * long, z + 0.05 + 0.1 * t * t)]
-            put("mat_l" if t > 0 else "mat_r", [at(*q) for q in line], [at(x * 0.4, 1, -0.2), at(x * 0.6, 0.9, -0.4), at(x, 0.5, -0.9), at(x, 0.1, -1), at(x, 0, -1)], wide * rng.uniform(0.085, 0.115), dark=0.05 * layer)
+            put("mat_l" if t > 0 else "mat_r", [at(*q) for q in line], [at(x * 0.4, 1, -0.2), at(x * 0.6, 0.9, -0.4), at(x, 0.5, -0.9), at(x, 0.1, -1), at(x, 0, -1)], wide * rng.uniform(0.098, 0.118), dark=0)
     # fringe: falls over brow and cheeks, parted so that one eye looks out
     for x, dx, long, y, w in ((-0.06, -0.20, 0.44, 0.02, 0.10), (0.06, 0.02, 0.34, 0.03, 0.09), (-0.16, -0.20, 0.50, 0.0, 0.10), (0.16, 0.20, 0.36, 0.0, 0.09), (0.26, 0.18, 0.56, -0.03, 0.10), (-0.26, -0.14, 0.60, -0.03, 0.10),
                               (0.36, 0.22, 0.62, -0.08, 0.10), (-0.36, -0.20, 0.66, -0.08, 0.10), (0.44, 0.26, 0.66, -0.14, 0.10), (-0.44, -0.24, 0.66, -0.14, 0.10), (0.0, -0.08, 0.28, 0.06, 0.08), (0.11, 0.13, 0.26, 0.05, 0.08)):
@@ -177,15 +182,17 @@ def mat(rig):
         f, p = 0.20 if far else 0.30, A((x, 1.33 + y, 0.5))
         line = [p, p + (dx * 0.35, 0.04, f), p + (dx * 0.65, -0.03 - 0.12 * long * far, f + long * (0.16 if far else 0.36)), p + (dx * 0.95, -0.15 - 0.32 * long * far, f + long * (0.25 if far else 0.62)), p + (dx * 1.2, -0.34 - 0.75 * long * far, f - 0.02 + long * (0.22 if far else 0.8))]
         put("fringe", [at(*q) for q in line], [at(x * (2.0 if far else 0.4), 1, 0.3), at(x * (2.0 if far else 0.4), 1, 0.5)] + [at(x * (3 if far else 0.4), 0.7, 0.8)] * 3, wide * w * 1.15)
-    # the ruff on the shoulders never lies flat, one strip of it is snapped over
-    for i, (x, z, lean, back, long) in enumerate(((-0.10, 0.10, -0.42, 0.10, 0.46), (0.08, 0.02, 0.34, 0.02, 0.50), (0.0, -0.08, -0.06, -0.10, 0.60), (-0.10, -0.22, -0.34, -0.22, 0.56), (0.10, -0.26, 0.36, -0.30, 0.52),
-                                                  (0.0, -0.40, 0.10, -0.50, 0.56), (-0.08, -0.56, -0.26, -0.62, 0.50), (0.09, -0.62, 0.28, -0.70, 0.46))):
+    # the ruff never lies flat: three uneven bunches (tall, middle, low), one strip of it is snapped over
+    for i, (x, z, lean, back, long) in enumerate(((-0.05, 0.20, -0.50, -0.22, 0.50), (0.04, 0.16, -0.05, -0.30, 0.82), (0.09, 0.10, 0.42, -0.34, 0.62), (0.02, 0.05, 0.16, -0.52, 0.66),
+                                                  (-0.10, -0.24, -0.55, -0.50, 0.52), (-0.04, -0.30, -0.24, -0.62, 0.60), (0.06, -0.30, 0.36, -0.60, 0.50),
+                                                  (0.02, -0.62, 0.10, -0.85, 0.50), (0.08, -0.66, 0.34, -0.95, 0.40), (-0.06, -0.60, -0.28, -0.90, 0.42),
+                                                  (-0.02, 0.28, -0.16, 0.10, 0.30), (0.07, 0.26, 0.28, 0.02, 0.28), (0.0, -0.14, -0.2, -0.7, 0.34), (0.05, -0.16, 0.3, -0.7, 0.32), (0.02, -0.48, -0.1, -0.9, 0.3), (-0.08, 0.02, -0.7, -0.4, 0.34))):
         d = unit((lean, 1.0, back))
         p = A((x, top(z) - 0.03, z))
-        end = p + d * long * 0.86 + A((lean * 0.5, -0.10, back * 0.55 - 0.03)) * long if i != 4 else p + d * long * 0.62 + (0.30, -0.10, -0.05)
+        end = p + d * long * 0.86 + A((lean * 0.5, -0.10, back * 0.55 - 0.03)) * long if i != 6 else p + d * long * 0.62 + (0.30, -0.10, -0.05)
         mid = p + d * long * 0.5
-        line = [p, (p + mid) / 2 + d * 0.01, mid, (mid + end) / 2 + d * 0.03 * (3 if i == 4 else 1), end]
-        put(("mane_" if z > -0.3 else "mat_") + ("l" if x > 0 else "r"), [at(*q) for q in line], [at(0, 0.3, 1)] * 5, spear * 0.1, 0.4)
+        line = [p, (p + mid) / 2 + d * 0.01, mid, (mid + end) / 2 + d * 0.03 * (3 if i == 6 else 1), end]
+        put(("mane_" if z > -0.3 else "mat_") + ("l" if x > 0 else "r"), [at(*q) for q in line], [at(0, 0.3, 1)] * 5, spear * (0.1 + 0.05 * (long - 0.5)), 0.4)
     return parts
 
 

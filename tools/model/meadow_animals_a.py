@@ -229,7 +229,7 @@ def eye(rig, bone, at, r, out, iris, pupil=(24, 24), wide=50, sides=10, up=(0, 0
     right = unit(np.cross(up, out))
     top = np.cross(out, right)
     iris = A(iris, float)
-    rings = [(pupil[0], pupil[1], 0), (pupil[0] + 5, pupil[1] + 5, 1), (wide, wide, 2), (wide + 7, wide + 7, 3), (100, 100, 3)]
+    rings = [(pupil[0], pupil[1], 0), (pupil[0] + 1.2, pupil[1] + 1.2, 1), (wide, wide, 2), (wide + 7, wide + 7, 3), (100, 100, 3)]
     v, c, f = [A(at) + out * r], [rim], []
     for ring, (a, b, kind) in enumerate(rings):
         for i in range(sides):

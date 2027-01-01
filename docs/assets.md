@@ -177,7 +177,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 928** (814 in Gebrauch, 114 ersetzt)
+**Zähler: 929** (814 in Gebrauch, 115 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -967,7 +967,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | trial_beds_leaves | 114290694978627 |
 | trial_beds_stone | 95701385138117 |
 | trial_beds_wood | 140421477579275 |
-| tuftle_skin | 108105788452195 |
+| tuftle_skin | 103112535464921 |
 | village_pump_metal | 117982564045606 |
 | village_pump_stone | 96643106315982 |
 | village_pump_wood | 98040986924576 |

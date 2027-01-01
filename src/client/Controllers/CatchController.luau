@@ -34,6 +34,7 @@ export type PhaseInfo = {
 	catchId: number, -- counts up, 0 before the first catch
 	spotId: string?,
 	rarity: Types.RarityId?, -- known from Greeting on
+	shape: string?, -- species of the black shape, known from Greeting on
 	seconds: number?, -- planned length of this phase, if it has one
 	quick: boolean, -- quick catch: no holding needed
 	auto: boolean, -- auto catch holds the beam
@@ -65,6 +66,7 @@ type Catch = {
 	call: boolean,
 	token: string?,
 	rarity: Types.RarityId?,
+	shape: string?,
 	plan: Types.Plan?,
 	sim: Types.SimState?,
 	inputs: { number },
@@ -127,6 +129,7 @@ local function setPhase(newPhase: Phase, catch: Catch?, seconds: number?, reason
 		catchId = if catch then catch.id else lastInfo.catchId,
 		spotId = if catch then catch.spotId else lastInfo.spotId,
 		rarity = if newPhase == "Throwing" or newPhase == "Luring" or catch == nil then nil else catch.rarity,
+		shape = if newPhase == "Throwing" or newPhase == "Luring" or catch == nil then nil else catch.shape,
 		seconds = seconds,
 		quick = catch ~= nil and catch.quick,
 		auto = catch ~= nil and catch.auto,
@@ -474,6 +477,7 @@ local function readReply(catch: Catch, reply: Request.Reply): (boolean, string?)
 	end
 	catch.plan = plan
 	catch.rarity = reply.rarity
+	catch.shape = if type(reply.shape) == "string" then reply.shape else nil
 	catch.quick = reply.quick == true
 	if catch.look and type(reply.spot) == "string" and type(reply.ground) == "string" and typeof(reply.point) == "Vector3" then
 		catch.spotId = reply.spot -- the server has the last word about the ground as well
@@ -597,6 +601,7 @@ begin = function(auto: boolean)
 		call = false,
 		token = nil,
 		rarity = nil,
+		shape = nil,
 		plan = nil,
 		sim = nil,
 		inputs = {},

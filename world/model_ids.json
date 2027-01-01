@@ -87,6 +87,52 @@
   ],
   "uri": "rbxassetid://84038181458502&version=1"
  },
+ "beamer_0": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0011,
+   -1.176,
+   -0.1605
+  ],
+  "texture": "rbxassetid://73427567590480&version=1",
+  "uri": "rbxassetid://116123121484993&version=1"
+ },
+ "beamer_0_glow": {
+  "color": "ffadc2",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.58,
+   0.0325
+  ],
+  "uri": "rbxassetid://112500579985634&version=1"
+ },
+ "beamer_5": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.2246,
+   0.0524
+  ],
+  "texture": "rbxassetid://73504848874153&version=1",
+  "uri": "rbxassetid://74602014744812&version=1"
+ },
+ "beamer_5_glow": {
+  "color": "ffadc2",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.6443,
+   0.4365
+  ],
+  "uri": "rbxassetid://121954716910950&version=1"
+ },
  "bench_log_leaves": {
   "color": "ffffff",
   "double": true,
@@ -6707,26 +6753,27 @@
   "uri": "rbxassetid://88481585357120&version=1"
  },
  "solmellow_glow_skin": {
-  "color": "ffffff",
+  "color": "ffb07a",
   "double": false,
   "material": "Neon",
   "pivot": [
-   -0.052,
-   -2.2665,
-   -0.02
+   0.0349,
+   -2.2659,
+   0.2335
   ],
-  "uri": "rbxassetid://82097395423398&version=1"
+  "uri": "rbxassetid://138239895990915&version=1"
  },
  "solmellow_skin": {
   "color": "ffffff",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
-   0,
-   -1.724,
-   0.09
+   0.0253,
+   -1.7,
+   0.1921
   ],
-  "uri": "rbxassetid://86523370833143&version=1"
+  "texture": "rbxassetid://112955372640032&version=1",
+  "uri": "rbxassetid://135640263324163&version=1"
  },
  "space_buoy_glow": {
   "color": "fbe1c2",
@@ -8654,12 +8701,12 @@
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
-   0.0078,
-   -0.9281,
-   0.1287
+   0.0082,
+   -0.983,
+   0.1209
   ],
-  "texture": "rbxassetid://77770381350897&version=1",
-  "uri": "rbxassetid://108105788452195&version=1"
+  "texture": "rbxassetid://72476057819895&version=1",
+  "uri": "rbxassetid://103112535464921&version=1"
  },
  "village_pump_metal": {
   "color": "ffffff",

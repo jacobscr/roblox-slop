@@ -343,6 +343,7 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 		token = token,
 		lureTime = lureTime,
 		rarity = alien.rarity,
+		shape = alienId, -- only for the black shape that looks out of the cover; the prize itself is told by Catch.Finish
 		plan = plan,
 		quick = quick,
 		isNew = entry == nil,
