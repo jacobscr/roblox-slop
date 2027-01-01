@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local Kit = require(script.Parent.Kit)
 local Big = require(script.Parent.Big)
 local Place = require(script.Parent.Place)
+local Wilds = require(script.Parent.MeadowWilds)
 local Plan = require(script.Parent.Meadow3Plan)
 
 type Context = Kit.Context
@@ -208,7 +209,7 @@ local RESIDENTS: { Home } = {
 	{ id = "sprinkles", x = -72, y = 5, z = 173, yaw = -150 },
 	{ id = "captain_gill", x = 227, y = -25, z = 14, yaw = 60 },
 	{ id = "snorri", x = -36, y = 26.5, z = -226, yaw = -140 },
-	{ id = "professor_cap", x = -240, y = 92.3, z = -30, yaw = 120 },
+	{ id = "professor_cap", x = -240, y = 96, z = -30, yaw = 120 },
 	{ id = "echo", x = 190, y = -25.2, z = -204, yaw = -120, under = true },
 }
 

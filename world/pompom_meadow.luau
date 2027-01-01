@@ -84,6 +84,13 @@ for _, sill in {
 end
 
 table.move(Ground.more, 1, #Ground.more, #shapes + 1, shapes)
+for _, flat in { -- level ground for the landmarks of MeadowWilds: x, z, rx, rz, edge, top
+	{ -40, -168, 17, 17, 8, 15 }, { -76, -116, 16, 16, 8, 15 }, { -4, -120, 15, 15, 9, 15 }, -- canopy trees
+	{ -225, -58.7, 11, 10, 5, 47 }, -- hut on the shoulder of the hill
+	{ 228, -231, 9, 8, 4, 91.5 }, -- gauge station beside the upper fall
+} do
+	table.insert(shapes, { kind = "plateau", x = flat[1], z = flat[2], rx = flat[3], rz = flat[4], edge = flat[5], top = flat[6] })
+end
 local channel: Relief3.Shape = { kind = "river", points = river.points, width = 15, wall = 12 }
 table.insert(shapes, channel)
 table.move(Ground.late, 1, #Ground.late, #shapes + 1, shapes)

@@ -12,7 +12,7 @@ from sync import ROOT, Studio, push, read
 PARTS = {  # modules a site needs besides Kit
     "pompom_meadow": (
         "Look", "MeadowPlan", "Relief3", "Meadow3Plan", "Landforms", "Highland", "MeadowGround", "Models", "ModelFacts", "Place", "Growth", "Big", "Lively",
-        "Field", "MeadowVillage", "MeadowLife", "MeadowTown", "MeadowStir",
+        "Field", "MeadowPlaces", "MeadowWilds", "MeadowVillage", "MeadowLife", "MeadowTown", "MeadowStir",
     ),
     "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"),
     "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs"),

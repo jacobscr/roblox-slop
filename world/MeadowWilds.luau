@@ -48,6 +48,8 @@ local function frame(context: Context, spot: any): CFrame
 	return Place.ground(context, spot.x, spot.z, spot.yaw, -0.25)
 end
 
+local HEAD = { "head_fabric", "head_metal" } -- of the spore collector, it turns
+
 -- White steam, straight up; `power` 1 = a lazy wisp.
 local function steam(parent: Instance, at: CFrame, power: number)
 	local carrier = Kit.carrier(parent, "Steam", at, v3(0.8, 0.2, 0.8))
@@ -89,7 +91,7 @@ local EXTRA: { [string]: (context: Context, folder: Instance, placed: Placed) ->
 		end
 	end,
 	spore_collector = function(context, folder, placed)
-		local head = Place.model(context, folder, "spore_collector_head", placed.anchor("head"), { solid = false })
+		local head = Place.model(context, folder, "spore_collector", placed.anchor("head"), { only = HEAD, solid = false })
 		for _, part in head.pieces do
 			Lively.move(part, { motion = "swing", axis = "Y", amount = 24, seconds = 9, range = 120 })
 		end
@@ -170,7 +172,7 @@ function Wilds.build(context: Context, parent: Instance)
 				continue -- the wheel comes with its station
 			end
 			local placed = Place.model(context, folder, spot.model, frame(context, spot), {
-				stretch = spot.stretch, scale = spot.scale, lights = LIGHTS[spot.model],
+				skip = HEAD, stretch = spot.stretch, scale = spot.scale, lights = LIGHTS[spot.model],
 				tint = if LIT[spot.model] then GILLS else nil, lit = LIT[spot.model],
 			})
 			if ALWAYS[spot.model] then

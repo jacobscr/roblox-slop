@@ -1,0 +1,333 @@
+{
+ "flume_straight": {
+  "size": [
+   10.0,
+   3.8,
+   9.9
+  ],
+  "triangles": {
+   "metal": 106,
+   "timber": 141
+  },
+  "anchors": {
+   "top": { "at": [  0.0,  0.0,  4.0 ], "yaw": 180.0
+   },
+   "end": { "at": [  0.0,  0.0,  -4.0 ], "yaw": 0.0
+   },
+   "under": { "at": [  0.0,  -1.56,  0.0 ]
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  -0.5,  0.0 ], "size": [  6.4,  1.0,  8.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  3.72,  0.95,  0.0 ], "size": [  0.8,  2.3,  8.2 ], "turn": [  0.0,  0.0,  -9.0 ], "walk": false
+   },
+   { "at": [  -3.72,  0.95,  0.0 ], "size": [  0.8,  2.3,  8.2 ], "turn": [  0.0,  0.0,  9.0 ], "walk": false
+   }
+  ],
+  "note": "Downhill is -Z: CFrame.lookAt(middle of a and b, b) with the floor on the points, stretch = distance / 8. Steel laps 1.4 over the next piece; joints stay closed up to about 20 degrees of turn."
+ },
+ "flume_straight_b": {
+  "size": [
+   10.2,
+   4.0,
+   9.9
+  ],
+  "triangles": {
+   "metal": 106,
+   "timber": 141
+  },
+  "anchors": {
+   "top": { "at": [  0.0,  0.0,  4.0 ], "yaw": 180.0
+   },
+   "end": { "at": [  0.0,  0.0,  -4.0 ], "yaw": 0.0
+   },
+   "under": { "at": [  0.0,  -1.56,  0.0 ]
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  -0.5,  0.0 ], "size": [  6.4,  1.0,  8.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  3.72,  0.95,  0.0 ], "size": [  0.8,  2.3,  8.2 ], "turn": [  0.0,  0.0,  -9.0 ], "walk": false
+   },
+   { "at": [  -3.72,  0.95,  0.0 ], "size": [  0.8,  2.3,  8.2 ], "turn": [  0.0,  0.0,  9.0 ], "walk": false
+   }
+  ],
+  "note": "Downhill is -Z: CFrame.lookAt(middle of a and b, b) with the floor on the points, stretch = distance / 8. Steel laps 1.4 over the next piece; joints stay closed up to about 20 degrees of turn."
+ },
+ "flume_start": {
+  "size": [
+   10.7,
+   12.3,
+   12.6
+  ],
+  "triangles": {
+   "glow": 20,
+   "metal": 132,
+   "timber": 434,
+   "fabric": 303
+  },
+  "anchors": {
+   "trough": { "at": [  0.0,  0.0,  0.0 ], "yaw": 0.0
+   },
+   "stand": { "at": [  0.0,  0.5,  7.0 ], "yaw": 0.0
+   },
+   "lamp": { "at": [  -4.3,  6.1,  3.1 ]
+   },
+   "sign": { "at": [  0.0,  8.5,  3.3 ], "yaw": 180.0
+   },
+   "approach": { "at": [  0.0,  0.0,  10.5 ], "yaw": 180.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  0.0,  7.15 ], "size": [  8.7,  1.0,  5.3 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  0.06,  10.24 ], "size": [  5,  0.3,  1.52 ], "turn": [  23.2,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  -0.15,  3.06 ], "size": [  6.6,  0.8,  2.9 ], "turn": [  -2.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  -0.34,  0.76 ], "size": [  6.4,  0.8,  1.82 ], "turn": [  -8.8,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  3.8,  0.9,  1.7 ], "size": [  0.9,  2.2,  4.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.8,  0.9,  1.7 ], "size": [  0.9,  2.2,  4.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.75,  3.6,  3.7 ], "size": [  0.8,  7.8,  0.8 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -4.75,  3.6,  3.7 ], "size": [  0.8,  7.8,  0.8 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.5,  2.2,  6.7 ], "size": [  0.4,  3.4,  5.0 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Origin = first point of the slide (floor). The podium lies behind it (+Z) 0.5 above the origin and needs ground at 0 to -2."
+ },
+ "flume_end": {
+  "size": [
+   12.4,
+   4.9,
+   14.9
+  ],
+  "triangles": {
+   "rock": 56,
+   "leaves": 216,
+   "timber": 142,
+   "metal": 42
+  },
+  "anchors": {
+   "trough": { "at": [  0.0,  0.0,  0.0 ], "yaw": 180.0
+   },
+   "ground": { "at": [  0.0,  -1.3,  -6.0 ]
+   },
+   "moss": { "at": [  0.0,  -0.7,  -9.5 ]
+   },
+   "leave": { "at": [  0.0,  -1.3,  -14.0 ], "yaw": 0.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  -0.65,  -0.49 ], "size": [  6.4,  0.8,  2.06 ], "turn": [  -22.8,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  -1.27,  -2.52 ], "size": [  6.6,  0.8,  2.04 ], "turn": [  -11.3,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  -1.56,  -5.28 ], "size": [  7.2,  0.8,  3.4 ], "turn": [  -2.7,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  3.98,  0.35,  -1.33 ], "size": [  0.8,  2.2,  4.09 ], "turn": [  -17.1,  -2.9,  0.0 ], "walk": false
+   },
+   { "at": [  -3.98,  0.35,  -1.33 ], "size": [  0.8,  2.2,  4.09 ], "turn": [  -17.1,  2.9,  0.0 ], "walk": false
+   },
+   { "at": [  4.25,  -0.9,  -5.1 ], "size": [  0.8,  1.6,  3.0 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -4.25,  -0.9,  -5.1 ], "size": [  0.8,  1.6,  3.0 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Origin = last point of the slide (floor). The level part lies 1.2 below it, so the ground belongs 1.3 below the last point. The moss has no box."
+ },
+ "flume_trestle": {
+  "size": [
+   9.3,
+   18.1,
+   5.7
+  ],
+  "triangles": {
+   "rock": 28,
+   "fabric": 80,
+   "timber": 107
+  },
+  "anchors": {
+   "top": { "at": [  0.0,  16.0,  0.0 ]
+   },
+   "foot": { "at": [  0.0,  0.0,  0.0 ]
+   }
+  },
+  "colliders": [
+   { "at": [  2.97,  7.75,  0.12 ], "size": [  0.9,  0.9,  15.69 ], "turn": [  83.9,  72.6,  0.0 ], "walk": false
+   },
+   { "at": [  -2.97,  7.75,  0.12 ], "size": [  0.9,  0.9,  15.69 ], "turn": [  83.9,  -72.6,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Top at 16 = underside of the trough = floor - 1.56 / cos(pitch). Height scale = (that height - ground) / 16, good from 0.25 to 2.5. X across the trough."
+ },
+ "zip_mast": {
+  "size": [
+   10.8,
+   16.1,
+   12.8
+  ],
+  "triangles": {
+   "metal": 328,
+   "rock": 84,
+   "glow": 20,
+   "fabric": 489,
+   "timber": 263
+  },
+  "anchors": {
+   "rope": { "at": [  0.0,  8.0,  1.6 ], "yaw": 0.0
+   },
+   "pad": { "at": [  0.0,  0.45,  0.0 ], "yaw": 0.0
+   },
+   "lamp": { "at": [  -3.0,  3.2,  2.7 ]
+   },
+   "winch": { "at": [  3.55,  2.7,  3.0 ], "yaw": 0.0
+   },
+   "approach": { "at": [  0.0,  0.0,  -4.0 ], "yaw": 0.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  -0.05,  0.0 ], "size": [  6.2,  1.0,  6.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  1.64,  5.39,  2.64 ], "size": [  1.1,  1.1,  12.11 ], "turn": [  67.6,  65.7,  0.0 ], "walk": false
+   },
+   { "at": [  -1.64,  5.39,  2.64 ], "size": [  1.1,  1.1,  12.11 ], "turn": [  67.6,  -65.7,  0.0 ], "walk": false
+   },
+   { "at": [  -0.1,  2.6,  4.7 ], "size": [  2.2,  3.0,  2.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  0.0,  4.2,  3.0 ], "size": [  6.2,  0.6,  0.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Origin = middle of the standing place, the rope leaves to -Z. Anchor rope lies on top of the wheel, 8 above the ground and 1.6 behind the middle of the pad. Put a rope of up to 0.5 thickness there."
+ },
+ "zip_end": {
+  "size": [
+   8.7,
+   11.6,
+   12.0
+  ],
+  "triangles": {
+   "metal": 130,
+   "fabric": 408,
+   "timber": 99,
+   "rock": 52
+  },
+  "anchors": {
+   "rope": { "at": [  0.0,  8.0,  0.0 ], "yaw": 0.0
+   },
+   "land": { "at": [  0.0,  0.0,  -4.0 ], "yaw": 0.0
+   },
+   "pad": { "at": [  0.0,  3.9,  -0.4 ], "yaw": 0.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  3.9,  0.55 ], "size": [  5.6,  5.9,  1.7 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  3.1,  4.3,  1.5 ], "size": [  0.9,  9.0,  0.9 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.1,  4.3,  1.5 ], "size": [  0.9,  9.0,  0.9 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  2.93,  3.12,  3.45 ], "size": [  0.7,  0.7,  7.67 ], "turn": [  59.4,  -0.7,  0.0 ], "walk": false
+   },
+   { "at": [  -2.93,  3.12,  3.45 ], "size": [  0.7,  0.7,  7.67 ], "turn": [  59.4,  0.7,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Front (-Z) looks against the arriving rope. Anchor rope = end of the rope, 8 above the ground. The mattress begins 0.4 in front of the origin, so let the last stop lie at least 4 in front of it."
+ },
+ "zip_harness": {
+  "size": [
+   3.1,
+   6.1,
+   1.9
+  ],
+  "triangles": {
+   "fabric": 140,
+   "metal": 208
+  },
+  "anchors": {
+   "rope": { "at": [  0.0,  0.0,  0.0 ], "yaw": 0.0
+   },
+   "body": { "at": [  0.0,  -4.0,  0.0 ], "yaw": 0.0
+   },
+   "hands": { "at": [  0.0,  -1.45,  0.0 ]
+   }
+  },
+  "colliders": [],
+  "note": "Hangs from the rope at the origin, travels to -Z. body = place of the HumanoidRootPart, 4 below the rope as ToyController moves it."
+ },
+ "steam_launcher": {
+  "size": [
+   9.4,
+   4.7,
+   9.6
+  ],
+  "triangles": {
+   "rock": 90,
+   "metal": 787,
+   "glow": 18
+  },
+  "anchors": {
+   "steam": { "at": [  0.0,  0.5,  0.0 ]
+   },
+   "stand": { "at": [  0.0,  0.5,  0.0 ], "yaw": 0.0
+   },
+   "vent": { "at": [  -2.3,  3.7,  4.45 ]
+   },
+   "lamp": { "at": [  -0.5,  2.3,  4.35 ]
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  0.0,  0.0 ], "size": [  6.3,  1.0,  3.3 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  0.0,  0.0 ], "size": [  6.3,  1.0,  3.3 ], "turn": [  0.0,  60.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  0.0,  0.0 ], "size": [  6.3,  1.0,  3.3 ], "turn": [  0.0,  120.0,  0.0 ], "walk": true
+   },
+   { "at": [  -0.35,  1.25,  4.35 ], "size": [  3.7,  2.6,  1.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Arrows point to -Z: turn it to the goal. Round standing place of radius 2.9 at 0.5; rim to radius 3.5, rock to 4.7, vessel up to 5.2 behind. steam = middle of the plate, vent = small exhaust that may hiss."
+ },
+ "air_lift": {
+  "size": [
+   10.0,
+   10.6,
+   10.2
+  ],
+  "triangles": {
+   "fabric": 243,
+   "glow": 20,
+   "timber": 90,
+   "rock": 200,
+   "metal": 341
+  },
+  "anchors": {
+   "air": { "at": [  0.0,  0.6,  0.0 ], "yaw": 0.0
+   },
+   "shaft": { "at": [  0.0,  -1.3,  0.0 ]
+   },
+   "lamp": { "at": [  -4.42,  7.0,  0.75 ]
+   },
+   "exit": { "at": [  0.0,  0.0,  -8.0 ], "yaw": 0.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  0.1,  0.0 ], "size": [  6.9,  1.0,  3.7 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  0.1,  0.0 ], "size": [  6.9,  1.0,  3.7 ], "turn": [  0.0,  60.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  0.1,  0.0 ], "size": [  6.9,  1.0,  3.7 ], "turn": [  0.0,  120.0,  0.0 ], "walk": true
+   },
+   { "at": [  4.5,  4.0,  0.95 ], "size": [  0.7,  9.0,  0.7 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -4.5,  4.0,  0.95 ], "size": [  0.7,  9.0,  0.7 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Round grating of radius 3.6 at 0.6, free above it up to radius 3.2 (the hoops at 4.3 high reach to 2.3). Flat stones at front and back are the ways in; the stones have no boxes."
+ }
+}
