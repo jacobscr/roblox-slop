@@ -172,11 +172,11 @@ def build(pose):
         tl = [pb, W((0, 0.10, -1.20)), W((0.14, 0.22, -1.54)), W((0.12, 0.34, -1.88)), W((-0.06, 0.40, -2.16))]
     else:
         tl = [pb, pb + V(0, -0.18, -0.26), pb + V(0.04, -0.44, -0.44), pb + V(0.02, -0.70, -0.50), pb + V(-0.04, -0.92, -0.48)]
-    a.add(loft(tl, [0.085, 0.058, 0.040, 0.032, 0.030], n=60, m=10), lambda P: P.pick(P.pick(P.full("back"), np.cos(2 * np.pi * P.u) < -0.45, "under"), ((P.v * 7) % 1 < 0.16) & (P.v > 0.25) | (P.v > 0.93), "dark"), group="tail", name="tail")
+    a.add(loft(tl, [0.100, 0.075, 0.058, 0.050, 0.046], n=60, m=10), lambda P: P.pick(P.pick(P.full("back"), np.cos(2 * np.pi * P.u) < -0.45, "under"), ((P.v * 7) % 1 < 0.16) & (P.v > 0.25) | (P.v > 0.93), "dark"), group="tail", name="tail")
     c0, d0 = tl[-1], unit(tl[-1] - tl[-2])
     e0 = unit(np.cross(dors if hero else V(0, 0.3, 1), d0))
     n0 = np.cross(d0, e0)
-    for j, (ang, L, Wl, tw) in enumerate(((-54, 0.56, 0.118, 30), (50, 0.60, 0.125, -26), (-3, 0.74, 0.150, 8))):
+    for j, (ang, L, Wl, tw) in enumerate(((-60, 0.78, 0.180, 24), (56, 0.82, 0.190, -20), (-3, 0.96, 0.215, 8))):
         F = rot(n0, ang)
         dd = F @ d0
         e, nr = rot(dd, tw) @ (F @ e0), rot(dd, tw) @ n0

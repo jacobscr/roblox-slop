@@ -45,7 +45,7 @@ def build(pose):
         H, T = V(0.19, 2.82, 1.56), rot((0, 1, 0), 8) @ rot((1, 0, 0), 24) @ rot((0, 0, 1), -10)
     else:
         N = [V(0, 2.20, 0.74), V(0, 2.58, 0.98), V(0, 2.90, 1.04), V(0, 3.08, 1.12)]
-        H, T = V(0, 3.14, 1.22), rot((1, 0, 0), 14)
+        H, T = V(0.02, 3.14, 1.22), rot((0, 1, 0), 20) @ rot((1, 0, 0), 14)      # turned a little: the muzzle shows from the front
     h = lambda x, y, z: H + T @ V(x, y, z)
     k = Blob(0.08).chain(N, [0.25, 0.135, 0.100, 0.092])
     k.ell(h(0, 0, 0), (0.112, 0.122, 0.165), R=T)
@@ -78,7 +78,7 @@ def build(pose):
         a.add(lid(c, 0.040, R, tilt=24, open_=0.36), "fur")
         # Narrow leaf ears, held low and back so the horns stand free.
         e0 = h(s * 0.085, 0.045, -0.105)
-        d = T @ V(s * 0.30, -0.02, -0.16)
+        d = T @ V(s * 0.34, -0.10, -0.12)
         ear = loft([e0, e0 + d * 0.4 + T @ V(0, 0.03, 0), e0 + d * 0.85, e0 + d * 1.15 + T @ V(0, -0.03, 0)], [0.030, 0.062, 0.048, 0.0], [0.026, 0.020, 0.014, 0.0], up=T @ V(0, 0.3, 1), n=18, m=16)
         a.add(ear, lambda P: P.pick(P.pick(P.full("fur"), np.sin(2 * np.pi * P.u) > 0.5, "leg"), P.v > 0.90, "leg"), group=f"ear{s}")
 
@@ -212,7 +212,7 @@ def build(pose):
             a.add(loft([kq, kq + V(0, -0.06, -0.06), kq + V(0, -0.16, -0.05)], [0.022, 0.028, 0.0], [0.012, 0.012, 0.0], up=V(1, 0, 0), n=7, shape="blade", tip=False), "leg", group=f"spur{s}{i}")
 
     # Tail: thin whip with a dark flag.
-    sw = 0.16 if hero else 0.0
+    sw = 0.16 if hero else -0.34
     tl = [V(0, 2.24, -1.16), V(sw * 0.3, 2.20, -1.42), V(sw * 0.8, 1.92, -1.66), V(sw * 1.5, 1.52, -1.72)]
     a.add(loft(tl, [0.050, 0.030, 0.022, 0.018], n=24, m=10), lambda P: P.pick(P.full("fur"), P.v > 0.62, "leg"), name="tail")
     for j in range(9):

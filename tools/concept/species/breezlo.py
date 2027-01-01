@@ -11,7 +11,7 @@ INFO = dict(
             ("Stiel", "Pendelt, der Körper schwingt später als der Schirm."),
             ("Vier Hakenfüße", "Greifen zuerst zu, dann klappt der Schirm ein.")],
     fit=(1, 1.8), sizes=[("Schirm", "canopy"), ("Eine Speiche", "sp0"), ("Stiel mit Knopf", "stalk"), ("Körper", "body"), ("Hakenfuß", "leg11")],
-    catch=dict(cover="trockengras", text="Eine Blüte zu viel im trockenen Gras. Es niest darunter, und der Schirm hebt sich mit einem Ruck.", yaw=26, pitch=-2, size=0.92, sink=0.30, edge=0.36, gap=0.5),
+    catch=dict(cover="trockengras", text="Eine Blüte zu viel im trockenen Gras. Es niest darunter, und der Schirm hebt sich mit einem Ruck.", yaw=26, pitch=-2, size=0.86, sink=0.28, edge=0.36, gap=0.5),
     hero=dict(yaw=30, pitch=-6), headroom=330, floor=170)
 
 
@@ -36,7 +36,8 @@ def build(pose):
         t = math.radians(30 * i + 15 + rng.uniform(-2, 2))
         o, q = V(math.sin(t), 0, math.cos(t)), V(math.cos(t), 0, -math.sin(t))
         L = rng.uniform(0.97, 1.04)
-        prof = [V(0, 0.01, 0), o * 0.24 * L + V(0, 0.13, 0), o * 0.52 * L + V(0, 0.25, 0), o * 0.78 * L + V(0, 0.45, 0)]
+        G = 1.22 - 0.42 * abs(math.sin(t))        # steeper in front and behind: a rounded crown, not a flat rim
+        prof = [V(0, 0.01, 0), o * 0.24 * L + V(0, 0.13 * G, 0), o * 0.52 * L + V(0, 0.25 * G, 0), o * (0.80 - 0.10 * (G - 1)) * L + V(0, 0.42 * G, 0)]
         prof = [K + lean @ p for p in prof]
         cen = spline(prof, 30)
         nm = "canopy" if i else "sp0"
@@ -64,11 +65,12 @@ def build(pose):
     # Hollow seed of a body: runs up into the stalk, ends below in a blunt snout, no neck.
     T = rot((0, 1, 0), 14) if hero else np.eye(3)
     b = Blob(0.08)
-    b.chain([B + lean @ V(0, 0.44, -0.10), B + lean @ V(0, 0.28, -0.08), B + V(0, 0.12, -0.04), B + V(0, -0.01, 0.0)], [0.045, 0.110, 0.190, 0.215])
+    b.chain([B + lean @ V(0, 0.46, -0.10), B + lean @ V(0, 0.31, -0.09), B + lean @ V(0, 0.20, -0.07)], [0.040, 0.115, 0.160], k=0.05)
+    b.cone(B + lean @ V(0, 0.20, -0.07), 0.160, B + V(0, 0.02, 0.0), 0.200, k=0.05)
     b.ell(B + V(0, -0.02, -0.07), (0.20, 0.18, 0.20))
     b.cone(B + T @ V(0, 0.01, 0.12), 0.145, B + T @ V(0, -0.045, 0.33), 0.078)
     for s in (-1, 1):
-        b.ell(B + T @ V(s * 0.150, 0.065, 0.12), 0.078, k=0.05)
+        b.ell(B + T @ V(s * 0.190, 0.080, 0.10), 0.088, k=0.05)
     b.cone(B + V(0, -0.02, -0.22), 0.080, B + V(0, 0.00, -0.38), 0.016, k=0.07)
 
     def hide(P):
@@ -83,7 +85,7 @@ def build(pose):
     a.add(b.mesh(0.017), hide, name="body", rough=0.08, grain=(14, 14, 14))
     for s in (-1, 1):                  # eyes look down and out
         R = T @ look((s * 0.80, -0.05, 0.60))
-        c = B + T @ V(s * 0.178, 0.075, 0.155)
+        c = B + T @ V(s * 0.222, 0.090, 0.130)
         a.add(ball(c, 0.063, R), eye_bead)
         a.add(lid(c, 0.063, R, tilt=24, open_=0.66), "body")
     # Four thin legs with hooks, held well apart.

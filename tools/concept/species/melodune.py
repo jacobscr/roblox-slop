@@ -12,7 +12,7 @@ INFO = dict(
             ("Rumpf in zwei Teilen", "Schlängelt flach, die Welle läuft vom Hals bis zur Schwanzspitze."),
             ("Kopf am tiefen Hals", "Spürt dicht über dem Sand, hebt sich nach dem Lied und horcht.")],
     fit=(1, 2.6), sizes=[("Körper mit Schwanz", "body"), ("Kopf", "head"), ("Röhre, groß", "p3"), ("Röhre, klein", "p0"), ("Röhrenglut", "core3"), ("Bein", "leg10")],
-    catch=dict(cover="sand", text="Aus der Düne ragen sieben helle Röhren, und der Wind klingt auf einmal wie ein Akkord. Dann taucht davor ein flacher Kopf auf.", yaw=38, pitch=6, size=0.95, sink=0.24, edge=0.34, gap=0.45, seed=4),
+    catch=dict(cover="sand", text="Aus der Düne ragen sieben helle Röhren, und der Wind klingt auf einmal wie ein Akkord. Dann taucht davor ein flacher Kopf auf.", yaw=38, pitch=6, size=0.86, sink=0.42, edge=0.42, gap=1.0, seed=4),
     hero=dict(yaw=44, pitch=13, eye=15), headroom=400, floor=250)
 
 
@@ -28,7 +28,7 @@ def build(pose):
     else:
         sp = [(0, 0.44, 1.72), (0, 0.58, 1.38), (0, 0.72, 0.90), (0.03, 0.74, 0.35), (0.0, 0.74, -0.25), (-0.03, 0.71, -0.80), (0, 0.60, -1.25), (0.02, 0.36, -1.72), (0.03, 0.14, -2.20), (0.02, 0.06, -2.62)]
         H, T = V(0, 0.30, 1.98), rot((1, 0, 0), 12)
-    rx = [0.19, 0.22, 0.34, 0.41, 0.42, 0.39, 0.30, 0.18, 0.09, 0.012]
+    rx = [0.14, 0.16, 0.30, 0.41, 0.42, 0.39, 0.30, 0.18, 0.09, 0.012]
     ry = [0.16, 0.19, 0.28, 0.33, 0.34, 0.31, 0.25, 0.155, 0.08, 0.012]
     N, M = 150, 48
     cen, RX, RY = spline(np.array(sp, float), N), spline(rx, N)[:, 0], spline(ry, N)[:, 0]
@@ -51,12 +51,12 @@ def build(pose):
     # Head: flat keeled wedge that dives into sand.
     h = lambda x, y, z: H + T @ V(x, y, z)
     k = Blob(0.09)
-    k.ell(h(0, 0.01, -0.04), (0.255, 0.165, 0.27), R=T)
+    k.ell(h(0, 0.01, -0.04), (0.285, 0.165, 0.26), R=T)
     k.cone(h(0, -0.01, 0.12), 0.165, h(0, -0.055, 0.50), 0.060)
     k.cone(h(-0.09, -0.06, 0.30), 0.065, h(0.09, -0.06, 0.30), 0.065)
-    k.cone(h(0, 0.01, -0.12), 0.17, cen[4], 0.17)
+    k.cone(h(0, 0.01, -0.12), 0.14, cen[4], 0.14, k=0.05)
     for s in (-1, 1):
-        k.ell(h(s * 0.175, 0.085, 0.045), (0.080, 0.065, 0.105), k=0.06)
+        k.ell(h(s * 0.205, 0.085, 0.045), (0.080, 0.065, 0.105), k=0.06)
 
     def face(P):
         q = (P.p - H) @ T
@@ -79,7 +79,7 @@ def build(pose):
         return P.pick(out, (x + 0.32) ** 2 + (y - 0.36) ** 2 < 0.016, "shine")
     for s in (-1, 1):
         R = T @ look((s * 0.88, 0.22, 0.42))
-        c = h(s * 0.205, 0.100, 0.055)
+        c = h(s * 0.235, 0.100, 0.055)
         a.add(ball(c, 0.070, R), slit, gloss=1.2)
         a.add(lid(c, 0.070, R, tilt=22, open_=0.46), "flank")
     # Folds of the throat.
@@ -90,7 +90,7 @@ def build(pose):
         a.add(loft(ring, [0.004, 0.022, 0.026, 0.022, 0.004], n=40, m=8), "flank", group=f"gular{j}", name="body")
 
     # Seven hollow pipes. They fan out to both sides, so that the row also reads from the front.
-    spec = [(0.98, -40, 0.66, 0.105), (0.66, 27, 0.98, 0.120), (0.32, -17, 1.30, 0.140), (-0.04, 3, 1.56, 0.155), (-0.40, 17, 1.28, 0.140), (-0.76, -29, 0.96, 0.120), (-1.08, 42, 0.64, 0.105)]
+    spec = [(0.98, -50, 0.66, 0.105), (0.66, 33, 0.98, 0.120), (0.32, -16, 1.30, 0.140), (-0.04, 1, 1.56, 0.155), (-0.40, 17, 1.28, 0.140), (-0.76, -33, 0.96, 0.120), (-1.08, 50, 0.64, 0.105)]
     for i, (z, ang, L, r) in enumerate(spec):
         j = int(np.argmin(np.abs(cen[:, 2] - z)))
         g = math.radians(ang)

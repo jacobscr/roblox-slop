@@ -11,7 +11,7 @@ INFO = dict(
             ("Zwei Fühler", "Tasten abwechselnd vor, sie kommen beim Öffnen zuerst heraus."),
             ("Sechs Beine", "Trippeln in zwei Dreiergruppen, kurze Stöße und viele Stopps.")],
     fit=(1, 1.7), sizes=[("Panzer, offen", "shell"), ("Platte, größte", "pl2"), ("Kopf", "head"), ("Fühler", "fe1"), ("Bein", "leg11")],
-    catch=dict(cover="sandfels", text="Ein Kiesel, der nicht ganz stillliegt. Eine Platte hebt sich, zwei Fühler tasten heraus.", yaw=32, pitch=8, size=0.98, sink=0.30, edge=0.36, gap=0.5, pose="ball"),
+    catch=dict(cover="sandfels", text="Ein Kiesel, der nicht ganz stillliegt. Eine Platte hebt sich, zwei Fühler tasten heraus.", yaw=32, pitch=8, size=0.84, sink=0.26, edge=0.36, gap=0.5, pose="ball"),
     hero=dict(yaw=40, pitch=10), headroom=430, floor=250)
 
 
@@ -119,13 +119,14 @@ def build(pose):
     for s in (-1, 1):
         up = 0.16 if (hero and s > 0) else 0
         o = h(s * 0.13, 0.16, 0.10)
-        p = [o, o + V(s * 0.26, 0.26 + up, 0.20), o + V(s * 0.58, 0.58 + up * 1.4, 0.18), o + V(s * 0.84, 0.86 + up * 1.4, 0.04)]
+        p = [o, o + V(s * 0.26, 0.26 + up, 0.20), o + V(s * 0.66, 0.50 + up * 1.4, 0.18), o + V(s * 1.08, 0.80 + up * 1.4, 0.04)]
         if ball_:
             o = H + V(s * 0.24, 0.10, 0.10)
             p = [o, o + V(s * 0.16, 0.22, 0.20), o + V(s * 0.42, 0.44, 0.30), o + V(s * 0.72, 0.48, 0.26)]
         c = spline(p, 11)
+        a.add(loft(p, [0.030, 0.028, 0.026, 0.020], n=24, m=8), "skin", group=f"fe{s}", name=f"fe{s}")
         for i in range(11):
-            r = 0.062 * (1 - 0.045 * i) * (1.0 if i % 2 else 0.84)
+            r = 0.066 * (1 - 0.035 * i) * (1.0 if i % 2 else 0.84)
             R = rot(rng.normal(size=3), 40)
             a.add(ball(c[i], (r * 1.12, r * 0.92, r), R, n=12), "edge" if i % 3 == 0 else ("plate" if i % 3 == 1 else "skin"), group=f"fe{s}", line=True, name=f"fe{s}")
             a.parts[-1]["group"] += i

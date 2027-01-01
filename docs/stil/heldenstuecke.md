@@ -88,3 +88,8 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Hochladen mit Texturlage und Knochen nur über `tools/heroes.py`: ein zweiter Aufbau in `upload_models.py` hat beide verloren (drei Modelle doppelt hochgeladen).
 - Lider, die nur zur Hälfte zugehen: Blinzeln im Bild prüfen, von vorn, seitlich und unten.
 - Werkzeug in der Hand sieht beim Laufen unnatürlich aus, Handbewegung anatomisch falsch (Jacob, 01.01.2027, 18:48): jedes Werkzeug an der Figur beim Stehen, Gehen, Rennen, Springen und Fangen ansehen. Beim Laufen ruhige Tragehaltung nah am Körper, Heben nur beim Locken und Fangen, Handgelenk nie verdreht.
+- Kopf hängt tief zwischen zwei Beinen und liest sich von vorn als Bauch (Palmoo, Boldozy beim Zeichnen, 01.01.2027): Kopf zur Seite drehen oder mit dünnem Hals und Luft ringsum frei stellen.
+- Aufrechtes Rohr mit Lappen und Flossen wirkt als Umriss wie ein Totempfahl (Sandoo): S-Bogen, schlanker Hals, unter dem Kopf Luft lassen.
+- Flossen mit Fingern wirken wie Menschenarme: kurze, breite Paddel mit stumpfen Nägeln.
+- Dünner Schwanz genau hinter dem Tier liest sich von vorn als Zitze oder fehlt: in der Ruhehaltung zur Seite schwingen.
+- Zwei Flieger in derselben Welt (Kitelo, Duskaboo): verschiedener Grundumriss nötig, sonst sind sie klein nicht zu unterscheiden.

@@ -127,6 +127,111 @@ Ein schwebender Verwandter des Faultiers ohne Beine, dessen Kragen aus elf dicke
 # Pink Dunes
 Alle auf einen Blick: [sammelblatt_pink_dunes.png](sammelblatt_pink_dunes.png)
 
+## Sandoo (`sandoo`), gewöhnlich
+![Sandoo](sandoo.png)
+
+Ein Sandwurm, von dem man immer nur das vordere Drittel sieht: ein gebogenes Rohr aus festen Hautringen, oben ein flacher Schaufelkopf. Die Unterseite des Kopfes ist hart und schiebt den Sand, zwei kleine Grabflossen am Hals helfen beim Abtauchen. Er taucht ruckartig auf, oft mit dem Blick in die falsche Richtung, und dreht sich dann um.
+
+- **Beim Fang:** Ein kleiner Hügel wandert durch den Sand und hält an. Dann schiebt sich der Schaufelkopf heraus und schaut in die falsche Richtung.
+- **Bewegung:** *Rohr in vier Gliedern:* Welle von vorn nach hinten, bei Neugier wächst es höher und biegt sich zu dir. *Halslappen:* Spreizen sich beim Auftauchen, liegen beim Graben flach an. *Kopf:* Kippt beim Abtauchen nach unten und stößt die Schaufel in den Sand.
+- **Maße (Breite × Höhe × Länge):** 1,2 × 1,8 × 1,3 Studs
+- **Farben:** `#C48C62` Haut · `#98603F` Ringe · `#E2BC92` Schaufel, Bauch · `#D4533A` Halslappen (Signal)
+
+## Pebbo (`pebbo`), gewöhnlich
+![Pebbo](pebbo.png)
+
+Eine große Assel mit fünf breiten Rückenplatten, die aussehen wie Kiesel, aber weich sind wie dickes Leder. Vorn schaut ein kurzer, stumpfer Kopf mit zwei Fühlern heraus, die wirken wie aufgereihter Kies. Bei Gefahr klappt sie zu, kullert den Hang hinab und glaubt dann, man sehe sie nicht, auch mitten auf dem Weg.
+
+- **Beim Fang:** Ein Kiesel, der nicht ganz stillliegt. Eine Platte hebt sich, zwei Fühler tasten heraus.
+- **Bewegung:** *Fünf Rückenplatten:* Schieben sich übereinander, beim Einrollen entsteht ein geschlossener Kiesel. *Zwei Fühler:* Tasten abwechselnd vor, sie kommen beim Öffnen zuerst heraus. *Sechs Beine:* Trippeln in zwei Dreiergruppen, kurze Stöße und viele Stopps.
+- **Maße (Breite × Höhe × Länge):** 2,2 × 1,7 × 2,3 Studs
+- **Farben:** `#6E6661` Platten · `#8F857C` Plattenkanten · `#DDBB9F` Haut · `#D8963A` Haut dazwischen (Signal)
+
+## Breezlo (`breezlo`), gewöhnlich
+![Breezlo](breezlo.png)
+
+Ein federleichter Schirmflieger: zwölf steife, gefiederte Speichen stehen aus einem Knopf, darunter hängt an einem Stiel der kleine, hohle Körper. Mit vier Hakenfüßen hält er sich an Gras und Fels fest und wartet auf die nächste Böe, einen Hals hat er nicht. Er niest, und davon fliegt er weg, danach kommt er zu Fuß zurück.
+
+- **Beim Fang:** Eine Blüte zu viel im trockenen Gras. Es niest darunter, und der Schirm hebt sich mit einem Ruck.
+- **Bewegung:** *Zwölf Speichen am Knopf:* Klappen auf und zu wie ein Schirm, im Wind federn sie nach. *Stiel:* Pendelt, der Körper schwingt später als der Schirm. *Vier Hakenfüße:* Greifen zuerst zu, dann klappt der Schirm ein.
+- **Maße (Breite × Höhe × Länge):** 1,8 × 1,8 × 1,7 Studs
+- **Farben:** `#E6D8BF` Speichen · `#9E5843` Körper · `#5B3A35` Haken · `#F26A2A` Speichenspitzen (Signal)
+
+## Palmoo (`palmoo`), ungewöhnlich
+![Palmoo](palmoo.png)
+
+Ein schweres Höckertier mit gesenktem Kopf, in dessen Nackenhöcker Wasser liegt, und darin wurzeln sechs Wedel. Es greift mit einer rüsselartigen Oberlippe, hat breite Sohlen und dicke Knie, in der Mittagshitze klappt es die Wedel über den Rücken. Es stellt sich immer so, dass sein Schatten auch auf dich fällt.
+
+- **Beim Fang:** Im trockenen Gras steht ein grüner Fächer, der kein Strauch ist. Ein Wedel biegt sich zur Seite, dahinter schaut ein Auge.
+- **Bewegung:** *Sechs Wedel am Höcker:* Wippen nach, bei Scheu fallen sie als Vorhang vor das Gesicht. *Beine im Passgang:* Erst links beide, dann rechts beide, der Rumpf schaukelt leicht. *Hals und Oberlippe:* Der Kopf hebt sich bei Neugier, die Lippe tastet allein.
+- **Maße (Breite × Höhe × Länge):** 2,8 × 2,3 × 3,3 Studs
+- **Farben:** `#AE744D` Fell · `#D8B68C` Höcker, Bauch · `#6B4532` Beine, Schnauze · `#8FA657` Junge Wedel (Signal)
+
+## Boldozy (`boldozy`), ungewöhnlich
+![Boldozy](boldozy.png)
+
+Ein uralter Panzergänger, der einen schiefen, geschichteten Felsbuckel trägt: Jedes Jahr wächst eine Lage Sinter dazu. Unter dem Überhang hängt an einem kurzen, faltigen Hals ein breiter Kopf mit zahnlosem Maul, die Beine sind Stümpfe wie bei einer Landschildkröte. Er macht alle zwei Sekunden einen Schritt und überlegt danach, auf seinem Rücken nisten kleinere Tiere.
+
+- **Beim Fang:** Ein Felsen, von dem Sand rieselt. Ein Lid geht ganz auf, lange danach das zweite.
+- **Bewegung:** *Vier Säulenbeine:* Ein Bein nach dem anderen, nach jedem Schritt eine lange Pause. *Lider der Kegelaugen:* Jedes Auge geht einzeln auf, meist nur einen Spalt. *Hals und Unterkiefer:* Zieht sich bei Scheu unter den Überhang, der Panzer sinkt bis auf den Boden.
+- **Maße (Breite × Höhe × Länge):** 2,2 × 2,3 × 3,2 Studs
+- **Farben:** `#8D5D4D` Schicht 1 · `#BD8B70` Schicht 2 · `#413736` Haut · `#E3AA45` Iris, Flechten (Signal)
+
+## Fennip (`fennip`), selten
+![Fennip](fennip.png)
+
+Ein leichter Wüstenhüpfer, der aufrecht auf den Zehen steht und zwei Ohrsegel trägt, die größer sind als sein Körper. Die Springbeine liegen dreifach gefaltet am Rumpf, die langen Füße haben Haarsohlen gegen heißen Sand, die Vorderpfoten sind winzig. Ein Ohr hört dir zu, das andere sucht schon den nächsten Snack.
+
+- **Merkmal:** Zwei Ohrsegel aus je drei Falten, innen rot geädert, drehen sich einzeln und zeigen, was es gerade denkt.
+- **Beim Fang:** Über dem trockenen Gras stehen zwei rote Segel. Eines dreht sich zu dir, dann heben sich dunkle Augen über die Halme.
+- **Bewegung:** *Zwei Ohrsegel am Kopf:* Drehen sich einzeln, bei Neugier beide nach vorn, bei Scheu zu Röhren gerollt. *Springbeine in drei Gliedern:* Federn aus dem Stand, drei schnelle Haken, dann steht es wieder still. *Schwanz mit Quaste:* Schwingt gegen jeden Haken aus und stützt im Stand wie ein drittes Bein.
+- **Maße (Breite × Höhe × Länge):** 1,5 × 2,2 × 2,2 Studs
+- **Farben:** `#D9B27C` Fell · `#EAD5B4` Bauch, Haarsohlen · `#5A3B30` Quaste, Füße · `#B2463A` Ohrinnenseite (Signal)
+
+## Kitelo (`kitelo`), selten
+![Kitelo](kitelo.png)
+
+Ein flacher Gleiter, der sich wie ein Drachen in die Böe stellt und fast still darin hängt. Zwischen den langen Armen und Beinen spannt sich eine feste Flughaut mit dickem Rand und vier dunklen Streben, der kurze spitze Kopf hat eine Nasenfurche für den Wind. Es fliegt dieselbe Kurve noch einmal, wenn sie gut war.
+
+- **Merkmal:** Eine Raute im Wind mit einer Pfote an jeder Ecke, darunter hängt der Schwanz mit drei türkisen Steuerblättern.
+- **Beim Fang:** Über dem Fels steht eine Raute mit dunklem Rand still in der Böe. Darunter pendeln drei türkise Blätter, dann kippt sie über eine Ecke.
+- **Bewegung:** *Drei Steuerblätter am Schwanz:* Drehen sich einzeln gegen den Wind, bei Scheu liegen sie flach aneinander. *Flughaut an vier Streben:* Wölbt sich in der Böe, kippt über eine Ecke, nach der Landung wird sie ausgeschüttelt. *Kopf und Hals:* Bleibt ruhig im Wind stehen, während der Körper darunter pendelt.
+- **Maße (Breite × Höhe × Länge):** 4,4 × 3,4 × 2,2 Studs
+- **Farben:** `#AE4430` Rücken · `#E2BD87` Unterseite · `#3B2B2D` Streben, Rand · `#4AA9A6` Steuerblätter (Signal)
+
+## Melodune (`melodune`), episch
+![Melodune](melodune.png)
+
+Ein langer, niedriger Sandskink mit sechs kurzen Beinen und glatten Schuppen, der mehr durch den Sand schwimmt, als dass er läuft. Auf dem Rücken stehen sieben hohle Stacheln, zur Mitte hin höher, er drückt Luft hindurch, und jeder hat seinen eigenen Ton. Zum Singen bleibt er stehen und wiegt sich, und nach jedem Lied wartet er auf die Antwort der Düne.
+
+- **Merkmal:** Sieben hohle Pfeifen stehen wie eine Orgel auf dem Rücken. Beim Singen glimmt in jeder türkises Licht, eine nach der anderen.
+- **Beim Fang:** Aus der Düne ragen sieben helle Röhren, und der Wind klingt auf einmal wie ein Akkord. Dann taucht davor ein flacher Kopf auf.
+- **Bewegung:** *Sieben Röhren am Rücken:* Richten sich zum Singen auf, bei Scheu klappen sie nach hinten. *Rumpf in zwei Teilen:* Schlängelt flach, die Welle läuft vom Hals bis zur Schwanzspitze. *Kopf am tiefen Hals:* Spürt dicht über dem Sand, hebt sich nach dem Lied und horcht.
+- **Maße (Breite × Höhe × Länge):** 2,0 × 2,6 × 5,2 Studs
+- **Farben:** `#BD7466` Schuppen · `#E3CFB0` Röhren, Bauch · `#6F3F40` Flanke · `#56C9BD` Glut in den Röhren (Signal)
+
+## Duskaboo (`duskaboo`), episch
+![Duskaboo](duskaboo.png)
+
+Ein aufrecht gehender Flieger, dessen Flughaut wie ein Mantel rund um den Hals wächst und von zwei langen Fingerstreben je Seite gespannt wird. Ruhend wickelt er sich zu einem schmalen dunklen Kegel, aus dem nur die Ohren ragen, unten halten ihn zwei Greiffüße. Reißt er den Mantel auf, leuchten innen zwei große Flecken aus Lichtzellen wie die Augen eines viel größeren Tiers, dann wartet er, was du tust.
+
+- **Merkmal:** Im aufgerissenen Mantel leuchten zwei große Augenflecken aus Lichtzellen, Ring in Ring, und täuschen ein riesiges Gesicht vor.
+- **Beim Fang:** Auf dem Dünenkamm steht ein dunkler Kegel, der vorher nicht da war. In einem Spalt glimmt ein Ringauge und sieht dich an.
+- **Bewegung:** *Mantel: Schulter, Handgelenk, zwei Finger:* Springt in einem Ruck auf und wickelt sich langsam wieder zu, im Flug weiche, seltene Schläge. *Zwei Ohren:* Drehen sich einzeln zum Geräusch, im Kegel legen sie sich zur Spitze zusammen. *Greiffüße:* Kleine aufrechte Schritte, die Zehen greifen bei jedem Tritt nach.
+- **Maße (Breite × Höhe × Länge):** 4,6 × 2,6 × 1,0 Studs
+- **Farben:** `#3F2E4B` Mantel außen, Fell · `#9C4E57` Mantel innen · `#221A2C` Gesicht, Streben · `#FFC46E` Augenflecken (Signal)
+
+## Mirajoo (`mirajoo`), legendär
+![Mirajoo](mirajoo.png)
+
+Ein hohes, schmales Huftier der Dünen mit langem Hals und zwei nach hinten gebogenen Hörnern, an denen je ein Segel aus glasigen Schuppen hängt. Die Beine werden nach unten dünner und heller, bis sie im Sand verschwinden, und auf dem Rücken liegen kleine Spiegelschuppen, die den Himmel zurückwerfen. Es geht ohne Geräusch und ohne Staub, bleibt oft stehen wie ein Bild und prüft, ob du echt bist.
+
+- **Merkmal:** Zwei Hornsegel aus glasigen Schuppen, die das Licht fangen und helle Flecken auf den Sand werfen.
+- **Beim Fang:** Über dem Dünenkamm stehen zwei helle Segel in der Luft. Dann hebt sich darunter ein schmaler Kopf und sieht dich an.
+- **Bewegung:** *Hals in zwei Gelenken:* Senkt sich bei Neugier langsam, die Segel kippen dabei ins Licht. *Vier Beine, Hüfte, Knie, Fessel:* Schreiten im Kreuzgang, lange Pausen, die Hufe setzen ohne Staub auf. *Zwei Hornsegel:* Schwingen beim Gehen nach, bei Scheu dreht es sich schmal und sie legen sich an.
+- **Maße (Breite × Höhe × Länge):** 1,6 × 3,5 × 3,1 Studs
+- **Farben:** `#DFC7A2` Fell · `#4A9A9C` Spiegelschuppen · `#BC6038` Beine, Rückenlinie · `#BFF3EA` Hornsegel (Signal)
+
 ## Razkorn (`razkorn`), mythisch
 ![Razkorn](razkorn.png)
 

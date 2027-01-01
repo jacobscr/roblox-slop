@@ -11,7 +11,7 @@ INFO = dict(
             ("Beine im Passgang", "Erst links beide, dann rechts beide, der Rumpf schaukelt leicht."),
             ("Hals und Oberlippe", "Der Kopf hebt sich bei Neugier, die Lippe tastet allein.")],
     fit=(1, 2.3), sizes=[("Rumpf mit Höcker", "trunk"), ("Hals mit Kopf", "neck"), ("Wedel, lang", "fr2"), ("Bein, vorn", "leg10"), ("Bein, hinten", "leg11"), ("Schwanz", "tail")],
-    catch=dict(cover="trockengras", text="Im trockenen Gras steht ein grüner Fächer, der kein Strauch ist. Ein Wedel biegt sich zur Seite, dahinter schaut ein Auge.", yaw=34, pitch=5, size=1.0, sink=0.34, edge=0.36, gap=0.55),
+    catch=dict(cover="trockengras", text="Im trockenen Gras steht ein grüner Fächer, der kein Strauch ist. Ein Wedel biegt sich zur Seite, dahinter schaut ein Auge.", yaw=34, pitch=5, size=0.84, sink=0.29, edge=0.32, gap=0.55),
     hero=dict(yaw=40, pitch=6), headroom=300, floor=210)
 
 
@@ -44,10 +44,10 @@ def build(pose):
         N = [V(0, 1.12, 0.66), V(0.05, 1.03, 1.02), V(0.12, 1.00, 1.26)]
         H, T = V(0.16, 1.00, 1.40), rot((0, 1, 0), 16) @ rot((1, 0, 0), 26)
     else:
-        N = [V(0, 1.08, 0.66), V(0, 0.90, 0.98), V(0, 0.78, 1.16)]
-        H, T = V(0, 0.74, 1.24), rot((1, 0, 0), 42)
+        N = [V(0.04, 1.12, 0.62), V(0.42, 1.14, 0.98), V(0.84, 1.08, 1.12)]
+        H, T = V(0.94, 1.08, 1.22), rot((0, 1, 0), 22) @ rot((1, 0, 0), 24)
     h = lambda x, y, z: H + T @ V(x, y, z)
-    k = Blob(0.09).chain(N, [0.29, 0.21, 0.18])
+    k = Blob(0.09).chain(N, [0.27, 0.185, 0.165])
     k.ell(h(0, 0.02, 0.0), (0.195, 0.185, 0.24), R=T)
     k.cone(h(0, -0.02, 0.16), 0.145, h(0, -0.05, 0.40), 0.120)
     k.ell(h(0, -0.055, 0.44), (0.150, 0.115, 0.11), R=T, k=0.05)
@@ -67,7 +67,7 @@ def build(pose):
         return P.pick(out, (q[:, 2] < 0.16) & (q[:, 1] < -0.10 + 0.05 * n), "pale")
     a.add(k.mesh(0.021), face, name="neck", rough=0.12, grain=(15, 6, 15))
     for s in (-1, 1):
-        R = T @ rot((1, 0, 0), -26 if hero else -42) @ look((s * 0.86, 0.10, 0.50))
+        R = T @ rot((1, 0, 0), -26) @ look((s * 0.86, 0.10, 0.50))
         c = h(s * 0.165, 0.055, 0.090)
         a.add(ball(c, 0.062, R), eye_level("pale", size=0.24), gloss=0.8)
         a.add(lid(c, 0.062, R, tilt=18, open_=0.42), "dark")
@@ -86,11 +86,11 @@ def build(pose):
     a.add(tufts(p, nn, lambda q, m: unit(q - HP) + V(0, -0.35, 0), 0.17, 0.042, lift=0.30, seed=8), lambda P: P.pick(P.full("fur"), P.v > 0.74, "dark"), rough=0.05)
 
     # Six fronds rooted in the hump: rolled rim, a strong rib, two slits each.
-    specs = [(-74, 0.98, 0.10), (-43, 1.12, -0.22), (-14, 1.16, 0.22), (16, 1.06, -0.24), (46, 1.14, 0.14), (76, 0.94, -0.12)]
+    specs = [(-80, 1.00, 0.10), (-50, 1.16, -0.20), (-20, 1.16, 0.22), (13, 1.20, -0.22), (45, 1.16, 0.16), (78, 0.96, -0.12)]
     for i, (ang, L, fz) in enumerate(specs):
         g = math.radians(ang)
         side = V(math.sin(g), 0, fz * 1.3)
-        up = math.cos(g * 0.80)
+        up = math.cos(g * 0.84) * 1.12
         if hero and i == 4:
             side = side + V(0.10, 0, 0.35)
         p0 = HP + V(math.sin(g) * 0.16, -0.06, fz * 0.5)
@@ -106,7 +106,7 @@ def build(pose):
             j = np.clip(kk.astype(int), 0, 38)
             f = (kk - j)[:, None]
             c, s_, n_ = lerp(cen[j], cen[j + 1], f), lerp(sd[j], sd[j + 1], f), lerp(tp[j], tp[j + 1], f)
-            w = 0.185 * L * np.sin(np.pi * np.clip(0.02 + 0.97 * v ** 0.85, 0, 1)) ** 0.62
+            w = 0.142 * L * np.sin(np.pi * np.clip(0.02 + 0.97 * v ** 0.85, 0, 1)) ** 0.62
             for sg, at in cut:
                 w = np.where(np.sign(x) == sg, w * (1 - 0.75 * np.exp(-((v - at - 0.10 * (1 - np.abs(x))) / 0.018) ** 2) * smooth(0.25, 0.45, np.abs(x))), w)
             ax = np.abs(x)
@@ -136,9 +136,10 @@ def build(pose):
                 q = ank + V(j * 0.075, -0.10, 0.20)
                 a.add(ball(q, (0.050, 0.042, 0.050), n=14), "pale", group=f"toe{s}{i}{j}")
     # Tail.
-    tl = [V(0, 1.16, -1.16), V(0.06, 1.02, -1.38), V(0.10 + 0.10 * hero, 0.72, -1.44), V(0.10 + 0.20 * hero, 0.50, -1.42)]
+    sw = V(0.20, 0, 0) if hero else V(-0.95, 0.34, 0)        # at rest it swings out past the leg, so it reads from the front
+    tl = [V(0, 1.16, -1.16), V(0.06, 1.02, -1.38) + sw * 0.35, V(0.10, 0.72, -1.44) + sw * 0.8, V(0.10, 0.50, -1.42) + sw]
     a.add(loft(tl, [0.070, 0.042, 0.032, 0.026], n=24, m=10), "fur", name="tail")
     for j in range(9):
-        d = unit(V(rng.normal() * 0.30, -1, rng.normal() * 0.30))
+        d = unit(V(rng.normal() * 0.30 - 0.5 * (not hero), -1, rng.normal() * 0.30))
         a.add(loft([tl[3], tl[3] + d * 0.13, tl[3] + d * 0.28], [0.02, 0.040, 0.0], [0.012, 0.020, 0.0], n=7, shape="blade", tip=False), "dark", group=f"tt{j}", name="tail")
     return a

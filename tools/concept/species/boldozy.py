@@ -11,7 +11,7 @@ INFO = dict(
             ("Lider der Kegelaugen", "Jedes Auge geht einzeln auf, meist nur einen Spalt."),
             ("Hals und Unterkiefer", "Zieht sich bei Scheu unter den Überhang, der Panzer sinkt bis auf den Boden.")],
     fit=(1, 2.3), sizes=[("Panzer", "shell"), ("Unterste Schicht", "slab0"), ("Kopf mit Hals", "head"), ("Kegelauge", "cone1"), ("Bein", "leg10")],
-    catch=dict(cover="sandfels", text="Ein Felsen, von dem Sand rieselt. Ein Lid geht ganz auf, lange danach das zweite.", yaw=30, pitch=6, size=0.98, sink=0.26, edge=0.36, gap=0.45, seed=7),
+    catch=dict(cover="sandfels", text="Ein Felsen, von dem Sand rieselt. Ein Lid geht ganz auf, lange danach das zweite.", yaw=30, pitch=6, size=0.78, sink=0.22, edge=0.30, gap=0.45, seed=7),
     hero=dict(yaw=36, pitch=7), headroom=400, floor=230)
 
 
@@ -20,6 +20,7 @@ def build(pose):
     hero = pose == "hero"
     rng = np.random.default_rng(23)
 
+    UP = 0.20          # the legs lift the load, so that light stands around the head
     # Shell: seven slabs, each one shifted, broken off square on one side, overhanging in front.
     # y of the underside, thickness, half width, half length, shift x, shift z
     slabs = [(0.74, 0.25, 1.06, 1.18, 0.00, -0.06), (0.96, 0.22, 1.17, 1.33, -0.03, 0.02), (1.16, 0.25, 1.10, 1.30, 0.05, 0.22), (1.39, 0.20, 0.96, 1.14, -0.08, 0.24),
@@ -44,6 +45,7 @@ def build(pose):
             y = y0 + th * np.where(v < 0.28, 0, np.where(v > 0.66, 1 + 0.10 * (1 - r) * th, e))
             k = r * (0.945 + bulge)
             p = np.stack([x * k + dx, y, z * k + dz], -1)
+            p[:, 1] += UP
             p[:, 1] += 0.085 * p[:, 0] * -1 + 0.045 * (p[:, 2]) + 0.035 * (noise(p * V(1, 0, 1), 2.4, 3) - 0.5) * 2
             return p
 
@@ -65,19 +67,19 @@ def build(pose):
         a.add(skin(slab, 200, 54, closed=True), sinter, rough=0.16, grain=(8, 3, 8), group=f"slab{i}", name="slab0" if i == 0 else "shell")
     for i in range(7):         # loose splinters lie on the ledges
         t = rng.uniform(0, 6.28)
-        q = V(math.cos(t) * 0.95 - 0.02, 1.43 - 0.08 * math.cos(t), math.sin(t) * 1.12 + 0.12)
+        q = V(math.cos(t) * 0.95 - 0.02, 1.43 + UP - 0.08 * math.cos(t), math.sin(t) * 1.12 + 0.12)
         a.add(prism(q - V(0, 0.05, 0), q + V(rng.uniform(-.05, .05), rng.uniform(0.05, 0.11), 0), rng.uniform(0.05, 0.10), sides=5, spin=t, cap=0.03, seed=i), "a" if i % 2 else "b", group=f"sp{i}", name="shell")
 
     # Body under the shell, short neck with folds, broad head below the overhang.
     b = Blob(0.16)
-    b.ell((0, 0.84, -0.10), (0.84, 0.22, 1.02))
+    b.ell((0, 0.84 + UP, -0.10), (0.84, 0.20, 1.02))
     a.add(b.mesh(0.045), "skin", rough=0.08, name="belly")
     if hero:
-        N, H, T = [V(0, 0.80, 0.70), V(0.05, 0.72, 1.16), V(0.10, 0.70, 1.42)], V(0.13, 0.68, 1.62), rot((0, 1, 0), 15) @ rot((0, 0, 1), -5) @ rot((1, 0, 0), 4)
+        N, H, T = [V(0, 0.98, 0.70), V(0.05, 0.86, 1.16), V(0.10, 0.80, 1.42)], V(0.13, 0.78, 1.62), rot((0, 1, 0), 15) @ rot((0, 0, 1), -5) @ rot((1, 0, 0), 4)
     else:
-        N, H, T = [V(0, 0.80, 0.70), V(0, 0.62, 1.10), V(0, 0.53, 1.32)], V(0, 0.48, 1.50), rot((1, 0, 0), 10)
+        N, H, T = [V(0, 0.98, 0.70), V(0, 0.76, 1.10), V(0, 0.60, 1.32)], V(0, 0.50, 1.50), rot((1, 0, 0), 10)
     h = lambda x, y, z: H + T @ V(x, y, z)
-    k = Blob(0.10).chain(N, [0.30, 0.235, 0.22])
+    k = Blob(0.10).chain(N, [0.24, 0.160, 0.160])
     k.ell(h(0, 0.02, 0.0), (0.325, 0.225, 0.30), R=T)
     k.ell(h(0, 0.00, 0.22), (0.285, 0.165, 0.17), R=T, k=0.08)
     k.cone(h(-0.17, -0.03, 0.30), 0.085, h(0.17, -0.03, 0.30), 0.085, k=0.06)
@@ -97,7 +99,7 @@ def build(pose):
     a.add(jaw.mesh(0.022), lambda P: P.pick(P.full("skin"), noise(P.p, 9) > 0.66, "a"), name="jaw", rough=0.10)
     for s in (-1, 1):                # turret eyes: a cone of folded lid, each at its own opening
         R = T @ look((s * 0.80, 0.34, 0.50))
-        c = h(s * 0.285, 0.115, 0.10)
+        c = h(s * 0.325, 0.135, 0.10)
         wide = 0.34 if (s < 0) == hero else 0.56
         a.add(ball(c, 0.105, R), eye_level("eye", size=0.24, rim=0.2), gloss=0.8)
         def cone(u, v, c=c, R=R, wide=wide):
@@ -110,19 +112,19 @@ def build(pose):
     for s in (-1, 1):
         for i, z in enumerate((0.62, -0.82)):
             st = ((0.16 if s > 0 else -0.08) if i == 0 else (-0.10 if s > 0 else 0.10)) if hero else 0
-            x = 0.85
-            leg = Blob(0.08).cone((s * (x - 0.06), 0.86, z), 0.31, (s * x, 0.40, z + st * 0.5), 0.225).cone((s * x, 0.40, z + st * 0.5), 0.225, (s * (x + 0.02), 0.12, z + st), 0.240)
+            x = 0.90
+            leg = Blob(0.08).cone((s * (x - 0.10), 1.04, z), 0.27, (s * x, 0.50, z + st * 0.5), 0.185).cone((s * x, 0.50, z + st * 0.5), 0.185, (s * (x + 0.02), 0.12, z + st), 0.215)
             leg.bump = lambda p: 0.016 * np.sin(p[..., 1] * 34 + np.sin(p[..., 0] * 9) * 1.4) * (p[..., 1] > 0.2)
             leg.ground()
 
             def rind(P):
                 f1, f2, c = cells(P.p, (6.5, 6.5, 6.5), 6)
-                return P.pick(P.full("skin"), (f2 - f1 > 0.26) & (c > 0.42) & (P.p[:, 1] < 0.62), "a")
+                return P.pick(P.full("skin"), (f2 - f1 > 0.26) & (c > 0.42) & (P.p[:, 1] < 0.72), "a")
             a.add(leg.mesh(0.028), rind, group=f"leg{s}{i}", rough=0.12)
             for j in range(4):
                 t = math.radians(-54 + 36 * j)
-                q = V(s * (x + 0.02) + math.sin(t) * 0.235, 0.075, z + st + math.cos(t) * 0.235)
-                a.add(ball(q, (0.066, 0.075, 0.058), look((math.sin(t), 0, math.cos(t))), n=14), "b", group=f"nail{s}{i}{j}")
-    tl = [V(0, 0.80, -1.02), V(0.04, 0.60, -1.32), V(0.08, 0.36, -1.44)]
+                q = V(s * (x + 0.02) + math.sin(t) * 0.20, 0.075, z + st + math.cos(t) * 0.20)
+                a.add(ball(q, (0.058, 0.075, 0.056), look((math.sin(t), 0, math.cos(t))), n=14), "b", group=f"nail{s}{i}{j}")
+    tl = [V(0, 1.00, -1.02), V(0.04, 0.80, -1.32), V(0.08, 0.54, -1.44)]
     a.add(loft(tl, [0.15, 0.09, 0.02], n=16, m=12), "skin", name="tail", rough=0.1)
     return a

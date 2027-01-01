@@ -28,7 +28,7 @@ def reach(al):
         (a0, r0), (a1, r1) = TIPS[i], TIPS[i + 1]
         t = np.clip((al - a0) / (a1 - a0), 0, 1)
         m = (al >= a0) & (al <= a1)
-        out[m] = (lerp(r0, r1, t) * (1 - BAYS[i] * np.sin(np.pi * t) ** 0.8))[m]
+        out[m] = (lerp(r0, r1, t) * (1 - BAYS[i] * np.sin(np.pi * t) ** 1.0))[m]
     return out * (1 - 0.10 * np.exp(-((al - 130.5) / 1.3) ** 2)) * (1 - 0.05 * np.exp(-((al - 101) / 0.9) ** 2))
 
 
@@ -39,7 +39,7 @@ def place(x, y, s, f, phi_end, layer=0.0, off=0.0):
     """
     x, y = np.asarray(x, float), np.asarray(y, float)
     t = np.clip(x / 2.32, 0, 1)
-    flat = np.stack([x * 1.06, y, -0.26 + 0.95 * t ** 2 + 0.05 * np.sin(x * 5.0 + y * 2.0) * t + off], -1)
+    flat = np.stack([x * 1.06, y + 0.62 * t ** 1.5 - 0.10 * np.sin(np.pi * t), -0.26 + 0.95 * t ** 2 + 0.05 * np.sin(x * 5.0 + y * 2.0) * t + off], -1)
     q = np.stack([x, y], -1) - C0
     rho, al = np.linalg.norm(q, axis=-1), np.degrees(np.arctan2(q[..., 0], q[..., 1]))
     rn = np.clip(rho / np.interp(al, [56, 86, 91.8, 118.8, 143, 166, 180], [2.30, 2.30, 2.32, 2.30, 1.92, 1.56, 1.44]), 0, 1.05)
@@ -193,9 +193,9 @@ def build(pose):
             return p3
         sh, el, wr = (0.22, 1.70), (0.80, 1.80), (1.36, 1.90)
         strut([sh, (0.50, 1.78), el, (1.08, 1.88), wr], [0.075, 0.060, 0.058, 0.046, 0.050], f"arm{s}", f"arm{s}")
-        strut([wr, (1.86, 1.90), (2.18, 1.82), (2.36, 1.71)], [0.040, 0.030, 0.022, 0.006], f"strutA{s}", f"fa{s}")
-        strut([wr, (1.72, 1.50), (1.92, 1.08), (2.06, 0.64)], [0.040, 0.030, 0.022, 0.006], f"strutA{s}", f"fb{s}")
-        strut([(0.20, 0.50), (0.55, 0.44), (0.90, 0.34), (1.19, 0.23)], [0.030, 0.024, 0.018, 0.005], f"spur{s}", f"fc{s}")     # thin spur from the flank
+        strut([wr, (1.84, 1.82), (2.14, 1.755), (2.36, 1.71)], [0.040, 0.030, 0.022, 0.006], f"strutA{s}", f"fa{s}")
+        strut([wr, (1.62, 1.46), (1.82, 1.04), (2.06, 0.64)], [0.040, 0.030, 0.022, 0.006], f"strutA{s}", f"fb{s}")
+        strut([(0.20, 0.50), (0.55, 0.49), (0.88, 0.39), (1.19, 0.23)], [0.030, 0.024, 0.018, 0.005], f"spur{s}", f"fc{s}")     # thin spur from the flank
         for q, r in ((el, 0.066), (wr, 0.060)):
             a.add(ball(place(q[0], q[1], s, f, pe, ly), r, n=12), "face", group=f"j{s}{q[0]}")
         # Thumb claw at the wrist.
