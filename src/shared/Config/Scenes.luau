@@ -334,7 +334,7 @@ add("hill_drums", "hill", "5.7 DrumCaps", v3(-168, -1.7, 74), -120, 8, {
 	night = act({ kind = "sit", radius = 6 }, 4, { "blibbo", "blumsy" }, { "drum", "lantern" }),
 	meet = PARTY,
 })
-add("hill_cap_slide", "hill", "5.6 SL-01", v3(-64, 7, -82), 0, 10, { -- they cheer where the long slide from the cap ends
+add("hill_cap_slide", "hill", "5.6 SL-01", v3(-55, 5, -75), 0, 10, { -- they cheer where the long slide from the cap ends
 	day = act({ kind = "jump", radius = 4.5, height = 2.6, tempo = 1.4 }, 5, { "blibbo", "tuftle", "blumsy" }, { "", "cap", "cone" }),
 	night = act({ kind = "sit", radius = 4.5 }, 3, { "blibbo", "tuftle" }, { "lantern" }),
 	meet = FRIENDS,

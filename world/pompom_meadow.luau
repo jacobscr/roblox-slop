@@ -281,7 +281,7 @@ function Site.backdrop(context: any)
 	local origin = context.origin
 	local function far(name: string, at: CFrame, scale: number)
 		if Models.has(name) then
-			local part = Models.put(folder, name, at, scale, { shadow = false })
+			local part = Models.put(folder, name, at, scale, { shadow = false, color = if name == "cloud_sea" then Look.now().cloudSea else Look.now().farRock })
 			part.CastShadow = false
 		else
 			Kit.warn(context, "no model " .. name)
@@ -387,6 +387,9 @@ function Site.growth(context: any): { [string]: number }
 	local site = {
 		origin = context.origin, half = 300, seed = 31, height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
 		keep = clear, quiet = quiet, zone = Site.zone,
+		cliffs = { -- the high bank behind the lighthouse
+			{ "cliff_tall", 281, -30, -66, 90, 1.05 }, { "cliff_wide", 283, -30, -36, 80, 1.15 }, { "cliff_narrow", 286, -30, -14, 70, 0.8 }, { "cliff_wide", 285, -4, -50, 86, 0.8 },
+		},
 	}
 	local folder = context.container:FindFirstChild("Growth")
 	if folder then

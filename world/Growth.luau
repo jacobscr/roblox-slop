@@ -23,6 +23,7 @@ export type Site = {
 	trod: (number, number) -> (number, string?),
 	keep: { { x: number, z: number, radius: number } }, -- nothing grows here
 	quiet: { { x: number, z: number, radius: number } }, -- no facing rock here (mouths of caves, falls)
+	cliffs: { { any } }?, -- by hand: model, x, y, z, yaw, scale; where the search leaves a wall bare
 	zone: (number, number, number) -> string, -- name of the plant list
 }
 -- name, how many (from, to), scale, distance from the middle of the group, half width, kind: t = tree, b = bush, r = rock
@@ -135,79 +136,87 @@ function Growth.faces(site: Site, parent: Instance): number
 	local rng = Random.new(site.seed + 1)
 	local count = 0
 	local taken: { Vector3 } = {}
-	for x = -site.half, site.half, 11 do
-		for z = -site.half, site.half, 11 do
-			local px, pz = x + rng:NextNumber(-4, 4), z + rng:NextNumber(-4, 4)
-			local h, outside = site.height(px, pz)
-			if outside > 0 then
-				continue
-			end
-			local gx, gz = site.height(px + 5, pz) - site.height(px - 5, pz), site.height(px, pz + 5) - site.height(px, pz - 5)
-			local slope = math.sqrt(gx * gx + gz * gz) / 10
-			if slope < 1.35 then
-				continue
-			end
-			local into = v3(gx, 0, gz).Unit
-			local function march(sign: number): (number, number)
-				local far, y = 0, h
-				while far < 40 do
-					local after = site.height(px + into.X * sign * (far + 3), pz + into.Z * sign * (far + 3))
-					if (after - y) * sign < 1.8 then
+	for pass = 1, 2 do -- first the real walls, then bare steep slopes: rock shows through there too
+		for x = -site.half, site.half, 11 do
+			for z = -site.half, site.half, 11 do
+				local px, pz = x + rng:NextNumber(-4, 4), z + rng:NextNumber(-4, 4)
+				local h, outside = site.height(px, pz)
+				if outside > 0 then
+					continue
+				end
+				local gx, gz = site.height(px + 5, pz) - site.height(px - 5, pz), site.height(px, pz + 5) - site.height(px, pz - 5)
+				local slope = math.sqrt(gx * gx + gz * gz) / 10
+				if slope < (if pass == 1 then 1.35 else 0.95) then
+					continue
+				end
+				local into = v3(gx, 0, gz).Unit
+				local function march(sign: number): (number, number)
+					local far, y = 0, h
+					while far < 40 do
+						local after = site.height(px + into.X * sign * (far + 3), pz + into.Z * sign * (far + 3))
+						if (after - y) * sign < 1.8 then
+							break
+						end
+						far, y = far + 3, after
+					end
+					return far, y
+				end
+				local down, foot = march(-1)
+				local back, top = march(1)
+				local tall = top - foot
+				if tall < (if pass == 1 then 15 else 20) then
+					continue
+				end
+				local away = into * -(down + 1)
+				local front = v3(px, 0, pz) + away
+				if not free(site.keep, front.X, front.Z, 4) or not free(site.quiet, px, pz, 8) or not free(site.quiet, front.X, front.Z, 8) then
+					continue
+				end
+				local face = FACES[if tall < 24 then 1 else rng:NextInteger(2, 5)]
+				local side = v3(-into.Z, 0, into.X) * 12
+				local space = math.min((site.trod(front.X, front.Z)), (site.trod(front.X + side.X, front.Z + side.Z)), (site.trod(front.X - side.X, front.Z - side.Z)))
+				local deep = 1
+				if space < (if pass == 1 then -1 else 7) then
+					continue
+				elseif space < 6 then -- a way runs along the wall: only a thin face
+					face, deep = FACES[5], 0.75
+				end
+				local up = math.clamp((tall + 1) / face[3] * rng:NextNumber(0.78, 1.02), 0.45, 1.6)
+				local wide = math.clamp(up * rng:NextNumber(1, 1.4), 0.7, 1.6)
+				local clear = true
+				for _, other in taken do
+					if ((other - front) * v3(1, 0, 1)).Magnitude < face[2] * wide * (if pass == 1 then 0.55 else 0.8) and math.abs(other.Y - foot) < 22 then
+						clear = false
 						break
 					end
-					far, y = far + 3, after
 				end
-				return far, y
-			end
-			local down, foot = march(-1)
-			local back, top = march(1)
-			local tall = top - foot
-			if tall < 15 then
-				continue
-			end
-			local away = into * -(down + 1)
-			local front = v3(px, 0, pz) + away
-			if not free(site.keep, front.X, front.Z, 4) or not free(site.quiet, px, pz, 8) or not free(site.quiet, front.X, front.Z, 8) then
-				continue
-			end
-			local face = FACES[if tall < 24 then 1 else rng:NextInteger(2, 5)]
-			local side = v3(-into.Z, 0, into.X) * 12
-			local space = math.min((site.trod(front.X, front.Z)), (site.trod(front.X + side.X, front.Z + side.Z)), (site.trod(front.X - side.X, front.Z - side.Z)))
-			local deep = 1
-			if space < -1 then
-				continue
-			elseif space < 6 then -- a way runs along the wall: only a thin face
-				face, deep = FACES[5], 0.75
-			end
-			local up = math.clamp((tall + 1) / face[3] * rng:NextNumber(0.78, 1.02), 0.45, 1.6)
-			local wide = math.clamp(up * rng:NextNumber(1, 1.4), 0.7, 1.6)
-			local clear = true
-			for _, other in taken do
-				if ((other - front) * v3(1, 0, 1)).Magnitude < face[2] * wide * 0.55 and math.abs(other.Y - foot) < 22 then
-					clear = false
-					break
+				if not clear then
+					continue
+				end
+				table.insert(taken, v3(front.X, foot, front.Z))
+				-- where the wall really is, low and high
+				local function wall(part: number): Vector3?
+					local from = site.origin + v3(front.X, foot + tall * part, front.Z) - into * 12
+					local hit = Workspace:Raycast(from, into * 48, params)
+					return hit and hit.Position
+				end
+				local low, high = wall(0.25), wall(0.75)
+				if not low or not high then
+					continue
+				end
+				local lean = math.clamp(math.atan(((high - low) * v3(1, 0, 1)):Dot(into) / (high.Y - low.Y)), -0.1, if pass == 1 then 0.6 else 0.8)
+				local turn = CFrame.lookAt(Vector3.zero, -into) * CFrame.Angles(0, rng:NextNumber(-0.14, 0.14), 0) * CFrame.Angles(lean, 0, rng:NextNumber(-0.05, 0.05))
+				local base = low - turn.UpVector * (tall * 0.25 / math.cos(lean) + 2)
+				if Growth.put(parent, face[1], turn + base + turn.LookVector * (if deep < 1 then -0.6 else face[4] * wide * 0.08), v3(wide, up / math.cos(lean), wide * deep), true) then
+					count += 1
 				end
 			end
-			if not clear then
-				continue
-			end
-			table.insert(taken, v3(front.X, foot, front.Z))
-			-- where the wall really is, low and high
-			local function wall(part: number): Vector3?
-				local from = site.origin + v3(front.X, foot + tall * part, front.Z) - into * 12
-				local hit = Workspace:Raycast(from, into * 48, params)
-				return hit and hit.Position
-			end
-			local low, high = wall(0.25), wall(0.75)
-			if not low or not high then
-				continue
-			end
-			local lean = math.clamp(math.atan(((high - low) * v3(1, 0, 1)):Dot(into) / (high.Y - low.Y)), -0.1, 0.6)
-			local turn = CFrame.lookAt(Vector3.zero, -into) * CFrame.Angles(0, rng:NextNumber(-0.14, 0.14), 0) * CFrame.Angles(lean, 0, rng:NextNumber(-0.05, 0.05))
-			local base = low - turn.UpVector * (tall * 0.25 / math.cos(lean) + 2)
-			if Growth.put(parent, face[1], turn + base + turn.LookVector * (if deep < 1 then -0.6 else face[4] * wide * 0.08), v3(wide, up / math.cos(lean), wide * deep), true) then
-				count += 1
-			end
+		end
+	end
+	for _, one in site.cliffs or {} do
+		local at = CFrame.new(site.origin + v3(one[2], one[3], one[4])) * CFrame.Angles(0, math.rad(one[5]), 0)
+		if Growth.put(parent, one[1], at, one[6], true) then
+			count += 1
 		end
 	end
 	return count
@@ -334,10 +343,24 @@ function Growth.plant(site: Site, parent: Instance): { [string]: number }
 						if not hit or hit.Normal.Y < (if what == "t" then 0.76 elseif what == "b" then 0.66 else 0.55) then
 							continue
 						end
+						-- the whole foot has to stand on something: sink to the lowest side, not over an edge
+						local low, edge = 0, false
+						if what ~= "w" then
+							local wide = if what == "t" then 2.2 * scale else own * 0.45
+							for side = 0, 3 do
+								local probe = hit.Position + v3(math.cos(side * math.pi / 2) * wide, 3, math.sin(side * math.pi / 2) * wide)
+								local below = Workspace:Raycast(probe, v3(0, -9, 0), params)
+								edge = edge or below == nil
+								low = math.max(low, if below then hit.Position.Y - below.Position.Y else 0)
+							end
+						end
+						if edge or low > 3.5 then
+							continue
+						end
 						local lean = if what == "r" then 0.8 elseif what == "t" then 0.12 else 0.5
 						local up = Vector3.yAxis:Lerp(hit.Normal, lean).Unit
 						local look = CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0).LookVector
-						local at = CFrame.fromMatrix(hit.Position - up * (if what == "r" then own * 0.22 elseif what == "t" then 0.5 + (1 - hit.Normal.Y) * 4 else 0.25), look:Cross(up).Unit, up)
+						local at = CFrame.fromMatrix(hit.Position - v3(0, low * (if what == "t" then 0.8 elseif what == "r" then 0.2 else 0.5), 0) - up * (if what == "r" then own * 0.22 elseif what == "t" then 0.5 + (1 - hit.Normal.Y) * 4 else 0.25), look:Cross(up).Unit, up)
 						local into: Instance = group
 						if what == "w" or string.sub(name, 1, 5) == "bush_" then -- it rustles and bends when somebody walks through
 							into = bending(group, name, at)

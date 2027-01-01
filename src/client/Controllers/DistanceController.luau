@@ -12,13 +12,13 @@ local GroundCoverController = require(script.Parent.GroundCoverController)
 
 local CELL = 48
 local REACH = { 120, 200, 360 } -- studs, by graphics level 1 to 3
-local TREES = { 90, 150, 260 } -- from here on the coarse copies of trees
+local TREES = { 80, 150, 260 } -- from here on the coarse copies of trees
 local ROCKS = 1.5 -- cliffs change this much farther out: their steps are seen longer
 local SLACK = 14 -- a cell on the line must not flicker
 local EVERY = 0.3
 local COARSE = { 130, 240, 420 } -- from here on the coarse copy of a landmark, counted from its edge; large ones later
 -- Props of the quarters vanish when they are this many times their own size away. Only what is smaller than BIG.
-local PROPS = { 16, 26, 44 }
+local PROPS = { 14, 26, 44 }
 local BIG, LEAST = 22, 4 -- studs; smaller things count as LEAST
 local SMALL = { "^bush_", "^flower_", "^fern", "^reeds", "^glow_reed", "^log_", "^boulder_small", "^rubble" }
 

@@ -1236,22 +1236,22 @@
   "double": false,
   "material": "Basalt",
   "pivot": [
-   -4.235,
-   -93.21,
-   1.725
+   -3.37,
+   -93.345,
+   1.775
   ],
-  "uri": "rbxassetid://77463997985224&version=1"
+  "uri": "rbxassetid://90313064525818&version=1"
  },
  "far_range_b": {
   "color": "ffffff",
   "double": false,
   "material": "Basalt",
   "pivot": [
-   -23.7,
-   -80.195,
-   0.065
+   -23.83,
+   -81.09,
+   -0.255
   ],
-  "uri": "rbxassetid://83628578132699&version=1"
+  "uri": "rbxassetid://97837989628311&version=1"
  },
  "fern_leaves": {
   "color": "ffffff",

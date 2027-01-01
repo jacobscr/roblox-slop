@@ -105,3 +105,11 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Ein abgebrochenes Bauskript lässt eine Kopie von `StarPalsWorld` liegen.** Vor dem Speichern nachsehen.
 - **Lange Tests in eine Datei schreiben, nicht nur zählen.** Sonst fehlt der Name des Fehlers.
 - **Die Grafikstufe lässt sich nicht per Skript setzen.** Für Messungen gibt es das Attribut `TestDetail`.
+
+## 01.01.2027, Viertel 2 bis 5
+- **Erst speichern, was getestet ist, dann weiterbauen:** Nach 83 von 83 sofort gespeichert und erst danach neue Szenen eingespielt. So passt jede Version zu einem Testlauf.
+- **Bewuchs verstellt Wege:** Jede Höhlenöffnung, jeder Halt, jede Bewohnerroute und jeder Landepunkt gehört in die Ruheliste (`quiet`), sonst wächst beim nächsten
+  Lauf ein Fels hinein. Nach jeder Änderung der Liste würfelt der Bewuchs neu: Wege danach noch einmal ablaufen.
+- **Leichtere Kulissen vor dem Hochladen im echten Licht ansehen:** Die Berge mit 2.600 statt 7.000 Dreiecken sahen in Blender gleich aus, in Roblox eckig. Alte Fassung zurückgeholt,
+  die alten IDs standen noch in der Git-Geschichte.
+- **Spart am meisten:** erst Fernfassungen der großen Bauten, dann kleine Dinge in der Ferne ausblenden. Zusammen 873.000 auf 596.000 Dreiecke.
