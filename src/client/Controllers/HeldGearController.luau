@@ -56,10 +56,10 @@ local STEP_LENGTH = 5.5 -- studs per left and right step together
 local function pitch(degrees: number, outward: number?): CFrame
 	return CFrame.Angles(math.rad(degrees), 0, math.rad(outward or 0))
 end
--- Carried: upper arm beside the body, elbow bent, the lamp stands upright. Working: the arm is stretched towards the animal.
-local SHOULDER = { rest = pitch(-4, 5), work = pitch(48), sway = pitch(4) }
-local ELBOW = { rest = pitch(88), work = pitch(36), sway = pitch(-2.5) }
-local WRIST = { rest = CFrame.identity, work = pitch(4), sway = pitch(-1.5) } -- works against the swing, the lamp stays upright
+-- Carried low beside the hip, leaning forward a little: the lens stays at shoulder height and never covers the face or the view. Working: the arm is stretched towards the animal.
+local SHOULDER = { rest = pitch(-10, 6), work = pitch(48), sway = pitch(4) }
+local ELBOW = { rest = pitch(62), work = pitch(36), sway = pitch(-2.5) }
+local WRIST = { rest = pitch(18), work = pitch(4), sway = pitch(-1.5) } -- works against the swing, the lamp stays upright
 local R6_ARM = { rest = 52, work = 84, sway = 4 } -- degrees the whole arm is raised
 local PHASE_OPEN: { [string]: number } = { Luring = 0.45, Greeting = 1, Beaming = 1 }
 

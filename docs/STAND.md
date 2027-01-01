@@ -10,6 +10,8 @@ Jacob schließt Studio. Niemand öffnet es, bis der Kopf sich meldet. **Gespeich
 1. `python tools/sync.py`, dann `python tools/beasts.py stock` (nicht in `head` leiten) und `python tools/held.py stock`.
 2. **Armhaltung prüfen (Jacobs Punkt von 18:48):** `python tools/catch_shots.py OUT west_fields tuftle --beamer 0 --walk` und `--beamer 5 --walk`: stehen, gehen, rennen, springen, dann ohne `--walk` der Fang. Auch mit einer R6-Figur.
    Die neue Haltung ist geschrieben, aber **noch nie gelaufen**.
+   Dabei ansehen: Kopf der Lampe beim Tragen höchstens auf Schulterhöhe, verdeckt weder Gesicht noch Sicht aus der normalen Kamera (Heliograph jetzt Maßstab 0,74 statt 0,85), beim Fang gehoben.
+   Solmellow: nachts nicht überstrahlt, und im Schatten vor der Enthüllung keine leuchtende Sonne (beides auf den Bildern vom 01.01. in Ordnung, Linse und Glut danach nicht mehr geändert).
 3. Einheitstests, `server_plan.py` (83 Punkte), `two_players.py`, Vorabprüfung ohne Modelle ohne ID, dann speichern.
 **Im Playtest gesehen (ungespeicherter Stand):** echter Fang von Tuftle, Pearlo und Solmellow bei Tag und Nacht mit Karte, beide Lampen im Stehen und beim Fang, Krone der Stufe 5 öffnet sich, Licht bei Nacht.
 **Nicht geprüft:** Lampe beim Laufen, bei zwei Spielern, in Rakete und Sitz, Handy, Leistung, Einheitstests nach der letzten Änderung am Schatten.

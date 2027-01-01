@@ -180,6 +180,9 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
+Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 82097395423398), und doppelt hochgeladen, weil `upload_models.py` Texturlage und Knochen verlor:
+Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
+
 <!-- modelle -->
 **Zähler: 938** (818 in Gebrauch, 120 ersetzt)
 
