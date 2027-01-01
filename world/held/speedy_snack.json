@@ -1,0 +1,36 @@
+{
+ "name": "Scent Bar",
+ "triangles": 1952,
+ "glow_triangles": 0,
+ "size": [
+  0.738,
+  1.309,
+  0.309
+ ],
+ "axes": "Roblox: up +Y, front -Z, origin = middle of the piece",
+ "grip": [
+  0.099,
+  -0.265,
+  0.003
+ ],
+ "ground": {
+  "turn": [
+   79,
+   0,
+   24
+  ],
+  "height": 0.142,
+  "note": "lies on its back, bitten end a little raised"
+ },
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

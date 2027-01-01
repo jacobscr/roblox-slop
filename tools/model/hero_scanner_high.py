@@ -14,10 +14,12 @@ Bones: `antenna` turns about the upright mast in all three, `sweep` = beam on th
 Wanted departures from the drawings:
   all  lower and closer together, so that the top stays beside the chin and the antenna clears the shoulder; every tier has its own grip
   3    the bar is balanced over its axis; a motor with a real pinion on the back drives the toothed ring; light runs round the neck of the horn; taped grip
-  4    dish looks higher up (40 instead of 30 degrees); the three legs of the receiver stand on the hub, because the leaves fold; every leaf carries its own rib;
+  4    dish looks higher up (40 instead of 30 degrees); the three legs of the receiver stand on the hub, because the leaves fold; every leaf carries its own rib down its middle and has cut corners;
+       the receiver stands higher, so that the leaves close to a bud under it; lit ring on the motor;
+       carried, the bud stands nearly upright;
        pipes meet in a valve with a hand wheel on the back; grip of two bolted rubber cheeks
   5    cradle leans like the stand of a globe; the big ring turns with the mast and nods, the three dishes (of three sizes) ride on its free upper half,
-       so that none ever hits the body; the back has a round cooler with a lit ring; grip in three sleeves between golden rings
+       so that none ever hits the body; lit marks on its flanks; the back has a round cooler with a lit ring, out of the middle; grip in three sleeves between golden rings
 """
 import json
 import math
@@ -39,7 +41,7 @@ A, hexa, lay, step, noise, line = np.array, m.hexa, h.lay, h.step, h.noise, h.li
 NAMES = {3: "Sweep Radar", 4: "Deep Dish", 5: "Gimbal Array"}
 AXES = q.AXES
 b.SCALE, b.GRIP = {**b.SCALE, 3: 1, 4: 1, 5: 1}, {**b.GRIP, 3: (0, 0, 0), 4: (0, 0, 0), 5: (0, 0, 0)}
-b.STROKES |= {"3": [(0, 6, 4, 6), (4, 6, 4, 0), (1, 3, 4, 3), (0, 0, 4, 0)], "4": [(0, 6, 0, 2.5), (0, 2.5, 4, 2.5), (3, 4.5, 3, 0)], "5": [(4, 6, 0, 6), (0, 6, 0, 3.5), (0, 3.5, 2.8, 3.5), (2.8, 3.5, 4, 2.6), (4, 2.6, 4, 0.9), (4, 0.9, 2.8, 0), (2.8, 0, 0, 0)]}
+b.STROKES |= {"S": [(4, 5, 3, 6), (3, 6, 1, 6), (1, 6, 0, 5), (0, 5, 0, 4), (0, 4, 1, 3.2), (1, 3.2, 3, 2.8), (3, 2.8, 4, 2), (4, 2, 4, 1), (4, 1, 3, 0), (3, 0, 1, 0), (1, 0, 0, 1)], "3": [(0, 6, 4, 6), (4, 6, 4, 0), (1, 3, 4, 3), (0, 0, 4, 0)], "4": [(0, 6, 0, 2.5), (0, 2.5, 4, 2.5), (3, 4.5, 3, 0)], "5": [(4, 6, 0, 6), (0, 6, 0, 3.5), (0, 3.5, 2.8, 3.5), (2.8, 3.5, 4, 2.6), (4, 2.6, 4, 0.9), (4, 0.9, 2.8, 0), (2.8, 0, 0, 0)]}
 COPPER = hexa("8c5434")
 GEAR = 3  # teeth of the crown to teeth of the pinion
 
@@ -291,7 +293,7 @@ def sweep_radar():
     glow += place(stand) + on("sweep", place(run))
     # hood: five blades against the sun, each on its orange clip
     for a in (-64, -32, 0, 32, 64):
-        blade = [put(plate([(-0.095, -0.115), (0.095, -0.115), (0.150, 0.115), (-0.150, 0.115)], 0.030, plain(A(DARK) * 1.15), 0.009), (0, 0.468, 0.135), (20, 0, 0))[0], bar((0.10, 0.06, 0.05), orange(13 + a, 0.3), 0.010, (0, 0.372, 0.085))]
+        blade = [put(plate([(-0.072, -0.115), (0.072, -0.115), (0.092, 0.070), (-0.092, 0.070)], 0.030, plain(A(DARK) * 1.15), 0.009), (0, 0.468, 0.135), (20, 0, 0))[0], bar((0.10, 0.06, 0.05), orange(13 + a, 0.3), 0.010, (0, 0.372, 0.085))]
         out += put(blade, (*eye, face), (0, 0, -a))
     # lower corners: two lamps on the left, a knob on the right
     for i in (0, 1):
@@ -307,7 +309,7 @@ def sweep_radar():
         out += [block((0.05, 0.10, 0.14), dark, 0.012, (x * 0.575, y, 0)) for y in (1.19, 0.75)]
 
     # mast: a white cone on a dark flange, the toothed ring turns on it
-    out.append(lathe([(0, 1.40), (0.30, 1.40), (0.30, 1.455), (0.255, 1.465), (0.165, 1.63), (0.165, 1.66), (0, 1.66)], rows_of((1.46, dark), (9, white(23))), 24, "y", bevel=0))
+    out.append(lathe([(0.30, 1.40), (0.30, 1.455), (0.255, 1.465), (0.165, 1.63), (0.165, 1.645), (0.135, 1.65), (0.135, 1.69)], rows_of((1.46, dark), (1.6475, white(23)), (9, dark)), 24, "y", bevel=0))  # ends in the dark axle that stands in the toothed ring
     out += [bolt((math.sin(a) * 0.275, 1.455, math.cos(a) * 0.275), 0.018, "y", i, TIN * 0.8, 0.018) for i, a in enumerate(np.radians((45, 135, 225, 315)))]
     crown = lambda s: np.where((s.r > 0.185)[:, None], np.where((s.r > 0.207)[:, None], steel(s), orange(25, 0.5)(s)), dark(s))
     out += on("antenna", gear(0.235, 21, 1.668, 1.74, crown))
@@ -322,7 +324,7 @@ def sweep_radar():
     out += put(slots(0.30, 0.34, 5, grey(35), 0.05, 0.035, rim=0.03), (0.33, 0.955, -0.235), (0, 180, 0))
     out += put(plate(rounded(0.30, 0.20, 0.03, arc=2), 0.03, white(37), 0.008), (-0.33, 1.03, -0.235), (0, 180, 0))
     out += [screw((-0.33 + x, 1.03, -0.25), 0.02, "-z", 6 + i, 15 + 60 * i) for i, x in enumerate((-0.115, 0.115))]
-    out += put(tag("S-3", 0.30, 0.13, 0.085, A(DARK) * 1.1, WHITE, 39), (-0.33, 0.82, -0.235))
+    out += put(tag("S-3", 0.34, 0.16, 0.108, A(DARK) * 1.1, WHITE, 39), (-0.325, 0.82, -0.235))
     out.append(lathe([(0.055, 0.0), (0.055, 0.03), (0.036, 0.045), (0, 0.045)], dark, 14, "-z", bevel=0, at=(0.05, 0.88, -0.225)))
 
     # the bar: curved grid in an orange frame
@@ -371,7 +373,10 @@ LEAVES, MOUTH, DEPTH = 12, 0.83, 0.36  # leaves, radius and depth of the dish
 LOOK, YAW = 40, 20  # the dish looks so far up, and to the side
 PIVOT, AHEAD = 1.76, 0.09  # height of the pins, the dish sits so far before them
 KNEE = A((0.185, 0, 0.018))  # hinge of a leaf
-FOLD = (57, -40)  # folded: degrees up, degrees about its own length
+FOLD = (58, -36, -10)  # folded to a bud: degrees up, about its own length, sideways
+STAND = 36  # carried, the bud stands so much steeper than the open dish: seen on end it would be a pinwheel
+RIB = 0.0  # the rib runs down the middle of its leaf
+TAPER = 0.86  # the corners of a leaf are cut, otherwise twelve of them find no room in the bud
 
 
 def bowl(r):
@@ -380,12 +385,12 @@ def bowl(r):
 
 def one_leaf(k):
     """Sheet leaf along +x of the dish, three panes, rolled rim, its rib with a ball on the one edge."""
-    half = lambda r: math.radians(180 / LEAVES) - 0.006 / r
-    radii = (0.185, 0.40, 0.62, MOUTH - 0.03, MOUTH)
+    half = lambda r: math.radians(180 / LEAVES) - 0.0015 / r
+    radii = (0.185, 0.40, 0.62, MOUTH - 0.06, MOUTH)
     front, back = [], []
     for i, r in enumerate(radii):
         for u in (-1, 0, 1):
-            a = u * half(r)
+            a = u * half(r) * (TAPER if i == len(radii) - 1 else 1)
             front.append((r * math.cos(a), r * math.sin(a), bowl(r) + (0.016 if i == len(radii) - 1 else 0)))
             back.append((r * math.cos(a), r * math.sin(a), bowl(r) - (0.022 if i < len(radii) - 2 else 0.034)))
     n, c = len(radii), 3
@@ -426,17 +431,17 @@ def one_leaf(k):
         return lay(c, c * 0.20 + TEAL * (0.55, 0.68, 0.68), 0.85 * inside * (1 - step(s.r, 0.16, 0.50)))  # light of the receiver
 
     edge = math.radians(180 / LEAVES)
-    rib = [(r * math.cos(edge), r * math.sin(edge), bowl(r) - 0.036) for r in (0.20, 0.42, 0.63, MOUTH + 0.005)]
+    rib = [(r * math.cos(edge * k), r * math.sin(edge * k), bowl(r) - 0.036) for r, k in ((0.20, RIB), (0.42, RIB), (0.63, RIB), (MOUTH - 0.05, RIB), (MOUTH + 0.005, RIB * 0.87))]
     dark = metal(DARK, 71 + k, rub=0.6)
-    parts = [{**solid(v, f, spot, paint, angle=40), "fine": 1.15}, tube(rib, [0.026, 0.024, 0.021, 0.018], dark, 5, (False, False))]
-    parts.append(ball(0.036, dark, A(rib[-1]) + (0.006, 0.002, 0.006), 7, 4))
+    parts = [{**solid(v, f, spot, paint, angle=40), "fine": 1.15}, tube(rib, [0.024, 0.022, 0.019, 0.017, 0.016], dark, 4, (False, False))]
+    parts.append(ball(0.030, dark, A(rib[-1]) + (0.004, 0.0, 0.006), 6, 4))
     return parts
 
 
-def leaf_turn(i, up, twist):
+def leaf_turn(i, up, twist, lean=0):
     """Turn of leaf i about its hinge, in the axes of the dish."""
     a = turn((0, 0, 360 * i / LEAVES))
-    return a @ turn((0, -up, 0)) @ turn((twist, 0, 0)) @ a.T
+    return a @ turn((0, -up, 0)) @ turn((twist, 0, 0)) @ turn((0, 0, lean)) @ a.T
 
 
 def deep_dish():
@@ -467,11 +472,11 @@ def deep_dish():
 
     for x in (-1, 1):
         out += tank(x)
-        out.append(tube([(x * 0.575, 1.20, 0), (x * 0.575, 1.265, 0), (x * 0.553, 1.307, 0), (x * 0.51, 1.328, 0), (x * 0.45, 1.328, 0), (x * 0.407, 1.307, 0), (x * 0.385, 1.265, 0), (x * 0.385, 1.21, 0)], 0.027, copper, 6, (False, False)))
+        out.append(tube([(x * 0.575, 1.20, 0), (x * 0.575, 1.265, 0), (x * 0.553, 1.307, 0), (x * 0.51, 1.328, 0), (x * 0.45, 1.328, 0), (x * 0.407, 1.307, 0), (x * 0.385, 1.265, 0), (x * 0.385, 1.21, 0)], 0.028, copper, 5, (False, False)))
         out.append(lathe([(0.03, 1.215), (0.046, 1.215), (0.046, 1.255), (0.03, 1.255)], orange(27), 6, "y", bevel=0, at=(x * 0.386, 0, 0)))
 
     # back: the pipes of both tanks meet in a valve with a hand wheel; round holes for the warmth; name plate
-    out.append(tube(smooth([(-0.575, 1.035, -0.13), (-0.56, 1.035, -0.24), (-0.46, 1.035, -0.305), (-0.30, 1.035, -0.31), (0.30, 1.035, -0.31), (0.46, 1.035, -0.305), (0.56, 1.035, -0.24), (0.575, 1.035, -0.13)], 2), 0.030, copper, 6, (False, False)))
+    out.append(tube(smooth([(-0.575, 1.035, -0.13), (-0.56, 1.035, -0.24), (-0.46, 1.035, -0.305), (-0.30, 1.035, -0.31), (0.30, 1.035, -0.31), (0.46, 1.035, -0.305), (0.56, 1.035, -0.24), (0.575, 1.035, -0.13)], 2), 0.031, copper, 5, (False, False)))
     out += [lathe([(0.03, x - 0.025), (0.048, x - 0.025), (0.048, x + 0.025), (0.03, x + 0.025)], orange(29), 6, "x", bevel=0, at=(0, 1.035, -0.31)) for x in (-0.19, 0.19)]
     out.append(block((0.20, 0.15, 0.12), grey(31), 0.025, (0, 1.035, -0.30)))
     wheel = [lathe([(0.026, 0.0), (0.026, 0.10), (0, 0.10)], dark, 10, bevel=0.005)]
@@ -479,10 +484,10 @@ def deep_dish():
     wheel += [put(bar((0.10, 0.026, 0.022), orange(35, 0.5), 0.006, (0.062, 0, 0.08)), rot=(0, 0, a))[0] for a in (90, 210, 330)]
     out += put(wheel, (0, 1.035, -0.35), (0, 180, 0))
     out += put(slots(0.28, 0.15, 3, grey(37), 0.05, 0.035, rim=0.025), (0.19, 0.715, -0.255), (0, 180, 0))
-    out += put(tag("S-4", 0.30, 0.14, 0.09, A(DARK) * 1.1, WHITE, 39), (-0.19, 0.715, -0.25))
+    out += put(tag("S-4", 0.34, 0.165, 0.108, A(DARK) * 1.1, WHITE, 39), (-0.195, 0.728, -0.25))
 
     # toothed ring, collar and fork
-    out.append(lathe([(0, 1.22), (0.30, 1.22), (0.30, 1.245)], grey(41), 20, "y", bevel=0))
+    out.append(lathe([(0.30, 1.22), (0.30, 1.243), (0.245, 1.243), (0.245, 1.262)], rows_of((1.2425, grey(41)), (9, dark)), 18, "y", bevel=0))  # ends in the dark axle of the toothed ring
     crown = lambda s: np.where((s.r > 0.262)[:, None], metal(TIN * 0.9, 43, rub=0.6)(s), dark(s))
     top = [gear(0.335, 20, 1.25, 1.31, crown, 0.03), lathe([(0.25, 1.30), (0.25, 1.37), (0.215, 1.395), (0, 1.395)], rows_of((1.317, white(45)), (1.342, orange(46, 0.4)), (9, white(45))), 24, "y", bevel=0)]
     for x in (-1, 1):
@@ -501,14 +506,16 @@ def deep_dish():
     hub += [put(bar((0.022, 0.06, 0.13), grey(57), 0.006, (0, 0.155, -0.17)), rot=(0, 0, a))[0] for a in (0, 36, -36, 144, -144)]
     hub.append(lathe([(0.055, 0.04), (0.055, 0.09), (0.030, 0.11), (0.030, 0.24), (0.040, 0.25), (0.030, 0.285), (0, 0.285)], rows_of((0.095, grey(58)), (9, copper)), 10, bevel=0))
     for a in (90, 210, 330):
-        hub += put([tube([(0.125, 0, 0.03), (0.158, 0, 0.17), (0.158, 0, 0.40), (0.108, 0, 0.585)], 0.018, metal(DARK, 59, rub=0.6), 5, (False, False)), bar((0.05, 0.06, 0.03), orange(60, 0.4), 0.008, (0.122, 0, 0.050))], rot=(0, 0, a))
-    head = [(0, 0.555), (0.095, 0.555), (0.118, 0.575), (0.118, 0.580), (0.098, 0.585), (0.098, 0.627), (0.130, 0.632), (0.130, 0.70), (0.105, 0.745), (0.055, 0.76), (0.055, 0.785), (0, 0.785)]
-    hub.append(lathe(head, rows_of((0.630, dark), (0.685, white(61)), (9, orange(62, 0.6))), 18, bevel=0))
+        hub += put([tube([(0.125, 0, 0.03), (0.118, 0, 0.17), (0.070, 0, 0.62), (0.070, 0, 0.84)], 0.018, metal(DARK, 59, rub=0.6), 5, (False, False)), bar((0.05, 0.06, 0.03), orange(60, 0.4), 0.008, (0.122, 0, 0.050))], rot=(0, 0, a))
+    up = 0.25  # the receiver stands so high that the folded leaves close under it
+    head = [(0, 0.555), (0.095, 0.555), (0.125, 0.575), (0.125, 0.580), (0.098, 0.585), (0.098, 0.627), (0.140, 0.632), (0.140, 0.70), (0.112, 0.745), (0.055, 0.76), (0.055, 0.785), (0, 0.785)]
+    hub += put(lathe(head, rows_of((0.630, dark), (0.685, white(61)), (9, orange(62, 0.6))), 18, bevel=0), (0, 0, up))
     out += on("dish", put(hub, place((0, 0, 0)), matrix=D))
-    light = [lathe([(0.097, 0.588), (0.117, 0.588), (0.117, 0.624), (0.097, 0.624)], None, 18, bevel=0), lathe([(0, 0.505), (0.045, 0.512), (0.072, 0.535), (0.078, 0.557)], None, 18, bevel=0, angle=180)]
+    light = put([lathe([(0.097, 0.588), (0.122, 0.588), (0.122, 0.624), (0.097, 0.624)], None, 18, bevel=0), lathe([(0, 0.508), (0.042, 0.522), (0.056, 0.557)], None, 12, bevel=0, angle=180)], (0, 0, up))
+    light.append(lathe([(0.130, -0.250), (0.147, -0.246), (0.147, -0.226), (0.130, -0.222)], None, 18, bevel=0))  # for the night: a ring on the motor
     glow += on("dish", put([shine(p, TEAL) for p in light], place((0, 0, 0)), matrix=D))
     bones = [("root", None, (0, 0, 0), "handle, box and tanks"), ("antenna", "root", (0, 1.28, 0), "toothed ring, fork and dish, turns about the upright mast (y)"), ("dish", "antenna", (0, PIVOT, 0), "dish, tips in the fork about its two pins"), ("sweep", "root", (*eye, face), "beam on the screen, turns about z")]
-    rest = {"antenna": [0, 0, 0], "dish": [0, 0, 0], "sweep": [0, 0, 0]}
+    rest = {"antenna": [0, 0, 0], "dish": b.to_game(turn((0, YAW, 0)) @ turn((-STAND, 0, 0)) @ turn((0, -YAW, 0))), "sweep": [0, 0, 0]}
     for i in range(LEAVES):
         r = turn((0, 0, 360 * i / LEAVES))
         out += on(f"leaf_{i + 1}", put(put(one_leaf(i), matrix=r), place((0, 0, 0)), matrix=D))
@@ -594,13 +601,14 @@ def gimbal_array():
     # back: round cooler, eight fins round a lit ring
     cooler = [lathe([(0.225, -0.02), (0.225, 0.045), (0.20, 0.055), (0.185, 0.055), (0.175, 0.02), (0.075, 0.02), (0.075, 0.075), (0.055, 0.09), (0, 0.09)], lambda s: np.where((s.r > 0.18)[:, None], gold(17)(s), np.where((s.r < 0.078)[:, None], orange(18, 0.5)(s), lay(dark(s), TEAL * 0.7, 0.55 * (1 - step(s.r, 0.08, 0.15))))), 28, bevel=0)]
     cooler += [put(bar((0.085, 0.016, 0.055), plain(A(DARK) * 1.5), 0.004, (0.143, 0, 0.04)), rot=(0, 0, a))[0] for a in range(0, 360, 36)]
-    out += put(cooler, (0, 0.865, -0.235), (0, 180, 0))
-    glow += put(shine(lathe([(0.074, 0.03), (0.092, 0.03), (0.092, 0.05), (0.074, 0.05)], None, 24, bevel=0), TEAL), (0, 0.865, -0.235), (0, 180, 0))
-    out += put(tag("S-5", 0.28, 0.105, 0.07, A(DARK) * 1.1, FOIL * 1.05, 19), (0, 0.600, -0.245))
-    out += [bolt((x * 0.33, 0.865, -0.24), 0.026, "-z", 7, TIN * 0.8, 0.025) for x in (-1, 1)]
+    fan = (-0.14, 0.825, -0.235)  # beside the middle: with bolts and plate in line it was a face
+    out += put(cooler, fan, (0, 180, 0))
+    glow += put(shine(lathe([(0.074, 0.03), (0.092, 0.03), (0.092, 0.05), (0.074, 0.05)], None, 24, bevel=0), TEAL), fan, (0, 180, 0))
+    out += put(tag("S-5", 0.32, 0.16, 0.104, A(DARK) * 1.1, FOIL * 1.05, 19), (0.275, 0.745, -0.245))
+    out += [bolt((x * u, y, -0.24), 0.020, "-z", 7, TIN * 0.8, 0.018) for x in (-1, 1) for u, y in ((0.345, 1.045), (0.300, 0.592))]
 
     # golden foot of twelve facets, turning plate
-    out.append(lathe([(0, 1.10), (0.29, 1.10), (0.29, 1.125), (0.27, 1.13), (0.185, 1.168), (0, 1.168)], rows_of((1.127, dark), (9, gold(21))), 12, "y", bevel=0, phase=15, angle=12))
+    out.append(lathe([(0, 1.10), (0.29, 1.10), (0.29, 1.125), (0.27, 1.13), (0.185, 1.168), (0.15, 1.168), (0.15, 1.19)], rows_of((1.127, dark), (1.1685, gold(21)), (9, dark)), 12, "y", bevel=0, phase=15, angle=12))
     top = [lathe([(0, 1.174), (0.19, 1.174), (0.19, 1.207), (0.15, 1.222), (0, 1.222)], dark, 24, "y", bevel=0)]
     for a in (45, 135, 225, 315):
         top += [bolt(tuple(A((math.sin(math.radians(a)) * 0.165, 1.21, math.cos(math.radians(a)) * 0.165))), 0.016, "y", 9, TIN * 0.8, 0.02)]
@@ -619,7 +627,7 @@ def gimbal_array():
     heart = lambda bone, parts, matrix: on(bone, put(parts, (0, HEART, 0), matrix=matrix))
     # big ring with three little dishes of three sizes
     big = [scale_ring(BIG, white(31, chips=0.5), 48, 32, 0.2), *axle(BIG, 0.74, 33)]
-    for i, (a, size) in enumerate(((92, 1.0), (47, 0.78), (137, 0.64))):
+    for i, (a, size) in enumerate(((92, 1.35), (47, 0.55), (137, 0.70))):
         part, light = small_dish(size, 41 + 7 * i)
         place = lambda p: put(put(p, (0, BIG + 0.03, 0)), rot=(0, 0, a - 90))
         big += place(part)
@@ -646,8 +654,8 @@ def gimbal_array():
     sun["c"] = lay(np.broadcast_to(TEAL * (0.80, 0.94, 0.94), p.shape), (0.80, 1.0, 0.96), step(gap, 0.10, 0.50))
     glow += heart("core", sun, T_CORE)
     # lead from the cooler to the foot
-    for x in (-1, 1):
-        out.append(tube(smooth([(x * 0.20, 0.97, -0.26), (x * 0.235, 1.03, -0.315), (x * 0.235, 1.09, -0.315), (x * 0.205, 1.125, -0.25), (x * 0.15, 1.125, -0.17)], 2), 0.020, sleeve(ORANGE, 65, DARK, 0.03), 6, (False, False)))
+    for way in ([(-0.03, 1.00, -0.26), (0.02, 1.055, -0.305), (0.08, 1.075, -0.305), (0.13, 1.10, -0.25), (0.13, 1.115, -0.15)], [(0.05, 0.93, -0.26), (0.11, 0.955, -0.305), (0.19, 1.01, -0.305), (0.22, 1.07, -0.25), (0.20, 1.115, -0.13)]):
+        out.append(tube(smooth([A(p) for p in way], 2), 0.020, sleeve(ORANGE, 65, DARK, 0.03), 6, (False, False)))
     held, light = sleeves(0.50)
     out += held
     glow += light
@@ -664,11 +672,12 @@ def spins(tier):
     row = {"antenna": ((0, 1, 0), [-180, 180]), "sweep": ((0, 0, 1), [-180, 180])}
     if tier == 3:
         row["pinion"] = ((0, 1, 0), [-180, 180])
+    runs = {"antenna": "y", "pinion": "y", "ring_big": "axis", "ring_mid": "axis", "ring_small": "axis"}  # bones the game turns by itself: about y, or about their own `axis`
     if tier == 4:
         row["dish"] = (turn((0, YAW, 0)) @ (1, 0, 0), [-15, 5])
     if tier == 5:
         row |= {"ring_big": (T_BIG[:, 0], [-20, 20]), "ring_mid": (T_MID[:, 0], [-180, 180]), "ring_small": (T_SMALL[:, 0], [-180, 180]), "core": (T_CORE[:, 0], [-180, 180])}
-    return {n: {"axis": game(a), "limit": l, **({"ratio": -GEAR} if n == "pinion" else {})} for n, (a, l) in row.items()}
+    return {n: {**({"turns": runs[n]} if n in runs else {}), "axis": game(a), "limit": l, **({"ratio": -GEAR} if n == "pinion" else {})} for n, (a, l) in row.items()}
 
 
 # Build ------------------------------------------------------------------------------------------------------------------------
@@ -701,7 +710,7 @@ def build(tier, folder, form=False, size=1024):
     (folder / f"{name}_glow.json").write_text(json.dumps(m.to_json(f"{name}_glow", g, rig, {**info, "triangles": len(g["f"]), "material": "Neon"}), separators=(",", ":")))
     axes = spins(tier)
     row = {"name": name, **info, "glow_triangles": len(g["f"]), "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
-           "bones": [{"name": n, "parent": u, "joint": show(m.TURN @ b.place(tier, p)), "purpose": why, **({"turns": "y", "limit": [-180, 180]} if n == "antenna" else {}), **axes.get(n, {})} for n, u, p, why in bones], "poses": poses}
+           "bones": [{"name": n, "parent": u, "joint": show(m.TURN @ b.place(tier, p)), "purpose": why, **axes.get(n, {})} for n, u, p, why in bones], "poses": poses}
     (folder / f"{name}_rig.json").write_text(json.dumps(row, indent=1))
     print("BUILT", name, "triangles", len(all_["f"]), "+", len(g["f"]), "=", len(all_["f"]) + len(g["f"]), "size", info["size"], "above grip", info["above_grip"])
 

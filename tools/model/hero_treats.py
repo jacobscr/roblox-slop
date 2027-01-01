@@ -6,14 +6,15 @@ Templates: docs/konzept-art/<id>.png, their measures: tools/concept/treats.mjs (
 SCALE turns them into studs, origin = middle of the whole piece, so that a treat can take the place of the ball in AlienPresenter as it is.
 
 Out, per treat in OUT_DIR/<id>/: <id>.json + .png (one mesh, one texture of 512), <id>_glow.json (Neon, vertex colours; jar and cake only).
-info in the json: grip (where the hand holds it), ground (how it stands on the ground as bait).
+info in the json: grip (where the hand holds it), ground (as bait: CFrame.new(0, height, 0) * CFrame.Angles(turn in radians)).
 
 Wanted departures from the drawings:
   all           a little smaller (longest side 1.3 studs); no lettering
   speedy_snack  modelled upright, the lean is a pose; three big chevrons instead of "X2"; stripes printed on the paper instead of belts round it; the paper narrows
-                to the seal like a real wrapper; torn edge with teeth of uneven height; a layer of berry jam shows in the bite and at the sides
+                to the seal like a real wrapper; torn edge with teeth of uneven height; a layer of berry jam shows in the bite and at the sides;
+                seven grains and berries in front, five behind, because the bite took the others
   star_candy    the loose drop hangs on a string from the neck instead of lying beside the jar: in the hand and in the air it would float;
-                fewer, bigger drops (they must read from 15 studs); six lit drops; the shine lines are ribs of the pressed glass and hold foot and shoulder together
+                fewer, bigger drops (they must read from 15 studs); six lit drops; two flat bands of glass carry the label and hold foot and shoulder together, the shine lines are painted over the drops
   moon_cake     the cut slice lies on baking paper over the rim of the tin instead of on the ground beside it, for the same reason; the edge of the cake is one
                 scalloped form instead of stuck-on rolls; six craters, the seventh would hide behind the slice; the lit filling is a round core like the yolk in a real moon cake, cut in both cheeks
 """
@@ -164,10 +165,10 @@ def scent_bar():
         pale = lay(pale, hexa("f0dcae"), (who > 0.60) * (1 - step(d, 0.30, 0.36)))
         pale = lay(pale, hexa("a8763c"), (who < 0.30) * (1 - step(d, 0.24, 0.32)))
         c = np.where(inside[:, None], pale, c)
-        flank = np.abs(s.nx) > 0.6
-        seam = np.abs(z + 0.012 * np.sin(y * 17) + 0.010 * np.sin(x * 23))
-        c = lay(c, JAM, (inside | flank | (s.ny > 0.5)) * (1 - step(seam, 0.040, 0.048)))
-        c = lay(c, hexa("e0763a"), 0.8 * (inside | flank | (s.ny > 0.5)) * (1 - step(np.abs(seam - 0.018), 0.008, 0.014)) * (noise(q, 7, 5, 1) > -0.05))
+        # jam: one band all round, of uneven width
+        seam = np.abs(z + 0.022 * noise(q, 2.6, 41, 2)) - 0.050 - 0.030 * noise(q, 3.4, 43, 2)
+        c = lay(c, hexa("8a2c14"), 1 - step(seam, 0.004, 0.012))
+        c = lay(c, JAM, 1 - step(seam, -0.012, -0.004))
         return tones(c, s, 11, 1.07, 0.82)
 
     parts = [loft(rows, crumb, plane, 42)]
@@ -201,7 +202,7 @@ def scent_bar():
     round_ = [0.70, 0.94, 1.0, 1.03, 1.05, 1.06, 1.05, 1.03, 1.0, 0.94, 0.70]
     tear = [0.20, 0.335, 0.15, 0.27, 0.11, 0.33, 0.14, 0.255, 0.10, 0.31, 0.16]
     tear_back = [0.16, 0.29, 0.13, 0.34, 0.14, 0.26, 0.12, 0.32, 0.15, 0.28, 0.20]
-    levels = [(None, 0.030, 1.03), (-1.075, 0.032, 1.04), (-1.0, 0.060, 1.01), (-0.915, 0.150, 0.985), (-0.76, 0.215, 0.99), (-0.40, 0.232, 1.0), (-0.06, 0.222, 0.995), ("rim", 0.262, 1.02), ("in", 0.236, 0.985), (-0.09, 0.190, 0.93)]
+    levels = [(None, 0.030, 1.03), (-1.075, 0.032, 1.04), (-1.035, 0.046, 1.025), (-0.99, 0.084, 1.005), (-0.94, 0.130, 0.99), (-0.87, 0.176, 0.985), (-0.78, 0.208, 0.99), (-0.66, 0.226, 0.995), (-0.40, 0.232, 1.0), (-0.06, 0.222, 0.995), ("rim", 0.262, 1.02), ("in", 0.236, 0.985), (-0.09, 0.190, 0.93)]
     rows = []
     for y, t, wide in levels:
         ring = []
@@ -211,7 +212,7 @@ def scent_bar():
                 h_ = -1.245 - 0.055 * (i % 2) if y is None else teeth[i] - (0.02 if y == "in" else 0) if isinstance(y, str) else y
                 flat = t * (1 if y in (None, -1.075) else round_[i])
                 lean = 0.05 * (teeth[i] - 0.2) * side * 2.2 if isinstance(y, str) else 0
-                w = 0.008 * math.sin(i * 2.7 + (0 if y is None or isinstance(y, str) else y) * 21 + side) * (y not in (None, -1.075))
+                w = 0.008 * math.sin(i * 2.7 + (0 if y is None or isinstance(y, str) else y) * 21 + side) * (y is not None and (isinstance(y, str) or y > -0.7))
                 ring.append((at[i] * wide, h_, side * (flat + w) + lean))
         rows.append(ring)
 
@@ -235,7 +236,13 @@ def scent_bar():
 
     folds = [lambda s: s.x + 0.33 + (s.y + 0.5) * 0.18 + 9 * (s.y < -0.62) + 9 * (np.abs(s.nz) < 0.4), lambda s: s.x - 0.16 + (s.y + 0.05) * 0.5 + 9 * (np.abs(s.y) > 0.13) + 9 * (np.abs(s.nz) < 0.4)]
     rag = lambda s: 0.95 * step(s.y - np.interp(s.x, at, tear), -0.040, -0.030) * (s.y > 0.06)
-    parts.append(loft(rows, paper(31, [print_, seal, inside], folds, rag), plane, 38))
+    def shadow(s, c):  # painted by hand: the baked shade gets blotchy in the narrow fold
+        fold = step(s.y, -1.10, -1.03) * (1 - step(s.y, -1.00, -0.80))
+        return c * (1 - 0.20 * fold)[:, None]
+
+    wrapper = loft(rows, paper(31, [print_, seal, inside, shadow], folds, rag), plane, 38)
+    wrapper["lit"] = False
+    parts.append(wrapper)
 
     # the torn strip, hinged at the right rim
     grid = []
@@ -247,20 +254,38 @@ def scent_bar():
             row.append((x, low + (top - low) * t, 0.165 + 0.13 * math.sin(u * 2.3) - 0.06 * u * t))
         grid.append(row)
     parts.append(sheet(grid, 0.022, paper(37, [lambda s, c: lay(c, c * (0.90, 0.89, 0.86), s.back * 1.0)], [lambda s: s.u - 0.42 - 0.2 * s.v], lambda s: 0.95 * step(s.u, 0.86, 0.88)), 60))
-    return parts, [], {"grip": (0, -0.55, 0), "ground": {"turn": [-14, 0, 8], "sink": 0.14, "note": "stuck into the ground with its seal"}}
+    return parts, [], {"grip": (0, -0.55, 0), "ground": {"turn": [79, 0, 24], "sink": 0.04, "note": "lies on its back, bitten end a little raised"}}
 
 
 # Honey Drops -------------------------------------------------------------------------------------------------------------------
 
-CORE = 0.50  # the dark between the drops
-LIT_AT = ((8, 3), (100, 2), (-112, 3), (172, 3), (62, 0), (-150, 1))  # angle from the front to its left.., layer
+CORE = 0.515  # the dark between the drops
+LIT_AT = ((8, 3), (100, 2), (-112, 3), (166, 1), (62, 0), (-127, 0))  # angle from the front to its left, layer; never two side by side above a third, that looks like a face
+
+
+STREAKS = ((-163, 3.4, -0.62, 0.40), (-154, 1.3, -0.30, 0.40), (132, 3.4, -0.62, 0.40), (141, 1.3, -0.62, -0.05), (86, 2.2, -0.62, 0.40), (-92, 3.0, -0.62, 0.40), (-83, 1.2, -0.10, 0.40))  # angle from the front to its left, half width, from, to
+
+
+def shining(s, c):
+    """Light on the glass in front of the drops: pale upright streaks that run over everything behind it."""
+    p = s.p @ b.AXES / SCALE["star_candy"] + A(b.GRIP["star_candy"])
+    g = np.degrees(np.arctan2(p[:, 0], p[:, 2]))
+    for at, wide, low, high in STREAKS:
+        d = np.abs((g - at + 180) % 360 - 180)
+        c = lay(c, hexa("e4f1ee"), 0.72 * (1 - step(d, wide - 0.35, wide + 0.35)) * step(p[:, 1], low, low + 0.02) * (1 - step(p[:, 1], high - 0.02, high)))
+    return c
 
 
 def drop_form(d, sides=10):
     return [(0, -d), (d * 0.62, -d * 0.76), (d * 0.97, -d * 0.22), (d * 0.90, d * 0.32), (d * 0.42, d * 0.88), (0, d * 1.34)]
 
 
-def honey(d, seed, suns=(), shade=1.0):
+def round_drop(d):
+    """The same drop with more rings: half a ball and a cone that leaves it without a bend."""
+    return [(0, -d)] + [(d * math.cos(math.radians(a)), d * math.sin(math.radians(a))) for a in (-62, -35, -10, 18, 46)] + [(d * 0.22, d * 1.14), (0, d * 1.30)]
+
+
+def honey(d, seed, suns=(), shade=1.0, glass=True):
     """Clear honey: light comes in from above and gathers in the opposite lower side."""
 
     def paint(s):
@@ -271,9 +296,8 @@ def honey(d, seed, suns=(), shade=1.0):
         for at, reach in suns:
             far = np.linalg.norm(s.p - at, axis=1)
             c = lay(c, hexa("ffcf74"), 0.8 * (1 - step(far, reach * 0.45, reach)))
-        r = np.hypot(s.x, s.y)
-        out = s.n @ unit(A((-0.35, -0.55, 0.62))) if False else s.glint
-        return lay(c, hexa("fff1c4"), step(out, 0.955, 0.970))
+        c = lay(c, hexa("fff1c4"), step(s.glint, 0.955, 0.970))
+        return shining(s, c) if glass else c
 
     return paint
 
@@ -284,7 +308,7 @@ def honey_drops():
     for layer, n in enumerate((8, 8, 8, 7)):
         for i in range(n):
             g = i / n * 360 + layer * 23 + 8
-            places.append((layer, (g + 180) % 360 - 180, 0.212 - 0.010 * ((i * 7 + layer) % 3), -0.555 + layer * 0.285 + 0.02 * math.sin(i * 5), i))
+            places.append((layer, (g + 180) % 360 - 180, 0.236 - 0.010 * ((i * 7 + layer) % 3), -0.555 + layer * 0.285 + 0.02 * math.sin(i * 5), i))
     spot = lambda g, far, y: A((math.sin(math.radians(g)) * far, y, math.cos(math.radians(g)) * far))
     chosen = set()
     for g, layer in LIT_AT:
@@ -317,15 +341,15 @@ def honey_drops():
     for i, (layer, g, d, y, j) in enumerate(places):
         if layer == 1 and abs(g) < 42:
             continue  # behind the label
-        at = spot(g, 0.612 - d, y)
+        at = spot(g, 0.618 - d, y)
         # the tip leans outwards, so that it shows against the glass
         rot = turn((0, g, 0)) @ turn((24 + 9 * math.sin(j * 2 + layer), 0, 26 * math.cos(j * 1.9 + layer * 2)))
         if i in chosen:
-            p = hang(drop_form(d * 1.02), None, 10, at, rot, CORE * 0.955)
+            p = hang(round_drop(d * 1.02), None, 14, at, rot, CORE * 0.955)
             n = p["n"]
             away = unit(A((at[0], 0.25, at[2])))
             p = shine(p, LIT)
-            p["c"] = lay(np.broadcast_to(hexa("ff9f2a"), n.shape), hexa("fff0bd"), step(n @ away, 0.20, 0.98))
+            p["c"] = lay(lay(np.broadcast_to(hexa("d9781a"), n.shape), hexa("ffbe52"), step(n @ away, 0.20, 0.62)), hexa("fff0bd"), step(n @ away, 0.60, 0.98))
             glow.append(p)
         else:
             parts.append(hang(drop_form(d), honey(d, i, suns), 8, at, rot, CORE * 0.955))
@@ -335,9 +359,9 @@ def honey_drops():
         c = lay(c, hexa("3a210d"), step(s.d, 0.36, 0.50))
         for at, reach in suns:
             c = lay(c, hexa("e09a3a"), 0.7 * (1 - step(np.linalg.norm(s.p - at, axis=1), reach * 0.5, reach * 1.1)))
-        return c
+        return shining(s, c)
 
-    parts.append(lathe([(0, -0.74), (CORE, -0.74), (CORE, 0.50)], core, 14, "y", bevel=0, angle=180))
+    parts.append(lathe([(0, -0.74), (CORE, -0.74), (CORE, 0.50)], core, 18, "y", bevel=0, angle=180))
 
     def glass(s):
         """Thick pressed glass: cool, light at the rims, a soft reflection that runs round."""
@@ -353,9 +377,9 @@ def honey_drops():
 
     parts.append(lathe([(0, -0.84), (0.52, -0.84), (0.60, -0.82), (0.625, -0.775), (0.615, -0.725), (0.42, -0.70)], glass, 20, "y", bevel=0, angle=35))
     parts.append(lathe([(0.44, 0.47), (0.615, 0.475), (0.625, 0.52), (0.595, 0.60), (0.52, 0.685), (0.475, 0.74), (0.475, 0.83)], glass, 20, "y", bevel=0, angle=35))
-    rib = lambda s: lay(np.broadcast_to(GLASS, s.p.shape), hexa("f2fbfd"), 0.9 * (1 - step(np.abs(s.x + 0.006), 0.010, 0.014)))
-    for g in (-100, -148, 100, 148):
-        parts += put(b.bar((0.060, 1.24, 0.11), rib, 0.016), tuple(spot(g, 0.572, -0.125)), (0, g, 0))
+    rib = lambda s: lay(np.broadcast_to(GLASS, s.p.shape), hexa("f2fbfd"), 0.9 * (1 - step(np.abs(s.x + 0.012), 0.014, 0.018)))
+    for g in (-61.5, 61.5):  # flat bands of glass, the label is glued to them
+        parts += put(b.bar((0.095, 1.24, 0.10), rib, 0.016), tuple(spot(g, 0.570, -0.125)), (0, g, 0))
 
     rub = lambda s: lay(tones(np.broadcast_to(ORANGE, s.p.shape), s, 51, 1.10, 0.78), ORANGE * 0.45, 0.8 * (1 - step(s.nook, 0, 0.02)))
     parts.append(lathe([(0.44, 0.815), (0.540, 0.815), (0.560, 0.845), (0.540, 0.880), (0.44, 0.880)], rub, 20, "y", bevel=0, angle=60))
@@ -405,7 +429,7 @@ def honey_drops():
     ball = spot(side, 0.792, -0.50)
     parts.append(tube([spot(side - 3, 0.50, 0.765), spot(side - 2, 0.585, 0.70), spot(side - 1, 0.655, 0.57), spot(side, 0.668, 0.40), spot(side, 0.715, 0.0), ball + (0, 0.215, 0)], 0.021, twine, 5))
     parts += put(lathe([(0.030, -0.02), (0.052, 0.0), (0.050, 0.03), (0.024, 0.05)], twine, 8, "y", bevel=0, angle=70), tuple(ball + (0, 0.165, 0)))
-    parts.append(hang(drop_form(0.172), honey(0.17, 99), 12, tuple(ball), (0, 0, 0)))
+    parts.append(hang(drop_form(0.172), honey(0.17, 99, glass=False), 12, tuple(ball), (0, 0, 0)))
     return parts, glow, {"grip": (0, -0.84, 0), "ground": {"turn": [0, 0, 0], "sink": 0.0, "note": "stands"}}
 
 
@@ -428,19 +452,47 @@ def cake(a0, a1, lobe, paint, per=3, extra=()):
             q = r * (1 + out * w)
             v.append((math.cos(math.radians(g)) * q, math.sin(math.radians(g)) * q, z))
     k = len(CAKE)
-    f = [(i * k + j, i * k + k + j, i * k + k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k - 1)] + [tuple(range(k)), tuple(n * k + j for j in range(k))[::-1]]
+    f = [(i * k + j, i * k + k + j, i * k + k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k - 1)]
 
     def spot(p, nn, a):
         x, y, z = p.T
         r = np.hypot(x, y)
         g = np.degrees(np.arctan2(y, x))
         g = (g - a0 + 20) % 360 + a0 - 20
-        along = (-nn[:, 0] * y + nn[:, 1] * x) / np.maximum(r, 1e-9)
-        cut = (np.abs(along) > 0.75) & ((np.abs(g - a0) < 2.5) | (np.abs(g - a1) < 2.5) | (r < 0.08))
-        u = np.where(np.abs(g - a0) < np.abs(g - a1), np.cos(np.radians(g - a0)), np.cos(np.radians(g - a1))) * r
-        return SimpleNamespace(x=x, y=y, z=z, r=r, g=g, cut=cut, u=u, wave=(g - a0) / lobe, fore=nn[:, 2], edge=np.full(len(x), 9.0), nook=np.full(len(x), 9.0))
+        return SimpleNamespace(x=x, y=y, z=z, r=r, g=g, wave=(g - a0) / lobe, fore=nn[:, 2], edge=np.full(len(x), 9.0), nook=np.full(len(x), 9.0))
 
-    return solid(v, outward(v, f), spot, paint, angle=33)
+    return [solid(v, outward([*v], f + [tuple(range(k)), tuple(n * k + j for j in range(k))[::-1]])[: len(f)], spot, paint, angle=33), cheek(a0, -1), cheek(a1, 1)]
+
+
+def cheek(angle, way):
+    """Cut face: one plane in upright strips, with its own paint and without baked shade; way = to which side it looks."""
+    a = math.radians(angle)
+    along, out = A((math.cos(a), math.sin(a), 0)), A((-math.sin(a), math.cos(a), 0)) * way
+    rim = [(r * (1 - 0.052 * w), z) for (r, z), w in zip(CAKE, LOBES)]  # a cut always goes through a valley
+    low, high = rim[:4], rim[:2:-1]
+    us = sorted({0.0, 0.2, 0.4, 0.6, *(q[0] for q in low), *(q[0] for q in high)})
+    at = lambda row, u: float(np.interp(u, [q[0] for q in row], [q[1] for q in row]))
+    v = [along * u + A((0, 0, at(row, u))) for u in us for row in (low, high)]
+    f = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(us) - 1)]
+    if np.cross(v[2] - v[0], v[3] - v[0]) @ out < 0:
+        f = [q[::-1] for q in f]
+
+    def paint(s):
+        lid = np.interp(s.u, [q[0] for q in high], [q[1] for q in high])
+        foot = np.interp(s.u, [q[0] for q in low], [q[1] for q in low])
+        deep = np.minimum(np.minimum(s.z - foot, lid - s.z), rim[3][0] - s.u)
+        c = np.broadcast_to(hexa("e3bd7c"), s.p.shape).copy()
+        c = lay(c, hexa("b47c40"), 1 - step(deep, 0.020, 0.030))
+        d, _, who = h.cells(np.stack([s.u, s.z, s.u * 0], axis=1) + (way * 3, 0, 0.5), 7, 84)
+        paste = np.broadcast_to(A(FILL, float), s.p.shape).copy()
+        paste = lay(paste, hexa("6a4657"), 0.8 * (who > 0.55) * (1 - step(d, 0.24, 0.32)))
+        far = np.hypot(s.u / YOLK[0], (s.z - YOLK[2]) / YOLK[1])
+        paste = lay(paste, hexa("8b74c8"), 0.75 * (1 - step(far, 1.0, 1.75)))
+        return lay(c, paste, step(deep, 0.074, 0.086))
+
+    p = solid(v, f, lambda p, nn, aa: SimpleNamespace(u=p @ along, z=p[:, 2], edge=np.full(len(p), 9.0), nook=np.full(len(p), 9.0)), paint, angle=180)
+    p["lit"], p["fine"] = False, 1.7
+    return p
 
 
 def baked(seed):
@@ -450,29 +502,19 @@ def baked(seed):
         t = s.z + 0.03 * noise(s.p, 3, seed, 1)
         c = lay(c, hexa("c8934f"), step(t, 0.02, 0.06))
         valley = np.abs((s.wave + 0.5) % 1 - 0.5)
-        c = lay(c, hexa("8a5826"), 0.75 * (1 - step(valley, 0.06, 0.11)) * (s.r > 0.9) * (np.abs(s.fore) < 0.8))
+        c = lay(c, hexa("dcb06a"), step(np.abs(s.z), 0.13, 0.17))  # pale towards both edges
+        c = lay(c, hexa("9a6530"), 0.6 * (1 - step(valley, 0.05, 0.10)) * (s.r > 0.9) * (np.abs(s.fore) < 0.8))
         top = s.fore > 0.25
         c = lay(c, TOP, top * 1.0)
         c = lay(c, hexa("efd093"), top * 0.75 * step(0.8 * s.n[:, 2] + 0.5 * noise(s.p, 2.2, seed + 1, 1), 0.28, 0.34) * (s.r < 0.77))
         c = lay(c, hexa("c48c48"), 0.9 * top * (1 - step(np.abs(s.r - 0.765), 0.018, 0.030)))  # the groove
         c = lay(c, hexa("b97f3e"), 0.55 * top * step(noise(s.p, 3.6, seed + 2, 2), 0.28, 0.33) * (s.r < 0.74))  # a few toasted places
         low = s.fore < -0.5
-        c = lay(c, hexa("8f5c2b"), low * 1.0)
-        c = lay(c, hexa("6f431d"), low * 0.8 * (1 - step(np.abs(s.r - 0.60), 0.018, 0.026)))  # print of the baking ring
-        c = lay(c, hexa("a87236"), low * 0.8 * step(noise(s.p, 3.0, seed + 5, 1), 0.1, 0.16))
-        c = tones(c, s, seed + 3, 1.05, 0.86)
-        # cut: crust, dark paste, shine round the core
-        lid = np.interp(s.u, (0, 0.775, 0.815, 0.925, 0.985, 1.0), (0.235, 0.225, 0.285, 0.265, 0.17, 0.0))
-        deep = np.minimum(np.minimum(s.z + 0.30, lid - s.z), 0.985 - s.u)
-        inner = np.broadcast_to(hexa("e3bd7c"), s.p.shape).copy()
-        inner = lay(inner, hexa("b47c40"), 1 - step(deep, 0.022, 0.030))
-        d, gap, who = h.cells(s.p, 13, seed + 4)
-        paste = np.broadcast_to(A(FILL, float), s.p.shape).copy()
-        paste = lay(paste, hexa("6a4657"), 0.8 * (who > 0.62) * (1 - step(d, 0.26, 0.34)))
-        far = np.hypot(np.maximum(s.u, 0) / YOLK[0], (s.z - YOLK[2]) / YOLK[1])
-        paste = lay(paste, hexa("8b74c8"), 0.75 * (1 - step(far, 1.0, 1.75)))
-        inner = lay(inner, paste, step(deep, 0.076, 0.086))
-        return np.where(s.cut[:, None], inner, c)
+        c = lay(c, hexa("b98246"), low * 1.0)
+        c = lay(c, hexa("a87038"), low * 0.8 * step(noise(s.p, 2.6, seed + 5, 1), 0.06, 0.12))
+        c = lay(c, hexa("e2ba78"), low * step(s.r, 0.735, 0.75))  # pale baked rim
+        c = lay(c, hexa("8a5a28"), low * 0.9 * (1 - step(np.abs(s.r - 0.735), 0.016, 0.026)))
+        return tones(c, s, seed + 3, 1.05, 0.86)
 
     return paint
 
@@ -499,15 +541,19 @@ def core(angle, way, lift=0.018, tip=0.0):
 def moon_cake():
     parts, glow = [], []
     lean = lambda p: put(p, (0, 0.32, -0.02), (-BACK, 0, 0))
-    moon = [{**cake(66, 376, 310 / 17, baked(61)), "fine": 1.15}]
+    moon = cake(66, 376, 310 / 17, baked(61))
+    moon[0]["fine"] = 1.15
 
     def crater(s):
         c = tones(np.broadcast_to(TOP, s.p.shape), s, 67, 1.08, 0.84)
         c = lay(c, hexa("a86f35"), 1 - step(s.r / s.r.max(), 0.66, 0.70))
         return lay(c, hexa("8d5826"), 0.8 * (1 - step(np.hypot(s.x + 0.12 * s.r.max(), s.y - 0.25 * s.r.max()) / s.r.max(), 0.36, 0.42)) * (s.r.max() > 0.12))
 
-    for x, y, r in ((-0.35, -0.09, 0.205), (-0.12, 0.43, 0.145), (-0.50, 0.34, 0.085), (-0.34, -0.50, 0.095), (0.44, -0.13, 0.095), (-0.64, 0.10, 0.065)):
+    for x, y, r in ((-0.35, -0.09, 0.205), (-0.44, 0.40, 0.140), (-0.64, -0.25, 0.060), (-0.34, -0.50, 0.095), (0.44, -0.13, 0.095), (-0.64, 0.10, 0.065)):
         moon.append(put(lathe([(r * 1.22, -0.02), (r * 1.12, 0.030), (r * 0.94, 0.052), (r * 0.78, 0.030), (r * 0.66, 0.010), (0, 0.006)], crater, 14 if r > 0.12 else 11, "z", bevel=0, angle=45), (x, y, 0.232))[0])
+    for x, y, r in ((-0.36, 0.22, 0.19), (-0.02, 0.50, 0.115), (0.10, -0.27, 0.10)):  # the underside, seen from behind by whoever holds it
+        dish = lathe([(r * 1.20, -0.02), (r * 1.02, 0.036), (r * 0.72, 0.010), (0, 0.006)], crater, 13 if r > 0.12 else 10, "z", bevel=0, angle=45)
+        moon += put(dish, (x, y, -0.298), (0, 180, 0))
     parts += lean(moon)
     glow += lean([core(66, -1), core(16, 1)])
 
@@ -520,7 +566,7 @@ def moon_cake():
         c = lay(c, hexa("8f8b80"), 0.8 * (s.fore < -0.8) * np.maximum(line(s.r - 0.95, 0.018), line(s.r - 0.30, 0.018)))
         return lay(c, A((0.97, 0.96, 0.93)), 0.8 * (1 - step(s.edge, 0.010, 0.016)))
 
-    parts.append(lathe([(0, -0.84), (1.07, -0.84), (1.13, -0.81), (1.145, -0.76), (1.145, -0.33), (1.19, -0.31), (1.215, -0.265), (1.19, -0.215), (1.13, -0.215), (1.10, -0.26), (1.09, -0.46)], sheet_metal, 26, "y", bevel=0, angle=40))
+    parts.append(lathe([(0, -0.84), (1.07, -0.84), (1.13, -0.81), (1.145, -0.76), (1.145, -0.33), (1.19, -0.31), (1.215, -0.265), (1.19, -0.215), (1.13, -0.215), (1.10, -0.26), (1.09, -0.46)], sheet_metal, 24, "y", bevel=0, angle=40))
 
     # pleated baking paper: points all round, lower where the slice lies on it
     slice_at, slice_half = 27, 31  # degrees from the front to its left
@@ -559,8 +605,9 @@ def moon_cake():
     parts.append(napkin)
 
     small = 0.80
-    piece = [{**cake(-24, 24, 16, baked(83)), "fine": 1.9}]
-    lit = [core(24, 1, tip=2.25), core(-24, -1, tip=2.25)]  # both halves meet at the tip
+    piece = cake(-24, 24, 16, baked(83))
+    piece[0]["fine"] = 1.4
+    lit = [core(24, 1, 0.010, 2.25), core(-24, -1, 0.010, 2.25)]  # both halves meet at the tip
     # tip outwards over the rim, a little turned, so that a player in front sees a whole cut
     yaw = slice_at + 22
     lay_ = turn((0, yaw, 0)) @ turn((0, 90, 0)) @ turn((-90, 0, 0))  # top up, tip along the yaw
@@ -575,6 +622,12 @@ MAKE = {"speedy_snack": scent_bar, "star_candy": honey_drops, "moon_cake": moon_
 
 
 # Build ------------------------------------------------------------------------------------------------------------------------
+
+
+def game_turn(degrees):
+    """CFrame.Angles(x, y, z) as a matrix: first about z, then y, then x."""
+    x, y, z = degrees
+    return turn((x, 0, 0)) @ turn((0, y, 0)) @ turn((0, 0, z))
 
 
 def build(name, folder, form):
@@ -597,7 +650,7 @@ def build(name, folder, form):
     low, high = v.min(axis=0), v.max(axis=0)
     show = lambda q: [round(float(x), 3) + 0.0 for x in q]
     extra = len(g["f"]) if glow else 0
-    info = {"name": TITLE[name], "triangles": len(all_["f"]), "glow_triangles": extra, "size": show((high - low)[[0, 2, 1]]), "axes": "Roblox: up +Y, front -Z, origin = middle of the piece", "grip": show(m.TURN @ b.place(name, info_["grip"])), "ground": {**info_["ground"], "height": round(float(-low[2]), 3)}}
+    info = {"name": TITLE[name], "triangles": len(all_["f"]), "glow_triangles": extra, "size": show((high - low)[[0, 2, 1]]), "axes": "Roblox: up +Y, front -Z, origin = middle of the piece", "grip": show(m.TURN @ b.place(name, info_["grip"])), "ground": {"turn": info_["ground"]["turn"], "height": round(float(-(v @ m.TURN.T @ game_turn(info_["ground"]["turn"]).T)[:, 1].min()) - info_["ground"]["sink"], 3), "note": info_["ground"]["note"]}}
     if form:
         (folder / f"{name}.json").write_text(json.dumps(m.to_json(name, all_, rig, info), separators=(",", ":")))
     else:
@@ -689,7 +742,7 @@ def looks(folder, name, form, only):
     lean = Euler((math.radians(LEAN[name][0]), -math.radians(LEAN[name][1]), 0)).to_matrix().to_4x4()
     o = (0, 0, 0)
     want = lambda what: not only or what in only
-    floor_z = -info["ground"]["height"] - (0.03 if name == "speedy_snack" else 0)
+    floor_z = -info["size"][1] / 2 - (0.03 if name == "speedy_snack" else 0)
     yaw, pitch = HERO[name]
     if want("black"):
         k.reset()
@@ -751,12 +804,12 @@ def hand(folder, name, out):
             at = Matrix.Translation(fist + Vector((0, -0.05, 0.30))) @ Euler((0, 0, math.radians(-14))).to_matrix().to_4x4() @ Matrix.Translation(-Vector(grip))
         stand(folder, name, kind, at)
         t = data["ground"]["turn"]
-        rot = Euler((math.radians(t[0]), -math.radians(t[2]), math.radians(18))).to_matrix().to_4x4()
-        stand(folder, name, kind, Matrix.Translation((1.2, -3.0, data["ground"]["height"] - data["ground"]["sink"])) @ rot)
+        rot = Matrix.Rotation(math.radians(20), 4, "Z") @ Matrix((m.TURN.T @ game_turn(t) @ m.TURN).tolist()).to_4x4()
+        stand(folder, name, kind, Matrix.Translation((1.2, -3.0, data["ground"]["height"])) @ rot)
         path = lambda n, kind=kind: out / f"hand_{kind}_{n}.png"
         mid = tuple(fist + Vector((0, 0, 0.45)))
         if kind == "done":
-            shoot(scene, camera, floor, [("figure", (0, -0.9, 2.5), 2.9, -25, 10), ("near", mid, 1.15, -28, 12), ("side", mid, 1.15, -95, 8), ("player", mid, 1.5, 212, 30)], 560, path, False)
+            shoot(scene, camera, floor, [("figure", (0, -0.9, 2.5), 2.9, -25, 10), ("near", mid, 1.15, -28, 12), ("side", mid, 1.15, -95, 8), ("player", mid, 1.5, 212, 30), ("bait", (1.2, -3.0, 0.3), 1.05, 20, 24), ("bait_low", (1.2, -3.0, 0.3), 1.05, 75, 6)], 560, path, False)
         else:
             shoot(scene, camera, floor, [("near", mid, 1.15, -28, 12)], 560, path, False)
         # as the player sees the bait from 15 studs: field of view 70 degrees over 1080 lines
@@ -784,7 +837,7 @@ def row(folder):
         for x, name in zip((-1.35, 0.0, 1.45), IDS):
             info = json.loads((folder / name / f"{name}.json").read_text())["info"]
             lean = Matrix.Rotation(math.radians(-LEAN[name][1] * 0.6), 4, "Y") @ Matrix.Rotation(math.radians(18), 4, "Z")
-            stand(folder, name, kind, Matrix.Translation((x, 0, info["ground"]["height"] + (0.0 if name != "speedy_snack" else 0.0))) @ (lean if name == "speedy_snack" else Matrix.Rotation(math.radians(20 if name == "star_candy" else 14), 4, "Z")))
+            stand(folder, name, kind, Matrix.Translation((x, 0, info["size"][1] / 2)) @ (lean if name == "speedy_snack" else Matrix.Rotation(math.radians(20 if name == "star_candy" else 14), 4, "Z")))
         camera.data.lens = 85
         away = Vector((0, -math.cos(0.22), math.sin(0.22)))
         camera.location = Vector((0.08, 0, 0.62)) + away * 10.2
@@ -811,7 +864,7 @@ def sheets(folder, names):
             ("Vier Seiten", [pic("done_front", "vorn"), pic("done_left", "links"), pic("done_back", "hinten"), pic("done_right", "rechts")]),
             ("Schräg, oben, unten", [pic("done_slant", "andere Seite"), pic("done_behind", "hinten schräg"), pic("done_top", "oben"), pic("done_below", "unten")]),
             ("Nah", [pic(f"close_{key}", text) for key, text in zip(keys, close)]),
-            ("In der Hand und als Köder (Figur 5 Studs)", [pic("hand_done_figure", "ganz"), pic("hand_done_near", "nah"), pic("hand_done_side", "Seite"), pic("hand_done_player", "Blick des Spielers")]),
+            ("In der Hand und als Köder (Figur 5 Studs)", [pic("hand_done_figure", "ganz"), pic("hand_done_near", "nah"), pic("hand_done_player", "Blick des Spielers"), pic("hand_done_bait", "Köder, vom Spieler aus"), pic("hand_done_bait_low", "Köder, tief von der Seite")]),
             ("Aus 15 Studs, wie im Spiel (1080 Zeilen, Ausschnitt), dann Nacht und Graustufen", [pic("far", "15 Studs", [0.36, 0.24, 0.64, 0.74]), pic("night_hero", "Nacht"), pic("night_behind", "Nacht, hinten"), pic("hand_night_near", "Nacht, Hand"), pic("grey_hero", "grau")]),
         ]
         plan = folder / name / "sheet.json"

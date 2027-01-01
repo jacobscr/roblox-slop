@@ -1,0 +1,36 @@
+{
+ "name": "Honey Drops",
+ "triangles": 2516,
+ "glow_triangles": 469,
+ "size": [
+  0.946,
+  1.245,
+  0.765
+ ],
+ "axes": "Roblox: up +Y, front -Z, origin = middle of the piece",
+ "grip": [
+  0.069,
+  -0.622,
+  0.023
+ ],
+ "ground": {
+  "turn": [
+   0,
+   0,
+   0
+  ],
+  "height": 0.622,
+  "note": "stands"
+ },
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -1,9 +1,20 @@
-"""blender -b --factory-startup --python tools/model/hero_pack_high.py -- OUT_DIR [3|4|5 ..] [--form] [--draft] [--pictures] [--few] [--row LOW_DIR]
+"""blender -b --factory-startup --python tools/model/hero_pack_high.py -- OUT_DIR [3|4|5 ..] [--form] [--draft] [--count] [--check] [--few | --pictures | --only-pictures]
+... -- OUT_DIR --row LOW_DIR        (all six tiers in one picture, LOW_DIR = output of hero_pack.py)
 python tools/model/hero_pack_high.py OUT_DIR --sheet [3|4|5 ..]        (puts the pictures together, needs PIL instead of Blender)
 
 The upper backpacks as hero pieces (docs/stil/heldenstuecke.md): "Porthole Pack", "Carousel Pack", "Biosphere Pack".
 Templates: docs/konzept-art/pack_N.png. Axes, seat, straps, cloth and files as in hero_pack.py (tiers 0 to 2), which this file builds upon.
-NOTES
+No window has a pane (the game takes one opaque mesh): what shows the glass are thick rims, pale strips where the light breaks, and painted back walls.
+
+Differing from the drawings on purpose:
+  all  nothing wider than 0.98 to each side (drawn: up to 1.25), nothing below the hips; straps as on tiers 0 to 2; light painted onto what stands around the buds
+  3    narrower; a ventilator like on a ship and a few leaves that grew through the seal, so that it is neither washing machine nor eye; the tanks hang under the shoulders of the shell; the window is a door with hinge and latch; gauge on the roof shows how full the pack is; grow lamp
+       in the roof of the window; free moss for the last caught animal; warning stripes instead of three orange blocks, which looked like teeth under an eye
+  4    smaller wheel, set higher, on a station with platform, railing and warning stripes; the motor drives the toothed ring with a pinion; narrow dark back plate
+       and dark legs, so that the white wheel stands out; only three cabins are lit, the hub is not (at most three lights); each cabin grows something else; wind meter
+  5    side towers of different height; golden belts as on the other tools of tier 5; the loading arm is a crane above the small tower instead of a folded arm at the
+       side, where it met the arms; fan, louvres and gauge instead of two lamps and two equal grilles beside the hatch (a face); lamps in the domes and round the moss,
+       their light is painted onto plants and back walls
 """
 import json
 import math
@@ -15,7 +26,7 @@ sys.path.append(str(Path(__file__).parent))
 import hero_pack as pk
 
 NAMES = {3: "Porthole Pack", 4: "Carousel Pack", 5: "Biosphere Pack"}
-ORIGIN, ARGS, SHEET = pk.ORIGIN, pk.ARGS, pk.SHEET
+ORIGIN, ARGS, SHEET, TAU = pk.ORIGIN, pk.ARGS, pk.SHEET, math.tau
 
 if not SHEET:
     import numpy as np
@@ -25,7 +36,7 @@ if not SHEET:
     A, unit, hexa, lay, step, noise, line = pk.A, pk.unit, pk.hexa, pk.lay, pk.step, pk.noise, pk.line
     put, flat, on, lathe, block, solid, smooth, finer = pk.put, pk.flat, pk.on, pk.lathe, pk.block, pk.solid, pk.smooth, pk.finer
     pipe, ribbon, webbing, canvas, fit, buckle, body_path, mirror = pk.pipe, pk.ribbon, pk.webbing, pk.canvas, pk.fit, pk.buckle, pk.body_path, pk.mirror
-    TAU, AXES = math.tau, pk.AXES
+    AXES = pk.AXES
     WHITE, DARK, ORANGE, TIN = pk.WHITE, pk.DARK, pk.ORANGE, pk.TIN
     GOLD, GLASS, MOSS, LEAF, LIGHT = hexa("cc9a3e"), hexa("a9d3dc"), hexa("6f8f4e"), hexa("4f7a46"), A((0.80, 1.0, 0.58))
     at_angle = lambda g, r: (math.cos(math.radians(g)) * r, math.sin(math.radians(g)) * r)
@@ -225,11 +236,11 @@ def pane(seed=0, low=0.0, high=1.0, deep=0.55):
 
 
 def glassy(s):
-    """Thick rim of glass: pale, darker in the middle of its bend, white on the crest."""
-    c = np.broadcast_to(A(GLASS), s.p.shape) * (1 + 0.03 * noise(s.p, 3, 9))[:, None]
-    c = lay(c, c * 0.72, 0.6 * step(-s.n[:, 2], 0.0, 0.9))
-    c = lay(c, (0.95, 0.99, 1.0), 0.7 * step(s.n[:, 2], 0.35, 0.95))
-    return lay(c, (0.97, 1.0, 1.0), 0.8 * (1 - step(s.edge, 0.004, 0.014)))
+    """Thick rim of glass: deep blue green, the light breaks in a thin line above on the left."""
+    c = A(GLASS) * (0.40, 0.47, 0.50) * (1 + 0.04 * noise(s.p, 3, 9))[:, None]
+    c = lay(c, c * 1.45, 0.7 * step(s.n[:, 2], 0.2, 0.95))
+    far = np.minimum(np.abs(s.g - 132) - 24, 999) * (np.abs(s.g - 132) < np.abs(s.g - 170)) + np.where(np.abs(s.g - 132) < np.abs(s.g - 170), 0, np.abs(s.g - 170) - 5)
+    return lay(c, (0.93, 0.98, 1.0), 0.9 * (1 - step(far, -2, 1)) * line(s.r - 0.526, 0.009))
 
 
 def gleam(row, g0, g1, steps=1):
@@ -240,7 +251,26 @@ def gleam(row, g0, g1, steps=1):
     e = k * n
     f = [(i * k + j, i * k + k + j, i * k + k + j + 1, i * k + j + 1) for i in range(n - 1) for j in range(steps)]
     f = [q[::-1] if flip else q for q, flip in [(q, False) for q in f]] + [tuple(e + i for i in q[::-1]) for q in f]
-    return solid(v, f, lambda p, n_, a: SimpleNamespace(d=p[:, 1], edge=np.full(len(p), 9.0), nook=np.full(len(p), 9.0)), lambda s: lay(np.broadcast_to(A(GLASS) * 1.06, s.p.shape), (0.97, 1.0, 1.0), 0.6 + 0.4 * np.sin(s.d * 14)), angle=70)
+    return solid(v, f, lambda p, n_, a: SimpleNamespace(d=p[:, 1], edge=np.full(len(p), 9.0), nook=np.full(len(p), 9.0)), lambda s: lay(np.broadcast_to(A(GLASS) * 0.98, s.p.shape), (0.90, 0.97, 1.0), 0.45 + 0.4 * np.sin(s.d * 9)), angle=70)
+
+
+def from_within(parts, low, high, amount=1.0):
+    """Light that wells up from the moss: bright green below, deep and dark above. No contact shade, it would put the light out again."""
+
+    def wrap(p):
+        old = p["paint"]
+
+        def paint(s):
+            c = old(s)
+            y = (s.p @ AXES.T + A(ORIGIN))[:, 1]
+            t = np.clip((y - low) / (high - low), 0, 1)
+            shine = amount * np.exp(-((t / 0.36) ** 1.6))
+            c = c * (1 - 0.45 * amount * step(t, 0.25, 0.95))[:, None]
+            return lay(c, np.minimum(c * (1.35, 1.55, 1.1) + (0.15, 0.25, 0.06), 1), 0.9 * shine)
+
+        return {**p, "paint": paint, "lit": False}
+
+    return [wrap(p) for p in flat(parts)]
 
 
 def lit_by(parts, lamps, reach, amount=0.7, tint=(0.78, 1.0, 0.52)):
@@ -381,7 +411,7 @@ def porthole():
     half = [(0.44, -0.86), (0.70, -0.60), (0.705, 0.27), (0.885, 0.45), (0.83, 0.68), (0.45, 0.98)]
     q = half + [(-x, y) for x, y in half[::-1]]
     front, back = b.inset(q, 0.075), b.inset(q, 0.05)
-    lines = [seam(lambda s: s.z - 0.40, lambda s: np.abs(s.fore) < 0.5), seam(lambda s: np.abs(s.x) - 0.20, lambda s: (s.y > 0.2) & (s.fore < 0.5)), rivets([(0.66, 0.66), (0.76, 0.46), (-0.66, 0.66), (-0.76, 0.46), (0.36, 0.84), (-0.36, 0.84), (0.50, -0.66), (-0.50, -0.66)])]
+    lines = [seam(lambda s: s.z - 0.40, lambda s: np.abs(s.fore) < 0.5), seam(lambda s: np.abs(s.x) - 0.20, lambda s: (s.y > 0.2) & (s.fore < 0.5)), rivets([(0.66, 0.66), (0.76, 0.46), (-0.66, 0.66), (-0.76, 0.46), (0.36, 0.84), (-0.36, 0.84), (0.50, -0.66), (-0.50, -0.66)]), lambda s, c: lay(c, dark(104)(s), 1.0 * (s.fore > 0.8) * (np.hypot(s.x - C[0], s.y - C[1]) < 0.655))]
     out = finer(loft([(0.10, back), (0.15, q), (0.70, q), (0.79, front)], white(101, *lines), hole=circle(R + 0.02, 24, *C)), 1.1)
     rib = [(x * 1.03 + (0.008 if x > 0 else -0.008), y * 1.028) for x, y in q]
     out.append(loft([(0.565, q), (0.57, rib), (0.63, rib), (0.635, q)], dark(103), False, False))
@@ -416,10 +446,11 @@ def porthole():
     for x, y, z, r, k in ((-0.20, ys + 0.045, 0.70, 0.075, 1), (-0.09, ys + 0.02, 0.76, 0.045, 2), (0.42, ys + 0.03, 0.74, 0.05, 3)):  # stones
         garden.append(lathe([(r, -0.03), (r * 0.9, r * 0.35), (r * 0.5, r * 0.62), (0, r * 0.66)], lambda s: lay(A((0.56, 0.57, 0.55)) * (1 + 0.1 * noise(s.p, 12, 3))[:, None], MOSS, 0.5 * step(noise(s.p, 9, 4), 0.1, 0.5)), 7, "y", bevel=0, at=(x, y, z), angle=40))
     # lamp under the roof of the bowl
-    arc = [(*(C + A(at_angle(g, R - 0.10))), 0.56) for g in np.linspace(60, 120, 6)]
-    down = [unit(A((-math.cos(math.radians(g)), -math.sin(math.radians(g)), 0.9))) for g in np.linspace(60, 120, 6)]
-    housing = ribbon([A(p) - A(d) * 0.05 for p, d in zip(arc, down)], down, 0.15, 0.08, dark(121))
-    lamp = ribbon([A(p) + A(d) * 0.03 for p, d in zip(arc, down)][0:6], down, 0.085, 0.016, None)
+    angles = np.linspace(58, 122, 8)
+    arc = [(*(C + A(at_angle(g, R - 0.022))), 0.70) for g in angles]
+    down = [unit(A((-math.cos(math.radians(g)), -math.sin(math.radians(g)), 0.25))) for g in angles]
+    housing = ribbon([A(p) - A(d) * 0.02 for p, d in zip(arc, down)], down, 0.085, 0.03, dark(121))
+    lamp = ribbon([A(p) + A(d) * 0.008 for p, d in zip(arc, down)], down, 0.035, 0.008, None)
     lamp["c"] = np.broadcast_to(A((0.90, 1.0, 0.76)), lamp["v"].shape).copy()
     glow.append(lamp)
     roof = [(*(C + A((0, R - 0.08))), 0.6), (-0.2, C[1] + R - 0.14, 0.6), (0.2, C[1] + R - 0.14, 0.6)]
@@ -433,12 +464,11 @@ def porthole():
     hatch = [lathe([(0.60, 0.74), (0.685, 0.74), (0.685, 0.875), (0.648, 0.915), (0.64, 0.90), (0.565, 0.90), (0.55, 0.88), (0.55, 0.74)], frame, 32, bevel=0, at=(*C, 0), angle=35)]
     hatch += bolts(10, 0.602, 0.028, white(127), 0.895, C, 0.314, 0.032)
 
-    def gleam(v):  # the glass is thicker where the light breaks: a crescent above on the left
-        r, g = np.hypot(v[:, 0], v[:, 1]), np.degrees(np.arctan2(v[:, 1], v[:, 0])) % 360
-        k = 1 - 0.17 * np.exp(-(((g - 138) / 30) ** 2)) * (r < 0.50)
-        return v * np.column_stack([k, k, np.ones(len(v))])
-
-    hatch.append(lathe([(0.55, 0.87), (0.54, 0.95), (0.505, 1.02), (0.462, 1.05), (0.455, 1.035), (0.495, 0.98), (0.525, 0.87)], glassy, 32, bevel=0, at=(*C, 0), angle=60, bend=gleam))
+    hatch.append(lathe([(0.55, 0.87), (0.545, 0.94), (0.525, 0.985), (0.502, 1.0), (0.495, 0.985), (0.52, 0.94), (0.53, 0.87)], glassy, 36, bevel=0, at=(*C, 0), angle=60))
+    for i, (g, turn_, long, wide) in enumerate(((228, -34, 0.40, 0.062), (238, 6, 0.33, 0.055), (219, -62, 0.30, 0.045), (246, 40, 0.24, 0.042))):  # leaves that found the gap of the seal
+        foot, way = A((*(C + A(at_angle(g, 0.528))), 0.94)), A((*at_angle(g + turn_, 1.0), 0))
+        pts = [foot + way * long * q + A((0, 0, 1)) * (0.12 * math.sin(min(q * 2.3, 2.0)) * (1 - 0.35 * q)) + A((0, 1, 0)) * 0.10 * q * q for q in np.linspace(0, 1, 6)]
+        hatch.append(leaf(pts, [wide * k for k in (0.35, 0.9, 1.0, 0.75)], (0, 0, 1), leafy(117), i + 2))
     hx, hz = -0.72, 0.83
     for y in (-0.17, 0.27):  # two knuckles
         hatch.append(block((0.15, 0.13, 0.07), orange(129), 0.015, (hx + 0.06, y, hz)))
@@ -448,7 +478,7 @@ def porthole():
     out += on("hatch", hatch)
     lx = 0.72
     out.append(block((0.13, 0.26, 0.12), dark(133), 0.025, (lx - 0.005, 0.05, 0.79)))
-    latch = [block((0.17, 0.10, 0.045), orange(135), 0.014, (-0.055, 0, 0.03)), lathe([(0.04, 0), (0.04, 0.06), (0.03, 0.07), (0, 0.07)], white(137), 8, bevel=0)]
+    latch = [block((0.20, 0.075, 0.04), white(135, lambda s, c: lay(c, ORANGE, 1.0 * (s.x < -0.055))), 0.012, (-0.06, 0, 0.10)), lathe([(0.046, 0), (0.046, 0.123), (0.036, 0.133), (0, 0.133)], dark(137), 10, bevel=0, angle=35)]
     out += on("latch", put(latch, (lx, 0.05, 0.855)))
 
     # air tanks under the shoulders
@@ -462,6 +492,13 @@ def porthole():
             out.append(block((0.12, 0.07, 0.10), dark(141), 0.01, (at[0] - 0.13 * s, y, at[2])))
         out.append(lathe([(0.05, 0.26), (0.06, 0.27), (0.06, 0.325), (0.035, 0.335), (0.035, 0.42)], dark(143, lambda q, c: lay(c, ORANGE, (q.r > 0.045) * 1.0)), 8, "y", bevel=0, at=at, angle=35))
 
+    # ventilator like on a ship: fresh air for the garden
+    vx, vz, look = -0.57, 0.45, unit(A((-0.62, 0.10, 0.78)))
+    out.append(lathe([(0.135, 0.80), (0.135, 0.915), (0.115, 0.935), (0.085, 0.935)], dark(144), 12, "y", bevel=0, at=(vx, 0, vz), angle=35))
+    neck = smooth([(vx, 0.86, vz), (vx, 1.08, vz), (vx, 1.20, vz), *(A((vx, 1.245, vz)) + look * q + A((0, 0.055 * math.sin(q * 9), 0)) for q in (0.05, 0.13))], 2)
+    out.append(pipe(neck, np.interp(np.linspace(0, 1, len(neck)), (0, 0.5, 0.75, 1), (0.085, 0.087, 0.115, 0.145)), white(146), 12))
+    mouth = lambda s: np.where(((s.out < 0) | (s.r < 0.13))[:, None], orange(148)(s) * (0.45 + 0.55 * step(s.d, -0.10, 0.0))[:, None], white(146)(s))
+    out += fit(lathe([(0.140, -0.02), (0.168, 0.005), (0.172, 0.03), (0.150, 0.035), (0.11, -0.04), (0, -0.09)], mouth, 14, bevel=0, angle=35), neck[-1], look)
     # roof: gauge and antenna
     out.append(block((0.66, 0.13, 0.42), dark(145), 0.03, (0, 1.005, 0.44)))
     body, hand = gauge(0.125, 147)
@@ -492,7 +529,7 @@ def porthole():
              ("plants", "root", (0.05, ys + 0.05, 0.5), "upper half of the plants with the lit buds, sways (rz, rx up to 6)", {"turns": "z", "limit": [-4, 4]}),
              ("needle", "root", (-0.17, 1.12, 0.64), "hand of the gauge; fill of the pack: rz from 80 (empty) to -150 (full)", {"limit": [-150, 80], "hinge": "z"}),
              ("antenna_1", "root", (ax, 1.12, az), "antenna on its spring (rx, rz up to 12)"), ("antenna_2", "antenna_1", (ax + 0.02, 1.6, az + 0.02), "upper half of the antenna (rx, rz up to 15)")]
-    extra = {"spots": {"guest": {"at": [-0.06, ys + 0.10, 0.62], "radius": 0.17, "purpose": "free moss behind the window: here sits the last caught animal"}}, "swing": {"antenna_1": [8, 0, 5], "antenna_2": [12, 0, 7]}, "poses": {"rest": {}, "open": {"latch": [0, 0, 90], "hatch": [0, -80, 0]}}}
+    extra = {"spots": {"guest": {"at": [-0.06, ys + 0.10, 0.62], "radius": 0.17, "purpose": "free moss behind the window: here sits the last caught animal"}}, "swing": {"antenna_1": [6, 0, 6], "antenna_2": [9, 0, 9]}, "poses": {"rest": {"antenna_1": [0, 0, 0], "antenna_2": [0, 0, 0]}, "open": {"latch": [0, 0, 90], "hatch": [0, -80, 0]}}}
     return out, glow, bones, extra
 
 
@@ -501,7 +538,7 @@ def porthole():
 
 def carousel():
     """A big wheel for the back. What stays in mind: six glass cabins with gardens that stay upright while the wheel turns."""
-    C, R, ZP = A((0, 0.42)), 0.73, 0.955  # middle of the wheel, place of the cabins
+    C, R, ZP, K = A((0, 0.42)), 0.70, 0.99, 1.2  # middle of the wheel, place and size of the cabins
     teeth, pins = 30, 5
     out, glow = [], []
 
@@ -511,48 +548,47 @@ def carousel():
         at = A((*(C + A(at_angle(90 + 60 * i, R))), ZP))
         bone = f"pod_{i + 1}"
         belt = lambda s: np.where((s.r > 0.212)[:, None], orange(201 + i)(s), np.where((s.d < -0.125)[:, None], dark(203)(s), white(205 + i, grime=0.5)(s)))
-        cup = [lathe([(0, -0.15), (0.10, -0.15), (0.16, -0.118), (0.207, -0.024), (0.231, -0.022), (0.231, 0.022), (0.198, 0.024), (0.19, 0.005)], belt, 13, "y", bevel=0, angle=35)]
+        cup = [lathe([(0, -0.15), (0.10, -0.15), (0.16, -0.118), (0.207, -0.024), (0.231, -0.022), (0.231, 0.022), (0.198, 0.024), (0.19, 0.005)], belt, 12, "y", bevel=0, angle=35)]
         green = [mound(0.195, 0.05, 0.005, moss(211 + i), 10, seed=i)]
-        for g in (35, 125, 215, 305):
+        for g in (30, 150, 270):
             x, z = math.cos(math.radians(g)), math.sin(math.radians(g))
-            cup.append(pipe([(x * 0.208, 0.02, z * 0.208), (x * 0.188, 0.15, z * 0.188), (x * 0.055, 0.262, z * 0.055)], 0.0125, white(217), 4))
+            cup.append(pipe([(x * 0.204, 0.015, z * 0.204), (x * 0.186, 0.15, z * 0.186), (x * 0.05, 0.258, z * 0.05)], 0.02, white(217), 4))
         cup.append(lathe([(0.062, 0.245), (0.078, 0.26), (0.045, 0.30), (0, 0.312)], dark(219), 7, "y", bevel=0, angle=35))
-        cup.append(gleam([(0.198, 0.026), (0.182, 0.15), (0.055, 0.258)], 68, 84))
         inside = lambda q: A((q[0] * min(1, 0.165 / max(np.hypot(q[0], q[2]), 1e-6)), min(q[1], 0.215), q[2] * min(1, 0.165 / max(np.hypot(q[0], q[2]), 1e-6))))
         if i % 2 == 0:  # three cabins carry a light
-            green += tuft((0.03, 0.03, 0.0), 5, 0.20, 0.03, 31 + i, leafy(221), 0.6, None, 4, 0.03, clip=inside)
-            body, lit, lamp = blossom((-0.05, 0.03, 0.0), (0.0, 0.115, 0.075), 0.056, 223 + i, sides=8, bow=0.05)
+            green += tuft((0.02, 0.03, -0.01), 7, 0.27, 0.040, 31 + i, leafy(221), 0.55, None, 4, 0.03, clip=inside)
+            body, lit, lamp = blossom((-0.05, 0.03, 0.0), (0.0, 0.125, 0.075), 0.064, 223 + i, sides=8, bow=0.05)
             green += body
-            glow += on(bone, put(lit, at))
-            lights.append(at + lamp)
+            glow += on(bone, put(lit, at, size=K))
+            lights.append(at + lamp * K)
             green = [*green]
         elif i == 1:  # fern
-            green += tuft((0, 0.03, 0), 8, 0.25, 0.026, 41, leafy(225, hexa("6d8f4a"), 9), 0.75, None, 4, 0.02, clip=inside)
+            green += tuft((0, 0.03, 0), 11, 0.30, 0.036, 41, leafy(225, hexa("6d8f4a"), 9), 0.75, None, 4, 0.02, clip=inside)
         elif i == 3:  # barrel plant with ribs
             rib = lambda v: v * np.column_stack([1 + 0.10 * np.cos(np.arctan2(v[:, 1], v[:, 0]) * 6)] * 2 + [np.ones(len(v))])
             skin = lambda s: lay(A(LEAF) * (1.05 + 0.25 * np.cos(np.radians(s.g) * 6))[:, None], (0.93, 0.92, 0.78), 0.8 * (np.cos(np.radians(s.g) * 6) > 0.9) * ((s.d * 30) % 1 < 0.35))
-            for x, z, k in ((-0.045, 0.03, 1.0), (0.085, 0.01, 0.62)):
+            for x, z, k in ((-0.05, 0.03, 1.25), (0.095, 0.02, 0.8)):
                 green.append(lathe([(0.055 * k, 0.03), (0.082 * k, 0.03 + 0.05 * k), (0.078 * k, 0.03 + 0.10 * k), (0.045 * k, 0.03 + 0.145 * k), (0, 0.03 + 0.155 * k)], skin, 12, "y", bevel=0, at=(x, 0, z), angle=80, bend=rib))
-            green += tuft((0.0, 0.03, -0.09), 4, 0.16, 0.022, 47, leafy(227), 0.5, None, 4, 0.02, clip=inside)
+            green += tuft((0.03, 0.03, -0.07), 5, 0.24, 0.036, 47, leafy(227), 0.5, None, 4, 0.02, clip=inside)
         else:  # mushrooms
             cap = lambda s: lay(A((0.87, 0.80, 0.66)) * (1 + 0.05 * noise(s.p, 20, 3))[:, None], A((0.70, 0.42, 0.25)), 0.85 * step(s.fore, 0.15, 0.5) * (h.cells(s.p, 30, 5)[0] > 0.25))
-            for x, z, k in ((-0.05, 0.04, 1.0), (0.07, 0.06, 0.7), (0.03, -0.07, 0.85)):
+            for x, z, k in ((-0.055, 0.04, 1.35), (0.08, 0.06, 0.9), (0.05, -0.07, 1.15)):
                 green.append(lathe([(0.018 * k, 0.03), (0.014 * k, 0.03 + 0.10 * k), (0.062 * k, 0.03 + 0.09 * k), (0.066 * k, 0.03 + 0.105 * k), (0.04 * k, 0.03 + 0.145 * k), (0, 0.03 + 0.158 * k)], cap, 8, "y", bevel=0, at=(x, 0, z), angle=50))
-            green += tuft((0.0, 0.03, -0.02), 4, 0.12, 0.022, 53, leafy(229), 0.9, None, 4, 0.05, clip=inside)
-        green, cup = finer(put(green, at), 1.25), finer(put(cup, at), 1.1)
+            green += tuft((0.0, 0.03, -0.02), 6, 0.17, 0.034, 53, leafy(229), 0.9, None, 4, 0.05, clip=inside)
+        green, cup = finer(put(green, at, size=K), 1.15), finer(put(cup, at, size=K), 1.0)
         if i % 2 == 0:
-            green, cup = lit_by(green, [at + lamp], 0.15, 0.8), lit_by(cup, [at + lamp], 0.17, 0.55)
+            green, cup = lit_by(green, lights[-1:], 0.18, 0.8), lit_by(cup, lights[-1:], 0.20, 0.55)
         out += on(bone, green + cup)
 
     # wheel: toothed ring, spokes, hub, pins of the cabins
     ring = lambda s: np.where((np.hypot(s.x, s.y) < 0.755)[:, None] & (np.abs(s.fore) > 0.5)[:, None], orange(231)(s), dark(233)(s))
-    wheel = [gear(0.775, teeth, 0.055, 0.565, 0.625, 0.69, ring, 30)]
+    wheel = [gear(0.775, teeth, 0.055, 0.565, 0.625, 0.69, ring, 30, 0.43)]
     for i in range(6):
         g = 90 + 60 * i
-        arm = slab([(0.14, -0.085), (R - 0.02, -0.042), (R - 0.02, 0.042), (0.14, 0.085)], 0.60, 0.665, white(235 + i, seam(lambda s: np.abs(s.y) - 0.022, lambda s: (s.fore > 0.8) & (s.x > 0.3) & (s.x < 0.62))), 0.016, back=True)
+        arm = slab([(0.14, -0.085), (0.71, -0.042), (0.71, 0.042), (0.14, 0.085)], 0.60, 0.665, white(235 + i, seam(lambda s: np.abs(s.y) - 0.022, lambda s: (s.fore > 0.8) & (s.x > 0.3) & (s.x < 0.62))), 0.016, back=True)
         wheel += put(arm, (0, 0, 0), (0, 0, g))
         x, y = at_angle(g, R)
-        wheel.append(lathe([(0.06, 0.60), (0.06, 0.685), (0.033, 0.70), (0.033, ZP - 0.215), (0, ZP - 0.215)], dark(241), 6, bevel=0, at=(x, y, 0), angle=35))
+        wheel.append(lathe([(0.06, 0.60), (0.06, 0.685), (0.033, 0.70), (0.033, ZP - 0.215 * K), (0, ZP - 0.215 * K)], dark(241), 6, bevel=0, at=(x, y, 0), angle=35))
     hub = lambda s: np.where((s.r > 0.17)[:, None], white(243, seam(lambda q: q.d - 0.64))(s), np.where((s.r > 0.085)[:, None], dark(245)(s), orange(247)(s)))
     wheel.append(lathe([(0.24, 0.56), (0.24, 0.69), (0.20, 0.735), (0.17, 0.735), (0.165, 0.715), (0.088, 0.715), (0.08, 0.775), (0.05, 0.80), (0, 0.80)], hub, 18, bevel=0, angle=35))
     wheel += bolts(6, 0.127, 0.022, white(249), 0.713, phase=TAU / 12)
@@ -561,12 +597,12 @@ def carousel():
     # back plate and bearing
     q = [(0.24, -0.74), (0.34, -0.56), (0.34, 0.78), (0.20, 0.95)]
     q = q + [(-x, y) for x, y in q[::-1]]
-    marks = [seam(lambda s: np.abs(s.y - 0.42) - 0.40), rivets([(x, y) for x in (-0.27, 0.27) for y in (-0.42, 0.12, 0.72)]), lambda s, c: lay(c, ORANGE, 0.95 * (s.fore > 0.8) * (np.abs(s.y + 0.18) < 0.035))]
-    out.append(slab(q, 0.10, 0.32, white(251, *marks), 0.05))
+    marks = [seam(lambda s: np.abs(s.y - 0.42) - 0.40), rivets([(x, y) for x in (-0.27, 0.27) for y in (-0.42, 0.12, 0.72)])]
+    out.append(slab(q, 0.10, 0.32, b.metal(DARK * 0.85, 251, rub=0.45, deco=marks), 0.05))
     out.append(lathe([(0.34, 0.31), (0.34, 0.37), (0.20, 0.50), (0.12, 0.50), (0.12, 0.57)], dark(253), 20, bevel=0, at=(*C, 0), angle=35))
     for s in (-1, 1):  # legs of the wheel
         leg = smooth([(0.20 * s, 0.26, 0.40), (0.50 * s, -0.25, 0.42), (0.74 * s, -0.72, 0.46)], 1)
-        out.append(pipe(leg, 0.05, white(257), 8))
+        out.append(pipe(leg, 0.05, dark(257), 8))
         out.append(lathe([(0.075, -0.05), (0.075, 0.05), (0.055, 0.075)], orange(259), 10, "y", bevel=0, at=(0.735 * s, -0.69, 0.46), angle=35))
 
     # base: box, platform for boarding, warning stripes, steps
@@ -578,7 +614,7 @@ def carousel():
     out.append(block((0.82, 0.075, 0.42), grate, 0.015, (0, -0.70, 0.97)))
     out.append(block((0.50, 0.07, 0.30), dark(265), 0.015, (0, -0.85, 1.06)))
     for s in (-1, 1):  # railing
-        rail = smooth([(0.385 * s, -0.68, 1.15), (0.385 * s, -0.54, 1.15), (0.385 * s, -0.50, 1.11), (0.385 * s, -0.50, 0.90), (0.385 * s, -0.54, 0.86), (0.385 * s, -0.68, 0.86)], 1)
+        rail = smooth([(0.385 * s, -0.68, 1.15), (0.385 * s, -0.56, 1.15), (0.385 * s, -0.52, 1.11), (0.385 * s, -0.52, 0.90), (0.385 * s, -0.56, 0.86), (0.385 * s, -0.68, 0.86)], 1)
         out.append(pipe(rail, 0.018, orange(267), 6))
 
     # motor with a pinion in the teeth, lower right
@@ -604,24 +640,26 @@ def carousel():
     out.append(pipe(cable, 0.024, orange(285), 6))
 
     # wind meter, top left
-    wx, wz = -0.33, 0.35
-    out.append(block((0.11, 0.14, 0.16), dark(289), 0.02, (wx, 0.80, wz)))
-    out.append(lathe([(0.03, 0.74), (0.03, 0.90), (0.02, 0.91), (0.018, 1.86), (0.034, 1.865), (0.034, 1.90), (0, 1.90)], dark(289), 8, "y", bevel=0, at=(wx, 0, wz), angle=35))
+    wx, wz = -0.33, 0.38
+    out.append(block((0.15, 0.24, 0.05), orange(288), 0.014, (wx + 0.06, 0.78, 0.335)))
+    out.append(block((0.10, 0.07, 0.12), white(290), 0.016, (wx, 0.84, wz + 0.02)))
+    out.append(block((0.10, 0.07, 0.12), white(290), 0.016, (wx, 0.72, wz + 0.02)))
+    out.append(lathe([(0.03, 0.66), (0.03, 0.90), (0.02, 0.91), (0.018, 1.86), (0.034, 1.865), (0.034, 1.90), (0, 1.90)], dark(289), 8, "y", bevel=0, at=(wx, 0, wz), angle=35))
     cups = [lathe([(0, 1.895), (0.042, 1.895), (0.045, 1.96), (0.02, 1.99), (0, 1.99)], white(291), 10, "y", bevel=0, angle=35)]
     for i in range(3):
         arm = [pipe([(0.03, 1.93, 0), (0.155, 1.93, 0)], 0.011, dark(289), 5)]
-        arm.append(lathe([(0, -0.055), (0.035, -0.045), (0.058, 0.0), (0.05, 0.0), (0.028, -0.032), (0, -0.04)], orange(293), 8, bevel=0, at=(0.165, 1.93, 0), angle=50))
+        arm.append(lathe([(0, -0.055), (0.035, -0.045), (0.058, 0.0), (0.05, 0.0), (0.028, -0.032), (0, -0.04)], orange(293), 7, bevel=0, at=(0.165, 1.93, 0), angle=50))
         cups += put(arm, rot=(0, 120 * i, 0))
     out += on("cups", put(cups, (wx, 0, wz)))
 
-    for y, w, t in ((0.42, 0.92, 0.46), (-0.36, 1.0, 0.40)):
+    for y, w, t in ((0.52, 0.98, 0.24), (-0.30, 1.02, 0.17), (0.08, 0.56, 0.36)):  # crossbars for the straps, pad for the back
         out.append(b.bar((w, t, 0.085), canvas(DARK, 295, period=0.035, rough=0.1, dirt=0), 0.025, (0, y, 0.065)))
     out += strap_set(0.09, 301, (-0.3, 0.44))
     spin = {"turns": "z", "limit": [-180, 180]}
     bones = [("root", None, ORIGIN, "back plate, base, motor, batteries, straps"), ("wheel", "root", (*C, 0.62), "toothed ring with spokes and hub, turns slowly about the axle (rz)", spin)]
     bones += [(f"pod_{i + 1}", "wheel", (*(C + A(at_angle(90 + 60 * i, R))), ZP), "cabin, hangs on its pin: must turn back as far as the wheel turned (rz = -wheel)", {**spin, "ratio": -1}) for i in range(6)]
     bones += [("pinion", "root", (mx, my, 0.6), f"little wheel of the motor, {teeth // pins} times as fast as the wheel and the other way (rz)", {**spin, "ratio": -teeth // pins}), ("cups", "root", (wx, 1.93, wz), "wind meter, turns about its mast (ry), faster when the wearer runs", {"turns": "y", "limit": [-180, 180]})]
-    return out, glow, bones, {"poses": {"rest": {}, "open": {}}, "apart": ["wheel", *(f"pod_{i + 1}" for i in range(6)), "pinion", "cups"]}
+    return out, glow, bones, {"poses": {"rest": {}, "open": {}}, "swing": {}, "apart": ["wheel", *(f"pod_{i + 1}" for i in range(6)), "pinion", "cups"]}
 
 
 # Tier 5: Biosphere Pack -------------------------------------------------------------------------------------------------------
@@ -652,7 +690,7 @@ def tower(r, tall, at, seed, bone, lamps, plants, sides=20, hoops=(0.5,), liner=
         f += [q if j else q[::-1] for q in ((i * n + j, i * n + n + j, e + i * n + n + j, e + i * n + j) for i in range(k - 1))]
     glass = shape(v, f, pane(seed + 6, at[1] - 0.1, at[1] + tall + r), 60)
     garden = [glass, mound(r - 0.022, 0.07 if r < 0.3 else 0.10, -0.02, moss(seed + 7), 14, seed=seed)]
-    for a, b_ in ((66, 72), (76, 79)) if r > 0.3 else ((112, 120),):
+    for a, b_ in ((117, 123), (126, 128)) if r > 0.3 else ((112, 118),):
         out.append(gleam([(q - 0.006, y_) for q, y_ in way], a, b_))
     lim = r - 0.055
 
@@ -661,14 +699,19 @@ def tower(r, tall, at, seed, bone, lamps, plants, sides=20, hoops=(0.5,), liner=
         top = tall + math.sqrt(max(lim * lim - min(d, lim) ** 2, 0)) - 0.02
         return A((q[0] * min(1, lim / max(d, 1e-6)), min(q[1], top), q[2] * min(1, lim / max(d, 1e-6))))
 
-    glow, lights = [], []
+    sun = glow_part([(r * 0.30, 0), (r * 0.18, -r * 0.06), (0, -r * 0.08)][::-1], 10, (0.96, 1.0, 0.86), (0.72, 1.0, 0.5), (0, y - r * 0.105, 0))
+    glow, lights = [sun], []
     garden += plants(inside)
+    ring = lathe([(r - 0.022, 0.0), (r - 0.05, 0.018)][::-1], None, 18 if r > 0.3 else 14, "y", bevel=0, angle=180)  # lamp all round the moss
+    ring["f"] = ring["f"][:, ::-1] if (ring["n"][:, 1].mean() < 0) else ring["f"]
+    ring["c"] = np.broadcast_to(A((0.80, 1.0, 0.56)), ring["v"].shape).copy()
+    glow.append(ring)
     for i, (foot, head, size) in enumerate(lamps):
         body, lit, lamp = blossom(foot, head, size, seed + 20 + i, bone, sides=9)
         garden += body
         glow += lit
         lights.append(at + lamp)
-    garden = lit_by(put(garden, at), lights, 0.26 if r > 0.3 else 0.17, 0.8)
+    garden = lit_by(lit_by(from_within(put(garden, at), at[1], at[1] + tall + r), lights, 0.30 if r > 0.3 else 0.19, 0.8), [at + A((0, y - r * 0.15, 0))], r * 0.9, 0.55)
     return [*lit_by(finer(put(out, at), 1.1), lights, 0.24 if r > 0.3 else 0.17, 0.5), *finer(garden, 1.15)], put(glow, at), lights
 
 
@@ -704,7 +747,7 @@ def biosphere():
         (0.245, 0.50, left, 431, "plants_left", [((-0.02, 0.03, 0.06), (-0.06, 0.24, 0.12), 0.048)], reeds, ()),
         (0.245, 0.76, right, 451, "plants_right", [((0.02, 0.03, 0.06), (0.05, 0.42, 0.10), 0.055)], fans, ()),
     ):
-        body, lit, _ = tower(r, tall, at, seed, bone, lamps, plants, 20 if r > 0.3 else 16, hoops, (192, 348) if r > 0.3 else (186, 354))
+        body, lit, _ = tower(r, tall, at, seed, bone, lamps, plants, 20 if r > 0.3 else 16, hoops, (174, 366))
         out += body
         glow += lit
     for bone, places in (("spores_1", [(0.10, 0.30, 0.86, 0.022), (-0.20, 1.02, 0.70, 0.017), (0.67, 0.22, 0.50, 0.016)]), ("spores_2", [(0.20, 0.78, 0.74, 0.020), (-0.06, 1.25, 0.80, 0.024), (-0.62, 0.02, 0.50, 0.015)]), ("spores_3", [(0.06, 1.48, 0.70, 0.018), (0.24, 0.05, 0.84, 0.016)])):
@@ -763,37 +806,38 @@ def biosphere():
     q = [(0.28, -0.52), (0.33, -0.46), (0.33, 0.72), (0.24, 0.90)]
     q = q + [(-x, y) for x, y in q[::-1]]
     out.append(slab(q, 0.07, 0.19, white(515, seam(lambda s: np.abs(s.x) - 0.17)), 0.03))
-    kx, kz = -0.50, 0.24
-    out.append(block((0.34, 0.15, 0.12), dark(517), 0.025, (-0.38, 0.70, 0.20)))
-    out.append(lathe([(0, 0.58), (0.06, 0.58), (0.075, 0.61), (0.075, 0.83), (0.05, 0.86)], dark(517), 12, "y", bevel=0, at=(kx, 0, kz), angle=35))
-    mast = [lathe([(0.052, 0.85), (0.066, 0.86), (0.066, 0.92), (0.042, 0.94), (0.038, 1.42)], white(519, lambda s, c: lay(c, GOLD, 1.0 * (s.d < 0.93))), 10, "y", bevel=0, at=(kx, 0, kz), angle=35)]
+    kx, kz = -0.60, 0.34
+    out.append(block((0.48, 0.14, 0.12), dark(517), 0.025, (-0.42, 0.74, 0.16)))
+    out.append(block((0.12, 0.12, 0.20), dark(517), 0.02, (kx, 0.74, 0.25)))
+    out.append(lathe([(0, 0.63), (0.06, 0.63), (0.075, 0.66), (0.075, 0.83), (0.05, 0.86)], dark(517), 12, "y", bevel=0, at=(kx, 0, kz), angle=35))
+    mast = [lathe([(0.052, 0.85), (0.066, 0.86), (0.066, 0.92), (0.042, 0.94), (0.038, 1.54)], white(519, lambda s, c: lay(c, GOLD, 1.0 * (s.d < 0.93))), 10, "y", bevel=0, at=(kx, 0, kz), angle=35)]
     joint = lambda x, y, r, w, paint: lathe([(0, -w / 2), (r, -w / 2), (r, w / 2), (0, w / 2)], paint, 10, bevel=0.01, at=(x, y, kz), angle=35)
-    mast.append(joint(kx, 1.45, 0.062, 0.13, orange(521)))
+    mast.append(joint(kx, 1.57, 0.062, 0.13, orange(521)))
     out += on("crane", mast)
-    ex, ey = -0.80, 1.72
-    tilt = math.degrees(math.atan2(ey - 1.45, ex - kx))
-    long = math.hypot(ex - kx, ey - 1.45)
-    boom = put(slab([(0, -0.04), (long, -0.028), (long, 0.028), (0, 0.04)], -0.03, 0.03, white(523), 0.01), (kx, 1.45, kz), (0, 0, tilt))
+    ex, ey = -0.865, 1.88
+    tilt = math.degrees(math.atan2(ey - 1.57, ex - kx))
+    long = math.hypot(ex - kx, ey - 1.57)
+    boom = put(slab([(0, -0.04), (long, -0.028), (long, 0.028), (0, 0.04)], -0.03, 0.03, white(523), 0.01), (kx, 1.57, kz), (0, 0, tilt))
     boom.append(joint(ex, ey, 0.048, 0.11, orange(525)))
     # push rod under the boom
-    boom.append(pipe([(kx - 0.03, 1.38, kz + 0.055), ((kx + ex) / 2 - 0.02, (1.45 + ey) / 2 - 0.05, kz + 0.055)], 0.016, b.metal(TIN, 527), 6, (True, True)))
+    boom.append(pipe([(kx - 0.03, 1.50, kz + 0.055), ((kx + ex) / 2 - 0.02, (1.57 + ey) / 2 - 0.05, kz + 0.055)], 0.016, b.metal(TIN, 527), 6, (True, True)))
     out += on("arm", boom)
-    hang = [pipe([(ex, ey, kz), (ex, 1.33, kz)], 0.012, dark(529), 5)]
-    hang.append(lathe([(0, 1.24), (0.05, 1.25), (0.055, 1.30), (0.03, 1.34), (0, 1.34)], gold(531), 10, "y", bevel=0, at=(ex, 0, kz), angle=35))
+    hang = [pipe([(ex, ey, kz), (ex, 1.60, kz)], 0.012, dark(529), 5)]
+    hang.append(lathe([(0, 1.51), (0.05, 1.52), (0.055, 1.57), (0.03, 1.61), (0, 1.61)], gold(531), 10, "y", bevel=0, at=(ex, 0, kz), angle=35))
     for i in range(3):
         x, z = math.cos(i * TAU / 3 + 0.5), math.sin(i * TAU / 3 + 0.5)
-        hang.append(pipe([(ex + x * 0.035, 1.27, kz + z * 0.035), (ex + x * 0.09, 1.21, kz + z * 0.09), (ex + x * 0.085, 1.14, kz + z * 0.085), (ex + x * 0.03, 1.08, kz + z * 0.03)], [0.016, 0.014, 0.012, 0.007], dark(533), 5, (True, True)))
+        hang.append(pipe([(ex + x * 0.035, 1.54, kz + z * 0.035), (ex + x * 0.09, 1.48, kz + z * 0.09), (ex + x * 0.085, 1.41, kz + z * 0.085), (ex + x * 0.03, 1.35, kz + z * 0.03)], [0.016, 0.014, 0.012, 0.007], dark(533), 5, (True, True)))
     out += on("claw", hang)
 
     for y, w, t in ((0.34, 0.92, 0.46), (-0.30, 1.0, 0.34)):
         out.append(b.bar((w, t, 0.065), canvas(DARK, 541, period=0.035, rough=0.1, dirt=0), 0.02, (0, y, 0.05)))
     out += strap_set(0.095, 551, (-0.3, 0.5))
-    sway = lambda who, at: (who, "root", at, "plants and lit buds of this house, sway (rx, rz up to 4)", {"turns": "z", "limit": [-3, 3]})
-    bones = [("root", None, ORIGIN, "machine, glass houses, straps"), sway("plants_main", (0, -0.14, 0.64)), sway("plants_left", (-0.685, -0.27, 0.405)), sway("plants_right", (0.685, -0.27, 0.405))]
+    sway = lambda who, at, far: (who, "root", at, "plants and lit buds of this house, sway (rz)", {"turns": "z", "limit": [-far, far]})
+    bones = [("root", None, ORIGIN, "machine, glass houses, straps"), sway("plants_main", (0, -0.14, 0.64), 1.5), sway("plants_left", (-0.685, -0.27, 0.405), 3), sway("plants_right", (0.685, -0.27, 0.405), 3)]
     bones += [(f"spores_{i}", "root", (0, 0.6, 0.7), "lit seeds, drift: move up and down by 0.05, each group at its own pace", {"drift": [0, 0.05, 0]}) for i in (1, 2, 3)]
     bones += [("fan", "root", (fx, fy, fz), "fan of the air plant (rz)", {"turns": "z", "limit": [-180, 180]}), ("needle", "root", (0.855, -0.67, 1.0), "hand of the gauge; fill of the pack: rz from 85 (empty) to -155 (full)", {"limit": [-155, 85], "hinge": "z"}),
-              ("crane", "root", (kx, 0.88, kz), "mast of the loading crane (ry)", {"limit": [-10, 60], "hinge": "y"}), ("arm", "crane", (kx, 1.45, kz), "boom (rz)", {"limit": [-15, 20], "hinge": "z"}), ("claw", "arm", (ex, ey, kz), "rope and claw, hang from the end of the boom: turn back as far as the boom turned", {"limit": [-20, 20], "hinge": "z"})]
-    return out, glow, bones, {"poses": {"rest": {}, "open": {"crane": [0, 50, 0], "arm": [0, 0, 12], "claw": [0, 0, -12]}}, "swing": {"claw": [8, 0, 6]}, "apart": ["fan", "claw", "arm"]}
+              ("crane", "root", (kx, 0.88, kz), "mast of the loading crane (ry)", {"limit": [-10, 60], "hinge": "y"}), ("arm", "crane", (kx, 1.57, kz), "boom (rz)", {"limit": [-15, 15], "hinge": "z"}), ("claw", "arm", (ex, ey, kz), "rope and claw, hang from the end of the boom: turn back as far as the boom turned", {"limit": [-15, 15], "hinge": "z"})]
+    return out, glow, bones, {"poses": {"rest": {"claw": [0, 0, 0]}, "open": {"crane": [0, 50, 0], "arm": [0, 0, 12], "claw": [0, 0, -12]}}, "swing": {"claw": [9, 0, 7]}, "apart": ["fan", "claw", "arm"]}
 
 
 def still_shade(apart, plain=h.contact if not SHEET else None):
@@ -861,16 +905,82 @@ def build(tier, folder, size=1024, form=False):
     print("BUILT", name, len(all_["f"]), "+", more)
 
 
+def check(folder, tier):
+    """How deep moving parts get into the rest of the pack, in the whole way they turn. Points that touch already as modelled do not count."""
+    from mathutils.bvhtree import BVHTree
+
+    data = json.loads((folder / f"pack_{tier}.json").read_text())
+    rig = json.loads((folder / f"pack_{tier}_rig.json").read_text())
+    up = {q["name"]: q["parent"] for q in rig["bones"]}
+    names = [q["name"] for q in data["bones"]]
+    owner = A([max(w, key=lambda q: q[1])[0] - 1 for w in data["w"]])
+    f = A(data["f"])[:, :3]
+
+    def family(n):
+        out = {n}
+        for _ in up:
+            out |= {k_ for k_, q in up.items() if q in out}
+        return out
+
+    def depth(group, turns):
+        v = A(m.posed(data, turns)[0])
+        mine = np.isin(owner, [names.index(n) for n in group])
+        rest = f[~mine[f].any(axis=1)]
+        tree = BVHTree.FromPolygons([tuple(q) for q in v], [tuple(int(i) for i in q) for q in rest])
+        out = np.zeros(len(v))
+        for i in np.nonzero(mine)[0]:
+            co, n, _, far = tree.find_nearest(tuple(v[i]))
+            d = (v[i] - A(co)) @ A(n)
+            out[i] = -d if d < 0 and far < 0.2 and abs(d) > 0.7 * far else 0
+        return out, v
+
+    poses = []
+    swing = rig.get("swing", {})
+    if swing:
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                poses.append(("swing", next(iter(swing)), {n: [q[0] * a, 0, q[2] * c] for n, q in swing.items()}))
+    for q in rig["bones"]:
+        lim = q.get("limit")
+        if not lim or q.get("ratio") or "pod" in q["name"]:
+            continue
+        axis = "xyz".index(q.get("turns") or q["hinge"])
+        for a in np.linspace(*lim, 7) if lim[1] - lim[0] < 300 else np.arange(0, 120, 7.5):
+            turn = [0.0, 0.0, 0.0]
+            turn[axis] = float(a)
+            turns = {q["name"]: turn}
+            for o in rig["bones"]:
+                if o.get("ratio") and q["name"] == "wheel":
+                    turns[o["name"]] = [0, 0, float(a) * o["ratio"]]
+            poses.append((q["name"], q["name"], turns))
+            if q["name"] == "wheel":
+                poses += [("pod_1 in wheel", "pod_1", turns), ("pinion", "pinion", turns)]
+    if rig["poses"].get("open"):
+        poses += [("open", next(n for n in rig["poses"]["open"] if n != "latch"), rig["poses"]["open"])]
+    best, base = {}, {}
+    for label, bone, turns in poses:
+        group = family(bone)
+        if bone not in base:
+            base[bone] = depth(group, {})[0]
+        d, v = depth(group, turns)
+        d = np.where(base[bone] > 0.0005, 0, d)
+        i = int(np.argmax(d))
+        if label not in best or d[i] > best[label][0]:
+            best[label] = (round(float(d[i]), 3), v[i].round(2).tolist(), {n: q for n, q in turns.items() if not n.startswith("pod")})
+    for label, q in best.items():
+        print("CHECK", tier, label, *q)
+
+
 # Pictures ---------------------------------------------------------------------------------------------------------------------
 
 CLOSE = {
     3: [("close_a", (0.0, 0.05, 0.8), 0.85, 196, 8, "Fenster und Garten"), ("close_b", (0.0, 1.1, 0.5), 0.62, 200, 16, "Druckmesser und Antenne"), ("close_c", (0.72, 0.0, 0.6), 0.62, 228, 8, "Riegel und Lufttank"), ("close_d", (-0.72, 0.0, 0.6), 0.62, 130, 8, "Scharnier")],
     4: [("close_a", (0.0, 1.05, 0.9), 0.62, 200, 10, "Gondel"), ("close_b", (0.45, -0.25, 0.6), 0.62, 215, 6, "Motor und Zahnkranz"), ("close_c", (-0.65, -0.1, 0.5), 0.72, 140, 8, "Batterien"), ("close_d", (0.0, -0.65, 0.9), 0.72, 200, 18, "Einstieg")],
-    5: [("close_a", (0.0, 1.1, 0.7), 0.85, 200, 8, "Hauptturm"), ("close_b", (0.0, -0.65, 0.95), 0.75, 190, 10, "Luftschleuse"), ("close_c", (0.65, 0.15, 0.5), 0.72, 215, 10, "Seitenturm"), ("close_d", (-0.65, 1.2, 0.3), 0.72, 165, 8, "Ladekran")],
+    5: [("close_a", (0.0, 1.1, 0.7), 0.85, 200, 8, "Hauptturm"), ("close_b", (0.0, -0.65, 0.95), 0.75, 190, 10, "Luftschleuse"), ("close_c", (0.65, 0.15, 0.5), 0.72, 215, 10, "Seitenturm"), ("close_d", (-0.68, 1.35, 0.3), 0.72, 165, 8, "Ladekran")],
 }
 POSE = {3: ({"hatch": [0, -80, 0], "latch": [0, 0, 90], "antenna_1": [8, 0, -8], "antenna_2": [10, 0, -10], "needle": [0, 0, -90], "plants": [0, 0, 5]}, "Fenster offen, Antenne federt"),
         4: ({"wheel": [0, 0, 37], **{f"pod_{i}": [0, 0, -37] for i in range(1, 7)}, "pinion": [0, 0, -222], "cups": [0, 50, 0]}, "Rad 37° weiter, Gondeln aufrecht"),
-        5: ({"crane": [0, 50, 0], "arm": [0, 0, 12], "claw": [0, 0, -12], "fan": [0, 0, 30], "needle": [0, 0, -100], "plants_main": [0, 0, 3], "plants_left": [0, 0, -3], "spores_1": [0, 0, 0]}, "Kran schwenkt aus")}
+        5: ({"crane": [0, 50, 0], "arm": [0, 0, 12], "claw": [0, 0, -12], "fan": [0, 0, 30], "needle": [0, 0, -100], "plants_main": [0, 0, 1.5], "plants_left": [0, 0, -3], "spores_1": [0, 0, 0]}, "Kran schwenkt aus")}
 LAMPS = {3: [((0.25, 0.05, 1.0), 2.5)], 4: [((0.0, 1.25, 1.25), 1.6), ((-0.66, 0.1, 1.25), 1.6), ((0.66, 0.1, 1.25), 1.6)], 5: [((-0.1, 0.5, 1.25), 2.5), ((-0.68, 0.0, 0.95), 1.0), ((0.68, 0.1, 0.95), 1.0), ((0, -0.73, 1.2), 1.0)]}
 
 
@@ -923,6 +1033,8 @@ def pictures(folder, tier, form, few):
     if few:
         shots(folder, tier, ["back", "slant", "side", "left"] + CLOSE[tier][:2], kind)
         shots(folder, tier, ["back", "slant"], kind, 620, tag="_near", worn=0.0, **near)
+        if not form:
+            shots(folder, tier, ["back", "slant"], "night")
         return
     shots(folder, tier, ["back", "slant", "left", "side", "other", "front", "top", "below"] + CLOSE[tier], kind)
     shots(folder, tier, ["back", "slant", "side", "front"], kind, tag="_worn", worn=0.0, **body)
@@ -1030,9 +1142,11 @@ if __name__ == "__main__":
         if (folder / "shots/row_back.png").exists():
             row_sheet(folder)
     else:
-        for t in tiers:
+        for t in tiers if "--row" not in ARGS else []:
             if "--only-pictures" not in ARGS:
                 build(t, folder, 512 if "--draft" in ARGS else 1024, "--form" in ARGS)
+            if "--check" in ARGS:
+                check(folder, t)
             if "--pictures" in ARGS or "--few" in ARGS or "--only-pictures" in ARGS:
                 pictures(folder, t, "--form" in ARGS, "--few" in ARGS)
         if "--row" in ARGS:
