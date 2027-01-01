@@ -135,7 +135,7 @@ function CastBody.dress(body: Body, name: string?)
 	end
 	undress(body)
 	local design = if name then WEARS[name] else nil
-	if name == nil or design == nil then
+	if name == nil or design == nil or body.model:GetAttribute("Beast") then -- real animals wear nothing
 		return
 	end
 	for _, item in design(body.height, body.width) do

@@ -43,6 +43,28 @@
   ],
   "uri": "rbxassetid://98959334251323&version=1"
  },
+ "blibbo_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.85,
+   0.0121
+  ],
+  "uri": "rbxassetid://84309847901724&version=1"
+ },
+ "blumsy_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0559,
+   -1.05,
+   0.1049
+  ],
+  "uri": "rbxassetid://94066473449388&version=1"
+ },
  "boulder_medium": {
   "color": "ffffff",
   "double": false,
@@ -626,6 +648,28 @@
   ],
   "uri": "rbxassetid://74881428975998&version=1"
  },
+ "glubbin_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.446,
+   0.284
+  ],
+  "uri": "rbxassetid://78044749158523&version=1"
+ },
+ "glubbin_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.1945,
+   -0.3785
+  ],
+  "uri": "rbxassetid://82184084635358&version=1"
+ },
  "grass_meadow_leaves": {
   "color": "ffffff",
   "double": true,
@@ -721,6 +765,28 @@
    -1.0360000133514404
   ],
   "uri": "rbxassetid://127389146704826&version=1"
+ },
+ "hummbo_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.005,
+   -0.704,
+   0.0785
+  ],
+  "uri": "rbxassetid://115174796495460&version=1"
+ },
+ "hummbo_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.095,
+   -0.0495
+  ],
+  "uri": "rbxassetid://116710851478018&version=1"
  },
  "index_board_fabric": {
   "color": "ffffff",
@@ -853,6 +919,17 @@
    -0.316
   ],
   "uri": "rbxassetid://71729115611322&version=1"
+ },
+ "lillop_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.02,
+   -1.0013,
+   -0.0433
+  ],
+  "uri": "rbxassetid://87677485757436&version=1"
  },
  "log_leaves": {
   "color": "ffffff",
@@ -1041,6 +1118,28 @@
   ],
   "uri": "rbxassetid://140547834442567&version=1"
  },
+ "noctulip_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0085,
+   -1.886,
+   0.6015
+  ],
+  "uri": "rbxassetid://74433886761028&version=1"
+ },
+ "noctulip_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.013,
+   -1.271,
+   -0.045
+  ],
+  "uri": "rbxassetid://84356710519844&version=1"
+ },
  "outcrop_a": {
   "color": "ffffff",
   "double": false,
@@ -1062,6 +1161,28 @@
    -0.087
   ],
   "uri": "rbxassetid://99746110744073&version=1"
+ },
+ "pearlo_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.0405,
+   -1.349,
+   0.0195
+  ],
+  "uri": "rbxassetid://80150147777895&version=1"
+ },
+ "pearlo_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.179,
+   -0.1165
+  ],
+  "uri": "rbxassetid://83326886212714&version=1"
  },
  "pip_bot_glow_head": {
   "color": "b7f8ef",
@@ -1437,6 +1558,28 @@
   ],
   "uri": "rbxassetid://88481585357120&version=1"
  },
+ "solmellow_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.052,
+   -2.2665,
+   -0.02
+  ],
+  "uri": "rbxassetid://82097395423398&version=1"
+ },
+ "solmellow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.724,
+   0.09
+  ],
+  "uri": "rbxassetid://86523370833143&version=1"
+ },
  "tree_highland_leaves": {
   "color": "ffffff",
   "double": true,
@@ -1612,6 +1755,28 @@
    0.011
   ],
   "uri": "rbxassetid://86032733575229&version=1"
+ },
+ "tuftle_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0387,
+   -0.9,
+   0.0485
+  ],
+  "uri": "rbxassetid://84266972441296&version=1"
+ },
+ "wadlo_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.9038,
+   0.0892
+  ],
+  "uri": "rbxassetid://102967471936732&version=1"
  },
  "water_falls": {
   "color": "ffffff",

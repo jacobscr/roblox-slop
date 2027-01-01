@@ -499,6 +499,7 @@ local function useModel(rig: Rig, new: AlienModels.Built, isMystery: boolean, co
 	rig.highlight.Adornee = new.model
 	rig.glow.Color = color
 	rig.glow.Enabled = true
+	new.model:SetAttribute("Mood", currentMood)
 end
 
 local function getMystery(hard: boolean): AlienModels.Built
@@ -586,6 +587,9 @@ end
 -- Mood targets. Curious leans in and bounces, warning freezes with wide eyes, shy turns away and hides.
 local function applyMood(mood: string)
 	currentMood = mood
+	if built then
+		built.model:SetAttribute("Mood", mood) -- for Util/BeastMotion
+	end
 	local rig = getRig()
 	if mood == "curious" then
 		rise.target = 1

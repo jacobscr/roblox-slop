@@ -2,7 +2,10 @@
 -- Builds an alien from its `look` (Config/Aliens) out of anchored Studio parts and animates it on the client.
 -- All shapes are written in body heights (1 = look.scale studs) with the origin at the feet; front is -Z.
 -- The model's pivot is the bottom centre. No Humanoid, no collisions, about 25 parts at most.
+-- A look with `beast` is an animal made in Blender: one mesh with bones from StarPals.Assets.Beasts (tools/beasts.py stock),
+-- moved by the client in Util/BeastMotion. The shapes stay as the fallback.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
@@ -638,6 +641,53 @@ local function sparkles(parent: Instance, color: ColorSequence, height: number, 
 	emitter.Parent = parent
 end
 
+-- Animals with bones ---------------------------------------------------------------
+
+local function template(id: string?): Model?
+	local game_ = ReplicatedStorage:FindFirstChild("StarPals")
+	local assets = game_ and game_:FindFirstChild("Assets")
+	local beasts = assets and assets:FindFirstChild("Beasts")
+	local found = if beasts and id then beasts:FindFirstChild(id) else nil
+	return if found and found:IsA("Model") then found else nil
+end
+
+local function buildAnimal(source: Model, shown: Look, height: number, opts: BuildOptions, weather: any): Model
+	local model = source:Clone()
+	model.Name = "Alien"
+	model:SetAttribute("Beast", source.Name)
+	model:ScaleTo(height / (source:GetAttribute("Height") :: number))
+	local body = (model :: any).Body :: MeshPart
+	for _, part in model:GetChildren() do
+		if not part:IsA("MeshPart") then
+			continue
+		end
+		part.CastShadow = part == body
+		if opts.silhouette then
+			part.Color = SILHOUETTE
+			part.Material = Enum.Material.SmoothPlastic
+		elseif part == body then -- the paint of the animal is in its vertices, this colour is laid over it
+			local tint = if opts.shiny then mix(WHITE, shown.accent, 0.4) else WHITE
+			part.Color = if weather then mix(tint, weather.color, 0.3) else tint
+			part.Reflectance = if opts.shiny then 0.12 else 0
+		end
+	end
+	if not opts.silhouette then
+		if opts.shiny then
+			sparkles(body, ColorSequence.new(WHITE, brighter(shown.accent)), height, 5)
+		end
+		if weather then
+			sparkles(body, ColorSequence.new(weather.color), height, 4)
+		end
+		if model:FindFirstChild("Glow") then
+			local light = Instance.new("PointLight")
+			light.Color, light.Brightness, light.Range, light.Shadows = (model :: any).Glow.Color, 0.6, height * 2.5, false
+			light.Parent = body
+		end
+	end
+	model:SetAttribute("Height", height)
+	return model
+end
+
 -- Public API -----------------------------------------------------------------------
 
 function AlienBuilder.build(look: Look, options: BuildOptions?): Model
@@ -646,6 +696,11 @@ function AlienBuilder.build(look: Look, options: BuildOptions?): Model
 	assert(size, "AlienBuilder: unknown size")
 	local height = look.scale * size.scale
 	local weather = if opts.weatherVariant then Conditions.weather.byId[opts.weatherVariant] else nil
+
+	local animal = template(look.beast)
+	if animal then
+		return buildAnimal(animal, look, height, opts, weather)
+	end
 
 	local shown = table.clone(look)
 	if opts.shiny then

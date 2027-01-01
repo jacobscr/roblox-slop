@@ -20,6 +20,7 @@ export type Look = {
 	scale: number, -- body height in studs (1.5 to 4)
 	motion: MotionId,
 	cute: boolean,
+	beast: string?, -- an animal with bones (Config/Beasts) instead of the shapes above
 }
 
 export type AlienDef = {

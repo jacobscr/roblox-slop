@@ -129,7 +129,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 175** (160 in Gebrauch, 15 ersetzt)
+**Zähler: 190** (175 in Gebrauch, 15 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -137,6 +137,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | bench_log_metal | 78435093651237 |
 | bench_log_stone | 96248402717935 |
 | bench_log_wood | 98959334251323 |
+| blibbo_skin | 84309847901724 |
+| blumsy_skin | 94066473449388 |
 | boulder_medium | 137551381665269 |
 | boulder_small | 140538797182395 |
 | bush_broad_leaves | 138383190914897 |
@@ -190,6 +192,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | giant_stalk | 123281906559084 |
 | glow_reed_glow | 76279877075487 |
 | glow_reed_leaves | 74881428975998 |
+| glubbin_glow_skin | 78044749158523 |
+| glubbin_skin | 82184084635358 |
 | grass_meadow_leaves | 114239185002780 |
 | grass_sedge_leaves | 82995635268298 |
 | grass_tall_leaves | 118616921626321 |
@@ -199,6 +203,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | ground_rosette_leaves | 105959629894281 |
 | ground_spiky_leaves | 96890608872416 |
 | hopper_skin | 127389146704826 |
+| hummbo_glow_skin | 115174796495460 |
+| hummbo_skin | 116710851478018 |
 | index_board_fabric | 119316183896229 |
 | index_board_glow | 111379447048924 |
 | index_board_metal | 70636859952211 |
@@ -211,6 +217,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | landing_field_glow | 73708720951125 |
 | landing_field_metal | 74839945749337 |
 | landing_field_stone | 71729115611322 |
+| lillop_skin | 87677485757436 |
 | log_leaves | 114938063439981 |
 | log_wood | 115543399537048 |
 | market_awning_fabric | 121990194991705 |
@@ -228,8 +235,12 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | mast_fabric | 75752904345362 |
 | mast_glow | 78154341543690 |
 | mast_metal | 140547834442567 |
+| noctulip_glow_skin | 74433886761028 |
+| noctulip_skin | 84356710519844 |
 | outcrop_a | 128127040280639 |
 | outcrop_b | 99746110744073 |
+| pearlo_glow_skin | 80150147777895 |
+| pearlo_skin | 83326886212714 |
 | pip_bot_glow_head | 113169929339826 |
 | pip_bot_metal | 116033126931737 |
 | pip_bot_metal_head | 140618863723739 |
@@ -264,6 +275,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | signpost_stone | 111001329234493 |
 | slab_tilted | 106855551038921 |
 | solar_panel_metal | 88481585357120 |
+| solmellow_glow_skin | 82097395423398 |
+| solmellow_skin | 86523370833143 |
 | tree_highland_leaves | 126682851022390 |
 | tree_highland_olive_leaves | 133898115040553 |
 | tree_highland_olive_wood | 136177967348584 |
@@ -280,6 +293,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | tree_rust_wood | 82891999927264 |
 | tree_rust_young_leaves | 108961246440835 |
 | tree_rust_young_wood | 86032733575229 |
+| tuftle_skin | 84266972441296 |
+| wadlo_skin | 102967471936732 |
 | water_falls | 136560778343523 |
 | water_steps | 139927042476116 |
 | ways_ne | 121309306187262 |

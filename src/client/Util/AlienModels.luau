@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local BeastMotion = require(script.Parent.BeastMotion)
 
 export type BuildOptions = { size: string?, shiny: boolean?, weatherVariant: string?, silhouette: boolean? }
 export type Built = {
@@ -76,6 +77,7 @@ function AlienModels.build(look: any, options: BuildOptions): Built
 			descendant.CanQuery = false
 		end
 	end
+	BeastMotion.adopt(final)
 	local box, size = final:GetBoundingBox()
 	local lift = final:GetPivot().Position.Y - (box.Position.Y - size.Y / 2)
 	return { model = final, lift = lift, size = size, scale = final:GetScale() }
