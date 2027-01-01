@@ -1,0 +1,1414 @@
+{
+ "lighthouse": {
+  "size": [63.3, 89.4, 60.4],
+  "triangles": {
+   "rock": 3691,
+   "stone": 528,
+   "wood": 2414,
+   "metal": 5102,
+   "fabric": 384,
+   "leaves": 378,
+   "glass": 72,
+   "glow": 264
+  },
+  "materials": {
+   "rock": "Slate",
+   "stone": "Slate",
+   "wood": "Wood",
+   "metal": "Metal",
+   "fabric": "Fabric",
+   "leaves": "SmoothPlastic",
+   "glass": "Glass",
+   "glow": "Neon"
+  },
+  "far": true,
+  "anchors": {
+   "bridge": {
+    "at": [0.0, 39.4, -15.1],
+    "yaw": 0.0
+   },
+   "launcher_PC01": {
+    "at": [-2.0, 39.4, -12.0],
+    "yaw": 180.0
+   },
+   "zip_ZB01_arrival": {
+    "at": [4.0, 39.4, -12.5],
+    "yaw": 180.0
+   },
+   "quay": {
+    "at": [-14.0, 1.0, -23.0],
+    "yaw": 21.8
+   },
+   "stair_foot": {
+    "at": [-10.28, 1.0, -12.26]
+   },
+   "landing_back": {
+    "at": [6.76, 24.96, 14.5],
+    "yaw": -155.0
+   },
+   "terrace": {
+    "at": [0.0, 39.4, -9.5],
+    "yaw": 0.0
+   },
+   "tanks": {
+    "at": [-8.6, 39.4, -10.4],
+    "yaw": 111.8
+   },
+   "bench": {
+    "at": [8.0, 39.4, -8.6],
+    "yaw": 158.2
+   },
+   "hatch": {
+    "at": [9.0, 39.4, -11.0]
+   },
+   "stair_2_foot": {
+    "at": [-6.08, 39.4, -1.32]
+   },
+   "watch": {
+    "at": [4.6, 62.0, -5.3],
+    "yaw": -21.8
+   },
+   "hut_door": {
+    "at": [5.2, 62.0, -1.0],
+    "yaw": -11.3
+   },
+   "lens": {
+    "at": [9.0, 73.6, -11.0]
+   },
+   "crook_foot": {
+    "at": [-25.5, 2.7, 6.4]
+   },
+   "sounding_line": {
+    "at": [9.0, -1.0, -11.0]
+   },
+   "lamp_gate_left": {
+    "at": [4.5, 46.4, -15.3]
+   },
+   "lamp_gate_right": {
+    "at": [-4.2, 46.6, -15.3]
+   },
+   "lamp_bench": {
+    "at": [10.0, 46.6, -8.6]
+   },
+   "lamp_landing": {
+    "at": [7.69, 30.06, 16.49]
+   },
+   "lamp_quay": {
+    "at": [-8.5, 7.7, -19.6]
+   },
+   "lamp_hut": {
+    "at": [4.4, 66.4, 1.7]
+   },
+   "lamp_lens": {
+    "at": [9.0, 73.6, -11.0]
+   }
+  },
+  "colliders": [
+   {
+    "at": [-12.2, -0.5, -17.5],
+    "size": [8.5, 3.0, 15],
+    "turn": [0.0, 21.8, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-12.49, 3.04, -9.22],
+    "size": [6.4, 0.6, 9.7],
+    "turn": [-30.66, -37.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-15.36, 7.71, -2.27],
+    "size": [6.4, 0.6, 9.79],
+    "turn": [-31.59, -9.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-15.44, 10.05, 3.56],
+    "size": [6.4, 0.6, 5.15],
+    "turn": [0.0, 13.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-13.28, 11.92, 8.4],
+    "size": [6.4, 0.6, 7.7],
+    "turn": [-31.46, 31.75, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-9.28, 15.57, 12.69],
+    "size": [6.4, 0.6, 7.7],
+    "turn": [-31.46, 53.25, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-3.98, 19.23, 15.21],
+    "size": [6.4, 0.6, 7.7],
+    "turn": [-31.46, 74.75, 0.0],
+    "walk": true
+   },
+   {
+    "at": [1.87, 22.88, 15.61],
+    "size": [6.4, 0.6, 7.7],
+    "turn": [-31.46, 96.25, 0.0],
+    "walk": true
+   },
+   {
+    "at": [6.7, 24.66, 14.36],
+    "size": [6.4, 0.6, 5.15],
+    "turn": [0.0, 115.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [10.97, 26.51, 11.27],
+    "size": [6.4, 0.6, 7.63],
+    "turn": [-31.46, 133.65, 0.0],
+    "walk": true
+   },
+   {
+    "at": [14.31, 30.12, 6.53],
+    "size": [6.4, 0.6, 7.6],
+    "turn": [-31.46, 154.9, 0.0],
+    "walk": true
+   },
+   {
+    "at": [15.7, 33.75, 0.87],
+    "size": [6.4, 0.6, 7.7],
+    "turn": [-31.46, 176.25, 0.0],
+    "walk": true
+   },
+   {
+    "at": [14.92, 37.36, -4.94],
+    "size": [6.4, 0.6, 7.65],
+    "turn": [-30.87, -162.25, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-15.79, 14.08, 9.77],
+    "size": [0.5, 3.37, 7.94],
+    "turn": [-27.39, 31.75, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-11.11, 17.73, 14.88],
+    "size": [0.5, 3.37, 7.94],
+    "turn": [-27.39, 53.25, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-4.88, 21.38, 17.91],
+    "size": [0.5, 3.37, 7.94],
+    "turn": [-27.39, 74.75, 0.0],
+    "walk": false
+   },
+   {
+    "at": [2.02, 25.03, 18.46],
+    "size": [0.5, 3.37, 7.94],
+    "turn": [-27.39, 96.25, 0.0],
+    "walk": false
+   },
+   {
+    "at": [7.91, 26.86, 16.96],
+    "size": [0.5, 3.8, 5.26],
+    "turn": [0.0, 115.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [12.82, 28.67, 13.44],
+    "size": [0.5, 3.37, 7.87],
+    "turn": [-27.38, 133.65, 0.0],
+    "walk": false
+   },
+   {
+    "at": [16.82, 32.28, 7.88],
+    "size": [0.5, 3.37, 7.83],
+    "turn": [-27.38, 154.9, 0.0],
+    "walk": false
+   },
+   {
+    "at": [18.53, 35.91, 1.21],
+    "size": [0.5, 3.37, 7.94],
+    "turn": [-27.39, 176.25, 0.0],
+    "walk": false
+   },
+   {
+    "at": [17.8, 39.43, -5.44],
+    "size": [0.5, 3.37, 7.39],
+    "turn": [-27.37, -163.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [0.6, 38.9, -9.4],
+    "size": [28.6, 1.0, 11.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [14.4, 38.88, -9.6],
+    "size": [6.2, 1.0, 7.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-9.6, 38.89, -5.6],
+    "size": [9.6, 1.0, 5.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [16.3, 41.3, -11.4],
+    "size": [0.5, 3.8, 4.39],
+    "turn": [0.0, -155.77, 0.0],
+    "walk": false
+   },
+   {
+    "at": [12.45, 41.3, -15.1],
+    "size": [0.5, 3.8, 6.81],
+    "turn": [0.0, -119.95, 0.0],
+    "walk": false
+   },
+   {
+    "at": [7.05, 41.3, -15.9],
+    "size": [0.5, 3.8, 5.22],
+    "turn": [0.0, -69.83, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-7.55, 41.3, -14.55],
+    "size": [0.5, 3.8, 5.97],
+    "turn": [0.0, -81.33, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-12.25, 41.3, -11.8],
+    "size": [0.5, 3.8, 5.78],
+    "turn": [0.0, -37.27, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-14.2, 41.3, -6.85],
+    "size": [0.5, 3.8, 5.32],
+    "turn": [0.0, -4.32, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-6.3, 41.0, 1.37],
+    "size": [6.0, 0.6, 7.16],
+    "turn": [-34.36, -5.75, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-9.17, 43.15, 0.91],
+    "size": [0.5, 3.36, 7.92],
+    "turn": [-27.9, -5.75, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-5.38, 44.74, 6.48],
+    "size": [6.0, 0.6, 7.13],
+    "turn": [-35.24, 24.5, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-8.09, 46.89, 7.53],
+    "size": [0.5, 3.33, 7.85],
+    "turn": [-28.68, 24.5, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-2.04, 48.51, 10.4],
+    "size": [6.0, 0.6, 7.13],
+    "turn": [-35.24, 54.5, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-3.86, 50.65, 12.66],
+    "size": [0.5, 3.33, 7.85],
+    "turn": [-28.68, 54.5, 0.0],
+    "walk": false
+   },
+   {
+    "at": [2.82, 52.28, 12.12],
+    "size": [6.0, 0.6, 7.13],
+    "turn": [-35.24, 84.5, 0.0],
+    "walk": true
+   },
+   {
+    "at": [2.37, 54.42, 14.99],
+    "size": [0.5, 3.33, 7.85],
+    "turn": [-28.68, 84.5, 0.0],
+    "walk": false
+   },
+   {
+    "at": [7.88, 56.04, 11.18],
+    "size": [6.0, 0.6, 7.13],
+    "turn": [-35.24, 114.5, 0.0],
+    "walk": true
+   },
+   {
+    "at": [8.93, 58.19, 13.89],
+    "size": [0.5, 3.33, 7.85],
+    "turn": [-28.68, 114.5, 0.0],
+    "walk": false
+   },
+   {
+    "at": [11.83, 59.84, 7.75],
+    "size": [6.0, 0.6, 7.31],
+    "turn": [-34.82, 145.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [14.1, 61.99, 9.55],
+    "size": [0.5, 3.35, 8.07],
+    "turn": [-28.31, 145.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [4.6, 61.5, 0.0],
+    "size": [19.5, 1.0, 16.5],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [14.2, 61.48, 4.4],
+    "size": [8.4, 1.0, 6.2],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [14.27, 63.9, -1.32],
+    "size": [0.5, 3.8, 5.9],
+    "turn": [0.0, -160.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [10.93, 63.9, -5.91],
+    "size": [0.5, 3.8, 5.9],
+    "turn": [0.0, -128.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [5.68, 63.9, -8.03],
+    "size": [0.5, 3.8, 5.9],
+    "turn": [0.0, -96.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [0.09, 63.9, -7.04],
+    "size": [0.5, 3.8, 5.9],
+    "turn": [0.0, -64.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-4.12, 63.9, -3.25],
+    "size": [0.5, 3.8, 5.9],
+    "turn": [0.0, -32.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-5.66, 63.9, 2.29],
+    "size": [0.5, 3.8, 6.08],
+    "turn": [0.0, 0.5, 0.0],
+    "walk": false
+   },
+   {
+    "at": [4.4, 65.6, 4.1],
+    "size": [6.0, 7.2, 3.2],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [3.55, 50.5, 1.85],
+    "size": [8.6, 21.11, 8.6],
+    "turn": [2.68, -0.24, -5.18],
+    "walk": false
+   },
+   {
+    "at": [1.3, 18.5, 0.68],
+    "size": [15.5, 43.1, 15.5],
+    "turn": [1.8, -0.11, -3.46],
+    "walk": false
+   },
+   {
+    "at": [8.62, 9.0, -11.03],
+    "size": [11, 24, 5.0],
+    "turn": [0.0, -38.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [1.95, 9.5, -13.86],
+    "size": [11, 25, 5.0],
+    "turn": [0.0, -8.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-4.72, 10.5, -11.68],
+    "size": [9, 27, 5.0],
+    "turn": [0.0, 22.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [14.55, 2.0, -12.21],
+    "size": [9, 10, 5.0],
+    "turn": [0.0, -50.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [6.64, 1.75, -18.23],
+    "size": [10, 9.5, 5.0],
+    "turn": [0.0, -20.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-3.3, 1.5, -18.71],
+    "size": [9, 9, 5.0],
+    "turn": [0.0, 10.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-24.25, 11.5, 6.1],
+    "size": [4.4, 25.13, 4.4],
+    "turn": [-1.36, 0.14, -5.71],
+    "walk": false
+   }
+  ],
+  "note": "Origin = foot of the rock, 1 over the water. yaw 90 at (245, -25, -6): the gate (front) then looks west to the bridge. lighthouse_lens stands on `lens` and turns about its up axis, 6 to 8 degrees a second."
+ },
+ "lighthouse_lens": {
+  "size": [8.0, 10.0, 7.2],
+  "triangles": {
+   "metal": 588,
+   "glass": 552,
+   "glow": 60
+  },
+  "materials": {
+   "metal": "Metal",
+   "glass": "Glass",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [],
+  "note": "Turns about its origin, belongs on the anchor `lens` of lighthouse."
+ },
+ "sea_arch": {
+  "size": [45.0, 39.1, 21.0],
+  "triangles": {
+   "rock": 4518,
+   "wood": 423,
+   "leaves": 609
+  },
+  "materials": {
+   "rock": "Slate",
+   "wood": "Wood",
+   "leaves": "SmoothPlastic"
+  },
+  "far": true,
+  "anchors": {
+   "nest_1": {
+    "at": [12.2, 34.91, 0.6]
+   },
+   "nest_2": {
+    "at": [-6.6, 30.76, 0.4]
+   },
+   "nest_3": {
+    "at": [-14.4, 28.63, -0.4]
+   },
+   "passage": {
+    "at": [-1.4, 2.5, 0.0],
+    "yaw": 0.0
+   },
+   "top": {
+    "at": [-1.0, 30.6, 0.6]
+   }
+  },
+  "colliders": [
+   {
+    "at": [13.4, 3.5, 0.0],
+    "size": [12.0, 11.18, 12.0],
+    "turn": [0.0, 0.0, 10.3],
+    "walk": false
+   },
+   {
+    "at": [12.0, 18.0, 0.0],
+    "size": [11.4, 18.02, 11.4],
+    "turn": [0.0, 0.0, 2.54],
+    "walk": false
+   },
+   {
+    "at": [9.6, 30.5, 0.0],
+    "size": [9.0, 8.0, 7.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-14.0, 4.5, 0.0],
+    "size": [8.0, 13.15, 8.0],
+    "turn": [0.0, 0.0, -8.75],
+    "walk": false
+   },
+   {
+    "at": [-13.1, 17.5, 0.0],
+    "size": [8.6, 13.0, 8.6],
+    "turn": [0.0, 0.0, 0.88],
+    "walk": false
+   },
+   {
+    "at": [-1.6, 27.0, 0.6],
+    "size": [16.0, 6.6, 6.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-12.2, 26.6, 0.0],
+    "size": [10.5, 5.0, 7.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "Origin on the lake bed, water line 2.5 above it. The passage is 17 wide on the water and 20 high."
+ },
+ "sea_stack_a": {
+  "size": [17.7, 32.9, 16.7],
+  "triangles": {
+   "rock": 2498,
+   "leaves": 270
+  },
+  "materials": {
+   "rock": "Slate",
+   "leaves": "SmoothPlastic"
+  },
+  "far": true,
+  "anchors": {
+   "top": {
+    "at": [0.5, 30.0, 0.0]
+   }
+  },
+  "colliders": [
+   {
+    "at": [-0.45, 6.0, 0.0],
+    "size": [7.4, 16.03, 7.4],
+    "turn": [0.0, 0.0, 3.22],
+    "walk": false
+   },
+   {
+    "at": [-0.25, 21.25, 0.0],
+    "size": [7.0, 14.56, 7.0],
+    "turn": [0.0, 0.0, -5.12],
+    "walk": false
+   },
+   {
+    "at": [0.5, 29.0, 0.0],
+    "size": [6.6, 2.0, 6.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [4.0, 7.0, -1.0],
+    "size": [5.6, 18.2, 5.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-4.4, 3.1, 1.2],
+    "size": [5.0, 10.4, 5.2],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-0.6, 1.5, -4.2],
+    "size": [4.8, 7.2, 4.2],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "Origin on the lake bed, water line 2.5 above it. Top 30."
+ },
+ "sea_stack_b": {
+  "size": [26.8, 25.1, 26.6],
+  "triangles": {
+   "rock": 1768,
+   "leaves": 153
+  },
+  "materials": {
+   "rock": "Slate",
+   "leaves": "SmoothPlastic"
+  },
+  "far": false,
+  "anchors": {
+   "top": {
+    "at": [-1.2, 22.5, 0.0]
+   },
+   "launcher_LP02": {
+    "at": [-1.2, 22.5, 0.0]
+   }
+  },
+  "colliders": [
+   {
+    "at": [-1.0, 10.0, 0.0],
+    "size": [8.6, 25.0, 8.0],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-0.3, 5.5, 0.0],
+    "size": [13.0, 15.0, 12.0],
+    "turn": [0.0, 18.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [0.0, 1.0, 0.0],
+    "size": [18.0, 7.0, 17.0],
+    "turn": [0.0, 40.0, 0.0],
+    "walk": false
+   }
+  ],
+  "note": "Origin on the lake bed, water line 2.5 above it. Top 22.5 = 20 over the water."
+ },
+ "stilt_house": {
+  "size": [19.0, 18.6, 13.6],
+  "triangles": {
+   "wood": 2818,
+   "fabric": 1594,
+   "metal": 187,
+   "stone": 98,
+   "glow": 52
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "metal": "Metal",
+   "stone": "Slate",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {
+   "door": {
+    "at": [0.0, 0.0, -5.9],
+    "yaw": 0.0
+   },
+   "inside": {
+    "at": [-0.4, 0.0, -1.2],
+    "yaw": 0.0
+   },
+   "bunk": {
+    "at": [-3.9, 1.6, 3.0],
+    "yaw": 0.0
+   },
+   "chest": {
+    "at": [3.9, 0.0, 3.0],
+    "yaw": 0.0
+   },
+   "stove": {
+    "at": [0.4, 0.0, 2.0],
+    "yaw": 180.0
+   },
+   "net": {
+    "at": [6.6, 0.0, -1.5],
+    "yaw": -90.0
+   },
+   "lamp_porch": {
+    "at": [-5.6, 5.6, -5.3]
+   },
+   "lamp_inside": {
+    "at": [-0.4, 8.9, -1.6]
+   },
+   "glow_stove": {
+    "at": [0.4, 0.5, 3.6]
+   },
+   "smoke": {
+    "at": [-0.4, 12.2, 0.6]
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, -0.5, 0.1],
+    "size": [14.2, 1.0, 12.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [0.0, 3.5, 5.4],
+    "size": [11.6, 7.0, 0.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-5.8, 3.3, 2.0],
+    "size": [0.6, 6.6, 6.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [5.8, 3.3, 2.9],
+    "size": [0.6, 6.6, 4.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [5.4, 3.5, -4.4],
+    "size": [0.9, 7.0, 0.9],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-5.5, 3.5, -4.3],
+    "size": [0.9, 7.0, 0.9],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-3.9, 0.8, 3.0],
+    "size": [2.8, 1.6, 3.9],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [3.9, 1.0, 4.0],
+    "size": [2.8, 2.0, 1.9],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [0.4, 0.8, 3.6],
+    "size": [2.2, 1.6, 2.0],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [0.0, 9.4, 0.6],
+    "size": [13.0, 4.0, 8.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "Origin in the middle of the floor top, level with the boardwalk (y -24.4); the porch edge (front) touches the boardwalk. Piles end 6.2 below."
+ },
+ "boardwalk_straight": {
+  "size": [9.3, 9.1, 12.5],
+  "triangles": {
+   "wood": 358,
+   "fabric": 318
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric"
+  },
+  "far": false,
+  "anchors": {
+   "end_1": {
+    "at": [0.0, 0.0, -6.0],
+    "yaw": 0.0
+   },
+   "end_2": {
+    "at": [0.0, 0.0, 6.0],
+    "yaw": 180.0
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, -0.4, 0.0],
+    "size": [7, 0.8, 12],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "12 long, origin in the middle of the deck top. Rope and posts stand on one side only."
+ },
+ "boardwalk_bend": {
+  "size": [8.8, 14.3, 9.1],
+  "triangles": {
+   "wood": 292,
+   "fabric": 102,
+   "metal": 53,
+   "glow": 20
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "metal": "Metal",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {
+   "end_1": {
+    "at": [-0.48, 0.0, -3.62],
+    "yaw": 15.0
+   },
+   "end_2": {
+    "at": [-0.48, 0.0, 3.62],
+    "yaw": 165.0
+   },
+   "lamp": {
+    "at": [2.4, 7.2, 3.9]
+   }
+  },
+  "colliders": [
+   {
+    "at": [-0.21, -0.4, -2.43],
+    "size": [7.0, 0.8, 3.78],
+    "turn": [0.0, 10.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [0.0, -0.4, 0.0],
+    "size": [7.0, 0.8, 3.78],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-0.21, -0.4, 2.43],
+    "size": [7.0, 0.8, 3.78],
+    "turn": [0.0, -10.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "Turns by 30 degrees on a radius of 14; the chord from end_1 to end_2 is 7.25 long and runs along the depth axis."
+ },
+ "boardwalk_end": {
+  "size": [13.1, 14.5, 10.3],
+  "triangles": {
+   "wood": 480,
+   "fabric": 108,
+   "metal": 53,
+   "glow": 20
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "metal": "Metal",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {
+   "back": {
+    "at": [0.0, 0.0, 4.5],
+    "yaw": 180.0
+   },
+   "ladder": {
+    "at": [1.4, 0.0, -5.2],
+    "yaw": 0.0
+   },
+   "ladder_foot": {
+    "at": [1.4, -4.6, -5.3]
+   },
+   "mooring": {
+    "at": [-5.7, 1.2, -4.6],
+    "yaw": 0.0
+   },
+   "lamp": {
+    "at": [-4.2, 7.4, 3.0]
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, -0.4, 0.0],
+    "size": [11.2, 0.8, 9.2],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-5.75, 3.0, 3.6],
+    "size": [0.8, 6.0, 0.8],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   }
+  ],
+  "note": "Landing, ladder to the water at the front. Put a TrussPart 2 x 8 x 2 on ladder_foot."
+ },
+ "net_rack": {
+  "size": [13.1, 7.7, 5.7],
+  "triangles": {
+   "wood": 275,
+   "fabric": 370,
+   "stone": 34
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "stone": "Slate"
+  },
+  "far": false,
+  "anchors": {
+   "work": {
+    "at": [-1.0, 0.0, -3.2],
+    "yaw": 180.0
+   }
+  },
+  "colliders": [
+   {
+    "at": [4.3, 3.0, 0.0],
+    "size": [1.0, 6.0, 3.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-4.2, 3.0, 0.0],
+    "size": [1.0, 6.0, 3.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [0.5, 3.4, -0.5],
+    "size": [7.4, 5.0, 1.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   }
+  ]
+ },
+ "boat": {
+  "size": [6.9, 4.8, 13.4],
+  "triangles": {
+   "wood": 472,
+   "fabric": 152,
+   "metal": 53,
+   "glow": 20
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "metal": "Metal",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {
+   "seat": {
+    "at": [0.0, 0.75, 1.9],
+    "yaw": 0.0
+   },
+   "seat_front": {
+    "at": [0.0, 0.75, -1.9],
+    "yaw": 0.0
+   },
+   "lamp": {
+    "at": [0.1, 3.6, -6.4]
+   },
+   "rope": {
+    "at": [0.0, 1.6, -6.4]
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, 0.1, 0.0],
+    "size": [2.5, 1.0, 11.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [5.0, 0.05, -0.2],
+    "size": [0.8, 0.7, 8.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   }
+  ],
+  "note": "Origin on the water line, bow = front, outrigger on the right hand of somebody who looks forward from the seat in Roblox axes."
+ },
+ "bridge_long": {
+  "size": [8.6, 6.8, 12.6],
+  "triangles": {
+   "wood": 332,
+   "metal": 212
+  },
+  "materials": {
+   "wood": "Wood",
+   "metal": "Metal"
+  },
+  "far": false,
+  "anchors": {
+   "end_1": {
+    "at": [0.0, 0.0, -6.0],
+    "yaw": 0.0
+   },
+   "end_2": {
+    "at": [0.0, 0.0, 6.0],
+    "yaw": 180.0
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, -0.4, 0.0],
+    "size": [8, 0.8, 12.2],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [3.95, 1.9, 0.0],
+    "size": [0.5, 3.8, 12.0],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-3.95, 1.9, 0.0],
+    "size": [0.5, 3.8, 12.0],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   }
+  ],
+  "note": "12 long, origin in the middle of the deck top, a plank covers the joint at the front end."
+ },
+ "bridge_long_pylon": {
+  "size": [21.2, 64.7, 23.8],
+  "triangles": {
+   "wood": 326,
+   "metal": 265,
+   "fabric": 72,
+   "glow": 20
+  },
+  "materials": {
+   "wood": "Wood",
+   "metal": "Metal",
+   "fabric": "Fabric",
+   "glow": "Neon"
+  },
+  "far": true,
+  "anchors": {
+   "deck": {
+    "at": [0.0, 0.0, 0.0]
+   },
+   "lamp": {
+    "at": [2.0, 8.7, 0.0]
+   }
+  },
+  "colliders": [
+   {
+    "at": [4.28, 5.75, 0.0],
+    "size": [1.3, 11.58, 1.3],
+    "turn": [0.0, 0.0, 6.62],
+    "walk": false
+   },
+   {
+    "at": [7.28, -26.0, 0.0],
+    "size": [2.0, 52.21, 2.0],
+    "turn": [0.0, 0.0, 5.11],
+    "walk": false
+   },
+   {
+    "at": [-4.28, 5.75, 0.0],
+    "size": [1.3, 11.58, 1.3],
+    "turn": [0.0, 0.0, -6.62],
+    "walk": false
+   },
+   {
+    "at": [-7.28, -26.0, 0.0],
+    "size": [2.0, 52.21, 2.0],
+    "turn": [0.0, 0.0, -5.11],
+    "walk": false
+   }
+  ],
+  "note": "Origin on the deck top at a joint. Legs reach 52 below. Stands upright, turned with the bridge, never pitched."
+ },
+ "bridge_wood": {
+  "size": [8.8, 9.6, 23.4],
+  "triangles": {
+   "wood": 936,
+   "fabric": 216,
+   "metal": 53,
+   "stone": 158,
+   "glow": 20
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "metal": "Metal",
+   "stone": "Slate",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {
+   "end_1": {
+    "at": [0.0, 0.0, -10.0],
+    "yaw": 0.0
+   },
+   "end_2": {
+    "at": [0.0, 0.0, 10.0],
+    "yaw": 180.0
+   },
+   "middle": {
+    "at": [0.0, 1.7, 0.0]
+   },
+   "lamp": {
+    "at": [-2.1, 6.9, -9.6]
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, 0.35, -7.43],
+    "size": [7.0, 0.6, 5.16],
+    "turn": [-14.31, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [0.0, 1.19, -2.47],
+    "size": [7.0, 0.6, 5.02],
+    "turn": [-4.86, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [0.0, 1.19, 2.47],
+    "size": [7.0, 0.6, 5.02],
+    "turn": [4.86, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [0.0, 0.35, 7.43],
+    "size": [7.0, 0.6, 5.16],
+    "turn": [14.31, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [3.6, 2.25, -5.0],
+    "size": [0.5, 2.76, 10.14],
+    "turn": [-9.65, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [3.6, 2.25, 5.0],
+    "size": [0.5, 2.76, 10.14],
+    "turn": [9.65, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-3.6, 2.25, -5.0],
+    "size": [0.5, 2.76, 10.14],
+    "turn": [-9.65, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-3.6, 2.25, 5.0],
+    "size": [0.5, 2.76, 10.14],
+    "turn": [9.65, 0.0, 0.0],
+    "walk": false
+   }
+  ],
+  "note": "20 long, both ends at y 0, middle 1.7 higher."
+ },
+ "lily_pad_a": {
+  "size": [10.8, 3.7, 9.5],
+  "triangles": {
+   "leaves": 556
+  },
+  "materials": {
+   "leaves": "SmoothPlastic"
+  },
+  "far": false,
+  "anchors": {
+   "top": {
+    "at": [0.0, 0.3, 0.0]
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, 0.0, 0.0],
+    "size": [6.6, 0.6, 6.6],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [0.0, 0.0, 0.0],
+    "size": [6.6, 0.58, 6.6],
+    "turn": [0.0, 45.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "Origin on the water line."
+ },
+ "lily_pad_b": {
+  "size": [5.2, 5.5, 5.0],
+  "triangles": {
+   "leaves": 412,
+   "glow": 20
+  },
+  "materials": {
+   "leaves": "SmoothPlastic",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {
+   "top": {
+    "at": [0.0, 0.3, 0.0]
+   },
+   "glow": {
+    "at": [-2.3, 2.2, 2.0]
+   }
+  },
+  "colliders": [
+   {
+    "at": [0.0, 0.0, 0.0],
+    "size": [3.8, 0.6, 3.8],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "Origin on the water line."
+ },
+ "water_plant": {
+  "size": [6.9, 8.8, 6.6],
+  "triangles": {
+   "leaves": 332,
+   "glow": 144
+  },
+  "materials": {
+   "leaves": "SmoothPlastic",
+   "glow": "Neon"
+  },
+  "far": false,
+  "anchors": {
+   "glow": {
+    "at": [-1.0, 5.6, 0.2]
+   }
+  },
+  "colliders": [],
+  "note": "Origin on the water line, for water 1 to 2.5 deep."
+ },
+ "dock_gear": {
+  "size": [6.1, 2.8, 4.6],
+  "triangles": {
+   "wood": 393,
+   "fabric": 252,
+   "metal": 2
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "metal": "Metal"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [
+   {
+    "at": [1.6, 0.7, 0.8],
+    "size": [1.8, 1.4, 3.2],
+    "turn": [0.0, 20.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-1.5, 0.7, 0.5],
+    "size": [2.4, 1.4, 2.4],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   },
+   {
+    "at": [-0.2, 0.7, -1.5],
+    "size": [1.2, 1.4, 1.2],
+    "turn": [0.0, 0.0, 0.0],
+    "walk": false
+   }
+  ]
+ },
+ "shore_pebbles": {
+  "size": [12.0, 2.3, 5.0],
+  "triangles": {
+   "rock": 575
+  },
+  "materials": {
+   "rock": "Slate"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [],
+  "note": "Seam of the water: origin on the water line, back (+Z) = land, long side along X, 12 long."
+ },
+ "shore_mud": {
+  "size": [11.0, 5.0, 5.4],
+  "triangles": {
+   "mud": 216,
+   "leaves": 132
+  },
+  "materials": {
+   "mud": "Mud",
+   "leaves": "SmoothPlastic"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [],
+  "note": "Seam of the water, 11 long, like shore_pebbles."
+ },
+ "shore_reeds": {
+  "size": [9.2, 6.6, 2.7],
+  "triangles": {
+   "leaves": 432
+  },
+  "materials": {
+   "leaves": "SmoothPlastic"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [],
+  "note": "Belt 8 long, stands in water up to 1.5 deep."
+ },
+ "shore_ledge": {
+  "size": [13.7, 4.3, 6.8],
+  "triangles": {
+   "rock": 211,
+   "leaves": 81
+  },
+  "materials": {
+   "rock": "Slate",
+   "leaves": "SmoothPlastic"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [
+   {
+    "at": [3.6, 0.0, 1.6],
+    "size": [4.8, 2.0, 3.6],
+    "turn": [0.0, -8.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-0.8, 0.3, 1.9],
+    "size": [4.2, 2.2, 3.4],
+    "turn": [0.0, 4.0, 0.0],
+    "walk": true
+   },
+   {
+    "at": [-4.6, -0.1, 1.6],
+    "size": [3.6, 1.6, 2.8],
+    "turn": [0.0, -6.0, 0.0],
+    "walk": true
+   }
+  ],
+  "note": "Foot of a cliff that drops straight into the water, 14 long, back (+Z) against the wall."
+ },
+ "driftwood_a": {
+  "size": [11.6, 3.1, 3.9],
+  "triangles": {
+   "wood": 236
+  },
+  "materials": {
+   "wood": "Wood"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [
+   {
+    "at": [0.3, 0.68, 0.08],
+    "size": [1.3, 9.86, 1.3],
+    "turn": [-0.33, -4.94, 86.22],
+    "walk": false
+   }
+  ],
+  "note": "Origin on the ground."
+ },
+ "driftwood_b": {
+  "size": [7.1, 2.7, 3.7],
+  "triangles": {
+   "wood": 200,
+   "fabric": 168
+  },
+  "materials": {
+   "wood": "Wood",
+   "fabric": "Fabric"
+  },
+  "far": false,
+  "anchors": {},
+  "colliders": [
+   {
+    "at": [0.0, 0.45, 0.0],
+    "size": [5.0, 0.9, 2.0],
+    "turn": [0.0, -8.0, 0.0],
+    "walk": false
+   }
+  ],
+  "note": "Origin on the ground."
+ }
+}

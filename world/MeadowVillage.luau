@@ -284,15 +284,14 @@ Village.SPOTS = {
 	{ id = "meadow_crown", name = "Crown Nest", x = 16, z = -66, y = 113, radius = 12, yaw = 18, sign = { x = 9, z = -74, yaw = 9 }, hidden = true },
 } :: { Field.Spot }
 
-local SHOP: Field.Goal, BOOK: Field.Goal, ROCKET: Field.Goal = { icon = "sell", x = 40, z = 49 }, { icon = "book", x = 57, z = 54 }, { icon = "rocket", x = -52, z = 22 }
-local FLOWERS: Field.Goal, POND: Field.Goal, MARKET: Field.Goal = { icon = "leaf", x = -8, z = 31 }, { icon = "drop", x = 56, z = -14 }, { icon = "gift", x = 38, z = 97 }
-local NEST: Field.Goal, TOWER: Field.Goal = { icon = "alien", x = 16, z = -66 }, { icon = "scanner", x = -46, z = -46 }
+local SHOP: Field.Goal, BOOK: Field.Goal, ROCKET: Field.Goal = { icon = "sell", name = "Shop", x = 40, z = 49 }, { icon = "book", name = "Book", x = 57, z = 54 }, { icon = "rocket", name = "Ships", x = -52, z = 22 }
+local FLOWERS: Field.Goal, POND: Field.Goal, MARKET: Field.Goal = { icon = "leaf", name = "Flowers", x = -8, z = 31 }, { icon = "drop", name = "Pond", x = 56, z = -14 }, { icon = "gift", name = "Market", x = 38, z = 97 }
+local NEST: Field.Goal, TOWER: Field.Goal = { icon = "alien", name = "Nest", x = 16, z = -66 }, { icon = "scanner", name = "Tower", x = -46, z = -46 }
 Village.GOALS = { SHOP, BOOK, ROCKET, FLOWERS, POND, MARKET, NEST, TOWER }
 Village.POSTS = {
 	{ x = 7.5, z = 51, yaw = 168, goals = { SHOP, ROCKET, MARKET, NEST } },
 	{ x = 18, z = -12, yaw = -10, goals = { POND, TOWER, NEST, SHOP } },
 	{ x = -43, z = 47, yaw = 120, goals = { ROCKET, SHOP, FLOWERS, MARKET } },
-	{ x = 23, z = 41, yaw = 200, goals = { BOOK, FLOWERS, POND } },
 } :: { { x: number, z: number, yaw: number, goals: { Field.Goal } } }
 
 -- Flowers that turn to whoever comes, around the first catch spot.
@@ -345,7 +344,12 @@ function Village.spots(context: Context, parent: Instance)
 	for _, spot in Village.SPOTS do
 		spot.goals = Village.GOALS
 		local _, habitat = Field.spot(context, parent, spot)
-		if spot.id == "meadow_flowers" then
+		if spot.id == "meadow_crown" then
+			local nest = Place.model(context, habitat, "crown_nest", Kit.at(context.origin + v3(14.7, 113, -65.5), -27), { scale = 0.9 })
+			for _, part in nest.pieces do
+				part.DoubleSided = part.Name ~= "shell"
+			end
+		elseif spot.id == "meadow_flowers" then
 			flowers(context, habitat)
 		elseif spot.id == "meadow_pond" then
 			waterside(context, habitat)

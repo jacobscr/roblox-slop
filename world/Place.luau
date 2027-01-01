@@ -29,7 +29,7 @@ export type Placed = { model: Model, at: CFrame, anchor: (name: string) -> CFram
 
 -- Which meshes belong to which model: the longest model name wins, so `reed_wall_bent_wood` is no piece of `reed_wall`.
 local pieces: { [string]: { string } }? = nil
-local LOOSE = { "wood", "metal", "fabric", "glow", "stone", "leaves", "timber", "rock", "glass" }
+local LOOSE = { "wood", "metal", "fabric", "glow", "stone", "leaves", "timber", "rock", "glass", "flesh", "shell", "lining", "sinter", "water" }
 local function piecesOf(name: string): { string }
 	local known = pieces
 	if known == nil then

@@ -62,6 +62,7 @@ local EMOTE_SHY = rgb(110, 160, 255)
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
 -- The species is a secret until it is caught, so every silhouette of a kind looks the same.
+local EYESHINE = Color3.fromRGB(206, 226, 150)
 local MYSTERY_CUTE: any = {
 	body = "blob",
 	primary = DARK,
@@ -201,7 +202,7 @@ local function createRig(): Rig
 	local eyes: { Eye } = {}
 	for _, side in { -1, 1 } do
 		table.insert(eyes, {
-			white = Fx.egg("EyeWhite", Vector3.one, WHITE, Enum.Material.SmoothPlastic),
+			white = Fx.egg("EyeWhite", Vector3.one, EYESHINE, Enum.Material.Neon), -- eyes of an animal in the lamp light
 			pupil = Fx.egg("EyePupil", Vector3.one, DARK, Enum.Material.SmoothPlastic),
 			glint = Fx.egg("EyeGlint", Vector3.one, WHITE, Enum.Material.Neon),
 			side = side,
@@ -524,22 +525,22 @@ end
 
 local function poseEyes(rig: Rig, feet: CFrame, model: AlienModels.Built, scale: number)
 	local open = math.clamp(eyeOpen.value, 0.08, 1.8) -- never 0, a part cannot vanish
-	local diameter = model.size.Y * 0.26 * scale
+	local diameter = model.size.Y * 0.11 * scale
 	if math.abs(open - appliedEye) > 0.02 then
 		appliedEye = open
 		-- Wide eyes grow in both directions, closed ones only get flat.
 		local width = diameter * math.max(1, 1 + (open - 1) * 0.6)
 		local height = diameter * open
-		local pupil = if open > 1.15 then 0.45 else 0.62 -- small pupils read as "startled"
+		local pupil = if open > 1.15 then 0.5 else 0.3 -- a slit that opens when it is startled
 		for _, eye in rig.eyes do
 			eye.white.Size = Vector3.new(width, height, diameter * 0.5)
-			eye.pupil.Size = Vector3.new(width * pupil, height * pupil, diameter * 0.3)
-			eye.glint.Size = Vector3.new(width * 0.2, height * 0.2, diameter * 0.2)
+			eye.pupil.Size = Vector3.new(width * pupil, height * 0.85, diameter * 0.3)
+			eye.glint.Size = Vector3.one * 0.05
 		end
 	end
 	local front = -model.size.Z * 0.46 * scale
 	for _, eye in rig.eyes do
-		local center = feet * CFrame.new(eye.side * diameter * 0.72, model.size.Y * 0.6 * scale, front)
+		local center = feet * CFrame.new(eye.side * diameter * 1.25, model.size.Y * 0.62 * scale, front)
 		eye.white.CFrame = center
 		eye.pupil.CFrame = center * CFrame.new(0, 0, -diameter * 0.16)
 		eye.glint.CFrame = center * CFrame.new(diameter * 0.12, diameter * 0.16 * math.min(open, 1), -diameter * 0.28)

@@ -1,29 +1,29 @@
 {
  "canopy_tree_a": {
   "size": [
-   106.8,
-   126.8,
-   94.7
+   106.0,
+   131.3,
+   94.3
   ],
   "triangles": {
-   "wood_low": 2441,
-   "wood_high": 5327,
-   "leaves_low": 1649,
-   "leaves_high": 6884,
-   "metal": 434,
-   "glow": 102,
-   "timber": 8516,
-   "fabric": 3274
+   "wood_low": 1269,
+   "wood_high": 1924,
+   "leaves_low": 694,
+   "leaves_high": 1966,
+   "timber": 5334,
+   "metal": 412,
+   "fabric": 2246,
+   "glow": 102
   },
   "materials": {
    "wood_low": "Wood",
    "wood_high": "Wood",
    "leaves_low": "SmoothPlastic",
    "leaves_high": "SmoothPlastic",
-   "metal": "Metal",
-   "glow": "Neon",
    "timber": "Wood",
-   "fabric": "Fabric"
+   "metal": "Metal",
+   "fabric": "Fabric",
+   "glow": "Neon"
   },
   "anchors": {
    "deck_30": { "at": [  -9.7,  30.0,  4.02 ]
@@ -62,7 +62,7 @@
    },
    "stair_55_80_top": { "at": [  14.86,  80.0,  11.13 ], "yaw": -46.1
    },
-   "hut_30": { "at": [  0.0,  30.0,  15.5 ], "yaw": 0.0
+   "hut_55": { "at": [  8.62,  55.0,  -11.03 ], "yaw": 142.0
    },
    "launch_arrival": { "at": [  6.0,  30.0,  8.0 ]
    },
@@ -74,13 +74,15 @@
    },
    "watch": { "at": [  -2.03,  80.0,  -8.15 ], "yaw": 14.0
    },
-   "lamp_limb_1": { "at": [  -14.18,  35.96,  4.88 ]
+   "lamp_limb_1": { "at": [  -14.18,  35.49,  4.88 ]
    },
    "foot": { "at": [  0.0,  0.0,  0.0 ]
    }
   },
   "colliders": [
    { "at": [  -13.83,  31.55,  8.8 ], "size": [  0.5,  3.7,  6.14 ], "turn": [  0.0,  -135.0,  0.0 ], "walk": false
+   },
+   { "at": [  0.0,  31.55,  16.0 ], "size": [  0.5,  3.7,  13.25 ], "turn": [  0.0,  -90.0,  0.0 ], "walk": false
    },
    { "at": [  14.05,  31.55,  8.57 ], "size": [  0.5,  3.7,  5.5 ], "turn": [  0.0,  -45.0,  0.0 ], "walk": false
    },
@@ -106,7 +108,9 @@
    },
    { "at": [  14.36,  56.55,  2.02 ], "size": [  0.5,  3.7,  16.74 ], "turn": [  0.0,  -8.0,  0.0 ], "walk": false
    },
-   { "at": [  8.93,  56.55,  -11.43 ], "size": [  0.5,  3.7,  16.74 ], "turn": [  0.0,  52.0,  0.0 ], "walk": false
+   { "at": [  13.64,  56.55,  -7.74 ], "size": [  0.5,  3.7,  4.77 ], "turn": [  0.0,  52.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.21,  56.55,  -15.11 ], "size": [  0.5,  3.7,  4.77 ], "turn": [  0.0,  52.0,  0.0 ], "walk": false
    },
    { "at": [  -5.43,  56.55,  -13.44 ], "size": [  0.5,  3.7,  16.74 ], "turn": [  0.0,  112.0,  0.0 ], "walk": false
    },
@@ -184,48 +188,44 @@
    },
    { "at": [  7.73,  77.65,  13.69 ], "size": [  0.4,  3.6,  17.61 ], "turn": [  28.2,  -46.1,  0.0 ], "walk": false
    },
-   { "at": [  0.0,  29.5,  20.9 ], "size": [  9.4,  1.0,  9.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   { "at": [  11.94,  54.5,  -15.29 ], "size": [  9.4,  1.0,  9.6 ], "turn": [  0.0,  142.0,  0.0 ], "walk": true
    },
-   { "at": [  4.3,  34.8,  21.2 ], "size": [  0.8,  10.4,  11.19 ], "turn": [  0.0,  151.1,  0.0 ], "walk": false
+   { "at": [  8.74,  59.8,  -18.17 ], "size": [  0.8,  10.4,  11.19 ], "turn": [  0.0,  -66.9,  0.0 ], "walk": false
    },
-   { "at": [  -4.3,  34.8,  21.2 ], "size": [  0.8,  10.4,  11.19 ], "turn": [  0.0,  -151.1,  0.0 ], "walk": false
+   { "at": [  15.52,  59.8,  -12.88 ], "size": [  0.8,  10.4,  11.19 ], "turn": [  0.0,  -9.1,  0.0 ], "walk": false
    },
    { "at": [  0.0,  46.0,  0.0 ], "size": [  8.6,  102,  8.6 ], "turn": [  0.0,  20.0,  0.0 ], "walk": false
    },
    { "at": [  0.0,  4.0,  0.0 ], "size": [  13.5,  15,  13.5 ], "turn": [  0.0,  20.0,  0.0 ], "walk": false
    },
    { "at": [  4.86,  1.39,  7.78 ], "size": [  1.9,  16.85,  21.93 ], "turn": [  -39.2,  -148.0,  0.0 ], "walk": false
-   },
-   { "at": [  -5.01,  1.69,  -5.19 ], "size": [  1.9,  15.75,  18.44 ], "turn": [  -43.7,  44.0,  0.0 ], "walk": false
-   },
-   { "at": [  -8.38,  1.18,  2.72 ], "size": [  1.9,  15.2,  19.46 ], "turn": [  -38.8,  108.0,  0.0 ], "walk": false
    }
   ],
-  "note": "Origin = foot of the stem at y 15 of the plan, x -40, z -168, yaw 0. Wood and roots reach 8 below the origin, the ground stair 5: sink the ground, never lift the tree. bridge_30_ravine carries CanopyCrossing. BM-05 flies in between bridge_30_c and the landing at 180."
+  "note": "Origin = foot of the stem at y 15 of the plan, x -40, z -168, yaw 0. Roots reach 12 below the origin, the ground stair 5: sink the ground, never lift the tree. bridge_30_ravine carries CanopyCrossing. BM-05 flies in between bridge_30_c and the landing at 180."
  },
  "canopy_tree_b": {
   "size": [
-   96.9,
-   121.7,
-   90.3
+   98.2,
+   133.5,
+   92.5
   ],
   "triangles": {
-   "wood_low": 2803,
-   "wood_high": 4743,
-   "leaves_low": 2108,
-   "leaves_high": 6088,
-   "timber": 8244,
+   "wood_low": 1522,
+   "wood_high": 1604,
+   "leaves_low": 1240,
+   "leaves_high": 1920,
    "glow": 75,
-   "fabric": 2116
+   "fabric": 1758,
+   "timber": 5602
   },
   "materials": {
    "wood_low": "Wood",
    "wood_high": "Wood",
    "leaves_low": "SmoothPlastic",
    "leaves_high": "SmoothPlastic",
-   "timber": "Wood",
    "glow": "Neon",
-   "fabric": "Fabric"
+   "fabric": "Fabric",
+   "timber": "Wood"
   },
   "anchors": {
    "deck_30": { "at": [  -9.09,  30.0,  5.25 ]
@@ -260,7 +260,7 @@
    },
    "rack": { "at": [  4.7,  30.0,  8.14 ], "yaw": -150.0
    },
-   "lamp_limb_1": { "at": [  -14.38,  38.04,  -7.01 ]
+   "lamp_limb_1": { "at": [  -14.38,  38.22,  -7.01 ]
    },
    "foot": { "at": [  0.0,  0.0,  0.0 ]
    }
@@ -332,17 +332,17 @@
    },
    { "at": [  17.09,  60.97,  1.84 ], "size": [  0.4,  3.6,  18.09 ], "turn": [  27.4,  -8.9,  0.0 ], "walk": false
    },
-   { "at": [  16.63,  67.36,  -11.58 ], "size": [  6.0,  0.8,  19.69 ], "turn": [  27.4,  34.3,  0.0 ], "walk": true
+   { "at": [  16.66,  66.14,  -11.54 ], "size": [  6.0,  0.8,  18.72 ], "turn": [  20.3,  34.3,  0.0 ], "walk": true
    },
-   { "at": [  18.83,  69.3,  -13.86 ], "size": [  0.4,  3.6,  18.89 ], "turn": [  27.4,  34.3,  0.0 ], "walk": false
+   { "at": [  18.95,  68.01,  -13.69 ], "size": [  0.4,  3.6,  17.92 ], "turn": [  20.3,  34.3,  0.0 ], "walk": false
    },
-   { "at": [  13.71,  69.3,  -10.36 ], "size": [  0.4,  3.6,  18.09 ], "turn": [  27.4,  34.3,  0.0 ], "walk": false
+   { "at": [  13.83,  68.01,  -10.2 ], "size": [  0.4,  3.6,  17.12 ], "turn": [  20.3,  34.3,  0.0 ], "walk": false
    },
-   { "at": [  4.43,  75.7,  -18.2 ], "size": [  6.0,  0.8,  18.91 ], "turn": [  28.8,  89.0,  0.0 ], "walk": true
+   { "at": [  4.39,  74.53,  -18.2 ], "size": [  6.0,  0.8,  20.18 ], "turn": [  35.3,  89.0,  0.0 ], "walk": true
    },
-   { "at": [  3.81,  77.66,  -21.31 ], "size": [  0.4,  3.6,  18.11 ], "turn": [  28.8,  89.0,  0.0 ], "walk": false
+   { "at": [  3.64,  76.56,  -21.31 ], "size": [  0.4,  3.6,  19.38 ], "turn": [  35.3,  89.0,  0.0 ], "walk": false
    },
-   { "at": [  3.7,  77.66,  -15.11 ], "size": [  0.4,  3.6,  17.31 ], "turn": [  28.8,  89.0,  0.0 ], "walk": false
+   { "at": [  3.53,  76.56,  -15.11 ], "size": [  0.4,  3.6,  18.58 ], "turn": [  35.3,  89.0,  0.0 ], "walk": false
    },
    { "at": [  -9.95,  29.5,  -17.23 ], "size": [  9.4,  1.0,  9.6 ], "turn": [  0.0,  210.0,  0.0 ], "walk": true
    },
@@ -377,23 +377,23 @@
    { "at": [  -7.65,  0.08,  -4.07 ], "size": [  1.9,  8.6,  11.15 ], "turn": [  -30.2,  62.0,  0.0 ], "walk": false
    }
   ],
-  "note": "Origin at x -76, y 15, z -116, yaw 0. Reached over the bridges; the hoist carries goods only."
+  "note": "Origin at x -76, y 15, z -116, yaw 0. Buttresses reach 18, the aerial roots on the river side 21 below the origin. Reached over the bridges; the hoist carries goods only."
  },
  "canopy_tree_c": {
   "size": [
-   94.1,
-   109.7,
-   92.8
+   92.4,
+   111.1,
+   93.8
   ],
   "triangles": {
-   "wood_low": 2586,
-   "wood_high": 4940,
-   "leaves_low": 1582,
-   "leaves_high": 5872,
-   "fabric": 1692,
-   "timber": 6003,
-   "glow": 72,
+   "wood_low": 1101,
+   "wood_high": 1675,
+   "leaves_low": 979,
+   "leaves_high": 1838,
    "metal": 72,
+   "timber": 4131,
+   "glow": 72,
+   "fabric": 1228,
    "stone": 134
   },
   "materials": {
@@ -401,10 +401,10 @@
    "wood_high": "Wood",
    "leaves_low": "SmoothPlastic",
    "leaves_high": "SmoothPlastic",
-   "fabric": "Fabric",
+   "metal": "Metal",
    "timber": "Wood",
    "glow": "Neon",
-   "metal": "Metal",
+   "fabric": "Fabric",
    "stone": "Slate"
   },
   "anchors": {
@@ -434,7 +434,7 @@
    },
    "rack": { "at": [  -9.4,  55.0,  0.0 ], "yaw": 90.0
    },
-   "lamp_limb_2": { "at": [  -14.72,  56.2,  8.5 ]
+   "lamp_limb_2": { "at": [  -14.72,  60.26,  8.5 ]
    },
    "foot": { "at": [  0.0,  0.0,  0.0 ]
    }
@@ -526,5 +526,431 @@
    }
   ],
   "note": "Origin at x -4, y 15, z -120, yaw 0. Rope ladder: TrussPart 2 x 32 x 2 from ladder_foot to ladder_top."
+ },
+ "rope_bridge": {
+  "size": [
+   6.9,
+   3.9,
+   12.1
+  ],
+  "triangles": {
+   "fabric": 288,
+   "wood": 120
+  },
+  "materials": {
+   "fabric": "Fabric",
+   "wood": "Wood"
+  },
+  "anchors": {
+   "start": { "at": [  0.0,  0.0,  -6.0 ], "yaw": 0.0
+   },
+   "end": { "at": [  0.0,  0.0,  6.0 ], "yaw": 180.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  -0.4,  0.0 ], "size": [  6.4,  0.8,  12.3 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  -3.35,  1.8,  0.0 ], "size": [  0.3,  3.8,  12.1 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  3.35,  1.8,  0.0 ], "size": [  0.3,  3.8,  12.1 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "12 long along Z, walking level at 0. Chain the pieces from start to end along a hanging curve; stretch along Z 0.85 to 1.15."
+ },
+ "rope_bridge_end": {
+  "size": [
+   10.3,
+   14.6,
+   8.3
+  ],
+  "triangles": {
+   "glow": 15,
+   "fabric": 212,
+   "wood": 272
+  },
+  "materials": {
+   "glow": "Neon",
+   "fabric": "Fabric",
+   "wood": "Wood"
+  },
+  "anchors": {
+   "bridge": { "at": [  0.0,  0.0,  0.0 ], "yaw": 0.0
+   },
+   "path": { "at": [  0.0,  0.0,  6.3 ], "yaw": 180.0
+   },
+   "lamp": { "at": [  -1.7,  4.6,  0.75 ]
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  -0.5,  3.1 ], "size": [  6.8,  1.0,  6.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  3.5,  1.8,  3.4 ], "size": [  0.4,  3.8,  5.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  3.55,  2.5,  1.1 ], "size": [  1.2,  9,  1.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.5,  1.8,  3.4 ], "size": [  0.4,  3.8,  5.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.55,  2.5,  1.1 ], "size": [  1.2,  9,  1.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Origin = middle of the edge where the bridge is tied on, walking level 0; the bridge leaves to -Z (yaw 0). Legs reach 7 below. Turn the path side to solid ground."
+ },
+ "hollow_stump": {
+  "size": [
+   29.6,
+   31.4,
+   29.8
+  ],
+  "triangles": {
+   "wood": 2620,
+   "timber": 1864,
+   "fabric": 214,
+   "glow": 238,
+   "leaves": 1018
+  },
+  "materials": {
+   "wood": "Wood",
+   "timber": "Wood",
+   "fabric": "Fabric",
+   "glow": "Neon",
+   "leaves": "SmoothPlastic"
+  },
+  "anchors": {
+   "door": { "at": [  0.0,  0.1,  -12.5 ], "yaw": 0.0
+   },
+   "shaft": { "at": [  0.0,  0.0,  0.0 ]
+   },
+   "lift_arrival": { "at": [  0.0,  0.1,  -8.5 ], "yaw": 0.0
+   },
+   "ledge": { "at": [  -7.78,  12.15,  7.78 ], "yaw": 135.0
+   },
+   "lamp_shaft": { "at": [  0.1,  7.6,  0.3 ]
+   },
+   "lamp_door": { "at": [  -3.1,  7.6,  -11.6 ]
+   },
+   "glow": { "at": [  0.0,  4.5,  8.0 ]
+   },
+   "steps_foot": { "at": [  -7.15,  0.0,  -11.45 ]
+   }
+  },
+  "colliders": [
+   { "at": [  -4.57,  1.7,  -4.57 ], "size": [  0.4,  3.4,  5.36 ], "turn": [  0.0,  135.0,  0.0 ], "walk": false
+   },
+   { "at": [  -6.47,  1.7,  0.0 ], "size": [  0.4,  3.4,  5.36 ], "turn": [  0.0,  180.0,  0.0 ], "walk": false
+   },
+   { "at": [  -4.57,  1.7,  4.57 ], "size": [  0.4,  3.4,  5.36 ], "turn": [  0.0,  -135.0,  0.0 ], "walk": false
+   },
+   { "at": [  0.0,  1.7,  6.47 ], "size": [  0.4,  3.4,  5.36 ], "turn": [  0.0,  -90.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.57,  1.7,  4.57 ], "size": [  0.4,  3.4,  5.36 ], "turn": [  0.0,  -45.0,  0.0 ], "walk": false
+   },
+   { "at": [  6.47,  1.7,  0.0 ], "size": [  0.4,  3.4,  5.36 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.57,  1.7,  -4.57 ], "size": [  0.4,  3.4,  5.36 ], "turn": [  0.0,  45.0,  0.0 ], "walk": false
+   },
+   { "at": [  -7.95,  1.05,  -10.17 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  38.0,  0.0 ], "walk": true
+   },
+   { "at": [  -9.3,  2.41,  -7.97 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  49.4,  0.0 ], "walk": true
+   },
+   { "at": [  -10.41,  3.77,  -5.82 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  60.8,  0.0 ], "walk": true
+   },
+   { "at": [  -11.15,  5.13,  -3.58 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  72.2,  0.0 ], "walk": true
+   },
+   { "at": [  -12.03,  6.49,  -1.35 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  83.6,  0.0 ], "walk": true
+   },
+   { "at": [  -11.83,  7.85,  1.03 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  95.0,  0.0 ], "walk": true
+   },
+   { "at": [  -10.89,  9.21,  3.2 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  106.4,  0.0 ], "walk": true
+   },
+   { "at": [  -9.98,  10.57,  5.26 ], "size": [  3.9,  0.6,  3.0 ], "turn": [  0.0,  117.8,  0.0 ], "walk": true
+   },
+   { "at": [  -7.5,  11.6,  7.5 ], "size": [  5.8,  1.1,  7.0 ], "turn": [  0.0,  45.0,  0.0 ], "walk": true
+   },
+   { "at": [  -5.62,  13.7,  5.69 ], "size": [  0.5,  3.7,  6.9 ], "turn": [  0.0,  -135.0,  0.0 ], "walk": false
+   },
+   { "at": [  -5.13,  13.7,  10.01 ], "size": [  0.5,  3.7,  5.4 ], "turn": [  0.0,  135.0,  0.0 ], "walk": false
+   },
+   { "at": [  -8.49,  13.7,  10.47 ], "size": [  0.5,  3.7,  4.0 ], "turn": [  0.0,  45.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.88,  7.2,  -9.6 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  -68.0,  0.0 ], "walk": false
+   },
+   { "at": [  -7.48,  7.2,  -7.15 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  -43.7,  0.0 ], "walk": false
+   },
+   { "at": [  -9.76,  7.2,  -3.44 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  -19.4,  0.0 ], "walk": false
+   },
+   { "at": [  -10.31,  7.2,  0.89 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  4.9,  0.0 ], "walk": false
+   },
+   { "at": [  -9.03,  5.3,  5.05 ], "size": [  1.1,  13.0,  4.7 ], "turn": [  0.0,  29.2,  0.0 ], "walk": false
+   },
+   { "at": [  -6.15,  5.3,  8.32 ], "size": [  1.1,  13.0,  4.7 ], "turn": [  0.0,  53.5,  0.0 ], "walk": false
+   },
+   { "at": [  -2.18,  7.2,  10.12 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  77.8,  0.0 ], "walk": false
+   },
+   { "at": [  2.18,  7.2,  10.12 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  102.2,  0.0 ], "walk": false
+   },
+   { "at": [  6.15,  7.2,  8.32 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  126.5,  0.0 ], "walk": false
+   },
+   { "at": [  9.03,  7.2,  5.05 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  150.8,  0.0 ], "walk": false
+   },
+   { "at": [  10.31,  7.2,  0.89 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  175.1,  0.0 ], "walk": false
+   },
+   { "at": [  9.76,  7.2,  -3.44 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  199.4,  0.0 ], "walk": false
+   },
+   { "at": [  7.48,  7.2,  -7.15 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  223.7,  0.0 ], "walk": false
+   },
+   { "at": [  3.88,  7.2,  -9.6 ], "size": [  1.1,  17,  4.7 ], "turn": [  0.0,  248.0,  0.0 ], "walk": false
+   },
+   { "at": [  -8.55,  -0.6,  0.0 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  -6.05,  -0.6,  6.05 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  45.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  -0.6,  8.55 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  90.0,  0.0 ], "walk": true
+   },
+   { "at": [  6.05,  -0.6,  6.05 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  135.0,  0.0 ], "walk": true
+   },
+   { "at": [  8.55,  -0.6,  0.0 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  180.0,  0.0 ], "walk": true
+   },
+   { "at": [  6.05,  -0.6,  -6.05 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  225.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  -0.6,  -8.55 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  270.0,  0.0 ], "walk": true
+   },
+   { "at": [  -6.05,  -0.6,  -6.05 ], "size": [  3.5,  1.3,  8.6 ], "turn": [  0.0,  315.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  -0.84,  -12.02 ], "size": [  6.4,  1.2,  5.05 ], "turn": [  8.0,  180.0,  0.0 ], "walk": true
+   }
+  ],
+  "note": "Origin = middle of the shaft, floor level. Shaft free to radius 6.5 (collar at 6.95). Split to walk in looks to -Z (yaw 0), 6 wide, 9 high. Fungus steps climb on its right side to the perch, 12 above the floor. Wood reaches 8 below."
+ },
+ "leaning_giant": {
+  "size": [
+   69.3,
+   116.5,
+   29.7
+  ],
+  "triangles": {
+   "wood": 3276,
+   "timber": 1113,
+   "leaves": 807
+  },
+  "materials": {
+   "wood": "Wood",
+   "timber": "Wood",
+   "leaves": "SmoothPlastic"
+  },
+  "anchors": {
+   "nest": { "at": [  -26.6,  82.1,  1.0 ]
+   },
+   "foot": { "at": [  0.0,  0.0,  -9.0 ], "yaw": 0.0
+   },
+   "fork": { "at": [  -23.0,  74.0,  0.0 ]
+   }
+  },
+  "colliders": [
+   { "at": [  -0.6,  4.0,  0.0 ], "size": [  9.5,  16,  9.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -4.9,  16.5,  0.25 ], "size": [  7.31,  7.31,  15.69 ], "turn": [  72.9,  88.8,  0.0 ], "walk": false
+   },
+   { "at": [  -9.4,  32.5,  -0.2 ], "size": [  6.29,  6.29,  17.58 ], "turn": [  75.3,  79.7,  0.0 ], "walk": false
+   },
+   { "at": [  -14.3,  49.5,  -0.55 ], "size": [  5.61,  5.61,  17.84 ], "turn": [  72.4,  91.1,  0.0 ], "walk": false
+   },
+   { "at": [  -19.75,  65.5,  0.05 ], "size": [  4.76,  4.76,  16.01 ], "turn": [  69.5,  101.3,  0.0 ], "walk": false
+   },
+   { "at": [  5.42,  1.12,  0.0 ], "size": [  2.2,  4,  5.94 ], "turn": [  -32.6,  -90.0,  0.0 ], "walk": false
+   },
+   { "at": [  -6.52,  0.98,  1.39 ], "size": [  2.2,  4,  7.7 ], "turn": [  -24.6,  102.0,  0.0 ], "walk": false
+   },
+   { "at": [  -5.35,  1.04,  -2.84 ], "size": [  2.2,  4,  6.8 ], "turn": [  -28.1,  62.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.73,  1.04,  4.77 ], "size": [  2.2,  4,  6.8 ], "turn": [  -28.1,  142.0,  0.0 ], "walk": false
+   },
+   { "at": [  -2.21,  1.12,  -4.95 ], "size": [  2.2,  4,  5.94 ], "turn": [  -32.6,  24.0,  0.0 ], "walk": false
+   },
+   { "at": [  -0.19,  1.12,  5.42 ], "size": [  2.2,  4,  5.94 ], "turn": [  -32.6,  178.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.79,  1.12,  2.55 ], "size": [  2.2,  4,  5.94 ], "turn": [  -32.6,  -118.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.79,  1.12,  -2.55 ], "size": [  2.2,  4,  5.94 ], "turn": [  -32.6,  -62.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Leans to -X of Roblox at yaw 0 (Blender +X). Roots and stem reach 8 below the origin. Not meant to be climbed."
+ },
+ "mycel_shelf_rock": {
+  "size": [
+   11.5,
+   8.5,
+   10.3
+  ],
+  "triangles": {
+   "stone": 1108,
+   "wood": 576,
+   "glow": 96,
+   "leaves": 1008
+  },
+  "materials": {
+   "stone": "Slate",
+   "wood": "Wood",
+   "glow": "Neon",
+   "leaves": "SmoothPlastic"
+  },
+  "anchors": {
+   "glow": { "at": [  0.0,  3.2,  -4.0 ]
+   },
+   "top": { "at": [  -0.3,  6.0,  0.3 ]
+   }
+  },
+  "colliders": [
+   { "at": [  -0.2,  2.6,  0.2 ], "size": [  5.4,  6.4,  4.6 ], "turn": [  0.0,  12.0,  0.0 ], "walk": false
+   },
+   { "at": [  2.5,  1.2,  -1.1 ], "size": [  3.0,  3.2,  2.9 ], "turn": [  0.0,  -20.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Front with the two rows of shelves looks to -Z (yaw 0). `stone` is tinted to the rock of the site."
+ },
+ "root_gate": {
+  "size": [
+   25.2,
+   18.2,
+   10.7
+  ],
+  "triangles": {
+   "wood": 2686,
+   "leaves": 1394,
+   "fabric": 8,
+   "glow": 15
+  },
+  "materials": {
+   "wood": "Wood",
+   "leaves": "SmoothPlastic",
+   "fabric": "Fabric",
+   "glow": "Neon"
+  },
+  "anchors": {
+   "way": { "at": [  0.0,  0.0,  0.0 ], "yaw": 0.0
+   },
+   "lamp": { "at": [  -0.4,  8.75,  0.0 ]
+   }
+  },
+  "colliders": [
+   { "at": [  7.1,  3.4,  0.0 ], "size": [  2.6,  9,  4.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -7.4,  3.4,  0.0 ], "size": [  2.8,  9,  4.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  0.0,  11.2,  0.0 ], "size": [  14,  2.4,  2.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "The path runs along Z through it. Clear opening 10 wide, 9 high. Feet reach 3 below."
+ },
+ "observer_hide": {
+  "size": [
+   14.3,
+   9.4,
+   15.7
+  ],
+  "triangles": {
+   "glow": 12,
+   "wood": 466,
+   "fabric": 478,
+   "metal": 272,
+   "leaves": 1020
+  },
+  "materials": {
+   "glow": "Neon",
+   "wood": "Wood",
+   "fabric": "Fabric",
+   "metal": "Metal",
+   "leaves": "SmoothPlastic"
+  },
+  "anchors": {
+   "seat_1": { "at": [  1.4,  1.9,  -0.5 ], "yaw": 0.0
+   },
+   "seat_2": { "at": [  -1.5,  2.1,  -1.0 ], "yaw": 0.0
+   },
+   "door": { "at": [  -6.0,  0.0,  -0.6 ], "yaw": 90.0
+   },
+   "view": { "at": [  1.5,  5.34,  -4.8 ], "yaw": 0.0
+   },
+   "camera": { "at": [  1.5,  5.2,  -2.6 ], "yaw": 0.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  0.0,  0.1 ], "size": [  8.8,  0.4,  8.0 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.0,  2.2,  -4.1 ], "size": [  8.9,  4.5,  0.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  4.4,  3.6,  0.0 ], "size": [  0.5,  7.4,  8.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  0.0,  3.42,  3.11 ], "size": [  8.9,  0.5,  7.37 ], "turn": [  71.8,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -4.45,  3.0,  3.3 ], "size": [  0.4,  6,  1.8 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  0.0,  6.9,  -0.81 ], "size": [  8.9,  0.4,  6.2 ], "turn": [  1.8,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Slit looks to -Z (yaw 0), the way in is on the side at -X of Roblox. Standing height 7 inside."
+ },
+ "trap_line": {
+  "size": [
+   9.0,
+   8.5,
+   3.2
+  ],
+  "triangles": {
+   "glow": 49,
+   "fabric": 248,
+   "wood": 243
+  },
+  "materials": {
+   "glow": "Neon",
+   "fabric": "Fabric",
+   "wood": "Wood"
+  },
+  "anchors": {
+   "light": { "at": [  -2.6,  4.95,  0.05 ]
+   },
+   "basket": { "at": [  -2.6,  2.25,  0.05 ]
+   }
+  },
+  "colliders": [
+   { "at": [  0.1,  3.2,  0.0 ], "size": [  0.8,  8,  0.8 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Lure for night swimmers; only the post collides."
+ },
+ "fallen_trunk_bridge": {
+  "size": [
+   26.2,
+   11.1,
+   15.0
+  ],
+  "triangles": {
+   "wood": 1562,
+   "timber": 310,
+   "fabric": 108,
+   "leaves": 544
+  },
+  "materials": {
+   "wood": "Wood",
+   "timber": "Wood",
+   "fabric": "Fabric",
+   "leaves": "SmoothPlastic"
+  },
+  "anchors": {
+   "west": { "at": [  -11.8,  1.4,  0.0 ], "yaw": 90.0
+   },
+   "east": { "at": [  12.2,  1.4,  0.0 ], "yaw": -90.0
+   }
+  },
+  "colliders": [
+   { "at": [  0.3,  -0.5,  0.0 ], "size": [  24.2,  3.8,  4.2 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  0.25,  3.2,  2.5 ], "size": [  20.6,  3.6,  0.3 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  13.26,  0.26,  0.3 ], "size": [  4.2,  1.0,  2.95 ], "turn": [  28.3,  90.0,  0.0 ], "walk": true
+   },
+   { "at": [  -12.89,  0.25,  0.0 ], "size": [  4.2,  1.0,  3.31 ], "turn": [  25.0,  -90.0,  0.0 ], "walk": true
+   }
+  ],
+  "note": "Along X; walking level 1.4 above the banks (origin = height of the banks). The stem hangs 3 below the origin in the middle."
  }
 }

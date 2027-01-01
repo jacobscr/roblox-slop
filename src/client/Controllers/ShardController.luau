@@ -17,6 +17,7 @@ local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Stock = require(script.Parent.Parent.Util.Stock)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local Request = require(script.Parent.Parent.Util.Request)
 local AudioController = require(script.Parent.AudioController)
@@ -44,7 +45,7 @@ local POPUP_SECONDS = 1.3
 
 local SHARD_FRONT, SHARD_BACK = rgb(255, 206, 74), rgb(255, 226, 130) -- like the stardust icon; no Neon, it burned out to white
 local GOLD, CREAM, INK = rgb(255, 214, 90), rgb(255, 250, 240), rgb(74, 62, 112)
-local PLATE = Vector3.new(0.72, 2.3, 0.5) -- two crossed drops make a star with four points
+local PLATE = Vector3.new(0.72, 2.3, 0.5) -- without the model: two crossed drops
 local DIAGONAL = CFrame.Angles(0, 0, math.pi / 2)
 local LEAN = CFrame.Angles(0, 0, math.rad(12))
 local CAPSULE_TOP, CAPSULE_LOW = CFrame.new(0, 0.42, 0), CFrame.new(0, -0.42, 0)
@@ -115,11 +116,36 @@ local function plate(name: string, color: Color3): Part
 	return Fx.egg(name, PLATE, color, Enum.Material.SmoothPlastic)
 end
 
+-- Size and place of every piece of a model, by part. Parts without an entry are the simple shapes.
+local modelSize: { [BasePart]: Vector3 } = {}
+local modelOffset: { [BasePart]: Vector3 } = {}
+local function fromStock(model: string, names: { string }): { BasePart }?
+	local pieces = Stock.pieces(model, names)
+	if pieces == nil then
+		return nil
+	end
+	local parts: { BasePart } = {}
+	for _, piece in pieces do
+		piece.part.CastShadow = false
+		modelSize[piece.part], modelOffset[piece.part] = piece.part.Size, piece.offset.Position
+		table.insert(parts, piece.part)
+	end
+	return parts
+end
+
 local function newShard(): { BasePart }
+	local parts = fromStock("star_shard", { "stone", "glow" })
+	if parts then
+		return parts
+	end
 	return { plate("StarShardFront", SHARD_FRONT), plate("StarShardBack", SHARD_BACK) }
 end
 
 local function newCapsule(): { BasePart }
+	local parts = fromStock("golden_capsule", { "metal", "glass", "glow" })
+	if parts then
+		return parts
+	end
 	local band = Fx.ball("CapsuleBand", 1, INK, Enum.Material.SmoothPlastic)
 	band.Shape = Enum.PartType.Cylinder
 	return {
@@ -131,7 +157,11 @@ end
 
 local function setSize(item: Item, parts: { BasePart }, factor: number)
 	local scale = item.scale * factor
-	if item.capsule then
+	if modelSize[parts[1]] then
+		for _, part in parts do
+			part.Size = modelSize[part] * scale
+		end
+	elseif item.capsule then
 		parts[1].Size = Vector3.new(1.5, 1.3, 1.5) * scale
 		parts[2].Size = Vector3.new(1.5, 1.3, 1.5) * scale
 		parts[3].Size = Vector3.new(0.32, 1.62, 1.62) * scale
@@ -142,7 +172,11 @@ local function setSize(item: Item, parts: { BasePart }, factor: number)
 end
 
 local function pose(item: Item, parts: { BasePart }, root: CFrame, factor: number)
-	if item.capsule then
+	if modelOffset[parts[1]] then
+		for _, part in parts do
+			move(part, root * CFrame.new(modelOffset[part] * (item.scale * factor)))
+		end
+	elseif item.capsule then
 		local lift = item.scale * factor
 		move(parts[1], root * CFrame.new(CAPSULE_TOP.Position * lift))
 		move(parts[2], root * CFrame.new(CAPSULE_LOW.Position * lift))

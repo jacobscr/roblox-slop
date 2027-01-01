@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Kit = require(script.Parent.Kit)
+local Look = require(script.Parent.Look)
+local Models = require(script.Parent.Models)
 local Place = require(script.Parent.Place)
 
 type Context = Kit.Context
@@ -16,7 +18,8 @@ local rgb = Color3.fromRGB
 local Field = {}
 
 local INK = rgb(34, 36, 40)
-local TEAL, TEAL_NIGHT = rgb(52, 112, 108), rgb(56, 130, 130)
+local TEAL, TEAL_NIGHT, TEAL_LIT = rgb(52, 112, 108), rgb(56, 130, 130), rgb(84, 196, 184)
+local MOSS = { "glow_moss_a", "glow_moss_b", "glow_moss_c" }
 
 -- Signposts --------------------------------------------------------------------------
 
@@ -26,25 +29,39 @@ local PLATES = {
 	{ at = CFrame.new(1.15, 6.5, -0.42) * CFrame.Angles(0, math.rad(-16), 0), way = 1, size = 1.2 },
 	{ at = CFrame.new(-0.75, 4.6, -0.42) * CFrame.Angles(0, math.rad(4), math.rad(-8)), way = -1, size = 1.1 },
 }
-export type Goal = { icon: string, x: number, z: number }
+export type Goal = { icon: string, name: string, x: number, z: number }
+local BEHIND = 0.5 -- studs from the front of a plate to its back
 
-local function picture(parent: Instance, name: string, at: CFrame, size: number, icon: string)
+-- Icon and one short word on a plate, printed on both sides.
+local function picture(parent: Instance, name: string, at: CFrame, size: number, goal: Goal)
 	local icons = (require :: any)(ReplicatedStorage.StarPals.Shared.Config.PaintIds).icons
-	local plate = Kit.carrier(parent, name, at, v3(size, size, 0.05))
-	local gui = Instance.new("SurfaceGui")
-	gui.Name = "PictureGui"
-	gui.Face = Enum.NormalId.Front
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 64
-	gui.LightInfluence = 0.9
-	gui.MaxDistance = 70
-	local image = Instance.new("ImageLabel")
-	image.Name = "Picture"
-	image.BackgroundTransparency = 1
-	image.Size = UDim2.fromScale(1, 1)
-	image.Image = icons[icon] or ""
-	image.Parent = gui
-	gui.Parent = plate
+	local width = 2.7
+	for index, side in { CFrame.identity, CFrame.new(0, 0, BEHIND) * CFrame.Angles(0, math.pi, 0) } do
+		local plate = Kit.carrier(parent, if index == 1 then name else name .. "_Back", at * side, v3(width, size, 0.05))
+		local gui = Instance.new("SurfaceGui")
+		gui.Name = "PictureGui"
+		gui.Face = Enum.NormalId.Front
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 64
+		gui.LightInfluence = 0.9
+		gui.MaxDistance = 70
+		local image = Instance.new("ImageLabel")
+		image.Name = "Picture"
+		image.BackgroundTransparency = 1
+		image.Size = UDim2.fromScale(0.8 * size / width, 0.8)
+		image.Position = UDim2.fromScale(0.02, 0.1)
+		image.Image = icons[goal.icon] or ""
+		image.Parent = gui
+		local label = Instance.new("TextLabel")
+		label.Name = "Title"
+		label.BackgroundTransparency = 1
+		label.Position, label.Size = UDim2.fromScale(0.86 * size / width, 0.18), UDim2.fromScale(0.96 - 0.86 * size / width, 0.64)
+		label.FontFace = Font.fromName("FredokaOne")
+		label.Text, label.TextColor3, label.TextScaled = goal.name, INK, true
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Parent = gui
+		gui.Parent = plate
+	end
 end
 
 -- Every free plate takes the goal that lies best in its direction. Goals closer than 20 studs need no sign.
@@ -56,7 +73,7 @@ local function pictures(context: Context, model: Instance, at: CFrame, goals: { 
 		end
 	end
 	for index, plate in PLATES do
-		if index == taken then
+		if taken and index ~= 1 then -- a catch spot: plate 2 has its name, plate 3 the chances
 			continue
 		end
 		local way = (at * plate.at):VectorToWorldSpace(v3(plate.way, 0, 0))
@@ -68,7 +85,7 @@ local function pictures(context: Context, model: Instance, at: CFrame, goals: { 
 			end
 		end
 		if found > 0 and best > 0 then
-			picture(model, "Plate_" .. index, at * plate.at, plate.size, left[found].icon)
+			picture(model, "Plate_" .. index, at * plate.at, plate.size, left[found])
 			table.remove(left, found)
 		end
 	end
@@ -131,6 +148,19 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 			local at = dash.Position - context.origin
 			dash.CFrame += v3(0, floor(at.X, at.Z, spot.y) - at.Y, 0)
 		end
+	end
+	-- Instead of painted dashes: patches of moss with tiny glowing caps. The caps keep the name, so they light up like the dashes did.
+	local ring = (model :: any).Ring :: Folder
+	local moss = Kit.folder(model, "RingMoss")
+	for index, dash in ring:GetChildren() do
+		local name = MOSS[index % #MOSS + 1]
+		local at = CFrame.new(dash.Position - v3(0, 0.05, 0)) * CFrame.Angles(0, index * 2.4, 0)
+		local scale = 0.9 + index * 7 % 5 * 0.1
+		Models.put(moss, name .. "_leaves", at, scale, { shadow = false, color = Look.now().leaf }).DoubleSided = true
+		local caps = Models.put(ring, name .. "_glow", at, scale, { shadow = false, material = Enum.Material.Neon, color = TEAL_LIT })
+		caps.Name = dash.Name
+		caps:SetAttribute("NightColor", TEAL_LIT)
+		dash:Destroy()
 	end
 	local beacon = model:FindFirstChild("Beacon")
 	if beacon then

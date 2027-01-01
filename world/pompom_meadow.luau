@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Kit = require(script.Parent.Kit)
+local Lively = require(script.Parent.Lively)
 local Plan = require(script.Parent.Meadow3Plan)
 local Relief3 = require(script.Parent.Relief3)
 local Landforms = require(script.Parent.Landforms)
@@ -375,6 +376,7 @@ function Site.growth(context: any): { [string]: number }
 		end
 	end
 	counts.steps = Growth.steps(site, folder, low)
+	counts.shore = Growth.shore(site, folder)
 	return counts
 end
 
@@ -385,25 +387,131 @@ Site.SPOTS = { -- outside the village
 	{ id = "meadow_grotto", name = "Bubble Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, yaw = 138 } },
 } :: { Field.Spot }
 
--- The cave is dark: a research lamp at the entrance side, glowing reeds along the walls.
+-- Old, torn and fallen mushrooms in a circle: model, x, z, yaw, scale.
+local RING = {
+	{ "ring_parasol", -161.3, -71.6, 91, 1.0 },
+	{ "ring_young", -162.7, -67.1, 92, 1.25 },
+	{ "ring_inkcap", -166.6, -64.1, 162, 1.05 },
+	{ "ring_fallen", -171.4, -64.0, 4, 1.15 },
+	{ "ring_young", -175.7, -63.9, 182, 1.0 },
+	{ "ring_parasol", -178.9, -63.9, 53, 0.74 },
+	{ "ring_funnel", -181.6, -66.3, 342, 0.95 },
+	{ "ring_young", -186.3, -74.3, 218, 1.3 },
+	{ "ring_funnel", -186.8, -77.6, 63, 1.3 },
+	{ "ring_inkcap", -185.3, -81.0, 256, 0.85 },
+	{ "ring_parasol", -183.5, -85.2, 196, 0.95 },
+	{ "ring_young", -180.0, -86.4, 310, 1.1 },
+	{ "ring_fallen", -175.3, -88.7, 200, 0.95 },
+	{ "ring_inkcap", -163.9, -83.9, 18, 1.15 },
+	{ "ring_funnel", -162.6, -80.4, 191, 0.85 },
+	{ "ring_young", -161.4, -77.8, 108, 1.45 },
+	{ "ring_young", -160.6, -75.1, 306, 0.9 },
+}
+local GILLS = { glow = Color3.fromRGB(84, 190, 178) }
+
+local function mushroomRing(context: any, habitat: Instance)
+	for _, one in RING :: { { any } } do
+		local at = Place.ground(context, one[2], one[3], one[4], -0.25)
+		Place.model(context, habitat, one[1], at, { scale = one[5], lit = true, tint = GILLS })
+	end
+end
+
+-- The wind wheel of the station; its rotor turns.
+local function windWheel(context: any, habitat: Instance)
+	local at = Place.ground(context, -127, 216, -75, -0.3)
+	local placed = Place.model(context, habitat, "pinwheel_tower", at, { skip = { "rotor_metal", "rotor_fabric" } })
+	local rotor = Place.model(context, placed.model, "pinwheel_tower", placed.anchor("rotor"), { only = { "rotor_metal", "rotor_fabric" }, solid = false })
+	for _, part in rotor.pieces do
+		part.Anchored = true
+		Lively.move(part, { motion = "spin", axis = "Z", speed = 1.1, range = 260 })
+	end
+end
+
+-- The cave: daylight and water fall through a ring of rock into a basin, glowing mushrooms along the walls.
+-- Model, x, y, z, yaw, scale, hangs from the roof. The heights come from the plan; the real rock is found by a ray.
+local GROTTO = {
+	{ "grotto_flow", 205, -24, -225, 180, 1, false },
+	{ "grotto_basin", 205, -24, -219.2, 180, 1, false },
+	{ "grotto_skylight", 205, -2.4, -213.5, 180, 1, true },
+	{ "grotto_wall_b", 218.4, -24, -221.5, 145, 1.2, false },
+	{ "grotto_wall_a", 192.7, -24, -222.1, 212, 1.2, false },
+	{ "grotto_wall_c", 227, -24, -210.9, 109, 1.1, false },
+	{ "grotto_wall_a", 185.7, -24, -192.1, 304, 1.25, false },
+	{ "grotto_wall_c", 222, -24, -189.4, 47, 1.25, false },
+	{ "grotto_column", 216.8, -24, -213.8, 30, 1, false },
+	{ "grotto_hang_a", 196, -4, -213, 200, 1.15, true },
+	{ "grotto_hang_a", 215, -2.9, -199, 60, 1, true },
+	{ "grotto_hang_b", 212.5, -2.5, -211, 170, 1, true },
+	{ "grotto_hang_b", 194, -3.4, -199, 100, 1.2, true },
+	{ "grotto_hang_b", 200.5, -5.6, -190.5, 10, 1, true },
+	{ "grotto_stand_a", 196, -24, -218, 190, 1, false },
+	{ "grotto_stand_b", 211.8, -24, -218.4, 150, 1, false },
+	{ "grotto_stand_b", 223.6, -24, -210.5, 110, 1.1, false },
+	{ "grotto_stand_b", 191.5, -24, -192.5, 320, 1.2, false },
+	{ "grotto_shrooms_a", 212.9, -24, -220.8, 165, 1, false },
+	{ "grotto_shrooms_a", 191.6, -24, -214.6, 220, 1.15, false },
+	{ "grotto_shrooms_b", 220, -24, -213.2, 130, 1, false },
+	{ "grotto_shrooms_b", 189.2, -24, -195.4, 290, 1.1, false },
+	{ "grotto_shrooms_b", 220, -24, -189.8, 50, 1.1, false },
+	{ "grotto_moss", 199.4, -24, -215.4, 200, 1, false },
+	{ "grotto_moss", 213.6, -24, -216.6, 130, 0.9, false },
+	{ "grotto_moss", 221, -24, -192.5, 70, 1, false },
+	{ "grotto_moss", 188.4, -24, -198.6, 280, 1, false },
+	{ "grotto_threads", 200, -0.6, -206, 15, 1, true },
+	{ "grotto_threads", 210, -0.5, -204.5, 340, 1, true },
+	{ "grotto_threads", 196.5, -5, -193, 60, 1, true },
+}
+local CAVE_GLOW = { glow = Color3.fromRGB(84, 200, 186) }
+local TOGETHER = { grotto_flow = true, grotto_basin = true } -- the water has to hit the basin
+
 local function grotto(context: any, habitat: Instance, spot: Field.Spot)
-	local before = context.ceiling
-	context.ceiling = (spot.y :: number) + 6
-	Place.model(context, habitat, "field_lamp", Place.ground(context, spot.x + 10, spot.z + 7, 215, -0.1), { lights = { { "", 44, 1.5 } } })
-	local rng = Random.new(5)
-	for number = 1, 16 do
-		local angle, far = number / 16 * 6.28 + rng:NextNumber(-0.15, 0.15), rng:NextNumber(11, 16)
-		local at = Place.ground(context, spot.x + math.cos(angle) * far, spot.z + math.sin(angle) * far, rng:NextNumber(0, 360), -0.15)
-		for _, piece in { "glow_reed_leaves", "glow_reed_glow" } do
-			Models.put(habitat, piece, at, rng:NextNumber(0.55, 0.85), { shadow = false })
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain :: Instance }
+	params.IgnoreWater = true
+	local function surface(x: number, z: number, roof: boolean, planned: number): number
+		local hit = workspace:Raycast(context.origin + v3(x, -14, z), v3(0, if roof then 30 else -16, 0), params)
+		local y = if hit then hit.Position.Y - context.origin.Y else planned
+		return if math.abs(y - planned) > 5 then planned else y
+	end
+	local basin = surface(205, -213, false, -24)
+	for _, one in GROTTO :: { { any } } do
+		local name, x, z, roof = one[1], one[2], one[4], one[7]
+		local y = if TOGETHER[name] then basin - 0.2 elseif roof then surface(x, z, true, one[3]) + 0.4 else surface(x, z, false, one[3]) - 0.2
+		local placed = Place.model(context, habitat, name, Kit.at(context.origin + v3(x, y, z), one[5]), {
+			scale = one[6], lit = true, tint = if name == "grotto_skylight" then nil else CAVE_GLOW,
+			lights = if name == "grotto_shrooms_a" then { { "light", 16, 1 } } else nil,
+		})
+		for piece, part in placed.pieces do
+			if piece == "water" then
+				part.Transparency, part.DoubleSided, part.CastShadow = 0.3, true, false
+			elseif piece == "leaves" then
+				part.DoubleSided = true
+			end
+		end
+		if name == "grotto_skylight" then
+			local lamp = Kit.carrier(placed.model, "Daylight", placed.anchor("light"))
+			local spotlight = Instance.new("SpotLight")
+			spotlight.Face, spotlight.Angle, spotlight.Range, spotlight.Brightness = Enum.NormalId.Bottom, 80, 44, 3
+			spotlight.Color, spotlight.Shadows, spotlight.Parent = Color3.fromRGB(214, 238, 244), false, lamp
 		end
 	end
+	local before = context.ceiling
+	context.ceiling = (spot.y :: number) + 6
+	Place.model(context, habitat, "field_lamp", Place.ground(context, spot.x + 10, spot.z + 7, 215, -0.1), { lit = true, lights = { { "", 26, 0.9 } } })
 	local pool = Kit.carrier(habitat, "GrottoLight", CFrame.new(context.origin + v3(spot.x, (spot.y :: number) + 7, spot.z)))
-	Kit.light(pool, "Light", 40, 0.9, Color3.fromRGB(120, 224, 214))
+	Kit.light(pool, "Light", 40, 0.55, Color3.fromRGB(150, 214, 210))
 	context.ceiling = before
 end
 
 local COVERS = { "grass_meadow", "grass_sedge", "grass_tall", "grass_tussock", "fern", "flower_nod", "flower_umbel", "ground_creeper", "ground_moss", "ground_rosette", "ground_spiky" }
+
+local MOVING = {
+	tram_engine = { "metal", "fabric", "glow" }, tram_car = { "metal", "fabric", "glow" },
+	survey_balloon = { "fabric", "wood", "metal", "glow" }, reed_boat = { "wood", "fabric", "metal", "glow" },
+	track_cart = { "metal", "leaves", "fabric", "glow" }, service_bot = { "metal", "fabric", "glow" },
+	star_shard = { "stone", "glow" }, golden_capsule = { "metal", "glass", "glow" },
+}
 
 function Site.quarters(context: any, options: any)
 	for _, name in { "BL-03", "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
@@ -435,6 +543,26 @@ function Site.quarters(context: any, options: any)
 		Models.put(bot, piece, CFrame.identity, 1, { material = if name == "HeadEye" then Enum.Material.Neon else Enum.Material.SmoothPlastic }).Name = name
 	end
 	bot.Parent = ReplicatedStorage.StarPals.Assets
+	-- What the client moves itself (Util/Stock).
+	local moved = ReplicatedStorage.StarPals.Assets:FindFirstChild("Moving")
+	if moved then
+		moved:Destroy()
+	end
+	moved = Kit.folder(ReplicatedStorage.StarPals.Assets, "Moving")
+	for name, list in MOVING do
+		local model = Instance.new("Model")
+		model.Name = name
+		for _, piece in list do
+			local source = Models.original(name .. "_" .. piece) :: MeshPart
+			local part = Models.put(model, name .. "_" .. piece, CFrame.identity, 1, { material = source.Material, color = if piece == "leaves" then Look.now().leaf else nil })
+			part.Name = piece
+			part.DoubleSided = piece == "fabric" or piece == "leaves"
+			if piece == "glass" then
+				part.Transparency = 0.6
+			end
+		end
+		model.Parent = moved
+	end
 	local folder = Kit.folder(context.container, "Quarters")
 	Village.build(context, folder, options)
 	local at = Kit.at((Kit.ground(context, Village.SPAWN.x, Village.SPAWN.z)), Village.SPAWN.yaw)
@@ -452,6 +580,10 @@ function Site.quarters(context: any, options: any)
 		local _, habitat = Field.spot(context, spots, spot)
 		if spot.id == "meadow_grotto" then
 			grotto(context, habitat, spot)
+		elseif spot.id == "meadow_mushroom" then
+			mushroomRing(context, habitat)
+		elseif spot.id == "meadow_pinwheel" then
+			windWheel(context, habitat)
 		end
 	end
 	for _, bot in Plan.BOTS do

@@ -1,0 +1,563 @@
+{
+  "grotto_flow": {
+    "size": [10.9, 21.5, 10.6],
+    "triangles": {"sinter": 641, "water": 72},
+    "materials": {"sinter": "Sandstone", "water": "SmoothPlastic"},
+    "anchors": {
+      "lip": {"at": [-0.4, 14.7, -7.8], "yaw": 0.0},
+      "foot": {"at": [-0.4, 1.0, -7.8], "yaw": 0.0}
+    },
+    "colliders": [
+      {"at": [0.0, 7, -1.0], "size": [6.4, 16, 4.6], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Stands against the back wall, origin 21 studs north of the middle of the hall. Water falls free from `lip` to `foot`, 5.6 to 7.8 in front of the wall: into grotto_basin 5.8 in front."
+  },
+  "grotto_basin": {
+    "size": [13.4, 3.6, 8.8],
+    "triangles": {"sinter": 728, "water": 84},
+    "materials": {"sinter": "Sandstone", "water": "SmoothPlastic"},
+    "anchors": {
+      "splash": {"at": [-0.4, 1.0, -2]},
+      "seat": {"at": [3.2, 1.15, 3.0], "yaw": -116.6}
+    },
+    "colliders": [
+      {"at": [0.0, 0.05, 0.6], "size": [8.4, 1.1, 5.6], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [3.5, -0.1, -2.2], "size": [3.3, 0.9, 2.4], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-1.9, -0.2, -2.9], "size": [2.8, 0.9, 2.0], "turn": [0.0, 0.0, 0.0], "walk": true}
+    ],
+    "far": false,
+    "note": "Water 0.95 over the floor, rim 1.15. One can wade in: the floor box ends at 0.6."
+  },
+  "grotto_skylight": {
+    "size": [15.4, 12.4, 12.2],
+    "triangles": {"rock": 699, "glow": 9, "leaves": 134},
+    "materials": {"rock": "Rock", "glow": "Neon", "leaves": "SmoothPlastic"},
+    "anchors": {
+      "light": {"at": [0.0, -2.4, 0]},
+      "spray": {"at": [0.0, -5, 0]}
+    },
+    "colliders": [],
+    "far": false,
+    "note": "Origin at the roof. Tilted with the roof there: front (-Z) higher. `glow` is the sky: place with lit = true; hang a SpotLight that looks down on `light`."
+  },
+  "grotto_wall_a": {
+    "size": [15.5, 16.0, 9.0],
+    "triangles": {"rock": 850},
+    "materials": {"rock": "Rock"},
+    "anchors": {},
+    "colliders": [
+      {"at": [0.0, 0.1, -0.45], "size": [13.3, 4.2, 3.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.0, 4.6, 0.1], "size": [12.6, 4.8, 2.81], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.0, 9.0, -1.85], "size": [12.6, 4, 6.71], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Dry hollow under a roof of rock. Back to the terrain, leans in with the wall of the hall."
+  },
+  "grotto_wall_b": {
+    "size": [15.5, 16.1, 8.2],
+    "triangles": {"rock": 642},
+    "materials": {"rock": "Rock"},
+    "anchors": {},
+    "colliders": [
+      {"at": [0.0, 0.3, -1.15], "size": [13.3, 4.6, 5.3], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.0, 4.7, -0.66], "size": [12.6, 4.2, 4.33], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.0, 8.9, -0.98], "size": [12.6, 4.2, 4.97], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Ledges that step back. Back to the terrain."
+  },
+  "grotto_wall_c": {
+    "size": [13.4, 13.4, 7.3],
+    "triangles": {"rock": 680},
+    "materials": {"rock": "Rock"},
+    "anchors": {},
+    "colliders": [
+      {"at": [0.0, 1.0, -0.26], "size": [11.4, 6, 3.52], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.6, 6.0, -1.2], "size": [10.2, 4, 5.4], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-3.0, 0.5, -3.9], "size": [3.0, 2.1, 2.4], "turn": [0.0, 18.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Slab on its own blocks. Back to the terrain."
+  },
+  "grotto_column": {
+    "size": [8.0, 21.0, 7.7],
+    "triangles": {"sinter": 582},
+    "materials": {"sinter": "Sandstone"},
+    "anchors": {},
+    "colliders": [
+      {"at": [-0.2, 8, 0.1], "size": [3.4, 18, 3.2], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "19 high: 2 to 3 studs belong into the roof."
+  },
+  "grotto_stand_a": {
+    "size": [11.7, 7.3, 9.2],
+    "triangles": {"sinter": 445},
+    "materials": {"sinter": "Sandstone"},
+    "anchors": {},
+    "colliders": [
+      {"at": [0.5, 2.4, 0.35], "size": [1.9, 5.2, 1.8], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-1.35, 1.5, -0.1], "size": [1.5, 3.4, 1.4], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": ""
+  },
+  "grotto_stand_b": {
+    "size": [7.0, 4.3, 4.7],
+    "triangles": {"sinter": 218},
+    "materials": {"sinter": "Sandstone"},
+    "anchors": {},
+    "colliders": [
+      {"at": [0.3, 1.1, 0.2], "size": [1.2, 2.6, 1.1], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": ""
+  },
+  "grotto_hang_a": {
+    "size": [10.9, 11.5, 7.8],
+    "triangles": {"sinter": 519},
+    "materials": {"sinter": "Sandstone"},
+    "anchors": {
+      "drip": {"at": [0.55, -7.9, 0.1]}
+    },
+    "colliders": [],
+    "far": false,
+    "note": "Origin at the roof."
+  },
+  "grotto_hang_b": {
+    "size": [9.5, 7.5, 3.8],
+    "triangles": {"sinter": 289},
+    "materials": {"sinter": "Sandstone"},
+    "anchors": {
+      "drip": {"at": [0.5, -4.0, 0]}
+    },
+    "colliders": [],
+    "far": false,
+    "note": "Origin at the roof."
+  },
+  "grotto_shrooms_a": {
+    "size": [5.3, 5.4, 2.8],
+    "triangles": {"leaves": 483, "glow": 67},
+    "materials": {"leaves": "SmoothPlastic", "glow": "Neon"},
+    "anchors": {
+      "light": {"at": [-0.1, 3.4, -1.0]}
+    },
+    "colliders": [],
+    "far": false,
+    "note": "Leans away from what stands behind it. Light (70, 255, 225), range 14."
+  },
+  "grotto_shrooms_b": {
+    "size": [2.9, 2.5, 1.5],
+    "triangles": {"leaves": 261, "glow": 33},
+    "materials": {"leaves": "SmoothPlastic", "glow": "Neon"},
+    "anchors": {
+      "light": {"at": [0.0, 1.4, -0.4]}
+    },
+    "colliders": [],
+    "far": false,
+    "note": "Light only if the budget allows."
+  },
+  "grotto_moss": {
+    "size": [5.1, 1.7, 3.0],
+    "triangles": {"leaves": 183, "glow": 100},
+    "materials": {"leaves": "SmoothPlastic", "glow": "Neon"},
+    "anchors": {},
+    "colliders": [],
+    "far": false,
+    "note": "Lies on the floor or over the foot of a wall."
+  },
+  "grotto_threads": {
+    "size": [4.4, 7.5, 2.0],
+    "triangles": {"leaves": 15, "glow": 276},
+    "materials": {"leaves": "SmoothPlastic", "glow": "Neon"},
+    "anchors": {},
+    "colliders": [],
+    "far": false,
+    "note": "Origin at the roof, lines run 3 studs into it. No shadow."
+  },
+  "rock_bridge": {
+    "size": [97.2, 44.4, 18.7],
+    "triangles": {"rock": 5638, "wood": 3263, "fabric": 2470, "metal": 140, "leaves": 2028, "glow": 102},
+    "materials": {"rock": "Rock", "wood": "Wood", "fabric": "Fabric", "metal": "Metal", "leaves": "SmoothPlastic", "glow": "Neon"},
+    "anchors": {
+      "start": {"at": [0.0, 0, 0], "yaw": -90.0},
+      "end": {"at": [-86.0, 0, 0], "yaw": 90.0},
+      "top": {"at": [-42.0, 7.0, 0.2], "yaw": 0.0},
+      "repair": {"at": [-51.8, 7.05, -3.2], "yaw": 0.0},
+      "lamp_1": {"at": [-1.2, 4.9, 3.51]},
+      "lamp_2": {"at": [-46.4, 11.61, -2.92]},
+      "lamp_3": {"at": [-84.6, 4.98, -3.44]}
+    },
+    "colliders": [
+      {"at": [1.88, -1.49, -0.02], "size": [9.6, 2.4, 4.02], "turn": [-83.84, -84.32, -83.81], "walk": true},
+      {"at": [-2.31, -0.71, 0.16], "size": [9.6, 2.4, 4.16], "turn": [-76.21, -74.3, -75.69], "walk": true},
+      {"at": [-6.32, 0.39, 0.44], "size": [9.6, 2.4, 4.16], "turn": [-74.71, -73.98, -74.13], "walk": true},
+      {"at": [-10.8, 1.58, 0.65], "size": [9.6, 2.4, 5.17], "turn": [-83.47, -75.45, -83.25], "walk": true},
+      {"at": [-15.76, 2.77, 0.5], "size": [9.6, 2.4, 5.14], "turn": [-109.61, -76.74, -110.11], "walk": true},
+      {"at": [-21.19, 3.82, -0.15], "size": [9.6, 2.4, 6.15], "turn": [-131.81, -77.37, -132.51], "walk": true},
+      {"at": [-27.15, 4.69, -0.85], "size": [9.6, 2.4, 6.07], "turn": [-125.15, -81.33, -125.46], "walk": true},
+      {"at": [-33.09, 5.28, -0.9], "size": [9.6, 2.4, 6.03], "turn": [-50.06, -84.37, -49.92], "walk": true},
+      {"at": [-39.04, 5.6, -0.33], "size": [9.6, 2.4, 6.05], "turn": [-14.22, -82.39, -14.1], "walk": true},
+      {"at": [-45.0, 5.7, 0.36], "size": [9.6, 2.4, 6.03], "turn": [0.88, -84.21, 0.88], "walk": true},
+      {"at": [-50.94, 5.55, 0.89], "size": [9.6, 2.4, 6.02], "turn": [32.3, -84.82, 32.2], "walk": true},
+      {"at": [-56.87, 5.07, 1.21], "size": [9.6, 2.4, 6.04], "turn": [75.16, -83.46, 75.07], "walk": true},
+      {"at": [-62.82, 4.28, 1.12], "size": [9.6, 2.4, 6.08], "turn": [111.92, -80.46, 112.2], "walk": true},
+      {"at": [-68.76, 3.21, 0.65], "size": [9.6, 2.4, 6.15], "turn": [115.67, -77.3, 116.23], "walk": true},
+      {"at": [-74.7, 1.85, 0.22], "size": [9.6, 2.4, 6.2], "turn": [100.1, -75.51, 100.42], "walk": true},
+      {"at": [-80.66, 0.21, 0.04], "size": [9.6, 2.4, 6.26], "turn": [91.7, -73.32, 91.77], "walk": true},
+      {"at": [-86.8, -1.22, 0.0], "size": [9.6, 2.4, 6.08], "turn": [91.39, -80.57, 91.41], "walk": true},
+      {"at": [-10.8, 4.56, -4.68], "size": [0.5, 3.49, 16.08], "turn": [-89.19, -75.94, -89.17], "walk": false},
+      {"at": [-26.8, 7.53, -5.19], "size": [0.5, 3.57, 16.56], "turn": [-117.8, -82.01, -118.03], "walk": false},
+      {"at": [-40.8, 8.68, -5.04], "size": [0.5, 3.6, 11.68], "turn": [-10.93, -83.1, -10.85], "walk": false},
+      {"at": [-52.0, 8.49, -4.59], "size": [0.5, 3.59, 10.84], "turn": [41.67, -84.84, 41.55], "walk": false},
+      {"at": [-65.4, 6.76, -4.14], "size": [0.5, 3.55, 16.28], "turn": [110.28, -79.37, 110.6], "walk": false},
+      {"at": [-79.3, 3.68, -4.78], "size": [0.5, 3.46, 12.26], "turn": [93.96, -74.17, 94.12], "walk": false},
+      {"at": [-8.4, 4.0, 5.23], "size": [0.5, 3.48, 14.9], "turn": [-81.95, -75.06, -81.67], "walk": false},
+      {"at": [-22.0, 6.94, 4.68], "size": [0.5, 3.55, 13.07], "turn": [-128.42, -78.32, -129.01], "walk": false},
+      {"at": [-50.7, 8.47, 5.67], "size": [0.5, 3.6, 14.25], "turn": [34.16, -84.99, 34.06], "walk": false},
+      {"at": [-66.2, 6.59, 5.63], "size": [0.5, 3.54, 17.11], "turn": [109.94, -79.02, 110.28], "walk": false},
+      {"at": [-79.1, 3.76, 4.99], "size": [0.5, 3.46, 9.36], "turn": [93.54, -73.99, 93.68], "walk": false},
+      {"at": [-35.5, 7.0, 6.4], "size": [15, 5.6, 4.4], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-17.0, -13.0, 0.8], "size": [8.5, 34.48, 8.5], "turn": [0.0, 0.0, 60.46], "walk": false},
+      {"at": [-64.0, 0.0, 0.5], "size": [9, 7, 9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-76.0, -3.5, 0], "size": [10, 9, 9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-87.0, -12, 0], "size": [10, 22, 9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-3.0, -6.5, 0], "size": [11, 9, 9], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": true,
+    "note": "Runs from the origin to local x -86, rises 7. Turn 180 and pitch it so that `end` comes to the height of the far side. Front (-Z): strut on one side, mended edge near the far end."
+  },
+  "gauge_station": {
+    "size": [21.3, 33.9, 16.2],
+    "triangles": {"metal": 4308, "fabric": 392, "wood": 264, "glow": 110},
+    "materials": {"metal": "Metal", "fabric": "Fabric", "wood": "Wood", "glow": "Neon"},
+    "anchors": {
+      "wheel": {"at": [13.4, 1.7, -5.0], "yaw": 0.0},
+      "lamp": {"at": [-1.6, 9.3, -1.4]},
+      "screen": {"at": [3.6, 6.9, 0.9], "yaw": 0.0},
+      "work": {"at": [3.2, 3.0, -1.0], "yaw": 180.0},
+      "bench": {"at": [-2.9, 3.0, -2.6], "yaw": 0.0},
+      "foot": {"at": [-3.6, 0, 8.6], "yaw": 0.0},
+      "mast": {"at": [6.3, 16.6, -4.2]},
+      "cable_end": {"at": [-0.8, -17, -3.5]}
+    },
+    "colliders": [
+      {"at": [0.0, 2.6, -2.0], "size": [14.0, 0.8, 12.0], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-3.6, 1.26, 5.77], "size": [3.6, 0.6, 5.08], "turn": [-143.81, 0.0, -180.0], "walk": true},
+      {"at": [0.0, 4.8, -7.75], "size": [0.5, 3.6, 13.5], "turn": [0.0, -90.0, 0.0], "walk": false},
+      {"at": [6.75, 4.8, -2.0], "size": [0.5, 3.6, 11.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-6.75, 4.8, -2.0], "size": [0.5, 3.6, 11.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [2.62, 4.8, 3.75], "size": [0.5, 3.6, 8.25], "turn": [0.0, -90.0, 0.0], "walk": false},
+      {"at": [-6.22, 4.8, 3.75], "size": [0.5, 3.6, 1.05], "turn": [0.0, -90.0, 0.0], "walk": false},
+      {"at": [5.7, -2.7, -4.65], "size": [0.7, 11.17, 0.7], "turn": [-28.25, 2.21, -4.11], "walk": false},
+      {"at": [6.1, 0.7, 3.5], "size": [0.9, 3.4, 0.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [6.1, 0.4, -0.4], "size": [0.9, 4.0, 0.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [5.1, 6.0, 2.6], "size": [0.5, 6, 0.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [5.1, 7.6, -5.4], "size": [0.5, 9.2, 0.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-5.7, -2.7, -4.65], "size": [0.7, 11.17, 0.7], "turn": [-28.25, -2.21, 4.11], "walk": false},
+      {"at": [-6.1, 0.7, 3.5], "size": [0.9, 3.4, 0.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-6.1, 0.4, -0.4], "size": [0.9, 4.0, 0.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-5.1, 6.0, 2.6], "size": [0.5, 6, 0.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-5.1, 7.6, -5.4], "size": [0.5, 9.2, 0.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [2.6, 5.8, 1.9], "size": [4.3, 5.6, 2.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-2.9, 4.5, -4.9], "size": [4.5, 3.0, 1.6], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-3.1, 3.7, -2.9], "size": [1.6, 1.4, 1.4], "turn": [0.0, 14.0, 0.0], "walk": false},
+      {"at": [6.3, 9.5, -4.2], "size": [0.7, 13, 0.7], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [9.55, 3.05, -4.1], "size": [1.1, 7.04, 1.1], "turn": [-0.62, -1.5, -112.57], "walk": false}
+    ],
+    "far": true,
+    "note": "Origin on the ground 1 behind the edge of the cliff, front (-Z) over the drop, deck at 3. gauge_station_wheel belongs on `wheel` and turns about its local Z. The water has to fall past local x 13 to 17. Ladder on the right side (-X)."
+  },
+  "gauge_station_wheel": {
+    "size": [6.9, 6.9, 1.9],
+    "triangles": {"metal": 888},
+    "materials": {"metal": "Metal"},
+    "anchors": {
+      "axle": {"at": [0.0, 0, 0], "yaw": 0.0}
+    },
+    "colliders": [],
+    "far": false,
+    "note": "Turns about its local Z (the axle). Goes on gauge_station `wheel`."
+  },
+  "steam_vent_a": {
+    "size": [8.6, 5.9, 8.7],
+    "triangles": {"sinter": 2313, "water": 396},
+    "materials": {"sinter": "Sandstone", "water": "SmoothPlastic"},
+    "anchors": {
+      "jet": {"at": [0.35, 5.45, 0.35]},
+      "steam": {"at": [0.35, 6.15, 0.35]},
+      "sit": {"at": [-1.05, 1.5, -3.73], "yaw": 0.0}
+    },
+    "colliders": [
+      {"at": [0.6, 1.93, 0.35], "size": [2.21, 4.6, 2.21], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.9, 1.12, 1.55], "size": [3.31, 3.0, 3.31], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.3, 2.48, 0.45], "size": [1.67, 5.7, 1.67], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-0.55, 1.35, -0.15], "size": [2.55, 3.45, 2.55], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [1.95, 0.82, -0.7], "size": [2.98, 2.4, 2.98], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-1.85, 0.7, 0.95], "size": [3.15, 2.15, 3.15], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-0.75, 0.45, -1.55], "size": [3.91, 1.65, 3.91], "turn": [0.0, 0.0, 0.0], "walk": true}
+    ],
+    "far": false,
+    "note": "Hot spring. Steam or jet out of `jet`, straight up. `sit` is on the rim of the lowest pool."
+  },
+  "steam_vent_b": {
+    "size": [5.4, 3.1, 5.5],
+    "triangles": {"sinter": 1362, "water": 252},
+    "materials": {"sinter": "Sandstone", "water": "SmoothPlastic"},
+    "anchors": {
+      "jet": {"at": [-0.05, 2.7, 0.1]},
+      "steam": {"at": [-0.05, 3.4, 0.1]},
+      "sit": {"at": [-0.85, 1.05, -2.33], "yaw": 0.0}
+    },
+    "colliders": [
+      {"at": [0.0, 1.1, 0.1], "size": [1.19, 2.95, 1.19], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [0.0, 0.72, 0.05], "size": [1.61, 2.2, 1.61], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [1.1, 0.42, 0.1], "size": [1.95, 1.6, 1.95], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-0.55, 0.23, -0.95], "size": [2.46, 1.2, 2.46], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-0.8, 0.35, 0.75], "size": [1.95, 1.45, 1.95], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [0.5, 0.08, 1.55], "size": [1.36, 0.9, 1.36], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-1.75, 0.05, -0.1], "size": [1.22, 0.85, 1.22], "turn": [0.0, 0.0, 0.0], "walk": true}
+    ],
+    "far": false,
+    "note": "Hot spring. Steam or jet out of `jet`, straight up. `sit` is on the rim of the lowest pool."
+  },
+  "lift_cage": {
+    "size": [6.2, 9.2, 6.3],
+    "triangles": {"wood": 924, "metal": 560, "fabric": 287, "glow": 24},
+    "materials": {"wood": "Wood", "metal": "Metal", "fabric": "Fabric", "glow": "Neon"},
+    "anchors": {
+      "hook": {"at": [0.0, 9, 0]},
+      "lamp": {"at": [0.0, 6.2, 0.2]},
+      "rider_a": {"at": [0.9, 0.5, 0], "yaw": 0.0},
+      "rider_b": {"at": [-0.9, 0.5, 0.3], "yaw": 0.0},
+      "gate": {"at": [0.0, 0.5, -3.1], "yaw": 0.0}
+    },
+    "colliders": [
+      {"at": [0.0, 0.25, 0], "size": [4.9, 0.5, 5.0], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [-2.13, 1.75, -1.66], "size": [0.3, 3.1, 2.4], "turn": [0.0, -38.0, 0.0], "walk": false},
+      {"at": [-2.69, 1.75, 0.22], "size": [0.3, 3.1, 2.4], "turn": [0.0, 4.67, 0.0], "walk": false},
+      {"at": [-1.83, 1.75, 1.99], "size": [0.3, 3.1, 2.4], "turn": [0.0, 47.33, 0.0], "walk": false},
+      {"at": [0.0, 1.75, 2.7], "size": [0.3, 3.1, 2.4], "turn": [0.0, 90.0, 0.0], "walk": false},
+      {"at": [1.83, 1.75, 1.99], "size": [0.3, 3.1, 2.4], "turn": [-180.0, 47.33, -180.0], "walk": false},
+      {"at": [2.69, 1.75, 0.22], "size": [0.3, 3.1, 2.4], "turn": [-180.0, 4.67, -180.0], "walk": false},
+      {"at": [2.13, 1.75, -1.66], "size": [0.3, 3.1, 2.4], "turn": [-180.0, -38.0, -180.0], "walk": false},
+      {"at": [0.0, 6.6, 0], "size": [4.4, 1.4, 4.4], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Hangs on `hook`; move the whole model. Floor at 0.5, gate to the front, rope across it is only a picture."
+  },
+  "lift_mast": {
+    "size": [9.7, 13.7, 14.8],
+    "triangles": {"wood": 184, "metal": 688, "fabric": 356, "rock": 200, "glow": 36},
+    "materials": {"wood": "Wood", "metal": "Metal", "fabric": "Fabric", "rock": "Rock", "glow": "Neon"},
+    "anchors": {
+      "cable": {"at": [0.0, 9.8, -6.1]},
+      "lamp": {"at": [0.0, 9.0, -3.0]},
+      "winch": {"at": [0.0, 0, 4.8], "yaw": 0.0}
+    },
+    "colliders": [
+      {"at": [1.45, 5.3, 0.75], "size": [0.9, 13.01, 0.9], "turn": [-3.85, -0.95, 13.79], "walk": false},
+      {"at": [-1.45, 5.3, 0.75], "size": [0.9, 13.01, 0.9], "turn": [-3.85, 0.95, -13.79], "walk": false},
+      {"at": [-0.15, 5.15, 3.6], "size": [0.8, 13.69, 0.8], "turn": [-25.99, 0.61, -1.26], "walk": false},
+      {"at": [0.0, 9.48, -1.05], "size": [0.7, 10.48, 0.7], "turn": [-70.79, 0.0, 0.0], "walk": false},
+      {"at": [0.0, 1.3, 3.1], "size": [3.4, 2.6, 1.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [2.15, 1.2, 3.1], "size": [1.1, 2.3, 1.7], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Front (-Z) over the edge, which should lie 2 to 3 in front of the origin. The cable of the cage starts at `cable` (5.5 + 0.6 in front, 9.8 high)."
+  },
+  "cliff_stair": {
+    "size": [8.9, 8.0, 7.6],
+    "triangles": {"wood": 212, "metal": 344},
+    "materials": {"wood": "Wood", "metal": "Metal"},
+    "anchors": {
+      "foot": {"at": [4.0, 0, 0], "yaw": 90.0},
+      "next": {"at": [-4.0, 5, 0], "yaw": 90.0},
+      "rail": {"at": [0.0, 0.35, -2.7]}
+    },
+    "colliders": [
+      {"at": [-0.13, 2.5, 0.0], "size": [6.0, 0.7, 9.52], "turn": [-90.0, -58.31, -90.0], "walk": true},
+      {"at": [0.0, 2.25, -2.45], "size": [0.5, 9.88, 0.5], "turn": [0.0, 0.0, 58.24], "walk": false}
+    ],
+    "far": false,
+    "note": "Climbs to local -X. The next one stands at `next` (8 on, 5 up). Rock behind at z +3.2; the pins go 1.4 into it. 32 degrees."
+  },
+  "cliff_rail": {
+    "size": [8.4, 4.9, 0.8],
+    "triangles": {"metal": 210, "fabric": 340},
+    "materials": {"metal": "Metal", "fabric": "Fabric"},
+    "anchors": {
+      "next": {"at": [-4.0, 0, 0]}
+    },
+    "colliders": [
+      {"at": [0.0, 1.8, 0.0], "size": [0.5, 3.6, 8.0], "turn": [0.0, -90.0, 0.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Pins at 0, 2.7 and 5.3 of 8; the pin at the far end comes with the next piece. Runs to local -X."
+  },
+  "cliff_rail_stair": {
+    "size": [8.3, 9.7, 0.8],
+    "triangles": {"metal": 210, "fabric": 340},
+    "materials": {"metal": "Metal", "fabric": "Fabric"},
+    "anchors": {
+      "next": {"at": [-4.0, 5, 0]}
+    },
+    "colliders": [
+      {"at": [0.0, 4.3, 0.0], "size": [0.5, 3.05, 9.43], "turn": [-90.0, -57.99, -90.0], "walk": false}
+    ],
+    "far": false,
+    "note": "Like cliff_rail, climbs 5: outer edge of cliff_stair, put it on its anchor `rail`."
+  },
+  "lookout": {
+    "size": [10.1, 20.1, 11.0],
+    "triangles": {"wood": 760, "metal": 520, "fabric": 1220, "glow": 24},
+    "materials": {"wood": "Wood", "metal": "Metal", "fabric": "Fabric", "glow": "Neon"},
+    "anchors": {
+      "view": {"at": [1.4, 0, -3.6], "yaw": 14.0},
+      "sit": {"at": [-2.4, 1.75, -1.2], "yaw": 0.0},
+      "lamp": {"at": [-4.0, 5.3, -6.8]},
+      "vane": {"at": [4.3, 10.4, -7.85]}
+    },
+    "colliders": [
+      {"at": [0.0, -0.3, -3.85], "size": [9, 0.6, 8.5], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [4.2, 1.8, -4.0], "size": [0.5, 3.6, 7.4], "turn": [-180.0, 0.0, -180.0], "walk": false},
+      {"at": [0.0, 1.8, -7.75], "size": [0.5, 3.6, 8.4], "turn": [0.0, -90.0, 0.0], "walk": false},
+      {"at": [-4.2, 1.8, -4.0], "size": [0.5, 3.6, 7.4], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-2.4, 0.85, -1.2], "size": [3.2, 1.75, 1.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [1.5, 2.0, -5.7], "size": [1.5, 4.0, 1.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-1.2, 0.5, -6.9], "size": [1.4, 1.0, 1.1], "turn": [0.0, 10.0, 0.0], "walk": false},
+      {"at": [4.25, 5.75, -7.75], "size": [0.6, 11.5, 0.6], "turn": [-0.5, 0.0, 0.0], "walk": false},
+      {"at": [2.95, -4.6, -2.7], "size": [0.9, 10.63, 0.9], "turn": [-47.15, 2.91, -2.7], "walk": false},
+      {"at": [-2.95, -4.6, -2.7], "size": [0.9, 10.63, 0.9], "turn": [-47.15, -2.91, 2.7], "walk": false}
+    ],
+    "far": false,
+    "note": "Origin: edge of the rock, top of the deck, front (-Z) over the drop. 9 wide, 8 out. The struts reach 8.2 down and go into the rock."
+  },
+  "isle_a": {
+    "size": [29.0, 23.6, 28.7],
+    "triangles": {"rock": 2392, "grass": 720, "wood": 792, "leaves": 1186, "water": 114},
+    "materials": {"rock": "Rock", "grass": "Grass", "wood": "Wood", "leaves": "SmoothPlastic", "water": "SmoothPlastic"},
+    "anchors": {
+      "land": {"at": [-3.5, 1.85, 0], "yaw": 0.0},
+      "below": {"at": [3.6, -18.4, 0.5]},
+      "spill": {"at": [6.96, -0.9, -11.14], "yaw": -32.0}
+    },
+    "colliders": [
+      {"at": [0.0, 1.03, 0], "size": [10, 1.8, 10], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [0.0, 1.01, 0], "size": [10, 1.8, 10], "turn": [0.0, 45.0, 0.0], "walk": true},
+      {"at": [-5.95, 0.7, 2.46], "size": [7.01, 1.8, 4.37], "turn": [19.9, -66.23, 18.33], "walk": true},
+      {"at": [-2.39, 0.68, 5.77], "size": [6.71, 1.8, 3.99], "turn": [8.88, -22.26, 3.38], "walk": true},
+      {"at": [2.49, 0.72, 6.01], "size": [7.1, 1.8, 4.48], "turn": [8.14, 22.3, -3.11], "walk": true},
+      {"at": [5.39, 0.66, 2.23], "size": [6.06, 1.8, 3.18], "turn": [21.4, 66.02, -19.7], "walk": true},
+      {"at": [5.75, 0.67, -2.38], "size": [6.66, 1.8, 3.92], "turn": [160.59, 66.29, -162.12], "walk": true},
+      {"at": [2.44, 0.72, -5.89], "size": [6.9, 1.8, 4.23], "turn": [171.6, 22.28, -176.8], "walk": true},
+      {"at": [-2.25, 0.67, -5.43], "size": [6.14, 1.8, 3.28], "turn": [170.07, -22.2, 176.21], "walk": true},
+      {"at": [-6.06, 0.71, -2.51], "size": [7.2, 1.8, 4.6], "turn": [160.71, -66.31, 162.23], "walk": true},
+      {"at": [-10.94, -0.21, 2.93], "size": [7.64, 1.8, 6.5], "turn": [42.91, -69.91, 41.12], "walk": true},
+      {"at": [-7.11, -0.26, 7.11], "size": [6.81, 1.8, 5.82], "turn": [19.59, -43.29, 13.72], "walk": true},
+      {"at": [-2.86, -0.21, 10.68], "size": [7.46, 1.8, 6.36], "turn": [14.2, -14.56, 3.64], "walk": true},
+      {"at": [2.77, -0.2, 10.34], "size": [7.24, 1.8, 6.19], "turn": [15.14, 14.5, -3.88], "walk": true},
+      {"at": [7.36, -0.25, 7.36], "size": [7.04, 1.8, 6.01], "turn": [19.32, 43.34, -13.53], "walk": true},
+      {"at": [9.43, -0.19, 2.53], "size": [6.63, 1.8, 5.72], "turn": [47.47, 68.38, -45.38], "walk": true},
+      {"at": [9.74, -0.19, -2.61], "size": [6.84, 1.8, 5.88], "turn": [133.42, 68.7, -135.45], "walk": true},
+      {"at": [8.14, -0.26, -8.14], "size": [7.75, 1.8, 6.56], "turn": [162.61, 43.66, -167.8], "walk": true},
+      {"at": [2.65, -0.19, -9.9], "size": [6.95, 1.8, 5.97], "turn": [164.16, 14.45, -175.95], "walk": true},
+      {"at": [-2.64, -0.2, -9.83], "size": [6.9, 1.8, 5.92], "turn": [164.59, -14.48, 176.06], "walk": true},
+      {"at": [-7.26, -0.27, -7.26], "size": [6.94, 1.8, 5.93], "turn": [160.81, -43.36, 166.56], "walk": true},
+      {"at": [-10.79, -0.2, -2.89], "size": [7.54, 1.8, 6.42], "turn": [136.66, -69.78, 138.48], "walk": true},
+      {"at": [3.6, -8.98, 0.5], "size": [7.8, 14.35, 7.8], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-1.8, -7.03, -1.8], "size": [6.9, 10.45, 6.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-3.0, -6.09, 5.6], "size": [7.5, 8.58, 7.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-6.8, -5.62, -2.4], "size": [6.6, 7.64, 6.6], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [9.0, -5.39, -1.6], "size": [6.0, 7.18, 6.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [1.0, -5.0, -6.4], "size": [6.3, 6.4, 6.3], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": true,
+    "note": "Origin: level of the turf at the rim, middle. 15 x 13 half axes, 18 deep, dome 2.0. Replaces the terrain island."
+  },
+  "isle_b": {
+    "size": [26.4, 24.7, 26.0],
+    "triangles": {"rock": 1943, "grass": 720, "wood": 778, "leaves": 1236},
+    "materials": {"rock": "Rock", "grass": "Grass", "wood": "Wood", "leaves": "SmoothPlastic"},
+    "anchors": {
+      "land": {"at": [0.0, 1.91, 0], "yaw": 0.0},
+      "below": {"at": [-4.4, -16.0, -0.8]}
+    },
+    "colliders": [
+      {"at": [0.0, 1.12, 0], "size": [10, 1.8, 10], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [0.0, 1.1, 0], "size": [10, 1.8, 10], "turn": [0.0, 45.0, 0.0], "walk": true},
+      {"at": [-5.48, 0.71, 2.27], "size": [6.24, 1.8, 3.42], "turn": [24.26, -65.57, 22.31], "walk": true},
+      {"at": [-2.09, 0.6, 5.04], "size": [5.51, 1.8, 2.51], "turn": [11.88, -22.06, 4.52], "walk": true},
+      {"at": [2.28, 0.73, 5.5], "size": [6.24, 1.8, 3.4], "turn": [8.74, 22.26, -3.33], "walk": true},
+      {"at": [5.16, 0.61, 2.14], "size": [5.65, 1.8, 2.65], "turn": [20.88, 66.09, -19.23], "walk": true},
+      {"at": [5.55, 0.63, -2.3], "size": [6.3, 1.8, 3.47], "turn": [161.65, 66.42, -163.09], "walk": true},
+      {"at": [2.42, 0.74, -5.83], "size": [6.8, 1.8, 4.1], "turn": [171.91, 22.3, -176.91], "walk": true},
+      {"at": [-2.05, 0.6, -4.94], "size": [5.35, 1.8, 2.31], "turn": [167.63, -22.03, 175.3], "walk": true},
+      {"at": [-5.42, 0.71, -2.24], "size": [6.14, 1.8, 3.29], "turn": [155.24, -65.48, 157.24], "walk": true},
+      {"at": [-9.87, -0.21, 2.65], "size": [6.92, 1.8, 5.94], "turn": [45.56, -69.06, 43.61], "walk": true},
+      {"at": [-6.93, -0.26, 6.93], "size": [6.64, 1.8, 5.69], "turn": [19.93, -43.23, 13.94], "walk": true},
+      {"at": [-2.31, -0.22, 8.62], "size": [6.08, 1.8, 5.27], "turn": [16.63, -14.4, 4.25], "walk": true},
+      {"at": [2.56, -0.19, 9.56], "size": [6.72, 1.8, 5.81], "turn": [16.69, 14.4, -4.26], "walk": true},
+      {"at": [6.83, -0.21, 6.83], "size": [6.57, 1.8, 5.66], "turn": [21.66, 42.9, -15.13], "walk": true},
+      {"at": [8.22, -0.2, 2.2], "size": [5.82, 1.8, 5.08], "turn": [50.18, 67.29, -47.89], "walk": true},
+      {"at": [9.0, -0.2, -2.41], "size": [6.34, 1.8, 5.48], "turn": [131.85, 68.12, -133.98], "walk": true},
+      {"at": [7.03, -0.21, -7.03], "size": [6.74, 1.8, 5.8], "turn": [158.94, 43.02, -165.28], "walk": true},
+      {"at": [2.63, -0.19, -9.81], "size": [6.89, 1.8, 5.94], "turn": [163.73, 14.43, -175.84], "walk": true},
+      {"at": [-2.16, -0.21, -8.08], "size": [5.73, 1.8, 4.99], "turn": [162.29, -14.32, 175.48], "walk": true},
+      {"at": [-5.91, -0.25, -5.91], "size": [5.72, 1.8, 4.98], "turn": [156.8, -42.59, 163.82], "walk": true},
+      {"at": [-9.8, -0.21, -2.63], "size": [6.88, 1.8, 5.9], "turn": [134.21, -68.98, 136.18], "walk": true},
+      {"at": [-4.4, -8.04, -0.8], "size": [7.2, 12.48, 7.2], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-0.4, -6.71, 4.6], "size": [6.9, 9.83, 6.9], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [1.6, -5.93, -1.4], "size": [6.0, 8.27, 6.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-2.0, -5.08, -6.2], "size": [5.4, 6.55, 5.4], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-8.8, -4.69, 2.6], "size": [4.2, 5.77, 4.2], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [6.8, -4.37, -1.0], "size": [5.7, 5.15, 5.7], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [7.4, 0.8, 4.2], "size": [3.9, 4.6, 3.9], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": true,
+    "note": "Origin: level of the turf at the rim, middle. 13 x 12 half axes, 16 deep, dome 2.0. Replaces the terrain island."
+  },
+  "isle_c": {
+    "size": [34.6, 32.0, 32.1],
+    "triangles": {"rock": 1839, "grass": 720, "wood": 856, "leaves": 1274},
+    "materials": {"rock": "Rock", "grass": "Grass", "wood": "Wood", "leaves": "SmoothPlastic"},
+    "anchors": {
+      "land": {"at": [0.0, 2.86, 0], "yaw": 0.0},
+      "below": {"at": [5.2, -22.0, -0.6]}
+    },
+    "colliders": [
+      {"at": [0.0, 1.92, 0], "size": [10, 1.8, 10], "turn": [0.0, 0.0, 0.0], "walk": true},
+      {"at": [0.0, 1.9, 0], "size": [10, 1.8, 10], "turn": [0.0, 45.0, 0.0], "walk": true},
+      {"at": [-6.34, 1.47, 2.63], "size": [7.73, 1.8, 5.29], "turn": [23.17, -65.75, 21.31], "walk": true},
+      {"at": [-2.33, 1.52, 5.62], "size": [6.54, 1.8, 3.83], "turn": [12.83, -21.99, 4.87], "walk": true},
+      {"at": [2.72, 1.51, 6.57], "size": [8.12, 1.8, 5.77], "turn": [9.69, 22.21, -3.69], "walk": true},
+      {"at": [6.43, 1.53, 2.66], "size": [7.9, 1.8, 5.51], "turn": [24.4, 65.54, -22.44], "walk": true},
+      {"at": [6.13, 1.52, -2.54], "size": [7.4, 1.8, 4.89], "turn": [153.48, 65.16, -155.64], "walk": true},
+      {"at": [2.79, 1.52, -6.74], "size": [8.4, 1.8, 6.12], "turn": [170.84, 22.24, -176.51], "walk": true},
+      {"at": [-2.57, 1.53, -6.2], "size": [7.51, 1.8, 5.03], "turn": [168.93, -22.12, 175.79], "walk": true},
+      {"at": [-6.49, 1.47, -2.69], "size": [7.98, 1.8, 5.6], "turn": [157.62, -65.87, 159.41], "walk": true},
+      {"at": [-11.89, 0.17, 3.19], "size": [8.33, 1.8, 7.22], "turn": [51.25, -66.83, 48.88], "walk": true},
+      {"at": [-8.31, 0.12, 8.31], "size": [7.96, 1.8, 6.91], "turn": [24.57, -42.28, 17.1], "walk": true},
+      {"at": [-2.77, 0.18, 10.36], "size": [7.31, 1.8, 6.47], "turn": [21.3, -14.02, 5.39], "walk": true},
+      {"at": [3.23, 0.14, 12.05], "size": [8.43, 1.8, 7.29], "turn": [18.05, 14.29, -4.6], "walk": true},
+      {"at": [9.14, 0.08, 9.14], "size": [8.72, 1.8, 7.5], "turn": [22.78, 42.68, -15.89], "walk": true},
+      {"at": [10.83, 0.16, 2.9], "size": [7.62, 1.8, 6.68], "turn": [53.57, 65.71, -51.0], "walk": true},
+      {"at": [11.2, 0.16, -3.0], "size": [7.86, 1.8, 6.86], "turn": [127.36, 66.17, -129.84], "walk": true},
+      {"at": [8.14, 0.09, -8.14], "size": [7.81, 1.8, 6.79], "turn": [155.24, 42.24, -162.77], "walk": true},
+      {"at": [3.31, 0.14, -12.34], "size": [8.63, 1.8, 7.45], "turn": [162.29, 14.32, -175.49], "walk": true},
+      {"at": [-3.06, 0.16, -11.41], "size": [8.01, 1.8, 6.99], "turn": [160.68, -14.19, 175.09], "walk": true},
+      {"at": [-8.47, 0.11, -8.47], "size": [8.11, 1.8, 7.03], "turn": [155.86, -42.38, 163.19], "walk": true},
+      {"at": [-13.09, 0.15, -3.51], "size": [9.13, 1.8, 7.84], "turn": [131.51, -67.98, 133.67], "walk": true},
+      {"at": [5.2, -10.38, -0.6], "size": [8.4, 17.16, 8.4], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-1.6, -8.59, 1.0], "size": [7.5, 13.57, 7.5], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [7.6, -7.65, -6.6], "size": [6.0, 11.7, 6.0], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-7.4, -6.71, -1.0], "size": [7.2, 9.83, 7.2], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-0.4, -6.48, -7.4], "size": [7.2, 9.36, 7.2], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-1.4, -6.17, 7.6], "size": [7.8, 8.74, 7.8], "turn": [0.0, 0.0, 0.0], "walk": false},
+      {"at": [-11.0, 1.5, 6.0], "size": [4.68, 6.0, 4.68], "turn": [0.0, 0.0, 0.0], "walk": false}
+    ],
+    "far": true,
+    "note": "Origin: level of the turf at the rim, middle. 17 x 15 half axes, 22 deep, dome 3.0. Replaces the terrain island."
+  }
+}

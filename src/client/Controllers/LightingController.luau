@@ -113,7 +113,7 @@ end
 local function setSky(lighting: string, moodName: string, stars: number)
 	local painted = paintedSky(lighting, moodName) or (if moodName == "event" then paintedSky(lighting, "day") else nil)
 	sky.StarCount = if painted then 0 else math.floor(stars) -- the painted skies bring their own stars
-	sky.SunAngularSize = if painted and moodName == "night" then 0 else 9
+	sky.SunAngularSize = if painted and moodName ~= "day" then 0 else 9
 	for _, face in FACES do
 		local property = `Skybox{face}Content`
 		if painted then

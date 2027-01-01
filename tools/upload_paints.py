@@ -7,12 +7,15 @@ signed in to Studio. PERMANENT: only run it for images Jacob has approved by him
   python tools/upload_paints.py file SP_WaterStreaks PICTURE.png     one finished picture, up to 256 x 256
   python tools/upload_paints.py grey SP_WoodGrain PICTURE.png        the same, only grey, up to 512 x 512
   python tools/upload_paints.py icons FOLDER                  menu icons painted by tools/paint/icons.py
+  python tools/upload_paints.py sky FOLDER pompom_meadow      18 finished faces <mood>_<Face>.png (tools/paint/sky_meadow.py),
+                                                              REPLACES the ids of this site; done ones are noted in FOLDER/uploaded.json
 
 Images that already have an id in src/shared/Config/PaintIds.luau are skipped, so a stopped run can go on.
 Afterwards: python tools/sync.py, and list the ids in docs/assets.md.
 """
 
 import base64
+import hashlib
 import json
 import re
 import sys
@@ -80,6 +83,100 @@ if good then return "OK " .. answer end
 return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpService"):JSONEncode(answer) else tostring(answer))
 """
 
+SKY_ROWS = 48  # rows per StringValue: 1024 x 48 x 3 bytes are 196608 letters, a StringValue holds 200000
+SKY_PARTS = 4  # StringValues per call, together about 0.8 MB of Luau
+SKY_START = """
+local old = game.ServerStorage:FindFirstChild("PaintRun") if old then old:Destroy() end
+local run = Instance.new("Folder") run.Name = "PaintRun" run.Archivable = false run.Parent = game.ServerStorage
+return "ready"
+"""
+SKY_PART = """
+do local v = Instance.new("StringValue") v.Name = "%d" v.Value = "%s" v.Parent = game.ServerStorage.PaintRun end
+"""
+UPLOAD_SKY = """
+local AssetService, EncodingService = game:GetService("AssetService"), game:GetService("EncodingService")
+local good, answer = pcall(function()
+	local run, size = game.ServerStorage.PaintRun, %d
+	local pixels, at, sum = buffer.create(size * size * 4), 0, 0
+	for index = 1, %d do
+		local rgb = EncodingService:Base64Decode(buffer.fromstring(run[tostring(index)].Value))
+		for i = 0, buffer.len(rgb) - 1, 3 do
+			local color = buffer.readu16(rgb, i) + buffer.readu8(rgb, i + 2) * 0x10000
+			buffer.writeu32(pixels, at, 0xFF000000 + color)
+			sum = (sum * 31 + color) %% 0x100000000
+			at += 4
+		end
+		if index %% 4 == 0 then task.wait() end
+	end
+	assert(at == buffer.len(pixels) and sum == %d, "the picture did not arrive whole")
+	local extent = Vector2.new(size, size)
+	local image = AssetService:CreateEditableImage({ Size = extent })
+	image:WritePixelsBuffer(Vector2.zero, extent, pixels)
+	local content = AssetService:CreatePlatformContentAsync(image, Enum.AssetType.Image, { Name = "StarPals %s", Description = "Self-painted for Star Pals" })
+	image:Destroy()
+	return content.Uri
+end)
+if good then return "OK " .. answer end
+return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpService"):JSONEncode(answer) else tostring(answer))
+"""
+
+
+def sky_calls(rgb: bytes, size: int, title: str) -> list:
+    """The Luau calls for one face: clear, strips into ServerStorage.PaintRun, then put together and upload."""
+    step = size * 3 * SKY_ROWS
+    parts = [SKY_PART % (k + 1, base64.b64encode(rgb[at:at + step]).decode()) for k, at in enumerate(range(0, len(rgb), step))]
+    checksum = 0
+    for red, green, blue in zip(rgb[::3], rgb[1::3], rgb[2::3]):
+        checksum = (checksum * 31 + red + green * 256 + blue * 65536) % 2**32
+    strips = ["".join(parts[k:k + SKY_PARTS]) + 'return "strips"' for k in range(0, len(parts), SKY_PARTS)]
+    return [SKY_START, *strips, UPLOAD_SKY % (size, len(parts), checksum, title)]
+
+
+def upload_sky(folder: Path, site: str) -> None:
+    moods = [sky[len(site) + 1:] for sky in SKIES if sky.startswith(site + "_")]
+    assert moods, f"no sky is known for {site}"
+    faces = []  # look at all pictures before the first upload
+    for mood in moods:
+        for face in FACES:
+            picture = Image.open(folder / f"{mood}_{face}.png").convert("RGB")
+            assert picture.size == (1024, 1024), (mood, face, picture.size)
+            faces.append((f"{site}_{mood}", face, picture.tobytes()))
+    log = folder / "uploaded.json"  # hash of the pixels -> id, or "?" while a call is under way
+    done = json.loads(log.read_text(encoding="utf-8")) if log.exists() else {}
+
+    def note() -> None:
+        log.write_text(json.dumps(done, indent=1), encoding="utf-8")
+
+    ids = known()
+    studio = Studio()
+    try:
+        for sky, face, rgb in faces:
+            key = f"{sky} {face} {hashlib.sha256(rgb).hexdigest()[:16]}"
+            if done.get(key) == "?":
+                print("unclear:", sky, face, f"- an earlier call gave no answer. Look for it in the creator dashboard, then put its id into {log} or delete the line.")
+                break
+            if key not in done:
+                *strips, last = sky_calls(rgb, 1024, f"{sky} {face}")
+                for code in strips:
+                    studio.run(code)
+                done[key] = "?"
+                note()
+                answer = studio.run(last)
+                print(sky, face, answer[:300], flush=True)
+                del done[key]
+                if answer.startswith("OK "):
+                    done[key] = answer[3:].strip()
+                note()
+                if key not in done:
+                    break  # never retry by itself: a second try could leave a second copy
+            else:
+                print("already there:", sky, face, done[key])
+            ids[sky, face] = done[key]
+            save(ids)
+    finally:
+        studio.run('local run = game.ServerStorage:FindFirstChild("PaintRun") if run then run:Destroy() end')
+        studio.close()
+
 
 def known_icons() -> dict:
     text = IDS.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -134,6 +231,9 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:2] == ["icons"]:
         upload_icons(Path(sys.argv[2]))
+        return
+    if sys.argv[1:2] == ["sky"]:
+        upload_sky(Path(sys.argv[2]), sys.argv[3])
         return
     ids = known()
     if sys.argv[1:2] in (["file"], ["grey"]):

@@ -238,6 +238,38 @@ function Growth.steps(site: Site, parent: Instance, steps: { { lip: Vector3, dir
 	return count
 end
 
+-- The seam of every water: half sunk stones, tufts of reed, here and there a bare stretch. Nothing large, it only breaks the line.
+function Growth.shore(site: Site, parent: Instance): number
+	local STEP = 3
+	local rng = Random.new(site.seed + 9)
+	local folder = Instance.new("Folder")
+	folder.Name = "Shore"
+	local count = 0
+	for cx = -site.half, site.half, STEP do
+		for cz = -site.half, site.half, STEP do
+			local x, z = cx + rng:NextNumber(-1.4, 1.4), cz + rng:NextNumber(-1.4, 1.4)
+			local ground = site.height(x, z)
+			local level = site.water(x, z, ground)
+			if level == nil or math.abs(ground - level + 0.1) > 0.75 or site.trod(x, z) < 1.5 or not free(site.keep, x, z, 1) then
+				continue
+			end
+			if math.noise(x / 17, z / 17, site.seed) > 0.28 or rng:NextNumber() > 0.42 then
+				continue
+			end
+			local roll = rng:NextNumber()
+			local name = if roll < 0.62 then "boulder_small" elseif roll < 0.72 then "rubble_cluster" elseif roll < 0.92 then "reeds" else "glow_reed"
+			local stone = roll < 0.72
+			local scale = if name == "boulder_small" then rng:NextNumber(0.2, 0.55) elseif stone then 0.4 else rng:NextNumber(0.55, 0.95)
+			local at = CFrame.new(site.origin + v3(x, ground - (if stone then scale * 0.9 else 0.2), z)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+			if Growth.put(if stone then folder else bending(folder, name, at), name, at, scale, stone) then
+				count += 1
+			end
+		end
+	end
+	folder.Parent = parent
+	return count
+end
+
 function Growth.plant(site: Site, parent: Instance): { [string]: number }
 	local rng = Random.new(site.seed)
 	local counts: { [string]: number } = { groups = 0, things = 0 }

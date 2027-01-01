@@ -19,9 +19,9 @@ VIEWS = [
     ("Pond", (30, 5, -20), (58, 0, -8)),
     ("Landing field", (-20, 6, -20), (-52, 8, 16)),
     ("Nest", (18, 118, -62), (-20, 80, 60)),
-    ("Pinwheel", (-98, 40, 226), (-124, 34, 206)),
+    ("Pinwheel", (-106, 40, 205), (-126, 34, 215)),
     ("Mushroom", (-190, 55, -60), (-170, 50, -80)),
-    ("Grotto", (212, -19, -192), (203, -22, -208)),
+    ("Grotto", (203, -19, -203), (205, -20, -220)),
 ]
 STAND = """debug("sky", 300) call("Controllers/GuideController", "skip") debug("set", "tutorial", 6)
 go(Vector3.new(%s), 6)

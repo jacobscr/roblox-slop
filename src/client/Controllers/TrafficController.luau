@@ -24,6 +24,7 @@ local CastBody = require(script.Parent.Parent.Util.CastBody)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local Stock = require(script.Parent.Parent.Util.Stock)
 local AudioController = require(script.Parent.AudioController)
 local CatchController = require(script.Parent.CatchController)
 local ToyController = require(script.Parent.ToyController)
@@ -197,11 +198,17 @@ local function sound(cue: string, position: Vector3, range: number, volume: numb
 	end
 end
 
-local function build(name: string, items: { Item }): Vehicle
+local function build(name: string, items: { Item }, stock: string?): Vehicle
 	local model = Instance.new("Model")
 	model.Name = name
 	local vehicle: Vehicle = { model = model, parts = {}, offsets = {}, shown = false }
-	for index, item in items do
+	local pieces = if stock then Stock.pieces(stock) else nil
+	for _, piece in pieces or {} do
+		piece.part.Parent = model
+		table.insert(vehicle.parts, piece.part)
+		table.insert(vehicle.offsets, piece.offset)
+	end
+	for index, item in if pieces then {} else items do
 		local part = Fx.egg(`Part_{index}`, item.size, item.color, item.material or PLASTIC)
 		part.Transparency = item.clear or 0
 		part.Parent = model
@@ -309,6 +316,8 @@ local LOOKS: { [string]: (Color3) -> { Item } } = {
 		}
 	end,
 }
+local MODELS: { [string]: string } = { bot = "service_bot", balloon = "survey_balloon", boat = "reed_boat", cart = "track_cart" }
+local ROLLS: { [string]: boolean } = { bot = true, cart = true } -- wheels do not bob
 -- Where the passenger stands, per look.
 local RIDER_AT: { [string]: CFrame } = {
 	balloon = CFrame.new(0, 1, 0),
@@ -320,7 +329,7 @@ local RIDER_AT: { [string]: CFrame } = {
 -- Tram ------------------------------------------------------------------------------------------------
 
 local function newTram(def: Traffic.Tram, number: number): TramState
-	local cars = { build("TramEngine", engineItems()), build("TramCar", carItems(WATER)), build("TramCar", carItems(rgb(190, 150, 255))) }
+	local cars = { build("TramEngine", engineItems(), "tram_engine"), build("TramCar", carItems(WATER), "tram_car"), build("TramCar", carItems(rgb(190, 150, 255)), "tram_car") }
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "Tram"
 	prompt.ActionText = def.prompt
@@ -329,7 +338,11 @@ local function newTram(def: Traffic.Tram, number: number): TramState
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Custom -- drawn by UI/PromptView
 	prompt.Enabled = false
-	prompt.Parent = cars[2].parts[4] -- the bubble, so the hint floats above the seats
+	local point = Instance.new("Attachment") -- the hint floats above the seats
+	point.Name = "PromptPoint"
+	point.Parent = cars[2].parts[1]
+	point.WorldPosition = (cars[2].parts[1].CFrame * cars[2].offsets[1]:Inverse() * CFrame.new(0, 2.9, 0)).Position
+	prompt.Parent = point
 	return {
 		number = number,
 		cars = cars,
@@ -420,7 +433,7 @@ local function updateTram(tram: TramState, def: Traffic.Tram, now: number, step:
 		local before = tram.floors[index]
 		floorY = if before then before + (floorY - before) * ease(14, step) else floorY
 		tram.floors[index] = floorY
-		local bob = if calm then 0 else math.sin(now * 2.2 + index * 0.9) * 0.12
+		local bob = if calm then 0 else math.sin(now * 2.2 + index * 0.9) * 0.02
 		local at = CFrame.new(planned.X, floorY + def.hover + bob, planned.Z) * heading
 		tram.frames[index] = at
 		draw(car, at)
@@ -686,7 +699,7 @@ local function updateMover(mover: MoverState, now: number, step: number)
 	end
 	local vehicle = mover.vehicle
 	if vehicle == nil then
-		vehicle = build(def.id, LOOKS[def.look](def.color))
+		vehicle = build(def.id, LOOKS[def.look](def.color), MODELS[def.look])
 		mover.vehicle = vehicle
 	end
 	local shown = vehicle :: Vehicle
@@ -709,7 +722,7 @@ local function updateMover(mover: MoverState, now: number, step: number)
 	if not calm then
 		if def.fixed then
 			bob, sway = math.sin(now * 0.9 + mover.offset) * 0.35, math.sin(now * 0.7 + mover.offset) * 0.05
-		else
+		elseif not ROLLS[def.look] then
 			bob, sway = math.abs(math.sin(now * 5)) * 0.12, math.sin(now * 5) * 0.03
 		end
 	end
