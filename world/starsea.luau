@@ -194,6 +194,25 @@ local function gates(context: any, parent: Instance)
 	end
 end
 
+-- Who works on the deck (Config/SpaceZones residents): beside the thing they work with, off the worn way, face to whoever comes along it.
+-- x, z on the deck of the station, yaw 0 looks at the front (-Z).
+local STATION_RESIDENTS = {
+	{ id = "captain_wick", x = -6.5, z = -43, yaw = 0 }, -- by the front rail, waves the ships in
+	{ id = "marsha", x = 7.2, z = -26.6, yaw = 65 }, -- beside her stall
+	{ id = "bolt", x = -12.6, z = -5, yaw = 70 }, -- at the crate of spare parts, on the way to the rockets
+	{ id = "nana_nebula", x = 12.4, z = 2.6, yaw = -20 }, -- at the quiet back rail with the widest view
+}
+
+local function residents(context: any, parent: Instance, at: CFrame)
+	local folder = Kit.folder(parent, "Residents")
+	for _, one in STATION_RESIDENTS do
+		local size = V(3.6, 5, 3.6)
+		local part = Kit.carrier(folder, one.id, at * CFrame.new(one.x, size.Y / 2, one.z) * CFrame.Angles(0, math.rad(one.yaw), 0), size)
+		part:SetAttribute("ResidentId", one.id)
+		CollectionService:AddTag(part, "Resident")
+	end
+end
+
 local function station(context: any, parent: Instance)
 	if not Place.has("space_station") then
 		return
@@ -215,6 +234,7 @@ local function station(context: any, parent: Instance)
 		ring:SetAttribute("Range", 900)
 		CollectionService:AddTag(ring, "SP_Move")
 	end
+	residents(context, parent, at)
 	for index = 1, SpaceZones.station.bays do
 		local pad = Kit.model(parent, "StationPad_" .. index)
 		local spot = placed.anchor("pad_" .. index)

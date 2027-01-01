@@ -42,7 +42,7 @@ type Hand = {
 	wrist: Pose,
 	phases: { [string]: number }, -- how far it works in each phase of a catch
 }
-type Turning = { bone: Bone, rest: CFrame, open: CFrame, axis: Vector3?, limit: number }
+type Turning = { bone: Bone, rest: CFrame, open: CFrame, axis: Vector3?, limit: number, ratio: number }
 type Tool = {
 	hand: Hand,
 	model: Model,
@@ -232,6 +232,7 @@ local function build(carrier: Carrier, character: Model, side: Hand)
 					open = turned(held.open[bone.Name] or Vector3.zero),
 					axis = if turns then turns.axis else nil,
 					limit = if turns then turns.limit else 0,
+					ratio = if turns then turns.ratio else 1,
 				})
 			end
 		end
@@ -387,7 +388,7 @@ local function turnBones(tool: Tool, deltaTime: number)
 	for _, one in tool.bones do
 		local pose = one.rest:Lerp(one.open, tool.open)
 		if one.axis then
-			local degrees = if one.limit >= 180 then tool.turn else one.limit * math.sin(math.rad(tool.turn))
+			local degrees = if one.limit >= 180 then tool.turn * one.ratio else one.limit * math.sin(math.rad(tool.turn * one.ratio))
 			pose = one.rest * CFrame.fromAxisAngle(one.axis, math.rad(degrees))
 		end
 		one.bone.Transform = pose

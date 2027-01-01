@@ -1,612 +1,646 @@
 {
  "name": "hummbo",
  "height": 2.2,
- "triangles": 3055,
- "axes": "Roblox: right +X, up +Y, front -Z, ground Y = 0; bone.Transform = CFrame.Angles(rad rx, rad ry, rad rz); +rx lifts what lies in front of the joint, +ry turns the front to the animal's own left (-X), +rz leans the top to its left",
+ "triangles": 8568,
+ "size": [
+  2.4,
+  2.2,
+  1.53
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.new(move) * CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_move = studs added to the root bone; moves = studs in the bone's own frame",
  "meshes": [
   "hummbo_skin",
   "hummbo_glow_skin"
  ],
- "bones": {
-  "body": {
+ "bones": [
+  {
+   "name": "body",
    "parent": null,
    "joint": [
     0.0,
-    1.55,
+    1.2086,
     0.0
    ],
-   "for": "root: thorax, hovers and sags after every note"
+   "purpose": "root: shoulder, hovers and sags after every note"
   },
-  "head": {
+  {
+   "name": "head",
    "parent": "body",
    "joint": [
     0.0,
-    1.56,
-    -0.36
+    1.2944,
+    -0.2918
    ],
-   "for": "small head, tilts while it listens"
+   "purpose": "small head, tilts while it listens"
   },
-  "trunk": {
-   "parent": "head",
-   "joint": [
-    0.0,
-    1.4,
-    -0.72
-   ],
-   "for": "short drinking tube"
-  },
-  "feeler_l": {
-   "parent": "head",
-   "joint": [
-    -0.12,
-    1.78,
-    -0.6
-   ],
-   "for": "feeler with a leaf-shaped tip"
-  },
-  "feeler_r": {
-   "parent": "head",
-   "joint": [
-    0.12,
-    1.78,
-    -0.6
-   ],
-   "for": "feeler with a leaf-shaped tip"
-  },
-  "belly_1": {
+  {
+   "name": "belly_1",
    "parent": "body",
    "joint": [
     0.0,
-    1.36,
-    0.2
+    1.0884,
+    0.0429
    ],
-   "for": "the drum hangs here and swings after every move"
+   "purpose": "the drum hangs here, swings after every move, tips forward when it lands"
   },
-  "belly_2": {
+  {
+   "name": "belly_2",
    "parent": "belly_1",
    "joint": [
     0.0,
-    0.94,
-    0.44
+    0.1892,
+    -0.1111
    ],
-   "for": "middle of the drum"
+   "purpose": "tip of the drum, curls"
   },
-  "belly_3": {
-   "parent": "belly_2",
+  {
+   "name": "drum",
+   "parent": "belly_1",
    "joint": [
     0.0,
-    0.48,
-    0.38
+    0.6448,
+    -0.5841
    ],
-   "for": "tip of the drum, curls up when shy"
+   "purpose": "drum skin: move it along z to let it bulge (forward = -z) in time with the hum"
   },
-  "wing_front_l": {
+  {
+   "name": "eye_l",
+   "parent": "head",
+   "joint": [
+    -0.1682,
+    1.6573,
+    -0.5589
+   ],
+   "purpose": "looks around"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head",
+   "joint": [
+    -0.1682,
+    1.6573,
+    -0.5589
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "feeler_l",
+   "parent": "head",
+   "joint": [
+    -0.0901,
+    1.7407,
+    -0.4721
+   ],
+   "purpose": "comb feeler, swings"
+  },
+  {
+   "name": "wing_front_l",
    "parent": "body",
    "joint": [
-    -0.27,
-    1.78,
-    -0.05
+    -0.206,
+    1.3459,
+    -0.0343
    ],
-   "for": "front wing, beats around the long axis of the body (rz)"
+   "purpose": "front wing, beats around rz, the pairs one after the other"
   },
-  "wing_front_r": {
+  {
+   "name": "wing_hind_l",
    "parent": "body",
    "joint": [
-    0.27,
-    1.78,
-    -0.05
+    -0.206,
+    1.2601,
+    0.1373
    ],
-   "for": "front wing, beats around the long axis of the body (rz)"
+   "purpose": "hind wing, beats around rz, the pairs one after the other"
   },
-  "wing_hind_l": {
+  {
+   "name": "leg_front_l",
    "parent": "body",
    "joint": [
-    -0.28,
-    1.7,
-    0.16
+    -0.1888,
+    1.1485,
+    -0.1373
    ],
-   "for": "hind wing, a third of a beat later"
+   "purpose": "front leg, hangs in flight"
   },
-  "wing_hind_r": {
-   "parent": "body",
-   "joint": [
-    0.28,
-    1.7,
-    0.16
-   ],
-   "for": "hind wing, a third of a beat later"
-  },
-  "leg_front_l": {
-   "parent": "body",
-   "joint": [
-    -0.2,
-    1.3,
-    -0.24
-   ],
-   "for": "front leg, hangs in flight"
-  },
-  "leg_front_r": {
-   "parent": "body",
-   "joint": [
-    0.2,
-    1.3,
-    -0.24
-   ],
-   "for": "front leg, hangs in flight"
-  },
-  "shin_front_l": {
+  {
+   "name": "shin_front_l",
    "parent": "leg_front_l",
    "joint": [
-    -0.4,
-    1.12,
-    -0.52
+    -0.5322,
+    1.1571,
+    -0.3948
    ],
-   "for": "front leg below the knee"
+   "purpose": "knee"
   },
-  "shin_front_r": {
-   "parent": "leg_front_r",
-   "joint": [
-    0.4,
-    1.12,
-    -0.52
-   ],
-   "for": "front leg below the knee"
-  },
-  "leg_mid_l": {
+  {
+   "name": "leg_mid_l",
    "parent": "body",
    "joint": [
-    -0.3,
-    1.28,
-    -0.1
+    -0.206,
+    1.1399,
+    -0.0172
    ],
-   "for": "mid leg, hangs in flight"
+   "purpose": "mid leg, hangs in flight"
   },
-  "leg_mid_r": {
-   "parent": "body",
-   "joint": [
-    0.3,
-    1.28,
-    -0.1
-   ],
-   "for": "mid leg, hangs in flight"
-  },
-  "shin_mid_l": {
+  {
+   "name": "shin_mid_l",
    "parent": "leg_mid_l",
    "joint": [
-    -0.72,
-    1.1,
-    -0.26
+    -0.6695,
+    1.1657,
+    -0.0343
    ],
-   "for": "mid leg below the knee"
+   "purpose": "knee"
   },
-  "shin_mid_r": {
-   "parent": "leg_mid_r",
-   "joint": [
-    0.72,
-    1.1,
-    -0.26
-   ],
-   "for": "mid leg below the knee"
-  },
-  "leg_hind_l": {
+  {
+   "name": "leg_hind_l",
    "parent": "body",
    "joint": [
-    -0.32,
-    1.3,
-    0.08
+    -0.1717,
+    1.1399,
+    0.1202
    ],
-   "for": "hind leg, hangs in flight"
+   "purpose": "hind leg, hangs in flight"
   },
-  "leg_hind_r": {
-   "parent": "body",
-   "joint": [
-    0.32,
-    1.3,
-    0.08
-   ],
-   "for": "hind leg, hangs in flight"
-  },
-  "shin_hind_l": {
+  {
+   "name": "shin_hind_l",
    "parent": "leg_hind_l",
    "joint": [
-    -0.82,
-    1.16,
-    0.14
+    -0.4463,
+    1.1571,
+    0.4549
    ],
-   "for": "hind leg below the knee"
+   "purpose": "knee"
   },
-  "shin_hind_r": {
+  {
+   "name": "eye_r",
+   "parent": "head",
+   "joint": [
+    0.1682,
+    1.6573,
+    -0.5589
+   ],
+   "purpose": "looks around"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head",
+   "joint": [
+    0.1682,
+    1.6573,
+    -0.5589
+   ],
+   "purpose": "blinks"
+  },
+  {
+   "name": "feeler_r",
+   "parent": "head",
+   "joint": [
+    0.0901,
+    1.7407,
+    -0.4721
+   ],
+   "purpose": "comb feeler, swings"
+  },
+  {
+   "name": "wing_front_r",
+   "parent": "body",
+   "joint": [
+    0.206,
+    1.3459,
+    -0.0343
+   ],
+   "purpose": "front wing, beats around rz, the pairs one after the other"
+  },
+  {
+   "name": "wing_hind_r",
+   "parent": "body",
+   "joint": [
+    0.206,
+    1.2601,
+    0.1373
+   ],
+   "purpose": "hind wing, beats around rz, the pairs one after the other"
+  },
+  {
+   "name": "leg_front_r",
+   "parent": "body",
+   "joint": [
+    0.1888,
+    1.1485,
+    -0.1373
+   ],
+   "purpose": "front leg, hangs in flight"
+  },
+  {
+   "name": "shin_front_r",
+   "parent": "leg_front_r",
+   "joint": [
+    0.5322,
+    1.1571,
+    -0.3948
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "leg_mid_r",
+   "parent": "body",
+   "joint": [
+    0.206,
+    1.1399,
+    -0.0172
+   ],
+   "purpose": "mid leg, hangs in flight"
+  },
+  {
+   "name": "shin_mid_r",
+   "parent": "leg_mid_r",
+   "joint": [
+    0.6695,
+    1.1657,
+    -0.0343
+   ],
+   "purpose": "knee"
+  },
+  {
+   "name": "leg_hind_r",
+   "parent": "body",
+   "joint": [
+    0.1717,
+    1.1399,
+    0.1202
+   ],
+   "purpose": "hind leg, hangs in flight"
+  },
+  {
+   "name": "shin_hind_r",
    "parent": "leg_hind_r",
    "joint": [
-    0.82,
-    1.16,
-    0.14
+    0.4463,
+    1.1571,
+    0.4549
    ],
-   "for": "hind leg below the knee"
+   "purpose": "knee"
   }
- },
+ ],
  "poses": {
-  "rest": {
-   "body": [
-    4.0,
-    0.0,
-    0.0
-   ],
-   "head": [
-    -8.0,
-    6.0,
-    5.0
-   ],
-   "belly_1": [
-    -3.0,
-    0.0,
-    0.0
-   ],
-   "wing_front_l": [
-    0.0,
-    0.0,
-    -6.0
-   ],
-   "wing_front_r": [
-    0.0,
-    0.0,
-    6.0
-   ],
-   "wing_hind_l": [
-    0.0,
-    0.0,
-    4.0
-   ],
-   "wing_hind_r": [
-    0.0,
-    0.0,
-    -4.0
-   ],
-   "feeler_r": [
-    6.0,
-    0.0,
-    8.0
-   ]
-  },
+  "rest": {},
   "curious": {
    "body": [
-    10.0,
-    0.0,
-    0.0
+    17,
+    0,
+    0
    ],
    "head": [
-    -4.0,
-    -8.0,
-    15.0
-   ],
-   "trunk": [
-    26.0,
-    0.0,
-    0.0
-   ],
-   "feeler_l": [
-    -12.0,
-    10.0,
-    0.0
-   ],
-   "feeler_r": [
-    14.0,
-    -6.0,
-    0.0
+    0,
+    10,
+    16
    ],
    "belly_1": [
-    16.0,
-    0.0,
-    0.0
+    6,
+    0,
+    0
    ],
    "belly_2": [
-    8.0,
-    0.0,
-    0.0
-   ],
-   "belly_3": [
-    10.0,
-    0.0,
-    0.0
+    4,
+    0,
+    0
    ],
    "wing_front_l": [
-    0.0,
-    8.0,
-    -24.0
+    0,
+    0,
+    -30
    ],
    "wing_front_r": [
-    0.0,
-    -8.0,
-    24.0
+    0,
+    0,
+    30
    ],
    "wing_hind_l": [
-    0.0,
-    6.0,
-    -20.0
+    0,
+    0,
+    -16
    ],
    "wing_hind_r": [
-    0.0,
-    -6.0,
-    20.0
+    0,
+    0,
+    16
    ],
    "leg_front_l": [
-    26.0,
-    0.0,
-    0.0
+    40,
+    0,
+    0
    ],
    "leg_front_r": [
-    26.0,
-    0.0,
-    0.0
+    14,
+    0,
+    0
    ],
    "shin_front_l": [
-    18.0,
-    0.0,
-    0.0
+    26,
+    0,
+    -6
    ],
    "shin_front_r": [
-    18.0,
-    0.0,
-    0.0
+    12,
+    0,
+    6
    ],
    "leg_mid_l": [
-    10.0,
-    0.0,
-    0.0
+    0,
+    0,
+    -8
    ],
    "leg_mid_r": [
-    10.0,
-    0.0,
-    0.0
+    0,
+    0,
+    8
+   ],
+   "shin_mid_l": [
+    6,
+    0,
+    -6
+   ],
+   "shin_mid_r": [
+    6,
+    0,
+    6
    ],
    "leg_hind_l": [
-    -8.0,
-    0.0,
-    0.0
+    -6,
+    0,
+    0
    ],
    "leg_hind_r": [
-    -8.0,
-    0.0,
-    0.0
+    -6,
+    0,
+    0
+   ],
+   "feeler_l": [
+    -34,
+    0,
+    -6
+   ],
+   "feeler_r": [
+    -14,
+    0,
+    20
+   ],
+   "lid_l": [
+    12.7,
+    3.6,
+    -5.2
+   ],
+   "lid_r": [
+    10.8,
+    -3.1,
+    4.4
    ]
   },
   "shy": {
    "body": [
-    -14.0,
-    145.0,
-    0.0
+    -20,
+    22,
+    0
    ],
    "head": [
-    -24.0,
-    0.0,
-    0.0
+    -8,
+    18,
+    -8
    ],
-   "trunk": [
-    -30.0,
-    0.0,
-    0.0
+   "eye_l": [
+    -4,
+    15,
+    0
    ],
-   "feeler_l": [
-    -46.0,
-    0.0,
-    0.0
-   ],
-   "feeler_r": [
-    -46.0,
-    0.0,
-    0.0
+   "eye_r": [
+    -4,
+    15,
+    0
    ],
    "belly_1": [
-    14.0,
-    0.0,
-    0.0
+    10,
+    0,
+    0
    ],
    "belly_2": [
-    12.0,
-    0.0,
-    0.0
-   ],
-   "belly_3": [
-    22.0,
-    0.0,
-    0.0
+    6,
+    0,
+    0
    ],
    "wing_front_l": [
-    0.0,
-    -52.0,
-    26.0
+    0,
+    58,
+    40
    ],
    "wing_front_r": [
-    0.0,
-    52.0,
-    -26.0
+    0,
+    -58,
+    -40
    ],
    "wing_hind_l": [
-    0.0,
-    -28.0,
-    20.0
+    0,
+    36,
+    26
    ],
    "wing_hind_r": [
-    0.0,
-    28.0,
-    -20.0
+    0,
+    -36,
+    -26
    ],
    "leg_front_l": [
-    30.0,
-    0.0,
-    20.0
+    16,
+    0,
+    -6
    ],
    "leg_front_r": [
-    30.0,
-    0.0,
-    -20.0
+    16,
+    0,
+    6
    ],
    "shin_front_l": [
-    60.0,
-    0.0,
-    0.0
+    6,
+    0,
+    10
    ],
    "shin_front_r": [
-    60.0,
-    0.0,
-    0.0
+    6,
+    0,
+    -10
    ],
    "leg_mid_l": [
-    0.0,
-    0.0,
-    -45.0
+    14,
+    0,
+    -8
    ],
    "leg_mid_r": [
-    0.0,
-    0.0,
-    45.0
+    14,
+    0,
+    8
    ],
    "shin_mid_l": [
-    10.0,
-    0.0,
-    85.0
+    4,
+    0,
+    16
    ],
    "shin_mid_r": [
-    10.0,
-    0.0,
-    -85.0
+    4,
+    0,
+    -16
    ],
    "leg_hind_l": [
-    0.0,
-    0.0,
-    -40.0
+    20,
+    0,
+    0
    ],
    "leg_hind_r": [
-    0.0,
-    0.0,
-    40.0
+    20,
+    0,
+    0
    ],
    "shin_hind_l": [
-    0.0,
-    0.0,
-    95.0
+    14,
+    0,
+    8
    ],
    "shin_hind_r": [
-    0.0,
-    0.0,
-    -95.0
+    14,
+    0,
+    -8
+   ],
+   "lid_l": [
+    4.7,
+    -1.7,
+    15.4
+   ],
+   "lid_r": [
+    4.7,
+    1.7,
+    -15.4
+   ],
+   "feeler_l": [
+    55.5,
+    80.6,
+    -18.7
+   ],
+   "feeler_r": [
+    55.5,
+    -80.6,
+    18.7
    ]
   },
   "step": {
    "body": [
-    -16.0,
-    0.0,
-    0.0
+    -14,
+    0,
+    0
    ],
    "head": [
-    12.0,
-    0.0,
-    0.0
-   ],
-   "feeler_l": [
-    24.0,
-    0.0,
-    0.0
-   ],
-   "feeler_r": [
-    24.0,
-    0.0,
-    0.0
+    12,
+    0,
+    0
    ],
    "belly_1": [
-    -20.0,
-    0.0,
-    0.0
+    -10,
+    0,
+    0
    ],
    "belly_2": [
-    -8.0,
-    0.0,
-    0.0
-   ],
-   "belly_3": [
-    -6.0,
-    0.0,
-    0.0
+    -4,
+    0,
+    0
    ],
    "wing_front_l": [
-    0.0,
-    10.0,
-    44.0
+    0,
+    0,
+    50
    ],
    "wing_front_r": [
-    0.0,
-    -10.0,
-    -44.0
+    0,
+    0,
+    -50
    ],
    "wing_hind_l": [
-    0.0,
-    0.0,
-    30.0
+    0,
+    0,
+    14
    ],
    "wing_hind_r": [
-    0.0,
-    0.0,
-    -30.0
+    0,
+    0,
+    -14
+   ],
+   "feeler_l": [
+    -16,
+    0,
+    0
+   ],
+   "feeler_r": [
+    -16,
+    0,
+    0
    ],
    "leg_front_l": [
-    -20.0,
-    0.0,
-    0.0
+    -16,
+    0,
+    20
    ],
    "leg_front_r": [
-    -20.0,
-    0.0,
-    0.0
+    -16,
+    0,
+    -20
    ],
    "shin_front_l": [
-    -18.0,
-    0.0,
-    0.0
+    -14,
+    0,
+    -12
    ],
    "shin_front_r": [
-    -18.0,
-    0.0,
-    0.0
+    -14,
+    0,
+    12
    ],
    "leg_mid_l": [
-    -26.0,
-    0.0,
-    0.0
+    -16,
+    0,
+    22
    ],
    "leg_mid_r": [
-    -26.0,
-    0.0,
-    0.0
+    -16,
+    0,
+    -22
    ],
    "shin_mid_l": [
-    -16.0,
-    0.0,
-    0.0
+    -18,
+    0,
+    -14
    ],
    "shin_mid_r": [
-    -16.0,
-    0.0,
-    0.0
+    -18,
+    0,
+    14
    ],
    "leg_hind_l": [
-    -30.0,
-    0.0,
-    0.0
+    -8,
+    0,
+    16
    ],
    "leg_hind_r": [
-    -30.0,
-    0.0,
-    0.0
+    -8,
+    0,
+    -16
    ],
    "shin_hind_l": [
-    -20.0,
-    0.0,
-    0.0
+    -20,
+    0,
+    -8
    ],
    "shin_hind_r": [
-    -20.0,
-    0.0,
-    0.0
+    -20,
+    0,
+    8
    ]
   }
  },
@@ -618,19 +652,65 @@
   ],
   "curious": [
    0,
-   0.05,
+   -0.065,
    0
   ],
   "shy": [
    0,
-   0,
+   0.018,
    0
   ],
   "step": [
    0,
-   0,
+   0.461,
    0
   ]
  },
- "notes": ""
+ "moves": {
+  "rest": {},
+  "curious": {
+   "drum": [
+    0.0,
+    0.007,
+    -0.06
+   ],
+   "head": [
+    0,
+    0.05,
+    -0.05
+   ]
+  },
+  "shy": {
+   "drum": [
+    -0.0,
+    -0.006,
+    0.047
+   ],
+   "head": [
+    0,
+    -0.01,
+    0.05
+   ]
+  },
+  "step": {
+   "drum": [
+    0.0,
+    0.002,
+    -0.017
+   ]
+  }
+ },
+ "blink": {
+  "lid_l": [
+   -81.4,
+   -37.0,
+   5.9
+  ],
+  "lid_r": [
+   -81.4,
+   37.0,
+   -5.9
+  ]
+ },
+ "notes": "It hovers: lift the whole animal about 0.9 studs. Glow goes dark and still when shy, the game has to dim the Neon part."
 }

@@ -2,10 +2,13 @@
 -- Grips and poses of what players hold. WRITTEN BY tools/held.py config from world/held/*.json, do not edit by hand.
 -- Everything is measured from the middle of the grip: up +Y, front -Z. Turns are degrees per bone.
 -- `rest` is how it is carried, `open` how it works. `turns`: bones that go round by themselves, or to and fro when the limit is below 180 degrees. `swing`: loose parts, degrees at a run.
+-- `ratio`: how often a bone turns while the main one turns once. `drift`: studs up and down. `gauge`: the hand that shows how full a backpack is, in degrees.
+-- `ground`: how a treat lies as bait, height of its middle above the soil.
 
 local V = Vector3.new
 
-export type Held = { tip: Vector3, rest: { [string]: Vector3 }, open: { [string]: Vector3 }, turns: { [string]: { axis: Vector3, limit: number } }, swing: { [string]: Vector3 } }
+export type Turn = { axis: Vector3, limit: number, ratio: number }
+export type Held = { tip: Vector3, rest: { [string]: Vector3 }, open: { [string]: Vector3 }, turns: { [string]: Turn }, swing: { [string]: Vector3 }, ground: { turn: Vector3, height: number }?, drift: { [string]: Vector3 }?, gauge: { bone: string, axis: Vector3, empty: number, full: number }? }
 
 local Held: { [string]: Held } = {
 	beamer_0 = {
@@ -50,6 +53,14 @@ local Held: { [string]: Held } = {
 		turns = { },
 		swing = { },
 	},
+	moon_cake = {
+		tip = V(0, 0, 0),
+		rest = { },
+		open = { },
+		turns = { },
+		swing = { },
+		ground = { turn = V(0, 0, 0), height = 0.582 },
+	},
 	pack_0 = {
 		tip = V(0, 0, 0),
 		rest = { cup = V(-2, 0, 8), rope_end_1 = V(-7, 0, 0), rope_end_2 = V(-6, 0, 0), },
@@ -75,22 +86,38 @@ local Held: { [string]: Held } = {
 		tip = V(0, 1.054, 0.037),
 		rest = { },
 		open = { antenna = V(-180, 24, -180), needle = V(0, 0, 50), },
-		turns = { antenna = { axis = V(0, 1, 0), limit = 180 }, },
+		turns = { antenna = { axis = V(0, 1, 0), limit = 180, ratio = 1 }, },
 		swing = { },
 	},
 	scanner_1 = {
 		tip = V(0, 1.041, -0.025),
 		rest = { },
 		open = { antenna = V(0, 30, 0), rod_left = V(0, 0, 4), rod_right = V(0, 0, -4), },
-		turns = { antenna = { axis = V(0, 1, 0), limit = 35 }, },
+		turns = { antenna = { axis = V(0, 1, 0), limit = 35, ratio = 1 }, },
 		swing = { },
 	},
 	scanner_2 = {
 		tip = V(0, 1.492, -0.035),
 		rest = { },
 		open = { antenna = V(0, -25, 0), },
-		turns = { antenna = { axis = V(0, 1, 0), limit = 180 }, },
+		turns = { antenna = { axis = V(0, 1, 0), limit = 180, ratio = 1 }, },
 		swing = { },
+	},
+	speedy_snack = {
+		tip = V(0, 0, 0),
+		rest = { },
+		open = { },
+		turns = { },
+		swing = { },
+		ground = { turn = V(79, 0, 24), height = 0.142 },
+	},
+	star_candy = {
+		tip = V(0, 0, 0),
+		rest = { },
+		open = { },
+		turns = { },
+		swing = { },
+		ground = { turn = V(0, 0, 0), height = 0.622 },
 	},
 }
 

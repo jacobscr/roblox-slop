@@ -881,12 +881,12 @@ local function updateOpening(deltaTime: number)
 	if now == nil then
 		return
 	end
-	if now.goal == 1 and clock >= now.lookAt then
+	if now.goal > 0 and clock >= now.lookAt then
 		now.lookAt = clock + OPEN_AGAIN
 		findBent(now.at)
 	end
 	local step = if Motion.isReduced() then 1 else deltaTime / OPEN_SECONDS
-	now.amount = math.clamp(now.amount + (if now.goal == 1 then step else -step * 0.5), 0, 1)
+	now.amount = if now.amount < now.goal then math.min(now.amount + step, now.goal) else math.max(now.amount - step * 0.5, now.goal)
 	local eased = now.amount * now.amount * (3 - 2 * now.amount)
 	for plant, one in bent do
 		if plant.rest ~= one.rest or plant.lift ~= 1 or plant.goal ~= 1 then
@@ -1001,15 +1001,20 @@ function GroundCoverController.rustle(at: Vector3, radius: number, seconds: numb
 	return count
 end
 
--- The tall cover lies down around `at` and towards the camera until close().
-function GroundCoverController.open(at: Vector3)
+-- The tall cover lies down around `at` and towards the camera until close(). `share` below 1: it only bends aside.
+function GroundCoverController.open(at: Vector3, share: number?)
+	local now = opening
+	if now and now.goal > 0 and (now.at - at).Magnitude < 1 then
+		now.goal = share or 1
+		return
+	end
 	for plant, one in bent do -- of the catch before
 		if plant.rest == one.rest and plant.lift == 1 and plant.goal == 1 then
 			move(plant, plant.rest * plant.toPart)
 		end
 	end
 	table.clear(bent)
-	opening = { at = at, amount = 0, goal = 1, lookAt = 0 }
+	opening = { at = at, amount = 0, goal = share or 1, lookAt = 0 }
 end
 
 function GroundCoverController.close()

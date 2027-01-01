@@ -82,6 +82,18 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Shutter Lamp (Beamer 2), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 89 | 85474585297045 |
 | Ring Lamp (Beamer 3), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 90 | 101240837910822 |
 | Tri-Arm Lamp (Beamer 4), gemalte Textur 1024 (01.01.2027), Zähler Bilder: 91 | 130038577608654 |
+| Glubbin, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 92 | 118954182642576 |
+| Wadlo, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 93 | 134833117526990 |
+| Lillop, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 94 | 107826456850390 |
+| Scanner 0, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 95 | 103090779343127 |
+| Scanner 1, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 96 | 109125830289283 |
+| Scanner 2, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 97 | 123924536667615 |
+| Pearlo, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 98 | 134206163501623 |
+| Noctulip, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 99 | 127960750226844 |
+| Blibbo, zweite Fassung, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 100 | 137225260818689 |
+| Rucksack 0, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 101 | 113553394953692 |
+| Rucksack 1, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 102 | 87147491218309 |
+| Rucksack 2, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 103 | 102715322985951 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -186,6 +198,10 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- ersetzt -->
+Ersetzt: erste Fassung hummbo (hummbo_skin 116710851478018, hummbo_glow_skin 115174796495460).
+
+Ersetzt: erste Fassung blumsy (blumsy_skin 94066473449388).
+
 Ersetzt: erste Fassung blibbo (blibbo_skin 84309847901724).
 
 Ersetzt: erste Fassung noctulip (noctulip_skin 84356710519844, noctulip_glow_skin 74433886761028).
@@ -209,7 +225,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 973** (836 in Gebrauch, 137 ersetzt)
+**Zähler: 981** (841 in Gebrauch, 140 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -238,7 +254,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | bench_log_stone | 96248402717935 |
 | bench_log_wood | 98959334251323 |
 | blibbo_skin | 74471763488642 |
-| blumsy_skin | 94066473449388 |
+| blumsy_skin | 138687897822015 |
 | boardwalk_bend_fabric | 118546971400551 |
 | boardwalk_bend_glow | 120858535269620 |
 | boardwalk_bend_metal | 110462226031988 |
@@ -545,8 +561,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | hollow_stump_timber | 136804567218872 |
 | hollow_stump_wood | 121140436058343 |
 | hopper_skin | 127389146704826 |
-| hummbo_glow_skin | 115174796495460 |
-| hummbo_skin | 116710851478018 |
+| hummbo_glow_skin | 101035909797940 |
+| hummbo_skin | 140377921501987 |
 | index_board_fabric | 119316183896229 |
 | index_board_glow | 111379447048924 |
 | index_board_metal | 70636859952211 |
@@ -652,6 +668,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | mast_fabric | 75752904345362 |
 | mast_glow | 78154341543690 |
 | mast_metal | 140547834442567 |
+| moon_cake | 77522533084982 |
+| moon_cake_glow | 125998461307760 |
 | mycel_cluster_a_cap | 111326495322467 |
 | mycel_cluster_a_glow | 129312405032252 |
 | mycel_cluster_b_cap | 131629352597374 |
@@ -922,6 +940,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | space_wreck_b_fabric | 101081758966026 |
 | space_wreck_b_far | 88926406639365 |
 | space_wreck_b_metal | 123992905830514 |
+| speedy_snack | 80582801243371 |
 | spore_collector_fabric | 111683700515620 |
 | spore_collector_glass | 81070071578177 |
 | spore_collector_glow | 73319129702660 |
@@ -946,6 +965,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | spot_counter_metal | 83476823451793 |
 | spyglass_metal | 132784169294121 |
 | spyglass_stone | 120887237771693 |
+| star_candy | 130411221352102 |
+| star_candy_glow | 89213824802823 |
 | star_shard_glow | 102568341198248 |
 | star_shard_stone | 130425511604111 |
 | steam_launcher_glow | 138187638411215 |

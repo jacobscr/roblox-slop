@@ -1,7 +1,8 @@
 --!strict
 -- Shows the backpack every player has bought on the back, only on this client. The server writes PackLevel.
 -- The models come from StarPals.Assets.Held (tools/held.py), seat and swinging parts from Config/Held. A tier without its own model
--- shows the best one below it. It hangs on the chest and follows it; loose parts (rope ends, cup, lamp, pennant) swing with the steps.
+-- shows the best one below it. It hangs on the chest and follows it; loose parts (rope ends, cup, lamp, pennant) swing with the steps,
+-- wheels and fans turn, and the hand of a gauge shows how full the own pack is.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,8 +11,11 @@ local RunService = game:GetService("RunService")
 local StarPals = ReplicatedStorage.StarPals
 local Held = require(StarPals.Shared.Config.Held)
 
+local State = require(script.Parent.Parent.State)
 local Motion = require(script.Parent.Parent.Util.Motion)
 
+type Running = { bone: Bone, rest: Vector3, turn: Held.Turn?, drift: Vector3?, phase: number }
+type Gauge = { bone: Bone, axis: Vector3, empty: number, full: number, shown: number }
 type Loose = { bone: Bone, rest: Vector3, swing: Vector3, phase: number }
 type Wearer = {
 	player: Player,
@@ -20,6 +24,9 @@ type Wearer = {
 	character: Model?,
 	model: Model?,
 	loose: { Loose },
+	running: { Running },
+	gauge: Gauge?,
+	turn: number, -- degrees of the main wheel
 	hidden: { { part: BasePart, was: number } }, -- a backpack of the avatar itself, it would stick through ours
 	steps: number,
 	pace: number,
@@ -35,6 +42,10 @@ local RUN_SPEED = 16
 local PACE_SPEED = 6
 local WIND = 0.22 -- of the swing that is always there
 local WIND_SPEED = 1.7
+local WHEEL = 14 -- degrees per second of a wheel, and how much faster it gets at a run
+local WHEEL_RUN = 20
+local OTHERS_FILL = 0.5 -- what the gauge of another player shows
+local GAUGE_SPEED = 3
 
 local BackpackController = {}
 
@@ -51,7 +62,8 @@ local function clear(wearer: Wearer)
 	end
 	table.clear(wearer.hidden)
 	table.clear(wearer.loose)
-	wearer.model, wearer.character = nil, nil
+	table.clear(wearer.running)
+	wearer.model, wearer.character, wearer.gauge = nil, nil, nil
 end
 
 local function templateFor(level: number): Model?
@@ -107,9 +119,17 @@ local function build(wearer: Wearer, character: Model)
 	local held = Held[template.Name]
 	if held then
 		for _, bone in model:GetDescendants() do
-			local swing = if bone:IsA("Bone") then held.swing[bone.Name] else nil
+			if not bone:IsA("Bone") then
+				continue
+			end
+			local rest = held.rest[bone.Name] or Vector3.zero
+			local swing, turn, drift = held.swing[bone.Name], held.turns[bone.Name], held.drift and held.drift[bone.Name]
 			if swing then
-				table.insert(wearer.loose, { bone = bone :: Bone, rest = held.rest[bone.Name] or Vector3.zero, swing = swing, phase = #wearer.loose * 1.3 })
+				table.insert(wearer.loose, { bone = bone, rest = rest, swing = swing, phase = #wearer.loose * 1.3 })
+			elseif turn or drift then
+				table.insert(wearer.running, { bone = bone, rest = rest, turn = turn, drift = drift, phase = #wearer.running * 1.7 })
+			elseif held.gauge and held.gauge.bone == bone.Name then
+				wearer.gauge = { bone = bone, axis = held.gauge.axis, empty = held.gauge.empty, full = held.gauge.full, shown = 0 }
 			end
 		end
 	end
@@ -157,6 +177,31 @@ local function swing(wearer: Wearer, character: Model, deltaTime: number)
 	end
 end
 
+-- Everything that goes by itself: wheels with their cabins and gears, plants that sway, seeds that float, the gauge.
+local function run(wearer: Wearer, deltaTime: number)
+	if not Motion.isReduced() then
+		wearer.turn += (WHEEL + WHEEL_RUN * wearer.pace) * deltaTime
+	end
+	for _, one in wearer.running do
+		local pose = CFrame.Angles(math.rad(one.rest.X), math.rad(one.rest.Y), math.rad(one.rest.Z))
+		local turn = one.turn
+		if turn then
+			local degrees = if turn.limit >= 180 then wearer.turn * turn.ratio else turn.limit * math.sin(math.rad(wearer.turn * 3) + one.phase)
+			pose *= CFrame.fromAxisAngle(turn.axis, math.rad(degrees))
+		end
+		if one.drift then
+			pose += one.drift * math.sin(math.rad(wearer.turn * 4) + one.phase)
+		end
+		one.bone.Transform = pose
+	end
+	local gauge = wearer.gauge
+	if gauge then
+		local fill = if wearer.player == Players.LocalPlayer then math.clamp(State.getBackpackCount() / math.max(State.getBackpackCapacity(), 1), 0, 1) else OTHERS_FILL
+		gauge.shown += (fill - gauge.shown) * (1 - math.exp(-GAUGE_SPEED * deltaTime))
+		gauge.bone.Transform = CFrame.fromAxisAngle(gauge.axis, math.rad(gauge.empty + (gauge.full - gauge.empty) * gauge.shown))
+	end
+end
+
 -- PreSimulation: after the Animator of the character put all bones back.
 local function onStep(deltaTime: number)
 	local camera = workspace.CurrentCamera
@@ -172,8 +217,9 @@ local function onStep(deltaTime: number)
 		if due or wearer.dirty then
 			check(wearer, camera.CFrame.Position)
 		end
-		if wearer.character and #wearer.loose > 0 then
+		if wearer.character then
 			swing(wearer, wearer.character, deltaTime)
+			run(wearer, deltaTime)
 		end
 	end
 end
@@ -182,7 +228,7 @@ local function add(player: Player)
 	if wearers[player] then
 		return
 	end
-	local wearer: Wearer = { player = player, connections = {}, dirty = true, character = nil, model = nil, loose = {}, hidden = {}, steps = 0, pace = 0 }
+	local wearer: Wearer = { player = player, connections = {}, dirty = true, character = nil, model = nil, loose = {}, running = {}, gauge = nil, turn = 0, hidden = {}, steps = 0, pace = 0 }
 	wearers[player] = wearer
 	for _, name in { "PackLevel", "FlightMode" } do
 		table.insert(wearer.connections, player:GetAttributeChangedSignal(name):Connect(function()

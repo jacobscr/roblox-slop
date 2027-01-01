@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
 local Economy = require(Shared.Config.Economy)
 local Flight = require(Shared.Config.Flight)
+local Held = require(Shared.Config.Held)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Treats = require(Shared.Config.Treats)
@@ -44,6 +45,7 @@ type Flight = {
 
 local rgb = Color3.fromRGB
 
+local BAIT_OPENING = 0.7 -- how far the tall cover bends aside for the bait
 local ANTICIPATION = 0.1 -- of the throw: pull back before letting go
 local THROW_LIFT = 5
 local NOTICE_TIME = 0.45 -- "!" this long before the alien appears
@@ -311,6 +313,10 @@ local beamWidth = 1
 
 local treatFrom = Vector3.zero
 local treatLanded = false
+local treatHeight = 0.4 -- middle of the treat above the soil
+local bait: Model? = nil -- the modelled treat; the ball `rig.treat` still leads the way, unseen
+local baitTurn = CFrame.identity
+local baits: { [string]: Model } = {}
 local lureTime = 0
 local luring = false
 local nextRustle = 0
@@ -765,8 +771,45 @@ end
 
 -- Frame ----------------------------------------------------------------------
 
+-- A bought treat has a model of its own (StarPals.Assets.Held); without one the glowing ball is the bait.
+local function dressTreat(rig: Rig, id: string?)
+	local held = if id then Held[id] else nil
+	local made = if id then baits[id] else nil
+	if id and held and held.ground and made == nil then
+		local assets = ReplicatedStorage.StarPals:FindFirstChild("Assets")
+		local folder = assets and assets:FindFirstChild("Held")
+		local template = folder and folder:FindFirstChild(id)
+		if template and template:IsA("Model") then
+			made = template:Clone()
+			baits[id] = made :: Model
+		end
+	end
+	local lies = if held and made then held.ground else nil
+	bait = made
+	treatHeight = if lies then lies.height else 0.4
+	baitTurn = if lies then CFrame.Angles(math.rad(lies.turn.X), math.rad(lies.turn.Y), math.rad(lies.turn.Z)) else CFrame.identity
+	rig.treat.Transparency = if made then 1 else 0
+end
+
+-- `grown` 0 in the hand, 1 thrown; `spin` full turns still to go before it lands on its foot.
+local function placeTreat(rig: Rig, grown: number, spin: number)
+	local model = bait
+	if model then
+		model:ScaleTo(0.5 + 0.5 * grown)
+		model:PivotTo(home.Rotation * baitTurn * CFrame.Angles(-spin * math.pi * 2, 0, 0) + rig.treat.Position)
+		model.Parent = rig.treat.Parent
+	end
+end
+
+local function dropTreat(rig: Rig)
+	rig.treat.Parent = nil
+	if bait then
+		bait.Parent = nil
+	end
+end
+
 local function updateTreat(rig: Rig)
-	local rest = home.Position + Vector3.new(0, 0.4, 0)
+	local rest = home.Position + Vector3.new(0, treatHeight, 0)
 	if modeTime < throwTime then
 		local hand = handPosition()
 		if modeTime < ANTICIPATION then
@@ -776,21 +819,25 @@ local function updateTreat(rig: Rig)
 			rig.treat.Position = hand + back + Vector3.new(0, 0.4 * pull, 0)
 			rig.treat.Size = Vector3.one * (0.4 + 0.4 * pull)
 			treatFrom = rig.treat.Position
+			placeTreat(rig, pull, 1)
 		else
 			local t = (modeTime - ANTICIPATION) / (throwTime - ANTICIPATION)
 			rig.treat.Position = Fx.arc(treatFrom, rest, if calm then 1.5 else THROW_LIFT, t)
+			placeTreat(rig, 1, if calm then 0 else 1 - t)
 		end
 		return
 	end
 	if not treatLanded then
 		treatLanded = true
 		rig.rustle:Emit(amount(5))
+		GroundCoverController.open(home.Position, BAIT_OPENING) -- one should see the bait lie there
 		AudioController.play("catch.land")
 	end
 	local since = modeTime - throwTime
 	local bounce = if calm then 0 else math.abs(math.sin(since * 12)) * 0.7 * math.exp(-since * 5)
 	local wiggle = if calm then 0 else math.sin(clock * 6) * 0.05
 	rig.treat.Position = rest + Vector3.new(wiggle, bounce, 0)
+	placeTreat(rig, 1, 0)
 
 	if luring then
 		if not noticed and lureTime <= NOTICE_TIME then
@@ -907,7 +954,7 @@ end
 -- Removes the alien and the treat at once. Capsules already in the air finish their flight.
 local function clear()
 	local rig = getRig()
-	rig.treat.Parent = nil
+	dropTreat(rig)
 	rig.emote.Enabled = false
 	dropBeam(rig)
 	removeAlien(rig)
@@ -944,6 +991,7 @@ local function onThrowing(info: CatchController.PhaseInfo)
 	rig.treat.Position = handPosition()
 	rig.treat.Size = Vector3.one * 0.4
 	rig.treat.Parent = Fx.folder()
+	dressTreat(rig, if treat then treat.id else nil)
 	treatFrom = rig.treat.Position
 	treatLanded = false
 	noticed = false
@@ -982,7 +1030,7 @@ local function onGreeting(info: CatchController.PhaseInfo)
 	end
 	local rig = getRig()
 	luring = false
-	rig.treat.Parent = nil -- eaten
+	dropTreat(rig) -- eaten
 	quickMode = info.quick
 	currentMood = ""
 	progress = Economy.catch.startProgress / Economy.catch.target
@@ -1046,7 +1094,7 @@ end
 
 local function onFled(info: CatchController.PhaseInfo)
 	local rig = getRig()
-	rig.treat.Parent = nil
+	dropTreat(rig)
 	luring = false
 	dropBeam(rig)
 	rig.emote.Enabled = false

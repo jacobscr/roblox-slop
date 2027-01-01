@@ -173,3 +173,14 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
   Drei Modelle mussten doppelt hochgeladen werden. `heroes.py` gibt jetzt `--ready` mit.
 - **Vorschau-Modelle (ohne ID) gibt es im Playtest nicht.** Die Lampe war dort ein weißer Kasten. Bewegung und Haltung trotzdem erst mit der Vorschau in Edit prüfen, dann hochladen.
 - **Langes Bestücken nicht in `head` leiten:** `head` beendet das Programm nach den ersten Zeilen, der Rest fehlt im Place.
+
+## Heldenstücke einbauen (01.01.2027, nachts)
+- **Einen Fehler überall suchen, nicht nur an der gemeldeten Stelle.** Der zweite Pfeil stand noch in der Anzeige der Spuren, nachdem der erste repariert war.
+- **Neue Modelle blitzten weiß auf,** solange Roblox die Textur lädt. `PreloadAsync` am Start verhindert es nicht. Unter jeder Textur liegt jetzt die Durchschnittsfarbe des Bildes (`heroes.py`, Feld `color`).
+- **Was getragen wird, auch von genau hinten ansehen.** Der Scanner war schräg gut sichtbar und von hinten ganz vom Körper verdeckt.
+- **Loses darf nur vom Körper weg schwingen.** Seilenden und Becher am Sack liegen auf dem Stoff an. Erst den Spielraum messen (`hero_pack.py --check`), dann Ruhelage und Ausschlag setzen.
+- **Den zusammengelegten Zustand zuerst prüfen.** Der Schirm von Scanner 4 war offen stark und beim Tragen ein Windrad, und beim Tragen sieht man ihn am längsten.
+- **Umriss auf Lücken prüfen:** Ein sichtbarer Spalt im Hals lässt den Kopf schweben. Achsen durchgehend bauen.
+- **Gespiegelte Haut braucht eine gespiegelte Form,** und Glieder vor dem Backen der Schatten auseinanderziehen, sonst liegen Schatten an falschen Stellen.
+- **Ein Teil, das seine Größe ändert, braucht eine eigene geschlossene Haut** (Kehlsack von Blibbo), sonst reißt der Rand.
+- **Studio zeichnet manchmal kein 3D mehr** (nach langer Auslastung der Grafik). Place schließen und öffnen, notfalls zweimal. Nicht am Modell suchen.

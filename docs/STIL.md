@@ -81,6 +81,8 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
 - Wegweiser nur an echten Kreuzungen, einer je Kreuzung, neben dem Weg und nie darauf. Ziel: etwa ein Fünftel der bisherigen Zahl.
 - Kein Objekt ohne Grund. Vor dem Setzen die Frage: Wer hat das hier hingestellt und wozu? Ohne Antwort kommt es weg.
 - Leere ist erlaubt, wenn die Landschaft dort wirkt. Dichte entsteht durch Natur (Bewuchs, Fels, Wasser), nicht durch verstreute Gegenstände.
+- **Pfosten, Seile, Ranken und Füße enden dort, wo sie enden sollen (Funde des Prüfers, 01.01.2027):** Ein Pfosten hört unter der Platte auf, die er trägt. Ein Seil endet am Pflock, auch wenn der schräg steht.
+  Fäden und Zapfen wachsen aus dem Fleisch einer Kappe, nicht durch sie hindurch: an dünnen Stellen zählt die Dicke dort. Dreibeine stehen auf der Ebene durch ihre drei Füße, gehende Roboter suchen den Boden unter jedem Fuß.
 - Landefelder und andere Plattformen liegen ganz frei auf ebenem oder gestütztem Grund. Kein Teil verschwindet im Hang, die Rakete steht ganz auf dem Feld.
 
 **Schilder (Jacob, 01.01.2027, 12:27: „Die Schrift soll nicht durchgehen und […] jede Schrift an 'nem Schild einfach zentriert sein, damit sie nicht so schief und komisch aussieht.“)**

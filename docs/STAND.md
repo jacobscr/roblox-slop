@@ -1,34 +1,21 @@
 # Stand
 
-Zuletzt aktualisiert: 01.01.2027, 18:55, von Jacobs PC (Heldenstücke: Pilot fertig, **Studio ist auf Jacobs Wunsch zu**).
+Zuletzt aktualisiert: 01.01.2027, 23:55, von Jacobs PC.
 
-## Stand 01.01.2027, 21:00 (Nutzungslimit erreicht)
-- **Gespeichert und spielbar ist Version 321.** In Studio steht ein neuerer Stand (Lampe in der Hand, Solmellow, Tuftle neu, Fang aus der Deckung), noch **nicht gespeichert**, weil der große Spieltest dafür noch nicht ausgewertet ist.
-- **Armhaltung geprüft** (`tools/walk_film.py`, `docs/bilder/beamer-laufen.gif`): stehen, gehen, laufen, springen, fangen, schwimmen (Lampe weg, an Land wieder da), R15 und R6. Frischer Prüfer: Gehen 7, Laufen 6, Springen 6.
-  Danach geschrieben, aber **nie gelaufen und nicht in Studio**: der Arm gleicht das Wackeln des Oberkörpers aus, Can Lamp kleiner (0,66).
-- **Beamer 0 bis 4 fertig in Blender**, von mir angenommen (Blätter `docs/bilder/held-beamer_0..4.jpg`, Haltungen `world/held/`). **Nicht hochgeladen.** Achtung: `Config/Held` gehört schon zu den neuen Modellen, im Place liegt noch die alte Can Lamp.
-- **Weiter so:** 1. Studio auf Edit und PlaceId prüfen. 2. Ist der Spieltest ohne Fehler (Ausgabe lag nur im Zwischenordner, sonst `server_plan.py` wiederholen), speichern. 3. `upload_models.py --forget beamer_0 beamer_0_glow` (alte IDs vorher in `docs/assets.md` notieren) und `beamer_0.uploaded.json` beiseitelegen,
-  dann `heroes.py upload local/hero/beamer beamer_0 beamer_0_glow` bis 4, `held.py stock`, `sync.py`, `walk_film.py`, Spieltest, speichern. 4. Die vier Platzierungsfunde. 5. Helfer fortsetzen.
-- **Helfer, mitten in der Arbeit unterbrochen:** Blibbo neu und Glubbin (Fable), Wadlo und Lillop, Blibbo/Blumsy/Hummbo, Pearlo/Noctulip, Scanner 0 bis 2 (Opus). Zwischenstände der Modelle: `local/hero/` (nur auf diesem PC, nicht im Git), Skripte in `tools/model/`.
-- Fable nur für seltene und bessere Tiere, Werkzeugstufen 3 bis 5, neue Raketen und Stücke, die nach zwei Runden unter dem Ziel liegen (Jacob, 20:41: „ja nimm dable wenn dus wirklich brauchst“).
-
-## Pause in Studio (01.01.2027, 18:49, überholt)
-Jacob schließt Studio. Niemand öffnet es, bis der Kopf sich meldet. **Gespeichert ist Version 321.** Der offene Stand wurde bewusst nicht gespeichert, weil der große Spieltest dafür fehlt.
-**Nur im Repo und als private Uploads, nicht im Place:** überarbeiteter Tuftle, Solmellow, Can Lamp (Beamer 0), Heliograph (Beamer 5), Lampe in der Hand
-(`HeldGearController`, `Config/Held`), Fang mit echter Tierart, die aus der Deckung schaut (`AlienPresenter`, `CatchService` schickt `shape`), neue Kurztexte für Tuftle und Solmellow.
-**Wieder einbauen, wenn Studio offen ist (PlaceId prüfen):**
-1. `python tools/sync.py`, dann `python tools/beasts.py stock` (nicht in `head` leiten) und `python tools/held.py stock`.
-2. **Armhaltung prüfen (Jacobs Punkt von 18:48):** `python tools/catch_shots.py OUT west_fields tuftle --beamer 0 --walk` und `--beamer 5 --walk`: stehen, gehen, rennen, springen, dann ohne `--walk` der Fang. Auch mit einer R6-Figur.
-   Die neue Haltung ist geschrieben, aber **noch nie gelaufen**.
-   Dabei ansehen: Kopf der Lampe beim Tragen höchstens auf Schulterhöhe, verdeckt weder Gesicht noch Sicht aus der normalen Kamera (Heliograph jetzt Maßstab 0,74 statt 0,85), beim Fang gehoben.
-   Solmellow: nachts nicht überstrahlt, und im Schatten vor der Enthüllung keine leuchtende Sonne (beides auf den Bildern vom 01.01. in Ordnung, Linse und Glut danach nicht mehr geändert).
-3. Einheitstests, `server_plan.py` (83 Punkte), `two_players.py`, Vorabprüfung ohne Modelle ohne ID, dann speichern.
-**Im Playtest gesehen (ungespeicherter Stand):** echter Fang von Tuftle, Pearlo und Solmellow bei Tag und Nacht mit Karte, beide Lampen im Stehen und beim Fang, Krone der Stufe 5 öffnet sich, Licht bei Nacht.
-**Nicht geprüft:** Lampe beim Laufen, bei zwei Spielern, in Rakete und Sitz, Handy, Leistung, Einheitstests nach der letzten Änderung am Schatten.
-**Zähler:** Modelle siehe `docs/assets.md` (Grenze 1300, über 1000 nur Heldenstücke und Ersatz), Bilder 86.
+## Stand 01.01.2027, 23:55
+- **Gespeichert:** siehe „Letzte Speicherung“. Alle Helfer und Prüfer laufen auf Opus (Jacob, 22:59: „alles jetzt auf opus“), nichts Neues mit Fable.
+- **Im Place und im Spiel angesehen:** Lampen 0 bis 5 in der rechten Hand, Scanner 0 bis 2 in der linken (Bildschirm zum Spieler, Antenne dreht sich), Rucksäcke 0 bis 2 auf dem Rücken
+  (der eigene Rucksack des Avatars wird nur beim Spieler selbst ausgeblendet), Glubbin, Wadlo, Lillop, Blibbo, Pearlo, Noctulip, Tuftle, Solmellow. Landung nach dem Sprung, nur noch ein Pfeil.
+- **Vier Platzierungsfunde behoben:** Pfosten durch die Platte, Halteseile, Zapfen durch Baumpilze, Roboter am Hang.
+- **In Arbeit (Helfer, Blender):** Scanner 3 bis 5, Rucksack 3 bis 5, Raketen Hopper, Ranger und Ring Cruiser. Zwischenstände: `local/hero/` (nur auf diesem PC).
+- **Danach:** Razkorn, Umriss von Can Lamp und Tuftle, Blätter `docs/bilder/held-<id>.jpg` mit Bildern aus dem Spiel, offene Prüfungen (zwei Spieler, Bahn, großer Flugtest, Leistung, Handy, Gamepad), Rest von Etappe 6, dann Pink Dunes.
+- **Stücke, an denen Fable mitgearbeitet hat:** Blibbo (zweite Fassung), Glubbin und einige Prüfungen. Alles andere Opus.
 
 ## Letzte Speicherung
-- **Version 321** (01.01.2027, abends, aktuell): erste Fassung des neuen Tuftle mit gemalter Textur, neue sachliche Namen für Werkzeuge und Leckerlis.
+- **Version 353** (02.01.2027, kurz nach Mitternacht, aktuell): Scanner 0 bis 2, Rucksäcke 0 bis 2, sechs neue Tiere, ein Pfeil, vier Platzierungsfunde, keine weißen Modelle beim Laden.
+  Direkt davor: Spieltest 83 von 83, Einheitstests 338.773 ohne Fehler, kein Modell ohne ID. Nicht geprüft: zwei Spieler, R6 mit Scanner und Rucksack, Bahn, großer Flugtest, Leistung, Handy.
+- **Version 340** (01.01.2027, 22 Uhr): Lampen 0 bis 5 in der Hand, Landung nach dem Sprung. Spieltest 83 von 83.
+- **Version 321** (01.01.2027, abends): erste Fassung des neuen Tuftle mit gemalter Textur, neue sachliche Namen für Werkzeuge und Leckerlis.
   Direkt davor: Spieltest 83 von 83, Einheitstests 338.767 ohne Fehler, kein Modell ohne ID. Nicht geprüft: echter Fang mit dem Tuftle, zwei Spieler, Roboterlauf, großer Flugtest, Bahn, Leistung.
 - **Version 316**: Zwischenstand vor dem Tuftle.
 - **Version 310** (01.01.2027, 17:30): 39 Fanggründe, neue Spuren, Pfeil am grauen Knopf dreht sich, hohes Gras legt sich beim Fangen um das Tier, Roboterfüße passen sich dem Hang an.
