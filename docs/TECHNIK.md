@@ -358,7 +358,7 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
 
 ## 16. Große Fanggründe (01.01.2027, ohne Studio geprüft, Einbau in `docs/integration/fanggruende.md`)
 - **Eine Fangstelle mit Fläche:** Die 8 Lebensräume stehen als `SpotDef` mit `kind = "ground"` in `Sites.spots.byId`, damit `Luck.odds`, Regeln und Buch weiterlaufen. In
-  `Sites.spots.list` stehen sie nicht. `Sites.pages(siteId)` gibt die Seiten des Buchs, Lebensräume zuerst. Pools kommen aus `AlienDef.habitats` (Anteil 0 bis 1), `onlyAt = "trace"` heißt nur an einer Spur.
+  `Sites.spots.list` stehen sie nicht. `Sites.pages[siteId]` hat die Seiten des Buchs, Lebensräume zuerst. Pools kommen aus `AlienDef.habitats` (Anteil 0 bis 1), `onlyAt = "trace"` heißt nur an einer Spur.
 - **Tag `CatchGround`** auf einem Folder je Fanggrund: `GroundId`, `HabitatId`, `Title`, `Outline`, `MinY`, `MaxY`, `Priority?`. Gelesen nur von `Shared/GroundScan`,
   gerechnet nur in `Logic/GroundMap`, auf Server und Client gleich.
 - **`Catch.Begin(spotId, look?)`:** Für Fanggründe `("ground", { x, z })`. Der Lebensraum beim Namen wird abgelehnt (`invalid`). Antwort zusätzlich `spot, ground?, point?, trace?, fresh`.
