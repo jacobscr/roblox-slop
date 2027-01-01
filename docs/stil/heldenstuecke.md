@@ -1,0 +1,68 @@
+# Heldenstücke: alles, was der Spieler bekommen kann
+
+Jacob, 01.01.2027, 17:40, zu einem Video mit sehr starken Modellen (Vorlagen in `/mnt/project-files/tiktok-modelle/`, nicht im Git):
+„das zweite bild ist obviously das schlechte beispiel. aber schau dir an wie krass. modelliere alles was der spieler aquiren kann danach“
+
+**Diese Datei wird vor jedem Bau eines Heldenstücks ganz gelesen.** Sie gilt zusätzlich zu `docs/STIL.md` und `docs/stil/kreaturen.md`.
+Übernommen wird das Niveau und die Arbeitsweise. Keine Figur, keine Waffe und kein Motiv aus dem Video wird nachgebaut.
+
+## 1. Was ein Heldenstück ist
+Alles, was man fängt, kauft, ausrüstet oder freischaltet:
+- die 62 Arten (zuerst die 10 von Bubble Meadow und ihre Begleiter-Fassung),
+- Beamer, Scanner, Rucksack (je 6 Stufen), Rakete (4 Stufen), Leckerlis (3),
+- später: Splitter, Spielzeug, Stempel und Trophäen, soweit sie als Modell erscheinen.
+
+Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der ruhigere Weltstil, damit die Heldenstücke herausstechen.
+
+## 2. Was die Vorlagen stark macht (und der schlechte Delfin nicht hat)
+| Starkes Modell | Schwaches Modell (Delfin) |
+|---|---|
+| Umriss sofort erkennbar, auch ganz in Schwarz | Umriss ist ein glatter Tropfen |
+| Ein Merkmal, das hängen bleibt (Golem trägt einen Riesenschädel, Spinne mit leuchtenden Fängen) | kein Merkmal |
+| Drei Größen von Formen: große Masse, mittlere Anbauten, kleine Einzelheiten | nur eine Größe |
+| Übertriebene Proportionen mit Absicht (riesige Hände, kleiner Kopf, lange Hörner) | brave Durchschnitts-Proportion |
+| Oberfläche erzählt Material: Risse, Adern, Schuppen, Platten, Nähte | einfarbig glatt |
+| Hell-Dunkel-Kontrast und wenige leuchtende Stellen (Augen, Adern, Kern) | ein Farbton, nichts leuchtet |
+| Haltung und Ausdruck, steht nicht nur da | neutral, steif |
+| 3D-Modell trifft eine vorher gezeichnete Vorlage | ohne Vorlage gebaut |
+
+## 3. Ablauf je Stück (keinen Schritt auslassen)
+1. **Steckbrief, drei Sätze:** Was ist es? Welcher Stil (Tier nach `kreaturen.md`, Technik im Baukasten-Stil)? Ab „selten“ und ab Werkzeugstufe 3: **ein** Merkmal, das hängen bleibt.
+2. **Gezeichnete Vorlage** (`docs/konzept-art/<id>.png`, selbst gezeichnet): Ansicht von vorn, von der Seite und schräg, daneben der Umriss in Schwarz
+   und die Farbpalette mit höchstens 5 Farben plus einer Leuchtfarbe. Die Vorlage wird zuerst geprüft. Ist der schwarze Umriss nicht eindeutig, neu zeichnen.
+3. **Rohform in Blender, ohne Farbe.** Bild von 8 Seiten plus oben und unten. **Umriss-Test:** ganz schwarz vor hellem Grund, aus 3 Blickwinkeln,
+   in der Größe, in der es im Spiel erscheint (nah und aus 60 Studs). Erst wenn ein frischer Prüfer ohne Namen erkennt, was es ist, geht es weiter.
+4. **Mittlere und kleine Formen:** Anbauten, Platten, Stacheln, Riemen, Fugen. Jede Form hat einen Grund (Körperbau oder Funktion).
+5. **Farbe und Oberfläche:** erst jetzt. Material lesbar machen, Hell-Dunkel prüfen (Bild in Graustufen muss noch funktionieren), Leuchtstellen setzen.
+6. **Vergleich mit der Vorlage** nebeneinander. Abweichungen benennen und beheben oder begründen.
+7. **Im Spiel prüfen:** in der Hand oder am Körper der Figur, am Fangort, im Buch, im Shop, bei Tag und Nacht, nah und fern, in Bewegung.
+   Nichts steckt in der Figur, nichts verdeckt die Sicht, Pivot und Größe stimmen.
+8. **Fehler festhalten:** Jeder Fehler, den Prüfer oder Jacob finden, kommt als eine Zeile in Abschnitt 6 dieser Datei. Die Liste wird vor jedem Bau gelesen.
+
+## 4. Maßstäbe
+- **Das Merkmal, das hängen bleibt, ist für die selteneren Stücke** (Jacob, 01.01.2027, 17:41: „merkmal das hängen bleibt muss nicht unbedingt bei jedem sondern eher bei den rareren“).
+  Gewöhnliche und ungewöhnliche Stücke sind sauber gebaut, gut erkennbar und schlicht. Sie brauchen kein Spektakel. So fällt das Seltene auf.
+- **Seltenheit sieht man.** Gewöhnlich und ungewöhnlich: klare, schlichte Form, guter Umriss. Selten: ein Merkmal, das hängen bleibt, mehr Oberfläche. Episch: dazu leuchtende Stellen, bewegte Teile.
+  Legendär und mythisch: groß, mächtig, etwas unheimlich, eigene Partikel, ein Anblick wie in den Vorlagen. Gleiches bei Werkzeugen: Stufe 0 ist ein
+  gebasteltes Gerät, Stufe 5 ein Prunkstück, und jede Stufe hat einen anderen Umriss, nicht nur eine andere Farbe.
+- **Tiere bleiben Tiere unseres Planeten:** sympathisch, kein Niedlichkeits-Kitsch, keine Monster zum Bekämpfen. Die harten Arten dürfen Furcht einflößen.
+- **Technik bleibt Baukasten-Stil** (`docs/STIL.md`): aus Teilen gesteckt, weiß, grau, Orange, ehrliche Mechanik. Höhere Stufen bekommen mehr und bessere Teile,
+  keine Fantasie-Kristalle ohne Funktion.
+- **Dreiecke:** Tier oder Werkzeug 3.000 bis 8.000, legendär und mythisch bis 15.000. Ein Netz mit Knochen je Art. Farben über Vertexfarben,
+  dazu höchstens eine gemeinsame Textur je Stück, wenn die Oberfläche es braucht (vorher an einem Stück testen, ob sie aus 10 und 60 Studs besser aussieht).
+- **Leuchten sparsam:** höchstens 3 Leuchtstellen je Stück, außer bei legendär und mythisch.
+- **Namen:** Die alten Werkzeugnamen (Heart Beam, Puffy Pack und ähnliche) sind zu süß. Neue, sachliche Namen schlägt der Bau der Vorlage mit vor.
+
+## 5. Reihenfolge
+1. **Pilot, drei Stücke, ganz durch den Ablauf:** eine gewöhnliche Art (Tuftle), die legendäre Art (Solmellow), der Beamer in Stufe 0 und Stufe 5.
+   Bilder an Jacob, bevor es weitergeht.
+2. Vorlagen für die übrigen 8 Arten von Bubble Meadow und alle Werkzeugstufen (parallel in eigenen Threads, nur Zeichnungen und Steckbriefe).
+3. Bau in Blender am Gerät, Art für Art, je Stück ein frischer Prüfer.
+4. Danach die anderen Orte und der Weltraum.
+
+## 6. Fehlerliste (wächst, vor jedem Bau lesen)
+- Modell ohne Vorlage gebaut: Form bleibt beliebig. Immer erst zeichnen.
+- Farbe vor Form: verdeckt schwache Umrisse. Farbe erst nach bestandenem Umriss-Test.
+- Ausbaustufen unterscheiden sich nur in der Farbe (Raketen, 01.01.2027): jede Stufe braucht einen eigenen Umriss.
+- Tier erscheint beim Fang als dunkler Klumpen frei neben der Figur (01.01.2027): Tier muss aus der Deckung schauen und als Art lesbar sein.
+- Schrift oder Muster scheint von hinten durch (Schilder, 01.01.2027): jede Fläche von hinten ansehen.
