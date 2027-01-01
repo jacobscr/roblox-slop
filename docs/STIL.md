@@ -39,6 +39,17 @@ Natur, Weite, Geheimnis, schönes Licht. Stilisiert, aber nicht verkitscht. Freu
 - Wenig Bloom, keine grauen Schleier, keine ausgebrannten Flächen. Nacht ist wirklich dunkel-blau, Leuchten trägt dann das Bild.
 - Himmel mit echtem Verlauf, fremden Monden oder Ringen sparsam.
 
+## Technik im Baukasten-Stil (Jacob, 01.01.2027, 17:12)
+Jacob wörtlich: „Ich finde den Kerbal Space Program Stil auch klasse. Also vor allem in den Raumschiffen umsetzen, aber auch, wenn es geht, woanders.
+Aber bei den Raumschiffen ist er schon echt gut umgesetzt.“ Das ist ab jetzt die Regel für alles Gebaute. Übernommen wird die Bauweise, keine fremden
+Teile, Namen oder Figuren.
+- **Aus Teilen gesteckt:** Man sieht, woraus etwas besteht. Kapsel, Tank, Triebwerk, Kupplungsring, Landebeine, Flossen, Streben. Jede Stufe ist ein eigenes Teil mit sichtbarer Fuge.
+- **Farben:** weißes und hellgraues Blech, dunkles Metall, Orange als Warnfarbe in Streifen und Bändern. Dazu Schablonen-Markierungen, Nieten, Luken, Kabel.
+- **Ehrliche Mechanik:** Alles sieht aus, als würde es funktionieren: Düsen, Gelenke, Federbeine, Leitern, Antennen, Solarflächen. Ein wenig selbst gebastelt, nie glatt und futuristisch.
+- **Gebrauchsspuren:** Ruß an Düsen, Kratzer an Landebeinen, ausgeblichene Streifen. Keine fabrikneuen Flächen.
+- **Wo es gilt:** Raketen und Schiffe zuerst, dann Raumstation, Landeplattformen, Bahn, Roboter, Maschinen, Shop, Signalturm, Werkzeuge des Spielers (Beamer, Scanner, Rucksack).
+- **Wo es nicht gilt:** Natur, Gelände, Pflanzen, Tiere und die Holzbauten der Bewohner. Der Reiz entsteht aus dem Gegensatz von Technik und wildem Planeten.
+
 ## Ausschlussgründe (ein Treffer und das Bild fällt durch)
 1. Sieht aus wie Süßigkeitenland oder Babyspielzeug.
 2. Sichtbare Kugeln, Zylinder oder Klötze als Baum, Pilz, Fels, Wolke oder Haus.
