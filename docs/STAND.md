@@ -1,6 +1,21 @@
 # Stand
 
-Zuletzt aktualisiert: 01.01.2027, 00:30 (Wien), von Jacobs PC (Stilprobe wartet auf Jacobs Urteil, grauer Flugtest gelaufen).
+Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.1, Gelände der ganzen Bubble Meadow auf der Probefläche).
+
+## Etappe 5.1: Gelände im neuen Stil (01.01.2027, steht auf der Probefläche)
+- **Wo:** ganzer Ort bei (-3000, 0, -3000), noch **nicht** am echten Platz. Grund: Dort hängen Kiosk, Fangstellen und Szenen noch am alten Boden. Der Umzug
+  kommt mit dem ersten Viertel, bis dahin bleibt das alte Spiel spielbar. **Nicht im Place gespeichert**, letzter Stand ist weiter **Version 100** (= Rückweg).
+- **Bauen (etwa eine Minute):** `python tools/highland.py build`, `ways ORDNER`, `lay ORDNER`, `python tools/falls.py write ORDNER`, `lay ORDNER`,
+  `python tools/model/backdrop.py ORDNER`, `python tools/model_preview.py stock ORDNER`, `highland.py backdrop`, `highland.py look B`. Vor jedem Speichern
+  `highland.py clear` und `model_preview.py clear`.
+- **Dateien:** `world/Look.luau` (alle Farben und das Licht, Fassung A oder B an einer Stelle), `world/Highland.luau` (Erzeuger), `world/meadow_highland.luau` (Ort).
+- **Gemessen:** Gelände in 4,8 s. 30 von 32 Wegen auf Anhieb stufenlos, zwei berichtigt. Im Playtest 104 Läufe von Testfiguren (jeder Weg und jeder Höhlengang
+  hin und zurück, 16 Mal gegen den Rand): keine blieb stecken, keine fiel herunter.
+- **Abweichungen vom Plan:** Der Fluss fällt in 8 ebenen Abschnitten statt gleichmäßig. Stump Way führt um den Schacht herum, der Gang vom Honigkeller zum Fluss liegt
+  tiefer (er brach durch die Straße), Höhlen sind 4 Studs breiter und 3 höher, das Wasserrad steht 2,4 und der Fuß der Little Falls 2,7 Studs tiefer als geplant.
+  Wasserfälle: 7 statt Vorhänge, Stränge folgen dem gemessenen Fels, laufende Bänder aus eigener Textur.
+- **Schwach:** Noch kahl (Bewuchs kommt in 5.2), große Felswände wirken eintönig, Übergänge der Flussstufen brauchen Steine, Wege überall gleich braun.
+- **Nicht geprüft:** Handy, Leistung, Schwimmen und Ausstieg aus dem See, Dämmerung, Lauf mit echtem Spieler.
 
 ## Stilprobe (01.01.2027, wartet auf Jacobs Urteil)
 - **Was steht:** Ausschnitt von etwa 150 x 150 Studs bei (-3000, 0, -3000) im neuen Stil (`docs/STIL.md`), alles aus eigenen Blender-Modellen

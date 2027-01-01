@@ -71,8 +71,8 @@ for index, way in Site.ways do
 		local side = Vector3.new(-ahead.Z, 0, ahead.X)
 		local taper = math.min(1, 0.35 + math.min(n - 1, #dense - n) / 5)
 		local centre = p + side * noise(n / 9, index, 0.3) * way.half * 0.35
-		local left = way.half * taper * (0.86 + 0.42 * noise(n / 4, index, 3.1) + 0.25 * noise(n / 1.6, index, 5.7))
-		local right = way.half * taper * (0.86 + 0.42 * noise(n / 4, index, 8.4) + 0.25 * noise(n / 1.6, index, 9.9))
+		local left = way.half * taper * (0.86 + 0.55 * noise(n / 6.3, index, 3.1) + 0.12 * noise(n / 2.7, index, 5.7))
+		local right = way.half * taper * (0.86 + 0.55 * noise(n / 6.3, index, 8.4) + 0.12 * noise(n / 2.7, index, 9.9))
 		for r = 0, %d - 1 do
 			local t = r / (%d - 1) * 2 - 1
 			local at = centre + side * (if t < 0 then t * left else t * right)
@@ -109,7 +109,7 @@ def write_ways(studio: Studio, folder: Path) -> None:
         points = [[float(n) for n in p.split(",")] for p in text.split(";")[1].split()]
         v, c, f = [], [], []
         for x, y, z, inside in points:
-            v.append([x, y + (0.2 if inside > 0.01 else -0.35), z])
+            v.append([x, y + (0.14 if inside > 0.4 else 0.1 if inside > 0.01 else -0.12), z])
             worn = 0.72 + 0.28 * min(1, inside * 1.6) + rng.uniform(-0.05, 0.05)
             c.append([round(255 * worn), round(250 * worn), round(240 * worn)])
         for n in range(len(points) // ROWS - 1):
@@ -200,7 +200,10 @@ copy:Destroy() return #site.Backdrop:GetChildren()"""))
                 SHOTS[name] = numbers[:3], numbers[3:]
             eye, to = SHOTS[name]
             path = folder / f"{name.replace(',', '_')}.jpg"
-            path.write_bytes(capture(studio, name, [a + b for a, b in zip(AT, eye)], [a + b for a, b in zip(AT, to)]))
+            view = [a + b for a, b in zip(AT, eye)], [a + b for a, b in zip(AT, to)]
+            capture(studio, name, *view)  # the first picture only makes Studio load the near ground
+            time.sleep(1.5)
+            path.write_bytes(capture(studio, name, *view))
             pictures.append(path)
     finally:
         studio.close()

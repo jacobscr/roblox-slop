@@ -1,6 +1,7 @@
 """Sends dummies along every path of Bubble Meadow and against its edge, in a playtest (tools/playtest/walk.luau).
 
   python tools/walk.py
+  python tools/walk.py highland      the new terrain on the test stage
 """
 
 import json
@@ -14,7 +15,7 @@ from sync import ROOT, Studio, read
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     studio = Studio()
-    code = read(ROOT / "tools" / "playtest" / "walk.luau")
+    code = read(ROOT / "tools" / "playtest" / ("walk_highland.luau" if sys.argv[1:] == ["highland"] else "walk.luau"))
     play(studio, True)
     try:
         print(studio.run(code, "Server"), flush=True)

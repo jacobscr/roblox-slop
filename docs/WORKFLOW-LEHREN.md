@@ -88,3 +88,10 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **`close_place` gibt dem Studio-Fenster eine neue Kennung.** Danach `list_roblox_studios` neu lesen.
 - **Marken nach `SiteId` suchen, nie das erste Ergebnis von `GetTagged` nehmen.** Der Testflug steuerte sonst auf das falsche Tor.
 - **Im Tastentest lenkt die ruhende Maus mit.** Wer W hält, dreht sich, solange der Zeiger nicht in der Mitte steht.
+
+## 01.01.2027, neues Gelände
+- **Studio kürzt lange Antworten.** Große Messungen in Attribute legen und in Stücken holen (`long_answer` in `tools/highland.py`).
+- **Das erste Bild nach einem Kamerasprung zeigt graues, ungeladenes Gelände.** Zweimal aufnehmen, das zweite behalten.
+- **Ferne Berge als Höhenfeld sehen aus wie Stoffbahnen.** Als Dichtegitter mit Gesteinsschichten und harten Kanten bauen.
+- **Wasser in einem Kasten füllt auch die Wand darunter.** Jedem Becken eine größte Tiefe geben.
+- **Hilfsskripte gehören in den Arbeitsordner der Sitzung**, nicht neben das Repo. Aufräumen mit `rm ../…` stoppt die Schutzsperre den ganzen Befehl.

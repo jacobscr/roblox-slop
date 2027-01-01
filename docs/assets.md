@@ -78,10 +78,11 @@ Gemalt mit `tools/paint/icons.py`, privat hochgeladen mit `python tools/upload_p
 Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel der drei anderen Orte, Menüsymbole, Bodenbilder). Im Spiel über
 `Config/PaintIds.icons`, gezeigt von `UI/Kit`.
 
-**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **37 von 100**.
+**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **38 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
 
 | Zweck | ID |
 |---|---|
+| Wasserfasern für Wasserfälle (`tools/paint/water_streaks.py`) | 73779657128343 |
 | Symbol Polarlicht | 89033693275195 |
 | Symbol Beamer | 128669521249613 |
 | Symbol Alien-Buch | 134133750758557 |

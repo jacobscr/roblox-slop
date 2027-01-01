@@ -66,6 +66,9 @@ local roads: { Relief3.Road } = {}
 for _, road in Plan.ROADS do
 	local copy = table.clone(road)
 	copy.bed = nil
+	if copy.name == "StumpWay" then -- around the shaft of the Hollow Stump, not through it
+		copy.points = { v3(-66, 32, -232), v3(-50, 38, -243), v3(-44, 42.5, -256), v3(-20, 42, -266) }
+	end
 	table.insert(roads, copy)
 end
 
@@ -208,7 +211,10 @@ Site.solids = solids
 Site.caves = {} :: { Kit.Cave }
 for _, cave in Plan.CAVES do
 	local copy: any = table.clone(cave)
-	if copy.kind == "tunnel" then
+	if copy.kind == "tunnel" and copy.points[1] == v3(24, -7, 206) then -- runs below the loop road: deeper and lower
+		copy.points = { v3(24, -7, 206), v3(18, -15.5, 190), v3(16, -16.5, 157) }
+		copy.height = 9
+	elseif copy.kind == "tunnel" then
 		copy.width += 4
 		copy.height += 3
 	elseif copy.kind == "shaft" then
@@ -226,7 +232,7 @@ Site.far = { -- model, angle, distance, turn, scale
 } :: { { any } }
 
 function Site.backdrop(context: any)
-	local folder = Kit.folder(context.container, "Backdrop")
+	local folder = Kit.backdropModel(context)
 	local origin = context.origin
 	local function far(name: string, at: CFrame, scale: number)
 		if Models.has(name) then
@@ -261,6 +267,7 @@ function Site.build(options: any): any
 	local clock = os.clock()
 	local count = Site.terrain(Site.ORIGIN)
 	Kit.warn(context, string.format("terrain %.1f s, %d columns, %d wet, %d rock", os.clock() - clock, count.columns, count.wet, count.rock))
+	Kit.borderWalls(context, Kit.folder(Kit.folder(context.container, "Geometry"), "Border"), Plan.BORDER, Plan.WALLS.low, Plan.WALLS.high)
 	Site.backdrop(context)
 	return Kit.stats(context)
 end
