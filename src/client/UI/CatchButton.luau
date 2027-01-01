@@ -101,8 +101,9 @@ function CatchButton.start()
 	local symbol = Kit.glyph(top, "Symbol", "", 30, 1)
 	local label = Kit.text(top, { name = "Label", size = 24, order = 2, maxWidth = SIZE - 12 })
 	-- Away from every ground the button is grey and an arrow shows where the next one is.
-	local arrow = Kit.text(top, { name = "Arrow", text = "▲", size = 30, order = 0 })
-	arrow.Visible = false
+	local arrow = Kit.turningArrow(top, 30, 0)
+	local arrowPlace = arrow.Parent :: Frame
+	arrowPlace.Visible = false
 
 	local hit = Instance.new("TextButton")
 	hit.Name = "Hit"
@@ -262,7 +263,7 @@ function CatchButton.start()
 		symbol.Visible = symbol.Text ~= ""
 		label.Text = Strings.get(if view.stage == "full" then "hud.packFull" else key)
 		local seek = view.seek
-		arrow.Visible = seek ~= nil
+		arrowPlace.Visible = seek ~= nil
 		if seek then
 			arrow.Rotation = math.deg(seek.angle)
 			label.Text = `{seek.title}\n{math.floor(seek.distance)}`

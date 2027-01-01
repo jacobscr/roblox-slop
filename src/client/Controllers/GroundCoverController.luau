@@ -62,6 +62,8 @@ local MAX_MISSES = 4
 local PARKED_Y = -300 -- above FallenPartsDestroyHeight
 local FORGET_SECONDS = 30
 
+local RUSTLE, RUSTLE_SPEED = math.rad(13), 26 -- how far tall cover shakes, radians per second of the shaking
+local MAX_RUSTLE = 12 -- plants in one go
 local WIND_AXIS = Vector3.new(0.6, 0, -0.8) -- across the wind of GroundCover.wind
 
 -- State ------------------------------------------------------------------------
@@ -143,6 +145,10 @@ local areaCount = 0
 local moving: { Plant } = {}
 local swaying: { Plant } = {}
 local nextSway = 0
+
+-- Cover that something rummages in, set off by TraceController.
+type Rustle = { plant: Plant, rest: CFrame, axis: Vector3, strength: number, began: number, ends: number }
+local rustling: { Rustle } = {}
 
 local dirty: { Plant } = {}
 local moveParts: { BasePart } = {}
@@ -809,6 +815,25 @@ local function updateSwaying()
 	end
 end
 
+local function updateRustling()
+	for index = #rustling, 1, -1 do
+		local one = rustling[index]
+		local plant = one.plant
+		local stands = plant.rest == one.rest and plant.lift == 1 and plant.goal == 1
+		if clock >= one.ends or not stands then
+			rustling[index] = rustling[#rustling]
+			rustling[#rustling] = nil
+			if stands then
+				move(plant, plant.rest * plant.toPart)
+			end
+			continue
+		end
+		local through = (clock - one.began) / (one.ends - one.began)
+		local angle = math.sin((clock - one.began) * RUSTLE_SPEED) * one.strength * math.sin(through * math.pi)
+		move(plant, CFrame.new(one.rest.Position) * CFrame.fromAxisAngle(one.axis, angle) * one.rest.Rotation * plant.toPart)
+	end
+end
+
 local function scan()
 	readQuality()
 	findSources()
@@ -879,8 +904,33 @@ local function onFrame(deltaTime: number)
 			nextSway = clock + SWAY_STEP
 			updateSwaying()
 		end
+		updateRustling()
 	end
 	flush()
+end
+
+-- Shakes the tall cover around `at`, strongest in the middle. Answers how many plants move.
+function GroundCoverController.rustle(at: Vector3, radius: number, seconds: number): number
+	if Motion.isReduced() then
+		return 0
+	end
+	local count = 0
+	for _, cell in standing do
+		if math.abs(origin.X + cell.x - at.X) > radius + GroundCover.CELL or math.abs(origin.Z + cell.z - at.Z) > radius + GroundCover.CELL then
+			continue
+		end
+		for _, plant in cell.plants do
+			local away = (plant.rest.Position - at) * Vector3.new(1, 0, 1)
+			if count < MAX_RUSTLE and away.Magnitude < radius and plant.lift == 1 and plant.goal == 1 and Cover.KINDS[plant.part.Name] and not plant.kind.solid then
+				local axis = if away.Magnitude > 0.1 then Vector3.yAxis:Cross(away.Unit) else Vector3.xAxis
+				table.insert(rustling, {
+					plant = plant, rest = plant.rest, axis = axis, strength = RUSTLE * (1 - 0.6 * away.Magnitude / radius), began = clock, ends = clock + seconds,
+				})
+				count += 1
+			end
+		end
+	end
+	return count
 end
 
 function GroundCoverController.getCount(): number

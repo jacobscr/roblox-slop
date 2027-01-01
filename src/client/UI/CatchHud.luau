@@ -225,7 +225,8 @@ function CatchHud.start()
 	C.list(ready, Enum.FillDirection.Horizontal, 8)
 	local readyKey = Kit.keyCap(ready, 30, 1)
 	local readyIcon = Kit.glyph(ready, "Icon", Kit.iconGlyph("pack"), 28, 2)
-	local readyArrow = Kit.text(ready, { name = "Arrow", text = "▲", size = 20, order = 1 })
+	local readyArrow = Kit.turningArrow(ready, 20, 1)
+	local arrowPlace = readyArrow.Parent :: Frame
 	local readyText = Kit.text(ready, { name = "Word", size = 24, maxWidth = READY_TEXT, order = 3 })
 
 	-- Drawing -------------------------------------------------------------------
@@ -267,7 +268,7 @@ function CatchHud.start()
 		ready.Visible = not Menus.isAnyOpen() and (full or ((view.stage == "ready" or seek ~= nil) and not touch))
 		placeReady()
 		readyIcon.Visible = full
-		readyArrow.Visible = seek ~= nil
+		arrowPlace.Visible = seek ~= nil
 		readyKey.set(if full or seek then nil else InputController.hintKey("primary"))
 		readyText.TextSize = if seek then 17 else 24
 		if seek then -- grey: nothing to throw at from here, the arrow shows the way to the nearest ground

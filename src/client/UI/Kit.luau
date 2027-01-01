@@ -574,6 +574,18 @@ function Kit.text(parent: Instance, props: TextProps): TextLabel
 	return label
 end
 
+-- An arrow that can be turned, pointing up, for a row or column. The square it stands in takes the place in the list: what a
+-- UIListLayout arranges itself ignores Rotation. Hide the square (Parent), turn the arrow.
+function Kit.turningArrow(parent: Instance, size: number, order: number): TextLabel
+	local square = Instance.new("Frame")
+	square.Name = "ArrowPlace"
+	square.BackgroundTransparency = 1
+	square.Size = UDim2.fromOffset(size * 1.35, size * 1.35)
+	square.LayoutOrder = order
+	square.Parent = parent
+	return Kit.text(square, { name = "Arrow", text = "▲", size = size, box = UDim2.fromScale(1, 1) })
+end
+
 -- An emoji or symbol without an outline, centred in a square.
 -- Shows the painted picture in place of the glyph. The label stays in charge: its Text, TextSize and TextTransparency
 -- also drive the picture, so callers need not know which icons have one.

@@ -69,6 +69,9 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | (ersetzt) Himmel Bubble Meadow Nacht, Right | 119336259225140 |
 | (ersetzt) Himmel Bubble Meadow Nacht, Up | 124186879150416 |
 | Samen mit Schirmchen, Zeichen der Fanggründe (01.01.2027, `tools/paint/mote.py`) | 72862888051396 |
+| Spur: Halm- und Laubstück (01.01.2027, `tools/paint/traces.py`) | 136232804135079 |
+| Spur: Ring im Wasser (01.01.2027, `tools/paint/traces.py`) | 129603717672264 |
+| Spur: Staub und Sporen (01.01.2027, `tools/paint/traces.py`), Zähler Bilder: 81 | 84082860223203 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.

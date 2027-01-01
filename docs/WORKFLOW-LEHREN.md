@@ -151,3 +151,16 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Überlappt Gebautes mit Gewachsenem, muss das Gewachsene weg.** `placement.py` nannte bisher immer das kleinere Teil als schuldig, deshalb blieb ein Zufallsfels im Steg stehen.
 - **Wanderer messen, nicht ansehen:** `tools/robots.py` folgt jedem Roboter über eine Runde und nennt Abstand der Füße zum Boden und alles, wodurch er läuft. So fielen die Brückengeländer auf.
 - **Flächen aus dem Gelände wachsen lassen statt von Hand zu zeichnen** (`tools/grounds.py`): Regel, Karte, Bewuchs und Prüfung lesen dieselbe Datei `world/MeadowGrounds.luau`.
+
+## Fanggründe im Spiel (01.01.2027, abends)
+- **Nicht nur den Boden suchen, sondern offenen Boden.** Spuren und Tiere kamen von oben auf das Erste, was dort stand, also auch auf Kronen und Dächer. `Shared/Footing` sucht jetzt für Server und
+  Spieler dieselbe offene Stelle, `tools/check_feet.luau` probiert alle 3 Studs einen Wurf aus.
+- **Zwei Messungen derselben Zahl vergleichen, bevor man sie nennt.** `tools/grounds.py` sagte 35,6 % Land, die Prüfung im Place 30,0 %. Es gilt die Messung im Place, darum kamen sechs Gründe dazu.
+- **Reparierte Modelldateien auf ihr Material prüfen.** Zwei Felsen hatten das Feld `info.material` verloren und standen beige und glatt da.
+- **Pflanzen im Wasser brauchen die gemessene Tiefe.** In der Reed Bay wuchs fast nichts, weil die Bucht tiefer ist als das höchste Schilf.
+- **Pflanzen nie über den Weg neigen:** `tools/check_cover.luau` misst jeden Horst gegen alle Wege.
+- **`highland.py clear` ist kein Aufräumen mehr.** Der Befehl stammt aus der Zeit, als die Wiese nur eine Probebühne war. Kurz vor dem Speichern hat er den ganzen Ort und alle 805 Modelle aus dem offenen
+  Place genommen. Gemerkt hat es die Prüfung vor dem Speichern, gespeichert war nichts, der Neubau dauerte 4 Minuten. Der Befehl bricht jetzt ab, solange nicht `--everything` dabeisteht.
+- **Nach jedem Neubau die Prüfungen wiederholen.** Ein Ergebnis gilt nur für den Bau, auf dem es gemessen wurde.
+- **Gedrehtes im Spiel ansehen, nicht nur den Wert lesen.** Der Pfeil am grauen Knopf hatte den richtigen Winkel und stand trotzdem gerade: Was eine `UIListLayout` anordnet, dreht Roblox nicht.
+  Lösung `Kit.turningArrow`: Der Platz steht in der Liste, der Pfeil liegt darin.

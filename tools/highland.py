@@ -8,7 +8,7 @@
   python tools/highland.py shores                  wet, dark ground along every waterline, after build and all digging
   python tools/highland.py grow                    only trees, bushes and rocks again (models must be in stock)
   python tools/highland.py quarters [still]        only buildings, spots, signs and what lives there again (still: without life)
-  python tools/highland.py clear                   empties the stage and restores the light; always before save_place
+  python tools/highland.py clear --everything      takes the whole meadow and all stocked models away. NOT before save_place
   python tools/highland.py shots OUT_DIR [names or x,y,z,x,y,z]      also writes sheet.jpg
 """
 
@@ -219,6 +219,8 @@ def main() -> None:
 local Look = require(copy) Look.apply() Look.applyLight("{'dusk' if sys.argv[2] == 'dusk' else 'day'}") copy:Destroy() return "light " .. Look.VERSION"""))
             return
         if sys.argv[1] == "clear":
+            if "--everything" not in sys.argv:  # the meadow stands at its real place now: this once took the whole world away right before a save
+                raise SystemExit("clear takes the whole Bubble Meadow, its ground and every stocked model away. Nothing of that is a preview any more. If that is what you want: clear --everything")
             print(studio.run(stil.CLEAR.replace('"landform_lab"', '"landform_lab", "pompom_meadow"').replace("for y = -48, 240, 96", "for y = -144, 240, 96")))
             return
         if sys.argv[1] == "shores":
