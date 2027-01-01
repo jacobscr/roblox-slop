@@ -119,3 +119,7 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Leuchttier ist nachts tot (Noctulip, Pearlo, 01.01.2027): Nur der Kern leuchtet, der Rest wird schwarz. Das Licht des Kerns auf die Umgebung malen (Blütenblätter, Schale, Hände), Augen bleiben lesbar.
 - Perle sieht aus wie ein Eidotter (Pearlo): Leuchtfarbe zu orange. Mitte fast weiß, Schimmer am Rand, Unterseite dunkler.
 - Ruhe schon so offen wie neugierig (Pearlo): In Ruhe halb zu, damit das Öffnen eine Überraschung bleibt.
+- Leuchten zwischen Rippen an der Kehle liest sich als Zahnreihe (Cometot, 01.01.2027), blasse Zapfen um den Mund als Reißzähne (Snoozle): ein weiches Fenster mit krummen Adern, am Mundrand nichts Spitzes.
+- Langes Band von vorn nur ein Klumpen (Noodlune): Die Schlaufe muss so weit sein, dass man von vorn durch sie hindurchsieht.
+- Kopf und Bauch verschmelzen von vorn (Moofin): Der Kopf hängt deutlich unter oder neben dem Rumpf, bei Seitenaugen liegt keine Flosse darüber (Zippet).
+- Flügelspitze wirkt abgehackt (Eclipsoo): Vorder- und Hinterkante müssen in einem Punkt enden.
