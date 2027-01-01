@@ -83,8 +83,8 @@ function Look.apply()
 		terrain:SetMaterialSlot(one.slot, one.material, "", one.color)
 	end
 	local now = Look.now()
-	terrain.WaterColor, terrain.WaterReflectance, terrain.WaterTransparency = now.water, 0.35, 0.8
-	terrain.WaterWaveSize, terrain.WaterWaveSpeed = 0.12, 14
+	terrain.WaterColor, terrain.WaterReflectance, terrain.WaterTransparency = now.water, 0.12, 0.72
+	terrain.WaterWaveSize, terrain.WaterWaveSpeed = 0.08, 11
 end
 
 return table.freeze(Look)

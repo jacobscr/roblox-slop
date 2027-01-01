@@ -17,7 +17,7 @@ import time
 from server_plan import CLEAN, HELPERS, PROFILE, warnings
 from sync import ROOT, Studio, push, read
 
-STEP, WAIT, CHUNK = 60, 3.4, 12
+STEP, WAIT, CHUNK = 60, 6, 12  # seconds: the animals appear one after the other
 MARK = ("<!-- liveliness -->", "<!-- /liveliness -->")
 # Grid points on which a player can walk, from the built world. The plan is Meadow3Plan.
 WALKABLE = """

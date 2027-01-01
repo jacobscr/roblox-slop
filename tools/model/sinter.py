@@ -868,7 +868,7 @@ def to_scene(x, y, z):
     return V((-(x - ORIGIN[0]), z - ORIGIN[2], y - ORIGIN[1]))
 
 
-def scene(stock, folder, shots):
+def scene(stock, folder, shots, more_views=None, figures=(SELLER, (218.5, -256.5), (237, -285))):
     """The measured plateau with everything on its place."""
     for name, pieces in stock.items():
         for kind, ob in pieces.items():
@@ -922,7 +922,7 @@ def scene(stock, folder, shots):
     views = {  # world coordinates: eye, goal, lens
         "q8": ((246, 112, -240), (224, 97, -268), 24), "east": ((244.5, 99.8, -259), (228, 97, -266), 24), "north": ((226, 100.9, -283), (228, 97.4, -266), 24), "west": ((207, 96.5, -256), (225, 95, -266), 26),
         "near": ((237.5, 100.2, -255), (228.5, 97.2, -265), 26), "south": ((228, 101.0, -252), (227, 97.0, -268), 24), "rim": ((250, 97.5, -284), (230, 95.5, -298), 26), "rimlow": ((236, 90, -312), (228, 93.5, -297), 30), "out": ((214.5, 98.5, -259), (222.5, 96, -263), 34), "star": ((227, 99, -254), (222.5, 96, -262.5), 40), "patch": ((210, 101, -270.5), (215.5, 95.5, -277), 30), "patchb": ((227, 101.2, -285), (232.5, 96.5, -291.5), 30), "rimfar": ((222, 99, -328), (224, 94, -298), 30), "top": ((227, 130, -262), (227, 95, -266), 36)}
-    qv.scene_for({}, None, [tuple(to_scene(x, float(height(x, z)), z)) for x, z in (SELLER, (218.5, -256.5), (237, -285))])
+    qv.scene_for({}, None, [tuple(to_scene(x, float(height(x, z)), z)) for x, z in figures])
     for ob in list(bpy.data.objects):
         if ob.name.startswith("Floor"):
             bpy.data.objects.remove(ob)
@@ -936,7 +936,7 @@ def scene(stock, folder, shots):
             ob.data.materials.clear()
             ob.data.materials.append(look(ob.get("look", "Body")))
             ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
-    for key, (eye, goal, lens) in views.items():
+    for key, (eye, goal, lens) in (views if more_views is None else more_views).items():
         if shots and key not in shots:
             continue
         s.camera.data.lens = lens

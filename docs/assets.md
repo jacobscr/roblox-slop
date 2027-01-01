@@ -154,7 +154,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 706** (659 in Gebrauch, 47 ersetzt)
+**Zähler: 714** (660 in Gebrauch, 54 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -230,11 +230,15 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | canopy_tree_c_timber | 117194709431004 |
 | canopy_tree_c_wood_high | 110423728619021 |
 | canopy_tree_c_wood_low | 100472716166929 |
+| cave_amber_resin | 97000498232257 |
+| cave_arch_stone | 93757581892003 |
 | cave_blue_flesh | 122020123935377 |
 | cave_blue_floor | 128698142817983 |
 | cave_blue_glow | 129345531534701 |
 | cave_blue_leaves | 128977324965004 |
 | cave_blue_stone | 85505451793693 |
+| cave_columns_sinter | 78360418211756 |
+| cave_fungus_flesh | 96470447697068 |
 | cave_glow_flesh | 107794795680762 |
 | cave_glow_floor | 84547027556410 |
 | cave_glow_glow | 106260364992703 |
@@ -243,8 +247,6 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cave_glow_stone | 125068079535629 |
 | cave_glow_water | 123129933765219 |
 | cave_mole_floor | 89571867203992 |
-| cave_mole_glass | 136212391672008 |
-| cave_mole_glow | 115967914183466 |
 | cave_mole_metal | 89000433847541 |
 | cave_mole_stone | 120122718667055 |
 | cave_mole_wood | 134951890497943 |
@@ -253,8 +255,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cave_root_metal | 78164117287471 |
 | cave_root_sinter | 132777143168957 |
 | cave_root_stone | 88765890142025 |
-| cave_root_wood | 84272569820249 |
-| cave_spore_flesh | 128382726551081 |
+| cave_rootwall_wood | 101933564970531 |
 | cave_spore_floor | 134161095615253 |
 | cave_spore_glass | 109007797268661 |
 | cave_spore_glow | 87919151832578 |
@@ -633,9 +634,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | sinter_patch_a_sinter | 131979951918936 |
 | sinter_patch_b_grass | 119795059531239 |
 | sinter_patch_b_sinter | 98957741453815 |
-| sinter_terrace_far | 110824185055941 |
-| sinter_terrace_sinter | 139120949579003 |
-| sinter_terrace_water | 134667503570881 |
+| sinter_terrace_far | 83532584344485 |
+| sinter_terrace_sinter | 137026706670159 |
+| sinter_terrace_water | 89820382854251 |
 | slab_tilted | 106855551038921 |
 | solar_panel_metal | 88481585357120 |
 | solmellow_glow_skin | 82097395423398 |

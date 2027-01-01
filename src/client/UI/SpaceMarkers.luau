@@ -21,7 +21,7 @@ local SignRoom = require(script.Parent.SignRoom)
 local Thumb = require(script.Parent.Thumb)
 
 local MAX, MAX_SMALL = 4, 3
-local SIDE = 104 -- at the sides: the menu buttons stand there
+local SIDE = 150 -- at the sides: the menu buttons stand there
 local TOP, BOTTOM = 112, 112 -- units kept free for the HUD and the numbers of the ship
 local APART = 62 -- units between two signs at the edge
 local PICTURE = 46

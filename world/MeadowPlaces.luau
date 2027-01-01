@@ -21,7 +21,6 @@ return {
 		{ model = "isle_a", x = 86, y = 70, z = 226, yaw = 310, scale = 0.9 },
 		{ model = "isle_a", x = 176, y = 44, z = 14, yaw = 110, scale = 0.95 },
 		{ model = "sinter_terrace", x = 227.0, y = 95.9, z = -265.0, yaw = 0 },
-		{ model = "sinter_patch_a", x = 215.5, y = 94.12, z = -276.5, yaw = 20, pitch = 15.8, roll = 19.9, scale = 0.95 },
 		{ model = "sinter_patch_a", x = 241.5, y = 93.4, z = -250.5, yaw = 200, pitch = -1.6, roll = 21.7, scale = 0.9 },
 		{ model = "sinter_patch_b", x = 232.5, y = 96.5, z = -291.0, yaw = 250, pitch = -9.3, roll = 6.4 },
 		{ model = "sinter_patch_a", x = 245.5, y = 92.66, z = -279.5, yaw = 75, pitch = 16.2, roll = -7.2, scale = 1.1 },

@@ -434,6 +434,7 @@ function Site.growth(context: any): { [string]: number }
 	end
 	for _, at in Town.places() do
 		add(quiet, at, 9)
+		add(clear, at, 4.5)
 	end
 	for _, at in Life.sightings() do
 		add(quiet, at, 21)

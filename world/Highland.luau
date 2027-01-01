@@ -140,14 +140,21 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 	-- Heights of all columns first (one row more on every side for the slope).
 	local heights: { { number } } = table.create(sizeX + 2)
 	local rims: { { number } } = table.create(sizeX + 2) -- studs to the broken edge of the land
+	local dug: { { number } } = table.create(sizeX + 2) -- a bed right below the surface shows through the water like grey marble
 	for i = 0, sizeX + 1 do
-		local row, rim = table.create(sizeX + 2, 0), table.create(sizeX + 2, -99)
+		local row, rim, deeper = table.create(sizeX + 2, 0), table.create(sizeX + 2, -99), table.create(sizeX + 2, 0)
 		for k = 0, sizeX + 1 do
 			local h, _, edge, top = spec.height(-half + (i - 0.5) * VOXEL, -half + (k - 0.5) * VOXEL)
-			row[k + 1] = if top then top else h
+			h = if top then top else h
+			local wx, wz = -half + (i - 0.5) * VOXEL, -half + (k - 0.5) * VOXEL
+			local surface = spec.water(wx, wz, h)
+			if surface and surface > h and spec.trod(wx, wz) > 1 then
+				deeper[k + 1] = math.min((surface - h) * 2, math.max(0, 3.4 - (surface - h)))
+			end
+			row[k + 1] = h - deeper[k + 1]
 			rim[k + 1] = edge or -99
 		end
-		heights[i + 1], rims[i + 1] = row, rim
+		heights[i + 1], rims[i + 1], dug[i + 1] = row, rim, deeper
 		if i % 12 == 0 then
 			task.wait()
 		end
@@ -164,7 +171,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 				local gx = (heights[i + 2][row + 1] - heights[i][row + 1]) / (2 * VOXEL)
 				local gz = (heights[i + 1][row + 2] - heights[i + 1][row]) / (2 * VOXEL)
 				local slope = math.sqrt(gx * gx + gz * gz)
-				local level = spec.water(x, z, h)
+				local level = spec.water(x, z, h + dug[i + 1][row + 1])
 				local trod, tread = spec.trod(x, z)
 				local wild = noise(x / 23, z / 23, seed + 0.7) + 0.5 * noise(x / 8, z / 8, seed + 1.7)
 				local flood = spec.flood
@@ -233,7 +240,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 							shelf = part > 0.7 and wild > -0.25 and y > ground - 6 and crack < 2
 						end
 						fill = math.clamp(0.5 - ((y - ground) / norm + HALF_ROCK) / VOXEL, 0, 1)
-						if y < h - 4 or cover == "slope" then
+						if y < h - (if slope < 0.9 then 9 else 4) or cover == "slope" then
 							local stripes = noise((y + tilt) / 6.5, seed, x / 160)
 							name = if shelf then (if wild > 0.35 then "dry" else "moss") elseif stripes > 0.12 or crack > 3 then "band" else "slope"
 						end
@@ -245,7 +252,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 						local cleft = math.max(0, 1 - math.abs(noise(x / 30, z / 30, seed + 7)) * 7) * 13
 						local wall = rim - bed * smooth(0, 9, down) + cleft * smooth(4, 20, down) + math.clamp(down * 0.1, 0, 14) + noise(x / 11, y / 9, z / 11 + seed) * 4
 						fill = math.min(fill, math.clamp(0.5 - wall / VOXEL, 0, 1))
-						if down > 3 and wall > -12 then
+						if down > (if slope < 0.9 then 7 else 3) and wall > -12 then -- a deep enough cover of earth, or the rock shows through
 							name = if part > 0.5 and part < 0.66 and down < 70 and wild > -0.1 then "moss" elseif part > 0.64 or cleft > 6 then "band" else "slope"
 						end
 					end
@@ -257,12 +264,12 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 							name = if what == "ground" then (if wild > 0.2 then "dry" else "ground") elseif slots[what] then what else "slope"
 						end
 					end
-					local dug = false
+					local hollow = false
 					if fill > 0 and y < h + 6 then
 						local wall = Kit.caveDistance(spec.caves, x, y, z)
 						if wall < CAVE_SHELL then
 							wall += noise(x / 9, y / 9, z / 9 + seed) * 1.6 - HALF_ROCK
-							dug = wall < 0
+							hollow = wall < 0
 							fill = math.min(fill, math.clamp(wall / VOXEL + 0.5, 0, 1))
 							if y < h - 3 or slope > 0.9 then
 								name = "cave"
@@ -272,7 +279,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 					if fill > 0 then
 						solid[i][j][k], materials[i][j][k] = fill, slots[name]
 					end
-					if level and low < level and y > h - 5 and not (dug and y < h - 1) then
+					if level and low < level and y > h - 5 and not (hollow and y < h - 1) then
 						liquid[i][j][k] = math.clamp((level - low) / VOXEL, 0, 1)
 					elseif dug and flooded and y < flooded then
 						liquid[i][j][k] = 1

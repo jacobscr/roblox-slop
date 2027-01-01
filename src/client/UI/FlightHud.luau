@@ -37,7 +37,7 @@ local KNOB = 46
 
 local SIGNS = 6 -- signs at the same time
 local SIGN_EDGE = 54 -- pixels from the border of the screen
-local SIGN_SIDE = 104 -- at the sides: the menu buttons stand there
+local SIGN_SIDE = 150 -- times the scale; at the sides: the menu buttons stand there
 local SIGN_APART = Vector2.new(104, 34) -- between two signs at the border
 local PAD_NEAR = 500 -- studs; from space the pads of the station only count close by
 local TEXT_STEP = 0.1 -- seconds between two updates of the numbers
@@ -153,7 +153,7 @@ function FlightHud.start()
 	-- Numbers: bottom centre, small and quiet.
 	local panel = Kit.box(gui, {
 		name = "Numbers",
-		size = UDim2.fromOffset(236, 58),
+		size = UDim2.fromOffset(282, 58),
 		anchor = Vector2.new(0.5, 1),
 		color = Kit.Color.dusk,
 		radius = UDim.new(0, 18),
@@ -163,15 +163,15 @@ function FlightHud.start()
 	local speedText = Kit.text(panel, {
 		name = "Speed",
 		size = Kit.TextSize.number,
-		box = UDim2.new(0.5, -14, 0, 30),
+		box = UDim2.new(0.42, -14, 0, 30),
 		position = UDim2.fromOffset(14, 6),
 		align = Enum.TextXAlignment.Left,
 	})
 	local heightText = Kit.text(panel, {
 		name = "Height",
 		size = Kit.TextSize.body,
-		box = UDim2.new(0.5, -14, 0, 30),
-		position = UDim2.new(0.5, 0, 0, 6),
+		box = UDim2.new(0.58, -14, 0, 30),
+		position = UDim2.new(0.42, 0, 0, 6),
 		align = Enum.TextXAlignment.Right,
 		color = Kit.Color.textMid,
 	})
@@ -400,15 +400,16 @@ function FlightHud.start()
 			return
 		end
 		local view = camera.ViewportSize
+		local side = SIGN_SIDE * Kit.getScale()
 		local at = camera:WorldToViewportPoint(mark.position)
 		local x, y = at.X, at.Y
-		local isOut = at.Z <= 0 or x < SIGN_SIDE or y < SIGN_EDGE or x > view.X - SIGN_SIDE or y > view.Y - SIGN_EDGE
+		local isOut = at.Z <= 0 or x < side or y < SIGN_EDGE or x > view.X - side or y > view.Y - SIGN_EDGE
 		if isOut then
 			-- To the border, in the direction in which the player has to turn.
 			local way = camera.CFrame:PointToObjectSpace(mark.position)
 			local flat = Vector2.new(way.X, -way.Y)
 			flat = if flat.Magnitude < 1e-3 then Vector2.new(0, 1) else flat.Unit
-			local half = view / 2 - Vector2.new(SIGN_SIDE, SIGN_EDGE)
+			local half = view / 2 - Vector2.new(side, SIGN_EDGE)
 			local stretch = math.min(half.X / math.max(1e-3, math.abs(flat.X)), half.Y / math.max(1e-3, math.abs(flat.Y)))
 			x, y = view.X / 2 + flat.X * stretch, view.Y / 2 + flat.Y * stretch
 			-- the sign that came first keeps its place, the next one moves towards the middle

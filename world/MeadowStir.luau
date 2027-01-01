@@ -30,7 +30,7 @@ local FISH = {
 local BIRDS = { { 40, 60 }, { -200, 200 }, { 180, 190 }, { -120, -200 }, { 200, -40 }, { -210, -20 }, { 210, -240 }, { 20, -240 }, { 0, 230 } }
 
 -- Hollows and ledges the search leaves thin, because rocks and trees hide what lives behind them (measured).
-local HAND = { { -120, -120 }, { 60, -240 }, { 120, 120 }, { 180, 180 }, { 180, 120 }, { 240, -120 }, { 240, 120 } }
+local HAND = { { 120, -180 }, { 120, -120 },  { -120, -120 }, { 60, -180 }, { 60, -240 }, { 120, 120 }, { 180, 180 }, { 180, 120 }, { 240, -120 }, { 240, 120 } }
 
 local FIELD = { "tuftle, blumsy", "blibbo, tuftle", "blumsy, blibbo" }
 local FOREST = { "tuftle, blibbo", "blibbo, blumsy", "tuftle, blumsy" }
@@ -77,17 +77,33 @@ local function grid(context: Context, step: number, shift: number): { Vector3 }
 	return list
 end
 
+-- A place 6 to 17 studs away that one sees from here.
+local function inSight(context: Context, rng: Random, x: number, z: number): Vector3?
+	local eye = walkable(context, x, z) or (Kit.ground(context, x, z))
+	eye += v3(0, 5, 0)
+	for try = 1, 40 do
+		local angle, distance = rng:NextNumber(0, 2 * math.pi), rng:NextNumber(6, 17)
+		local ground = walkable(context, x + math.sin(angle) * distance, z + math.cos(angle) * distance)
+		if ground then
+			local way = ground + v3(0, 2.5, 0) - eye
+			if workspace:Raycast(eye, way) == nil then
+				return ground
+			end
+		end
+	end
+	return placeNear(context, rng, x, z, 12)
+end
+
 -- Two small groups right where one stands, so nothing is between them and the player.
 local function byHand(context: Context, parent: Instance, swarmFolder: Instance, rng: Random, known: { BasePart })
 	for index, place in HAND do
 		for half = 1, 2 do
-			local side = (half - 1.5) * 16
-			local at = placeNear(context, rng, place[1] + side, place[2] - side * 0.5, 9)
+			local at = inSight(context, rng, place[1], place[2])
 			if at then
 				local part = Lively.marker(parent, "WildZone", string.format("Near_%02d_%d", index, half), at)
 				part:SetAttribute("Act", if half == 1 then "herd" else "roam")
 				part:SetAttribute("Count", 4)
-				part:SetAttribute("Radius", 10)
+				part:SetAttribute("Radius", 8)
 				part:SetAttribute("Species", FIELD[(index + half) % #FIELD + 1])
 				table.insert(known, part)
 			end

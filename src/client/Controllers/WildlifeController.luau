@@ -46,6 +46,7 @@ local SPARE_PER_SPECIES = 2
 local FILL_SECONDS = 0.15 -- between two scans while the neighbourhood is still empty
 local BUBBLE = Color3.fromRGB(206, 240, 255)
 local HELLO_EVERY = 1.5 -- seconds between two voices, whoever they belong to
+local LOOK_SECONDS, HIDDEN = 1.5, 50 -- studs that a hidden zone counts as farther away
 local SLOW_FRAME, FAST_FRAME = 1 / 35, 1 / 45
 local TURN_SPEED = 7
 
@@ -68,6 +69,8 @@ type Zone = {
 	way: Wildlife.Way?,
 	speed: number?,
 	distance: number,
+	hidden: boolean, -- rock or a hill between it and the player: it fills last
+	lookAt: number, -- when to look again
 	living: number,
 	herd: Vector3, -- where the herd grazes now
 	herdUntil: number,
@@ -735,6 +738,8 @@ local function readZone(part: BasePart): Zone
 		way = line,
 		speed = if type(speed) == "number" then speed else nil,
 		distance = 0,
+		hidden = false,
+		lookAt = 0,
 		living = 0,
 		herd = part.Position,
 		herdUntil = 0,
@@ -743,6 +748,17 @@ local function readZone(part: BasePart): Zone
 		roundEnds = 0,
 		retryAt = 0,
 	}
+end
+
+-- Only so many aliens are out at once. They belong where one sees them, not behind the next rock.
+local function isHidden(center: Vector3): boolean
+	local eye, goal = viewer + Vector3.new(0, 3, 0), center + Vector3.new(0, 4, 0)
+	local hit = workspace:Raycast(eye, goal - eye, groundParams)
+	return hit ~= nil and (hit.Position - goal).Magnitude > 9
+end
+
+local function rank(zone: Zone): number
+	return zone.distance + (if zone.hidden then HIDDEN else 0)
 end
 
 local function readZones()
@@ -770,11 +786,16 @@ local function readZones()
 			known[part] = zone
 		end
 		zone.distance = math.max(0, flatDistance(zone.center, viewer) - zone.radius)
+		if zone.distance > N.spawnRange or zone.distance < 4 then
+			zone.hidden, zone.lookAt = false, 0
+		elseif clock >= zone.lookAt then
+			zone.hidden, zone.lookAt = isHidden(zone.center), clock + LOOK_SECONDS
+		end
 		zone.living = 0
 		table.insert(zones, zone)
 	end
 	table.sort(zones, function(a: Zone, b: Zone): boolean
-		return a.distance < b.distance
+		return rank(a) < rank(b)
 	end)
 	for _, spotId in site.spots do
 		local anchor = SpotController.getAnchor(spotId)
@@ -849,7 +870,7 @@ end
 local function makeRoom(night: boolean)
 	local lacking = false
 	for _, zone in zones do
-		if zone.distance > N.makeRoom * 0.6 then
+		if rank(zone) > N.makeRoom * 0.6 then
 			break
 		end
 		lacking = lacking or zone.living < wantedIn(zone, night)
@@ -867,7 +888,7 @@ local function makeRoom(night: boolean)
 		local farthest: Wild? = nil
 		local best = N.makeRoom
 		for _, wild in wilds do
-			local distance = if wild.leaving then 0 else (wild.position - viewer).Magnitude
+			local distance = if wild.leaving then 0 else (wild.position - viewer).Magnitude + (if wild.zone.hidden then HIDDEN else 0)
 			if distance > best then
 				farthest, best = wild, distance
 			end
@@ -884,7 +905,7 @@ local function scan()
 	if (viewer - lastViewer).Magnitude > 50 then
 		settleUntil = clock + SETTLE_SECONDS
 		for _, zone in zones do
-			zone.retryAt = 0
+			zone.retryAt, zone.lookAt = 0, 0
 		end
 	end
 	lastViewer = viewer
@@ -927,7 +948,7 @@ local function scan()
 	nextScan = clock + (if clock < settleUntil then 0 else FILL_SECONDS)
 	for _, zone in zones do
 		if zone.distance > N.spawnRange then
-			break
+			continue
 		elseif clock < zone.retryAt then
 			continue
 		end

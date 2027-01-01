@@ -132,7 +132,7 @@ end
 local WIDE = { tree_moss = 3.2, tree_moss_olive = 3.2, tree_highland = 2.2, tree_highland_olive = 2.2, tree_rust = 1.8, giant = 4 }
 
 -- Walls of rock get real cliffs in front of them, as wide and high as the wall.
-local FACES = { { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_tall", 39.9, 38.8, 17 }, { "cliff_narrow", 16.4, 42.8, 13.5 }, { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_back", 40.5, 35.8, 6.1 } }
+local FACES = { { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_tall", 39.9, 38.8, 17 }, { "cliff_back", 40.5, 35.8, 6.1 }, { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_back", 40.5, 35.8, 6.1 } }
 function Growth.faces(site: Site, parent: Instance): number
 	local rng = Random.new(site.seed + 1)
 	local count = 0
