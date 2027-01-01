@@ -154,7 +154,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 593** (563 in Gebrauch, 30 ersetzt)
+**Zähler: 618** (588 in Gebrauch, 30 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -230,6 +230,31 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | canopy_tree_c_timber | 117194709431004 |
 | canopy_tree_c_wood_high | 110423728619021 |
 | canopy_tree_c_wood_low | 100472716166929 |
+| cave_blue_flesh | 122020123935377 |
+| cave_blue_glow | 129345531534701 |
+| cave_blue_leaves | 128977324965004 |
+| cave_blue_stone | 85505451793693 |
+| cave_glow_flesh | 107794795680762 |
+| cave_glow_glow | 106260364992703 |
+| cave_glow_leaves | 89652460325173 |
+| cave_glow_sinter | 139807963114171 |
+| cave_glow_stone | 125068079535629 |
+| cave_glow_water | 123129933765219 |
+| cave_mole_glass | 78084521004441 |
+| cave_mole_glow | 108392227143696 |
+| cave_mole_metal | 89000433847541 |
+| cave_mole_stone | 120122718667055 |
+| cave_mole_wood | 134951890497943 |
+| cave_root_glow | 106084824640417 |
+| cave_root_metal | 78164117287471 |
+| cave_root_sinter | 132777143168957 |
+| cave_root_stone | 88765890142025 |
+| cave_root_wood | 105340870465049 |
+| cave_spore_flesh | 126244076678387 |
+| cave_spore_glass | 120856664529409 |
+| cave_spore_glow | 140685134022906 |
+| cave_spore_leaves | 98985787644679 |
+| cave_spore_stone | 91145566716525 |
 | cliff_back | 138897429266635 |
 | cliff_back_far_rock | 116883540690026 |
 | cliff_narrow | 98561544102066 |

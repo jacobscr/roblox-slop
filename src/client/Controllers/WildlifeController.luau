@@ -890,7 +890,8 @@ local function scan()
 	readZones()
 	local night = State.isNight()
 	local siteId = State.getSite()
-	local limit = if slow or calm then N.maxActiveLow else N.maxActive
+	-- each costs three thousand triangles
+	local limit = if slow or calm or GroundCoverController.detail() == 1 then N.maxActiveLow else N.maxActive
 
 	local living, guests = 0, 0
 	for _, wild in wilds do

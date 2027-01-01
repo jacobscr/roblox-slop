@@ -81,7 +81,7 @@ export type TerrainZone =
 	| { slot: string, below: number }
 -- Hollows in the ground. Heights are those of the floor.
 export type Cave =
-	{ kind: "dome", x: number, z: number, floor: number, rx: number, ry: number, rz: number }
+	{ kind: "dome", x: number, z: number, floor: number, rx: number, ry: number, rz: number, grow: number? }
 	| { kind: "tunnel", points: { Vector3 }, width: number, height: number }
 	| { kind: "shaft", x: number, z: number, radius: number, from: number, to: number }
 export type Context = {
@@ -810,8 +810,10 @@ local function caveDistance(caves: { Cave }, x: number, y: number, z: number): n
 	for _, cave in caves do
 		local distance = math.huge
 		if cave.kind == "dome" then
-			local dx, dy, dz = (x - cave.x) / cave.rx, (y - cave.floor) / cave.ry, (z - cave.z) / cave.rz
-			local wall = (math.sqrt(dx * dx + dy * dy + dz * dz) - 1) * math.min(cave.rx, cave.ry, cave.rz)
+			local grow = cave.grow or 0 -- room behind a lining
+			local rx, ry, rz = cave.rx + grow, cave.ry + math.min(grow, 1), cave.rz + grow
+			local dx, dy, dz = (x - cave.x) / rx, (y - cave.floor) / ry, (z - cave.z) / rz
+			local wall = (math.sqrt(dx * dx + dy * dy + dz * dz) - 1) * math.min(rx, ry, rz)
 			distance = math.max(wall, cave.floor - y)
 		elseif cave.kind == "shaft" then
 			local wall = math.sqrt((x - cave.x) ^ 2 + (z - cave.z) ^ 2) - cave.radius

@@ -363,7 +363,7 @@ function Site.zone(x: number, z: number, h: number): string
 end
 
 function Site.growth(context: any): { [string]: number }
-	local clear, quiet = table.clone(keep), {}
+	local clear, quiet, mouths = table.clone(keep), {}, {}
 	Life.reserve({ circles = clear } :: any)
 	Town.reserve(clear)
 	table.move(Village.keep(), 1, #Village.keep(), #clear + 1, clear)
@@ -398,6 +398,8 @@ function Site.growth(context: any): { [string]: number }
 	for _, cave in Site.caves do
 		if cave.kind == "tunnel" then
 			add(quiet, cave.points[1], 14)
+			add(mouths, cave.points[1], 12)
+			add(mouths, cave.points[#cave.points], 12)
 			add(quiet, cave.points[#cave.points], 15)
 			add(clear, cave.points[1], 8)
 			add(clear, cave.points[#cave.points], 8)
@@ -436,6 +438,7 @@ function Site.growth(context: any): { [string]: number }
 	end
 	folder = Kit.folder(context.container, "Growth")
 	local faces = Growth.faces(site, Kit.folder(folder, "Cliffs"))
+	faces += Growth.winding(site, Kit.folder(folder, "Winding"), Relief3.spiralPoints(Plan.SPIRAL, 24), v3(Plan.SPIRAL.x, 0, Plan.SPIRAL.z), mouths)
 	local counts = Growth.plant(site, folder)
 	counts.faces = faces
 	local low = {}

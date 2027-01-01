@@ -20,7 +20,7 @@ local COARSE = { 130, 240, 420 } -- from here on the coarse copy of a landmark, 
 -- Props of the quarters vanish when they are this many times their own size away. Only what is smaller than BIG.
 local PROPS = { 14, 26, 44 }
 local BIG, LEAST = 22, 4 -- studs; smaller things count as LEAST
-local SMALL = { "^bush_", "^flower_", "^fern", "^reeds", "^glow_reed", "^log_", "^boulder_small", "^rubble" }
+local SMALL = { "^bush_", "^flower_", "^fern", "^reeds", "^glow_reed", "^log_", "^boulder_small", "^boulder_medium", "^slab_", "^rubble" }
 
 -- `parts` are small ones, `fine` and `coarse` the two looks of the large ones.
 type Cell = { middle: Vector3, parts: { [BasePart]: boolean }, hidden: boolean, fine: { [BasePart]: boolean }, coarse: { [BasePart]: boolean }, far: boolean, more: number }
@@ -110,7 +110,8 @@ local function addProp(instance: Instance)
 		return
 	end
 	local size = instance.Size.Magnitude
-	if size > BIG or instance:FindFirstAncestorWhichIsA("Model") and CollectionService:HasTag(instance:FindFirstAncestorWhichIsA("Model") :: Model, "SP_Near") then
+	local model = instance:FindFirstAncestorWhichIsA("Model")
+	if size > BIG or model and (CollectionService:HasTag(model, "SP_Near") or CollectionService:HasTag(model, "SP_Cave")) then
 		return
 	end
 	local key = keyOf(instance)
@@ -202,6 +203,22 @@ local function swap(eye: Vector3)
 	end
 end
 
+-- Linings of caves (world/MeadowCaves): thousands of triangles below the ground that nobody sees from above.
+local CAVE_REACH = 95
+local buried: { [Instance]: boolean } = {}
+
+local function caves(eye: Vector3)
+	for _, model in CollectionService:GetTagged("SP_Cave") do
+		local box, size = (model :: Model):GetBoundingBox()
+		local away = ((box.Position - eye) * Vector3.new(1, 0, 1)).Magnitude
+		local hide = away > CAVE_REACH + (if buried[model] then -SLACK else SLACK) or eye.Y > box.Position.Y + size.Y / 2 + 4
+		if hide ~= buried[model] then
+			buried[model] = hide
+			setShown(model, not hide)
+		end
+	end
+end
+
 -- Lights ---------------------------------------------------------------------------------------------
 -- Only the nearest lamps of the site really give light; the glass of the others glows anyway.
 
@@ -212,7 +229,8 @@ local function dim(eye: Vector3)
 	for light in lamps do
 		local holder = light.Parent
 		local at = if holder:IsA("Attachment") then holder.WorldPosition elseif holder:IsA("BasePart") then holder.Position else nil
-		if at then
+		local cave = light:FindFirstAncestorWhichIsA("Model")
+		if at and not (cave and buried[cave]) then
 			table.insert(list, { light = light, away = (at - eye).Magnitude - (light :: any).Range })
 		end
 	end
@@ -259,6 +277,7 @@ local function look()
 	end
 	local eye = camera.CFrame.Position * Vector3.new(1, 0, 1)
 	swap(eye)
+	caves(camera.CFrame.Position)
 	dim(camera.CFrame.Position)
 	ticks += 1
 	lookProps(eye, ticks % 10 == 0) -- now and then also without a step: things are streamed in

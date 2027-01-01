@@ -141,25 +141,21 @@ hängen geblieben, kein Sprung nötig. Zwölf Randproben: jedes Mal gestoppt.
 
 | Viertel | Punkte | erfüllt | Lebewesen (Mittel, min) | Bewegtes (Mittel, min) | weitester Weg zu einer Reaktion |
 |---|---|---|---|---|---|
-| Crater Lake | 9 | 4 | 7.6, 0 | 30.2, 13 | 31 |
-| Spore Mountain | 12 | 10 | 13.6, 1 | 22.1, 5 | 22 |
-| Springhead Falls | 2 | 2 | 16.0, 15 | 24.0, 22 | 17 |
-| The Greatwood | 7 | 6 | 14.4, 3 | 45.3, 24 | 16 |
-| Village | 11 | 10 | 17.8, 3 | 51.6, 31 | 25 |
-| Windward Terraces | 14 | 12 | 11.5, 2 | 35.6, 14 | 18 |
+| Crater Lake | 9 | 7 | 11.0, 3 | 32.3, 16 | 24 |
+| Spore Mountain | 12 | 10 | 13.0, 0 | 21.8, 6 | 19 |
+| Springhead Falls | 2 | 2 | 19.5, 18 | 25.5, 21 | 17 |
+| The Greatwood | 7 | 5 | 14.7, 1 | 42.6, 20 | 21 |
+| Village | 11 | 11 | 19.0, 5 | 55.1, 32 | 27 |
+| Windward Terraces | 14 | 13 | 12.1, 3 | 36.1, 17 | 20 |
 
-Skriptzeit je Bild am PC: Ambient 0.05 ms (Spitze 0.4), Beasts 0.13 ms (Spitze 1.2), Critter 0.06 ms (Spitze 0.9), Distance 0.02 ms (Spitze 3.5), GroundCover 0.20 ms (Spitze 5.7), Reactive 0.04 ms (Spitze 0.6), Resident 0.01 ms (Spitze 1.1), Scene 0.14 ms (Spitze 1.1), Scenic 0.17 ms (Spitze 1.7), Shard 0.05 ms (Spitze 0.6), Townsfolk 0.02 ms (Spitze 1.7), Toy 0.02 ms (Spitze 0.3), Traffic 0.24 ms (Spitze 2.2), Wildlife 0.11 ms (Spitze 1.0). **Zusammen 1.24 ms** (Grenze 4 ms).
+Skriptzeit je Bild am PC: Ambient 0.13 ms (Spitze 0.7), Beasts 0.14 ms (Spitze 2.7), Critter 0.06 ms (Spitze 1.0), Distance 0.03 ms (Spitze 3.4), GroundCover 0.22 ms (Spitze 5.0), Reactive 0.05 ms (Spitze 0.8), Resident 0.01 ms (Spitze 1.0), Scene 0.15 ms (Spitze 1.8), Scenic 0.18 ms (Spitze 2.1), Shard 0.06 ms (Spitze 0.9), Townsfolk 0.02 ms (Spitze 1.9), Toy 0.02 ms (Spitze 0.2), Traffic 0.28 ms (Spitze 2.0), Wildlife 0.12 ms (Spitze 1.3). **Zusammen 1.46 ms** (Grenze 4 ms).
 
 Unter der Regel: 
-- (-120, -120) Spore Mountain: 1 Lebewesen (nah 18), 5 bewegt (nah 70)
-- (-120, 0) Spore Mountain: 4 Lebewesen (nah 13)
-- (0, 120) Village: 3 Lebewesen (nah 25)
-- (60, -240) The Greatwood: 3 Lebewesen (nah 12)
-- (120, -180) Crater Lake: 4 Lebewesen (nah 14)
-- (120, -120) Crater Lake: 0 Lebewesen (nah 5)
-- (120, 120) Crater Lake: 0 Lebewesen (nah 14)
-- (180, 240) Windward Terraces: 2 Lebewesen (nah 18)
-- (180, 180) Windward Terraces: 2 Lebewesen (nah 20)
-- (180, 120) Crater Lake: 2 Lebewesen (nah 11)
-- (240, -120) Crater Lake: 30.6 Studs bis React
+- (-120, -120) Spore Mountain: 0 Lebewesen (nah 19), 6 bewegt (nah 70)
+- (-120, 0) Spore Mountain: 3 Lebewesen (nah 11)
+- (60, -180) The Greatwood: 4 Lebewesen (nah 27)
+- (60, -240) The Greatwood: 1 Lebewesen (nah 9)
+- (120, -120) Crater Lake: 3 Lebewesen (nah 15)
+- (120, 120) Crater Lake: 4 Lebewesen (nah 15)
+- (180, 240) Windward Terraces: 3 Lebewesen (nah 20)
 <!-- /liveliness -->

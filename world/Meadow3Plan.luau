@@ -276,24 +276,24 @@ Plan.CAVES = {
 	{ kind = "tunnel", points = { v3(190, -24, -208), v3(184, -24, -210), v3(140, -10, -222), v3(100, 5, -234), v3(91, 6, -236) }, width = 12, height = 11 },
 	{ kind = "shaft", x = 223, z = -200, radius = 5, from = -22, to = 70 },
 	-- Root Cellar under the great tree: from the lake cliff to the river gorge.
-	{ kind = "dome", x = 16, z = -66, floor = -26, rx = 22, ry = 17, rz = 18 },
+	{ kind = "dome", x = 16, z = -66, floor = -26, rx = 22, ry = 17, rz = 18, grow = 6 },
 	{ kind = "tunnel", points = { v3(136, -28, -40), v3(124, -26, -42), v3(112, -26, -44), v3(66, -26, -56), v3(30, -26, -64) }, width = 12, height = 11 },
 	{ kind = "tunnel", points = { v3(2, -26, -66), v3(-18, -26, -67), v3(-84, -19, -62), v3(-108, -9.4, -60) }, width = 12, height = 11 },
 	-- Glow Mushroom Cave below the forest: two doors in the ravine, a shaft into the Hollow Stump.
-	{ kind = "dome", x = -66, z = -248, floor = 3, rx = 25, ry = 21, rz = 20 },
+	{ kind = "dome", x = -66, z = -248, floor = 3, rx = 25, ry = 21, rz = 20, grow = 6 },
 	{ kind = "tunnel", points = { v3(-58, -2, -200), v3(-60, 0, -214), v3(-65, 3, -232) }, width = 12, height = 11 },
 	{ kind = "tunnel", points = { v3(-54, 3, -246), v3(-44, 3, -246), v3(-18, 1, -226), v3(-10, 0, -210) }, width = 11, height = 11 },
 	{ kind = "shaft", x = -70, z = -256, radius = 5, from = 5, to = 56 },
 	-- Spore Crystal Cave in the mushroom mountain: both doors open on the first turn of the path.
-	{ kind = "dome", x = -220, z = -18, floor = 16, rx = 28, ry = 34, rz = 27 },
+	{ kind = "dome", x = -220, z = -18, floor = 16, rx = 28, ry = 34, rz = 27, grow = 6 },
 	{ kind = "tunnel", points = { v3(-178, 15.4, 36), v3(-184, 16, 27), v3(-198, 16, 8), v3(-206, 16, -4) }, width = 13, height = 12 },
 	{ kind = "tunnel", points = { v3(-240, 17, -9), v3(-252, 22, -3), v3(-275, 30, 10) }, width = 13, height = 12 },
 	-- Resin Cellar below the terraces: from the maze to the river.
-	{ kind = "dome", x = 28, z = 216, floor = -7, rx = 18, ry = 17, rz = 14 },
+	{ kind = "dome", x = 28, z = 216, floor = -7, rx = 18, ry = 17, rz = 14, grow = 6 },
 	{ kind = "tunnel", points = { v3(86, -4, 210), v3(56, -6, 218), v3(38, -7, 217) }, width = 12, height = 11 },
 	{ kind = "tunnel", points = { v3(24, -7, 206), v3(16, -11, 186), v3(16, -16, 157) }, width = 12, height = 11 },
 	-- Blue Grotto below the lake, a second tunnel climbs to the south bay.
-	{ kind = "dome", x = 244, z = -20, floor = -49, rx = 17, ry = 15, rz = 14 },
+	{ kind = "dome", x = 244, z = -20, floor = -49, rx = 17, ry = 15, rz = 14, grow = 6 },
 	{ kind = "tunnel", points = { v3(218, -48, -50), v3(228, -48, -42), v3(238, -49, -28) }, width = 12, height = 11 },
 	{ kind = "tunnel", points = { v3(250, -49, -12), v3(256, -46, 0), v3(266, -28.5, 38) }, width = 11, height = 10 }, -- up to the south bay
 } :: { Kit.Cave }

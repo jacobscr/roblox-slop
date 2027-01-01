@@ -219,6 +219,108 @@ function Growth.faces(site: Site, parent: Instance): number
 			count += 1
 		end
 	end
+	return count + Growth.ledges(site, parent, taken)
+end
+
+-- A way that climbs round a mountain: the wall on its inner side gets a thin face of rock, the way stays as wide as it is.
+function Growth.winding(site: Site, parent: Instance, points: { Vector3 }, middle: Vector3, mouths: { { x: number, z: number, radius: number } }): number
+	local rng = Random.new(site.seed + 17)
+	local count = 0
+	local last: Vector3? = nil
+	for index = 1, #points - 1 do
+		local a, b = points[index], points[index + 1]
+		for step = 0, 1, 0.25 do
+			local at = a:Lerp(b, step)
+			local into = ((middle - at) * v3(1, 0, 1)).Unit
+			if last and ((at - last) * v3(1, 0, 1)).Magnitude < 15 then
+				continue
+			end
+			for storey = 0, 2 do -- between two turns the wall is up to fifty studs high
+				local lift = storey * 17
+				local function wall(height: number): RaycastResult?
+					return Workspace:Raycast(site.origin + at + v3(0, lift + height, 0), into * 30, params)
+				end
+				local low, high = wall(4), wall(11)
+				if not low or not high or low.Distance < 5 or not free(mouths, low.Position.X - site.origin.X, low.Position.Z - site.origin.Z, 6) then
+					break
+				end
+				local top = Workspace:Raycast(high.Position + into * 5 + v3(0, 16, 0), v3(0, -24, 0), params)
+				local tall = math.clamp((if top then top.Position.Y else high.Position.Y + 9) - site.origin.Y - at.Y - lift + 1.5, 10, 24)
+				local name = if rng:NextNumber() < 0.45 then "cliff_back" else "cliff_narrow"
+				local up = tall / (if name == "cliff_back" then 35.8 else 42.8)
+				local lean = math.clamp(math.atan((high.Distance - low.Distance) / 7), -0.1, 0.6)
+				local turn = CFrame.lookAt(Vector3.zero, -into) * CFrame.Angles(0, rng:NextNumber(-0.15, 0.15), 0) * CFrame.Angles(lean, 0, rng:NextNumber(-0.06, 0.06))
+				local base = low.Position - turn.UpVector * (4.5 / math.cos(lean))
+				local wide = if name == "cliff_back" then rng:NextNumber(0.5, 0.68) else rng:NextNumber(0.75, 1)
+				if Growth.put(parent, name, turn + base + turn.LookVector * (if storey > 0 then -1.2 elseif low.Distance > 7 then 0 else -0.8), v3(wide, up / math.cos(lean), if storey == 0 then 0.5 else 0.75), true) then
+					count += 1
+					last = at
+				end
+			end
+		end
+	end
+	for _, part in parent:GetChildren() do -- this side of the mountain lies in the shade, bare stone would look black beside the ground
+		if part:IsA("BasePart") then
+			local is = part.Color
+			part.Color = Color3.new(math.min(is.R * 1.28, 1), math.min(is.G * 1.28, 1), math.min(is.B * 1.28, 1))
+		end
+	end
+	return count
+end
+
+-- What the cliffs leave bare: a ledge of rock in the slope with something growing on it, in loose rows, small beside a way.
+local LEDGES = { { "slab_tilted", 0.95 }, { "boulder_medium", 1.15 }, { "outcrop_a", 0.9 }, { "boulder_medium", 0.9 } }
+local ON_LEDGE = { "bush_dry", "bush_cane", "tree_highland_young", "bush_dry", "bush_broad" }
+function Growth.ledges(site: Site, parent: Instance, taken: { Vector3 }): number
+	local rng = Random.new(site.seed + 13)
+	local count = 0
+	local stands: { Vector3 } = {}
+	for x = -site.half, site.half, 7 do
+		for z = -site.half, site.half, 7 do
+			local px, pz = x + rng:NextNumber(-3, 3), z + rng:NextNumber(-3, 3)
+			local h, outside = site.height(px, pz)
+			local gx, gz = site.height(px + 3, pz) - site.height(px - 3, pz), site.height(px, pz + 3) - site.height(px, pz - 3)
+			local slope = math.sqrt(gx * gx + gz * gz) / 6
+			if outside > 0 or slope < 0.8 or slope > 3 or site.water(px, pz, h) or (site.trod(px, pz)) < 3.4 or not free(site.keep, px, pz, 2) or not free(site.quiet, px, pz, 6) then
+				continue
+			end
+			local at = v3(px, h, pz)
+			local narrow = (site.trod(px, pz)) < 7.5
+			local clear = true
+			for _, other in taken do
+				if ((other - at) * v3(1, 0, 1)).Magnitude < 15 and math.abs(other.Y + 14 - h) < 24 then
+					clear = false
+					break
+				end
+			end
+			for _, other in stands do
+				if (other - at).Magnitude < (if narrow then 7.5 else 11) then
+					clear = false
+					break
+				end
+			end
+			local hit = clear and Workspace:Raycast(site.origin + at + v3(0, 12, 0), v3(0, -24, 0), params)
+			if not hit or hit.Normal.Y > 0.86 then
+				continue
+			end
+			table.insert(stands, at)
+			local out = ((hit.Normal * v3(1, 0, 1)) :: Vector3).Unit
+			local turn = CFrame.lookAt(Vector3.zero, out) * CFrame.Angles(rng:NextNumber(-0.15, 0.15), rng:NextNumber(-0.7, 0.7), rng:NextNumber(-0.12, 0.12))
+			local ledge = if narrow then { "boulder_small", 1.25 } else LEDGES[rng:NextInteger(1, #LEDGES)]
+			local size = ledge[2] * rng:NextNumber(0.8, 1.25)
+			if Growth.put(parent, ledge[1], turn + hit.Position - v3(0, 2.2 * size, 0) - out * 0.8, size, true) then
+				count += 1
+			end
+			for index = 1, rng:NextInteger(1, 2) do -- above it, where earth gathers
+				local side = v3(-out.Z, 0, out.X) * rng:NextNumber(-4, 4) - out * rng:NextNumber(1.5, 4) * (if narrow then 0.5 else 1)
+				local ground = Workspace:Raycast(hit.Position + side + v3(0, 14, 0), v3(0, -24, 0), params)
+				if ground then
+					local name = ON_LEDGE[if narrow then rng:NextInteger(1, 2) else rng:NextInteger(1, #ON_LEDGE)]
+					Growth.put(parent, name, CFrame.new(ground.Position - v3(0, 0.7, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), rng:NextNumber(0.7, 1.05), false)
+				end
+			end
+		end
+	end
 	return count
 end
 
