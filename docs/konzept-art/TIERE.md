@@ -134,7 +134,7 @@ Ein Sandwurm, von dem man immer nur das vordere Drittel sieht: ein gebogenes Roh
 
 - **Beim Fang:** Ein kleiner Hügel wandert durch den Sand und hält an. Dann schiebt sich der Schaufelkopf heraus und schaut in die falsche Richtung.
 - **Bewegung:** *Rohr in vier Gliedern:* Welle von vorn nach hinten, bei Neugier wächst es höher und biegt sich zu dir. *Halslappen:* Spreizen sich beim Auftauchen, liegen beim Graben flach an. *Kopf:* Kippt beim Abtauchen nach unten und stößt die Schaufel in den Sand.
-- **Maße (Breite × Höhe × Länge):** 1,2 × 1,8 × 1,3 Studs
+- **Maße (Breite × Höhe × Länge):** 1,5 × 1,8 × 1,2 Studs
 - **Farben:** `#C48C62` Haut · `#98603F` Ringe · `#E2BC92` Schaufel, Bauch · `#D4533A` Halslappen (Signal)
 
 ## Pebbo (`pebbo`), gewöhnlich
