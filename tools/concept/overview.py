@@ -49,16 +49,18 @@ for i, n in enumerate(ORDER):
     lo, hi = b.bounds()
     line.append((Drawing(b, yaw=90 if hi[2] - lo[2] > hi[0] - lo[0] else 0, scale=60, ss=3), I, hi - lo))
 gy = FULL - 92
-k = (W - 100 - 18 * (len(ORDER) + 1)) / (4.2 + sum(max(v[0], v[2]) for _, _, v in line))
+span = 4.2 + sum(max(v[0], v[2]) for _, _, v in line)
+k = min(60, (W - 100 - 18 * (len(ORDER) + 1)) / span)      # never so large that the player reaches the headline
+gap = (W - 100 - k * span) / (len(ORDER) + 1)
 o.append(text(50, TOP + ROWS * TH + 52, "Umriss im gleichen Maßstab, links der Spieler mit 5 Studs", 27, 700) + f'<path d="M40 {gy}H{W - 40}" stroke="#77776e" stroke-width="3"/>')
 x = 50 + 2.1 * k
 o.append(person(x, gy, k, "#a9a89d"))
-x += 2.1 * k + 18
+x += 2.1 * k + gap
 for d, I, v in line:
     ww = max(v[0], v[2]) * k
     q = k / 60 / 3
     o.append(f'<g transform="translate({x - 78 * q:.1f} {gy - (d.h - 78) * q - I.get("float", 0) * k:.1f}) scale({q:.5f})">{d.black()}</g>' + text(x + ww / 2, gy + 36, I["name"], 20, 600, "#44453f", "middle"))
-    x += ww + 18
+    x += ww + gap
 o.append("</svg>")
 f = os.path.join(OUT, FILE)
 open(f + ".svg", "w").write("".join(o))

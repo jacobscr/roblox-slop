@@ -13,7 +13,7 @@ INFO = dict(
             ("Turm auf dem Fuß", "Neigt sich in der Kurve und pendelt langsam nach."),
             ("Vier Fühler", "Strecken sich bei Neugier, bei Scheu zieht sich alles ein und ein Deckel schließt die Mündung.")],
     fit=(1, 2.3), sizes=[("Fuß mit Kopf", "foot"), ("Gehäuse", "shell"), ("Mündung", "lip"), ("Stielauge", "stalk1"), ("Tastfühler", "feel1")],
-    catch=dict(cover="kristall", text="Ein Kristall, der wandert. Erst glimmen seine Nähte auf, dann schieben sich zwei Stielaugen zwischen den Spitzen hervor.", yaw=34, pitch=8, size=1.02, sink=0.28, edge=0.34, gap=0.45, seed=6),
+    catch=dict(cover="kristall", text="Ein Kristall, der wandert. Erst glimmen seine Nähte auf, dann schieben sich zwei Stielaugen zwischen den Spitzen hervor.", yaw=34, pitch=8, size=0.78, sink=0.28, edge=0.34, gap=0.45, seed=6),
     hero=dict(yaw=38, pitch=9), headroom=330, floor=230)
 
 

@@ -4,7 +4,7 @@ from cold import *
 INFO = dict(
     name="Glaskrag", rarity="mythisch", kind="Schweber, Splitterwesen ohne Beine, nur beim Polarlicht", dark=True,
     air=("#1f5560", "#0f2230", "#05080f"), float=0.5, night=0.10,
-    labels=dict(ice="Schwarzes Eis", edge="Kanten", frost="Reif", glow="Licht im Kragen, Augen (Signal)"),
+    labels=dict(ice="Schwarzes Eis", edge="Kanten, Kopf", frost="Reif", glow="Licht im Kragen, Augen (Signal)"),
     profile=["Eine hohe, vorgebeugte Gestalt aus schwarzem Eis, innen hohl, ohne Beine, unten läuft sie in eine Spitze aus.",
              "Der schmale Kopf gleicht dem eines Reihers und steckt tief in einem Kragen aus neun langen Glasklingen, die sich nie berühren.",
              "Es hängt still in der Luft, dreht sich, ohne sich zu bewegen, und der Schnee unter ihm bleibt unberührt."],
@@ -172,7 +172,12 @@ def build(pose):
              [hp(0.045, 0.0, 0.58), hp(0.0, 0.05, 0.60), hp(-0.045, 0.0, 0.58), hp(0, -0.045, 0.56)],
              hp(0, -0.03, 0.96)]
     pts, tris = stack(rings)
-    a.add(facets(pts, tris, 13), glass(0.75, line=0.05), name="head", group="head", gloss=1.2)
+    def skull(P):                                  # paler than the body, so the head stands clear of the blades
+        r = rim(P)
+        out = P.full("edge")
+        P.pick(out, (P.tag > 0.62) & (r > 0.05), "ice")
+        return P.pick(out, r < 0.045, "frost")
+    a.add(facets(pts, tris, 13), skull, name="head", group="head", gloss=1.2)
     for j, (dy, dz, L) in enumerate(((0.30, -0.66, 0.50), (0.08, -0.80, 0.36))):      # crest: two thin splinters
         a.add(shard(hp(0, 0.10 - 0.08 * j, -0.20), hp(0.03 * (-1) ** j, dy, dz), 0.04, 0.035, hT @ V(1, 0, 0), seed=15 + j), glass(0.2), name="head", group=f"crest{j}")
     for s in (-1, 1):   # two slits of light, never blinking

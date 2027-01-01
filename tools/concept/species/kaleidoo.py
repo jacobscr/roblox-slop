@@ -13,7 +13,7 @@ INFO = dict(
             ("Schuppenfelder", "Klappen reihenweise um, die Welle wandert von der Brust zum Saum."),
             ("Fühler und Rüssel", "Fühler fächern zu dir, der Rüssel rollt sich aus und tastet.")],
     fit=(1, 3.5), sizes=[("Körper mit Kopf", "body"), ("Flügel, oben", "w0"), ("Flügel, Mitte", "w1"), ("Flügel, unten", "w2"), ("Fühler", "feel1"), ("Rüssel", "tongue")],
-    catch=dict(cover="kristall", text="Eine Schieferplatte an der Wand klappt auf. Dahinter dreht sich ein Muster aus Licht, und die ganze Höhle bekommt Farben.", yaw=14, pitch=2, size=0.92, sink=0.26, edge=0.38, gap=0.4, seed=14),
+    catch=dict(cover="kristall", text="Eine Schieferplatte an der Wand klappt auf. Dahinter dreht sich ein Muster aus Licht, und die ganze Höhle bekommt Farben.", yaw=14, pitch=2, size=0.77, sink=0.26, edge=0.38, gap=0.4, seed=14),
     hero=dict(yaw=20, pitch=2, eye=12), headroom=330, floor=200)
 
 

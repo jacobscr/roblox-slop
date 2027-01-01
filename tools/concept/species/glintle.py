@@ -12,7 +12,7 @@ INFO = dict(
             ("Schwanzspirale, zwei Windungen", "Staucht sich und schnellt hoch, oben und unten etwas versetzt."),
             ("Kopf am Hals", "Bleibt beim Federn fast still, der Körper arbeitet darunter.")],
     fit=(1, 1.7), sizes=[("Kopf ohne Auge", (0.86, 0.84, 0.80)), ("Auge", "eye"), ("Lidblatt", "lid0"), ("Spirale", "coil"), ("Nackenkamm", "crest")],
-    catch=dict(cover="kristall", text="Zwischen den Spitzen geht ein grünes Auge auf, schließt sich drehend und geht wieder auf.", yaw=24, pitch=4, size=1.0, sink=0.34, edge=0.36, gap=0.5, seed=8),
+    catch=dict(cover="kristall", text="Zwischen den Spitzen geht ein grünes Auge auf, schließt sich drehend und geht wieder auf.", yaw=24, pitch=4, size=0.92, sink=0.34, edge=0.36, gap=0.5, seed=8),
     hero=dict(yaw=34, pitch=8), headroom=420, floor=220)
 
 

@@ -12,7 +12,7 @@ INFO = dict(
             ("Arme: Schulter und Ellbogen", "Setzen die Knöchel auf und ziehen den Körper nach."),
             ("Lamellenbart", "Schwingt beim Gehen nach, zittert bei Warnung.")],
     fit=(1, 1.9), sizes=[("Rumpf mit Beinen", "body"), ("Großer Hut", "cap"), ("Kleiner Hut", "small"), ("Arm mit Hand", "arm1"), ("Bartlamelle", "beard")],
-    catch=dict(cover="pilz", text="Ein Pilz zu viel im Pilzhain. Eine Hand schiebt den Hut hoch, und darunter schaut jemand heraus.", yaw=26, pitch=3, size=1.0, sink=0.34, edge=0.38, gap=0.5),
+    catch=dict(cover="pilz", text="Ein Pilz zu viel im Pilzhain. Eine Hand schiebt den Hut hoch, und darunter schaut jemand heraus.", yaw=26, pitch=3, size=0.92, sink=0.34, edge=0.38, gap=0.5),
     hero=dict(yaw=32, pitch=4), headroom=430, floor=230)
 
 

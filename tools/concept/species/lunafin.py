@@ -13,7 +13,7 @@ INFO = dict(
             ("Körper", "Nur eine flache Welle, der Kopf bleibt fast still."),
             ("Zwei Fadenflossen", "Tasten einzeln voraus, legen sich bei Scheu an den Bauch.")],
     fit=(1, 2.7), sizes=[("Körper", "body"), ("Sichel", "moon"), ("Fadenflosse", "thread1"), ("Brustflosse", "pec1"), ("Auge", "eye1")],
-    catch=dict(cover="eisloch", text="Aus dem schwarzen Wasser steigt eine helle Sichel. Dann dreht sie sich, und davor schwimmt ein Fisch.", yaw=62, pitch=4, size=1.05, sink=0.30, edge=0.44),
+    catch=dict(cover="eisloch", text="Aus dem schwarzen Wasser steigt eine helle Sichel. Dann dreht sie sich, und davor schwimmt ein Fisch.", yaw=62, pitch=4, size=0.79, sink=0.32, edge=0.40),
     hero=dict(yaw=50, pitch=8, eye=11), headroom=400, floor=230)
 
 

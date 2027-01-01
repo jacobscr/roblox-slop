@@ -12,7 +12,7 @@ INFO = dict(
             ("Sprungbein: Hüfte und Knie", "Zusammengefaltet im Sitzen, beim Sprung in einem Zug gestreckt."),
             ("Fühler", "Tasten einzeln, zucken bei Warnung steil nach oben.")],
     fit=(1, 1.8), sizes=[("Rumpf mit Kopf", "body"), ("Prisma", "prism"), ("Sprungbein", "jump1"), ("Laufbein", "walk11"), ("Fühler", "feel1")],
-    catch=dict(cover="kristall", text="Ein Lichtfleck läuft über die Wand. Zwischen den Kristallen steht einer, der sich putzt.", yaw=38, pitch=8, size=1.0, sink=0.36, edge=0.36, gap=0.5),
+    catch=dict(cover="kristall", text="Ein Lichtfleck läuft über die Wand. Zwischen den Kristallen steht einer, der sich putzt.", yaw=38, pitch=8, size=0.88, sink=0.36, edge=0.36, gap=0.5),
     hero=dict(yaw=46, pitch=12), headroom=420, floor=230)
 
 

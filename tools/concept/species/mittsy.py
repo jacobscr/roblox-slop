@@ -12,7 +12,7 @@ INFO = dict(
             ("Hals und Kopf", "Ruckt bei jedem Schritt vor und zurück, der Schnabel zupft und flicht."),
             ("Bein an der Hüfte", "Fester, kurzer Schritt, der Fuß setzt mit gespreizten Zehen auf.")],
     fit=(1, 1.8), sizes=[("Rumpf", "body"), ("Kragen, angelegt", "ruff"), ("Hals mit Kopf", "neck"), ("Schnabel", "beak"), ("Bein mit Fuß", "leg1"), ("Schwanzfedern", (0.50, 0.30, 0.45))],
-    catch=dict(cover="schnee", text="Zwischen den jungen Fichten leuchtet etwas Rotes. Darüber ruckt ein schmaler Kopf mit einem Zweig im Schnabel.", yaw=32, pitch=5, size=1.0, sink=0.40, edge=0.40, at=0.5),
+    catch=dict(cover="schnee", text="Zwischen den jungen Fichten leuchtet etwas Rotes. Darüber ruckt ein schmaler Kopf mit einem Zweig im Schnabel.", yaw=32, pitch=5, size=0.88, sink=0.38, edge=0.40, at=0.5),
     hero=dict(yaw=38, pitch=8), headroom=380, floor=215)
 
 
@@ -70,6 +70,7 @@ def build(pose):
     if hero:       # a found twig in the beak
         q = bk[3] + F @ V(0, 0.0, 0.0)
         tw = [q + F @ V(-0.26, 0.05, 0.02), q + F @ V(-0.08, 0.0, 0.0), q + F @ V(0.12, -0.02, 0.01), q + F @ V(0.30, 0.06, -0.04)]
+        tw = [tw[0] + V(0, 0.10, 0), tw[1] + V(0, 0.07, 0)] + [tw[2]] + [q - V(0, 0.05 * (j + 1), 0) for j, q in enumerate(tw[3:])]      # lies at a slant: a sagging twig reads as a smile
         a.add(loft(tw, [0.014, 0.017, 0.016, 0.010], n=16, m=6), "plum", group="twig")
         a.add(loft([tw[2], tw[2] + F @ V(0.08, 0.09, 0.0), tw[2] + F @ V(0.11, 0.17, 0.02)], [0.012, 0.010, 0.004], n=6, m=6), "plum", group="twig")
 

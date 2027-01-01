@@ -247,9 +247,11 @@ def scene(mod, a, x, y, w, h, ss=3):
     v = dict(yaw=C.get("yaw", 30), pitch=C.get("pitch", 6), eye=14)
     lo, hi = a.bounds()
     size = h * 0.88 * C.get("size", 1.0) / (hi[1] - lo[1])
-    d = Drawing(a, **v, scale=size, ss=ss, night=0.35 if dark else 0.0, rim=1.0 if dark else 0.0)
+    d = Drawing(a, **v, scale=size, ss=ss, night=C.get("night", 0.22) if dark else 0.0, rim=1.0 if dark else 0.0)
     ty = line - (d.h / ss) * (1 - C.get("sink", 0.45)) + 26
     body = f'<g transform="translate({cx - d.w / ss / 2 + C.get("dx", 0):.1f} {ty:.1f}) scale({1 / ss:.5f})">{d.svg("peek")}</g>'
+    if dark:        # a soft pool of light behind the animal, so a dark body keeps its outline
+        o.append(f'<defs><radialGradient id="pool"><stop stop-color="#9CC7D2" stop-opacity=".62"/><stop offset=".55" stop-color="#8fb7c4" stop-opacity=".30"/><stop offset="1" stop-color="#8fb7c4" stop-opacity="0"/></radialGradient></defs><ellipse cx="{cx + C.get("dx", 0):.0f}" cy="{line - h * .18:.0f}" rx="{w * .36:.0f}" ry="{h * .50:.0f}" fill="url(#pool)"/>')
     if kind == "eisloch":
         o.append(f'<g clip-path="url(#water)">{body}</g>')
         wl = line + 10

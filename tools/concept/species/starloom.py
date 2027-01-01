@@ -13,12 +13,12 @@ INFO = dict(
             ("Zwei Taster vorn", "Arbeiten wie Hände und spannen einen Faden, den sie dir zeigen."),
             ("Netzsegel", "Spannt sich beim Weben, fällt bei Scheu zusammen, das Licht geht aus.")],
     fit=(1, 2.8), sizes=[("Körper mit Kopf", "body"), ("Bein, ganz", "leg12"), ("Netzsegel", "net"), ("Taster", "palp1"), ("Tastpolster", (0.26, 0.16, 0.28))],
-    catch=dict(cover="pilz", text="Über den schlafenden Pilzen hängt auf einmal ein Netz aus Licht. Zwei kleine Hände ziehen den Faden nach.", yaw=12, pitch=4, size=0.90, sink=0.30, edge=0.36, gap=0.45, seed=12),
-    hero=dict(yaw=13, pitch=5), headroom=330, floor=330)
+    catch=dict(cover="pilz", text="Über den schlafenden Pilzen hängt auf einmal ein Netz aus Licht. Zwei kleine Hände ziehen den Faden nach.", yaw=12, pitch=4, size=0.70, sink=0.30, edge=0.36, gap=0.45, seed=12),
+    hero=dict(yaw=22, pitch=6), headroom=330, floor=330)
 
 
 def build(pose):
-    a = Animal(dict(body="#20264D", ring="#46558F", pad="#8F99C4"), glow="#FFEFAE")
+    a = Animal(dict(body="#2B3468", ring="#5364A6", pad="#9DA8D2"), glow="#FFEFAE")
     a.hot, a.cast = 0.5, "#E9C979"
     hero = pose == "hero"
     w = 1.0 if hero else 0.0
@@ -108,8 +108,8 @@ def build(pose):
     # Two short feelers that work like hands, with a thread between them.
     tips = []
     for s in (-1, 1):
-        up = 0.24 * w
-        q = [V(s * 0.12, 1.28, 0.58), V(s * 0.40, 1.08 + up * 0.5, 0.80), V(s * 0.31, 0.96 + up, 1.06)]
+        out = V(-0.46 * w, -0.10 * w, 0)            # held up to one side, clear of the eyes
+        q = [V(s * 0.12, 1.28, 0.58), V(s * 0.40, 1.08, 0.80) + out * 0.7, V(s * 0.31, 0.96, 1.06) + out]
         g = Blob(0.03).chain(q, [0.072, 0.056, 0.050])
         for j in range(3):
             e = q[2] + V(s * (0.02 + 0.05 * (j - 1)), 0.055 * (j - 0.5), 0.13 - 0.02 * abs(j - 1))

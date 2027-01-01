@@ -88,3 +88,7 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Hochladen mit Texturlage und Knochen nur über `tools/heroes.py`: ein zweiter Aufbau in `upload_models.py` hat beide verloren (drei Modelle doppelt hochgeladen).
 - Lider, die nur zur Hälfte zugehen: Blinzeln im Bild prüfen, von vorn, seitlich und unten.
 - Werkzeug in der Hand sieht beim Laufen unnatürlich aus, Handbewegung anatomisch falsch (Jacob, 01.01.2027, 18:48): jedes Werkzeug an der Figur beim Stehen, Gehen, Rennen, Springen und Fangen ansehen. Beim Laufen ruhige Tragehaltung nah am Körper, Heben nur beim Locken und Fangen, Handgelenk nie verdreht.
+- Ungewolltes Lächeln (beim Zeichnen von Starloom, Mittsy, Glintle, 01.01.2027): Ein durchhängender Faden, Zweig oder eine Falte unter den Augen liest sich als Mund. Schräg legen, straff ziehen oder zur Seite nehmen.
+- Harte Platte am Kopf wirkt wie Helm oder Mütze (Plungo beim Zeichnen, 01.01.2027): Platte flach auf den Schädel legen, kein überstehender Rand, und eine Hautwulst über den Rand wachsen lassen.
+- Heller Ring mit kleiner Pupille wirkt wie ein Kulleraugen-Aufkleber (Chimbo, Lunafin, 01.01.2027): dunkler Ring, große Pupille, ein kleiner Lichtpunkt.
+- Dunkles Tier vor dunkler Deckung verschwindet (Flapsi, Starloom, 01.01.2027): helleren Schein hinter das Tier setzen oder den Kopf heller färben als den Körper (Glaskrag).

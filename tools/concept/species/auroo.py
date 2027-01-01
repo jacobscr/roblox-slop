@@ -13,7 +13,7 @@ INFO = dict(
             ("Hals und Kopf", "Hoch beim Traben, senkt sich auf deine Höhe, wenn er dich prüft."),
             ("Kehlsack", "Füllt sich beim Heulen und leuchtet im Takt des Tons.")],
     fit=(1, 2.7), sizes=[("Rumpf mit Hals", "body"), ("Kopf", (0.36, 0.42, 0.80)), ("Kehlsack", (0.30, 0.42, 0.30)), ("Schleierband", "veil1"), ("Vorderbein", "fl1"), ("Hinterbein", "hl1"), ("Pfote", (0.26, 0.12, 0.32))],
-    catch=dict(cover="schnee", text="Über der Wehe weht ein grünes Band, obwohl kein Wind geht. Davor hebt sich ein schmaler, dunkler Kopf.", yaw=34, pitch=4, size=1.05, sink=0.34, edge=0.34, gap=0.4, seed=7),
+    catch=dict(cover="schnee", text="Über der Wehe weht ein grünes Band, obwohl kein Wind geht. Davor hebt sich ein schmaler, dunkler Kopf.", yaw=34, pitch=4, size=0.84, sink=0.30, edge=0.34, gap=0.4, seed=7),
     hero=dict(yaw=52, pitch=3), headroom=330, floor=210)
 
 
@@ -61,7 +61,7 @@ def build(pose):
     a.add(body, coat, name="body", rough=0.12, grain=(12, 5, 12))
     for s in (-1, 1):
         R = Rh @ look((s * 0.72, 0.14, 0.66)) @ rot((0, 0, 1), -s * 20)
-        a.add(ball(h(s * 0.112, 0.048, 0.150), 0.050, R, n=26), eye_slit("glow", 0.15))
+        a.add(ball(h(s * 0.112, 0.048, 0.150), 0.040, R, n=26), eye_ring("glow", 0.62, 0.25))
         # Tall ears with a notch in the left one.
         d = Rh @ unit(V(s * 0.40, 1, -0.30 - 0.15 * (s < 0)))
         f = Rh @ unit(V(s * 0.45, 0.15, 1))

@@ -31,6 +31,10 @@ def build(pose):
     b.ell(HC, (0.50, 0.47, 0.50), k=0.10)
     b.cone(HC + V(0, -0.12, 0.30), 0.30, HC + V(0, -0.17, 0.56), 0.19, k=0.08)          # short blunt muzzle
     b.ell(HC + V(0.17, -0.22, 0.52), (0.14, 0.11, 0.12), k=0.04, both=True)             # whisker pads
+    roll = [(0, 0.17, 0.47), (0.22, 0.13, 0.46), (0.45, 0.12, 0.20), (0.47, 0.15, -0.14), (0.28, 0.17, -0.46), (0, 0.20, -0.48)]      # a roll of skin grows over the rim of the plate
+    roll = [HC + unit(V(*p) / V(0.50, 0.47, 0.50)) * V(0.50, 0.47, 0.50) * 1.01 for p in roll]
+    for s in (-1, 1):
+        b.chain([p * V(s, 1, 1) for p in roll], [0.075, 0.07, 0.075, 0.08, 0.075, 0.07], k=0.04)
     b.bump = lambda p: -0.018 * np.exp(-((p[..., 2] - 0.50) / 0.03) ** 2) * (p[..., 1] > 0.8) - 0.014 * np.exp(-((p[..., 2] - 0.38) / 0.03) ** 2) * (p[..., 1] > 0.9)   # neck folds
     body = b.mesh(0.03)
 
@@ -55,19 +59,17 @@ def build(pose):
     a.add(put(body), coat, name="body", rough=0.05, grain=(5, 5, 3), gloss=0.7)
 
     # Helmet plate: thick horn over brow and crown, cut in hard flat faces. Its rim overhangs the eyes. A keel, scratches, one notch.
-    under = Blob(0.03).ell(HC + V(0, 0.05, 0.0), (0.535, 0.50, 0.55))
-    under.ell(HC - unit(V(0, 1, 0.5)) * 2.93, (3.0, 3.0, 3.0), cut=True, k=0.02)
-    under.lo, under.hi = HC - 0.7, HC + 0.7
-    a.add(put(under.mesh(0.03)), "fin", group="under")
-    half = [(0, 0.24, 0.64), (0, 0.66, 0.22), (0, 0.70, -0.26), (0, 0.50, -0.72),                 # 0-3 keel
-            (0.30, 0.42, 0.46), (0.47, 0.47, 0.00), (0.40, 0.50, -0.48),                            # 4-6 shoulder of the plate
-            (0.33, 0.05, 0.60), (0.63, -0.01, 0.24), (0.68, 0.13, -0.26), (0.44, 0.28, -0.72),      # 7-10 rim
-            (0.27, -0.01, 0.55), (0.55, -0.08, 0.22), (0.60, 0.05, -0.26), (0.38, 0.20, -0.66)]     # 11-14 underside of the rim
+    sk = V(0.50, 0.47, 0.50)                                          # the skull: every point of the plate is a direction and a height above it
+    on = lambda x, y, z, k: unit(V(x, y, z) / sk) * sk * k
+    half = [on(0, 0.30, 0.44, 1.10), on(0, 0.50, 0.24, 1.25), on(0, 0.56, -0.14, 1.25), on(0, 0.40, -0.46, 1.10),      # 0-3 keel
+            on(0.24, 0.40, 0.34, 1.13), on(0.34, 0.42, 0.04, 1.17), on(0.27, 0.42, -0.30, 1.13),                         # 4-6 shoulder of the plate
+            on(0.22, 0.19, 0.46, 1.05), on(0.45, 0.19, 0.20, 1.06), on(0.47, 0.22, -0.14, 1.06), on(0.28, 0.24, -0.46, 1.05),   # 7-10 rim
+            on(0.22, 0.13, 0.46, 0.94), on(0.45, 0.13, 0.20, 0.94), on(0.47, 0.16, -0.14, 0.94), on(0.28, 0.18, -0.46, 0.94)]  # 11-14 inside the skin
     tri = [(0, 4, 1), (1, 4, 5), (1, 5, 2), (2, 5, 6), (2, 6, 3), (0, 7, 4), (7, 8, 4), (4, 8, 5), (8, 9, 5), (5, 9, 6), (9, 10, 6), (6, 10, 3),
            (7, 11, 8), (11, 12, 8), (8, 12, 9), (12, 13, 9), (9, 13, 10), (13, 14, 10), (0, 11, 7)]
     pts = [HC + V(*p) for p in half] + [HC + V(-p[0], p[1], p[2]) for p in half]
-    pts[15 + 8] = HC + V(-0.50, 0.10, 0.20)                                                      # the notch: a piece of the left rim is gone
-    pts[15 + 12] = HC + V(-0.46, 0.03, 0.18)
+    pts[15 + 8] = HC + on(-0.40, 0.33, 0.20, 1.08)                                                      # the notch: a piece of the left rim is gone
+    pts[15 + 12] = HC + on(-0.40, 0.28, 0.20, 0.94)
     tris = tri + [(i + 15, k + 15, j + 15) for i, j, k in tri]
 
     def plate(P):

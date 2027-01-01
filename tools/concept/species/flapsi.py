@@ -12,7 +12,7 @@ INFO = dict(
             ("Flügel am Ring", "Kippen einzeln, bei Scheu falten sie sich zu einer Knospe um den Körper."),
             ("Nasenblatt und Ohren", "Zittern beim Orten, drehen sich bei Warnung steil nach vorn.")],
     fit=(1, 2.1), sizes=[("Körper mit Kopf", "body"), ("Halsring", "ring"), ("Flügel", "wing0"), ("Nasenblatt", "leaf"), ("Ohr", "ear1"), ("Greiffuß", "foot1")],
-    catch=dict(cover="pilz", text="Etwas trudelt zwischen die Pilze und hält sich fest. Über den Hüten drehen sich noch langsam drei Flügel aus.", yaw=22, pitch=12, size=1.12, sink=0.24, edge=0.34, gap=0.5, seed=4),
+    catch=dict(cover="pilz", text="Etwas trudelt zwischen die Pilze und hält sich fest. Über den Hüten drehen sich noch langsam drei Flügel aus.", yaw=22, pitch=12, size=0.76, sink=0.24, edge=0.34, gap=0.5, seed=4),
     hero=dict(yaw=24, pitch=14), headroom=330, floor=170)
 
 

@@ -12,8 +12,8 @@ INFO = dict(
             ("Hals und Kopf", "Liegt beim Gleiten flach nach vorn, hebt sich danach und schaut über die Schulter zurück."),
             ("Schwanz", "Drückt zum Bremsen flach in den Schnee und schlägt die Drehung am Ende.")],
     fit=(1, 2.1), sizes=[("Rumpf mit Hals", "body"), ("Kopf", (0.52, 0.42, 0.75)), ("Kufe", "run1"), ("Schwanz", "tail"), ("Bein mit Pfote", (0.22, 0.30, 0.45))],
-    catch=dict(cover="schnee", text="Eine frische Spur endet an der Wehe. Dahinter hebt sich ein Kopf mit dunkler Maske, daneben stehen zwei hochgebogene Kufen.", yaw=28, pitch=5, size=1.25, sink=0.52, edge=0.40, at=0.5),
-    hero=dict(yaw=36, pitch=12), headroom=470, floor=250)
+    catch=dict(cover="schnee", text="Eine frische Spur endet an der Wehe. Dahinter hebt sich ein Kopf mit dunkler Maske, daneben stehen zwei hochgebogene Kufen.", yaw=28, pitch=5, size=0.95, sink=0.52, edge=0.40, at=0.5),
+    hero=dict(yaw=62, pitch=14), headroom=470, floor=250)
 
 
 def build(pose):
