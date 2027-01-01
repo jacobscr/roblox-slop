@@ -20,7 +20,7 @@ from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
 REPLACED = 58  # uploaded, but a newer version is in use: count them too
-LIMIT = 760  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
+LIMIT = 820  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
 local good, answer = pcall(function()

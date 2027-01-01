@@ -172,7 +172,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 726** (668 in Gebrauch, 58 ersetzt)
+**Zähler: 798** (740 in Gebrauch, 58 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -181,6 +181,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | air_lift_metal | 133859865373734 |
 | air_lift_rock | 71948218947463 |
 | air_lift_timber | 137049057424092 |
+| arrival_board_glow | 107051959698588 |
+| arrival_board_metal | 117341538429366 |
+| arrival_board_wood | 84038181458502 |
 | bench_log_leaves | 74341438342121 |
 | bench_log_metal | 78435093651237 |
 | bench_log_stone | 96248402717935 |
@@ -200,6 +203,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | boat_fabric | 134424644322676 |
 | boat_glow | 85896778025364 |
 | boat_metal | 130529626139736 |
+| boat_repair_metal | 89119580398199 |
+| boat_repair_wood | 72741650897427 |
 | boat_wood | 102636127714825 |
 | boulder_medium | 137551381665269 |
 | boulder_small | 70967802669013 |
@@ -264,6 +269,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cave_glow_sinter | 139807963114171 |
 | cave_glow_stone | 125068079535629 |
 | cave_glow_water | 123129933765219 |
+| cave_kit_glow | 73504189685995 |
+| cave_kit_metal | 84186314082210 |
+| cave_kit_wood | 133999837658426 |
 | cave_mole_floor | 89571867203992 |
 | cave_mole_metal | 89000433847541 |
 | cave_mole_stone | 120122718667055 |
@@ -291,6 +299,12 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cloud_bank_b | 83003099514910 |
 | cloud_far | 83407028775505 |
 | cloud_sea | 72571422973455 |
+| cook_place_glow | 122240551322875 |
+| cook_place_stone | 106708262220744 |
+| cook_place_wood | 71623488286560 |
+| core_drill_metal | 106778415476746 |
+| core_drill_stone | 101980701607994 |
+| core_drill_wood | 85081556368600 |
 | crate_case_metal | 75665866929472 |
 | crate_frame_fabric | 121708610353347 |
 | crate_frame_metal | 112681271252849 |
@@ -454,10 +468,26 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | kiosk_glow | 129470094033854 |
 | kiosk_metal | 126534315755711 |
 | kiosk_timber | 109052440107271 |
+| kite_winch_fabric | 98076834567857 |
+| kite_winch_metal | 136294061717920 |
+| lake_platform_glow | 130978091459466 |
+| lake_platform_metal | 125288713645122 |
+| lake_platform_wood | 132617830711117 |
+| lamp_hook_glow | 136344960520156 |
+| lamp_hook_stone | 80195171447566 |
+| lamp_hook_wood | 139920114234819 |
+| lamp_stone_glow | 74905266546855 |
+| lamp_stone_stone | 135219158292096 |
+| landing_deck_glow | 134261381533680 |
+| landing_deck_metal | 100771457552834 |
+| landing_deck_pulse | 120932938540854 |
+| landing_deck_stone | 103180694340901 |
 | landing_field_far | 137085075082916 |
 | landing_field_glow | 73708720951125 |
 | landing_field_metal | 74839945749337 |
 | landing_field_stone | 71729115611322 |
+| laundry_line_fabric | 71729443535281 |
+| laundry_line_wood | 89667383925909 |
 | leaning_giant_far | 77578708938662 |
 | leaning_giant_leaves | 103987649093830 |
 | leaning_giant_timber | 128991065708993 |
@@ -508,6 +538,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | market_stall_b_far | 122900209676062 |
 | market_stall_b_glow | 83271217616752 |
 | market_stall_b_metal | 94548963424630 |
+| market_store_fabric | 132253535133755 |
+| market_store_stone | 82327841196297 |
+| market_store_wood | 91703593889175 |
 | mast_fabric | 75752904345362 |
 | mast_glow | 78154341543690 |
 | mast_metal | 140547834442567 |
@@ -542,6 +575,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | mycel_tall_c_water | 101417162698700 |
 | mycel_wall_cap | 81390920319199 |
 | mycel_wall_glow | 125626963252759 |
+| nest_boxes_fabric | 99923157358340 |
+| nest_boxes_metal | 121721836148249 |
+| nest_boxes_wood | 91678724297834 |
 | net_rack_fabric | 85865782605095 |
 | net_rack_stone | 93284574452632 |
 | net_rack_wood | 110122727872275 |
@@ -556,6 +592,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | outcrop_a_far_rock | 90810703762159 |
 | outcrop_b | 99746110744073 |
 | outcrop_b_far_rock | 127820644712680 |
+| paint_place_fabric | 101152003631040 |
+| paint_place_metal | 82274313627611 |
+| paint_place_wood | 85112151881275 |
 | pearlo_glow_skin | 80150147777895 |
 | pearlo_skin | 83326886212714 |
 | pinwheel_tower_fabric | 92782013297847 |
@@ -574,6 +613,18 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | pod_house_leaves | 98954473629190 |
 | pod_house_stone | 102071190076478 |
 | pod_house_timber | 139031290628917 |
+| pond_lab_fabric | 74704675064016 |
+| pond_lab_metal | 129693470422623 |
+| pond_lab_wood | 76396399994243 |
+| port_freight_fabric | 129488134706823 |
+| port_freight_metal | 107931584675663 |
+| port_freight_wood | 138698230824080 |
+| port_tap_glow | 107560345139643 |
+| port_tap_metal | 84068486253392 |
+| port_tap_sock | 106500019189030 |
+| port_workshop_fabric | 132001332107906 |
+| port_workshop_glow | 103998825726084 |
+| port_workshop_metal | 88163693003647 |
 | power_pole_metal | 135410707227691 |
 | power_pole_stone | 118169785985419 |
 | power_pole_wood | 103647462125787 |
@@ -582,6 +633,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | reed_boat_metal | 131395610708337 |
 | reed_boat_wood | 138691946501937 |
 | reeds_leaves | 128876561450653 |
+| rest_tarp_fabric | 102700762627551 |
+| rest_tarp_metal | 83421393919728 |
+| rest_tarp_stone | 114670873601300 |
 | rim_rocks_a_rock | 92060847243478 |
 | rim_rocks_b_rock | 101307128199382 |
 | ring_fallen_flesh | 79383174167541 |
@@ -616,6 +670,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | rope_bridge_wood | 133247111316414 |
 | rope_fence_fabric | 121351690895697 |
 | rope_fence_metal | 130603364568834 |
+| rope_workshop_fabric | 122969720469121 |
+| rope_workshop_metal | 113934045190294 |
+| rope_workshop_wood | 136904672579319 |
 | rubble_cluster | 80047049046467 |
 | sample_rack_glow | 108415163525244 |
 | sample_rack_metal | 71435096068980 |
@@ -757,6 +814,10 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | spore_ring_glow | 75882577659605 |
 | spore_ring_metal | 124992451327375 |
 | spore_ring_stone | 99151787052947 |
+| spot_counter_glow | 81912590944381 |
+| spot_counter_metal | 83476823451793 |
+| spyglass_metal | 132784169294121 |
+| spyglass_stone | 120887237771693 |
 | star_shard_glow | 102568341198248 |
 | star_shard_stone | 130425511604111 |
 | steam_launcher_glow | 138187638411215 |
@@ -776,6 +837,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | survey_balloon_glow | 135635542141173 |
 | survey_balloon_metal | 76317675780220 |
 | survey_balloon_wood | 110773798298625 |
+| tower_power_glow | 97888602448551 |
+| tower_power_metal | 101200035290295 |
+| tower_power_wood | 82701864668737 |
 | track_cart_fabric | 78013341379354 |
 | track_cart_glow | 124968102283067 |
 | track_cart_leaves | 123263028244640 |
@@ -821,7 +885,13 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | tree_rust_young_far_wood | 103744747240146 |
 | tree_rust_young_leaves | 108961246440835 |
 | tree_rust_young_wood | 86032733575229 |
+| trial_beds_leaves | 114290694978627 |
+| trial_beds_stone | 95701385138117 |
+| trial_beds_wood | 140421477579275 |
 | tuftle_skin | 84266972441296 |
+| village_pump_metal | 117982564045606 |
+| village_pump_stone | 96643106315982 |
+| village_pump_wood | 98040986924576 |
 | wadlo_skin | 102967471936732 |
 | water_core | 135127148285853 |
 | water_foam | 93524240191867 |
@@ -833,6 +903,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | ways_nw | 76648276150856 |
 | ways_se | 136199970690304 |
 | ways_sw | 138684466355627 |
+| weather_kite_fabric | 140370071879071 |
+| weather_kite_metal | 99591844716696 |
 | wind_gauge_fabric | 110337038620774 |
 | wind_gauge_glow | 83340550139097 |
 | wind_gauge_metal | 116855884305588 |

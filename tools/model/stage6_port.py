@@ -348,6 +348,25 @@ def landing_deck():
     frame += [box((10.98, -5.6, -0.72), (0.34, 1.1, 0.8), mix(C["olive"], DARK, 0.35), bevel=0.05), box((11.17, -5.6, -0.72), (0.05, 0.5, 0.3), PAINT, bevel=0)]
     frame.append(k.tube([(11.0, -6.2, -0.72, 0.07), (11.05, -9, -0.78, 0.07), (11.05, -15, -0.72, 0.07), (11.05, -20.8, -0.76, 0.07)], C["rubber"], sides=4, steps=2))
     frame.append(k.tube([(11.05, -5.3, -1.1, 0.09), (11.25, -5.1, -1.6, 0.09), (12.1, -5.0, -1.95, 0.09), (13.0, -5.0, -2.5, 0.09)], C["rubber"], sides=4, steps=2))
+    # railing over the drop, a mast with a lamp at both ends of it
+    rx = -HX + 0.15
+    for i in range(9):
+        y = -HY + 0.35 + i * (2 * HY - 0.7) / 8
+        end = i in (0, 8)
+        c = mix(PAINT, C["rust"], 0.2) if end else STEEL
+        frame.append(box((rx, y, 0.42), (0.5, 0.5, 0.18), DARK, bevel=0))
+        frame.append(rod((rx, y, 0.3), (rx, y, 5.9 if end else 3.15), 0.15 if end else 0.11, c, 7 if end else 5))
+        if end:
+            s = 1 if i else -1
+            tip = V((rx + 1.15, y, 6.25))
+            frame.append(rod((rx, y, 5.8), (rx + 0.35, y, 6.22), 0.11, c, 6))
+            frame.append(rod((rx + 0.35, y, 6.22), tip, 0.11, c, 6))
+            frame.append(put(lathe([(0.0, 0.12), (0.2, 0.1), (0.48, -0.16), (0.48, -0.24), (0.3, -0.24)], DARK, 9, [DARK, worn(DARK), worn(DARK), DARK, DARK]), tip))
+            glow += mat(GLOW, put(lathe([(0.3, -0.2), (0.27, -0.46), (0, -0.52)], C["lamp"], 8), tip))
+    for h, r in ((3.1, 0.13), (1.75, 0.08)):
+        for i in range(4):  # four lengths, pushed into each other at the posts
+            a_, b_ = (-HY + 0.35 + (i + f) * (2 * HY - 0.7) / 4 for f in (0, 1))
+            frame.append(rod((rx, a_, h), (rx, b_, h), r, PAINT if h > 3 and i in (0, 3) else tint(mix(CREAM, STEEL, 0.4), rng, 0.08), 6))
     recolor(top, soot(STANDS, 5.2, (200, 2.6), seed=4))
     dust([ob for ob in flat(top) if max(v.co.x for v in ob.data.vertices) > 11.2], -2.1, -0.4, amount=0.5)
     dust(frame, -6.0, -1.6, amount=0.3)
@@ -359,9 +378,9 @@ def landing_deck():
 def facts_deck():
     x0, x1, low, half = RAMP
     anchors = {"stand_1": sp((*STANDS[0], 0), (1, 0)), "stand_2": sp((*STANDS[1], 0), (1, 0)), "ramp_top": sp((HX, 0, 0), (1, 0)), "ramp_foot": sp((x1, 0, low), (1, 0)),
-               "lamp_1": sp((x1 - 0.4, -4.35, 1.25)), "lamp_2": sp((x1 - 0.4, 4.35, 1.25)), "pulse_1": sp((*STANDS[0], 0.1)), "pulse_2": sp((*STANDS[1], 0.1))}
+               "lamp_1": sp((x1 - 0.4, -4.35, 1.25)), "lamp_2": sp((x1 - 0.4, 4.35, 1.25)), "lamp_3": sp((-HX + 1.3, -HY + 0.35, 5.6)), "lamp_4": sp((-HX + 1.3, HY - 0.35, 5.6)), "pulse_1": sp((*STANDS[0], 0.1)), "pulse_2": sp((*STANDS[1], 0.1))}
     boxes = [solid((0, 0, -0.6), (22, 46, 1.2), walk=True), t.ramp_box((x0 - 0.15, 0, 0.03), (x1 + 0.35, 0, low - 0.06), 7.0, 0.8)]
-    boxes += [solid((-HX + 0.15, 0, 0.1), (0.3, 46, 0.5))] + [solid((0, s * (HY - 0.15), 0.1), (22, 0.3, 0.5)) for s in (-1, 1)] + [solid((HX - 0.15, s * (HY + half) / 2, 0.1), (0.3, HY - half, 0.5)) for s in (-1, 1)]
+    boxes += [solid((-HX + 0.15, 0, 1.6), (0.3, 46, 3.4))] + [solid((0, s * (HY - 0.15), 0.1), (22, 0.3, 0.5)) for s in (-1, 1)] + [solid((HX - 0.15, s * (HY + half) / 2, 0.1), (0.3, HY - half, 0.5)) for s in (-1, 1)]
     for s in (-1, 1):
         kerb = t.ramp_box((x0, s * 3.42, 0.42), (x1, s * 3.42, low + 0.42), 0.3, 0.6, False)
         boxes += [kerb, solid((x1 - 0.4, s * 4.35, 0), (0.8, 0.8, 3.6))]

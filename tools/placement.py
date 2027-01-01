@@ -603,7 +603,7 @@ local all = {}
 for _, part in site:GetDescendants() do
 	if part:IsA("MeshPart") then
 		local p = part:GetPivot().Position
-		local key = string.format("%%.0f %%.0f", p.X, p.Z)
+		local key = math.floor(p.X) .. " " .. math.floor(p.Z)
 		all[key] = all[key] or {}
 		table.insert(all[key], part)
 	end
@@ -611,9 +611,9 @@ end
 for _, one in list do
 	local found = false
 	for dx = -1, 1 do for dz = -1, 1 do
-		for _, part in all[string.format("%%.0f %%.0f", one.x + dx, one.z + dz)] or {} do
+		for _, part in all[math.floor(one.x) + dx .. " " .. math.floor(one.z) + dz] or {} do
 			local p = part:GetPivot().Position
-			if part.Parent and (p - Vector3.new(one.x, one.y, one.z)).Magnitude < 0.3 and string.find(part:GetAttribute("Mesh") or part.Name, one.name, 1, true) == 1 then
+			if part.Parent and (p - Vector3.new(one.x, one.y, one.z)).Magnitude < 0.7 and string.find(part:GetAttribute("Mesh") or part.Name, one.name, 1, true) == 1 then
 				part:Destroy()
 				found = true
 			end

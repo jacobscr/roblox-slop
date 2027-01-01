@@ -93,7 +93,6 @@ return {
 		{ model = "mycel_tall_b", x = -188.6, z = -37.6, yaw = 2, scale = 0.85 },
 		{ model = "mycel_tall_c", x = -186.0, z = -29.7, yaw = 59, scale = 0.75 },
 		{ model = "mycel_tall_c", x = -159.0, z = 42.0, yaw = 229, scale = 0.9 },
-		{ model = "mycel_cluster_a", x = -241.8, z = -57.4, yaw = 29, scale = 1.3 },
 		{ model = "mycel_cluster_b", x = -234.6, z = -61.6, yaw = 86 },
 		{ model = "mycel_cluster_a", x = -217.7, z = -61.9, yaw = 198, scale = 1.1 },
 		{ model = "mycel_cluster_b", x = -212.4, z = -57.3, yaw = 257, scale = 1.3 },

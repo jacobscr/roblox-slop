@@ -67,7 +67,7 @@ Village.FIELD = { x = -52, y = 10.7, z = 10 }
 
 local function field(context: Context, parent: Instance, rocketLevel: number)
 	local at = Kit.at(context.origin + v3(Village.FIELD.x, Village.FIELD.y, Village.FIELD.z), 0)
-	local placed = Place.model(context, parent, "landing_deck", at, { lights = { { "lamp_1", 24, 0.9 }, { "lamp_2", 24, 0.9 } } })
+	local placed = Place.model(context, parent, "landing_deck", at, { lights = { { "lamp_1", 24, 0.9 }, { "lamp_3", 28, 1 }, { "lamp_4", 28, 1 } } })
 	placed.model.Name = "LandingDeck"
 	local stand = placed.anchor("stand_1")
 	Field.pad(context, context.container, "LandingPad", "LandingPad", stand, 10.5)
