@@ -53,5 +53,6 @@ Natur, Weite, Geheimnis, schönes Licht. Stilisiert, aber nicht verkitscht. Freu
 1. **Stilprobe:** ein kleiner Ausschnitt (etwa 150 × 150 Studs) fertig im neuen Stil: Fels, Bäume, Bewuchs, Wasser, Licht, ein Außenposten, zwei bis drei Aliens.
    Davon Bilder für Jacob, in zwei Farbfassungen zur Wahl.
 2. Erst wenn Jacob den Stil gut findet, wird er auf Bubble Meadow und danach auf alles andere übertragen.
+   **Bestätigt am 01.01.2027, 11:16 Uhr: Jacob wählte „B: dunkler Schiefer“ für die ganze Welt.** Fassung A entfällt. Zu den Tieren hat er nichts gesagt, sie bleiben.
 3. Die Baukästen aus Studio-Teilen in `world/meadow3/` und `world/space/` sind **Maßvorlagen** (Größe, Wege, Ankerpunkte), nicht das Aussehen.
 4. Die Menüs werden später an den Stil angepasst.

@@ -780,13 +780,11 @@ def giant():
         return min(middle, key=lambda p: abs(p[2] - z))
 
     wood = [limb(stem, sides=24, steps=2, lobes=5, depth=0.3, twist=0.2), limb(shoot_, sides=12, steps=5, lobes=4, depth=0.2, twist=0.3)]
-    bulbs = []
-    for a, z, size in ((2.3, 4.6, 2.1), (5.2, 6.2, 1.25), (3.0, 9.2, 1.8), (4.9, 13.4, 1.7), (2.2, 15.6, 1.15), (0.2, 19.8, 1.5), (4.6, 23.4, 1.35), (1.3, 27.0, 1.1)):  # hollow bulbs grown into the ribs
+    for a, z, size in ((2.3, 4.6, 2.1), (5.2, 6.2, 1.25), (3.0, 9.2, 1.8), (4.9, 13.4, 1.7), (2.2, 15.6, 1.15), (0.2, 19.8, 1.5), (4.6, 23.4, 1.35), (1.3, 27.0, 1.1)):  # bulbs grown into the ribs
         c = stalk_at(z)
         d = polar(a)
         at = Vector((c[0], c[1], z)) + d * (c[3] + size * 0.22)
         wood.append(limb([(*(at - d * size * 0.5 + UP * size * 1.9), size * 0.2), (*(at - d * size * 0.1 + UP * size * 0.9), size * 0.7), (*at, size * 0.98), (*(at - UP * size * 0.8), size * 0.72), (*(at - d * size * 0.45 - UP * size * 1.9), size * 0.2)], sides=12, steps=3, lobes=5, depth=0.12, twist=0.5, seed=a))
-        bulbs.append((at, (d - UP * 0.35).normalized(), size))
     greens, ribs, keels = [], [], []
     leaf_tones = (C["deep"], C["teal"], mix(C["teal"], C["olive"], 0.45))
     shelves = (  # angle, height, length, width, (rise, roll, droop of the edges, hang of the tip, sweep)
@@ -806,14 +804,8 @@ def giant():
     for i in range(7):
         wood.append(root(i / 7 * TAU + 0.2, rng.uniform(3.4, 5.4), rng.uniform(0.75, 1.05), rng, start=2.6, near=1.6))
     stalk = k.fuse(wood, voxel=0.2, triangles=1310, smooth=1, name="Stalk")
-    for at, d, size in bulbs:
-        tool = k.blob(at + d * size * 0.75, (size * 1.05, size * 1.05, size * 1.75), C["bark_dark"], lumps=0.2, detail=1, turn=(0, -0.25, math.atan2(d.y, d.x)))
-        k._select([stalk])
-        m = stalk.modifiers.new("Hollow", "BOOLEAN")
-        m.operation, m.object, m.solver = "DIFFERENCE", tool, "EXACT"
-        bpy.ops.object.modifier_apply(modifier=m.name)
-        bpy.data.objects.remove(tool)
-    barked(stalk, 31, hollows=[(at + d * size * 0.45, size * 0.5) for at, d, size in bulbs], moss=0.25, moss_low=0.5, light=mix(C["moss"], C["olive"], 0.55), dark=mix(C["deep"], C["bark_dark"], 0.35), reach=5, shade=0.55)
+    # The bulbs stay closed: open ones with sparks inside looked like eyes (critic round 5).
+    barked(stalk, 31, moss=0.25, moss_low=0.5, light=mix(C["moss"], C["olive"], 0.55), dark=mix(C["deep"], C["bark_dark"], 0.35), reach=5, shade=0.55)
     k.keep(greens, name="Greens")
     leaves = k.finish(greens[0], shade=0.22, shade_color=SHADE, light=0.04, ground=0.0, reach=5, mottled=0.03, smooth_angle=75)
     lines, crown_, light = Skin(32), Skin(33), Skin(34)
@@ -837,12 +829,6 @@ def giant():
             hit, n, _, _ = below.ray_cast(p - UP * 2, UP)
             if hit is not None and n.z < 0:
                 sliver(light, hit, keel[i + 1] - keel[i], n, rng.uniform(0.45, 0.85) * (1.1 - 0.06 * i), 0.1, 0.045, C["glow"])
-    for at, d, size in bulbs:  # a few sparks deep in every bulb
-        side = d.cross(UP).normalized()
-        for x, y in ((0.0, 0.1), (0.16, -0.22), (-0.15, -0.12))[: 3 if size > 1.3 else 2]:
-            hit, n, _, _ = around.ray_cast(at + d * size * 1.6 + side * x * size + UP * y * size, -d)
-            if hit is not None:
-                sliver(light, hit, UP, n, 0.24, 0.17, 0.07, C["glow"])
     for i in range(6):  # dots climb the stalk
         z = 3.0 + 4.6 * i + rng.uniform(-0.4, 0.4)
         c = stalk_at(z)

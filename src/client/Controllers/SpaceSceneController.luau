@@ -9,6 +9,7 @@
 -- With the attribute Radius on a template it is scaled to the radius the game needs (shoals, rings, wormholes).
 -- Front of a model is -Z, its pivot the middle. Every model is anchored and without collision.
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -581,11 +582,67 @@ local function scan()
 	end
 end
 
+-- Clouds and ring are see-through pictures. Without the picture (slow line, Roblox still checking it) they would be solid
+-- white shells around the planet, so each one stays hidden until its picture has arrived. The ground shows its mean colour.
+local PAINT_TRIES = 20
+local function revealWhenPainted(part: Instance)
+	local skin = part:FindFirstChildOfClass("SurfaceAppearance")
+	if not part:IsA("MeshPart") or part:GetAttribute("Paint") == nil then
+		return
+	end
+	local ground = part.TextureID
+	local picture = if skin then skin.ColorMap else ground
+	if skin == nil and ground == "" then
+		return
+	end
+	local shown = part.Transparency
+	if shown == 1 then
+		return -- already waiting
+	end
+	if skin then
+		part.Transparency = 1
+	else
+		part.TextureID = ""
+	end
+	task.spawn(function()
+		for try = 1, PAINT_TRIES do
+			local good = false
+			pcall(ContentProvider.PreloadAsync, ContentProvider, { picture } :: { any }, function(_, status: Enum.AssetFetchStatus)
+				good = status == Enum.AssetFetchStatus.Success
+			end)
+			if good then
+				if skin then
+					part.Transparency = shown
+				else
+					part.TextureID = ground
+				end
+				return
+			end
+			task.wait(math.min(60, try * 5))
+		end
+	end)
+end
+
 function SpaceSceneController.start()
 	if started then
 		return
 	end
 	started = true
+	task.spawn(function()
+		local world = workspace:WaitForChild("World", 30)
+		if world then
+			for _, part in world:GetDescendants() do
+				revealWhenPainted(part)
+			end
+			world.DescendantAdded:Connect(function(added)
+				if added:IsA("SurfaceAppearance") and added.Parent then
+					revealWhenPainted(added.Parent)
+				elseif added:IsA("MeshPart") and added.TextureID ~= "" then
+					revealWhenPainted(added)
+				end
+			end)
+		end
+	end)
 	SpaceController.raceChanged:Connect(scan) -- the next ring must not wait for the loop
 	task.spawn(function()
 		while true do

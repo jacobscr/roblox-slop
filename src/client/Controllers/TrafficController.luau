@@ -497,7 +497,9 @@ end
 
 -- Riding ------------------------------------------------------------------------------------------------
 
-local function endRide(push: boolean)
+local lastEnd = "" -- why the last ride ended, for the tests
+local function endRide(push: boolean, why: string)
+	lastEnd = why
 	local current = ride
 	if current == nil then
 		return
@@ -622,16 +624,16 @@ local function updateRide(current: Ride, step: number)
 	current.age += step
 	local root, humanoid = current.root, current.humanoid
 	if not root:IsDescendantOf(Workspace) or humanoid.Health <= 0 or TravelController.isTravelling() then
-		endRide(false)
+		endRide(false, "gone")
 		return
 	end
 	if (not humanoid.Sit and current.age > JUMP_GRACE) or CatchController.getPhase() ~= "Idle" then
-		endRide(true) -- jumped, or the player catches something
+		endRide(true, "jumped") -- jumped, or the player catches something
 		return
 	end
 	local place = seatPlace(current.tram, current.seat)
 	if place == nil or not current.tram.shown then
-		endRide(false)
+		endRide(false, "hidden")
 		return
 	end
 	local before = current.before or place
@@ -651,7 +653,7 @@ local function updateRide(current: Ride, step: number)
 	current.turner.CFrame = current.tram.frames[SEATS[current.seat].car].Rotation
 	current.lost = if miss.Magnitude > LOST_DISTANCE then current.lost + step else 0
 	if current.lost > LOST_SECONDS then
-		endRide(false)
+		endRide(false, "lost")
 	end
 end
 
@@ -939,7 +941,7 @@ end
 -- Site ------------------------------------------------------------------------------------------------------------
 
 local function clearSite()
-	endRide(false)
+	endRide(false, "asked")
 	for _, tram in trams do
 		showTram(tram, false)
 		for _, car in tram.cars do
@@ -1040,7 +1042,7 @@ local function report(now: number) -- for tests, see docs/integration/scenes-tra
 	if type(wish) == "number" then
 		Workspace:SetAttribute("SP_DebugTram", nil)
 		if wish == 0 then
-			endRide(true)
+			endRide(true, "asked")
 		elseif trams[wish] and trams[wish].shown then
 			board(trams[wish])
 		end
@@ -1131,13 +1133,31 @@ end
 
 -- Public --------------------------------------------------------------------------------------------------------------
 
+-- Where riders of this tram sit right now, all places; for the test of the way.
+function TrafficController.getSeats(): { Vector3 }
+	local list = {}
+	if ride then
+		for seat = 1, math.min(N.seats, #SEATS) do
+			local place = seatPlace(ride.tram, seat)
+			if place then
+				table.insert(list, place)
+			end
+		end
+	end
+	return list
+end
+
+function TrafficController.getLastEnd(): string
+	return lastEnd
+end
+
 function TrafficController.isRiding(): boolean
 	return ride ~= nil
 end
 
 -- Lets the player get off, for example before a cutscene.
 function TrafficController.leave()
-	endRide(true)
+	endRide(true, "asked")
 end
 
 export type NextStop = { name: string, district: string, seconds: number, standing: boolean }
@@ -1168,7 +1188,7 @@ function TrafficController.start()
 		for _, tram in trams do
 			if tram.prompt == prompt then
 				if ride then
-					endRide(true)
+					endRide(true, "asked")
 				else
 					board(tram)
 				end
@@ -1178,14 +1198,14 @@ function TrafficController.start()
 	end)
 	UserInputService.JumpRequest:Connect(function()
 		if ride and ride.age > JUMP_GRACE then
-			endRide(true)
+			endRide(true, "asked")
 		end
 	end)
 	TravelController.travelStarted:Connect(function()
-		endRide(false)
+		endRide(false, "asked")
 	end)
 	localPlayer.CharacterRemoving:Connect(function()
-		endRide(false)
+		endRide(false, "asked")
 	end)
 	RunService.PreSimulation:Connect(Cost.wrap("Traffic", onStep))
 end

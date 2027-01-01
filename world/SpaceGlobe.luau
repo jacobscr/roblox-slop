@@ -2,7 +2,7 @@
 -- Pompom seen from space: a smooth ball in eight pieces with painted ground, a shell of clouds in two halves and a ring in four
 -- quarters (tools/model/planet_paint.py, pictures: tools/planet.py). Light, shadows of the clouds and of the ring are painted for
 -- this turn of the planet and the fixed star, so nothing in here may turn by itself. The bright rim is made by the client
--- (SpaceSceneController), because it always faces the camera.
+-- (SpaceSceneController), because it always faces the camera. The same script hides clouds and ring until their pictures are there.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,6 +16,7 @@ local SpaceGlobe = {}
 SpaceGlobe.MESHES = { "space_planet_eighth", "space_planet_half", "space_planet_arc" }
 local CLOUDS = 1.01 -- height of the clouds, as painted
 local SOUTH = Vector3.new(0.90631, 0, 0.42262) -- a northern piece turned around this lies in the south
+local GROUND = Color3.fromRGB(85, 108, 104) -- mean colour of the painted ground, seen until its picture is there
 local RING = Vector3.new(0.29715, 0.87397, 0.38455) -- axis of the ring
 
 function SpaceGlobe.ready(): boolean
@@ -32,13 +33,13 @@ function SpaceGlobe.build(parent: Instance, name: string, frame: CFrame): Model
 	local model = Kit.model(parent, name)
 	local pictures = PaintIds.planet or {}
 	local function piece(mesh: string, picture: string, at: CFrame, scale: number, glass: boolean, double: boolean)
-		local part = Models.put(model, mesh, at, scale, { color = Color3.new(1, 1, 1), material = Enum.Material.Fabric, shadow = false })
+		local part = Models.put(model, mesh, at, scale, { color = if glass then Color3.new(1, 1, 1) else GROUND, material = Enum.Material.Fabric, shadow = false })
 		part.Name = picture
 		part.DoubleSided = double
 		part:SetAttribute("Paint", picture) -- tools/planet.py puts its preview on it
 		local id = pictures[picture]
 		if not id then
-			warn("[world] no picture " .. picture .. ", the planet stays white (tools/planet.py, then tools/sync.py)")
+			warn("[world] no picture " .. picture .. ", the planet stays plain (tools/planet.py, then tools/sync.py)")
 		end
 		if glass then
 			part.Transparency = 0.02 -- below this soft edges are cut hard

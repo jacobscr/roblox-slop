@@ -99,7 +99,7 @@ local function newRow(parent: Instance, def: RowDef, order: number): Row
 			State.setSetting(def.id, on)
 		end,
 	})
-	toggle.hit.Selectable = false
+	toggle.hit.Selectable, toggle.hit.Interactable = false, false
 	-- The whole line is the target.
 	local hit = Instance.new("TextButton")
 	hit.Name = "Hit"
