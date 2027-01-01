@@ -1,8 +1,9 @@
 # Fanggründe: Einbau und Test am Gerät
 
 Stand 01.01.2027. Grundlage: `docs/KONZEPT.md`, Abschnitt 14. Branch `claude/project-thread-zb7q5r`.
-**Nichts davon lief in Studio.** Ohne Studio geprüft: Regeln und Ziehung (`Grounds.spec`), der echte `CatchService` mit `GroundService` und `WorldMap`
-in Lune, Typen. Aussehen, Strahlen ins Gelände, Netz und Bedienung sind ungeprüft.
+**Nachtrag 01.01.2027, abends:** Laut Kopf eingebaut und im Playtest gelaufen (Version 310, 39 Fanggründe, in allen gefangen, zwei Spieler 20 von 20).
+Der aktuelle Stand und was noch nicht geprüft ist, steht in `docs/STAND.md`. Der Text unten ist die Anleitung von vor dem Einbau; Abschnitt 6 (offen) gilt weiter,
+soweit `docs/STAND.md` nichts anderes sagt.
 
 ## 1. Was der Code schon kann
 - Der Client schickt `Catch.Begin("ground", { x, z })`, also nur die Blickrichtung. Der Server sucht selbst den Fanggrund (Reichweite 30 Studs) und
