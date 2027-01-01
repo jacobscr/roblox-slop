@@ -46,7 +46,7 @@ function cuts(polys) {
     if (B[0][0] > A[0][1]) break
     if (B[1][0] > A[1][1] || A[1][0] > B[1][1] || B[2][0] > A[2][1] || A[2][0] > B[2][1]) continue
     const p = polys[i], q = polys[j]
-    if (p.part === q.part || p.thin || q.thin || Math.abs(dot(p.n, q.n)) > 0.985) continue
+    if (p.part === q.part || p.thin || q.thin || p.c === 'glass' || q.c === 'glass' || Math.abs(dot(p.n, q.n)) > 0.985) continue
     const dir = norm(cross(p.n, q.n)), s = span(p, q, dir), t = s && span(q, p, dir)
     if (!t) continue
     const a = dot(s[0], dir) > dot(t[0], dir) ? s[0] : t[0], b = dot(s[1], dir) < dot(t[1], dir) ? s[1] : t[1]
@@ -66,7 +66,7 @@ function ambient(polys) {
   for (const d of dirs) {
     const u = norm(cross(Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], d)), w = cross(d, u), buf = new Float32Array(N * N).fill(-1e9)
     const P = (p) => { const q = sub(p, c); return [((dot(q, u) / rad + 1) / 2) * N, ((dot(q, w) / rad + 1) / 2) * N, dot(q, d)] }
-    polys.forEach((q) => raster(q.p.map(P), N, N, (i, k) => { if (k > buf[i]) buf[i] = k }))
+    polys.forEach((q) => { if (q.c !== 'glass') raster(q.p.map(P), N, N, (i, k) => { if (k > buf[i]) buf[i] = k }) })
     polys.forEach((q, i) => { const f = dot(q.n, d); if (f <= 0.05) return; for (const s of spots[i]) { const [x, y, k] = P(s), b = buf[(y | 0) * N + (x | 0)]; sum[i][1] += f; if (!(b > k + rad * 0.01)) sum[i][0] += f } })
   }
   polys.forEach((q, i) => { q.ao = sum[i][1] ? sum[i][0] / sum[i][1] : 0.3 })
@@ -190,12 +190,13 @@ export function draw(model, view, w, h, palette, o = {}) {
     walk(s > 0 ? t.front : t.back)
   }
   walk(model.tree)
-  const ids = new Int32Array(W * H).fill(-1)
-  frags.forEach(([q], k) => raster(q.p.map(big), W, H, (i, z) => { ids[i] = k; if (z > depth[i]) depth[i] = z }))
-  const seen = new Uint8Array(frags.length); for (const i of ids) if (i >= 0) seen[i] = 1
+  const ids = new Int32Array(W * H).fill(-1), solid = new Int32Array(W * H).fill(-1), seen = new Uint8Array(frags.length) // glass lets through what is behind it
+  frags.forEach(([q], k) => raster(q.p.map(big), W, H, (i, z) => { ids[i] = k; if (q.c === 'glass') return; solid[i] = k; if (z > depth[i]) depth[i] = z }))
+  for (const i of solid) if (i >= 0) seen[i] = 1
+  frags.forEach(([q], k) => { if (q.c === 'glass') raster(q.p.map(big), W, H, (i) => { if (solid[i] < k) seen[k] = 1 }) })
   const path = (q) => 'M' + q.p.map((p) => { const a = P(p); return n1(a[0]) + ' ' + n1(a[1]) }).join('L') + 'Z'
   const fills = []; let glow = '', last = null
-  frags.forEach(([q, n], k) => { if (!seen[k]) return; const col = shade(q, n), d = path(q); if (q.glow) glow += `<path d="${d}" fill="${col}"/>`; if (last && last[0] === col) last[1] += d; else fills.push((last = [col, d])) })
+  frags.forEach(([q, n], k) => { if (!seen[k]) return; const col = shade(q, n), d = path(q); if (q.glow) glow += `<path d="${d}" fill="${col}"/>`; const gl = q.c === 'glass'; if (last && last[0] === col && !gl && !last[2]) last[1] += d; else fills.push((last = [col, d, gl])) })
 
   // lines
   const eps = (cam.dist || 1) * 0 + (o.bias ?? 0.005) * Math.max(x1 - x0, y1 - y0)
@@ -227,7 +228,7 @@ export function draw(model, view, w, h, palette, o = {}) {
   }
   const mask = Uint8Array.from(ids, (i) => (i >= 0 ? 1 : 0)), loops = trace(mask, W, H), outline = loops.map((l) => 'M' + l.map((p) => n1(p[0] / S) + ' ' + n1(p[1] / S)).join('L') + 'Z').join('')
   const body = `<path d="${outline}" fill="${INK}" stroke="${INK}" stroke-width="${5.5 * k}" stroke-linejoin="round" fill-rule="evenodd"/>` +
-    `<g stroke-width=".8" stroke-linejoin="round">${fills.map(([col, d]) => `<path d="${d}" fill="${col}" stroke="${col}"/>`).join('')}</g>` +
+    `<g stroke-width="1.1" stroke-linejoin="round">${fills.map(([col, d, gl]) => gl ? `<path d="${d}" fill="${col}" fill-opacity=".3"/>` : `<path d="${d}" fill="${col}" stroke="${col}"/>`).join('')}</g>` +
     `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${lines}</g>` +
     (glow ? `<g filter="url(#halo)" style="mix-blend-mode:screen" opacity=".9">${glow}</g><g filter="url(#halo2)" style="mix-blend-mode:screen" opacity=".55">${glow}</g>` : '')
   return { svg: body, outline, at: P, scale, box: [x0 * scale + ox, y0 * scale + oy, x1 * scale + ox, y1 * scale + oy] }

@@ -1,12 +1,17 @@
 from ink import *
 
 INFO = dict(
-    name="Tuftle", rarity="gewöhnlich", kind="Läufer, flacher Weidegänger · 1,9 × 1,8 × 2,8 Studs",
+    name="Tuftle", rarity="gewöhnlich", kind="Läufer, flacher Weidegänger",
     air=("#c9cfae", "#9aa982", "#5f7358"),
     labels=dict(hair="Borsten", tip="Borstenspitzen", skin="Haut, Beine", lip="Lippe (Signal)", eye="Auge"),
     profile=["Ein Weidegänger des Hochlands, der unter seinen langen Borsten aussieht wie ein Grasbüschel.",
              "Der Rücken ist höher als der Kopf, die Borsten fallen vom Scheitel breit nach beiden Seiten, vorn schaut nur die stumpfe Schaufellippe heraus.",
              "Er rupft Gras, zwei Schritte, Pause, und vergisst beim Kauen, dass er sich verstecken wollte."],
+    motion=[("Borstenmatte, links und rechts", "Dreht am Scheitel: liegt beim Grasen, stellt sich bei Warnung halb auf."),
+            ("Lippe", "Tastet nach vorn und rupft, sie allein macht das Tier neugierig."),
+            ("Kopf am Hals", "Kommt unter den Borsten hervor oder zieht sich ganz darunter.")],
+    fit=(1, 1.8), sizes=[("Rumpf mit Beinen", "body"), ("Kopf ohne Borsten", (0.75, 0.72, 0.75)), ("Lippe", "lip"), ("Bein", (0.47, 0.6, 0.52)), ("Borste, lang", "strip")],
+    catch=dict(cover="gras", text="Ein Grasbüschel, das kaut. Zuerst rupft nur die rosa Lippe, dann hebt sich der Kopf aus dem hohen Gras.", yaw=34, size=1.0, sink=0.42, edge=0.44, at=0.5),
     hero=dict(yaw=38, pitch=13), headroom=520, floor=250)
 
 
@@ -27,7 +32,7 @@ def build(pose):
         b.ell((x * 1.06, 0.13, z + dz + 0.05), (0.235, 0.135, 0.26), k=0.06)
     b.ground()
 
-    a.add(b.mesh(0.033), "skin", rough=0.10, grain=(3, 9, 9))
+    a.add(b.mesh(0.033), "skin", name="body", rough=0.10, grain=(3, 9, 9))
 
     # Shovel lip: broad upper lip that hangs over the lower one.
     lx, ly, lz = hx * 1.35, hy - 0.16, hz + 0.44
@@ -45,7 +50,7 @@ def build(pose):
             P.pick(out, ((q[:, 0] - s * 0.10) / 0.042) ** 2 + ((q[:, 1] + 0.01) / 0.026) ** 2 < 1, "ink")
         P.pick(out, q[:, 1] * 0.8 - q[:, 2] * 0.75 > 0.075 + 0.07 * (noise(P.p, 9) - 0.5), "skin")
         return out
-    a.add(lip.mesh(0.022), lippaint, rough=0.10, grain=(14, 4, 14), gloss=0.5)
+    a.add(lip.mesh(0.022), lippaint, name="lip", rough=0.10, grain=(14, 4, 14), gloss=0.5)
     jaw = Blob(0.06).cone((lx - 0.15, ly - 0.17, lz - 0.02), 0.085, (lx + 0.15, ly - 0.17, lz - 0.02), 0.085).ell((lx, ly - 0.15, lz - 0.16), (0.24, 0.11, 0.2))
     a.add(jaw.mesh(0.025), "skin")
 
@@ -88,7 +93,7 @@ def build(pose):
                 z = lerp(0.74 - 0.05 * layer, -1.04 + 0.05 * layer, (i + 0.25 * (s > 0)) / (cnt - 0.75)) + rng.uniform(-0.03, 0.03)
                 reach = [1.0, 0.86, 0.66, 0.42][layer] * rng.uniform(0.84, 1.08)
                 sweep = 0.16 * (z + 0.15) + rng.uniform(-0.12, 0.05)
-                a.add(hang(0.02, z, s, reach, 0.02 + 0.05 * layer, rng.uniform(0.085, 0.125), sweep), strip, rough=0.05)
+                a.add(hang(0.02, z, s, reach, 0.02 + 0.05 * layer, rng.uniform(0.085, 0.125), sweep), strip, rough=0.05, name="strip" if (layer, s, i) == (0, 1, 6) else None)
     # Rump: strips fall backwards.
     for layer in (0, 1):
         for i in range(11 - 2 * layer):

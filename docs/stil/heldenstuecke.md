@@ -73,3 +73,5 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Eine Textur deckt `MeshPart.Color` zu: Glanz, Wetter und Schatten brauchen `SurfaceAppearance.Color`, der Schatten ohne Textur (`AlienBuilder`).
 - Frisch hochgeladene Bilder sind ein bis zwei Minuten lang weiß. Erst danach im Spiel prüfen, nicht neu hochladen.
 - Schrift oder Muster scheint von hinten durch (Schilder, 01.01.2027): jede Fläche von hinten ansehen.
+- Lider verdecken die Augen (Blibbo, Blumsy, Pearlo beim Zeichnen, 01.01.2027): Lid nach hinten neigen, der Lichtpunkt im Auge muss von vorn und schräg sichtbar sein.
+- Das Besondere liegt auf der abgewandten Seite (Lillops Blatt beim Zeichnen, 01.01.2027): Haltung und Blickwinkel so wählen, dass man das Erkennungszeichen schräg von vorn sieht.
