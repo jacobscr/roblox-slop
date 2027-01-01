@@ -1,7 +1,7 @@
 --!strict
 -- The middle of Bubble Meadow is no plate: landing terrace over a wall of rock, a brook valley with steps, the knoll of the
 -- elder tree, ribs of rock with sunken ways. Also the ways of the whole site: they bend, follow the ground and keep a grade
--- one can walk. Used by meadow_highland.
+-- one can walk. Used by pompom_meadow.
 
 local Plan = require(script.Parent.Meadow3Plan)
 local Relief3 = require(script.Parent.Relief3)
@@ -37,6 +37,7 @@ Ground.land = {
 	{ kind = "plateau", x = 44, z = 53, rx = 19, rz = 11, edge = 8, top = 3 }, -- kiosk and index
 	{ kind = "plateau", x = 38, z = 96, rx = 27, rz = 22, edge = 8, top = 6 }, -- market
 	{ kind = "plateau", x = 90, z = 30, rx = 13, rz = 12, edge = 9, top = 8 }, -- pod house
+	{ kind = "plateau", x = 72, z = 104, rx = 13, rz = 12, edge = 9, top = 8 }, -- second pod house
 	{ kind = "mound", x = -84, z = -86, rx = 30, rz = 26, height = 13 },
 	{ kind = "mound", x = 120, z = -34, rx = 18, rz = 42, height = 10 },
 	{ kind = "mound", x = 122, z = 66, rx = 20, rz = 30, height = 13 },
@@ -92,6 +93,8 @@ local village: { Way } = {
 	{ name = "KioskArm", width = 8, kind = "slabs", points = { on(4, 52), on(18, 48), on(31, 51) } },
 	{ name = "BookArm", width = 6, kind = "earth", points = { on(26, 50), on(36, 62), on(52, 58) } },
 	{ name = "MarketArm", width = 8, kind = "slabs", points = { on(0, 78), on(14, 84), on(30, 94) } },
+	{ name = "HouseArm", width = 6, kind = "earth", points = { on(30, 94), on(46, 96), on(61, 100) } },
+	{ name = "PodArm", width = 5, kind = "earth", points = { on(70, 14), on(80, 16), on(85, 19) } },
 	{ name = "PondArm", width = 6, kind = "earth", points = { on(13, -12), on(28, -20), on(42, -24) } },
 	{ name = "NookArm", width = 6, kind = "earth", points = { on(13, -16), on(-8, -32), on(-28, -36), on(-57, -42) } },
 	{ name = "SouthGate", width = 8, kind = "gravel", points = { on(0, 78), on(-5, 94), on(3, 110), v3(2, 0.4, 128) } },

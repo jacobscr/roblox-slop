@@ -1,6 +1,6 @@
--- Measures the built terrain of meadow_highland against the plan. python tools/sync.py --run tools/highland_check.luau
+-- Measures the built terrain of pompom_meadow against the plan. python tools/sync.py --run tools/highland_check.luau
 local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
-local Site, Plan = require(copy.meadow_highland), require(copy.Meadow3Plan)
+local Site, Plan = require(copy.pompom_meadow), require(copy.Meadow3Plan)
 local origin, out = Site.ORIGIN, {}
 local function params(water)
 	local p = RaycastParams.new() p.FilterType = Enum.RaycastFilterType.Include p.FilterDescendantsInstances = { workspace.Terrain } p.IgnoreWater = not water

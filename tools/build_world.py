@@ -4,16 +4,33 @@
   python tools/build_world.py pompom_meadow full
 """
 
+import json
 import sys
 
 from sync import ROOT, Studio, push, read
 
-PARTS = {"meadow_highland": ("Look", "MeadowPlan", "Relief3", "Meadow3Plan", "Landforms", "Highland", "MeadowGround", "Models", "Growth"), "pompom_meadow": ("Big", "MeadowPlan", "MeadowOutskirts", "MeadowLife", "Lively", "MeadowBustle", "MeadowTown"), "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"), "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs")}  # modules a site needs besides Kit
+PARTS = {  # modules a site needs besides Kit
+    "pompom_meadow": (
+        "Look", "MeadowPlan", "Relief3", "Meadow3Plan", "Landforms", "Highland", "MeadowGround", "Models", "ModelFacts", "Place", "Growth", "Big", "Lively",
+        "MeadowVillage",
+    ),
+    "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"),
+    "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs"),
+}
+
+
+def model_facts() -> str:
+    """Anchors and colliders of every building, out of world/anchors/*.json."""
+    facts = {}
+    for path in sorted((ROOT / "world" / "anchors").glob("*.json")):
+        for name, one in json.loads(path.read_text(encoding="utf-8")).items():
+            facts[name] = {"size": one["size"], "anchors": one.get("anchors", {}), "colliders": one.get("colliders", [])}
+    return 'return game:GetService("HttpService"):JSONDecode([==[' + json.dumps(facts, separators=(",", ":")) + "]==])\n"
 
 
 def push_site(studio: Studio, site: str) -> None:
     files = [
-        {"path": ["ServerStorage", "StarPalsWorld", name], "class": "ModuleScript", "source": read(ROOT / "world" / f"{name}.luau")}
+        {"path": ["ServerStorage", "StarPalsWorld", name], "class": "ModuleScript", "source": model_facts() if name == "ModelFacts" else read(ROOT / "world" / f"{name}.luau")}
         for name in ("Kit", *PARTS.get(site, ()), site)
     ]
     push(studio, files, [])

@@ -1,0 +1,182 @@
+--!strict
+-- Puts the buildings out of Blender into the world: all meshes of a model, its invisible boxes to stand on and bump into, lamps
+-- and named points (world/anchors/*.json, pushed as ModelFacts). The meshes themselves never collide.
+
+local CollectionService = game:GetService("CollectionService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Kit = require(script.Parent.Kit)
+local Look = require(script.Parent.Look)
+local Models = require(script.Parent.Models)
+local facts = require(script.Parent.ModelFacts) :: any
+
+type Context = Kit.Context
+local v3 = Vector3.new
+
+local Place = {}
+
+export type Options = {
+	skip: { string }?, -- pieces that stay away, `far` always does
+	only: { string }?,
+	scale: number?,
+	solid: boolean?, -- false: no boxes
+	near: boolean?, -- true: streams in piece by piece, for small things that stand far from every view
+	lights: { { any } }?, -- { anchor, range, brightness }
+	tint: { [string]: Color3 }?, -- by piece
+}
+export type Placed = { model: Model, at: CFrame, anchor: (name: string) -> CFrame, pieces: { [string]: MeshPart } }
+
+-- Which meshes belong to which model: the longest model name wins, so `reed_wall_bent_wood` is no piece of `reed_wall`.
+local pieces: { [string]: { string } }? = nil
+local LOOSE = { "wood", "metal", "fabric", "glow", "stone", "leaves", "timber", "rock", "glass" }
+local function piecesOf(name: string): { string }
+	local known = pieces
+	if known == nil then
+		known = {}
+		local stock = ServerStorage:FindFirstChild("StarPalsModels")
+		for _, part in if stock then stock:GetChildren() else {} do
+			local best = ""
+			for model in facts do
+				if #model > #best and string.sub(part.Name, 1, #model + 1) == model .. "_" then
+					best = model
+				end
+			end
+			if best == "" then -- models without facts
+				for _, ending in LOOSE do
+					if string.sub(part.Name, -#ending - 1) == "_" .. ending then
+						best = string.sub(part.Name, 1, -#ending - 2)
+					end
+				end
+			end
+			if best ~= "" then
+				(known :: any)[best] = (known :: any)[best] or {}
+				table.insert((known :: any)[best], string.sub(part.Name, #best + 2))
+			end
+		end
+		pieces = known
+	end
+	return (known :: any)[name] or {}
+end
+
+function Place.has(name: string): boolean
+	return #piecesOf(name) > 0
+end
+
+local WARM = Color3.fromRGB(255, 206, 150)
+
+local function listed(list: { string }?, piece: string): boolean
+	return list ~= nil and table.find(list, piece) ~= nil
+end
+
+local function frameOf(at: CFrame, one: any, scale: number): CFrame
+	local turn = one.turn or { one.tilt or 0, one.yaw or 0, 0 }
+	return at * CFrame.new(v3(one.at[1], one.at[2], one.at[3]) * scale) * CFrame.fromOrientation(math.rad(turn[1]), math.rad(turn[2]), math.rad(turn[3]))
+end
+
+function Place.model(context: Context, parent: Instance, name: string, at: CFrame, options: Options?): Placed
+	local wanted: Options = options or {}
+	local scale = wanted.scale or 1
+	local about = facts[name] or { anchors = {}, colliders = {} }
+	local model = Kit.model(parent, name)
+	model.ModelStreamingMode = if wanted.near then Enum.ModelStreamingMode.Default else Enum.ModelStreamingMode.Atomic
+	local now = Look.now()
+	local found: { [string]: MeshPart } = {}
+	local list = piecesOf(name)
+	if #list == 0 then
+		Kit.warn(context, "no model " .. name)
+	end
+	for _, piece in list do
+		if piece == "far" or string.find(piece, "_far$") or listed(wanted.skip, piece) or (wanted.only and not listed(wanted.only, piece)) then
+			continue
+		end
+		local source = Models.original(`{name}_{piece}`) :: MeshPart
+		local color = if wanted.tint and wanted.tint[piece] then wanted.tint[piece]
+			elseif string.find(piece, "^stone") or string.find(piece, "^rock") then now.stone.color
+			elseif string.find(piece, "^leaves") then now.leaf
+			else nil
+		local part = Models.put(model, `{name}_{piece}`, at, scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
+		part.Name = piece
+		found[piece] = part
+	end
+	if wanted.solid ~= false then
+		for index, box in about.colliders do
+			local part = Instance.new("Part")
+			part.Name = if box.walk then "Walk" else "Solid"
+			part.Anchored, part.CanTouch, part.CastShadow, part.Transparency = true, false, false, 1
+			part.Size = v3(box.size[1], box.size[2], box.size[3]) * scale
+			part.CFrame = frameOf(at, box, scale)
+			part.Parent = model
+			if box.walk then
+				CollectionService:AddTag(part, "SP_Ground")
+			end
+		end
+	end
+	local function anchor(id: string): CFrame
+		local one = about.anchors[id]
+		if one == nil then
+			Kit.warn(context, `{name} has no anchor {id}`)
+			return at
+		end
+		return frameOf(at, one, scale)
+	end
+	for _, lamp in wanted.lights or {} do
+		local carrier = Kit.carrier(model, "Lamp", anchor(lamp[1]))
+		Kit.light(carrier, "Light", lamp[2], lamp[3], lamp[4] or WARM)
+	end
+	model.WorldPivot = at
+	local biggest: MeshPart? = nil
+	for _, part in found do
+		if biggest == nil or part.Size.Magnitude > (biggest :: MeshPart).Size.Magnitude then
+			biggest = part
+		end
+	end
+	if biggest then
+		Kit.setPivot(model, biggest, at)
+	end
+	Kit.breathe(context, #model:GetChildren())
+	return { model = model, at = at, anchor = anchor, pieces = found }
+end
+
+-- On the ground at local (x, z).
+function Place.ground(context: Context, x: number, z: number, yaw: number, lift: number?): CFrame
+	local position = (Kit.ground(context, x, z))
+	return Kit.at(position + v3(0, lift or 0, 0), yaw)
+end
+
+-- Same, but it lies with the slope (stones, benches, crates).
+function Place.lying(context: Context, x: number, z: number, yaw: number, lift: number?): CFrame
+	local position, normal = Kit.ground(context, x, z)
+	return Kit.alignUp(position + normal * (lift or 0), normal, math.rad(yaw))
+end
+
+-- Dark plate with letters, for signs and boards.
+function Place.sign(parent: Instance, name: string, at: CFrame, size: Vector2, text: string, color: Color3): SurfaceGui
+	local plate = Kit.carrier(parent, name, at, v3(size.X, size.Y, 0.05))
+	local gui = Kit.sign(plate, "SignGui", "Title", text, color)
+	gui.MaxDistance = 90
+	return gui
+end
+
+-- A cable or rope that hangs between two points.
+function Place.cable(parent: Instance, from: Vector3, to: Vector3, sag: number, width: number, color: Color3)
+	local carrier = Kit.carrier(parent, "Cable", CFrame.new(from))
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	a.Parent, b.Parent = carrier, carrier
+	a.WorldPosition, b.WorldPosition = from, to
+	local flat = (to - from)
+	local function aim(attachment: Attachment, direction: Vector3)
+		attachment.WorldCFrame = CFrame.fromMatrix(attachment.WorldPosition, direction.Unit, direction.Unit:Cross(Vector3.zAxis).Unit)
+	end
+	local down = Vector3.yAxis * sag * 4 / 3
+	aim(a, flat / 3 - down)
+	aim(b, flat / 3 + down)
+	local beam = Instance.new("Beam")
+	beam.Attachment0, beam.Attachment1 = a, b
+	beam.CurveSize0, beam.CurveSize1 = (flat / 3 - down).Magnitude, (flat / 3 + down).Magnitude
+	beam.Width0, beam.Width1, beam.Segments, beam.FaceCamera = width, width, 14, true
+	beam.Color = ColorSequence.new(color)
+	beam.LightInfluence, beam.LightEmission = 1, 0
+	beam.Parent = carrier
+end
+
+return table.freeze(Place)

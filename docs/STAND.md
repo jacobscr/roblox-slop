@@ -2,6 +2,21 @@
 
 Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.1, Gelände der ganzen Bubble Meadow auf der Probefläche).
 
+## Etappe 5.3, erstes Viertel: Dorf (01.01.2027, mitten in der Arbeit unterbrochen, Nutzungsgrenze)
+- **Achtung, nicht speichern:** In Studio (Edit) steht das neue Gelände jetzt am echten Platz (0, 0, 0), der alte Ort ist dort ersetzt. **Nicht gespeichert.**
+  Letzter Stand im Place ist **Version 100** (= Rückweg: Studio ohne Speichern schließen). Die Modelle sind nur Vorschau und wären nach dem Speichern weg,
+  Fangstellen, Spawn, Grenzen für das Spiel, Szenen und Wildtiere fehlen noch. Das Spiel läuft so **nicht**.
+- **Dateien:** `world/pompom_meadow.luau` ist jetzt das neue Gelände (früher `meadow_highland`), der alte Erbauer liegt in Git (Commit c19fd5c).
+  `world/Place.luau` stellt Modelle mit Ankern und Kollision auf, `world/MeadowVillage.luau` das Dorf. `highland.py quarters` baut nur die Gebäude neu.
+- **Steht, nur auf Bildern geprüft:** Riesenbaum, Funkturm, Landeterrasse mit drei Feldern und Rakete, Kiosk, Buchtafel, Markt, zwei Häuser, zwei Brücken,
+  kleine Wasserstufen im Bach mit Steinen. Bild: `docs/bilder/viertel-1-zwischenstand.jpg`.
+- **Nächste Schritte:** 1. Spawn, Fangstellen (`Village.SPOTS` ist nur Daten), `MeadowLife`/`MeadowTown` und die Configs auf die Plätze aus
+  `docs/integration/meadow3.md` Abschnitt 7. 2. Gras rund um die Kamera. 3. Modelle hochladen (Material und DoubleSided mit in `model_ids.json` schreiben).
+  4. Playtest, speichern, 4 Bilder, 1 Aussichtsbild, GIF.
+- **Schwach:** Holzmaserung läuft an den großen Bäumen noch quer (`mesh_code` in `tools/model_preview.py`, Umstellung zeigte keine sichtbare Wirkung),
+  Lampen zu grell gelb, ein Baum steht zu dicht am Spawn, Wegweiser ohne Text, Ostwand des Pilzbergs wie eine Mauer.
+- **Vier Modellierer gestoppt, nicht fertig:** See, Wald, Fälle, Hügel (`tools/model/quarter_*.py`, `world/anchors/forest.json`, `hill.json`). Ungeprüfte Zwischenstände.
+
 ## Etappe 5.1: Gelände im neuen Stil (01.01.2027, steht auf der Probefläche)
 - **Wo:** ganzer Ort bei (-3000, 0, -3000), noch **nicht** am echten Platz. Grund: Dort hängen Kiosk, Fangstellen und Szenen noch am alten Boden. Der Umzug
   kommt mit dem ersten Viertel, bis dahin bleibt das alte Spiel spielbar. **Nicht im Place gespeichert**, letzter Stand ist weiter **Version 100** (= Rückweg).

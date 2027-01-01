@@ -49,7 +49,7 @@ for i, f in data.f do
 		local pa, pb, pd = data.v[a], data.v[b], data.v[d]
 		local away = Vector3.new(pb[1] - pa[1], pb[2] - pa[2], pb[3] - pa[3]):Cross(Vector3.new(pd[1] - pa[1], pd[2] - pa[2], pd[3] - pa[3])):Abs()
 		local axis = if away.Y >= away.X and away.Y >= away.Z then "Y" elseif away.X >= away.Z then "X" else "Z"
-		mesh:SetFaceUVs(face, { uv(pa, axis), uv(pb, axis), uv(pd, axis) })
+		mesh:SetFaceUVs(face, { uv(pa, axis, f[7]), uv(pb, axis, f[7]), uv(pd, axis, f[7]) })
 		mesh:SetFaceNormals(face, { n[f[4] + 1], n[f[5] + 1], n[f[6] + 1] })
 	else bad += 1 end
 end
@@ -61,12 +61,46 @@ if part.Material == Enum.Material.Neon then -- plain Neon burns out to white, so
 	sum /= #data.c
 	part.Color = Color3.fromRGB(sum.X, sum.Y, sum.Z):Lerp(Color3.new(1, 1, 1), 0.55)
 end
-part.DoubleSided = (data.info and data.info.double) or string.find(data.name, "_leaves$") ~= nil or string.find(data.name, "_fabric$") ~= nil
+part.DoubleSided = (data.info and data.info.double) or string.find(data.name, "_leaves") ~= nil or string.find(data.name, "_fabric$") ~= nil
 part.PivotOffset = CFrame.new(-middle)
 part:PivotTo(CFrame.new(%f, %f, %f))
 part.Parent = %s
 return string.format("%%s: %%d triangles, %%d refused, size %%s", data.name, #data.f, bad, tostring(part.Size))
 """
+
+
+def mesh_code(path: Path, x: float = 0, y: float = 0, z: float = 0, parent: str = "game.ServerStorage.StarPalsModels") -> str:
+    """Luau that builds the mesh. Wood gets the direction of its grain first: along every separate board or trunk."""
+    text = path.read_text()
+    data = json.loads(text)
+    material = (data.get("info") or {}).get("material")
+    if material == "Wood" or (material is None and path.stem.endswith(("_wood", "_stalk"))):
+        place = {}
+        same = [place.setdefault(tuple(round(k, 2) for k in p), i) for i, p in enumerate(data["v"])]
+        root = list(range(len(same)))
+
+        def find(i: int) -> int:
+            while root[i] != i:
+                root[i] = root[root[i]]
+                i = root[i]
+            return i
+
+        for f in data["f"]:
+            a, b, c = (find(same[i]) for i in f[:3])
+            root[b] = a
+            root[find(c)] = a
+        box: dict = {}
+        for i, p in enumerate(data["v"]):
+            low, high = box.setdefault(find(same[i]), ([1e9] * 3, [-1e9] * 3))
+            for k in range(3):
+                low[k], high[k] = min(low[k], p[k]), max(high[k], p[k])
+        for f in data["f"]:
+            low, high = box[find(same[f[0]])]
+            f.append(max(range(3), key=lambda k: high[k] - low[k]))
+        text = json.dumps(data, separators=(",", ":"))
+    return MESH % (text, x, y, z, parent)
+
+
 BESIDE = """
 local name = "%s"
 local world, templates = workspace:FindFirstChild("World"), game.ServerStorage:FindFirstChild("StarPalsTemplates")
@@ -104,7 +138,7 @@ def main() -> None:
             names = arguments[1:] or sorted(p.stem for p in folder.glob("*.json"))
             studio.run(STOCK % json.dumps(names))
             for name in names:
-                print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
+                print(studio.run(mesh_code(folder / f"{name}.json")))
             return
         beside = []
         if "--beside" in arguments:
@@ -119,7 +153,7 @@ def main() -> None:
             points = json.loads(text)["v"]
             wide = max(p[0] for p in points) - min(p[0] for p in points)
             tall = max(p[1] for p in points)
-            print(studio.run(MESH % (text, x + wide / 2, AT[1], AT[2], "workspace.ModelPreview")))
+            print(studio.run(mesh_code(folder / f"{name}.json", x + wide / 2, AT[1], AT[2], "workspace.ModelPreview")))
             spots.append((name, x + wide / 2, tall))
             x, tallest = x + wide * 1.15, max(tallest, tall)
         for name in beside:

@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from model_preview import MESH, STOCK
+from model_preview import STOCK, mesh_code
 from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
@@ -56,7 +56,7 @@ def main() -> None:
             assert len(ids) < LIMIT, "limit reached"
             if not name.endswith("_skin"):  # animals with bones: put there by tools/skin.py
                 studio.run(STOCK % json.dumps([name]))
-                print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
+                print(studio.run(mesh_code(folder / f"{name}.json")))
             answer = studio.run('local HttpService = game:GetService("HttpService")\n' + SEND % (name, name))
             print(name, answer[:300], flush=True)
             if not answer.startswith("OK "):

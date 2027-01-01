@@ -1,4 +1,4 @@
-"""Is the ground flat where somebody stands? Measures the drawn terrain of meadow_highland from eye level, no build needed.
+"""Is the ground flat where somebody stands? Measures the drawn terrain of pompom_meadow from eye level, no build needed.
 
   python tools/eye_check.py            the ten flattest places and the averages
   python tools/eye_check.py all        every place
@@ -16,7 +16,7 @@ from sync import Studio
 
 GRID = """
 local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
-local Site = require(copy.meadow_highland)
+local Site = require(copy.pompom_meadow)
 local rows = {}
 for x = -320, 320, 4 do
 	local row = {}

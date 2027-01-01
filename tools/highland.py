@@ -1,4 +1,4 @@
-"""The new Bubble Meadow on the test stage at (-3000, 0, -3000), see world/meadow_highland.luau.
+"""Bubble Meadow at its place (0, 0, 0), see world/pompom_meadow.luau.
 
   python tools/highland.py build
   python tools/highland.py look B|dusk             light in Edit; the old values are kept, tools/stil.py clear restores them
@@ -6,6 +6,7 @@
   python tools/highland.py lay DIR                 puts way_*.json on the stage (preview, nothing uploaded)
   python tools/highland.py backdrop                only the far scenery again, after stocking new models
   python tools/highland.py grow                    only trees, bushes and rocks again (models must be in stock)
+  python tools/highland.py quarters                only buildings, spots and signs again
   python tools/highland.py clear                   empties the stage and restores the light; always before save_place
   python tools/highland.py shots OUT_DIR [names or x,y,z,x,y,z]      also writes sheet.jpg
 """
@@ -22,10 +23,10 @@ from PIL import Image
 import build_world
 import stil
 from edit_shots import capture
-from model_preview import MESH, STOCK
+from model_preview import STOCK, mesh_code
 from sync import Studio
 
-AT = stil.AT
+AT = (0, 0, 0)
 SHOTS = {
     "top": ([0, 620, 330], [0, -20, 20]),
     "map": ([0, 900, 1], [0, 0, 0]),
@@ -49,7 +50,7 @@ CHUNK = 40000
 TINTS = {"earth": (222, 200, 172), "gravel": (255, 250, 240), "slabs": (232, 216, 192)}  # times the colour of the part
 WAYS = """
 local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
-local Site = require(copy.meadow_highland)
+local Site = require(copy.pompom_meadow)
 local origin, noise = Site.ORIGIN, math.noise
 local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.FilterDescendantsInstances = { workspace.Terrain } params.IgnoreWater = true
 local out = {}
@@ -143,14 +144,14 @@ def write_ways(studio: Studio, folder: Path) -> None:
 
 
 LAY = """
-local folder = workspace.World.meadow_highland:FindFirstChild("Ways") or Instance.new("Folder")
-folder.Name = "Ways" folder.Parent = workspace.World.meadow_highland
+local folder = workspace.World.pompom_meadow:FindFirstChild("Ways") or Instance.new("Folder")
+folder.Name = "Ways" folder.Parent = workspace.World.pompom_meadow
 local n = 0
 for _, source in game.ServerStorage.StarPalsModels:GetChildren() do
 	if string.find(source.Name, "^way_") then
 		local old = folder:FindFirstChild(source.Name) if old then old:Destroy() end
 		local part = source:Clone() part.Color = Color3.fromRGB(%s) part.CanCollide = false part.CanQuery = false part.CanTouch = false part.CastShadow = false
-		part:PivotTo(CFrame.new(-3000, 0, -3000)) part.Parent = folder n += 1
+		part:PivotTo(CFrame.new(0, 0, 0)) part.Parent = folder n += 1
 	end
 end
 return n .. " ways"
@@ -159,21 +160,31 @@ return n .. " ways"
 
 GROW = '''local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
 local clock = os.clock()
-local counts = require(copy.meadow_highland).growth({ origin = Vector3.new(-3000, 0, -3000), container = workspace.World.meadow_highland, warnings = {} })
+local counts = require(copy.pompom_meadow).growth({ origin = Vector3.new(0, 0, 0), container = workspace.World.pompom_meadow, warnings = {} })
 copy:Destroy()
 counts.seconds = os.clock() - clock
 local meshes = {}
-for _, part in workspace.World.meadow_highland.Growth:GetDescendants() do
+for _, part in workspace.World.pompom_meadow.Growth:GetDescendants() do
 	if part:IsA("MeshPart") then meshes[part.Name] = (meshes[part.Name] or 0) + 1 end
 end
 counts.meshes = meshes
 return game:GetService("HttpService"):JSONEncode(counts)'''
 
 
+QUARTERS = """local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
+local Kit, Site = require(copy.Kit), require(copy.pompom_meadow)
+local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.IgnoreWater = true params.FilterDescendantsInstances = { workspace.Terrain }
+local context = { origin = Site.ORIGIN, container = workspace.World.pompom_meadow, warnings = {}, rayParams = params, contacts = workspace.World.pompom_meadow.Contacts, pending = 0, ceiling = 190 }
+local good, problem = xpcall(Site.quarters, debug.traceback, context, {})
+copy:Destroy()
+return (if good then "quarters\\n" else "FAILED " .. tostring(problem) .. "\\n") .. table.concat(context.warnings, "\\n")
+"""
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1] == "build":
-        sys.argv = ["build_world.py", "meadow_highland", "full"]
+        sys.argv = ["build_world.py", "pompom_meadow", "full"]
         build_world.main()
         return
     studio = Studio()
@@ -184,18 +195,22 @@ def main() -> None:
 local Look = require(copy) Look.apply() Look.applyLight("{'dusk' if sys.argv[2] == 'dusk' else 'day'}") copy:Destroy() return "light " .. Look.VERSION"""))
             return
         if sys.argv[1] == "clear":
-            print(studio.run(stil.CLEAR.replace('"landform_lab"', '"landform_lab", "meadow_highland"').replace("for y = -48, 240, 96", "for y = -144, 240, 96")))
+            print(studio.run(stil.CLEAR.replace('"landform_lab"', '"landform_lab", "pompom_meadow"').replace("for y = -48, 240, 96", "for y = -144, 240, 96")))
             return
         if sys.argv[1] == "grow":
-            build_world.push_site(studio, "meadow_highland")
+            build_world.push_site(studio, "pompom_meadow")
             print(studio.run(GROW))
+            return
+        if sys.argv[1] == "quarters":
+            build_world.push_site(studio, "pompom_meadow")
+            print(studio.run(QUARTERS))
             return
         if sys.argv[1] == "backdrop":
             print(studio.run("""local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
-local site = workspace.World.meadow_highland
+local site = workspace.World.pompom_meadow
 local old = site:FindFirstChild("Backdrop") if old then old:Destroy() end
 local Kit = require(copy.Kit)
-require(copy.meadow_highland).backdrop({ origin = Vector3.new(-3000, 0, -3000), container = site, warnings = {} })
+require(copy.pompom_meadow).backdrop({ origin = Vector3.new(0, 0, 0), container = site, warnings = {} })
 copy:Destroy() return #site.Backdrop:GetChildren()"""))
             return
         folder = Path(sys.argv[2])
@@ -206,11 +221,11 @@ copy:Destroy() return #site.Backdrop:GetChildren()"""))
             names = sorted(p.stem for p in folder.glob("way_*.json"))
             studio.run(STOCK % json.dumps(names))
             for name in names:
-                print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
+                print(studio.run(mesh_code(folder / f"{name}.json")))
             print(studio.run(LAY % "136, 122, 104"))
             return
         folder.mkdir(parents=True, exist_ok=True)
-        studio.run("local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(Vector3.new(-3000, 60, -2900), Vector3.new(-3000, 20, -3000)) return 1")
+        studio.run("local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(Vector3.new(0, 60, 100), Vector3.new(0, 20, 0)) return 1")
         time.sleep(3)
         pictures = []
         for name in sys.argv[3:] or SHOTS:

@@ -193,6 +193,35 @@ function Growth.faces(site: Site, parent: Instance): number
 	return count
 end
 
+-- Stones across every low step of a stream: the water breaks between them instead of ending like a sheet of glass.
+function Growth.steps(site: Site, parent: Instance, steps: { { lip: Vector3, dir: Vector3, width: number, foot: number } }): number
+	local rng = Random.new(site.seed + 5)
+	local folder = Instance.new("Folder")
+	folder.Name = "Steps"
+	local count = 0
+	for _, step in steps do
+		local side = v3(-step.dir.Z, 0, step.dir.X)
+		local half, drop = step.width * 0.62, step.lip.Y - step.foot
+		local function stone(name: string, across: number, out: number, height: number, scale: number)
+			local at = site.origin + v3(step.lip.X, step.foot + height, step.lip.Z) + side * across + step.dir * out
+			local turn = CFrame.Angles(rng:NextNumber(-0.25, 0.25), rng:NextNumber(0, 6.28), rng:NextNumber(-0.25, 0.25))
+			if Growth.put(folder, name, CFrame.new(at) * turn, scale, true) then
+				count += 1
+			end
+		end
+		local u = -half
+		while u < half do
+			local scale = rng:NextNumber(0.42, 0.85) * math.clamp(step.width / 9, 0.75, 1.2)
+			stone("boulder_small", u, rng:NextNumber(-0.6, 1.4), rng:NextNumber(-1.6, -0.5) + drop * 0.35 * rng:NextNumber(), scale)
+			u += 4.6 * scale * rng:NextNumber(0.75, 1.35)
+		end
+		stone("rubble_cluster", rng:NextNumber(-half, half) * 0.5, 3.2, -1.1, 0.8)
+		stone("boulder_medium", half * (if rng:NextNumber() < 0.5 then 1.15 else -1.15), 0, -1.2, 0.55 * math.clamp(step.width / 9, 0.8, 1.2))
+	end
+	folder.Parent = parent
+	return count
+end
+
 function Growth.plant(site: Site, parent: Instance): { [string]: number }
 	local rng = Random.new(site.seed)
 	local counts: { [string]: number } = { groups = 0, things = 0 }

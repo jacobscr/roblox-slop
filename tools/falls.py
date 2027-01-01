@@ -13,13 +13,13 @@ import sys
 from pathlib import Path
 
 from highland import long_answer
-from model_preview import MESH, STOCK
+from model_preview import STOCK, mesh_code
 from sync import Studio
 
 DEEP, MID, WHITE = (58, 96, 98), (120, 158, 156), (226, 236, 233)
 PROBE = """
 local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
-local Site = require(copy.meadow_highland)
+local Site = require(copy.pompom_meadow)
 local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.FilterDescendantsInstances = { workspace.Terrain } params.IgnoreWater = true
 local out = {}
 for _, fall in Site.falls() do
@@ -212,11 +212,11 @@ class Fall:
 
 
 LAY = """
-local site = workspace.World.meadow_highland
+local site = workspace.World.pompom_meadow
 local folder = site:FindFirstChild("Falls") or Instance.new("Folder")
 folder:ClearAllChildren()
 folder.Name = "Falls" folder.Parent = site
-local origin, count = Vector3.new(-3000, 0, -3000), 0
+local origin, count = Vector3.new(0, 0, 0), 0
 local STREAKS = "%s"
 local function v(a) return Vector3.new(a[1], a[2], a[3]) end
 for _, fall in game:GetService("HttpService"):JSONDecode([==[%s]==]) do
@@ -274,7 +274,7 @@ def main():
         names = sorted(p.stem for p in folder.glob("water_*.json"))
         studio.run(STOCK % json.dumps(names))
         for name in names:
-            print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
+            print(studio.run(mesh_code(folder / f"{name}.json")))
         paint = (Path(__file__).parent.parent / "src/shared/Config/PaintIds.luau").read_text(encoding="utf-8")
         streaks = paint.split('SP_WaterStreaks = "')[1].split('"')[0]
         print(studio.run(LAY % (streaks, (folder / "falls.txt").read_text())))
