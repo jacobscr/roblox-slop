@@ -7,9 +7,12 @@
 """
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
+
+import numpy as np
 
 from edit_shots import capture
 from sync import Studio
@@ -34,8 +37,11 @@ for i, p in data.c do c[i] = mesh:AddColor(Color3.fromRGB(p[1], p[2], p[3]), 1) 
 for i, p in data.n do n[i] = mesh:AddNormal(Vector3.new(p[1], p[2], p[3])) end
 -- Built-in materials need texture coordinates: every face is projected from the side it looks to, `tile` studs per picture.
 local tile, uvs = data.info and data.info.tile or 7, {}
-local function uv(p, axis)
+-- Built-in materials ignore these coordinates, so wood has its own picture (tools/paint/wood_grain.py). Its lines run along the first one; `grain` (0 X, 1 Y, 2 Z) = where they should run on this face.
+local GRAIN = { X = 2, Y = 0, Z = 0 } -- what the first coordinate is on a face that looks to X, Y, Z
+local function uv(p, axis, grain)
 	local a, b = if axis == "X" then p[3] else p[1], if axis == "Y" then p[3] else -p[2]
+	if grain and GRAIN[axis] ~= grain then a, b = b, a end
 	local key = string.format("%%.2f %%.2f", a, b)
 	if not uvs[key] then uvs[key] = mesh:AddUV(Vector2.new(a / tile, b / tile)) end
 	return uvs[key]
@@ -62,11 +68,39 @@ if part.Material == Enum.Material.Neon then -- plain Neon burns out to white, so
 	part.Color = Color3.fromRGB(sum.X, sum.Y, sum.Z):Lerp(Color3.new(1, 1, 1), 0.55)
 end
 part.DoubleSided = (data.info and data.info.double) or string.find(data.name, "_leaves") ~= nil or string.find(data.name, "_fabric$") ~= nil
+if part.Material == Enum.Material.Wood then part.TextureID = "@WOOD@" end
 part.PivotOffset = CFrame.new(-middle)
 part:PivotTo(CFrame.new(%f, %f, %f))
 part.Parent = %s
 return string.format("%%s: %%d triangles, %%d refused, size %%s", data.name, #data.f, bad, tostring(part.Size))
 """
+
+
+def grain(data: dict) -> None:
+    """Adds the direction of the grain to every face (0 X, 1 Y, 2 Z): along the board, the trunk or the branch it belongs to.
+    The sides of a branch look everywhere but along it, so its direction is the one the normals around a face share least."""
+    points, faces = np.array(data["v"], float), np.array([f[:3] for f in data["f"]])
+    _, same = np.unique(points.round(2), axis=0, return_inverse=True)
+    corner = same.reshape(-1)[faces]
+    away = np.cross(points[faces[:, 1]] - points[faces[:, 0]], points[faces[:, 2]] - points[faces[:, 0]])
+    spread = np.einsum("fi,fj->fij", away, away) / np.maximum(np.linalg.norm(away, axis=1), 1e-9)[:, None, None]
+    for turn in range(40):
+        at = np.zeros((same.max() + 1, 3, 3))
+        for k in range(3):
+            np.add.at(at, corner[:, k], spread)
+        wider = at[corner].sum(1)
+        wider /= np.maximum(np.trace(wider, axis1=1, axis2=2), 1e-9)[:, None, None]
+        small = np.linalg.eigvalsh(wider)[:, 0] > 0.12  # not yet round enough to tell: look farther around
+        spread = wider if turn < 4 else np.where(small[:, None, None], wider, spread)
+        if turn >= 4 and not small.any():
+            break
+    line = np.linalg.eigh(spread)[1][:, :, 0]
+    for f, k in zip(data["f"], np.abs(line).argmax(1)):
+        f.append(int(k))
+
+
+WOOD = re.search(r'SP_WoodGrain = "([^"]+)"', (Path(__file__).parents[1] / "src/shared/Config/PaintIds.luau").read_text(encoding="utf-8")).group(1)
+LIFT = {"elder_tree_wood_low": 0.78, "elder_tree_wood_high": 0.82}  # painted too dark for the shaded side
 
 
 def mesh_code(path: Path, x: float = 0, y: float = 0, z: float = 0, parent: str = "game.ServerStorage.StarPalsModels") -> str:
@@ -75,30 +109,11 @@ def mesh_code(path: Path, x: float = 0, y: float = 0, z: float = 0, parent: str 
     data = json.loads(text)
     material = (data.get("info") or {}).get("material")
     if material == "Wood" or (material is None and path.stem.endswith(("_wood", "_stalk"))):
-        place = {}
-        same = [place.setdefault(tuple(round(k, 2) for k in p), i) for i, p in enumerate(data["v"])]
-        root = list(range(len(same)))
-
-        def find(i: int) -> int:
-            while root[i] != i:
-                root[i] = root[root[i]]
-                i = root[i]
-            return i
-
-        for f in data["f"]:
-            a, b, c = (find(same[i]) for i in f[:3])
-            root[b] = a
-            root[find(c)] = a
-        box: dict = {}
-        for i, p in enumerate(data["v"]):
-            low, high = box.setdefault(find(same[i]), ([1e9] * 3, [-1e9] * 3))
-            for k in range(3):
-                low[k], high[k] = min(low[k], p[k]), max(high[k], p[k])
-        for f in data["f"]:
-            low, high = box[find(same[f[0]])]
-            f.append(max(range(3), key=lambda k: high[k] - low[k]))
+        grain(data)
+        if path.stem in LIFT:
+            data["c"] = [[round(255 * (k / 255) ** LIFT[path.stem]) for k in c] for c in data["c"]]
         text = json.dumps(data, separators=(",", ":"))
-    return MESH % (text, x, y, z, parent)
+    return (MESH % (text, x, y, z, parent)).replace("@WOOD@", WOOD)
 
 
 BESIDE = """

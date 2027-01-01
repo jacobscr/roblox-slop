@@ -10,7 +10,11 @@ local Highland = require(script.Parent.Highland)
 local Models = require(script.Parent.Models)
 local Ground = require(script.Parent.MeadowGround)
 local Growth = require(script.Parent.Growth)
+local Field = require(script.Parent.Field)
 local Village = require(script.Parent.MeadowVillage)
+local Life = require(script.Parent.MeadowLife)
+local Town = require(script.Parent.MeadowTown)
+local Stir = require(script.Parent.MeadowStir)
 
 local v2, v3 = Vector2.new, Vector3.new
 
@@ -128,7 +132,10 @@ function Site.water(x: number, z: number, ground: number): number?
 	for index, brook in { Ground.upper, Ground.lower } do
 		local away, along, over = Highland.along(brook.points, bx, bz)
 		if away < (if index == 1 then 6 else 10) and not over then
-			level = Highland.levelOf(brook, along)
+			local surface = Highland.levelOf(brook, along)
+			if surface - ground < 3 then -- below a step the old reach would hang in the air
+				level = surface
+			end
 		end
 	end
 	for _, pool in Site.pools do
@@ -298,6 +305,7 @@ end
 
 function Site.growth(context: any): { [string]: number }
 	local clear, quiet = table.clone(keep), {}
+	Life.reserve({ circles = clear } :: any)
 	table.move(Village.keep(), 1, #Village.keep(), #clear + 1, clear)
 	local function add(list: any, at: Vector3, radius: number)
 		table.insert(list, { x = at.X, z = at.Z, radius = radius })
@@ -365,16 +373,52 @@ function Site.growth(context: any): { [string]: number }
 	return counts
 end
 
--- Buildings, signs and everything the game code looks for (docs/TECHNIK.md, section 7).
+-- Buildings, signs and everything the game code looks for (docs/TECHNIK.md, section 7). Needs the growth to stand already.
+Site.SPOTS = { -- outside the village
+	{ id = "meadow_pinwheel", name = "Pinwheel Field", x = -120, z = 212, radius = 15, yaw = -36, sign = { x = -107, z = 208, yaw = -90 } },
+	{ id = "meadow_mushroom", name = "Mushroom Ring", x = -174, z = -76, radius = 13, yaw = 100, sign = { x = -187, z = -68, yaw = 32 } },
+	{ id = "meadow_grotto", name = "Bubble Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, yaw = 138 } },
+} :: { Field.Spot }
+
 function Site.quarters(context: any, options: any)
-	for _, name in { "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket" } do
+	for _, name in { "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
 		local old = context.container:FindFirstChild(name)
 		if old then
 			old:Destroy()
 		end
 	end
+	context.container:SetAttribute("GroundCover", true)
+	context.container:SetAttribute("Origin", context.origin)
 	local folder = Kit.folder(context.container, "Quarters")
 	Village.build(context, folder, options)
+	local at = Kit.at((Kit.ground(context, Village.SPAWN.x, Village.SPAWN.z)), Village.SPAWN.yaw)
+	local spawnPart = Instance.new("SpawnLocation")
+	spawnPart.Name = "Spawn"
+	spawnPart.Size = v3(8, 1, 8)
+	spawnPart.CFrame = at * CFrame.new(0, -0.3, 0)
+	spawnPart.Anchored, spawnPart.CanTouch, spawnPart.CastShadow, spawnPart.Transparency = true, false, false, 1
+	spawnPart.Neutral, spawnPart.Duration, spawnPart.Enabled = true, 0, true
+	spawnPart.Parent = context.container
+	local spots = Kit.folder(context.container, "Spots")
+	Village.spots(context, spots)
+	for _, spot in Site.SPOTS do
+		Field.spot(context, spots, spot)
+	end
+	for _, bot in Plan.BOTS do
+		Field.bot(context, folder, bot.id, bot.x, bot.z, bot.yaw)
+	end
+	Kit.ambientZones(context, {
+		{ id = "meadow_wind", x = 0, y = 10, z = 0, radius = 420 },
+		{ id = "pond_bubbles", x = 56, y = 0, z = -14, radius = 36 },
+		{ id = "flowers_hum", x = -8, y = 2, z = 31, radius = 24 },
+	})
+	if options.still then
+		return
+	end
+	task.wait()
+	Life.build(context, context.container)
+	Town.build(context, context.container)
+	Stir.build(context, context.container, Site :: any, (context.container :: any).Life.Wild, Random.new(80))
 end
 
 function Site.build(options: any): any

@@ -5,6 +5,7 @@ signed in to Studio. PERMANENT: only run it for images Jacob has approved by him
   python tools/upload_paints.py SP_MeadowLawn                 one texture
   python tools/upload_paints.py pompom_meadow_day             the six faces of one sky
   python tools/upload_paints.py file SP_WaterStreaks PICTURE.png     one finished picture, up to 256 x 256
+  python tools/upload_paints.py grey SP_WoodGrain PICTURE.png        the same, only grey, up to 512 x 512
   python tools/upload_paints.py icons FOLDER                  menu icons painted by tools/paint/icons.py
 
 Images that already have an id in src/shared/Config/PaintIds.luau are skipped, so a stopped run can go on.
@@ -52,6 +53,11 @@ if good then return "OK " .. answer end
 return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpService"):JSONEncode(answer) else tostring(answer))
 """
 
+GREY = """
+	local grey = EncodingService:Base64Decode(buffer.fromstring("%s"))
+	local pixels = buffer.create(buffer.len(grey) * 4)
+	for i = 0, buffer.len(grey) - 1 do buffer.writeu32(pixels, i * 4, 0xFF000000 + buffer.readu8(grey, i) * 0x10101) end
+"""
 ICONS = (  # file name; the name in UI/Kit.luau is the same unless ICON_NAMES says otherwise
     "book backpack tasks settings gift starmap rocket stardust chances treat speedy_snack star_candy moon_cake "
     "day night bubble_rain aurora lock buddy beamer scanner medal_star "
@@ -130,11 +136,15 @@ def main() -> None:
         upload_icons(Path(sys.argv[2]))
         return
     ids = known()
-    if sys.argv[1:2] == ["file"]:
-        name, picture = sys.argv[2], Image.open(sys.argv[3]).convert("RGBA")
+    if sys.argv[1:2] in (["file"], ["grey"]):
+        grey = sys.argv[1] == "grey"
+        name, picture = sys.argv[2], Image.open(sys.argv[3]).convert("L" if grey else "RGBA")
         assert name.startswith("SP_") and (name, "") not in ids, "already there"
         studio = Studio()
-        answer = studio.run(UPLOAD_ICON % (base64.b64encode(picture.tobytes()).decode(), *picture.size, name))
+        code = UPLOAD_ICON
+        if grey:
+            code = code.replace('\tlocal pixels = EncodingService:Base64Decode(buffer.fromstring("%s"))\n', GREY.lstrip("\n"))
+        answer = studio.run(code % (base64.b64encode(picture.tobytes()).decode(), *picture.size, name))
         studio.close()
         print(name, answer[:300])
         if answer.startswith("OK "):

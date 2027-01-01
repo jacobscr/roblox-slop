@@ -12,7 +12,7 @@ local v3 = Vector3.new
 local Ground = {}
 
 -- Brook: springs from the rib in the north-east, fills the pond, runs through the village down to the Ribbon River.
-Ground.upper = Highland.river({ v3(85, 7, -72), v3(78, 4.5, -58), v3(70, 0, -44), v3(65, -2.4, -34) }, 6, 2.4, 1.6)
+Ground.upper = Highland.river({ v3(85, 7, -72), v3(78, 4.5, -58), v3(70, 0, -44), v3(64, -2.4, -33), v3(58, -3.6, -22) }, 6, 2.4, 1.6)
 Ground.lower = Highland.river({
 	v3(50, -3.4, -12), v3(38, -4.4, 0), v3(24, -5.4, 8), v3(10, -6.4, 8), v3(-10, -7.4, 3), v3(-22, -8.4, 13), v3(-27, -9.4, 34), v3(-33, -10.4, 60),
 	v3(-36, -11.8, 88), v3(-41, -13.4, 114), v3(-52, -15, 143),
@@ -175,7 +175,7 @@ function Ground.ways(ground: (x: number, z: number) -> number): { Way }
 			local count = math.max(math.round(((b - a) * v3(1, 0, 1)).Magnitude / STEP), 1)
 			for part = if index == 1 then 0 else 1, count do
 				local flat = curve(raw[index - 1] or a * 2 - b, a, b, raw[index + 2] or b * 2 - a, part / count)
-				local planned = if a.Y > 5e3 or b.Y > 5e3 then 1e4 else a.Y + (b.Y - a.Y) * part / count
+				local planned = if part == 0 then a.Y elseif part == count then b.Y elseif a.Y > 5e3 or b.Y > 5e3 then 1e4 else a.Y + (b.Y - a.Y) * part / count
 				table.insert(line, v3(flat.X, planned, flat.Z))
 			end
 		end

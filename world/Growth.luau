@@ -3,6 +3,7 @@
 -- middle and small ones around them, gaps between the groups. Grass and ferns are not here, GroundCoverController shows them
 -- around the camera. Colours: Look.
 
+local CollectionService = game:GetService("CollectionService")
 local Workspace = game:GetService("Workspace")
 
 local Look = require(script.Parent.Look)
@@ -105,6 +106,17 @@ local function trunk(parent: Instance, at: CFrame, wide: number, tall: number)
 	part.Size = v3(wide, tall, wide)
 	part.CFrame = at * CFrame.new(0, tall / 2 - 1, 0)
 	part.Parent = parent
+end
+
+local function bending(group: Model, name: string, at: CFrame): Model
+	local model = Instance.new("Model")
+	model.Name = name
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	model.WorldPivot = at
+	model:SetAttribute("Kind", "grass")
+	CollectionService:AddTag(model, "React")
+	model.Parent = group
+	return model
 end
 
 local WIDE = { tree_moss = 3.2, tree_moss_olive = 3.2, tree_highland = 2.2, tree_highland_olive = 2.2, tree_rust = 1.8, giant = 4 }
@@ -286,7 +298,11 @@ function Growth.plant(site: Site, parent: Instance): { [string]: number }
 						local up = Vector3.yAxis:Lerp(hit.Normal, lean).Unit
 						local look = CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0).LookVector
 						local at = CFrame.fromMatrix(hit.Position - up * (if what == "r" then own * 0.22 elseif what == "t" then 0.5 + (1 - hit.Normal.Y) * 4 else 0.25), look:Cross(up).Unit, up)
-						if Growth.put(group, name, at, scale, what == "r") then
+						local into: Instance = group
+						if what == "w" or string.sub(name, 1, 5) == "bush_" then -- it rustles and bends when somebody walks through
+							into = bending(group, name, at)
+						end
+						if Growth.put(into, name, at, scale, what == "r") then
 							if WIDE[name] then
 								trunk(group, at, WIDE[name] * scale, 14)
 							end

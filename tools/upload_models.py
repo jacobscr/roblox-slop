@@ -3,7 +3,7 @@ PERMANENT: only run it for models Jacob has approved by himself, final versions 
 
   python tools/upload_models.py --list                      what is up there
   python tools/upload_models.py MODEL_DIR name [name ...]   uploads; names that already have an id are skipped
-  python tools/upload_models.py --stock                     puts the uploaded models into ServerStorage.StarPalsModels
+  python tools/upload_models.py --stock [name ...]          puts the uploaded models into ServerStorage.StarPalsModels
 
 Ids go to world/model_ids.json. Afterwards list them in docs/assets.md. Never retries by itself: a second try could leave a second copy.
 """
@@ -12,27 +12,47 @@ import json
 import sys
 from pathlib import Path
 
-from model_preview import STOCK, mesh_code
+from model_preview import WOOD, STOCK, mesh_code
 from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
-LIMIT = 200  # what Jacob was asked for
+LIMIT = 200  # what Jacob was asked for first; since 31.12.2026 self-made models may go up without a new question
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
 local good, answer = pcall(function()
 	return game:GetService("AssetService"):CreatePlatformContentAsync(part.MeshContent.Object, Enum.AssetType.Mesh, { Name = "StarPals %s", Description = "Self-made for Star Pals" }).Uri
 end)
-if good then return "OK " .. answer .. " " .. HttpService:JSONEncode({ part.PivotOffset.X, part.PivotOffset.Y, part.PivotOffset.Z }) end
+if good then
+	local function round(k) return math.round(k * 1e4) / 1e4 end
+	return "OK " .. answer .. " " .. HttpService:JSONEncode({
+		pivot = { round(part.PivotOffset.X), round(part.PivotOffset.Y), round(part.PivotOffset.Z) }, material = part.Material.Name, double = part.DoubleSided, color = part.Color:ToHex(),
+	})
+end
 return "FAILED " .. (if type(answer) == "table" then HttpService:JSONEncode(answer) else tostring(answer))
 """
 TAKE = """
 local name, uri, x, y, z = "%s", "%s", %f, %f, %f
-local part = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri(uri))
-part.Name = name part.Anchored = true part.Color = Color3.new(1, 1, 1) part.Material = Enum.Material.SmoothPlastic
+local part = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri(uri), { CollisionFidelity = Enum.CollisionFidelity.%s, RenderFidelity = Enum.RenderFidelity.%s })
+part.Name = name part.Anchored = true part.Color = Color3.fromHex("%s") part.Material = Enum.Material.%s part.DoubleSided = %s
+if part.Material == Enum.Material.Wood then part.TextureID = "%s" end
 part.PivotOffset = CFrame.new(x, y, z)
 part.Parent = game.ServerStorage.StarPalsModels
 return name .. " " .. tostring(part.Size)
 """
+
+
+
+
+def shape(name: str) -> str:
+    """Only rocks are solid themselves, everything else has its own boxes."""
+    if name.startswith(("cliff", "outcrop", "slab", "rock_", "waterfall_lip")):
+        return "PreciseConvexDecomposition"
+    return "Hull" if name.startswith(("boulder", "rubble", "plunge", "stepping", "river_bank")) else "Box"
+
+
+def take(name: str, entry: dict) -> str:
+    fine = "Precise" if name.startswith(("ways_", "cloud_sea", "water_")) else "Automatic"
+    return TAKE % (name, entry["uri"], *entry["pivot"], shape(name), fine, entry.get("color", "ffffff"), entry.get("material", "SmoothPlastic"), "true" if entry.get("double") else "false", WOOD)
 
 
 def main() -> None:
@@ -43,10 +63,11 @@ def main() -> None:
         return
     studio = Studio()
     try:
-        if sys.argv[1:] == ["--stock"]:
-            studio.run(STOCK % json.dumps(sorted(ids)))
-            for name, entry in sorted(ids.items()):
-                print(studio.run(TAKE % (name, entry["uri"], *entry["pivot"])))
+        if sys.argv[1] == "--stock":
+            wanted = sys.argv[2:] or sorted(name for name in ids if not name.endswith("_skin"))
+            studio.run(STOCK % json.dumps(wanted))
+            for name in wanted:
+                print(studio.run(take(name, ids[name])), flush=True)
             return
         folder = Path(sys.argv[1])
         for name in sys.argv[2:]:
@@ -61,8 +82,8 @@ def main() -> None:
             print(name, answer[:300], flush=True)
             if not answer.startswith("OK "):
                 break
-            uri, pivot = answer[3:].split(" ", 1)
-            ids[name] = {"uri": uri, "pivot": json.loads(pivot)}
+            uri, rest = answer[3:].split(" ", 1)
+            ids[name] = {"uri": uri, **json.loads(rest)}
             IDS.write_text(json.dumps(ids, indent=1, sort_keys=True) + "\n")
     finally:
         studio.close()

@@ -6,7 +6,7 @@
   python tools/highland.py lay DIR                 puts way_*.json on the stage (preview, nothing uploaded)
   python tools/highland.py backdrop                only the far scenery again, after stocking new models
   python tools/highland.py grow                    only trees, bushes and rocks again (models must be in stock)
-  python tools/highland.py quarters                only buildings, spots and signs again
+  python tools/highland.py quarters [still]        only buildings, spots, signs and what lives there again (still: without life)
   python tools/highland.py clear                   empties the stage and restores the light; always before save_place
   python tools/highland.py shots OUT_DIR [names or x,y,z,x,y,z]      also writes sheet.jpg
 """
@@ -143,13 +143,36 @@ def write_ways(studio: Studio, folder: Path) -> None:
         print(name, len(f), "triangles")
 
 
+def merge(folder: Path, names: list, name: str) -> None:
+    """Several meshes as one, so that a site needs fewer parts and fewer uploads."""
+    all_: dict = {"name": name, "v": [], "c": [], "n": [], "f": []}
+    for one in names:
+        data = json.loads((folder / f"{one}.json").read_text())
+        v, n = len(all_["v"]), len(all_["n"])
+        all_["f"] += [[f[0] + v, f[1] + v, f[2] + v, f[3] + n, f[4] + n, f[5] + n] for f in data["f"]]
+        for key in "vcn":
+            all_[key] += [[round(k, 3) for k in p] for p in data[key]]
+        all_["info"] = data["info"]
+    (folder / f"{name}.json").write_text(json.dumps(all_, separators=(",", ":")))
+
+
+def merge_ways(folder: Path) -> None:
+    parts: dict = {}
+    for path in sorted(folder.glob("way_*.json")):
+        v = json.loads(path.read_text())["v"]
+        x, z = sum(p[0] for p in v) / len(v), sum(p[2] for p in v) / len(v)
+        parts.setdefault(("n" if z < 0 else "s") + ("w" if x < 0 else "e"), []).append(path.stem)
+    for where, names in parts.items():
+        merge(folder, names, f"ways_{where}")
+
+
 LAY = """
 local folder = workspace.World.pompom_meadow:FindFirstChild("Ways") or Instance.new("Folder")
 folder.Name = "Ways" folder.Parent = workspace.World.pompom_meadow
+folder:ClearAllChildren()
 local n = 0
 for _, source in game.ServerStorage.StarPalsModels:GetChildren() do
-	if string.find(source.Name, "^way_") then
-		local old = folder:FindFirstChild(source.Name) if old then old:Destroy() end
+	if string.find(source.Name, "^ways_") then
 		local part = source:Clone() part.Color = Color3.fromRGB(%s) part.CanCollide = false part.CanQuery = false part.CanTouch = false part.CastShadow = false
 		part:PivotTo(CFrame.new(0, 0, 0)) part.Parent = folder n += 1
 	end
@@ -175,7 +198,7 @@ QUARTERS = """local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent 
 local Kit, Site = require(copy.Kit), require(copy.pompom_meadow)
 local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.IgnoreWater = true params.FilterDescendantsInstances = { workspace.Terrain }
 local context = { origin = Site.ORIGIN, container = workspace.World.pompom_meadow, warnings = {}, rayParams = params, contacts = workspace.World.pompom_meadow.Contacts, pending = 0, ceiling = 190 }
-local good, problem = xpcall(Site.quarters, debug.traceback, context, {})
+local good, problem = xpcall(Site.quarters, debug.traceback, context, { still = STILL })
 copy:Destroy()
 return (if good then "quarters\\n" else "FAILED " .. tostring(problem) .. "\\n") .. table.concat(context.warnings, "\\n")
 """
@@ -203,7 +226,7 @@ local Look = require(copy) Look.apply() Look.applyLight("{'dusk' if sys.argv[2] 
             return
         if sys.argv[1] == "quarters":
             build_world.push_site(studio, "pompom_meadow")
-            print(studio.run(QUARTERS))
+            print(studio.run(QUARTERS.replace("STILL", "true" if sys.argv[2:] == ["still"] else "false")))
             return
         if sys.argv[1] == "backdrop":
             print(studio.run("""local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
@@ -216,12 +239,14 @@ copy:Destroy() return #site.Backdrop:GetChildren()"""))
         folder = Path(sys.argv[2])
         if sys.argv[1] == "ways":
             write_ways(studio, folder)
+            merge_ways(folder)
             return
         if sys.argv[1] == "lay":
-            names = sorted(p.stem for p in folder.glob("way_*.json"))
-            studio.run(STOCK % json.dumps(names))
-            for name in names:
-                print(studio.run(mesh_code(folder / f"{name}.json")))
+            if str(folder) != "-":  # "-": the models are there already
+                names = sorted(p.stem for p in folder.glob("ways_*.json"))
+                studio.run(STOCK % json.dumps(names))
+                for name in names:
+                    print(studio.run(mesh_code(folder / f"{name}.json")))
             print(studio.run(LAY % "136, 122, 104"))
             return
         folder.mkdir(parents=True, exist_ok=True)

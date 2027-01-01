@@ -24,9 +24,11 @@ end
 
 function Models.put(parent: Instance, name: string, at: CFrame, scale: number | Vector3, look: Look?): MeshPart
 	local source = assert(original(name), "no model " .. name)
+	source:SetAttribute("Used", true) -- tools/upload_models.py only uploads what stands somewhere
 	local wanted: Look = look or {}
 	local grow = if type(scale) == "number" then Vector3.one * scale else scale :: Vector3
 	local part = source:Clone()
+	part:SetAttribute("Used", nil)
 	local offset = source.PivotOffset
 	part.Size = source.Size * grow
 	part.PivotOffset = CFrame.new(offset.Position * grow) * offset.Rotation

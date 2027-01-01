@@ -14,7 +14,7 @@ type Rule = { attribute: string, min: number, max: number, default: number }
 local RULES: { [string]: { Rule } } = {
 	BouncePad = { { attribute = "Power", min = 40, max = 130, default = 80 } },
 	BubbleLift = {
-		{ attribute = "Height", min = 6, max = 90, default = 24 },
+		{ attribute = "Height", min = 6, max = 120, default = 24 },
 		{ attribute = "Speed", min = 6, max = 24, default = 12 },
 	},
 	Slide = { { attribute = "MaxSpeed", min = 20, max = 60, default = 42 } },

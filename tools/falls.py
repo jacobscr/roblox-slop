@@ -12,7 +12,7 @@ import random
 import sys
 from pathlib import Path
 
-from highland import long_answer
+from highland import long_answer, merge
 from model_preview import STOCK, mesh_code
 from sync import Studio
 
@@ -217,14 +217,15 @@ local folder = site:FindFirstChild("Falls") or Instance.new("Folder")
 folder:ClearAllChildren()
 folder.Name = "Falls" folder.Parent = site
 local origin, count = Vector3.new(0, 0, 0), 0
+for _, name in { "water_falls", "water_steps" } do
+	local part = game.ServerStorage.StarPalsModels[name]:Clone() part.CanCollide = false part.CanQuery = false part.CanTouch = false part.CastShadow = false part.Transparency = 0.4 part.Reflectance = 0
+	part:PivotTo(CFrame.new(origin)) part.Parent = folder
+end
 local STREAKS = "%s"
 local function v(a) return Vector3.new(a[1], a[2], a[3]) end
 for _, fall in game:GetService("HttpService"):JSONDecode([==[%s]==]) do
-	local source = game.ServerStorage.StarPalsModels[fall.name]
-	local part = source:Clone() part.CanCollide = false part.CanQuery = false part.CanTouch = false part.CastShadow = false part.Transparency = 0.4 part.Reflectance = 0
-	part:PivotTo(CFrame.new(origin)) part.Parent = folder
-	local holder = Instance.new("Part") holder.Name = "Run" holder.Anchored = true holder.Transparency = 1 holder.Size = Vector3.one holder.CanCollide = false holder.CanQuery = false holder.CanTouch = false
-	holder.CFrame = CFrame.new(origin + v(fall.foot)) holder.Parent = part
+	local holder = Instance.new("Part") holder.Name = "Run_" .. fall.name holder.Anchored = true holder.Transparency = 1 holder.Size = Vector3.one holder.CanCollide = false holder.CanQuery = false holder.CanTouch = false
+	holder.CFrame = CFrame.new(origin + v(fall.foot)) holder.Parent = folder
 	for index, one in fall.beams do
 		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
 		a.Parent, b.Parent = holder, holder
@@ -270,8 +271,10 @@ def main():
                 table.append(fall.write(folder))
                 print({k: v if k != "beams" else len(v) for k, v in table[-1].items()})
             (folder / "falls.txt").write_text(json.dumps(table, indent=1))
+            merge(folder, [one["name"] for one in table if one["tall"] > 6], "water_falls")
+            merge(folder, [one["name"] for one in table if one["tall"] <= 6], "water_steps")
             return
-        names = sorted(p.stem for p in folder.glob("water_*.json"))
+        names = ["water_falls", "water_steps"] if "stocked" not in sys.argv else []
         studio.run(STOCK % json.dumps(names))
         for name in names:
             print(studio.run(mesh_code(folder / f"{name}.json")))

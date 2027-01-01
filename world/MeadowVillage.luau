@@ -6,7 +6,9 @@
 local CollectionService = game:GetService("CollectionService")
 
 local Kit = require(script.Parent.Kit)
+local Field = require(script.Parent.Field)
 local Lively = require(script.Parent.Lively)
+local Models = require(script.Parent.Models)
 local Place = require(script.Parent.Place)
 
 type Context = Kit.Context
@@ -22,11 +24,10 @@ local CABLE = rgb(46, 46, 50)
 -- Things that only stand there: name, x, z, yaw, options.
 local ITEMS: { { any } } = {
 	-- around the spawn
-	{ "signpost", 7.5, 52, 168 },
 	{ "bench_log", -15, 70, 70, { lying = true } },
 	{ "bench_log", 9, 73, -100, { lying = true } },
 	{ "cairn", -17, 56, 30 },
-	{ "field_lamp", 5.5, 62, 200, { lights = { { "", 26, 1.2 } } } },
+	{ "field_lamp", -13, 76, 140, { lights = { { "", 26, 1.2 } } } },
 	{ "crate_frame", 12.5, 60, 24 },
 	-- kiosk corner
 	{ "crate_case", 33, 42.5, 40 },
@@ -50,7 +51,6 @@ local ITEMS: { { any } } = {
 	{ "bench_log", 47, -20.5, -95, { lying = true } },
 	{ "workbench", 41, -31, 160 },
 	{ "folding_chair", 44.5, -27, 110 },
-	{ "signpost", 17, -11, -10 },
 	-- foot of the tower
 	{ "cable_reel", -36, -55, 30 },
 	{ "crate_case", -33.5, -51, 75 },
@@ -124,7 +124,7 @@ local function terrace(context: Context, parent: Instance, rocketLevel: number)
 		{ "shelter", -85, 24, -92 }, { "mast", -88, 3, 40 }, { "workbench", -79, 33.5, -100 }, { "fuel_drum", -60, 41, 60 }, { "fuel_drum", -63.6, 39.4, 130 },
 		{ "fuel_drum", -59.6, 1, 20 }, { "crate_case", -84, 13, 10 }, { "crate_case", -81, 10.4, 64 }, { "crate_frame", -87, 36, 24 }, { "cable_reel", -56, 4.5, 70 },
 		{ "solar_panel", -88, -16, 210 }, { "solar_panel", -83, -22, 205 }, { "field_lamp", -45, 40, -30, { lights = { { "", 28, 1.1 } } } }, { "field_lamp", -58.5, 7.5, 150 },
-		{ "signpost", -44, 46, 120 }, { "folding_chair", -79.5, 27, 200 }, { "folding_chair", -78, 21, 260 },
+		{ "folding_chair", -79.5, 27, 200 }, { "folding_chair", -78, 21, 260 },
 	} :: { { any } } do
 		put(context, parent, item)
 	end
@@ -162,8 +162,10 @@ local function index(context: Context, parent: Instance)
 	local placed = Place.model(context, parent, "index_board", at, {})
 	local model = placed.model
 	model.Name = "IndexBoard"
-	Place.sign(model, "PageLeft", placed.anchor("page_left"), Vector2.new(4.6, 6.4), "ALIEN\nBOOK", rgb(70, 58, 46))
-	Place.sign(model, "PageRight", placed.anchor("page_right"), Vector2.new(4.6, 4.4), "Who have\nyou met?", rgb(70, 58, 46))
+	local gui = Place.sign(model, "PageLeft", placed.anchor("page_left") * CFrame.Angles(0, math.rad(-16), 0), Vector2.new(4.6, 6.4), "ALIEN\nBOOK", rgb(70, 58, 46))
+	local title = gui:FindFirstChild("Title") :: TextLabel
+	title.Position, title.Size = UDim2.fromScale(0.08, 0.1), UDim2.fromScale(0.84, 0.36)
+	Place.sign(model, "PageRight", placed.anchor("page_right") * CFrame.Angles(0, math.rad(16), 0), Vector2.new(4.6, 4.4), "? ? ?\n? ? ?\n? ? ?", rgb(70, 58, 46))
 	local prompt = Kit.carrier(model, "PromptPart", placed.anchor("prompt"))
 	Kit.prompt(prompt, { name = "AlienBook", action = "Alien Book", object = "Collection", distance = 10 })
 end
@@ -210,7 +212,12 @@ local function market(context: Context, parent: Instance)
 		for side = -1, 1, 2 do
 			local name = if (number + side) % 4 < 2 then "market_stall_a" else "market_stall_b"
 			local stall = at * CFrame.new(8.4 * side, 0, 0) * CFrame.Angles(0, math.rad(90 * side), 0)
-			Place.model(context, folder, name, CFrame.new(stall.Position) * stall.Rotation, {})
+			local low = math.huge -- its four feet stand on uneven ground: the lowest one counts
+			for _, corner in { v3(-5, 0, -3), v3(5, 0, -3), v3(-5, 0, 4), v3(5, 0, 4) } do
+				local foot = stall * corner - context.origin
+				low = math.min(low, (Kit.ground(context, foot.X, foot.Z)).Y)
+			end
+			Place.model(context, folder, name, CFrame.new(stall.X, math.max(low, stall.Y - 1.4) + 0.05, stall.Z) * stall.Rotation, {})
 		end
 	end
 end
@@ -272,15 +279,79 @@ end
 -- Catch spots ---------------------------------------------------------------------
 
 Village.SPOTS = {
-	{
-		id = "meadow_flowers", name = "Flower Hollow", x = -8, y = 0, z = 31, radius = 11, anchorY = 0.4, anchorYaw = 150,
-		sign = { x = 1.5, y = 1, z = 38.5, yaw = 150 }, accent = TEAL,
-	},
-	{
-		id = "meadow_pond", name = "Still Pond", x = 60, y = -3.4, z = -22, radius = 15, anchorY = -1.4, anchorYaw = 95,
-		sign = { x = 46, y = 0, z = -13, yaw = 75 }, accent = AMBER,
-	},
-}
+	{ id = "meadow_flowers", name = "Flower Patch", x = -8, z = 31, radius = 11, yaw = 150, sign = { x = 2, z = 39, yaw = 150 } },
+	{ id = "meadow_pond", name = "Bubble Pond", x = 56, z = -14, radius = 14, yaw = 95, over = -1.7, sign = { x = 44, z = -24, yaw = 75 } },
+	{ id = "meadow_crown", name = "Crown Nest", x = 16, z = -66, y = 113, radius = 12, yaw = 18, sign = { x = 9, z = -74, yaw = 9 }, hidden = true },
+} :: { Field.Spot }
+
+local SHOP: Field.Goal, BOOK: Field.Goal, ROCKET: Field.Goal = { icon = "sell", x = 40, z = 49 }, { icon = "book", x = 57, z = 54 }, { icon = "rocket", x = -52, z = 22 }
+local FLOWERS: Field.Goal, POND: Field.Goal, MARKET: Field.Goal = { icon = "leaf", x = -8, z = 31 }, { icon = "drop", x = 56, z = -14 }, { icon = "gift", x = 38, z = 97 }
+local NEST: Field.Goal, TOWER: Field.Goal = { icon = "alien", x = 16, z = -66 }, { icon = "scanner", x = -46, z = -46 }
+Village.POSTS = {
+	{ x = 7.5, z = 51, yaw = 168, goals = { SHOP, ROCKET, MARKET, NEST } },
+	{ x = 18, z = -12, yaw = -10, goals = { POND, TOWER, NEST, SHOP } },
+	{ x = -43, z = 47, yaw = 120, goals = { ROCKET, SHOP, FLOWERS, MARKET } },
+	{ x = 23, z = 41, yaw = 200, goals = { BOOK, FLOWERS, POND } },
+} :: { { x: number, z: number, yaw: number, goals: { Field.Goal } } }
+
+-- Flowers that turn to whoever comes, around the first catch spot.
+local function flowers(context: Context, habitat: Instance)
+	local rng = Random.new(9)
+	for number = 1, 46 do
+		local angle, far = rng:NextNumber(0, 6.28), 4 + 9 * math.sqrt(rng:NextNumber())
+		local x, z = -8 + math.cos(angle) * far * 1.15, 31 + math.sin(angle) * far
+		local ground, normal = Kit.ground(context, x, z)
+		if normal.Y < 0.8 then
+			continue
+		end
+		local kind = if number % 3 == 0 then "flower_umbel" else "flower_nod"
+		if Models.has(kind .. "_leaves") then
+			local model = Kit.model(habitat, string.format("Flower_%02d", number))
+			local at = CFrame.new(ground - v3(0, 0.1, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+			local part = Models.put(model, kind .. "_leaves", at, rng:NextNumber(0.9, 1.5), { shadow = false })
+			part.DoubleSided = true
+			Kit.setPivot(model, part, at)
+			if number % 3 ~= 0 then
+				model:SetAttribute("Kind", "flower")
+				CollectionService:AddTag(model, "React")
+			else
+				model:SetAttribute("Kind", "grass")
+				CollectionService:AddTag(model, "React")
+			end
+		end
+	end
+end
+
+local function waterside(context: Context, habitat: Instance)
+	for number, one in { { 47, -8, 1.1 }, { 50, -25, 1 }, { 66, -12, 1.2 }, { 64, -20, 0.9 }, { 52, -2.5, 1 }, { 61, -4, 1.1 } } do
+		local ground = Kit.ground(context, one[1], one[2])
+		local model = Kit.model(habitat, "Reed_" .. number)
+		local at = CFrame.new(ground - v3(0, 0.2, 0)) * CFrame.Angles(0, number * 2, 0)
+		local first: BasePart? = nil
+		for _, piece in { "glow_reed_leaves", "glow_reed_glow" } do
+			if Models.has(piece) then
+				first = Models.put(model, piece, at, one[3] * 1.3, { shadow = false, material = if piece == "glow_reed_glow" then Enum.Material.Neon else nil })
+			end
+		end
+		if first then
+			Kit.setPivot(model, first, at)
+		end
+	end
+end
+
+-- The elder tree has to stand: one spot is its nest.
+function Village.spots(context: Context, parent: Instance)
+	for _, spot in Village.SPOTS do
+		local _, habitat = Field.spot(context, parent, spot)
+		if spot.id == "meadow_flowers" then
+			flowers(context, habitat)
+		elseif spot.id == "meadow_pond" then
+			waterside(context, habitat)
+		end
+	end
+	local tree = CFrame.new(16, 16, -66) * CFrame.Angles(0, math.rad(174), 0)
+	Field.lift(context, parent.Parent :: Instance, "BL-03", v3(34, 0, -92) * v3(1, 0, 1) + v3(0, (Kit.ground(context, 34, -92)).Y - context.origin.Y, 0), (tree * v3(-2.9, 97.5, 10.4)), "meadow_crown")
+end
 
 function Village.build(context: Context, parent: Instance, options: { rocketLevel: number? })
 	local folder = Kit.folder(parent, "Village")
@@ -298,6 +369,9 @@ function Village.build(context: Context, parent: Instance, options: { rocketLeve
 	for _, item in ITEMS do
 		put(context, things, item)
 	end
+	for number, post in Village.POSTS do
+		Field.signpost(context, things, post.x, post.z, post.yaw, post.goals).Name = "Signpost_" .. number
+	end
 	cables(context, folder)
 end
 
@@ -314,6 +388,12 @@ function Village.keep(): { { x: number, z: number, radius: number } }
 		add(spot.x, spot.z, spot.radius)
 		add(spot.sign.x, spot.sign.z, 3)
 	end
+	for _, post in Village.POSTS do
+		add(post.x, post.z, 4)
+	end
+	add(34, -92, 7) -- lift to the nest
+	add(9, 72, 15) -- free view from the spawn
+	add(20, 58, 9)
 	add(-46, -46, 14)
 	add(40, 49, 12)
 	add(57, 54, 9)

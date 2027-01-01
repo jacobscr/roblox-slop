@@ -1,0 +1,216 @@
+--!strict
+-- What the game needs on open ground, in the look of the outpost: catch spots, signposts with picture signs, sales robots,
+-- the lift of air. Names, tags and attributes are the contract of docs/TECHNIK.md, section 7.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Kit = require(script.Parent.Kit)
+local Place = require(script.Parent.Place)
+
+type Context = Kit.Context
+local v3 = Vector3.new
+local rgb = Color3.fromRGB
+
+local Field = {}
+
+local INK = rgb(34, 36, 40)
+local TEAL, TEAL_NIGHT = rgb(52, 112, 108), rgb(56, 130, 130)
+
+-- Signposts --------------------------------------------------------------------------
+
+-- The three plates of the model signpost, top down: middle of the plate in front of it, and which way it points.
+local PLATES = {
+	{ at = CFrame.new(-1.45, 8.4, -0.42) * CFrame.Angles(0, math.rad(9), 0), way = -1, size = 1.3 },
+	{ at = CFrame.new(1.15, 6.5, -0.42) * CFrame.Angles(0, math.rad(-16), 0), way = 1, size = 1.2 },
+	{ at = CFrame.new(-0.75, 4.6, -0.42) * CFrame.Angles(0, math.rad(4), math.rad(-8)), way = -1, size = 1.1 },
+}
+export type Goal = { icon: string, x: number, z: number }
+
+local function picture(parent: Instance, name: string, at: CFrame, size: number, icon: string)
+	local icons = (require :: any)(ReplicatedStorage.StarPals.Shared.Config.PaintIds).icons
+	local plate = Kit.carrier(parent, name, at, v3(size, size, 0.05))
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "PictureGui"
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 64
+	gui.LightInfluence = 0.9
+	gui.MaxDistance = 70
+	local image = Instance.new("ImageLabel")
+	image.Name = "Picture"
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.fromScale(1, 1)
+	image.Image = icons[icon] or ""
+	image.Parent = gui
+	gui.Parent = plate
+end
+
+-- Every plate takes the goal that lies best in its direction.
+function Field.signpost(context: Context, parent: Instance, x: number, z: number, yaw: number, goals: { Goal }): Model
+	local at = Place.ground(context, x, z, yaw, -0.15)
+	local model = Place.model(context, parent, "signpost", at, { near = true }).model
+	local pole = Kit.carrier(model, "Solid", at * CFrame.new(0, 4.6, 0), v3(0.8, 9.2, 0.8))
+	pole.CanCollide = true
+	local left = table.clone(goals)
+	for index, plate in PLATES do
+		local way = (at * plate.at):VectorToWorldSpace(v3(plate.way, 0, 0))
+		local best, found = -2, 0
+		for number, goal in left do
+			local to = (context.origin + v3(goal.x, at.Y, goal.z) - at.Position) * v3(1, 0, 1)
+			if way:Dot(to.Unit) > best then
+				best, found = way:Dot(to.Unit), number
+			end
+		end
+		if found > 0 and best > 0.1 then
+			picture(model, "Plate_" .. index, at * plate.at, plate.size, left[found].icon)
+			table.remove(left, found)
+		end
+	end
+	return model
+end
+
+-- Catch spots --------------------------------------------------------------------------
+
+export type Spot = {
+	id: string, name: string, x: number, z: number, radius: number, yaw: number, -- where the alien looks
+	y: number?, -- floor under something (cave, tree)
+	over: number?, -- local height the alien appears at; else on the ground
+	sign: { x: number, z: number, yaw: number, y: number? },
+	hidden: boolean?,
+}
+
+function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Folder)
+	local function floor(x: number, z: number, y: number?): number
+		if y == nil then
+			return (Kit.ground(context, x, z)).Y - context.origin.Y
+		end
+		local solid = RaycastParams.new()
+		solid.RespectCanCollide = true
+		solid.IgnoreWater = true
+		local hit = Workspace:Raycast(context.origin + v3(x, y + 4, z), v3(0, -12, 0), solid)
+		if hit == nil then
+			Kit.warn(context, `{spot.id}: no floor at {x}, {y}, {z}`)
+			return y
+		end
+		return hit.Position.Y - context.origin.Y
+	end
+	local ground = floor(spot.x, spot.z, spot.y)
+	local ceiling = context.ceiling
+	if spot.y then
+		context.ceiling = spot.y + 5
+	end
+	local below = (Kit.ground(context, spot.x, spot.z)).Y - context.origin.Y -- a nest in a tree: Kit only knows the ground
+	local model, habitat = Kit.spot(context, parent, {
+		id = spot.id, name = spot.name, x = spot.x, y = below, z = spot.z, radius = spot.radius, hidden = spot.hidden,
+		anchorY = (spot.over or ground) + 0.4, anchorYaw = spot.yaw, accent = TEAL,
+		sign = { x = spot.sign.x, y = (Kit.ground(context, spot.sign.x, spot.sign.z)).Y - context.origin.Y, z = spot.sign.z, yaw = spot.sign.yaw },
+	})
+	context.ceiling = ceiling
+	local zone = (model :: any).Zone :: BasePart
+	zone.CFrame += v3(0, ground - below, 0)
+	for _, dash in (model :: any).Ring:GetChildren() do -- a broken line of small lights, not a candy ring
+		dash.Size *= 0.6
+		dash.Color = TEAL
+		dash:SetAttribute("NightColor", TEAL_NIGHT)
+		if spot.y then
+			local at = dash.Position - context.origin
+			dash.CFrame += v3(0, floor(at.X, at.Z, spot.y) - at.Y, 0)
+		end
+	end
+	local beacon = model:FindFirstChild("Beacon")
+	if beacon then
+		for _, item in beacon:GetDescendants() do
+			if item:IsA("Beam") then
+				item.Color = ColorSequence.new(rgb(150, 232, 220))
+				item.Width0 *= 0.55
+				item.Width1 *= 0.55
+			elseif item:IsA("PointLight") then
+				item.Color, item.Brightness = rgb(150, 232, 220), 0.6
+			elseif item:IsA("TextLabel") and item.Name == "Star" then
+				item.BackgroundColor3 = rgb(40, 92, 92)
+				item.TextColor3 = rgb(214, 246, 238)
+			end
+		end
+	end
+	local post = (model :: any).SignPost :: Model
+	local at = Kit.at(context.origin + v3(spot.sign.x, floor(spot.sign.x, spot.sign.z, spot.sign.y or spot.y) - 0.15, spot.sign.z), spot.sign.yaw)
+	for _, item in post:GetChildren() do
+		if item.Name ~= "OddsPrompt" then
+			item:Destroy()
+		end
+	end
+	local odds = (post :: any).OddsPrompt :: BasePart
+	odds.CFrame = at * PLATES[3].at
+	local held = Place.model(context, post, "signpost", at, {})
+	held.model.Name = "Post"
+	local pole = Kit.carrier(post, "Pole", at * CFrame.new(0, 4.6, 0), v3(0.8, 9.2, 0.8))
+	pole.CanCollide = true
+	local plate = Kit.carrier(post, "Name", at * PLATES[2].at, v3(3.4, 1.1, 0.05))
+	local gui = Kit.sign(plate, "SignGui", "Title", spot.name, INK)
+	gui.MaxDistance = 80
+	Kit.setPivot(post, pole, at)
+	if spot.hidden then
+		Kit.hiddenMark(post, spot.id)
+	end
+	return model, habitat
+end
+
+-- Sales robot -----------------------------------------------------------------------------
+
+function Field.bot(context: Context, parent: Instance, name: string, x: number, z: number, yaw: number): Model
+	local at = Place.ground(context, x, z, yaw)
+	local model = Kit.model(parent, name)
+	model:SetAttribute("KioskKind", "bot")
+	local floor = Kit.carrier(model, "Floor", at * CFrame.new(0, 2, 1), v3(3, 4, 3))
+	floor.CanCollide = true
+	Place.model(context, model, "pip_bot", at, {})
+	Place.model(context, model, "crate_case", at * CFrame.new(3.6, 0, 0.6) * CFrame.Angles(0, 0.5, 0), {})
+	Place.model(context, model, "field_lamp", at * CFrame.new(-3.8, 0, 2), {})
+	Kit.prompt(Kit.carrier(model, "SellPrompt", at * CFrame.new(0, 3.6, -3)), { name = "Sell", action = "Sell", object = "Pip Bot", distance = 12 })
+	CollectionService:AddTag(model, "Kiosk")
+	Kit.setPivot(model, floor, at)
+	return model
+end
+
+-- Lift ---------------------------------------------------------------------------------------
+
+-- A column of warm air out of a ring of stones; it carries a bubble with the player up to `to`.
+function Field.lift(context: Context, parent: Instance, id: string, from: Vector3, to: Vector3, secret: string?): Model
+	local model = Kit.model(parent, id)
+	local height = to.Y - from.Y
+	local at = Kit.at(context.origin + from, math.deg(math.atan2(from.X - to.X, from.Z - to.Z)))
+	local base = Kit.part(model, "Base", "Upright", v3(7, 1.2, 7), at, rgb(74, 78, 82), { collide = true, material = Enum.Material.Slate })
+	Kit.part(model, "Throat", "Upright", v3(4.6, 1.3, 4.6), at, rgb(24, 26, 28), { material = Enum.Material.Slate })
+	for number = 1, 9 do
+		local angle = number / 9 * math.pi * 2
+		local stone = at * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.1, 3.7) * CFrame.Angles(0.2, number * 2, 0.1)
+		Place.stone(model, stone, 0.42 + (number * 7 % 4) * 0.07)
+	end
+	Kit.part(model, "Bubble", "Ball", Vector3.one * 6, at * CFrame.new(0, 5.4, 0), rgb(206, 240, 255), { material = Enum.Material.Glass, transparency = 0.72 })
+	local column = Kit.carrier(model, "Column", at * CFrame.new(0, 1, 0), v3(3.4, 0.4, 3.4))
+	local air = Instance.new("ParticleEmitter")
+	air.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	air.Rate, air.Lifetime, air.Speed = 9, NumberRange.new(4, 6), NumberRange.new(9, 13)
+	air.EmissionDirection, air.SpreadAngle = Enum.NormalId.Top, Vector2.new(3, 3)
+	air.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 5) })
+	air.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.84), NumberSequenceKeypoint.new(1, 1) })
+	air.Color, air.LightInfluence, air.RotSpeed = ColorSequence.new(rgb(214, 236, 232)), 0.9, NumberRange.new(-20, 20)
+	air.Parent = column
+	model:SetAttribute("Height", height)
+	model:SetAttribute("Speed", math.clamp(height / 3, 10, 20))
+	local exit = Instance.new("Attachment")
+	exit.Name = "LiftExit"
+	exit.Parent = base
+	exit.WorldPosition = context.origin + to
+	if secret then
+		model:SetAttribute("SpotId", secret)
+		Kit.hiddenMark(model, secret)
+	end
+	CollectionService:AddTag(model, "BubbleLift")
+	Kit.setPivot(model, base, at)
+	return model
+end
+
+return table.freeze(Field)

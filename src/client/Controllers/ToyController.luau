@@ -323,7 +323,7 @@ local function beginRide(kind: "lift" | "slide" | "launch" | "zip" | "glide", to
 end
 
 local function startLift(toy: Toy, body: Body)
-	local height = numberOf(toy, "Height", 6, 90, 24)
+	local height = numberOf(toy, "Height", 6, 120, 24)
 	local speed = numberOf(toy, "Speed", 6, 24, 12)
 	local size = footprint(toy.surface)
 	local new = beginRide("lift", toy, body, height / speed + 3)

@@ -9,6 +9,7 @@ local PaintIds = {}
 PaintIds.textures = {
 	SP_MeadowLawn = "rbxassetid://116261716213627&version=1",
 	SP_WaterStreaks = "rbxassetid://73779657128343&version=1",
+	SP_WoodGrain = "rbxassetid://94024388236706&version=1",
 } :: { [string]: string }
 
 -- "<lighting>_<mood>" -> face -> image

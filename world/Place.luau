@@ -23,6 +23,7 @@ export type Options = {
 	near: boolean?, -- true: streams in piece by piece, for small things that stand far from every view
 	lights: { { any } }?, -- { anchor, range, brightness }
 	tint: { [string]: Color3 }?, -- by piece
+	lit: boolean?, -- its glowing pieces are on by day as well
 }
 export type Placed = { model: Model, at: CFrame, anchor: (name: string) -> CFrame, pieces: { [string]: MeshPart } }
 
@@ -97,6 +98,11 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 		local part = Models.put(model, `{name}_{piece}`, at, scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
 		part.Name = piece
 		found[piece] = part
+		if string.find(piece, "^glow") and not wanted.lit then -- glass by day, light by night (AmbientController)
+			part.Material = Enum.Material.SmoothPlastic
+			part.Color = Color3.fromRGB(226, 214, 196)
+			Kit.glowsAtNight(part, Color3.fromRGB(196, 176, 150))
+		end
 	end
 	if wanted.solid ~= false then
 		for index, box in about.colliders do
@@ -135,6 +141,14 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 	end
 	Kit.breathe(context, #model:GetChildren())
 	return { model = model, at = at, anchor = anchor, pieces = found }
+end
+
+-- One stone in the colour of the site.
+function Place.stone(parent: Instance, at: CFrame, scale: number)
+	local now = Look.now()
+	if Models.has("boulder_small") then
+		Models.put(parent, "boulder_small", at, scale, { material = now.stone.material, color = now.stone.color })
+	end
 end
 
 -- On the ground at local (x, z).
