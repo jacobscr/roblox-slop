@@ -591,7 +591,8 @@ local function revealWhenPainted(part: Instance)
 		return
 	end
 	local ground = part.TextureID
-	local picture = if skin then skin.ColorMap else ground
+	-- a game script may not read SurfaceAppearance.ColorMap, but it may preload the whole appearance
+	local picture: any = if skin then skin else ground
 	if skin == nil and ground == "" then
 		return
 	end
@@ -606,11 +607,12 @@ local function revealWhenPainted(part: Instance)
 	end
 	task.spawn(function()
 		for try = 1, PAINT_TRIES do
-			local good = false
+			local good, bad = false, false
 			pcall(ContentProvider.PreloadAsync, ContentProvider, { picture } :: { any }, function(_, status: Enum.AssetFetchStatus)
-				good = status == Enum.AssetFetchStatus.Success
+				good = good or status == Enum.AssetFetchStatus.Success
+				bad = bad or status ~= Enum.AssetFetchStatus.Success
 			end)
-			if good then
+			if good and not bad then
 				if skin then
 					part.Transparency = shown
 				else
