@@ -50,7 +50,8 @@ def build(pose):
         edge = slit(u, np.clip(v, 0, 1)) | slit((u + 0.010) % 1, v) | slit((u - 0.010) % 1, v) | slit(u, v + 0.018) | slit(u, v - 0.018)
         P.pick(out, edge, "rib")
         P.pick(out, (np.abs((v * 15) % 1 - 0.5) < 0.05) & (np.abs(x) > 0.27) & (v > 0.24) & (v < 0.80), "rib")
-        P.pick(out, (v > 0.855) & (v < 0.935), "rib")
+        P.pick(out, (np.abs(v - 0.845) < 0.010) | (np.abs(v - 0.945) < 0.010), "rib")
+        P.pick(out, (v > 0.855) & (v < 0.935), "rod")
         return P.pick(out, (v > 0.965) | (np.abs(v - 0.14) < 0.012), "rod")
     for th, name in ((0.0, "bell"), (0.045, "inner")):
         m = cut(skin(lambda u, v: at(bell(u, v, th)), 260, 130, closed=True), keep)
@@ -72,7 +73,7 @@ def build(pose):
     for i in range(8):
         t = 2 * math.pi * (i + 0.5) / 8
         r, y = prof(0.895)
-        a.add(ball(at((math.sin(t) * (r + 0.02), y, math.cos(t) * (r + 0.02))), 0.052, look((math.sin(t), 0, math.cos(t))), n=14), lambda P: P.pick(P.full("rod"), P.rest[:, 2] > 0.80, "ink"), gloss=2, group=f"eye{i}")
+        a.add(ball(at((math.sin(t) * (r + 0.02), y, math.cos(t) * (r + 0.02))), 0.056, look((math.sin(t), 0, math.cos(t))), n=14), eye_bead, group=f"eye{i}")
 
     # Five limestone needles on short cords.
     Ls = (1.02, 0.66, 0.50, 0.90, 0.58)

@@ -29,7 +29,7 @@ def mushroom_cap(c, R, rx, rz, h, seed, a, group, gills=44, over=0.0):
 
     def under(u, v):
         t = u * 2 * np.pi
-        q = (0.22 + 0.775 * v) * rim_(t) ** v
+        q = (0.01 + 0.985 * v) * rim_(t) ** v
         g = 0.5 + 0.5 * np.cos(t * gills)
         y = -0.10 * h * v ** 8 - 0.05 * h + (0.20 * h) * (1 - v) - 0.10 * h * g * np.sin(np.pi * np.clip(v * 1.02, 0, 1)) ** 0.5
         return np.stack([np.sin(t) * q * rx, y, np.cos(t) * q * rz], -1) @ R.T + c
@@ -39,8 +39,9 @@ def mushroom_cap(c, R, rx, rz, h, seed, a, group, gills=44, over=0.0):
         out = P.full("cap")
         f1, f2, k = cells(q * V(1, 0.6, 1), 3.2, seed)
         n = noise(q, 6, seed)
-        P.pick(out, (f2 - f1 < 0.065 + 0.07 * n) & (P.v > 0.12) & (P.v < 0.90), "skin")
-        P.pick(out, (k > 0.78) & (f1 < 0.36) & (P.v < 0.9), "arm")
+        P.pick(out, (f2 - f1 < 0.11 * (n - 0.38) / 0.3) & (P.v > 0.10) & (P.v < 0.90), "skin")
+        g1, _, k = cells(q, 5.5, seed + 4)
+        P.pick(out, (k > 0.70) & (g1 < 0.30) & (P.v < 0.9), "arm")
         return P.pick(out, P.v > 0.965, "arm")
     a.add(skin(top, 200, 60, closed=True), crust, group=group, rough=0.10, grain=(6, 6, 6))
     a.add(skin(under, gills * 10, 20, closed=True), lambda P: P.pick(P.pick(P.full("gill"), np.cos(P.u * 2 * np.pi * gills) < -0.25, "cap"), P.v > 0.97, "arm"), group=group, name=group)
@@ -55,7 +56,8 @@ def build(pose):
     b.ell((0, 0.54, 0.02), (0.37, 0.30, 0.33))
     b.cone((0, 1.00, -0.06), 0.24, (0, 1.24, -0.20), 0.19)                    # the stem grows out of the back
     b.ell((0, 0.96, 0.22), (0.27, 0.23, 0.24), k=0.08)
-    b.cone((0, 0.90, 0.38), 0.15, (0, 0.84, 0.50), 0.115, k=0.06)
+    b.cone((0, 0.90, 0.36), 0.17, (0, 0.82, 0.56), 0.120, k=0.06)
+    b.chain([(0.20, 1.06, 0.34), (0.08, 1.075, 0.43)], [0.060, 0.065], k=0.05, both=True)
     b.ell((0.24, 0.94, -0.02), (0.18, 0.16, 0.18), both=True)
     for s in (-1, 1):
         b.cone((s * 0.20, 0.40, -0.04), 0.19, (s * 0.25, 0.14, 0.0), 0.13, k=0.08)
@@ -67,13 +69,14 @@ def build(pose):
         n = noise(P.p, 7) - 0.5
         out = P.full("skin")
         P.pick(out, (y < 0.36 + 0.10 * n) | ((z < 0.02 + 0.2 * n) & (y < 1.02)), "arm")
-        P.pick(out, (np.abs(np.abs(x) - 0.045) < 0.020) & (np.abs(y - 0.885) < 0.016) & (z > 0.5), "ink")
-        return P.pick(out, (np.abs(y - 0.775 - 0.6 * x * x) < 0.010) & (np.abs(x) < 0.12) & (z > 0.3), "ink")
+        P.pick(out, (((np.abs(x) - 0.15) / 0.10) ** 2 + ((y - 0.965) / 0.085) ** 2 < 1 + 0.5 * n) & (z > 0.25), "arm")
+        P.pick(out, (z > 0.53) & (y > 0.79), "arm")
+        P.pick(out, (np.abs(np.abs(x) - 0.045) < 0.020) & (np.abs(y - 0.865) < 0.016) & (z > 0.55), "ink")
+        return P.pick(out, (np.abs(y - 0.765 + 0.5 * x * x) < 0.010) & (np.abs(x) < 0.10) & (z > 0.3), "ink")
     a.add(b.mesh(0.022), hide, name="body", rough=0.08, grain=(9, 9, 9))
     for s in (-1, 1):
-        c = V(s * 0.145, 1.00, 0.415)
-        a.add(ball(c, 0.062, look((s * 0.45, 0.05, 1))), eye_bead)
-        a.add(Blob(0.03).chain([c + V(-0.07 * s, 0.045, 0.02), c + V(0.0, 0.072, 0.03), c + V(0.07 * s, 0.03, -0.01)], [0.018, 0.028, 0.018]).mesh(0.014), "skin")
+        c = V(s * 0.150, 0.975, 0.405)
+        a.add(ball(c, 0.056, look((s * 0.45, 0.05, 1))), eye_bead)
 
     lift = 0.16 if hero else 0.0
     R = rot((0, 0, 1), -11) @ rot((1, 0, 0), -6 - 90 * lift * 0.9 if hero else 2)
@@ -88,13 +91,13 @@ def build(pose):
     for ring, n in ((0, 19), (1, 15)):
         for i in range(n):
             t = lerp(-2.25, 2.25, i / (n - 1)) + rng.normal() * 0.03
-            if abs(t) < 0.42 and ring == 1:
+            if abs(t) < 0.50 + 0.25 * (ring == 0):
                 continue
-            q = V(math.sin(t) * (0.34 - 0.04 * ring), 1.24 - 0.02 * ring, 0.16 + math.cos(t) * (0.27 - 0.04 * ring))
+            q = V(math.sin(t) * (0.42 - 0.07 * ring), 1.30 - 0.04 * ring, 0.14 + math.cos(t) * (0.34 - 0.06 * ring))
             L = (0.24 + 0.34 * min(1, abs(t) / 1.0)) * rng.uniform(0.85, 1.15) * (0.62 if abs(t) < 0.5 else 1)
             o = V(math.sin(t), 0, math.cos(t))
             m = loft([q, q + o * 0.07 + V(0, -L * 0.45, 0), q + o * 0.05 + V(0, -L, 0)], [0.030, 0.052, 0.0], [0.016, 0.016, 0], up=o, n=9, shape="blade", tip=False)
-            a.add(m, lambda P: P.pick(P.full("gill"), P.v < 0.22, "cap"), name="beard" if (ring, i) == (0, 4) else None)
+            a.add(m, "gill", name="beard" if (ring, i) == (0, 4) else None)
 
     # Long digging arms, resting on the knuckles.
     for s in (-1, 1):

@@ -53,7 +53,7 @@ def build(pose):
         q = P.p - H
         out = P.full("skin")
         P.pick(out, (q[:, 1] < -0.20 - 0.35 * np.abs(q[:, 0]) + 0.05 * noise(P.p, 9)) & (q[:, 2] > -0.10 + 0.5 * np.abs(q[:, 0])), "belly")
-        P.pick(out, (np.abs(q[:, 1] + 0.385 - 0.5 * q[:, 0] ** 2) < 0.010) & (np.abs(q[:, 0]) < 0.10) & (q[:, 2] > 0), "ink")
+        P.pick(out, (np.abs(q[:, 1] + 0.385 + 0.5 * q[:, 0] ** 2) < 0.010) & (np.abs(q[:, 0]) < 0.10) & (q[:, 2] > 0), "ink")
         f1, _, w = cells(P.p, 5.5, 9)
         return P.pick(out, (f1 < 0.27) & (w > 0.62) & (q[:, 2] < 0.10) & (q[:, 1] > -0.05), "tip")
     a.add(b.mesh(0.022), head, name="head", gloss=1.1, rough=0.04)
@@ -73,8 +73,8 @@ def build(pose):
         x, y, z = P.rest.T
         an, q = np.arctan2(x, y), np.hypot(x, y)
         out = P.full("iris")
-        ray = noise(np.stack([np.sin(an) * 7, np.cos(an) * 7, q * 1.5], -1), 1.0, 5)
-        P.pick(out, (ray > 0.60) & (q > 0.47) & (q < 0.80), "skin")
+        ray = np.abs((an * 17 / 6.283 + 0.10 * np.sin(q * 9)) % 1 - 0.5)
+        P.pick(out, (ray < 0.13 * (1 - ((q - 0.62) / 0.24) ** 2)) & (q > 0.44), "skin")
         P.pick(out, (q > 0.86) | (z < 0.1), "tip")
         P.pick(out, q < 0.36 + 0.02 * np.cos(an * 3), "ink")
         return P.pick(out, ((x + 0.30) / 1.5) ** 2 + (y - 0.44) ** 2 < 0.010, "shine")

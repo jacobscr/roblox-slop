@@ -4,7 +4,7 @@ from cold import *
 INFO = dict(
     name="Glissy", rarity="ungewöhnlich", kind="Schwimmer, Bauchgleiter mit Kufen",
     air=("#d3e0dc", "#a3bdb6", "#5f857c"),
-    labels=dict(fur="Fell", horn="Hornbauch, Kufen", mask="Maske, Pfoten", line="Rückenlinie, Kufenrand (Signal)", eye="Auge"),
+    labels=dict(fur="Fell", horn="Hornbauch, Kufen", mask="Maske, Pfoten", line="Linie, Kufen (Signal)", eye="Auge"),
     profile=["Ein otterlanger Gleiter, der auf seinem glatt verhornten Bauch über Eis und Schnee rutscht.",
              "An beiden Seiten laufen zwei Hautkufen entlang, die vorn hochgebogen sind wie bei einem Schlitten, mit ihnen lenkt er, der flache Schwanz bremst.",
              "Er nimmt zwei Schritte Anlauf, legt sich in die Kurve und schaut nach jeder Drehung, ob jemand zugesehen hat."],
