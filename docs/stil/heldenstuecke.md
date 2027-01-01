@@ -95,3 +95,7 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
   feindlich, und erinnert es an eine bekannte Figur?
 - Kopf, Schnabel und Hals verschmelzen von vorn (Wadlo): zwischen den Teilen braucht der Umriss eine sichtbare Kerbe.
 - Lampen von vorn: runder Kopf auf Stiel sieht aus wie Keule, Spiegel oder Ventilator. Jede Stufe braucht auch von vorn etwas, das seitlich hinausragt.
+- Prüfer vor „fertig“ (Noctulip, 01.01.2027): Ich fand sie fertig, ein frischer Prüfer gab nur 6. Jedes Stück geht nach der Farbe noch einmal an jemanden, der es nicht kennt, erst dann zählt es als fertig.
+- Scheue Haltung zerknüllt das Modell (Noctulip): sie braucht eine eigene saubere Form, nicht nur gedrehte Knochen. Einzeln ansehen, in voller Größe.
+- Leuchtpunkte überstrahlen das Gesicht (Noctulip): Augen müssen bei ganzer Figur im Bild noch lesbar sein, Leuchten um sie herum wegnehmen.
+- Kleine Kugeln mit sichtbaren Ecken, und Kugeln, deren Stiel von der Seite verschwindet (wirken schwebend): von nah und von der Seite prüfen.
