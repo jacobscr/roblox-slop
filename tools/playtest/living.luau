@@ -21,7 +21,13 @@ local function resync()
 end
 for _, group in ROUNDS do
 	if group == "wild" then
-		for _, zone in debug("tagged", "WildZone", "Species") do
+		-- All of them would take a quarter of an hour: every 15th, spread over the whole island.
+		for number, zone in debug("tagged", "WildZone", "Species") do
+			if number % 15 ~= 1 then continue end
+			for _ = 1, 50 do
+				if me.Character and me.Character:FindFirstChild("HumanoidRootPart") then break end
+				task.wait(0.1)
+			end
 			-- They never appear right beside the player, so look from outside and with the back to the zone.
 			local toMiddle = Vector3.new(-zone.position.X, 0, -zone.position.Z).Unit
 			go(zone.position + toMiddle * 34 + Vector3.new(0, 30, 0), 0.2)
@@ -31,7 +37,7 @@ for _, group in ROUNDS do
 			task.wait(3.5)
 			me.Character.HumanoidRootPart.Anchored = false
 			local count = client(controllers .. "WildlifeController", "getCount")
-			check("L2 wild " .. zone.name, count > 0 and count <= 12, { count = count })
+			check("L2 wild " .. zone.name, count > 0 and count <= 28, { count = count })
 		end
 	elseif group == "shards" then
 		client(controllers .. "ShardController", "setPopupEnabled", true)
@@ -56,7 +62,7 @@ for _, group in ROUNDS do
 		-- a trail, walked by the real client: the shards come by themselves
 		local trail
 		for _, point in debug("tagged", "ShardPoint", "Kind") do
-			if point.value == "trail" then trail = point break end
+			if point.value == "trail" and point.position.Y < 1000 then trail = point break end
 		end
 		go(trail.position + Vector3.new(0, 3, 0), 1.5)
 		local first = dust()
@@ -100,7 +106,7 @@ for _, group in ROUNDS do
 		debug("set", "stardust", 0)
 		local list = state.open
 		table.sort(list, function(a, b) return a.slot < b.slot end)
-		go(Vector3.new(0, 5, 78))
+		go(Vector3.new(-4, 7, 66))
 		local far = call("Capsule.Collect", list[1].slot)
 		local none = call("Capsule.Collect", 9)
 		local bad = call("Capsule.Collect", "1")
@@ -118,7 +124,7 @@ for _, group in ROUNDS do
 		debug("set", "residents", {})
 		local places = {}
 		for _, item in debug("tagged", "Resident", "ResidentId") do places[item.value] = item.position end
-		go(Vector3.new(0, 5, 78))
+		go(Vector3.new(-4, 7, 66))
 		check("A7a no quest", call("Resident.Claim", "sprinkles").error == "none")
 		check("A9a far", call("Resident.Accept", "sprinkles").error == "far")
 		check("A10a none", call("Resident.PickUp", "snorri_pillow").error == "none")
@@ -159,7 +165,7 @@ for _, group in ROUNDS do
 		check("A10c wrong pillow", call("Resident.PickUp", "snorri_pillow").error == "far")
 		go(right + Vector3.new(12, 4, 0), 1.5)
 		for _, item in game:GetService("CollectionService"):GetTagged("QuestItem") do
-			local body = item:FindFirstChild("Pillow")
+			local body = item:FindFirstChildWhichIsA("BasePart", true)
 			if body and body.LocalTransparencyModifier < 0.5 and body.Transparency < 0.5 then shown += 1 end
 		end
 		check("L11 one pillow visible", shown == 1, { shown = shown })

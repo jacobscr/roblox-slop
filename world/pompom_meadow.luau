@@ -375,6 +375,41 @@ function Site.zone(x: number, z: number, h: number): string
 	return "meadow"
 end
 
+-- Growth plans with a rough size for every rock, the big ones are wider. What really reaches into the way of the tram goes,
+-- with its far twin, and everything else stays where it is. Other solid things are only named: nobody should cut a tree in half.
+local function clearTram(context: Context, folder: Instance): number
+	local near = OverlapParams.new()
+	near.FilterType, near.RespectCanCollide = Enum.RaycastFilterType.Include, true
+	near.FilterDescendantsInstances = { folder }
+	local points = Big.curve(Plan.TRAM.points, 3)
+	local gone = 0
+	for index = 1, #points - 1 do
+		local at = context.origin + points[index]
+		local ahead = (points[index + 1] - points[index]) * v3(1, 0, 1)
+		if ahead.Magnitude < 0.1 then
+			continue
+		end
+		for _, part in workspace:GetPartBoundsInBox(CFrame.lookAlong(at + v3(0, 4, 0), ahead.Unit), v3(5.4, 7, 4), near) do
+			local group = part.Parent
+			if group == nil then
+				continue -- its twin took it along
+			end
+			if not (string.find(part.Name, "boulder") or string.find(part.Name, "outcrop") or string.find(part.Name, "slab")) then
+				warn(string.format("[world] %s stands in the way of the tram at %s", part:GetFullName(), tostring(at)))
+				continue
+			end
+			for _, twin in group:GetChildren() do
+				if twin:IsA("BasePart") and (twin.Position - part.Position).Magnitude < 0.5 and twin ~= part then
+					twin:Destroy()
+				end
+			end
+			part:Destroy()
+			gone += 1
+		end
+	end
+	return gone
+end
+
 function Site.growth(context: any): { [string]: number }
 	local clear, quiet, mouths = table.clone(keep), {}, {}
 	Life.reserve({ circles = clear } :: any)
@@ -455,6 +490,7 @@ function Site.growth(context: any): { [string]: number }
 	faces += Growth.winding(site, Kit.folder(folder, "Winding"), Relief3.spiralPoints(Plan.SPIRAL, 24), v3(Plan.SPIRAL.x, 0, Plan.SPIRAL.z), mouths)
 	local counts = Growth.plant(site, folder)
 	counts.faces = faces
+	counts.tram = clearTram(context, folder)
 	local low = {}
 	for _, fall in Site.falls() do
 		if fall.lip.Y - fall.foot < 6 then

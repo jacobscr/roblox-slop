@@ -119,7 +119,8 @@ for _, group in ROUNDS do
 			local luck = client("State", "getLuckSources", "pompom_meadow", spot)
 			check("E11 luck " .. spot, math.abs((luck.hidden or 0) - 0.25) < 1e-6, { hidden = luck.hidden })
 			local sign = workspace.World.pompom_meadow.Spots[spot]:FindFirstChild("SignPost")
-			check("E11 sign " .. spot, sign ~= nil and sign.Post.LocalTransparencyModifier == 0)
+			local board = sign and sign:FindFirstChildWhichIsA("MeshPart", true)
+			check("E11 sign " .. spot, board ~= nil and board.LocalTransparencyModifier == 0)
 			local result = play(spot)
 			check("catch at " .. spot, result.ok, { error = result.error, alien = result.caught and result.caught.a })
 		end
@@ -130,13 +131,18 @@ for _, group in ROUNDS do
 		task.wait(2)
 		check("E12 no second reward", dust() == before)
 		-- A8 on the cliff above the grotto
-		debug("place", Vector3.new(205, 40, -212))
+		local grotto
+		for _, zone in debug("tagged", "CatchSpot", "SpotId") do if zone.value == "meadow_grotto" then grotto = zone.position end end
+		local only = RaycastParams.new() only.FilterType = Enum.RaycastFilterType.Include only.FilterDescendantsInstances = { workspace.Terrain }
+		local roof = workspace:Raycast(grotto + Vector3.new(0, 150, 0), Vector3.new(0, -300, 0), only)
+		check("A8 there is rock above it", roof ~= nil and roof.Position.Y > grotto.Y + 12, { above = roof and roof.Position.Y - grotto.Y })
+		debug("place", roof.Position + Vector3.new(0, 4, 0))
 		task.wait(0.8)
 		debug("set", "stamps", {})
 		task.wait(2.5)
 		check("A8 above the grotto", debug("get").stamps.meadow_grotto == nil)
 		-- A7 the client enlarges its own copy of the zone
-		debug("place", Vector3.new(0, 5, 78))
+		debug("place", Vector3.new(-4, 7, 66))
 		task.wait(0.6)
 		for _, zone in game:GetService("CollectionService"):GetTagged("CatchSpot") do
 			zone:SetAttribute("Radius", 5000)

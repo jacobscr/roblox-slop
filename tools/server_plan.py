@@ -59,7 +59,9 @@ def run_part(studio: Studio, name: str) -> None:
         code = head + read(FOLDER / "lib.luau") + read(FOLDER / f"{name}.luau") + '\nreturn table.concat(lines, "\\n")'
         print(f"--- {name}")
         try:
-            print(studio.run(code, "Client", 290), flush=True)
+            text = studio.run(code, "Client", 290)
+            # Without the right round names a part checks nothing, and nothing looks like "no failure".
+            print(text if text.strip() else f"FAIL {name} checked nothing, rounds: {rounds or 'none'}", flush=True)
         except SystemExit as problem:
             print("ERROR", problem)
         time.sleep(1)
