@@ -2,10 +2,10 @@
 import importlib, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ink import Drawing
-from sheet import png
+from sheet import png, make
 name, pose = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "rest")
 m = importlib.import_module("species." + name)
-a = m.build(pose)
+a = make(m, pose)
 lo, hi = a.bounds()
 s = min(560 / (hi[1] - lo[1]), 760 / max(hi[0] - lo[0], hi[2] - lo[2]))
 bg = "#2a2f3a" if m.INFO.get("dark") else "#d9d7cf"

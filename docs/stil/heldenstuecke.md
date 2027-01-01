@@ -66,3 +66,5 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Ausbaustufen unterscheiden sich nur in der Farbe (Raketen, 01.01.2027): jede Stufe braucht einen eigenen Umriss.
 - Tier erscheint beim Fang als dunkler Klumpen frei neben der Figur (01.01.2027): Tier muss aus der Deckung schauen und als Art lesbar sein.
 - Schrift oder Muster scheint von hinten durch (Schilder, 01.01.2027): jede Fläche von hinten ansehen.
+- Lider verdecken die Augen (Blibbo, Blumsy, Pearlo beim Zeichnen, 01.01.2027): Lid nach hinten neigen, der Lichtpunkt im Auge muss von vorn und schräg sichtbar sein.
+- Das Besondere liegt auf der abgewandten Seite (Lillops Blatt beim Zeichnen, 01.01.2027): Haltung und Blickwinkel so wählen, dass man das Erkennungszeichen schräg von vorn sieht.
