@@ -1022,7 +1022,12 @@ def arrival_board():
         wood.append(t.lashing((x, 0.02, 9.33), (1, 0, 0), 0.27, 3, 0.1, 7))
     # panel: dark sheet in a timber frame, two cross beams carry it
     (w, h), face = MAP_SIZE, []
-    face += mat(METAL, [make([(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], [(0, 1, 2, 3)], mix(C["soot"], C["teal_deep"], 0.35), face_out=(0, -1, 0)), box((0, 0.1, 0), (w + 0.1, 0.16, h + 0.1), mix(C["soot"], DARK, 0.4), bevel=0)])
+    face += mat(METAL, [make([(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], [(0, 1, 2, 3)], mix(C["soot"], C["teal_deep"], 0.35), face_out=(0, -1, 0)), box((0, 0.1, 0), (w + 0.1, 0.16, h + 0.1), mix(C["metal"], C["earth"], 0.35), bevel=0)])
+    # its back is for the one who repairs it: folded ribs, a hatch with two latches, the cable comes out below and runs to the post
+    sheet = mix(C["metal"], C["earth"], 0.2)
+    face += mat(METAL, [box((x, 0.24, 0), (0.2, 0.14, h), sheet, bevel=0) for x in (-2.35, -0.55, 2.35)] + [box((0.9, 0.22, -0.25), (1.9, 0.12, 1.5), mix(C["metal"], C["canvas"], 0.3), bevel=0.03)]
+                + [box((1.66, 0.3, z), (0.3, 0.08, 0.16), DARK, bevel=0) for z in (-0.65, 0.15)] + [box((-0.02, 0.28, z), (0.1, 0.1, 0.34), DARK, bevel=0) for z in (-0.7, 0.2)]
+                + [o.tube([(-1.1, 0.2, 0.55), (-1.15, 0.3, 0.2), (-1.5, 0.26, -0.5), (-1.3, 0.3, -1.1), (-1.9, 0.27, -1.45), (-2.95, 0.3, -1.3)], 0.06, C["rubber"], 4, 2), box((-1.1, 0.24, 0.72), (0.5, 0.16, 0.36), DARK, bevel=0)])
     for s in (-1, 1):
         face += [timber((-w / 2 - 0.35, -0.03, s * (h / 2 + 0.14)), (w / 2 + 0.35, -0.03, s * (h / 2 + 0.14)), 0.3, 50 + s, 0.34, tint(mix(LOG, SILVER, 0.35), rng, 0.08)), timber((s * (w / 2 + 0.14), -0.01, -h / 2 - 0.1), (s * (w / 2 + 0.14), -0.01, h / 2 + 0.1), 0.28, 54 + s, 0.3)]
         face += mat(METAL, [rod((sx * (w / 2 + 0.14), -0.25, s * (h / 2 + 0.14)), (sx * (w / 2 + 0.14), -0.15, s * (h / 2 + 0.14)), 0.1, DARK, 6) for sx in (-1, 1)])

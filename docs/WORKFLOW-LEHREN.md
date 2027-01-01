@@ -143,3 +143,11 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Jeden Sitz der Bahn testen**, nicht nur den ersten.
 - **`upload_models.py` nimmt Namen von Teilen** (`signpost_metal`), nicht von Modellen.
 - **Warten auf ein Bild über `SurfaceAppearance.ColorMap` geht im Spiel nicht** (Lesen ist gesperrt und bricht die Schleife ab). Die Instanz selbst an `PreloadAsync` geben.
+
+## Rundum-Prüfung, Roboter, Fanggründe (01.01.2027, nachmittags)
+- **Jedes Modell von allen Seiten, und zwar vor dem Hochladen.** Zwei frische Prüfer sahen alle 241 Modelle von sechs Seiten (`tools/all_round.py`): 8 mit klaren Fehlern (offene Enden, Pfeile
+  auf der Rückseite, lose Teile, Fernbäume in anderer Farbe), 43 mit Schwächen. Fast alle Fehler lagen hinten oder unten, also dort, wo beim Bauen niemand hinsah.
+- **Prüfbilder zuerst selbst prüfen.** Die ersten Bögen waren zu dunkel, zu klein oder leer (Modell noch nicht geladen). Kamera auf die Sonnenseite, höchstens drei Modelle je Bild, das erste Bild wegwerfen.
+- **Überlappt Gebautes mit Gewachsenem, muss das Gewachsene weg.** `placement.py` nannte bisher immer das kleinere Teil als schuldig, deshalb blieb ein Zufallsfels im Steg stehen.
+- **Wanderer messen, nicht ansehen:** `tools/robots.py` folgt jedem Roboter über eine Runde und nennt Abstand der Füße zum Boden und alles, wodurch er läuft. So fielen die Brückengeländer auf.
+- **Flächen aus dem Gelände wachsen lassen statt von Hand zu zeichnen** (`tools/grounds.py`): Regel, Karte, Bewuchs und Prüfung lesen dieselbe Datei `world/MeadowGrounds.luau`.

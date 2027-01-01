@@ -741,7 +741,10 @@ def workbench():
     # back rail with tools
     parts += [box((s * 3.2, 1.35, 4.5), (0.16, 0.16, 2.6), C["metal_dark"], bevel=0.03) for s in (-1, 1)]
     parts.append(panel([(-3.15, 1.3, 3.9), (3.15, 1.3, 3.9), (3.15, 1.3, 5.7), (-3.15, 1.3, 5.7)], C["steel"], 0.1, 0, 0.03, 0.12, out=(0, -1, 0)))
-    parts.append(make([(-3.15, 1.31, 3.9), (3.15, 1.31, 3.9), (3.15, 1.31, 5.7), (-3.15, 1.31, 5.7)], [(0, 1, 2, 3)], C["metal_dark"], face_out=(0, 1, 0)))
+    parts.append(make([(-3.15, 1.31, 3.9), (3.15, 1.31, 3.9), (3.15, 1.31, 5.7), (-3.15, 1.31, 5.7)], [(0, 1, 2, 3)], C["metal"], [mix(C["metal"], C["earth"], a) for a in (0.45, 0.4, 0.12, 0.2)], face_out=(0, 1, 0)))
+    # behind, the sheet is folded stiff and bolted to the posts
+    parts += [box((0, 1.36, z), (6.3, 0.09, 0.16), C["steel"], bevel=0) for z in (3.98, 5.62)] + [box((x, 1.35, 4.8), (0.13, 0.07, 1.5), C["steel"], bevel=0) for x in (-1.05, 1.05)]
+    parts += [box((x, 1.4, z), (0.12, 0.05, 0.1), C["metal_dark"], bevel=0) for x in (-2.9, 2.9) for z in (3.98, 5.62)]
     def hammer(x, z, a):
         return put([box((0, 0, -0.45), (0.14, 0.12, 1.1), C["paint"], bevel=0.02), box((0, 0, 0.12), (0.62, 0.2, 0.22), C["metal_dark"], bevel=0.04)], (x, 1.1, z), roll=a)
     def wrench(x, z, a, s=1.0):

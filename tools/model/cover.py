@@ -5,7 +5,8 @@ Star Pals what water is for a fishing game: one sees from the plant itself that 
 Every model is a whole clump (5 to 9 studs), laid by the hundred and swayed as one piece. Origin = ground, middle; roots go
 0.5 below it for slopes. A clump is never one dome: it is made of a few tussocks with their own height, lean and gap.
 Leaves are single skins with soft normals that point mostly up (DoubleSided = true), so that a whole field shades as one surface.
-Without names everything is exported; `clumps` draws the five views of each model, `patches` the test fields.
+Without names everything is exported; `clumps` draws the five views of each model, `patches` the test fields, `match` compares
+the colour of near and far models.
 """
 import math
 import random
@@ -14,6 +15,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
@@ -71,6 +73,15 @@ def body(t):
 
 def thin(_):
     return 1.0
+
+
+# Measured with `match`: brings a far model to the mean colour its near models have from 60 studs (factors on the stored sRGB values)
+FAR = {"tall_grass_far": (1, 1, 1), "reed_bed_far": (1.19, 1.085, 1.065), "fern_thicket_far": (1.155, 1.08, 1.015), "heath_bloom_far": (1.04, 1.03, 1.0)}
+
+
+def toned(s, name):
+    s.colors = [tuple(min(x * y, 1) for x, y in zip(c, FAR[name])) for c in s.colors]
+    return s
 
 
 def blade(s, base, a, tall, far, width, colors, high, segs=3, droop=0.0, lean=Vector(), twist=0.55, snap=None, shape=body):
@@ -236,7 +247,7 @@ def tall_grass_far():
         pale = i % 2 == 0
         way = UP * (top + 0.3) + polar(i * 2.4 + rng.uniform(-0.8, 0.8)) * rng.uniform(0.3, 1.1)
         s.dart(p - UP * 0.3, way, polar(i * 1.7), way.length, 0.5 if pale else 0.62, flat[1], HEAD[1] if pale else flat[3])
-    return f.pieces("tall_grass_far", leaves=s.object("Leaves"))
+    return f.pieces("tall_grass_far", leaves=toned(s, "tall_grass_far").object("Leaves"))
 
 
 # ---------------------------------------------------------------- reeds
@@ -322,36 +333,85 @@ def reed_bed_far():
         p = Vector((x, y, 0)) + polar(i * 2.4) * r * rng.uniform(0.3, 0.8)
         top = 6.0 * h ** 0.7 * rng.uniform(0.78, 1.03)
         end = p + UP * top + polar(i * 2.4) * 0.3 + Vector((lx * 4, 0, 0))
-        s.line([p - UP * 0.3, p.lerp(end, 0.74), end], polar(i * 1.9), 0.24, [flat[1], mix(REED[2], CATTAIL[1], 0.6), CATTAIL[1]], UP + polar(i * 1.9 + 1.57) * 0.4, lambda t: 0.35 if t == 0 else 1)
-    return f.pieces("reed_bed_far", leaves=s.object("Leaves"))
+        s.line([p - UP * 0.3, p.lerp(end, 0.74), end], polar(i * 1.9), 0.29, [flat[1], mix(flat[1], CATTAIL[1], 0.6), mix(*CATTAIL, 0.35)], UP + polar(i * 1.9 + 1.57) * 0.4, lambda t: 0.35 if t == 0 else 1)
+    return f.pieces("reed_bed_far", leaves=toned(s, "reed_bed_far").object("Leaves"))
 
 
 # ---------------------------------------------------------------- fern
 
 
-def frond(s, root, a, size, rise, colors, pairs=9, wide=0.3, sag=0.35, high=3.0):
-    """Arched fern frond: a rib and leaflets as single triangles that touch at the foot, so the frond reads as one cut leaf."""
+def frond(s, root, a, size, rise, colors, teeth=None, wide=0.21, sag=0.35, high=3.0):
+    """Arched fern frond as one blade: both halves are strips along the midrib, folded up a little, their border cut into teeth
+    that sweep forward. Widest at a third, the tip hangs. 4 triangles a tooth, 2 for the tip, 2 for the stalk."""
     rng = s.rng
+    teeth = teeth or round(size * 3.75)
     out = polar(a)
     root = Vector((root[0], root[1], ROOT))
     top = size * rise
-    path = even([root, root + out * size * 0.2 + UP * (top * 0.66 - ROOT), root + out * size * 0.55 + UP * (top - ROOT), root + out * size * 0.95 + UP * (top * (1 - sag) - ROOT)], 8)
-    tones = [ramp(colors, 0.45 * i / 8 + 0.55 * min(max(p.z / high, 0), 1)) for i, p in enumerate(path)]
-    s.line([path[0], path[2], path[4], path[6], path[8]], polar(a + 1.57), 0.1, [mix(tones[i], colors[3], 0.15) for i in (0, 2, 4, 6, 8)], UP, thin)
-    roll = rng.uniform(-0.25, 0.25)
-    for i in range(pairs):
-        t = 0.17 + 0.8 * i / pairs
-        u = t * 8
-        p = path[int(u)].lerp(path[int(u) + 1], u % 1)
-        ahead = (path[int(u) + 1] - path[int(u)]).normalized()
-        side = ahead.cross(UP).normalized()
-        up = side.cross(ahead)
-        long = size * wide * math.sin(math.pi * (0.16 + 0.78 * (i / pairs) ** 0.85)) ** 0.8
-        low = ramp(tones, t)
-        tip = mix(low, colors[3], 0.15 + 0.45 * t)
-        for d in (-1, 1):
-            way = side * d * (1 + 0.1 * rng.uniform(-1, 1)) + ahead * 0.5 + up * (roll * d - 0.1)
-            s.dart(p + ahead * rng.uniform(-0.04, 0.04) * size, way, UP, long * rng.uniform(0.9, 1.1), size * 0.115, low, tip)
+    lean = polar(a + 1.57) * rng.uniform(-0.16, 0.16) * size  # no frond lies in one plane
+    path = k.curve([root, root + out * size * 0.17 + UP * (top * 0.64 - ROOT), root + out * size * 0.5 + lean * 0.3 + UP * (top - ROOT), root + out * size * 0.8 + lean + UP * (top * (1 - sag * 0.55) - ROOT), root + out * size * 0.95 + lean * 1.4 + UP * (top * (1 - sag * 1.25) - ROOT)], 8)
+    steps = [0.0]
+    for p, q in zip(path, path[1:]):
+        steps.append(steps[-1] + (q - p).length)
+
+    def at(t):
+        want = min(max(t, 0), 1) * steps[-1]
+        i = next((i for i in range(len(path) - 1) if steps[i + 1] >= want), len(path) - 2)
+        gap = (want - steps[i]) / max(steps[i + 1] - steps[i], 1e-6)
+        return path[i].lerp(path[i + 1], gap)
+
+    def shade(p, t):
+        return ramp(colors, 0.5 * t + 0.5 * min(max(p.z / high, 0), 1))
+
+    first = 0.2
+    marks = [first + (1 - first) * (1 - (1 - i / teeth) ** 1.12) * 0.95 for i in range(teeth + 1)]  # teeth get shorter to the tip
+    roll = rng.uniform(-0.2, 0.2)
+    points, tones, normals, faces = [], [], [], []
+
+    def dot(p, c, n):
+        points.append(p)
+        tones.append(c)
+        normals.append(n.normalized())
+        return len(points) - 1
+
+    def reach(t):
+        u = (t - first) / (1 - first)
+        return size * wide * (0.5 + 0.5 * math.sin(math.pi * min(u / 0.3, 1) / 2) if u < 0.3 else 1 - 0.9 * ((u - 0.3) / 0.7) ** 1.35)
+
+    frames = []
+    for t in marks:
+        ahead = (at(t + 0.03) - at(t - 0.03)).normalized()
+        flat = Vector((ahead.y, -ahead.x, 0))
+        side = (flat.normalized() if flat.length > 1e-3 else polar(a - 1.57))
+        up = side.cross(ahead).normalized()
+        frames.append((at(t), ahead, side, up if up.z > 0 else -up))
+    ribs = [dot(p, mix(shade(p, t), BLACK, 0.16), up + UP * 0.6) for (p, _, _, up), t in zip(frames, marks)]
+    for d in (-1, 1):
+        notches, tips = [], []
+        for (p, ahead, side, up), t in zip(frames, marks):
+            w = reach(t)
+            uneven = rng.uniform(0.9, 1.1)
+            span = side * d * w * uneven + ahead * w * 0.55 + up * w * (0.24 + roll * d - 0.3 * t)
+            c = shade(p, t)
+            n = up + UP * 0.6 - side * d * 0.25
+            notches.append(dot(p + span * 0.4, mix(c, BLACK, 0.08), n) if notches else None)
+            if len(tips) < teeth:
+                tips.append(dot(p + span, mix(c, colors[3], 0.36 + 0.36 * t), n))
+        for i in range(teeth):
+            faces += [(ribs[i], tips[i], notches[i + 1]), (ribs[i], notches[i + 1], ribs[i + 1])]
+        end = at(1.0)
+        last = dot(end, mix(shade(end, 1), colors[3], 0.6), frames[-1][3] + UP * 0.6)
+        faces.append((ribs[teeth], notches[teeth], last))
+    start = len(s.points)
+    s.points += points
+    s.colors += tones
+    s.normals += normals
+    for face in faces:
+        x, y, z = (points[i] for i in face)
+        flip = (y - x).cross(z - x).dot(normals[face[0]]) < 0
+        s.faces.append([start + i for i in (face[::-1] if flip else face)])
+    foot, neck, side = path[0], frames[0][0], frames[0][2]
+    s.patch([foot - side * 0.07, foot + side * 0.07, neck + side * 0.05, neck - side * 0.05], [(0, 1, 2), (0, 2, 3)], [colors[0], colors[0], shade(neck, 0.2), shade(neck, 0.2)], (UP + out * 0.5).normalized())
     return path
 
 
@@ -363,27 +423,25 @@ def crozier(s, root, a, tall, colors):
     knee = base + out * 0.18 * tall + UP * (tall - ROOT - r)
     centre = knee + out * r
     points = [base, base + out * 0.07 * tall + UP * (tall * 0.55 - ROOT), knee]
-    for i in range(1, 6):
-        b = math.pi - i * 0.95
+    for i in range(1, 5):
+        b = math.pi - i * 1.1
         points.append(centre + (out * math.cos(b) + UP * math.sin(b)) * r * (1 - 0.13 * i))
-    s.line(points, polar(a + 1.57), 0.12, [ramp(colors, 0.15 + 0.85 * i / 7) for i in range(8)], out * -0.4 + UP * 0.8, lambda t: 1.15 - 0.5 * t)
+    s.line(points, polar(a + 1.57), 0.065, [ramp(colors, 0.15 + 0.85 * i / 6) for i in range(7)], out * -0.4 + UP * 0.8, lambda t: 1.15 - 0.5 * t)
 
 
 def fern_thicket_a():
-    """Two big funnels and a small one grown into each other, rolled shoots in the middle."""
+    """Two open funnels grown into each other, a few low fronds at the foot, rolled shoots in the middle."""
     s = Skin(121)
     rng = s.rng
-    for x, y, count, size, turn in ((-0.75, 0.5, 7, 3.15, 0.3), (1.05, -0.35, 5, 2.75, 1.1), (-0.5, -1.35, 3, 2.1, 3.6)):
-        for i in range(count):
-            a = turn + i / count * TAU + rng.uniform(-0.28, 0.28)
-            old = i % 3 == 2
-            frond(s, Vector((x, y, 0)) + polar(a) * 0.12, a, size * rng.uniform(0.86, 1.14), (0.62 if old else 0.95) * rng.uniform(0.88, 1.08), tone(rng, FERN, 0.08), 9, sag=0.5 if old else 0.3)
-    for i in range(11):  # low growth closes the foot
-        a = i * 2.4
-        at = polar(a) * rng.uniform(0.6, 1.9)
-        s.leaf(at + UP * ROOT * 0.3, polar(a + rng.uniform(-0.6, 0.6), rng.uniform(0.45, 0.95)), UP, rng.uniform(0.9, 1.35), rng.uniform(0.34, 0.46), FERN[0], mix(FERN[2], FERN[3], rng.uniform(0.0, 0.5)), droop=0.2)
+    for x, y, turn, sizes in ((-0.7, 0.45, 0.3, (3.4, 2.8, 3.2, 2.4, 3.0)), (0.95, -0.35, 1.0, (3.0, 2.3, 2.75))):
+        for i, size in enumerate(sizes):
+            a = turn + i / len(sizes) * TAU + rng.uniform(-0.25, 0.25)
+            old = i == 1
+            frond(s, Vector((x, y, 0)) + polar(a) * 0.14, a, size, (0.66 if old else 1.04) * rng.uniform(0.92, 1.06), tone(rng, FERN, 0.1), sag=0.5 if old else 0.34)
+    for x, y, a, size in ((-0.4, -0.8, 4.3, 1.75),):  # a young one closes the foot
+        frond(s, (x, y, 0), a, size, 0.66, tone(rng, FERN, 0.1), None, 0.25, 0.5)
     for x, y, a, tall in ((-0.7, 0.35, 0.5, 2.3), (-0.85, 0.65, 2.9, 1.7), (1.0, -0.4, 4.6, 1.5)):
-        crozier(s, (x, y), a, tall, (FERN[1], FERN[2], rgb(146, 142, 84), rgb(150, 112, 66)))
+        crozier(s, (x, y), a, tall, (FERN[1], FERN[2], rgb(128, 134, 80), rgb(136, 112, 68)))
     return f.pieces("fern_thicket_a", leaves=s.object("Leaves"))
 
 
@@ -391,21 +449,22 @@ def fern_thicket_b():
     """Undergrowth: fronds leaning out of one old stock to one side, broad shade leaves in front, dead brown fronds below."""
     s = Skin(122)
     rng = s.rng
-    for i in range(9):
-        a = 0.9 + i * 0.47 + rng.uniform(-0.15, 0.15)
-        frond(s, Vector((-0.5, -0.45, 0)) + polar(a) * 0.25, a, rng.uniform(2.9, 3.7), rng.uniform(0.66, 1.0), tone(rng, FERN, 0.08), 9, sag=rng.uniform(0.25, 0.5))
-    for a, size in ((5.0, 2.5), (2.2, 2.9), (0.2, 2.6)):
-        frond(s, Vector((-0.4, -0.3, 0)), a, size, 0.28, FERN_OLD, 6, sag=0.7)
-    for i in range(13):  # broad leaves on bent stalks
-        a = 3.7 + i * 0.25 + rng.uniform(-0.2, 0.2)
-        r = rng.uniform(0.6, 1.7)
+    for i, size in enumerate((2.9, 3.4, 2.5, 3.2, 3.45, 2.4, 3.05)):
+        a = 0.85 + i * 0.6 + rng.uniform(-0.15, 0.15)
+        frond(s, Vector((-0.5, -0.4, 0)) + polar(a) * 0.25, a, size, (1.0, 0.95, 0.72, 1.06, 0.9, 1.0, 0.74)[i], tone(rng, FERN, 0.1), sag=rng.uniform(0.3, 0.5))
+    for a, size in ((1.9, 2.6),):
+        frond(s, Vector((-0.4, -0.3, 0)), a, size, 0.26, FERN_OLD, 5, 0.2, sag=0.7)
+    for i in range(7):  # broad leaves on bent stalks, in two storeys so that none cuts through its neighbour
+        a = 3.6 + i * 0.5 + rng.uniform(-0.08, 0.08)
+        high = i % 2
+        r = (1.75, 0.75)[high] + rng.uniform(-0.1, 0.1)
         foot = Vector((0.35, -0.55, 0)) + polar(a) * r * 0.55
-        top = foot + polar(a) * 0.45 + UP * rng.uniform(0.8, 1.9) * (1.15 - 0.3 * r)
+        top = foot + polar(a) * 0.45 + UP * ((0.72, 1.6)[high] + rng.uniform(-0.1, 0.12))
         c = tone(rng, FERN, 0.1)
         s.line([foot + UP * ROOT, top], polar(a + 1.57), 0.16, [c[0], c[1]], UP + polar(a), thin)
-        s.leaf(top - polar(a) * 0.15 - UP * 0.1, polar(a + rng.uniform(-0.5, 0.5), -0.15), UP, rng.uniform(1.0, 1.4), rng.uniform(0.62, 0.85), c[1], c[3], fold=0.25, droop=0.25, broad=True, soft=0)
-    for x, y, a, tall in ((-0.6, -0.2, 2.0, 2.4), (-0.25, -0.6, 5.6, 1.8)):
-        crozier(s, (x, y), a, tall, (FERN[1], FERN[2], rgb(146, 142, 84), rgb(150, 112, 66)))
+        s.leaf(top - polar(a) * 0.15 - UP * 0.1, polar(a + rng.uniform(-0.12, 0.12), -0.15), UP, rng.uniform(1.0, 1.3), rng.uniform(0.6, 0.78), c[1], mix(c[2], c[3], 0.6), fold=0.25, droop=0.25, broad=True, soft=0)
+    for x, y, a, tall in ((-0.6, -0.2, 2.9, 1.75), (-0.25, -0.6, 5.9, 1.35)):
+        crozier(s, (x, y), a, tall, (FERN[1], FERN[2], rgb(128, 134, 80), rgb(136, 112, 68)))
     return f.pieces("fern_thicket_b", leaves=s.object("Leaves"))
 
 
@@ -418,7 +477,7 @@ def fern_thicket_far():
         a = i * 1.7 + rng.uniform(-0.3, 0.3)
         size *= rng.uniform(0.85, 1.12)
         blade(s, Vector((x, y, 0)) + polar(a) * 0.25, a, size * rng.uniform(0.5, 1.0), size * rng.uniform(0.8, 1.05), size * 0.27, tone(rng, flat, 0.14), 3.0, 2, rng.uniform(0.3, 0.6), twist=0.4, shape=lambda t: 0.2 if t == 0 else 1.0)
-    return f.pieces("fern_thicket_far", leaves=s.object("Leaves"))
+    return f.pieces("fern_thicket_far", leaves=toned(s, "fern_thicket_far").object("Leaves"))
 
 
 # ---------------------------------------------------------------- scree
@@ -633,18 +692,18 @@ def heath_bloom_b():
 def heath_bloom_far():
     s = Skin(143)
     rng = s.rng
-    flat = [HEATH[0], mix(HEATH[1], HEATH[2], 0.2), HEATH[2], mix(HEATH[2], HEATH[3], 0.5)]
+    flat = [HEATH[0], mix(HEATH[1], HEATH[2], 0.1), mix(HEATH[1], HEATH[2], 0.7), HEATH[2]]
     spots = [(-0.9, 0.6, 1.6, 1.0, 0.04, 0.0), (1.1, 0.3, 1.5, 0.84, 0.05, 0.0), (-0.1, -1.3, 1.4, 0.72, 0.0, -0.04)]
-    stand(s, spots, 12, lambda p, a, h, lean, ring, i: blade(s, p, a, 1.8 * h * rng.uniform(0.7, 1.1), rng.uniform(0.6, 1.4), rng.uniform(0.7, 1.0), tone(rng, flat, 0.08), 2.0, 2, 0.2, lean, 1.2))
+    stand(s, spots, 10, lambda p, a, h, lean, ring, i: blade(s, p, a, 1.75 * h * rng.uniform(0.7, 1.1), rng.uniform(0.6, 1.4), rng.uniform(0.8, 1.1), tone(rng, flat, 0.08), 2.0, 2, 0.2, lean, 1.2))
 
-    def bloom(p, a, h, lean, ring, i):
-        top = 2.55 * h ** 0.75 * rng.uniform(0.8, 1.05)
-        low, tip = (VIOLET, OCHRE, VIOLET, RUST, VIOLET, OCHRE)[i % 6]
-        way = UP * (top + 0.3) + polar(a) * rng.uniform(0.3, 0.9)
-        s.dart(p - UP * 0.3, way, polar(a + 1), way.length, 0.55, flat[1], mix(low, tip, 0.85))
+    def bloom(p, a, h, lean, ring, i):  # stem and head in one; the heads end at very different heights
+        top = 2.7 * h ** 0.6 * (0.95, 0.66, 0.7, 1.0, 0.82, 0.9, 0.6, 0.76, 1.0, 0.68)[i] * rng.uniform(0.94, 1.06)
+        low, tip = (VIOLET, OCHRE, RUST, VIOLET, OCHRE, VIOLET, RUST, VIOLET, OCHRE, VIOLET)[i]
+        end = p + polar(a) * rng.uniform(0.2, 0.9) + UP * top
+        s.line([p - UP * 0.3, p.lerp(end, 0.62), end], polar(a + 1), rng.uniform(0.2, 0.34), [flat[1], mix(flat[1], low, 0.7), tip], UP + polar(a + 2.57) * 0.4, lambda t: 0.3 if t == 0 else 1)
 
-    stand(s, spots, 20, bloom)
-    return f.pieces("heath_bloom_far", leaves=s.object("Leaves"))
+    stand(s, spots, 10, bloom)
+    return f.pieces("heath_bloom_far", leaves=toned(s, "heath_bloom_far").object("Leaves"))
 
 
 # ---------------------------------------------------------------- leaves on the ground
@@ -710,7 +769,8 @@ def leaf_drift_far():
         r = math.sqrt((i + 0.5) / 26)
         a = i * 2.4
         low, tip = (mix(c, BLACK, 0.2) for c in LITTER[i * 3 % 5])
-        s.dart(Vector((math.cos(a) * 3.0 * r, math.sin(a) * 2.3 * r, 0.62 - 0.64 * r * r + 0.03)), polar(rng.uniform(0, TAU), rng.uniform(0.0, 0.35)), UP, rng.uniform(0.8, 1.2), 0.7, low, tip)
+        turn = rng.uniform(0, TAU) if r < 0.7 else a + math.pi + rng.uniform(-1.2, 1.2)  # border scraps lie on the heap
+        s.dart(Vector((math.cos(a) * 3.0 * r, math.sin(a) * 2.3 * r, 0.62 - 0.64 * r * r + 0.03)), polar(turn, rng.uniform(0.0, 0.35) if r < 0.7 else 0.12), UP, rng.uniform(0.8, 1.2), 0.7, low, tip)
     return f.pieces("leaf_drift_far", leaves=s.object("Leaves"))
 
 
@@ -849,7 +909,62 @@ def lay(kind, rng):
     return places, inner
 
 
-def field(kind, folder):
+def mean(path):
+    """Mean linear colour of the covered pixels, the covered share, and the same for the pixels that are not green (flowers, heads)."""
+    image = bpy.data.images.load(str(path))
+    px = np.array(image.pixels[:], np.float32).reshape(-1, 4)
+    bpy.data.images.remove(image)
+    px = px[px[:, 3] > 0.9]
+    color = px[:, :3] ** 2.2
+    other = (px[:, 2] > px[:, 1] * 1.03) | (px[:, 0] > px[:, 1] * 1.12)
+    return color.mean(0), len(px), color[other].mean(0) if other.any() else color[0] * 0, other.mean()
+
+
+def match(kind, groups, camera, folder):
+    """Compares near and far from 60 studs, plants only, sun in front and behind, and prints what FAR has to be multiplied with."""
+    scene = bpy.context.scene
+    held = {o for g in groups.values() for o in g.objects}
+    for ob in scene.objects:
+        if ob.type == "MESH" and ob not in held:
+            ob.hide_render = True
+    scene.render.film_transparent = True
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 560
+    result = {}
+    for key in groups:
+        for other, g in groups.items():
+            g.hide_render = other != key
+        rows = []
+        for eye in ((22, -55.5, 8), (-30, 52, 8)):
+            aim(camera, eye, (0, 0, 2.5), 0.62)
+            scene.render.filepath = str(folder / "match.png")
+            bpy.ops.render.render(write_still=True)
+            rows.append(mean(folder / "match.png"))
+        result[key] = [sum(r[i] for r in rows) / len(rows) for i in range(4)]
+    (folder / "match.png").unlink()
+    near, far = result["near"], result["far"]
+    srgb = lambda c: [round(float(x) ** (1 / 2.2) * 255) for x in c]
+    print("MATCH", kind, "near", srgb(near[0]), "far", srgb(far[0]), "factor", [round(float(x), 3) for x in (near[0] / far[0]) ** (1 / 2.2)], "cover", round(far[1] / near[1], 2),
+          "| not green near", srgb(near[2]), round(float(near[3]), 3), "far", srgb(far[2]), round(float(far[3]), 3))
+
+
+def close(name, folder):
+    """One clump from 5 studs at eye height."""
+    k.reset()
+    camera = sky()
+    scene = bpy.context.scene
+    for ob in COVER[name]().values():
+        ob.data.materials.append(f.paint(False))
+    bpy.ops.mesh.primitive_plane_add(size=400)
+    bpy.context.object.data.materials.append(plain(GROUND["forest"]))
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 720
+    for tag, far in (("close", 5.0), ("10", 10.0)):
+        d = Vector((0.45, -1, 0)).normalized()
+        aim(camera, d * far + UP * 4.6, (0, 0, 1.7), 1.5 if far < 6 else 0.9)
+        scene.render.filepath = str(folder / f"{name}_{tag}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def field(kind, folder, measure=False):
     k.reset()
     rng = random.Random(len(kind) * 7)
     near, (border, _), far, gap, soil = PATCHES[kind]
@@ -900,6 +1015,8 @@ def field(kind, folder):
             x, y = rng.uniform(-60, 60), rng.uniform(-34, 90)
             if inside(x, y) < -2:
                 put(meadow, x, y, rng.uniform(0, TAU), rng.uniform(0.4, 0.75), scene.collection)
+    if measure:
+        return match(kind, groups, camera, folder)
     figure((0.5, -11, 0))
     for tag, group, eye, look, wide, high, angle in (
         ("player", "near", (0.5, -23, 7), (0.5, -10, 3.6), 1280, 720, 1.79), ("60near", "near", (22, -55.5, 8), (0, 0, 3), 1280, 560, 0.62), ("60", "far", (22, -55.5, 8), (0, 0, 3), 1280, 560, 0.62), ("120", "far", (44, -111, 14), (0, 0, 3), 1280, 560, 0.5),
@@ -917,7 +1034,7 @@ if __name__ == "__main__":
     folder = Path(arguments[0])
     pics = folder / "pics"
     pics.mkdir(parents=True, exist_ok=True)
-    names = [a for a in arguments[1:] if a not in ("clumps", "patches")]
+    names = [a for a in arguments[1:] if a not in ("clumps", "patches", "match")]
     for name in [n for n in COVER if not names or any(n.startswith(x) for x in names)]:
         k.reset()
         parts = COVER[name]()
@@ -929,6 +1046,11 @@ if __name__ == "__main__":
         print("COVER", name, "triangles", total, "radius", round(far[-1], 1), "most", round(far[int(len(far) * 0.9)], 1), "low", round(min(p.z for p in points), 2), "high", round(max(p.z for p in points), 2))
         if "clumps" in arguments:
             shots(name, parts, pics)
-    if "patches" in arguments:
+            if name in ("fern_thicket_a", "fern_thicket_b"):
+                close(name, pics)
+    if "patches" in arguments or "match" in arguments:
         for kind in [n for n in PATCHES if not names or any(n.startswith(x) or x.startswith(n) for x in names)]:
-            field(kind, pics)
+            if "match" in arguments:
+                field(kind, pics, True)
+            if "patches" in arguments:
+                field(kind, pics)

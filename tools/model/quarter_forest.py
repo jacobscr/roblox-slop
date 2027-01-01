@@ -477,6 +477,37 @@ def fin(angle, far, high, bend, rng, depth=-9.0, thick=0.82):
     return make(verts, faces, PALE)
 
 
+def dive(body, fins, depth):
+    """The toes of the finished buttresses bend down and grow thin, so that a root runs into the ground and shows no cut end, however
+    low the ground lies. Only the last quarter of each fin moves, its foot line stays. fins: (angle, far, bend), the large ones first."""
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+
+    def mine(p):
+        """The fin this point belongs to, as (share of the way out, way aside from its middle line, number)."""
+        if p.z > 7:
+            return None
+        for i, (a, far, bend) in enumerate(fins):
+            s = (p.dot(at(a, 1)) - 2.5) / (far - 2.5)
+            w = p.dot(at(a + 90, 1)) - bend * math.sin(s * 3.6 + 0.4) * s * 2.4
+            if 0.3 < s < 1.15 and abs(w) < 1.7:
+                return (s, w, i) if s > 0.66 else None
+        return None
+
+    for i, (a, far, _) in enumerate(fins):
+        near = [f_ for f_ in bm.faces if any((m := mine(v.co)) and m[2] == i for v in f_.verts)]
+        geom = near + list({e for f_ in near for e in f_.edges}) + list({v for f_ in near for v in f_.verts})
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=at(a, 2.5 + (far - 2.5) * 0.84), plane_no=at(a, 1), dist=0.6)
+    bmesh.ops.triangulate(bm, faces=[f_ for f_ in bm.faces if len(f_.verts) > 3])
+    for v, m in [(v, mine(v.co)) for v in bm.verts]:
+        if m and m[0] > 0.72 and v.co.z > depth:
+            toe = min((m[0] - 0.72) / 0.28, 1)
+            v.co -= at(fins[m[2]][0] + 90, m[1] * 0.45 * toe)
+            v.co.z = depth + (v.co.z - depth) * (1 - 0.88 * toe**1.8)
+    bm.to_mesh(body.data)
+    bm.free()
+
+
 def giant_bark(ob, pale, dark, seed, moss=0.45, moss_top=42.0):
     """Smooth grey stem, dark stranglers on it; moss on the weather side and on everything flat, earth at the foot."""
     mesh = ob.data
@@ -583,10 +614,14 @@ def giant(spec, quick=False):
 
     stem = [(*trunk(z)[0], trunk(z)[1]) for z in (-9, -3, 2, 9, 20, 34, 50, 66, 80, top, top + 9, top + 15)]
     pale = [f.limb(stem, sides=20, steps=3, lobes=5, depth=0.075, twist=0.02, seed=spec["seed"])]
+    toes, folds = [], []
     for a, far, high, bend in spec["fins"]:
         pale.append(fin(a, far, high, bend, rng, -1.0 - spec["deep"]))
+        toes.append((a, far, bend))
         if high > 9:  # a smaller fold beside the big one
-            pale.append(fin(a + rng.choice((-1, 1)) * rng.uniform(13, 19), far * 0.55, high * 0.42, -bend, rng, -1.0 - spec["deep"], thick=0.65))
+            beside = a + rng.choice((-1, 1)) * rng.uniform(13, 19)
+            folds.append((beside, far * 0.55, -bend))
+            pale.append(fin(beside, far * 0.55, high * 0.42, -bend, rng, -1.0 - spec["deep"], thick=0.65))
     hubs = []
     for a, r, z, reach, z0 in spec["clumps"]:
         c0, w0 = trunk(z0)
@@ -653,6 +688,7 @@ def giant(spec, quick=False):
             for j in range(5):
                 d = f.polar(j * 1.26 + a)
                 f.frond(low_skin, hit - UP * 0.2, [(0, 0, 0), d * 1.2 + UP * 1.6, d * 2.6 + UP * 1.6, d * 3.6 + UP * 0.2], 1.0, 4, (C["moss"], C["grass"], C["olive"]), C["moss"], wide=0.55, hang=0.12, thick=0.08, first=0.3)
+    dive(body, toes + folds, -1.0 - spec["deep"])
     parts = split_at(body, lambda p: p.z > spec.get("split", 42), ("wood_low", "wood_high"))
     parts["wood_high"] = k.keep([parts["wood_high"], twigs.object("Twigs")], name="High")
     parts["leaves_low"], parts["leaves_high"] = low_skin.object("Low"), high_skin.object("High")
@@ -1325,7 +1361,8 @@ NEST_AT = V((26.6, 1.0, 81.5))
 
 def leaning_giant():
     rng = random.Random(77)
-    parts = [f.limb(GIANT_STEM, sides=14, steps=4, lobes=4, depth=0.14, twist=0.5, seed=5)]
+    foot = [(-1.6, 0, -8, 1.6), (-1.2, 0, -4, 3.9)] + GIANT_STEM[1:]  # runs out to a tap root below the ground, no block
+    parts = [f.limb(foot, sides=14, steps=4, lobes=4, depth=0.14, twist=0.5, seed=5)]
     for i, arm in enumerate(GIANT_ARMS):
         parts.append(f.limb(arm, sides=8, steps=4, lobes=3, depth=0.14, twist=0.4, seed=i))
     # roots: on the windward side torn out of the ground, on the lee side pressed in like feet
@@ -1337,6 +1374,7 @@ def leaning_giant():
     parts.append(k.blob((-8.8, -2.0, 0.4), (6, 7.5, 5), C["earth"], lumps=0.4, scale=1.6, seed=9))
     body = k.fuse(parts, voxel=0.3, triangles=3300, smooth=1, name="Wood")
     drop_below(body, lambda x, y: 0, 8)
+    min(body.data.vertices, key=lambda v: v.co.z).co.z = -10.31  # tip of the tap root
     dead, ash = mix(C["bark_dark"], C["soot"], 0.45), mix(C["bark_dark"], C["metal"], 0.4)
 
     def skin_(p, c):
@@ -1603,7 +1641,15 @@ def fallen_trunk_bridge():
     for a, far, w in ((12, 5.4, 0.8), (48, 5.8, 0.85), (84, 5.4, 0.7), (128, 6.0, 0.9), (172, 5.2, 0.8), (-20, 4.6, 0.7), (-65, 3.6, 0.8), (-120, 3.8, 0.8)):  # root plate
         y, z = math.cos(math.radians(a)), math.sin(math.radians(a))
         far *= 1.15 if z > 0 else 0.85
-        parts.append(f.limb([(9.6, y * 1.6, -0.3 + z * 1.6, w * 1.5), (11.7, y * far * 0.66, -0.3 + z * far * 0.66, w * 1.2), (12.6, y * far, -0.3 + z * far, w * 0.75), (12.0, y * far * 1.25, -0.3 + z * far * 1.2 - 0.5, w * 0.25)], sides=7, steps=3, lobes=2, depth=0.1, seed=a))
+        own = random.Random(a)
+        kink = lambda s: own.uniform(-s, s)
+        # crooked, soon thin, torn off blunt; a side root leaves at the knee
+        knee = V((11.9 + kink(0.3), y * far * 0.62 + kink(0.35), -0.3 + z * far * 0.62 + kink(0.35)))
+        bend = V((12.5 + kink(0.4), y * far * 0.9 + kink(0.45), -0.3 + z * far * 0.9 + kink(0.4)))
+        tip = V((12.3 + kink(0.5), y * far * 1.25, -0.3 + z * far * 1.2 - 0.5))
+        parts.append(f.limb([(9.6, y * 1.6, -0.3 + z * 1.6, w * 1.5), (*knee, w * 0.85), (*bend, w * 0.5), (*(bend.lerp(tip, 0.55) + V((kink(0.3), kink(0.3), 0.2))), w * 0.4), (*tip, w * 0.27)], sides=7, steps=2, lobes=2, depth=0.16, twist=0.6, seed=a))
+        fork = knee + V((0.5 + kink(0.3), -z * own.choice((-1, 1)) * 1.3 + y * 0.9, y * own.choice((-1, 1)) * 1.1 + z * 0.9))
+        parts.append(f.limb([(*knee, w * 0.5), (*(knee.lerp(fork, 0.6) + V((0.25, 0, 0))), w * 0.36), (*fork, w * 0.24)], sides=5, steps=2, lobes=2, depth=0.1, seed=a + 1))
     for x, y, s in ((-6.5, 1, 1.6), (1.5, -1, 1.9), (6.0, 1, 1.3)):  # stubs of branches
         parts.append(f.limb([(x, y * 1.2, -0.9, 0.9), (x + 0.5, y * 2.9, -0.5, 0.65), (x + 0.9, y * (2.9 + s), 0.1, 0.5)], sides=7, steps=3, lobes=2, depth=0.1, seed=x))
     body = k.fuse(parts, voxel=0.2, triangles=1500, smooth=1, name="Stem")
@@ -1635,7 +1681,9 @@ def fallen_trunk_bridge():
     def skin_(p, c):
         cut__, v = c, noise.noise(V((p.x * 0.1, p.y * 0.9, p.z * 0.9)))
         c = mix(mix(C["bark_dark"], C["bark"], min(max(0.5 + v, 0), 1)), C["metal"], 0.1)
-        c = mix(c, C["moss"], min(max((noise.noise(p * 0.3) + 0.15 + 0.12 * p.z) * 2.0, 0), 0.85))
+        torn = min(max((p.x - 9.8) / 1.6, 0), 1)  # the roots: bare wood with earth still on it, hardly any moss
+        c = mix(c, mix(C["earth"], C["bark"], 0.45 + 0.4 * v), 0.6 * torn)
+        c = mix(c, C["moss"], min(max((noise.noise(p * 0.3) + 0.15 + 0.12 * min(p.z, 2)) * 2.0, 0), 0.85) * (1 - 0.75 * torn))
         if p.z > flat_z - 0.01 and abs(p.y) < 3.2 and cut__:
             fresh = mix(mix(OLD, C["canvas"], 0.3), C["metal"], 0.15 + 0.15 * math.sin(p.x * 2.4))
             c = mix(fresh, C["moss"], min(max(abs(p.y) - 1.6 + 0.8 * noise.noise(p * 0.5), 0), 0.8))

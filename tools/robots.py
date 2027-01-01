@@ -139,7 +139,7 @@ def main() -> None:
         studio.run(f'game.ServerStorage:SetAttribute("TestProfileKey", "{PROFILE}")')
         studio.call("start_stop_play", {"is_start": True, "studio_id": studio.studio_id})
         time.sleep(12)
-        studio.run(f'return game.ReplicatedStorage.DevBridge:InvokeServer("clock", {0 if night else 13})', "Client")
+        studio.run(f'return game.ReplicatedStorage.DevBridge:InvokeServer("sky", {1500 if night else 300})', "Client")
         names = json.loads(studio.run(NAMES, "Client"))
         print(len(names), "robots")
         for entry in names:

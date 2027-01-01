@@ -22,6 +22,9 @@ VIEWS = [
     ("Pinwheel", (-106, 40, 205), (-126, 34, 215)),
     ("Mushroom", (-190, 55, -60), (-170, 50, -80)),
     ("Grotto", (203, -19, -203), (205, -20, -220)),
+    ("Robots: marshal and rockets", (-46, 11, 24), (-61, 10, 6)),
+    ("Robots: scales at the market", (35, 7, 92), (47, 7, 108)),
+    ("Robots: gardener", (20, 5, 56), (28, 4, 67)),
 ]
 STAND = """debug("sky", 300) call("Controllers/GuideController", "skip") debug("set", "tutorial", 6)
 go(Vector3.new(%s), 6)

@@ -953,15 +953,30 @@ def rock_tower():
 # Fallen stones -----------------------------------------------------------------------------------------------------
 
 
+def seated(ob, low, high):
+    """Stretches a finished stone by the last few percent into the box it has to fill."""
+    points = np.array([v.co for v in ob.data.vertices])
+    was, tall = points.min(0), points.max(0)
+    print("SEATED", np.round(was, 2), np.round(tall, 2))
+    for v in ob.data.vertices:
+        v.co = [lo + (x - p) * (hi - lo) / (q - p) for x, lo, hi, p, q in zip(v.co, low, high, was, tall)]
+    return ob
+
+
 def boulder_small():
-    strata = Strata(-5, [(6.3, 0, 0), (0.4, 0.4, 0), (4, 0, 0), (9, 0, 0)], (8, -6), 14, (), 0.6, 0.7)
-    return crag(strata, [(0, 0, 2.1, 1.7, 14, 3.5, 7, 6, 0.16)], (4.4, 4, 4.6), 0.1, 360, 14, [((2.9, -1.7, 0.15), (1.4, 1.1, 1.0), (6, 10, 30))], uneven=0.3)
+    """Three leaning slabs of one bed, the steep layers between them open only here and there."""
+    strata = Strata(-5, [(4.3, 0, 0), (1.2, 0.2, 0), (0.3, 0.42, 0), (1.0, 0.05, 0), (0.7, 0.24, 0), (1.3, -0.04, 0), (0.25, 0.4, 0), (9, 0.1, 0)], (20, -12), 14, (), 0.9, 0.3)
+    blocks = [(0.15, 0.25, 1.9, 1.65, 14, 3.5, 12, 8, 0.2), (-0.9, -0.5, 1.4, 1.5, -24, 2.5, 16, 4, 0.24), (1.3, -0.7, 1.1, 1.2, 38, 1.5, 10, 12, 0.3)]
+    ob = crag(strata, blocks, (4.4, 4, 4.6), 0.1, 380, 14, [((2.9, -1.7, 0.15), (1.4, 1.1, 1.0), (6, 10, 30))], uneven=0.1, cover=0.45)
+    return seated(ob, (-2.66, -2.51, -2.16), (3.58, 2.78, 3.61))
 
 
 def boulder_medium():
-    strata = Strata(-6, [(8.6, 0, 0), (0.55, 0.45, 1), (8, 0.05, 0), (6, 0.05, 0), (9, 0, 0)], (-11, 5), 26, (), 0.8, 0.6)
+    strata = Strata(-6, [(4.6, 0, 0), (1.6, 0.35, 0), (0.45, 0.75, 1), (2.3, 0, 0), (0.9, 0.4, 0), (1.9, 0.05, 0), (0.4, 0.5, 0), (9, 0.15, 0)], (-18, 9), 26, (), 0.9, 0.0)
     stones = [((5.6, -3.2, 0.5), (3.0, 2.5, 2.3), (8, 14, 20)), ((3.9, -4.6, 0.1), (1.5, 1.3, 1.0), (0, 0, 50))]
-    return crag(strata, [(-0.4, 0, 3.9, 3.2, -12, 7.2, -9, 6, 0.13), (-3.4, -1.6, 2.4, 2.2, 20, 3.2, -8, 8, 0.2)], (7.8, 6.6, 9), 0.17, 720, 26, stones)
+    blocks = [(0.7, 0.3, 3.3, 3.0, -12, 7.2, -13, 7, 0.15), (-2.4, -0.6, 3.0, 2.7, 16, 5.0, -16, 4, 0.22), (1.6, -1.8, 2.3, 1.9, -34, 3.4, -10, 9, 0.24)]
+    ob = crag(strata, blocks, (7.8, 6.6, 9), 0.17, 700, 26, stones, uneven=0.1)
+    return seated(ob, (-6.97, -5.36, -2.15), (7.13, 4.3, 7.43))
 
 
 def boulder_large():

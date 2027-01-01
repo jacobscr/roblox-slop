@@ -517,8 +517,8 @@ def zip_harness():
         soft.append(make([(s * 0.78 + q * 0.13, y, z) for y, z in ((0.15, -1.45), (0.03, -2.42), (-0.15, -1.45)) for q in (-1, 1)], [(0, 1, 3, 2), (2, 3, 5, 4)], web, [mix(web, C["bark"], 0.25 * (i % 2)) for i in range(6)]))
         metal.append(box((s * 0.79, 0, -2.5), (0.42, 0.16, 0.2), steel, bevel=0))
         for y in (-0.68, 0.68):
-            soft.append(make([(s * x + q * 0.12, v, z) for x, v, z in ((0.8, y * 0.08, -2.55), (0.86, y * 0.98, -4.0), (0.84, y, -4.5)) for q in (-1, 1)], [(0, 1, 3, 2), (2, 3, 5, 4)], web, [mix(web, C["bark"], 0.25 * (i % 2)) for i in range(6)]))
-        metal.append(box((s * 0.84, -0.54, -3.62), (0.34, 0.09, 0.2), ORANGE, (-20, 0, 0), bevel=0))  # slider to shorten it
+            soft.append(make([(s * x + q * 0.12, v, z) for x, v, z in ((0.8, y * 0.08, -2.55), (0.72, y * 0.95, -4.0), (0.66, y * 0.99, -4.5)) for q in (-1, 1)], [(0, 1, 3, 2), (2, 3, 5, 4)], web, [mix(web, C["bark"], 0.25 * (i % 2)) for i in range(6)]))
+        metal.append(box((s * 0.74, -0.54, -3.62), (0.34, 0.09, 0.2), ORANGE, (-20, 0, 0), bevel=0))  # slider to shorten it
         soft.append(make([(s * x + q * 0.26, y, z) for x, y, z in ((0.56, -0.68, -4.46), (0.6, -0.6, -4.97), (0.62, 0.0, -5.18), (0.6, 0.6, -4.97), (0.56, 0.68, -4.4)) for q in (-1, 1)], [(i, i + 1, i + 3, i + 2) for i in (0, 2, 4, 6)], web, [mix(web, C["bark"], 0.1 + 0.25 * (i % 2)) for i in range(10)]))
     metal.append(box((0, -0.8, -4.36), (0.56, 0.08, 0.4), steel, bevel=0))
     metal.append(box((0, -0.86, -4.36), (0.3, 0.06, 0.2), dark, bevel=0))

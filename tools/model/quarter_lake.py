@@ -1752,8 +1752,9 @@ def shore_ledge():
         p = ob.data.vertices[v].co
         layer[v].color = (*mix(tuple(layer[v].color[:3]), mix(C["olive"], geo.MOSS, 0.6), min(max(0.5 + noise.noise(p * 0.5), 0), 0.8)), 1)
     skin = fl.Skin(63)
-    for p in ((-4.4, 3.0, 1.3), (-1.3, 2.6, 0.6), (2.9, 2.9, 1.5)):
-        blades(skin, p, 9, 1.8, 1.2, 0.24, TEAL, V((0, -1, 0)), 0.4)
+    tree = k._tree_of(ob)
+    for x, y in ((-4.3, 2.3), (-1.9, 1.2), (1.7, 2.5)):  # rooted in the dust on the slabs
+        blades(skin, down(tree, x, y)[0], 9, 1.8, 1.2, 0.24, TEAL, V((0, -1, 0)), 0.4)
     return {ROCK: ob, LEAVES: skin.object("Leaves")}
 
 

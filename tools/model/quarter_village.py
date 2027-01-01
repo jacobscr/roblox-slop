@@ -1246,22 +1246,23 @@ def market_stall_b():
         parts.append(rod(c(*a), c(*b), 0.11, steel, 6))
     parts += [rod((0, -3.0, 8.3), (0, 3.0, 10.2), 0.09, steel, 5), rod((-4.9, 3.0, 2.2), (4.9, 3.0, 8.8), 0.05, steel, 4), rod((4.9, 3.0, 2.2), (-4.9, 3.0, 8.8), 0.05, steel, 4)]
     for sx in (-1, 1):  # arms that carry the sun flap
-        parts += [rod((sx * 4.9, -3.0, 6.3), (sx * 5.1, -5.4, 7.7), 0.08, steel, 5), rod((sx * 4.9, -3.0, 8.3), (sx * 5.1, -5.4, 7.75), 0.08, steel, 5)]
-    parts.append(rod((-5.2, -5.4, 7.72), (5.2, -5.4, 7.72), 0.08, steel, 5))
+        parts += [rod((sx * 4.9, -3.0, 6.3), (sx * 4.85, -5.4, 7.64), 0.08, steel, 5), rod((sx * 4.9, -3.0, 8.1), (sx * 4.85, -5.4, 7.68), 0.08, steel, 5)]
+    parts.append(rod((-4.95, -5.4, 7.7), (4.95, -5.4, 7.7), 0.08, steel, 5))
     # canvas: sags between the tubes, one field replaced in the marking colour, hem hangs down in front
     rows = []
-    line = ((3.5, 9.7), (3.1, 10.38), (1.0, 9.62), (-1.0, 9.02), (-3.0, 8.45), (-4.2, 8.05), (-5.5, 7.86), (-5.62, 7.35), (-5.58, 6.85))
+    line = ((3.5, 9.7), (3.1, 10.38), (1.0, 9.78), (-1.0, 9.14), (-3.0, 8.47), (-4.2, 8.05), (-5.5, 7.86), (-5.62, 7.35), (-5.58, 6.85))
     xs = (-5.35, -4.9, -3.2, -1.62, -1.58, 0, 1.6, 3.2, 4.9, 5.35)
     for x in xs:
         row = []
         for j, (y, z) in enumerate(line):
-            sag = 0.34 * math.sin(math.pi * min(abs(x) / 4.9, 1)) * (1 if 2 <= j <= 5 else 0)
+            sag = 0.34 * math.sin(math.pi * min(abs(x) / 4.9, 1)) * (0, 0, 1, 1, 0, 0.5, 0, 0, 0)[j]  # none where it lies on a tube: the front bar came through
             edge = 0.3 if abs(x) > 5 else 0
             hem = 0.16 * math.sin(x * 3.1) if j == 8 else 0
             row.append((x, y + (0.1 * math.sin(x * 2.3) if j >= 7 else 0), z - sag - edge + hem))
         rows.append(row)
     ropes.append(cloth(rows, 0.07, C["canvas"], lambda t, s: mix(mix(mix(paint, C["canvas"], 0.42), C["earth"], 0.15) if round(t * 9) in (1, 2, 3) else C["canvas"], C["earth"], 0.1 + 0.25 * (s > 0.8) + 0.12 * noise.noise(Vector((t * 7, s * 5, 2))))))
-    ropes.append(cloth([[(1.9 + 0.9 * i, 0.3 - 0.75 * j, 9.5 - 0.22 * j - 0.29) for j in range(3)] for i in range(3)], 0.05, mix(C["canvas"], C["olive"], 0.5)))
+    lie = lambda x, y: (9.14 + (y + 1) * (0.32 if y > -1 else 0.335)) - 0.34 * math.sin(math.pi * x / 4.9) * min((y + 3) / 2, 1) + 0.07
+    ropes.append(cloth([[(1.9 + 0.9 * i, 0.3 - 0.65 * j, lie(1.9 + 0.9 * i, 0.3 - 0.65 * j)) for j in range(3)] for i in range(3)], 0.05, mix(C["canvas"], C["olive"], 0.5)))
     for sx in (-1, 1):  # guy ropes
         ropes.append(hang((sx * 5.2, -5.4, 7.7), (sx * 5.9, -6.9, 0.1), 0.1, 0.05, C["rope"], 3, 2))
         parts.append(o.stake((sx * 5.9, -6.9, 0), (sx * 0.15, -0.3, 0)))

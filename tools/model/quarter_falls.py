@@ -1611,18 +1611,21 @@ def grotto_moss():
     """Cushion of moss, 5 x 3, lies on the floor or over the foot of a wall; fine stalks carry drops of light."""
     leaves, glow = skin_of(340), skin_of(341)
     rng = leaves.rng
-    for cx, cy, r, h in ((-0.9, 0.1, 1.5, 0.5), (0.9, 0.35, 1.2, 0.42), (0.5, -0.75, 0.9, 0.3), (2.0, -0.2, 0.7, 0.24)):
-        n = 9
-        middle = V((cx, cy, h))
-        ring = [V((cx + math.cos(i / n * TAU) * r * rng.uniform(0.5, 0.66), cy + math.sin(i / n * TAU) * r * rng.uniform(0.45, 0.6), h * 0.8)) for i in range(n)]
-        rim = [V((cx + math.cos(i / n * TAU) * r * rng.uniform(0.85, 1.2), cy + math.sin(i / n * TAU) * r * rng.uniform(0.75, 1.05), -0.45)) for i in range(n)]
-        leaves.patch([middle, *ring, *rim], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [q for i in range(n) for q in ((1 + i, 1 + n + i, 1 + n + (i + 1) % n), (1 + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n))], [mix(MOSSY, C["teal"], 0.35)] + [mix(MOSSY, C["teal"], rng.uniform(0.1, 0.5)) for _ in range(n)] + [mix(C["teal_deep"], MOSSY, 0.5)] * n, UP, middle - UP * r, 0.7)
-        for i in range(int(6 * r)):
+    # cushions of every size grow into each other; each one bulges to its own side, sags, and creeps out in tongues
+    for cx, cy, r, h in ((-0.9, 0.1, 1.5, 0.52), (0.9, 0.35, 1.2, 0.42), (0.5, -0.75, 0.9, 0.3), (2.0, -0.2, 0.7, 0.24), (-1.75, -0.5, 0.6, 0.2), (0.0, 0.85, 0.62, 0.36), (-0.35, -0.8, 0.55, 0.34)):
+        n = 7 if r > 0.65 else 5
+        side = V((rng.uniform(-0.28, 0.28) * r, rng.uniform(-0.25, 0.25) * r, 0))
+        middle = V((cx, cy, h)) + side
+        turn = rng.uniform(0, TAU)
+        ring = [side + V((cx + math.cos(i / n * TAU + turn) * r * rng.uniform(0.4, 0.74), cy + math.sin(i / n * TAU + turn) * r * rng.uniform(0.36, 0.66), h * rng.uniform(0.42, 0.98))) for i in range(n)]
+        rim = [V((cx + math.cos(i / n * TAU + turn) * r * (wide := rng.uniform(0.72, 1.22)), cy + math.sin(i / n * TAU + turn) * r * wide * 0.85, -0.45)) for i in range(n)]
+        leaves.patch([middle, *ring, *rim], [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [q for i in range(n) for q in ((1 + i, 1 + n + i, 1 + n + (i + 1) % n), (1 + i, 1 + n + (i + 1) % n, 1 + (i + 1) % n))], [mix(MOSSY, C["olive"], 0.45)] + [mix(mix(MOSSY, C["teal"], rng.uniform(0.05, 0.5)), C["olive"], rng.uniform(0, 0.4)) for _ in range(n)] + [mix(C["teal_deep"], MOSSY, rng.uniform(0.25, 0.6)) for _ in range(n)], UP, middle - UP * r, 0.7)
+        for i in range(int(6 * r) if r > 0.65 else 0):
             a, f = rng.uniform(0, TAU), rng.uniform(0, 0.75)
             p = V((cx + math.cos(a) * r * f, cy + math.sin(a) * r * f * 0.9, h * (1 - 0.5 * f)))
             d = fl.polar(a)
             tall = rng.uniform(0.25, 0.6)
-            leaves.strip([p - UP * 0.1, p + UP * tall * 0.6 + d * 0.05, p + UP * tall + d * 0.12], fl.polar(a + 1.57), 0.07, (fl.C["moss"], mix(C["teal"], C["glow"], 0.3)), d, soft=0)
+            leaves.strip([p - UP * 0.35, p + UP * tall * 0.6 + d * 0.05, p + UP * tall + d * 0.12], fl.polar(a + 1.57), 0.07, (fl.C["moss"], mix(C["teal"], C["glow"], 0.3)), d, soft=0)
             q, w = p + UP * tall + d * 0.12, rng.uniform(0.07, 0.12)
             b = V((-d.y, d.x, 0))
             glow.patch([q + UP * w * 1.3, q + b * w, q + d * w, q - b * w, q - d * w, q - UP * w], [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1)], [C["glow"]] * 6, UP, q, 1)
