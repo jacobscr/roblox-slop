@@ -20,7 +20,7 @@ from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
 REPLACED = 62  # uploaded, but a newer version is in use: count them too
-LIMIT = 900  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
+LIMIT = 1000  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
 local good, answer = pcall(function()
@@ -51,7 +51,7 @@ def shape(name: str) -> str:
     """Only rocks are solid themselves, everything else has its own boxes."""
     if name.startswith(("cliff", "outcrop", "slab", "rock_", "waterfall_lip")):
         return "PreciseConvexDecomposition"
-    return "Hull" if name.startswith(("boulder", "rubble", "plunge", "stepping", "river_bank")) else "Box"
+    return "Hull" if name.startswith(("boulder", "rubble", "scree", "plunge", "stepping", "river_bank")) else "Box"
 
 
 def take(name: str, entry: dict) -> str:

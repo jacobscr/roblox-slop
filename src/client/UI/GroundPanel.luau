@@ -133,7 +133,7 @@ function GroundPanel.start()
 		told[ground.id] = now
 		habitat = ground.habitat
 		title.Text = ground.title
-		kind.Text = `{Sites.spots.byId[habitat].name}: {Strings.get("ground.here")}`
+		kind.Text = Strings.get("ground.here", { name = Sites.spots.byId[habitat].name })
 		fresh.Visible = GroundController.isFreshGround(ground.id)
 		fresh.Text = Strings.get("ground.fresh", { luck = Format.luck(Grounds.fresh.luck) })
 		drawSpecies()

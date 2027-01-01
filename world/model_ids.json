@@ -2320,6 +2320,39 @@
   ],
   "uri": "rbxassetid://115648637083205&version=1"
  },
+ "fern_thicket_a_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.401,
+   -1.5795,
+   -0.135
+  ],
+  "uri": "rbxassetid://111824505889168&version=1"
+ },
+ "fern_thicket_b_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.7005,
+   -1.4985,
+   0.254
+  ],
+  "uri": "rbxassetid://109468754791259&version=1"
+ },
+ "fern_thicket_far_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.047,
+   -1.3545,
+   0.002
+  ],
+  "uri": "rbxassetid://133845056691136&version=1"
+ },
  "field_lamp_glow": {
   "color": "ffecd2",
   "double": false,
@@ -3255,6 +3288,39 @@
   ],
   "uri": "rbxassetid://96890608872416&version=1"
  },
+ "heath_bloom_a_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.214,
+   -1.2035,
+   0.103
+  ],
+  "uri": "rbxassetid://132704781608016&version=1"
+ },
+ "heath_bloom_b_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0305,
+   -1.0675,
+   -0.3085
+  ],
+  "uri": "rbxassetid://110576888160796&version=1"
+ },
+ "heath_bloom_far_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.1245,
+   -1.0485,
+   0.328
+  ],
+  "uri": "rbxassetid://132792463743524&version=1"
+ },
  "hill_hut_cap": {
   "color": "ffffff",
   "double": false,
@@ -3922,6 +3988,28 @@
    0.3845
   ],
   "uri": "rbxassetid://89667383925909&version=1"
+ },
+ "leaf_drift_far_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.114,
+   -0.213,
+   0.0435
+  ],
+  "uri": "rbxassetid://109321175888316&version=1"
+ },
+ "leaf_drift_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.056,
+   -0.302,
+   0.034
+  ],
+  "uri": "rbxassetid://103188646991186&version=1"
  },
  "leaning_giant_far": {
   "color": "ffffff",
@@ -5463,6 +5551,39 @@
   ],
   "uri": "rbxassetid://103647462125787&version=1"
  },
+ "reed_bed_a_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.1955,
+   -2.947,
+   0.0935
+  ],
+  "uri": "rbxassetid://127320886659930&version=1"
+ },
+ "reed_bed_b_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.2765,
+   -2.854,
+   -0.031
+  ],
+  "uri": "rbxassetid://124708985069752&version=1"
+ },
+ "reed_bed_far_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.2615,
+   -2.8105,
+   -0.3315
+  ],
+  "uri": "rbxassetid://134179060365131&version=1"
+ },
  "reed_boat_fabric": {
   "color": "ffffff",
   "double": true,
@@ -5990,6 +6111,39 @@
    0
   ],
   "uri": "rbxassetid://71435096068980&version=1"
+ },
+ "scree_bed_a_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.0825,
+   -0.8395,
+   0.0835
+  ],
+  "uri": "rbxassetid://107341798088660&version=1"
+ },
+ "scree_bed_b_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.012,
+   -0.8155,
+   -0.021
+  ],
+  "uri": "rbxassetid://116432565431446&version=1"
+ },
+ "scree_bed_far_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.211,
+   -0.8215,
+   0.0885
+  ],
+  "uri": "rbxassetid://110290702812017&version=1"
  },
  "sea_arch_far": {
   "color": "ffffff",
@@ -7768,6 +7922,61 @@
    0
   ],
   "uri": "rbxassetid://110773798298625&version=1"
+ },
+ "tall_grass_a_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.1075,
+   -1.922,
+   0.128
+  ],
+  "uri": "rbxassetid://111585611874282&version=1"
+ },
+ "tall_grass_b_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.597,
+   -1.747,
+   -0.3015
+  ],
+  "uri": "rbxassetid://129225795937092&version=1"
+ },
+ "tall_grass_c_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.117,
+   -1.772,
+   -0.425
+  ],
+  "uri": "rbxassetid://107122932776096&version=1"
+ },
+ "tall_grass_edge_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.5355,
+   -0.815,
+   0.327
+  ],
+  "uri": "rbxassetid://137467530359097&version=1"
+ },
+ "tall_grass_far_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.341,
+   -1.5985,
+   0.1515
+  ],
+  "uri": "rbxassetid://103269114262658&version=1"
  },
  "tower_power_glow": {
   "color": "c9f2e3",

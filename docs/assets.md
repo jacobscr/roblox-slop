@@ -172,7 +172,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 847** (785 in Gebrauch, 62 ersetzt)
+**Zähler: 866** (804 in Gebrauch, 62 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -387,6 +387,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | far_range_a | 113822909513803 |
 | far_range_b | 98776496577509 |
 | fern_leaves | 115648637083205 |
+| fern_thicket_a_leaves | 111824505889168 |
+| fern_thicket_b_leaves | 109468754791259 |
+| fern_thicket_far_leaves | 133845056691136 |
 | field_lamp_glow | 124135081228791 |
 | field_lamp_metal | 115762757275682 |
 | flower_nod_leaves | 91439221146376 |
@@ -472,6 +475,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | ground_moss_leaves | 93299334585736 |
 | ground_rosette_leaves | 105959629894281 |
 | ground_spiky_leaves | 96890608872416 |
+| heath_bloom_a_leaves | 132704781608016 |
+| heath_bloom_b_leaves | 110576888160796 |
+| heath_bloom_far_leaves | 132792463743524 |
 | hill_hut_cap | 109759572026402 |
 | hill_hut_fabric | 101085381110887 |
 | hill_hut_glow | 128262210666850 |
@@ -533,6 +539,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | landing_field_stone | 71729115611322 |
 | laundry_line_fabric | 71729443535281 |
 | laundry_line_wood | 89667383925909 |
+| leaf_drift_far_leaves | 109321175888316 |
+| leaf_drift_leaves | 103188646991186 |
 | leaning_giant_far | 77578708938662 |
 | leaning_giant_leaves | 103987649093830 |
 | leaning_giant_timber | 128991065708993 |
@@ -673,6 +681,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | power_pole_metal | 135410707227691 |
 | power_pole_stone | 118169785985419 |
 | power_pole_wood | 103647462125787 |
+| reed_bed_a_leaves | 127320886659930 |
+| reed_bed_b_leaves | 124708985069752 |
+| reed_bed_far_leaves | 134179060365131 |
 | reed_boat_fabric | 138651628102804 |
 | reed_boat_glow | 110567947300349 |
 | reed_boat_metal | 131395610708337 |
@@ -721,6 +732,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | rubble_cluster | 80047049046467 |
 | sample_rack_glow | 108415163525244 |
 | sample_rack_metal | 71435096068980 |
+| scree_bed_a_rock | 107341798088660 |
+| scree_bed_b_rock | 116432565431446 |
+| scree_bed_far_rock | 110290702812017 |
 | sea_arch_far | 74501693091130 |
 | sea_arch_leaves | 71915364157916 |
 | sea_arch_rock | 126830056180752 |
@@ -882,6 +896,11 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | survey_balloon_glow | 135635542141173 |
 | survey_balloon_metal | 76317675780220 |
 | survey_balloon_wood | 110773798298625 |
+| tall_grass_a_leaves | 111585611874282 |
+| tall_grass_b_leaves | 129225795937092 |
+| tall_grass_c_leaves | 107122932776096 |
+| tall_grass_edge_leaves | 137467530359097 |
+| tall_grass_far_leaves | 103269114262658 |
 | tower_power_glow | 97888602448551 |
 | tower_power_metal | 101200035290295 |
 | tower_power_wood | 82701864668737 |

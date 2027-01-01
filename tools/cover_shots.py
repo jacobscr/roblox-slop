@@ -2,6 +2,7 @@
 
     python tools/cover_shots.py OUT ground_id ...        by day: at the edge, inside, from 60 and 120 studs, from above
     python tools/cover_shots.py OUT --night ground_id    the same by night
+    python tools/cover_shots.py OUT --low ground_id      the same with the plants of a weak phone
     python tools/cover_shots.py OUT --cost ground_id     triangles, draw calls, milliseconds on three graphics levels, with the cover and without it
 """
 
@@ -110,6 +111,7 @@ def text(v):
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     out, night = Path(sys.argv[1]), "--night" in sys.argv
+    tail = ("_night" if night else "") + ("_low" if "--low" in sys.argv else "")
     out.mkdir(parents=True, exist_ok=True)
     studio = Studio()
     try:
@@ -118,6 +120,8 @@ def main() -> None:
         studio.call("start_stop_play", {"is_start": True, "studio_id": studio.studio_id})
         time.sleep(12)
         studio.run(EVENT_LIB + f'debug("sky", {1500 if night else 300}) call("Controllers/GuideController", "skip") debug("set", "tutorial", 6) return 1', "Client")
+        if "--low" in sys.argv:
+            studio.run('workspace:SetAttribute("TestDetail", 1) task.wait(4) return 1', "Client")
         for name in [a for a in sys.argv[2:] if a[:2] != "--"]:
             p = json.loads(studio.run(PLACE.replace("ID", name), "Client", 60))
             way, mid = (p["wx"], p["wz"]), (p["x"], p["y"], p["z"])
@@ -143,12 +147,12 @@ def main() -> None:
             for i, (label, at, eye, look) in enumerate(views):
                 studio.run(STAND.replace("AT", text(at), 1).replace("TO", text(mid if i != 1 else on(-12, 0)), 1).replace("EYE", text(eye)).replace("LOOK", text(look)), "Client", 40)
                 picture = Image.open(io.BytesIO(capture(studio, "cover", list(eye), list(look), "Client"))).convert("RGB")
-                picture.save(out / f"{name}_{label}{'_night' if night else ''}.jpg", quality=90)
+                picture.save(out / f"{name}_{label}{tail}.jpg", quality=90)
                 small = picture.resize((960, 540) if i < 1 else (480, 270) if i > 1 else (960, 540))
                 at_ = [(0, 0), (960, 0), (0, 540), (480, 540), (960, 540)][i]
                 sheet.paste(small, at_)
                 ImageDraw.Draw(sheet).text((at_[0] + 6, at_[1] + 4), f"{name} {label}", fill=(255, 255, 0))
-            sheet.crop((0, 0, 1920, 810)).save(out / f"sheet_{name}{'_night' if night else ''}.jpg", quality=88)
+            sheet.crop((0, 0, 1920, 810)).save(out / f"sheet_{name}{tail}.jpg", quality=88)
             print(name, "depth", round(p["deep"]), "edge", e, flush=True)
         for line in warnings(studio):
             print("log:", line[:220])

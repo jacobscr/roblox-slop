@@ -151,7 +151,7 @@ SEEDS = [
     ("terrace_grass", "Terrace Grass", "meadow", "grass", (-70, 74), 2700, "Südspitze der Landeterrasse, niemand mäht dort"),
     ("lower_brook", "Lower Brook", "brook", "reed", (-30, 50), 2400, "Schilf im Bachtal, 25 Studs vom Startplatz"),
     ("upper_brook", "Upper Brook", "brook", "reed", (72, -42), 2200, "Ufer des oberen Bachs bis zum Teich"),
-    ("cliff_meadow", "Cliff Meadow", "meadow", "heath", (116, 12), 1900, "Wiese auf der Klippe über dem See"),
+    ("cliff_meadow", "Cliff Meadow", "fields", "heath", (116, 12), 1900, "Wiese auf der Klippe über dem See"),
     ("tower_ditch", "Tower Ditch", "meadow", "grass", (-66, -92), 3300, "nasser Graben hinter dem Signalturm"),
     ("canopy_litter", "Canopy Litter", "canopy", "leaf", (-46, -148), 5400, "Laub unter Baumdorf und großem Baum"),
     ("north_road", "North Road Ferns", "forest", "fern", (34, -158), 3400, "Farn unter den Bäumen am Weg zur Schlucht"),
@@ -167,10 +167,10 @@ SEEDS = [
     ("mill_strip", "Mill Strip", "fields", "heath", (-52, 216), 2400, "Feldrand zwischen Mühle und Serpentine"),
     ("maze_grass", "Old Maze", "fields", "grass", (112, 232), 4800, "zugewachsenes Labyrinth im Kessel"),
     ("drill_scree", "Drill Scree", "scree", "scree", (206, 196), 3600, "Abraum unter der Wand bei der Bohrung"),
-    ("sunrise_heath", "Sunrise Heath", "meadow", "heath", (232, 134), 6400, "Blütenheide in der langen Senke im Südosten"),
+    ("sunrise_heath", "Sunrise Heath", "fields", "heath", (232, 134), 6400, "Blütenheide in der langen Senke im Südosten"),
     ("crest_wood", "Crest Wood", "forest", "fern", (-112, 276), 5000, "Schatten der Bäume auf dem Feldkamm"),
     ("south_crest", "South Crest", "fields", "heath", (150, 282), 5200, "Windheide auf dem südlichen Kamm"),
-    ("spring_heath", "Spring Heath", "scree", "heath", (164, -286), 2600, "Hochheide zwischen Quelle und Abbruch"),
+    ("spring_heath", "Spring Heath", "fields", "heath", (164, -286), 2600, "Hochheide zwischen Quelle und Abbruch"),
     ("cliff_road", "Cliff Road Scree", "scree", "scree", (276, -128), 3200, "Steinschlag am Hang über der Klippenstraße"),
 ]
 # In the water one throws the bait in from the bank, a bridge or a boat. Extra, not in the share. All water inside the box

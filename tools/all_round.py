@@ -1,6 +1,7 @@
 """Every model from every side, before it may stay in the game (docs/STIL.md, Rundum-Prüfung).
 
   python tools/all_round.py OUT_DIR [--night] [names ...]     pages of three models; each row: front, right, back, left, from above, from below
+  python tools/all_round.py OUT_DIR --new DIR                 only the models of which DIR has a piece, before the upload (first: model_preview.py stock DIR)
 
 Takes the uploaded pieces out of ServerStorage.StarPalsModels, puts them on a stage far above the world and clears it again.
 """
@@ -74,24 +75,29 @@ return "cleared"
 """
 
 
-def families() -> dict:
+def families(new: list) -> dict:
     found = {}
-    for piece in json.loads((ROOT / "world" / "model_ids.json").read_text(encoding="utf-8")):
-        if piece.endswith("_far") or re.match(r"ways|ground_|cloud|far_|cave_?(glow|spore|blue|root|mole)|backdrop", piece):
+    for piece in sorted({*json.loads((ROOT / "world" / "model_ids.json").read_text(encoding="utf-8")), *new}):
+        if piece not in new and (piece.endswith("_far") or re.match(r"ways|ground_|cloud|far_|cave_?(glow|spore|blue|root|mole)|backdrop", piece)):
             continue
         name = piece
         while PIECES.search(name):
             name = PIECES.sub("", name)
         name = name.replace("space_station_ring", "space_station")
         found.setdefault(name, []).append(piece)
-    return found
+    return {name: pieces for name, pieces in found.items() if not new or set(pieces) & set(new)}
 
 
 def main() -> None:
+    new = []
+    if "--new" in sys.argv:
+        at = sys.argv.index("--new")
+        new = [p.stem for p in Path(sys.argv[at + 1]).glob("*.json")]
+        del sys.argv[at : at + 2]
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     night, out = "--night" in sys.argv, Path(args[0])
     out.mkdir(parents=True, exist_ok=True)
-    every = families()
+    every = families(new)
     names = [n for n in sorted(every) if not args[1:] or n in args[1:]]
     studio = Studio()
     try:

@@ -795,7 +795,7 @@ end
 
 -- The catch grounds: one folder each, read by Shared/GroundScan (where one may catch) and GroundCoverController (what grows there).
 -- `Site.GROUNDS` = nil: all of them; a list of ids: only these, for a trial.
-Site.GROUNDS = nil :: { string }?
+Site.GROUNDS = { "terrace_grass", "lower_brook", "lake_west", "north_road", "drill_scree", "sunrise_heath", "canopy_litter" } :: { string }?
 local function grounds(context: any)
 	local old = context.container:FindFirstChild("Grounds")
 	if old then
