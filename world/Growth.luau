@@ -1,0 +1,284 @@
+--!strict
+-- Trees, bushes and rocks of a highland site: groups with a reason (wood, bank, foot of a wall, dry crest), large things in the
+-- middle and small ones around them, gaps between the groups. Grass and ferns are not here, GroundCoverController shows them
+-- around the camera. Colours: Look.
+
+local Workspace = game:GetService("Workspace")
+
+local Look = require(script.Parent.Look)
+local Models = require(script.Parent.Models)
+
+local Growth = {}
+
+local v3 = Vector3.new
+local CELL = 23
+local PIECES = { "", "_wood", "_stalk", "_leaves", "_rock", "_glow" }
+
+export type Site = {
+	origin: Vector3, half: number, seed: number,
+	height: (number, number) -> (number, number),
+	water: (number, number, number) -> number?,
+	woods: (number, number) -> number,
+	trod: (number, number) -> (number, string?),
+	keep: { { x: number, z: number, radius: number } }, -- nothing grows here
+	quiet: { { x: number, z: number, radius: number } }, -- no facing rock here (mouths of caves, falls)
+	zone: (number, number, number) -> string, -- name of the plant list
+}
+-- name, how many (from, to), scale, distance from the middle of the group, half width, kind: t = tree, b = bush, r = rock
+type Kind = { any }
+local LISTS: { [string]: { { Kind } } } = {
+	forest = {
+		{ { "tree_moss", 1, 2, 1.15, 7, 5, "t" }, { "tree_highland", 0, 1, 1.25, 10, 5, "t" }, { "tree_moss_young", 1, 2, 1.1, 11, 2, "t" }, { "bush_broad", 2, 3, 1.1, 11, 2.6, "b" }, { "boulder_small", 0, 2, 1, 9, 2.5, "r" } },
+		{ { "tree_moss_olive", 1, 1, 1.3, 4, 5, "t" }, { "tree_moss", 1, 1, 0.9, 10, 4, "t" }, { "log", 0, 1, 1, 9, 5, "b" }, { "bush_cane", 1, 2, 1, 11, 2.6, "b" } },
+		{ { "tree_highland", 1, 2, 1.3, 7, 5, "t" }, { "boulder_medium", 1, 1, 1, 6, 5, "r" }, { "boulder_small", 1, 2, 1, 10, 2.5, "r" }, { "bush_broad", 1, 3, 1, 11, 2.6, "b" }, { "tree_highland_young", 0, 2, 1, 11, 2, "t" } },
+	},
+	meadow = {
+		{ { "tree_highland", 1, 1, 1.05, 2, 5, "t" }, { "tree_highland_young", 1, 2, 1, 9, 2, "t" }, { "bush_broad", 1, 3, 1, 9, 2.6, "b" }, { "boulder_small", 0, 2, 1, 7, 2.5, "r" } },
+		{ { "tree_highland_olive", 1, 2, 1, 6, 5, "t" }, { "bush_cane", 1, 2, 1, 9, 2.6, "b" } },
+		{ { "outcrop_a", 1, 1, 1.1, 2, 6, "r" }, { "boulder_medium", 0, 1, 0.9, 8, 5, "r" }, { "boulder_small", 1, 3, 1, 10, 2.5, "r" }, { "bush_dry", 1, 2, 1, 10, 2.6, "b" } },
+		{ { "bush_broad", 2, 4, 1.15, 7, 2.6, "b" }, { "bush_dry", 1, 2, 0.9, 9, 2.6, "b" }, { "boulder_small", 0, 1, 1.2, 4, 2.5, "r" } },
+	},
+	field = {
+		{ { "tree_rust", 1, 2, 1, 5, 4, "t" }, { "tree_rust_young", 1, 2, 1, 9, 2, "t" }, { "bush_dry", 1, 3, 1, 10, 2.6, "b" } },
+		{ { "outcrop_b", 1, 2, 1.2, 4, 4, "r" }, { "boulder_small", 1, 3, 1, 10, 2.5, "r" }, { "bush_dry", 1, 2, 1, 9, 2.6, "b" } },
+		{ { "bush_dry", 2, 4, 1, 8, 2.6, "b" }, { "bush_cane", 0, 2, 1, 9, 2.6, "b" } },
+		{ { "tree_highland_olive", 1, 1, 1, 2, 5, "t" }, { "bush_broad", 1, 2, 1, 8, 2.6, "b" } },
+	},
+	hill = {
+		{ { "tree_rust", 1, 1, 0.95, 3, 4, "t" }, { "bush_cane", 1, 3, 1.1, 8, 2.6, "b" }, { "boulder_small", 1, 2, 1, 9, 2.5, "r" } },
+		{ { "giant", 1, 1, 0.75, 2, 7, "t" }, { "bush_cane", 1, 3, 1, 11, 2.6, "b" } },
+		{ { "outcrop_a", 1, 1, 1, 2, 6, "r" }, { "bush_broad", 1, 2, 1, 9, 2.6, "b" } },
+	},
+	crest = {
+		{ { "tree_highland_young", 1, 2, 1.2, 6, 2, "t" }, { "bush_dry", 1, 3, 1, 8, 2.6, "b" }, { "boulder_small", 1, 2, 1, 8, 2.5, "r" } },
+		{ { "slab_tilted", 1, 1, 1, 2, 6, "r" }, { "boulder_small", 1, 3, 1, 9, 2.5, "r" }, { "bush_dry", 0, 2, 1, 9, 2.6, "b" } },
+		{ { "tree_highland", 1, 1, 0.9, 2, 5, "t" }, { "boulder_medium", 1, 1, 0.9, 8, 5, "r" } },
+	},
+	bank = {
+		{ { "reeds", 2, 4, 1, 8, 2, "w" }, { "glow_reed", 1, 3, 1.2, 8, 1, "w" }, { "boulder_small", 1, 2, 0.9, 7, 2.5, "r" }, { "bush_broad", 0, 1, 0.9, 10, 2.6, "b" } },
+		{ { "boulder_medium", 1, 1, 0.8, 3, 4.5, "r" }, { "boulder_small", 2, 3, 0.9, 8, 2.5, "r" }, { "reeds", 1, 3, 1, 9, 2, "w" } },
+		{ { "glow_reed", 2, 5, 1.2, 7, 1, "w" }, { "rubble_cluster", 1, 1, 0.9, 4, 4, "r" }, { "tree_moss_young", 0, 1, 1, 9, 2, "t" } },
+	},
+}
+local GAPS = { forest = 0.1, meadow = 0.34, field = 0.36, hill = 0.24, crest = 0.3, bank = 0.28 }
+
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Include
+params.FilterDescendantsInstances = { Workspace.Terrain :: Instance }
+params.IgnoreWater = true
+
+local function free(list: { { x: number, z: number, radius: number } }, x: number, z: number, more: number): boolean
+	for _, circle in list do
+		if (circle.x - x) ^ 2 + (circle.z - z) ^ 2 < (circle.radius + more) ^ 2 then
+			return false
+		end
+	end
+	return true
+end
+
+function Growth.put(parent: Instance, name: string, at: CFrame, scale: number | Vector3, solid: boolean?): boolean
+	local now, found = Look.now(), false
+	for _, piece in PIECES do
+		local source = Models.original(name .. piece)
+		if not source then
+			continue
+		end
+		found = true
+		local rock = piece == "_rock" or (piece == "" and source.Material == Enum.Material.Rock)
+		local part = Models.put(parent, name .. piece, at, scale, {
+			solid = solid and rock, material = if rock then now.stone.material else source.Material,
+			color = if rock then now.stone.color elseif piece == "_leaves" then now.leaf else nil,
+			shadow = piece ~= "_glow",
+		})
+		if piece == "_leaves" then
+			part.DoubleSided = true
+		end
+	end
+	return found
+end
+
+-- The trunk one bumps into; the mesh itself does not collide.
+local function trunk(parent: Instance, at: CFrame, wide: number, tall: number)
+	local part = Instance.new("Part")
+	part.Name = "Trunk"
+	part.Anchored, part.CanTouch, part.CanQuery, part.CastShadow, part.Transparency = true, false, true, false, 1
+	part.Size = v3(wide, tall, wide)
+	part.CFrame = at * CFrame.new(0, tall / 2 - 1, 0)
+	part.Parent = parent
+end
+
+local WIDE = { tree_moss = 3.2, tree_moss_olive = 3.2, tree_highland = 2.2, tree_highland_olive = 2.2, tree_rust = 1.8, giant = 4 }
+
+-- Walls of rock get real cliffs in front of them, as wide and high as the wall.
+local FACES = { { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_tall", 39.9, 38.8, 17 }, { "cliff_narrow", 16.4, 42.8, 13.5 }, { "cliff_wide", 30.5, 27.2, 13.7 }, { "cliff_back", 40.5, 35.8, 6.1 } }
+function Growth.faces(site: Site, parent: Instance): number
+	local rng = Random.new(site.seed + 1)
+	local count = 0
+	local taken: { Vector3 } = {}
+	for x = -site.half, site.half, 11 do
+		for z = -site.half, site.half, 11 do
+			local px, pz = x + rng:NextNumber(-4, 4), z + rng:NextNumber(-4, 4)
+			local h, outside = site.height(px, pz)
+			if outside > 0 then
+				continue
+			end
+			local gx, gz = site.height(px + 5, pz) - site.height(px - 5, pz), site.height(px, pz + 5) - site.height(px, pz - 5)
+			local slope = math.sqrt(gx * gx + gz * gz) / 10
+			if slope < 1.35 then
+				continue
+			end
+			local into = v3(gx, 0, gz).Unit
+			local function march(sign: number): (number, number)
+				local far, y = 0, h
+				while far < 40 do
+					local after = site.height(px + into.X * sign * (far + 3), pz + into.Z * sign * (far + 3))
+					if (after - y) * sign < 1.8 then
+						break
+					end
+					far, y = far + 3, after
+				end
+				return far, y
+			end
+			local down, foot = march(-1)
+			local back, top = march(1)
+			local tall = top - foot
+			if tall < 15 then
+				continue
+			end
+			local away = into * -(down + 1)
+			local front = v3(px, 0, pz) + away
+			if not free(site.keep, front.X, front.Z, 4) or not free(site.quiet, px, pz, 8) or not free(site.quiet, front.X, front.Z, 8) then
+				continue
+			end
+			local face = FACES[if tall < 24 then 1 else rng:NextInteger(2, 5)]
+			local side = v3(-into.Z, 0, into.X) * 12
+			local space = math.min((site.trod(front.X, front.Z)), (site.trod(front.X + side.X, front.Z + side.Z)), (site.trod(front.X - side.X, front.Z - side.Z)))
+			local deep = 1
+			if space < -1 then
+				continue
+			elseif space < 6 then -- a way runs along the wall: only a thin face
+				face, deep = FACES[5], 0.75
+			end
+			local up = math.clamp((tall + 1) / face[3] * rng:NextNumber(0.78, 1.02), 0.45, 1.6)
+			local wide = math.clamp(up * rng:NextNumber(1, 1.4), 0.7, 1.6)
+			local clear = true
+			for _, other in taken do
+				if ((other - front) * v3(1, 0, 1)).Magnitude < face[2] * wide * 0.55 and math.abs(other.Y - foot) < 22 then
+					clear = false
+					break
+				end
+			end
+			if not clear then
+				continue
+			end
+			table.insert(taken, v3(front.X, foot, front.Z))
+			-- where the wall really is, low and high
+			local function wall(part: number): Vector3?
+				local from = site.origin + v3(front.X, foot + tall * part, front.Z) - into * 12
+				local hit = Workspace:Raycast(from, into * 48, params)
+				return hit and hit.Position
+			end
+			local low, high = wall(0.25), wall(0.75)
+			if not low or not high then
+				continue
+			end
+			local lean = math.clamp(math.atan(((high - low) * v3(1, 0, 1)):Dot(into) / (high.Y - low.Y)), -0.1, 0.6)
+			local turn = CFrame.lookAt(Vector3.zero, -into) * CFrame.Angles(0, rng:NextNumber(-0.14, 0.14), 0) * CFrame.Angles(lean, 0, rng:NextNumber(-0.05, 0.05))
+			local base = low - turn.UpVector * (tall * 0.25 / math.cos(lean) + 2)
+			if Growth.put(parent, face[1], turn + base + turn.LookVector * (if deep < 1 then -0.6 else face[4] * wide * 0.08), v3(wide, up / math.cos(lean), wide * deep), true) then
+				count += 1
+			end
+		end
+	end
+	return count
+end
+
+function Growth.plant(site: Site, parent: Instance): { [string]: number }
+	local rng = Random.new(site.seed)
+	local counts: { [string]: number } = { groups = 0, things = 0 }
+	local taken: { [Vector3]: { Vector3 } } = {} -- by 16-stud box: x, half width, z
+	local function crowded(x: number, z: number, own: number): boolean
+		for dx = -1, 1 do
+			for dz = -1, 1 do
+				for _, other in taken[v3(x // 16 + dx, 0, z // 16 + dz)] or {} do
+					if (other.X - x) ^ 2 + (other.Z - z) ^ 2 < ((own + other.Y) * 0.85) ^ 2 then
+						return true
+					end
+				end
+			end
+		end
+		return false
+	end
+	for cx = -site.half, site.half, CELL do
+		for cz = -site.half, site.half, CELL do
+			local x0, z0 = cx + rng:NextNumber(-8, 8), cz + rng:NextNumber(-8, 8)
+			local h, outside = site.height(x0, z0)
+			if outside > 0 or h < -60 then
+				continue
+			end
+			local zone = site.zone(x0, z0, h)
+			for angle = 0, 5 do -- water close by?
+				local wx, wz = x0 + math.cos(angle * 1.05) * 11, z0 + math.sin(angle * 1.05) * 11
+				local ground = site.height(wx, wz)
+				local level = site.water(wx, wz, ground)
+				if level and level > ground and h - level < 6 then
+					zone = "bank"
+				end
+			end
+			if rng:NextNumber() < (GAPS :: any)[zone] then
+				continue
+			end
+			local lists = LISTS[zone]
+			local group = Instance.new("Model")
+			group.Name = zone
+			local grow = rng:NextNumber(0.82, 1.18) -- of the whole group: old and young places
+			for _, kind in lists[rng:NextInteger(1, #lists)] do
+				local name, what = kind[1], kind[7]
+				for number = 1, rng:NextInteger(kind[2], kind[3]) do
+					for _ = 1, 7 do
+						local angle, far = rng:NextNumber(0, math.pi * 2), kind[5] * rng:NextNumber(0.3, 1.25)
+						local x, z = x0 + math.cos(angle) * far, z0 + math.sin(angle) * far
+						local scale = kind[4] * grow * (if number == 1 then rng:NextNumber(0.95, 1.3) else rng:NextNumber(0.62, 1))
+						local own = kind[6] * scale * (if what == "t" then 0.8 else 1)
+						local ground = site.height(x, z)
+						local level = site.water(x, z, ground)
+						local over = if level then ground - level else 99
+						if (what == "w") ~= (over < 1.6 and over > -1.6) and what ~= "r" then
+							continue
+						end
+						if over < -3 or not free(site.keep, x, z, own * 0.6) or site.trod(x, z) < (if what == "t" then 2.5 else own * 0.55) or crowded(x, z, own) then
+							continue
+						end
+						local hit = Workspace:Raycast(site.origin + v3(x, ground + 6, z), v3(0, -16, 0), params)
+						if not hit or hit.Normal.Y < (if what == "t" then 0.76 elseif what == "b" then 0.66 else 0.55) then
+							continue
+						end
+						local lean = if what == "r" then 0.8 elseif what == "t" then 0.12 else 0.5
+						local up = Vector3.yAxis:Lerp(hit.Normal, lean).Unit
+						local look = CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0).LookVector
+						local at = CFrame.fromMatrix(hit.Position - up * (if what == "r" then own * 0.22 elseif what == "t" then 0.5 + (1 - hit.Normal.Y) * 4 else 0.25), look:Cross(up).Unit, up)
+						if Growth.put(group, name, at, scale, what == "r") then
+							if WIDE[name] then
+								trunk(group, at, WIDE[name] * scale, 14)
+							end
+							counts.things += 1
+							counts[name] = (counts[name] or 0) + 1
+							local box = v3(x // 16, 0, z // 16)
+							taken[box] = taken[box] or {}
+							table.insert(taken[box], v3(x, own, z))
+						end
+						break
+					end
+				end
+			end
+			if #group:GetChildren() > 0 then
+				counts.groups += 1
+				group.Parent = parent
+			end
+		end
+		task.wait()
+	end
+	return counts
+end
+
+return table.freeze(Growth)

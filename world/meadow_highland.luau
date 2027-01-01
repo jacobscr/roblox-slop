@@ -9,6 +9,7 @@ local Landforms = require(script.Parent.Landforms)
 local Highland = require(script.Parent.Highland)
 local Models = require(script.Parent.Models)
 local Ground = require(script.Parent.MeadowGround)
+local Growth = require(script.Parent.Growth)
 
 local v2, v3 = Vector2.new, Vector3.new
 
@@ -269,6 +270,81 @@ function Site.terrain(origin: Vector3): { [string]: number }
 		solids = Landforms.solids(solids, 11, { icing = 1.4, band = 7 }),
 		caves = Site.caves,
 	})
+end
+
+-- Growth -------------------------------------------------------------------------
+
+function Site.zone(x: number, z: number, h: number): string
+	if h > 62 then
+		return "crest"
+	elseif x < -140 and z > -110 and z < 92 then
+		return "hill"
+	elseif z < -118 and x < 110 then
+		return "forest"
+	elseif z > 152 then
+		return "field"
+	elseif h > 34 then
+		return "crest"
+	end
+	return "meadow"
+end
+
+function Site.growth(context: any): { [string]: number }
+	local clear, quiet = table.clone(keep), {}
+	local function add(list: any, at: Vector3, radius: number)
+		table.insert(list, { x = at.X, z = at.Z, radius = radius })
+	end
+	for _, bridge in Plan.BRIDGES do
+		add(clear, bridge.points[1], 7)
+		add(clear, bridge.points[#bridge.points], 7)
+	end
+	for _, bridge in Ground.bridges do
+		add(clear, bridge.from, 6)
+		add(clear, bridge.to, 6)
+	end
+	for _, deck in Plan.DECKS do
+		add(clear, deck.at, 13)
+	end
+	for _, toy in Plan.LAUNCHES do
+		add(clear, toy.from, 6)
+		add(clear, toy.to, 6)
+	end
+	for _, lift in Plan.LIFTS do
+		add(clear, lift.from, 6)
+	end
+	for _, slide in Plan.SLIDES do
+		for _, point in slide.points do
+			add(clear, point, 7)
+		end
+	end
+	for _, cave in Site.caves do
+		if cave.kind == "tunnel" then
+			add(quiet, cave.points[1], 11)
+			add(quiet, cave.points[#cave.points], 11)
+			add(clear, cave.points[1], 8)
+			add(clear, cave.points[#cave.points], 8)
+		elseif cave.kind == "shaft" then
+			add(quiet, v3(cave.x, 0, cave.z), 9)
+			add(clear, v3(cave.x, 0, cave.z), 9)
+		end
+	end
+	for _, fall in Site.falls() do
+		add(quiet, fall.lip + fall.dir * 6, fall.width * 0.8)
+		add(clear, fall.lip + fall.dir * 4, fall.width * 0.7)
+	end
+	local site = {
+		origin = context.origin, half = 300, seed = 31, height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
+		keep = clear, quiet = quiet, zone = Site.zone,
+	}
+	local folder = context.container:FindFirstChild("Growth")
+	if folder then
+		folder:Destroy()
+	end
+	folder = Kit.folder(context.container, "Growth")
+	local faces = Growth.faces(site, Kit.folder(folder, "Cliffs"))
+	local counts = Growth.plant(site, folder)
+	counts.faces = faces
+	return counts
 end
 
 function Site.build(options: any): any

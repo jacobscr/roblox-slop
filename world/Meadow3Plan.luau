@@ -51,7 +51,7 @@ Plan.BORDER = {
 Plan.VILLAGE_SQUARE = { x = -8, z = 42, rx = 86, rz = 68 }
 
 Plan.SPIRAL = {
-	kind = "spiral", x = -220, z = -18, r1 = 72, r2 = 38.5, y1 = 8, y2 = 96, turns = 1.65, start = 0, width = 11, cliff = 9,
+	kind = "spiral", x = -220, z = -18, r1 = 76, r2 = 30, y1 = 8, y2 = 96, turns = 1.65, start = 0, width = 11, cliff = 17,
 } :: Relief3.Spiral
 
 Plan.SHAPES = {

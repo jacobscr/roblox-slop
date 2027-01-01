@@ -5,6 +5,7 @@
   python tools/highland.py ways OUT_DIR            worn paths as ribbons on the real ground, way_01.json ...
   python tools/highland.py lay DIR                 puts way_*.json on the stage (preview, nothing uploaded)
   python tools/highland.py backdrop                only the far scenery again, after stocking new models
+  python tools/highland.py grow                    only trees, bushes and rocks again (models must be in stock)
   python tools/highland.py clear                   empties the stage and restores the light; always before save_place
   python tools/highland.py shots OUT_DIR [names or x,y,z,x,y,z]      also writes sheet.jpg
 """
@@ -18,6 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import build_world
 import stil
 from edit_shots import capture
 from model_preview import MESH, STOCK
@@ -44,6 +46,7 @@ SHOTS = {
 # One line per way: "half;x,y,z,inside x,y,z,inside ..." with ROWS points across, `inside` 0 at the rim to 1 in the middle.
 ROWS = 7
 CHUNK = 40000
+TINTS = {"earth": (222, 200, 172), "gravel": (255, 250, 240), "slabs": (232, 216, 192)}  # times the colour of the part
 WAYS = """
 local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
 local Site = require(copy.meadow_highland)
@@ -83,7 +86,7 @@ for index, way in Site.ways do
 		end
 		if n %% 40 == 0 then task.wait() end
 	end
-	table.insert(out, string.format("%%.1f;", way.half) .. table.concat(line, " "))
+	table.insert(out, string.format("%%.1f,%%s;", way.half, way.kind) .. table.concat(line, " "))
 end
 copy:Destroy()
 local text = table.concat(out, "\\n")
@@ -107,11 +110,12 @@ def write_ways(studio: Studio, folder: Path) -> None:
     rng = random.Random(4)
     for index, text in enumerate(long_answer(studio, WAYS).splitlines(), 1):
         points = [[float(n) for n in p.split(",")] for p in text.split(";")[1].split()]
+        tint = TINTS[text.split(";")[0].split(",")[1]]
         v, c, f = [], [], []
         for x, y, z, inside in points:
             v.append([x, y + (0.14 if inside > 0.4 else 0.1 if inside > 0.01 else -0.12), z])
             worn = 0.72 + 0.28 * min(1, inside * 1.6) + rng.uniform(-0.05, 0.05)
-            c.append([round(255 * worn), round(250 * worn), round(240 * worn)])
+            c.append([round(k * worn) for k in tint])
         for n in range(len(points) // ROWS - 1):
             for r in range(ROWS - 1):
                 a, b, d, e = n * ROWS + r, n * ROWS + r + 1, (n + 1) * ROWS + r, (n + 1) * ROWS + r + 1
@@ -153,11 +157,22 @@ return n .. " ways"
 """
 
 
+GROW = '''local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
+local clock = os.clock()
+local counts = require(copy.meadow_highland).growth({ origin = Vector3.new(-3000, 0, -3000), container = workspace.World.meadow_highland, warnings = {} })
+copy:Destroy()
+counts.seconds = os.clock() - clock
+local meshes = {}
+for _, part in workspace.World.meadow_highland.Growth:GetDescendants() do
+	if part:IsA("MeshPart") then meshes[part.Name] = (meshes[part.Name] or 0) + 1 end
+end
+counts.meshes = meshes
+return game:GetService("HttpService"):JSONEncode(counts)'''
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1] == "build":
-        import build_world
-
         sys.argv = ["build_world.py", "meadow_highland", "full"]
         build_world.main()
         return
@@ -170,6 +185,10 @@ local Look = require(copy) Look.apply() Look.applyLight("{'dusk' if sys.argv[2] 
             return
         if sys.argv[1] == "clear":
             print(studio.run(stil.CLEAR.replace('"landform_lab"', '"landform_lab", "meadow_highland"').replace("for y = -48, 240, 96", "for y = -144, 240, 96")))
+            return
+        if sys.argv[1] == "grow":
+            build_world.push_site(studio, "meadow_highland")
+            print(studio.run(GROW))
             return
         if sys.argv[1] == "backdrop":
             print(studio.run("""local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
@@ -188,7 +207,7 @@ copy:Destroy() return #site.Backdrop:GetChildren()"""))
             studio.run(STOCK % json.dumps(names))
             for name in names:
                 print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
-            print(studio.run(LAY % "118, 98, 76"))
+            print(studio.run(LAY % "136, 122, 104"))
             return
         folder.mkdir(parents=True, exist_ok=True)
         studio.run("local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(Vector3.new(-3000, 60, -2900), Vector3.new(-3000, 20, -3000)) return 1")

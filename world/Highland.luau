@@ -23,7 +23,7 @@ export type Spec = {
 	solids: ((x: number, z: number) -> ((y: number) -> (number, string))?)?,
 	caves: { Kit.Cave },
 	woods: (x: number, z: number) -> number, -- 0..1, how much the ground is that of a forest
-	trod: (x: number, z: number) -> number, -- studs to the edge of the nearest way, negative on it
+	trod: (x: number, z: number) -> (number, string?), -- studs to the edge of the nearest way, negative on it
 }
 
 local function noise(x: number, y: number, z: number): number
@@ -160,7 +160,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 				local gz = (heights[i + 1][row + 2] - heights[i + 1][row]) / (2 * VOXEL)
 				local slope = math.sqrt(gx * gx + gz * gz)
 				local level = spec.water(x, z, h)
-				local trod = spec.trod(x, z)
+				local trod, tread = spec.trod(x, z)
 				local wild = noise(x / 23, z / 23, seed + 0.7) + 0.5 * noise(x / 8, z / 8, seed + 1.7)
 				count.columns += 1
 				if level and level > h then
@@ -174,7 +174,7 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 				if level and over < -0.4 then
 					cover = if wild > 0.25 then "gravel" else "bed"
 				elseif trod < -1.4 then
-					cover = "path"
+					cover = if tread == "gravel" then "track" else "path"
 				elseif edge > 1.08 then
 					cover = "slope"
 				elseif edge > 0.8 then
@@ -203,8 +203,9 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 				local norm = math.sqrt(1 + slope * slope)
 				local column = spec.solids and spec.solids(x, z)
 				local high = h + cliff * 14 + 8
-				local crest = h
+				local crest, crack = h, 0
 				if cliff > 0 then
+					crack = math.max(0, 1 - math.abs(noise(x / 13, z / 13, seed + 5)) * 6) * 6 -- gullies that run down the wall
 					for di = -2, 2 do
 						for dk = -2, 2 do
 							crest = math.max(crest, (heights[i + 1 + di] or heights[i + 1])[row + 1 + dk] or h)
@@ -216,17 +217,18 @@ function Highland.build(origin: Vector3, spec: Spec): { [string]: number }
 					local y = low + VOXEL / 2
 					local fill, name = 0, cover
 					if y < high then
-						local ground = h
+						local ground, shelf = h, false
 						if cliff > 0 then
 							local part = (y + tilt) / LAYER % 1
 							local ledge = if part < 0.72 then part / 0.72 else (1 - part) / 0.28 -- grows outwards, then breaks off
 							local out = (ledge - 0.5) * 6.5 + noise(x / 12, y / 8, z / 12 + seed) * 3.4
-							ground = math.min(h + out * math.min(slope, 3.5) * cliff, crest)
+							ground = math.min(h + (out - crack) * math.min(slope, 3.5) * cliff, crest)
+							shelf = part > 0.7 and wild > -0.25 and y > ground - 6 and crack < 2
 						end
 						fill = math.clamp(0.5 - ((y - ground) / norm + HALF_ROCK) / VOXEL, 0, 1)
 						if y < h - 4 or cover == "slope" then
 							local stripes = noise((y + tilt) / 6.5, seed, x / 160)
-							name = if stripes > 0.18 then "band" else "slope"
+							name = if shelf then (if wild > 0.35 then "dry" else "moss") elseif stripes > 0.12 or crack > 3 then "band" else "slope"
 						end
 					end
 					if column then

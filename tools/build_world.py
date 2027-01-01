@@ -8,7 +8,15 @@ import sys
 
 from sync import ROOT, Studio, push, read
 
-PARTS = {"meadow_highland": ("Look", "MeadowPlan", "Relief3", "Meadow3Plan", "Landforms", "Highland", "MeadowGround", "Models"), "pompom_meadow": ("Big", "MeadowPlan", "MeadowOutskirts", "MeadowLife", "Lively", "MeadowBustle", "MeadowTown"), "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"), "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs")}  # modules a site needs besides Kit
+PARTS = {"meadow_highland": ("Look", "MeadowPlan", "Relief3", "Meadow3Plan", "Landforms", "Highland", "MeadowGround", "Models", "Growth"), "pompom_meadow": ("Big", "MeadowPlan", "MeadowOutskirts", "MeadowLife", "Lively", "MeadowBustle", "MeadowTown"), "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"), "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs")}  # modules a site needs besides Kit
+
+
+def push_site(studio: Studio, site: str) -> None:
+    files = [
+        {"path": ["ServerStorage", "StarPalsWorld", name], "class": "ModuleScript", "source": read(ROOT / "world" / f"{name}.luau")}
+        for name in ("Kit", *PARTS.get(site, ()), site)
+    ]
+    push(studio, files, [])
 
 
 def main() -> None:
@@ -17,11 +25,7 @@ def main() -> None:
     assert stage in ("blockout", "full") and (ROOT / "world" / f"{site}.luau").exists()
     studio = Studio()
     try:
-        files = [
-            {"path": ["ServerStorage", "StarPalsWorld", name], "class": "ModuleScript", "source": read(ROOT / "world" / f"{name}.luau")}
-            for name in ("Kit", *PARTS.get(site, ()), site)
-        ]
-        push(studio, files, [])
+        push_site(studio, site)
         # A clone is required fresh, so changed sources take effect.
         print(studio.run(f"""
 for _, module in game.ServerStorage.StarPalsWorld:GetChildren() do

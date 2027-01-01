@@ -25,7 +25,7 @@ local versions: { [string]: Version } = {
 	},
 	B = {
 		rock = { material = M.Basalt, color = rgb(136, 126, 112) }, band = { material = M.Slate, color = rgb(78, 74, 72) },
-		stone = { material = M.Slate, color = rgb(140, 150, 164) }, leaf = rgb(255, 238, 200), water = rgb(34, 66, 62), saturation = 0.15,
+		stone = { material = M.Slate, color = rgb(146, 165, 198) }, leaf = rgb(255, 238, 200), water = rgb(34, 66, 62), saturation = 0.15,
 	},
 }
 
@@ -47,6 +47,7 @@ function Look.slots(): { [string]: Slot }
 		cave = { slot = 38, material = now.band.material, color = rgb(92, 88, 86) },
 		band = { slot = 48, material = now.band.material, color = now.band.color },
 		earth = { slot = 49, material = M.Ground, color = rgb(108, 90, 68) },
+		track = { slot = 51, material = M.Ground, color = rgb(132, 124, 110) }, -- gravel ways
 		gravel = { slot = 50, material = M.Ground, color = rgb(118, 112, 102) },
 	}
 end

@@ -195,7 +195,11 @@ local function evaluate(shape: Shape, height: number, x: number, z: number, soft
 				break
 			end
 			local edge = shape.r1 + (shape.r2 - shape.r1) * t + shape.width / 2
-			height = raise(height, shape.y1 + (shape.y2 - shape.y1) * t, 1 - smoothstep(edge, edge + shape.cliff, reach))
+			-- a wide wall gets a ledge halfway down, at changing height
+			local out = math.clamp((reach - edge) / shape.cliff, 0, 1)
+			local half = 0.5 + 0.22 * math.sin(part * 31 + turn * 2)
+			local fall = if shape.cliff < 14 then smoothstep(0, 1, out) else half * smoothstep(0, 0.4, out) + (1 - half) * smoothstep(0.62, 1, out)
+			height = raise(height, shape.y1 + (shape.y2 - shape.y1) * t, 1 - fall)
 		end
 		local summit = shape.r2 - shape.width / 2 - shape.cliff
 		return raise(height, shape.y2, 1 - smoothstep(summit, summit + shape.cliff, reach))
