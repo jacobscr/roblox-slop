@@ -739,6 +739,8 @@ local function grotto(context: any, habitat: Instance, spot: Field.Spot)
 	context.ceiling = before
 end
 
+local LICHEN = Color3.fromRGB(190, 190, 184) -- what grows on stones is duller than leaves
+local CAP_GLOW = Color3.fromRGB(150, 226, 214) -- times the colours of the model
 local COVERS = { "grass_meadow", "grass_sedge", "grass_tall", "grass_tussock", "fern", "flower_nod", "flower_umbel", "ground_creeper", "ground_moss", "ground_rosette", "ground_spiky" }
 
 local MOVING = {
@@ -795,7 +797,7 @@ end
 
 -- The catch grounds: one folder each, read by Shared/GroundScan (where one may catch) and GroundCoverController (what grows there).
 -- `Site.GROUNDS` = nil: all of them; a list of ids: only these, for a trial.
-Site.GROUNDS = { "terrace_grass", "lower_brook", "lake_west", "north_road", "drill_scree", "sunrise_heath", "canopy_litter" } :: { string }?
+Site.GROUNDS = { "terrace_grass", "lower_brook", "lake_west", "north_road", "drill_scree", "sunrise_heath", "canopy_litter", "spore_cave" } :: { string }?
 local function grounds(context: any)
 	local old = context.container:FindFirstChild("Grounds")
 	if old then
@@ -846,12 +848,17 @@ function Site.quarters(context: any, options: any)
 		part.Name, part.DoubleSided = name, true
 	end
 	for name in require(ReplicatedStorage.StarPals.Shared.Logic.Cover).KINDS do -- the tall cover of the catch grounds
-		if Models.has(name .. "_leaves") and not Models.has(name .. "_rock") then
-			local part = Models.put(covers, name .. "_leaves", CFrame.identity, 1, { shadow = false, color = Look.now().leaf })
-			part.Name, part.DoubleSided = name, true
-		elseif Models.has(name .. "_rock") then
-			local stone = Look.now().stone
+		local stone = Look.now().stone
+		local stones = Models.has(name .. "_rock")
+		if stones then
 			Models.put(covers, name .. "_rock", CFrame.identity, 1, { shadow = false, color = stone.color, material = stone.material }).Name = name
+		end
+		if Models.has(name .. "_leaves") then
+			local part = Models.put(covers, name .. "_leaves", CFrame.identity, 1, { shadow = false, color = if stones then LICHEN else Look.now().leaf })
+			part.Name, part.DoubleSided = if stones then name .. "_second" else name, true
+		end
+		if Models.has(name .. "_glow") then
+			Models.put(covers, name .. "_glow", CFrame.identity, 1, { shadow = false, color = CAP_GLOW, material = Enum.Material.Neon }).Name = name .. "_second"
 		end
 	end
 	grounds(context)

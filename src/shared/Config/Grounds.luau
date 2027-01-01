@@ -69,7 +69,7 @@ return Freeze.deep({
 	-- What tools/check_grounds.luau and Logic/GroundCheck want to see on a site (docs/KONZEPT.md, section 14).
 	plan = {
 		countMin = 20,
-		countMax = 30,
+		countMax = 36, -- Bubble Meadow has 33, Jacob wants really many
 		shareMin = 0.35, -- of the ground one can walk on
 		shareMax = 0.45,
 		wayMax = 60, -- from a point of a way to the nearest ground ...

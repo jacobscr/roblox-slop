@@ -8,6 +8,7 @@ local PaintIds = {}
 -- MaterialVariant name -> colour map
 PaintIds.textures = {
 	SP_MeadowLawn = "rbxassetid://116261716213627&version=1",
+	SP_Mote = "rbxassetid://72862888051396&version=1",
 	SP_WaterStreaks = "rbxassetid://73779657128343&version=1",
 	SP_WoodGrain = "rbxassetid://94024388236706&version=1",
 } :: { [string]: string }

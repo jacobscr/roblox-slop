@@ -29,7 +29,7 @@ local NEAR, MIDDLE = 35, 80 -- closer than NEAR every frame, then every 2nd, the
 local BEHIND_EVERY = 6 -- frames between two updates behind the camera
 local WAVE_SECONDS = 2.6
 local BUBBLE_GAP = 2 -- seconds between the bubbles of two walkers
-local GROUND_NEAR, GROUND_FAR = 0.12, 0.5 -- seconds between two looks at the ground
+local GROUND_NEAR, GROUND_FAR = 0, 0.5 -- seconds between two looks at the ground
 local MAX_LIFT = 12 -- studs between the route and the real ground
 local HEAD_TURN = math.rad(70)
 local TOOL_RANGE = 70 -- farther away nobody sees sparks and water
@@ -64,12 +64,12 @@ type Walker = {
 	lag: number, -- seconds behind the timetable
 	position: Vector3, -- of the feet, as drawn
 	placed: boolean, -- false until the first draw: nothing to smooth yet
-	rise: number, -- real ground minus the height of the route
-	wantedRise: number,
+	wantedRise: number, -- real ground minus the height of the route
 	groundAt: number,
 	yaw: number,
 	gait: BotModel.Gait,
 	wantedSlope: number, -- of the ground below, studs up per stud ahead
+	wantedSide: number, -- and per stud to the right
 	lean: CFrame,
 	asleep: boolean,
 	-- talking
@@ -305,18 +305,19 @@ local function lookAtGround(walker: Walker, at: Vector3)
 		return
 	end
 	walker.groundAt = clock + (if walker.distance < 60 then GROUND_NEAR else GROUND_FAR)
-	local from = at + V(0, walker.wantedRise + 4, 0)
+	local from = at + V(0, math.clamp(walker.position.Y - at.Y, -MAX_LIFT, MAX_LIFT) + 4, 0)
 	local hit = workspace:Raycast(from, V(0, -11, 0), groundParams)
 	if hit == nil then
 		-- The route may run below a hill between two corners.
 		hit = workspace:Raycast(at + V(0, MAX_LIFT, 0), V(0, -2 * MAX_LIFT, 0), groundParams)
 	end
 	walker.wantedRise = if hit then math.clamp(hit.Position.Y - at.Y, -MAX_LIFT, MAX_LIFT) else 0
-	local slope = 0
+	walker.wantedSlope, walker.wantedSide = 0, 0
 	if hit and hit.Normal.Y > 0.5 then
-		slope = (math.sin(walker.yaw) * hit.Normal.X + math.cos(walker.yaw) * hit.Normal.Z) / hit.Normal.Y
+		local sin, cos, normal = math.sin(walker.yaw), math.cos(walker.yaw), hit.Normal
+		walker.wantedSlope = (sin * normal.X + cos * normal.Z) / normal.Y
+		walker.wantedSide = (sin * normal.Z - cos * normal.X) / normal.Y
 	end
-	walker.wantedSlope = slope
 end
 
 -- The sign is switched and not moved.
@@ -339,20 +340,23 @@ local function update(walker: Walker, rig: Rig, route: Townsfolk.Route, now: num
 	local moving = plan.moving and not held
 
 	-- Place. The way is made of straight lines, a short memory rounds its corners.
-	lookAtGround(walker, plan.position)
-	if walker.placed then
-		walker.rise += (walker.wantedRise - walker.rise) * (1 - math.exp(-9 * deltaTime))
-	else
-		walker.rise = walker.wantedRise
-	end
-	local target = plan.position + V(0, walker.rise, 0)
 	local before, turnedFrom = walker.position, walker.yaw
-	if walker.placed and (target - walker.position).Magnitude < 12 then
-		walker.position = walker.position:Lerp(target, 1 - math.exp(-10 * deltaTime))
-	else
-		walker.position = target
-		before = target
+	local way = plan.position
+	local jump = not walker.placed or (way - before).Magnitude > 12 + MAX_LIFT
+	local across = if jump then way else V(before.X, way.Y, before.Z):Lerp(way, 1 - math.exp(-10 * deltaTime))
+	-- The ground is asked for where the feet are drawn, so they neither sink in uphill nor float downhill.
+	if jump then
+		walker.position = across
+		walker.groundAt = 0
 	end
+	lookAtGround(walker, across)
+	local height = across.Y + walker.wantedRise
+	if jump then
+		before = V(across.X, height, across.Z)
+	else
+		height = before.Y + (height - before.Y) * (1 - math.exp(-(if walker.distance < 60 then 30 else 10) * deltaTime))
+	end
+	walker.position = V(across.X, height, across.Z)
 
 	-- Direction: to the player during a chat, otherwise the way or the thing they are busy with.
 	local wantedYaw, wantedHead = plan.yaw, 0
@@ -391,9 +395,10 @@ local function update(walker: Walker, rig: Rig, route: Townsfolk.Route, now: num
 	end
 	gait.head += (wantedHead - gait.head) * (1 - math.exp(-6 * ease))
 	gait.slope += (walker.wantedSlope - gait.slope) * (1 - math.exp(-6 * ease))
-	local way = walker.position - before
+	gait.side += (walker.wantedSide - gait.side) * (1 - math.exp(-6 * ease))
+	local step = walker.position - before
 	local turned = if walker.placed then wrapAngle(walker.yaw - turnedFrom) else 0
-	BotModel.step(rig.bot, gait, math.sqrt(way.X * way.X + way.Z * way.Z), turned, moving, deltaTime)
+	BotModel.step(rig.bot, gait, math.sqrt(step.X * step.X + step.Z * step.Z), turned, moving, deltaTime)
 	walker.placed = true
 
 	updateSign(walker, rig, if held then nil else act)
@@ -435,9 +440,9 @@ local function show(walker: Walker)
 			rig.model:Destroy()
 			return
 		end
-		walker.lag, walker.rise, walker.wantedRise = 0, 0, 0
+		walker.lag, walker.wantedRise = 0, 0
 		walker.groundAt, walker.skipped = 0, 0
-		walker.gait, walker.wantedSlope = BotModel.gait(), 0
+		walker.gait, walker.wantedSlope, walker.wantedSide = BotModel.gait(), 0, 0
 		walker.placed, walker.asleep = false, false
 		walker.helloUntil, walker.waveUntil = 0, 0
 		walker.quietUntil = clock + 1
@@ -527,12 +532,12 @@ local function addRoute(instance: Instance)
 		lag = 0,
 		position = Vector3.zero,
 		placed = false,
-		rise = 0,
 		wantedRise = 0,
 		groundAt = 0,
 		yaw = 0,
 		gait = BotModel.gait(),
 		wantedSlope = 0,
+		wantedSide = 0,
 		lean = CFrame.identity,
 		asleep = false,
 		helloUntil = 0,

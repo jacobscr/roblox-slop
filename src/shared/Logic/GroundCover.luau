@@ -15,8 +15,8 @@ export type Kind = {
 	solid: boolean?, -- one walks over it, not through it
 }
 -- x and z from the origin of the site; x2, z2 = second try if the first place is a rock, a building or too steep
--- cover = the clump belongs to the tall cover of a catch ground (Logic/Cover)
-export type Clump = { x: number, z: number, x2: number, z2: number, taste: number, flower: string?, cover: string? }
+-- cover = the clump belongs to the tall cover of a catch ground (Logic/Cover); top = look for its ground from this height, in a cave
+export type Clump = { x: number, z: number, x2: number, z2: number, taste: number, flower: string?, cover: string?, top: number? }
 export type Item = {
 	clump: number,
 	lead: boolean, -- the middle of the clump; always comes before the others of its clump

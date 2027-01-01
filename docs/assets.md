@@ -68,6 +68,7 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | (ersetzt) Himmel Bubble Meadow Nacht, Left | 70947073478990 |
 | (ersetzt) Himmel Bubble Meadow Nacht, Right | 119336259225140 |
 | (ersetzt) Himmel Bubble Meadow Nacht, Up | 124186879150416 |
+| Samen mit Schirmchen, Zeichen der Fanggründe (01.01.2027, `tools/paint/mote.py`) | 72862888051396 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -172,7 +173,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 866** (804 in Gebrauch, 62 ersetzt)
+**Zähler: 927** (814 in Gebrauch, 113 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -182,7 +183,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | air_lift_rock | 71948218947463 |
 | air_lift_timber | 137049057424092 |
 | arrival_board_glow | 107051959698588 |
-| arrival_board_metal | 117341538429366 |
+| arrival_board_metal | 130140693282387 |
 | arrival_board_wood | 84038181458502 |
 | bench_log_leaves | 74341438342121 |
 | bench_log_metal | 78435093651237 |
@@ -251,8 +252,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | bot_warden_metal | 96649992089733 |
 | bot_warden_metal_head | 94147077532274 |
 | bot_warden_paint | 129995641800210 |
-| boulder_medium | 137551381665269 |
-| boulder_small | 70967802669013 |
+| boulder_medium | 85084587739347 |
+| boulder_small | 102281367882317 |
 | bridge_long_metal | 111416099990100 |
 | bridge_long_pylon_fabric | 114789467428443 |
 | bridge_long_pylon_far | 86207470871748 |
@@ -279,7 +280,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | canopy_tree_a_metal | 138271777231379 |
 | canopy_tree_a_timber | 119650141640892 |
 | canopy_tree_a_wood_high | 129702047113549 |
-| canopy_tree_a_wood_low | 111926037056895 |
+| canopy_tree_a_wood_low | 109146618074125 |
 | canopy_tree_b_fabric | 138094903900382 |
 | canopy_tree_b_far | 91470897021880 |
 | canopy_tree_b_glow | 124654593908921 |
@@ -287,7 +288,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | canopy_tree_b_leaves_low | 90754969859077 |
 | canopy_tree_b_timber | 79146732860591 |
 | canopy_tree_b_wood_high | 135147206991253 |
-| canopy_tree_b_wood_low | 83134125477705 |
+| canopy_tree_b_wood_low | 136506835097661 |
 | canopy_tree_c_fabric | 80978320478110 |
 | canopy_tree_c_far | 103432011498479 |
 | canopy_tree_c_glow | 125316501318259 |
@@ -297,7 +298,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | canopy_tree_c_stone | 93829241310411 |
 | canopy_tree_c_timber | 117194709431004 |
 | canopy_tree_c_wood_high | 110423728619021 |
-| canopy_tree_c_wood_low | 100472716166929 |
+| canopy_tree_c_wood_low | 89914262684649 |
 | cave_amber_resin | 97000498232257 |
 | cave_arch_stone | 93757581892003 |
 | cave_blue_flesh | 122020123935377 |
@@ -332,6 +333,11 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cave_spore_glow | 87919151832578 |
 | cave_spore_leaves | 98985787644679 |
 | cave_spore_stone | 137234552328331 |
+| cave_sprout_a_glow | 126475830088853 |
+| cave_sprout_a_leaves | 129698085143943 |
+| cave_sprout_b_glow | 118841298652376 |
+| cave_sprout_b_leaves | 93076976109513 |
+| cave_sprout_far_leaves | 130063767267467 |
 | cliff_back | 138897429266635 |
 | cliff_back_far_rock | 116883540690026 |
 | cliff_narrow | 98561544102066 |
@@ -357,9 +363,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | crown_nest_far | 128627394264548 |
 | crown_nest_lining | 77186230577798 |
 | crown_nest_shell | 140207891801386 |
-| crown_nest_timber | 92882115559184 |
+| crown_nest_timber | 91004215524284 |
 | dock_gear_fabric | 94743762192512 |
-| dock_gear_metal | 93835946857395 |
+| dock_gear_metal | 136674059142582 |
 | dock_gear_wood | 94360844158303 |
 | driftwood_a_wood | 95555001433659 |
 | driftwood_b_fabric | 101165008516696 |
@@ -380,16 +386,16 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | fallen_trunk_bridge_fabric | 79152539490857 |
 | fallen_trunk_bridge_leaves | 81216984553155 |
 | fallen_trunk_bridge_timber | 98597341720041 |
-| fallen_trunk_bridge_wood | 113915461520020 |
+| fallen_trunk_bridge_wood | 88050357441058 |
 | far_arch | 111757704452636 |
 | far_mesa | 96253328500170 |
 | far_needles | 109755375736546 |
 | far_range_a | 113822909513803 |
 | far_range_b | 98776496577509 |
 | fern_leaves | 115648637083205 |
-| fern_thicket_a_leaves | 111824505889168 |
-| fern_thicket_b_leaves | 109468754791259 |
-| fern_thicket_far_leaves | 133845056691136 |
+| fern_thicket_a_leaves | 98317177584923 |
+| fern_thicket_b_leaves | 80898711073580 |
+| fern_thicket_far_leaves | 84082632997081 |
 | field_lamp_glow | 124135081228791 |
 | field_lamp_metal | 115762757275682 |
 | flower_nod_leaves | 91439221146376 |
@@ -400,12 +406,12 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | flume_end_timber | 110636329383550 |
 | flume_start_fabric | 118767902184404 |
 | flume_start_glow | 115402434247502 |
-| flume_start_metal | 100715249521305 |
-| flume_start_timber | 100057182182325 |
-| flume_straight_b_metal | 88340565291200 |
-| flume_straight_b_timber | 74214109738724 |
-| flume_straight_metal | 134083201099103 |
-| flume_straight_timber | 139175924222103 |
+| flume_start_metal | 77615645469925 |
+| flume_start_timber | 74719710300306 |
+| flume_straight_b_metal | 89554351980469 |
+| flume_straight_b_timber | 139329720668594 |
+| flume_straight_metal | 84463233601190 |
+| flume_straight_timber | 70568580217856 |
 | flume_trestle_fabric | 97517234507027 |
 | flume_trestle_rock | 79860143240542 |
 | flume_trestle_timber | 139455283630058 |
@@ -422,8 +428,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | gauge_station_metal | 107179889243557 |
 | gauge_station_wheel_metal | 72875405674544 |
 | gauge_station_wood | 138685719912761 |
-| giant_far_leaves | 123568306992467 |
-| giant_far_wood | 98731542440808 |
+| giant_far_leaves | 91946035175674 |
+| giant_far_wood | 121262207633939 |
 | giant_glow | 104053265204719 |
 | giant_leaves | 86622291662971 |
 | giant_stalk | 90162649365457 |
@@ -455,8 +461,8 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | grotto_flow_water | 129864453749994 |
 | grotto_hang_a_sinter | 93094232008354 |
 | grotto_hang_b_sinter | 83676847648519 |
-| grotto_moss_glow | 128965504314686 |
-| grotto_moss_leaves | 109297185995226 |
+| grotto_moss_glow | 137118269267144 |
+| grotto_moss_leaves | 80451781046933 |
 | grotto_shrooms_a_glow | 79808962693641 |
 | grotto_shrooms_a_leaves | 128967259391151 |
 | grotto_shrooms_b_glow | 125524247448331 |
@@ -539,12 +545,13 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | landing_field_stone | 71729115611322 |
 | laundry_line_fabric | 71729443535281 |
 | laundry_line_wood | 89667383925909 |
-| leaf_drift_far_leaves | 109321175888316 |
+| leaf_drift_b_leaves | 72852840349785 |
+| leaf_drift_far_leaves | 132840792051289 |
 | leaf_drift_leaves | 103188646991186 |
 | leaning_giant_far | 77578708938662 |
 | leaning_giant_leaves | 103987649093830 |
 | leaning_giant_timber | 128991065708993 |
-| leaning_giant_wood | 104656197863315 |
+| leaning_giant_wood | 132086414711339 |
 | lift_cage_fabric | 112174017622557 |
 | lift_cage_glow | 76140943568733 |
 | lift_cage_metal | 91595720897144 |
@@ -587,17 +594,17 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | market_stall_a_leaves | 124840727634837 |
 | market_stall_a_stone | 99121491927977 |
 | market_stall_a_timber | 138203379752414 |
-| market_stall_b_fabric | 139731341652514 |
+| market_stall_b_fabric | 135378927164269 |
 | market_stall_b_far | 122900209676062 |
 | market_stall_b_glow | 83271217616752 |
-| market_stall_b_metal | 94548963424630 |
+| market_stall_b_metal | 77105616544683 |
 | market_store_fabric | 132253535133755 |
 | market_store_stone | 82327841196297 |
 | market_store_wood | 91703593889175 |
 | mast_fabric | 75752904345362 |
 | mast_glow | 78154341543690 |
 | mast_metal | 140547834442567 |
-| mycel_cluster_a_cap | 111394042569252 |
+| mycel_cluster_a_cap | 111326495322467 |
 | mycel_cluster_a_glow | 129312405032252 |
 | mycel_cluster_b_cap | 131629352597374 |
 | mycel_giant_cap_low | 133631262850801 |
@@ -683,6 +690,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | power_pole_wood | 103647462125787 |
 | reed_bed_a_leaves | 127320886659930 |
 | reed_bed_b_leaves | 124708985069752 |
+| reed_bed_c_leaves | 81900110837233 |
 | reed_bed_far_leaves | 134179060365131 |
 | reed_boat_fabric | 138651628102804 |
 | reed_boat_glow | 110567947300349 |
@@ -694,11 +702,11 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | rest_tarp_stone | 114670873601300 |
 | rim_rocks_a_rock | 92060847243478 |
 | rim_rocks_b_rock | 101307128199382 |
-| ring_fallen_flesh | 79383174167541 |
+| ring_fallen_flesh | 114080960033955 |
 | ring_fallen_glow | 126098022732513 |
-| ring_funnel_flesh | 93395618448965 |
-| ring_funnel_glow | 91367004199729 |
-| ring_inkcap_flesh | 80378435521927 |
+| ring_funnel_flesh | 92843234651645 |
+| ring_funnel_glow | 118106809495656 |
+| ring_inkcap_flesh | 100766902738594 |
 | ring_inkcap_glow | 82093297709934 |
 | ring_parasol_flesh | 87436260712479 |
 | ring_parasol_glow | 125874813676009 |
@@ -732,9 +740,12 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | rubble_cluster | 80047049046467 |
 | sample_rack_glow | 108415163525244 |
 | sample_rack_metal | 71435096068980 |
-| scree_bed_a_rock | 107341798088660 |
-| scree_bed_b_rock | 116432565431446 |
-| scree_bed_far_rock | 110290702812017 |
+| scree_bed_a_leaves | 116629327152553 |
+| scree_bed_a_rock | 82697936824598 |
+| scree_bed_b_leaves | 117699258864303 |
+| scree_bed_b_rock | 109844543511765 |
+| scree_bed_far_leaves | 79320650184669 |
+| scree_bed_far_rock | 118830683437410 |
 | sea_arch_far | 74501693091130 |
 | sea_arch_leaves | 71915364157916 |
 | sea_arch_rock | 126830056180752 |
@@ -751,7 +762,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | shelter_far | 122704129779014 |
 | shelter_glow | 94447000393022 |
 | shelter_metal | 81845734473256 |
-| shore_ledge_leaves | 135443491878998 |
+| shore_ledge_leaves | 121896328850603 |
 | shore_ledge_rock | 96972945652015 |
 | shore_mud_leaves | 128936251222822 |
 | shore_mud_mud | 125945266853116 |
@@ -784,7 +795,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | space_gate_far | 137404283177634 |
 | space_gate_glow | 121508797039529 |
 | space_gate_glow_far | 121508797039529 |
-| space_gate_metal | 140510246690666 |
+| space_gate_metal | 114807240742582 |
 | space_globe_glimmer_cloud | 134688590017091 |
 | space_globe_glimmer_glow | 119792451396861 |
 | space_globe_glimmer_rock | 103147024559812 |
@@ -917,11 +928,11 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | trap_line_fabric | 137288269766421 |
 | trap_line_glow | 107527774849147 |
 | trap_line_wood | 80066229544189 |
-| tree_highland_far_leaves | 119928269063677 |
-| tree_highland_far_wood | 90055623774840 |
+| tree_highland_far_leaves | 92988415221620 |
+| tree_highland_far_wood | 103274696611508 |
 | tree_highland_leaves | 126682851022390 |
-| tree_highland_olive_far_leaves | 85654968300545 |
-| tree_highland_olive_far_wood | 114488001143762 |
+| tree_highland_olive_far_leaves | 131974287231403 |
+| tree_highland_olive_far_wood | 95540094381795 |
 | tree_highland_olive_leaves | 133898115040553 |
 | tree_highland_olive_wood | 136177967348584 |
 | tree_highland_wood | 98599860610689 |
@@ -929,11 +940,11 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | tree_highland_young_far_wood | 81201975425467 |
 | tree_highland_young_leaves | 135208386449826 |
 | tree_highland_young_wood | 96145335618103 |
-| tree_moss_far_leaves | 97225212249372 |
-| tree_moss_far_wood | 102028783062010 |
+| tree_moss_far_leaves | 131768580186494 |
+| tree_moss_far_wood | 109689357381815 |
 | tree_moss_leaves | 126221199104929 |
-| tree_moss_olive_far_leaves | 124286589504656 |
-| tree_moss_olive_far_wood | 126556698671732 |
+| tree_moss_olive_far_leaves | 102181491840862 |
+| tree_moss_olive_far_wood | 121648868105776 |
 | tree_moss_olive_leaves | 74223412992405 |
 | tree_moss_olive_wood | 129724557221645 |
 | tree_moss_wood | 75261219844998 |
@@ -945,10 +956,10 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | tree_rust_far_wood | 98922509952593 |
 | tree_rust_leaves | 139822765122359 |
 | tree_rust_wood | 82891999927264 |
-| tree_rust_young_far_leaves | 106083776119201 |
-| tree_rust_young_far_wood | 103744747240146 |
-| tree_rust_young_leaves | 108961246440835 |
-| tree_rust_young_wood | 86032733575229 |
+| tree_rust_young_far_leaves | 127274061456156 |
+| tree_rust_young_far_wood | 125940523795538 |
+| tree_rust_young_leaves | 135812842779226 |
+| tree_rust_young_wood | 91275580156492 |
 | trial_beds_leaves | 114290694978627 |
 | trial_beds_stone | 95701385138117 |
 | trial_beds_wood | 140421477579275 |
@@ -974,14 +985,14 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | wind_gauge_metal | 116855884305588 |
 | workbench_fabric | 134864415382748 |
 | workbench_glow | 138060501502465 |
-| workbench_metal | 104627885625759 |
+| workbench_metal | 121742249466720 |
 | workbench_wood | 94011885364694 |
 | zip_end_fabric | 118010636534101 |
 | zip_end_metal | 123447813192262 |
 | zip_end_rock | 92540533540602 |
 | zip_end_timber | 82206555312946 |
-| zip_harness_fabric | 102019429281441 |
-| zip_harness_metal | 140173293898153 |
+| zip_harness_fabric | 81683104720185 |
+| zip_harness_metal | 94282211771254 |
 | zip_mast_fabric | 105170884887105 |
 | zip_mast_glow | 85578211830534 |
 | zip_mast_metal | 125673475665318 |

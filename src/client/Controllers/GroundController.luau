@@ -65,6 +65,10 @@ local function siteGrounds(): { Types.Ground }
 	return list
 end
 
+function GroundController.getGrounds(): { Types.Ground }
+	return siteGrounds()
+end
+
 -- Traces that still run on this site.
 function GroundController.getTraces(): { Types.Trace }
 	local now = Workspace:GetServerTimeNow()

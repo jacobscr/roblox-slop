@@ -3,6 +3,7 @@
     python tools/cover_shots.py OUT ground_id ...        by day: at the edge, inside, from 60 and 120 studs, from above
     python tools/cover_shots.py OUT --night ground_id    the same by night
     python tools/cover_shots.py OUT --low ground_id      the same with the plants of a weak phone
+    python tools/cover_shots.py OUT --eye x,y,z,x,y,z,NAME ground_id     one picture from there, the player stands in the middle of the ground
     python tools/cover_shots.py OUT --cost ground_id     triangles, draw calls, milliseconds on three graphics levels, with the cover and without it
 """
 
@@ -25,7 +26,7 @@ local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Include
 params.FilterDescendantsInstances = { workspace.Terrain }
 local function floor(x, z, from)
-	local hit = workspace:Raycast(Vector3.new(x, from or 200, z), Vector3.new(0, -400, 0), params)
+	local hit = workspace:Raycast(Vector3.new(x, from or CEILING, z), Vector3.new(0, -400, 0), params)
 	return if hit then hit.Position.Y else nil
 end
 local function area(id)
@@ -38,7 +39,7 @@ local function area(id)
 	error("no ground " .. id)
 end
 """
-PLACE = FIND + """
+PLACE_ = FIND + """
 local one = area("ID")
 local best, deep = nil, -1
 for x = one.low.X, one.high.X, 3 do for z = one.low.Y, one.high.Y, 3 do
@@ -59,9 +60,27 @@ for turn = 0, 345, 15 do
 end
 local edge = 0
 while GroundMap.depth(one, best.X + way.X * edge, best.Y + way.Y * edge) > 0 do edge += 1 end
-return game.HttpService:JSONEncode({ x = best.X, z = best.Y, y = base, wx = way.X, wz = way.Y, edge = edge, deep = deep })
+-- From 60 and 120 studs at eye height, where something of it can really be seen: the direction with the most free lines.
+local views = {}
+for _, far in { 60, 120 } do
+	local most = -1
+	for turn = 0, 350, 10 do
+		local d = Vector2.new(math.cos(math.rad(turn)), math.sin(math.rad(turn)))
+		local r = far + edge * 0.6
+		local y = floor(best.X + d.X * r, best.Y + d.Y * r)
+		if not y then continue end
+		local eye, free = Vector3.new(best.X + d.X * r, y + 8, best.Y + d.Y * r), 0
+		for k = -2, 2 do for s = -1, 1 do
+			local x, z = best.X - d.Y * k * 6 + d.X * s * 8, best.Y + d.X * k * 6 + d.Y * s * 8
+			local g = GroundMap.depth(one, x, z) > 0 and floor(x, z)
+			if g and not workspace:Raycast(eye, Vector3.new(x, g + 3, z) - eye) then free += 1 end
+		end end
+		if free > most then most = free views[tostring(far)] = { eye.X, eye.Y, eye.Z, free } end
+	end
+end
+return game.HttpService:JSONEncode({ views = views, x = best.X, z = best.Y, y = base, wx = way.X, wz = way.Y, edge = edge, deep = deep })
 """
-STAND = FIND + """
+STAND_ = FIND + """
 local at, to = Vector3.new(AT), Vector3.new(TO)
 me.Character.PrimaryPart.Anchored = false
 go(Vector3.new(at.X, (floor(at.X, at.Z) or at.Y) + 4, at.Z), 1)
@@ -74,7 +93,7 @@ camera.CFrame = CFrame.lookAt(Vector3.new(EYE), Vector3.new(LOOK))
 task.wait(3.5)
 return tostring(game.Players.LocalPlayer.PlayerScripts ~= nil)
 """
-COST = FIND + """
+COST = FIND.replace("CEILING", "200") + """
 local Stats = game:GetService("Stats")
 local camera = workspace.CurrentCamera
 local lines = {}
@@ -122,7 +141,9 @@ def main() -> None:
         studio.run(EVENT_LIB + f'debug("sky", {1500 if night else 300}) call("Controllers/GuideController", "skip") debug("set", "tutorial", 6) return 1', "Client")
         if "--low" in sys.argv:
             studio.run('workspace:SetAttribute("TestDetail", 1) task.wait(4) return 1', "Client")
-        for name in [a for a in sys.argv[2:] if a[:2] != "--"]:
+        for name in [a for a in sys.argv[2:] if a[:2] != "--" and "," not in a]:
+            top = studio.run(f'for _, f in game.CollectionService:GetTagged("CatchGround") do if f.Name == "{name}" and f:GetAttribute("Cover") == "fungus" then return f:GetAttribute("MaxY") + 2.5 end end return 200', "Client")
+            PLACE, STAND = (code.replace("CEILING", top) for code in (PLACE_, STAND_))
             p = json.loads(studio.run(PLACE.replace("ID", name), "Client", 60))
             way, mid = (p["wx"], p["wz"]), (p["x"], p["y"], p["z"])
 
@@ -133,10 +154,16 @@ def main() -> None:
             views = [  # name, player, eye, look
                 ("edge", on(e - 1, 0), on(e + 11, 7.5), on(e - 12, 2)),
                 ("inside", on(0, 0), on(11, 7), on(-12, 1)),
-                ("60", on(e - 1, 0), on(e + 60, 16), on(0, 1)),
-                ("120", on(e - 1, 0), on(e + 120, 34), on(0, 0)),
+                ("60", on(e - 1, 0), p["views"].get("60", [0, 99, 0, 0])[:3], on(0, 1)),
+                ("120", on(e - 1, 0), p["views"].get("120", [0, 99, 0, 0])[:3], on(0, 0)),
                 ("above", on(0, 0), (mid[0] + 1, mid[1] + 75, mid[2]), mid),
             ]
+            if top != "200":  # in a cave everything is close
+                views = [("edge", on(e - 2, 0), on(e - 4, 5), on(-8, 1)), ("inside", on(0, 0), on(8, 5), on(-10, 1)), ("back", on(0, 0), on(-e + 5, 5), on(6, 1))]
+            if "--eye" in sys.argv:
+                *six, label = sys.argv[sys.argv.index("--eye") + 1].split(",")
+                six = list(map(float, six))
+                views = [(label, on(0, 0), six[:3], six[3:])]
             if "--cost" in sys.argv:
                 for which in (1, 2):
                     view = views[which]
@@ -153,7 +180,7 @@ def main() -> None:
                 sheet.paste(small, at_)
                 ImageDraw.Draw(sheet).text((at_[0] + 6, at_[1] + 4), f"{name} {label}", fill=(255, 255, 0))
             sheet.crop((0, 0, 1920, 810)).save(out / f"sheet_{name}{tail}.jpg", quality=88)
-            print(name, "depth", round(p["deep"]), "edge", e, flush=True)
+            print(name, "free lines of 15:", [v[3] for v in p["views"].values()] if p["views"] else "", "depth", round(p["deep"]), "edge", e, flush=True)
         for line in warnings(studio):
             print("log:", line[:220])
     finally:

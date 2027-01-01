@@ -35,6 +35,7 @@ local ORDER = {
 	"MeteorController",
 	"HiddenSpotController",
 	"TraceController", -- draws what GroundController knows
+	"MoteController", -- the sign of all grounds, asks GroundController and GroundCoverController
 	"ToyController", -- asks CatchController and TravelController
 	"ShardController",
 	"SpaceController", -- asks FlightController

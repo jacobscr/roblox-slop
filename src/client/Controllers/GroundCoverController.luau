@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local Grounds = require(Shared.Config.Grounds)
 local Cover = require(Shared.Logic.Cover)
 local GroundCover = require(Shared.Logic.GroundCover)
 local GroundMap = require(Shared.Logic.GroundMap)
@@ -65,9 +66,12 @@ local WIND_AXIS = Vector3.new(0.6, 0, -0.8) -- across the wind of GroundCover.wi
 
 -- State ------------------------------------------------------------------------
 
-type Source = { part: MeshPart, pivot: CFrame }
+type Source = { part: MeshPart, pivot: CFrame, second: MeshPart? }
 type Plant = {
 	part: MeshPart,
+	second: MeshPart?, -- what has another material: cushions on stones, glowing caps
+	toSecond: CFrame, -- from the middle of the part to the middle of the second
+	deep: number?, -- water over its ground
 	pool: string,
 	kind: GroundCover.Kind,
 	toPart: CFrame, -- from the pivot on the ground to the middle of the part
@@ -94,7 +98,7 @@ type Cell = {
 	look: number, -- ring whose models the tall cover shows
 	waitUntil: number,
 }
-type Found = { kind: string, size: number?, position: Vector3, normal: Vector3 }
+type Found = { kind: string, size: number?, position: Vector3, normal: Vector3, deep: number? }
 
 local GroundCoverController = {}
 
@@ -169,8 +173,12 @@ local function flush()
 		return
 	end
 	for index, plant in dirty do
-		moveParts[index] = plant.part
-		moveFrames[index] = plant.frame
+		table.insert(moveParts, plant.part)
+		table.insert(moveFrames, plant.frame)
+		if plant.second then
+			table.insert(moveParts, plant.second)
+			table.insert(moveFrames, plant.frame * plant.toSecond)
+		end
 		plant.dirty = false
 	end
 	Workspace:BulkMoveTo(moveParts :: { any }, moveFrames, Enum.BulkMoveMode.FireCFrameChanged)
@@ -193,7 +201,8 @@ local function findSources()
 		for name in kinds do
 			local part = models:FindFirstChild(name) or models:FindFirstChild(name .. "_leaves")
 			if part and part:IsA("MeshPart") then
-				sources[name] = { part = part, pivot = part.PivotOffset }
+				local second = models:FindFirstChild(name .. "_second")
+				sources[name] = { part = part, pivot = part.PivotOffset, second = if second and second:IsA("MeshPart") then second else nil }
 				hasSources = true
 			end
 		end
@@ -216,22 +225,31 @@ local function newPlant(name: string, size: number, pool: string): Plant
 	local source = sources[name]
 	local kind = GroundCover.KINDS[name] or Cover.KINDS[name]
 	local scale = kind.sizes[size]
-	local part = source.part:Clone()
-	part.Name = name
-	part.Size = source.part.Size * scale
-	part.PivotOffset = CFrame.new(source.pivot.Position * scale) * source.pivot.Rotation
-	part.Anchored = true
-	part.CanCollide = kind.solid == true
-	part.CanTouch = false
-	part.CanQuery = false
-	part.CastShadow = false
 	local parked = CFrame.new(origin.X + created % 32 * 8, PARKED_Y, origin.Z + created // 32 * 8)
-	part.CFrame = parked
-	part.Parent = plantFolder()
+	local function clone(from: MeshPart): MeshPart
+		local part = from:Clone()
+		part.Name = name
+		part.Size = from.Size * scale
+		part.PivotOffset = CFrame.new(from.PivotOffset.Position * scale) * from.PivotOffset.Rotation
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanTouch = false
+		part.CanQuery = false
+		part.CastShadow = false
+		part.CFrame = parked
+		part.Parent = plantFolder()
+		return part
+	end
+	local part = clone(source.part)
+	part.CanCollide = kind.solid == true
+	local second = if source.second then clone(source.second) else nil
 	created += 1
 	clones += 1
 	return {
 		part = part,
+		second = second,
+		toSecond = if second then part.PivotOffset * second.PivotOffset:Inverse() else CFrame.identity,
+		deep = nil,
 		pool = pool,
 		kind = kind,
 		toPart = part.PivotOffset:Inverse(),
@@ -252,7 +270,7 @@ local function takePlant(name: string, size: number): Plant
 	local plant = if ready then table.remove(ready) else nil
 	if plant == nil and created >= level.limit * 1.3 then
 		-- Enough parts exist: another size of the same kind is as good.
-		for other = 1, 3 do
+		for other = 1, 4 do
 			local spare = pools[`{name} {other}`]
 			plant = if spare then table.remove(spare) else nil
 			if plant then
@@ -306,6 +324,7 @@ local function place(cell: Cell, index: number, found: Found)
 	local plant = takePlant(found.kind, found.size or item.size)
 	plant.rest = GroundCover.stand(found.position, found.normal, item.yaw, plant.kind.lean)
 	plant.goal = 1
+	plant.deep = found.deep
 	cell.plants[index] = plant
 	shown += 1
 	if clock - since > SETTLE_SECONDS and not Motion.isReduced() and setMoving(plant) then
@@ -339,8 +358,8 @@ end
 -- Ground ---------------------------------------------------------------------------
 
 -- Looks down at a place of the site. nil = nothing there yet. Solid things count as rock: covered.
-local function probe(x: number, z: number): (GroundCover.Ground?, Vector3, Vector3)
-	local from = Vector3.new(origin.X + x, origin.Y + RAY_TOP, origin.Z + z)
+local function probe(x: number, z: number, top: number?): (GroundCover.Ground?, Vector3, Vector3)
+	local from = Vector3.new(origin.X + x, top or origin.Y + RAY_TOP, origin.Z + z)
 	local left = RAY_LENGTH
 	for _ = 1, MAX_LAYERS do
 		rays += 1
@@ -367,7 +386,7 @@ end
 
 -- The same for a clump of the tall cover. Reeds stand on the bed, not on the water.
 local function evaluateCover(cell: Cell, item: GroundCover.Item, clump: GroundCover.Clump, cover: string): (boolean, Found?)
-	local ground, position, normal = probe(clump.x, clump.z)
+	local ground, position, normal = probe(clump.x, clump.z, clump.top)
 	if ground == nil then
 		return false, nil
 	end
@@ -384,11 +403,11 @@ local function evaluateCover(cell: Cell, item: GroundCover.Item, clump: GroundCo
 	if not Cover.stands(cover, ground, normal.Y, deep) then
 		return true, nil
 	end
-	local kind, size = Cover.look(cover, item, cell.look)
+	local kind, size = Cover.look(cover, item, cell.look, deep)
 	if sources[kind] == nil then
 		return true, nil
 	end
-	return true, { kind = kind, size = size, position = position, normal = normal }
+	return true, { kind = kind, size = size, position = position, normal = normal, deep = deep }
 end
 
 -- What stands at item `index`: a plant, or nothing. false = the ground is not here yet.
@@ -463,12 +482,12 @@ local function relook(cell: Cell)
 		if cover == nil or plant.goal == 0 then
 			continue
 		end
-		local kind, size = Cover.look(cover, item, cell.look)
+		local kind, size = Cover.look(cover, item, cell.look, plant.deep)
 		if plant.pool == `{kind} {size}` or sources[kind] == nil then
 			continue
 		end
 		local new = takePlant(kind, size)
-		new.rest, new.goal, new.lift = plant.rest, 1, 1
+		new.rest, new.goal, new.lift, new.deep = plant.rest, 1, 1, plant.deep
 		move(new, new.rest * new.toPart)
 		cell.plants[index] = new
 		if plant.moving then
@@ -653,7 +672,9 @@ local function findAreas(here: Instance): boolean
 			for index, point in points do
 				points[index] = point - Vector2.new(origin.X, origin.Z)
 			end
-			table.insert(areas, { cover = cover, ground = GroundMap.ground(tagged.Name, "", "", points, 0, 0) })
+			local top = tagged:GetAttribute("MaxY")
+			local height = if type(top) == "number" then top + Grounds.headroom else 0
+			table.insert(areas, { cover = cover, ground = GroundMap.ground(tagged.Name, "", "", points, 0, height) })
 		end
 	end
 	return true

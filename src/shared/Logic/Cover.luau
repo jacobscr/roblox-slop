@@ -19,20 +19,25 @@ type Style = {
 	pitch: number, -- studs between two clumps
 	wet: number?, -- also stands in water up to this deep
 	loose: boolean?, -- stones: also on rock and slopes, small plants between them
+	front: boolean?, -- has a burrow: at the border it opens outwards
+	gap: number?, -- own value for GAP
+	under: boolean?, -- under a roof: what grows above on the hill does not matter
 }
 
 local rad = math.rad
 
--- sizes: 1 = at the border, 2 = inside, 3 = the far copy when only every second one is left
+-- sizes: 1 = at the border, 2 = inside, 3 = the far copy when only every second one is left, 4 = in deep water, where only the
+-- upper half shows
 Cover.KINDS = {
 	tall_grass_a = { sizes = { 0.75, 1.05, 1.2 }, lean = 0.6, sway = rad(6) },
 	tall_grass_b = { sizes = { 0.75, 1.05, 1.2 }, lean = 0.6, sway = rad(7) },
 	tall_grass_c = { sizes = { 0.75, 1.05, 1.2 }, lean = 0.6, sway = rad(4) },
 	tall_grass_edge = { sizes = { 0.9, 1.05, 1.2 }, lean = 0.6, sway = rad(5) },
 	tall_grass_far = { sizes = { 0.75, 1.1, 1.45 }, lean = 0.6, sway = 0 },
-	reed_bed_a = { sizes = { 0.7, 1, 1.15 }, lean = 0, sway = rad(4) },
-	reed_bed_b = { sizes = { 0.7, 1, 1.15 }, lean = 0, sway = rad(5) },
-	reed_bed_far = { sizes = { 0.7, 1.05, 1.35 }, lean = 0, sway = 0 },
+	reed_bed_a = { sizes = { 0.7, 1, 1.15, 1.45 }, lean = 0, sway = rad(4) },
+	reed_bed_b = { sizes = { 0.7, 1, 1.15, 1.45 }, lean = 0, sway = rad(5) },
+	reed_bed_c = { sizes = { 0.75, 1, 1.15 }, lean = 0, sway = rad(5) },
+	reed_bed_far = { sizes = { 0.7, 1.05, 1.35, 1.5 }, lean = 0, sway = 0 },
 	fern_thicket_a = { sizes = { 0.65, 1.05, 1.2 }, lean = 0.7, sway = rad(3) },
 	fern_thicket_b = { sizes = { 0.65, 1.05, 1.2 }, lean = 0.7, sway = rad(3) },
 	fern_thicket_far = { sizes = { 0.65, 1.1, 1.45 }, lean = 0.7, sway = 0 },
@@ -43,17 +48,22 @@ Cover.KINDS = {
 	heath_bloom_b = { sizes = { 0.7, 1.1, 1.25 }, lean = 0.6, sway = rad(3) },
 	heath_bloom_far = { sizes = { 0.7, 1.15, 1.5 }, lean = 0.6, sway = 0 },
 	leaf_drift = { sizes = { 0.7, 1.1, 1.25 }, lean = 1, sway = 0 },
+	leaf_drift_b = { sizes = { 0.7, 1.1, 1.25 }, lean = 1, sway = 0 },
 	leaf_drift_far = { sizes = { 0.7, 1.15, 1.5 }, lean = 1, sway = 0 },
+	cave_sprout_a = { sizes = { 0.7, 1, 1.15 }, lean = 0.4, sway = 0 },
+	cave_sprout_b = { sizes = { 0.7, 1, 1.15 }, lean = 0.4, sway = 0 },
+	cave_sprout_far = { sizes = { 0.7, 1, 1.3 }, lean = 0.4, sway = 0 },
 } :: { [string]: GroundCover.Kind }
 
--- "water", "lily" and "fungus" have no entry: there the water or the cave itself is the cover.
+-- "water" and "lily" have no entry: there the water itself is the cover.
 Cover.STYLES = {
 	grass = { near = { "tall_grass_a", 0.46, "tall_grass_b", 0.4, "tall_grass_c", 0.14 }, edge = "tall_grass_edge", far = "tall_grass_far", pitch = 4.3 },
-	reed = { near = { "reed_bed_a", 0.55, "reed_bed_b", 0.45 }, far = "reed_bed_far", pitch = 4, wet = 3.2 },
+	reed = { near = { "reed_bed_a", 0.55, "reed_bed_b", 0.45 }, edge = "reed_bed_c", far = "reed_bed_far", pitch = 4, wet = 5.4, gap = 0.3 },
 	fern = { near = { "fern_thicket_a", 0.55, "fern_thicket_b", 0.45 }, far = "fern_thicket_far", pitch = 4.4 },
-	scree = { near = { "scree_bed_a", 0.5, "scree_bed_b", 0.5 }, far = "scree_bed_far", pitch = 5.6, loose = true },
+	scree = { near = { "scree_bed_a", 0.5, "scree_bed_b", 0.5 }, far = "scree_bed_far", pitch = 5.6, loose = true, front = true },
 	heath = { near = { "heath_bloom_a", 0.5, "heath_bloom_b", 0.5 }, far = "heath_bloom_far", pitch = 4.1 },
-	leaf = { near = { "leaf_drift", 1 }, far = "leaf_drift_far", pitch = 4.8 },
+	leaf = { near = { "leaf_drift", 0.86, "leaf_drift_b", 0.14 }, far = "leaf_drift_far", pitch = 4.8, front = true },
+	fungus = { near = { "cave_sprout_b", 0.75, "cave_sprout_a", 0.25 }, far = "cave_sprout_far", pitch = 5.4, loose = true, gap = 0.2, under = true },
 } :: { [string]: Style }
 
 local SHIFT = 0.36 -- how far a clump stands off its grid point, in pitches
@@ -61,6 +71,7 @@ local RIM = 1.1 -- studs to the line that stay free
 local BORDER = 3.4 -- so close to the line stands the low border
 local GAP = 0.4 -- above this value of the noise the cover has a hole one can look into
 local STRIP = 1.2 -- small plants keep this far away from the cover
+local DEEP = 3 -- studs of water from which a reed needs its tallest size
 local TAU = 2 * math.pi
 
 local function touches(area: Area, x1: number, z1: number, x2: number, z2: number): boolean
@@ -103,7 +114,8 @@ function Cover.extend(plan: Plan, cellX: number, cellZ: number, areas: { Area },
 		local free = true
 		if not inSpot(spots, x, z) then
 			for _, area in here do
-				local between = Cover.STYLES[area.cover].loose and item.rank == 3
+				local style = Cover.STYLES[area.cover]
+				local between = style.under or (style.loose and item.rank == 3)
 				if not between and GroundMap.depth(area.ground, x, z) > -STRIP then
 					free = false
 				end
@@ -132,14 +144,14 @@ function Cover.extend(plan: Plan, cellX: number, cellZ: number, areas: { Area },
 				local z = homeZ + rng:NextNumber(-SHIFT, SHIFT) * pitch
 				local yaw, roll, turn = rng:NextNumber(0, TAU), rng:NextNumber(), rng:NextNumber(-0.5, 0.5)
 				local depth = GroundMap.depth(area.ground, x, z)
-				if depth < RIM or math.noise(x / 9 + 3.1, z / 9 - 7.7, 1.5) > GAP or inSpot(spots, x, z) then
+				if depth < RIM or math.noise(x / 9 + 3.1, z / 9 - 7.7, 1.5) > (style.gap or GAP) or inSpot(spots, x, z) then
 					continue
 				end
 				local border = depth < BORDER
-				if border and style.edge then
+				if border and (style.edge or style.front) then
 					yaw = outwards(area.ground, x, z) + turn
 				end
-				table.insert(clumps, { x = x, z = z, x2 = x, z2 = z, taste = 0, cover = area.cover })
+				table.insert(clumps, { x = x, z = z, x2 = x, z2 = z, taste = 0, cover = area.cover, top = if style.under then area.ground.maxY else nil })
 				local rank = if (i + k) % 2 == 0 then 1 else 2
 				table.insert(ranks[rank], { clump = #clumps, lead = true, dx = 0, dz = 0, rank = rank, size = if border then 1 else 2, yaw = yaw, roll = roll })
 			end
@@ -155,9 +167,12 @@ function Cover.extend(plan: Plan, cellX: number, cellZ: number, areas: { Area },
 	return { clumps = clumps, items = items, counts = counts }
 end
 
--- Model and size of a clump in a ring of the camera (3 = close by, 1 = far).
-function Cover.look(cover: string, item: GroundCover.Item, ring: number): (string, number)
+-- Model and size of a clump in a ring of the camera (3 = close by, 1 = far). `deep` = water over its ground.
+function Cover.look(cover: string, item: GroundCover.Item, ring: number, deep: number?): (string, number)
 	local style = Cover.STYLES[cover]
+	if deep and deep > DEEP then
+		return if ring < 3 then style.far elseif item.roll < style.near[2] then style.near[1] else style.near[3], 4
+	end
 	if ring < 3 then
 		return style.far, if ring == 1 and item.size == 2 then 3 else item.size
 	end

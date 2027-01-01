@@ -39,7 +39,7 @@ return function(t: any)
 					else
 						t.ok(item.lead or seen[item.clump], "no plant without the middle of its clump")
 						seen[item.clump] = true
-						t.ok(depth <= 0 or item.rank == 3 and style.loose == true or GroundCover.atSpot(spots, px, pz) ~= nil, "small plants stay outside")
+						t.ok(depth <= 0 or item.rank == 3 and style.loose == true or style.under == true or GroundCover.atSpot(spots, px, pz) ~= nil, "small plants stay outside")
 					end
 				end
 			end
@@ -50,11 +50,16 @@ return function(t: any)
 			end
 		end
 		local each = ground.area / number
-		t.ok(each > style.pitch ^ 2 * 0.95 and each < style.pitch ^ 2 * 1.7, `{cover}: one clump for {each} square studs`)
+		t.ok(each > style.pitch ^ 2 * 0.95 and each < style.pitch ^ 2 * (if style.gap then 3 else 1.7), `{cover}: one clump for {each} square studs`)
 		t.ok(near > 0.3, `{cover}: {near} studs between the nearest two`)
 	end
 	local far = GroundCover.plan(40, 40)
 	t.eq(Cover.extend(far, 40, 40, { { cover = "grass", ground = ground } }, {}), far, "a cell without cover stays as it is")
-	t.ok(Cover.stands("reed", "water", 1, 2) and not Cover.stands("reed", "water", 1, 5) and not Cover.stands("grass", "water", 1, 0.5), "only reeds in shallow water")
+	t.ok(Cover.stands("reed", "water", 1, 2) and not Cover.stands("reed", "water", 1, 6) and not Cover.stands("grass", "water", 1, 0.5), "only reeds in shallow water")
 	t.ok(Cover.stands("scree", "rock", 0.8, 0) and not Cover.stands("fern", "rock", 0.8, 0), "stones lie on rock")
+	local item = { clump = 1, lead = true, dx = 0, dz = 0, rank = 1, size = 1, yaw = 0, roll = 0.5 }
+	for ring = 1, 3 do
+		local kind, size = Cover.look("reed", item, ring, 4.5)
+		t.ok(size == 4 and Cover.KINDS[kind].sizes[4] * 6 > 4.5 + 2, "in deep water a reed is tall enough to be seen")
+	end
 end

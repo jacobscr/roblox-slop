@@ -133,6 +133,21 @@ local function flume(context: Context, parent: Instance, id: string, slide: any)
 		if first == nil then
 			first = placed.model:FindFirstChild("Walk") :: BasePart?
 		end
+		-- The ground beside the middle may be higher than the floor of the trough: take it away there.
+		local seen = RaycastParams.new()
+		seen.FilterType, seen.FilterDescendantsInstances, seen.IgnoreWater = Enum.RaycastFilterType.Include, { Workspace.Terrain }, true
+		local way = CFrame.lookAt((a + b) / 2, b)
+		local long, poke = (b - a).Magnitude, false
+		for along = -0.5, 0.5, 0.125 do
+			for side = -4, 4 do
+				local at = way * v3(side, 0, along * long)
+				local hit = Workspace:Raycast(at + v3(0, 9, 0), v3(0, -12, 0), seen)
+				poke = poke or hit ~= nil and hit.Position.Y > at.Y - 0.9
+			end
+		end
+		if poke then
+			Workspace.Terrain:FillBlock(way * CFrame.new(0, 2.6, 0), v3(9.5, 8, long + 1.5), Enum.Material.Air)
+		end
 		if index % 3 == 2 then -- a support, where the ground is near enough
 			local params = RaycastParams.new()
 			params.FilterType, params.FilterDescendantsInstances, params.IgnoreWater = Enum.RaycastFilterType.Include, { Workspace.Terrain }, true

@@ -35,7 +35,7 @@ HEAD = (rgb(168, 146, 92), rgb(224, 208, 154))
 REED = (rgb(32, 42, 36), rgb(46, 82, 62), rgb(96, 122, 72), rgb(164, 156, 94))
 REED_DRY = (rgb(48, 44, 34), rgb(104, 90, 58), rgb(156, 136, 88), rgb(184, 164, 112))
 CATTAIL = (rgb(58, 40, 30), rgb(104, 74, 50))
-FERN = (rgb(16, 34, 36), rgb(26, 56, 52), rgb(46, 82, 60), rgb(108, 130, 76))
+FERN = (rgb(52, 74, 46), rgb(98, 124, 66), rgb(134, 154, 82), rgb(190, 196, 120))
 FERN_OLD = (rgb(40, 34, 30), rgb(76, 58, 42), rgb(112, 82, 54), rgb(136, 106, 70))
 HEATH = (rgb(34, 42, 36), rgb(60, 76, 54), rgb(96, 108, 70), rgb(140, 138, 88))
 VIOLET = (rgb(78, 76, 104), rgb(128, 124, 158))
@@ -76,7 +76,8 @@ def thin(_):
 
 
 # Measured with `match`: brings a far model to the mean colour its near models have from 60 studs (factors on the stored sRGB values)
-FAR = {"tall_grass_far": (1, 1, 1), "reed_bed_far": (1.19, 1.085, 1.065), "fern_thicket_far": (1.155, 1.08, 1.015), "heath_bloom_far": (1.04, 1.03, 1.0)}
+FAR = {"tall_grass_far": (1, 1, 1), "reed_bed_far": (1.19, 1.085, 1.065), "fern_thicket_far": (1.18, 1.13, 1.11), "heath_bloom_far": (1.04, 1.03, 1.0),
+       "scree_bed_far": (0.9, 0.9, 0.93), "cave_sprout_far": (0.92, 0.955, 0.96), "leaf_drift_far": (1.075, 1.04, 0.99)}
 
 
 def toned(s, name):
@@ -322,6 +323,20 @@ def reed_bed_b():
     return f.pieces("reed_bed_b", leaves=s.object("Leaves"))
 
 
+def reed_bed_c():
+    """Edge of the water: low and dense, many blades at three heights, a hollow in the middle, three small heads."""
+    s = Skin(114)
+    rng = s.rng
+    spots = [(-1.3, 0.45, 1.35, 1.0, -0.02, 0.0), (1.0, 0.75, 1.35, 0.86, 0.06, 0.02), (0.5, -1.15, 1.25, 0.7, 0.04, -0.08), (-1.4, -1.2, 0.95, 0.58, -0.06, -0.06)]
+    stand(s, spots, 62, lambda p, a, h, lean, ring, i: blade(s, p, a, 2.5 * h * rng.uniform(0.55, 1.2), rng.uniform(0.4, 1.3) * (0.6 + 0.6 * ring), rng.uniform(0.22, 0.32), tone(rng, REED if i % 6 else REED_DRY), 3.5, 2, rng.uniform(0.05, 0.45), lean))
+    stand(s, spots, 26, lambda p, a, h, lean, ring, i: blade(s, p, a, 3.7 * h * rng.uniform(0.8, 1.08), rng.uniform(0.6, 1.6), rng.uniform(0.22, 0.3), tone(rng, REED if i % 9 else REED_DRY), 3.6, 3, rng.uniform(0.1, 0.45), lean, snap=0.55 if i % 11 == 5 else None))
+    for x, y, h, a in ((-1.3, 0.6, 3.9, 2.4), (1.1, 0.5, 3.4, 0.3), (-0.8, 0.0, 3.1, 4.4)):
+        path = stem(s, (x, y), a, h - 0.4, 0.35, REED, 3.6, 0.1, segs=2)
+        ahead = (path[-1] - path[-2]).normalized()
+        spindle(s, path[-1] - ahead * 0.2, path[-1] + ahead * 0.6, 0.1, CATTAIL)
+    return f.pieces("reed_bed_c", leaves=s.object("Leaves"))
+
+
 def reed_bed_far():
     s = Skin(113)
     rng = s.rng
@@ -340,11 +355,11 @@ def reed_bed_far():
 # ---------------------------------------------------------------- fern
 
 
-def frond(s, root, a, size, rise, colors, teeth=None, wide=0.21, sag=0.35, high=3.0):
-    """Arched fern frond as one blade: both halves are strips along the midrib, folded up a little, their border cut into teeth
-    that sweep forward. Widest at a third, the tip hangs. 4 triangles a tooth, 2 for the tip, 2 for the stalk."""
+def frond(s, root, a, size, rise, colors, pairs=None, wide=0.22, sag=0.35, high=3.0):
+    """Arched fern frond: narrow leaflets close together on both sides of a light midrib, swept forward, longest at a third,
+    each with its own small tilt. 2 triangles a leaflet, 1 in the thin outer part, 13 for the rib."""
     rng = s.rng
-    teeth = teeth or round(size * 3.75)
+    pairs = pairs or round(size * 7.45)
     out = polar(a)
     root = Vector((root[0], root[1], ROOT))
     top = size * rise
@@ -361,57 +376,38 @@ def frond(s, root, a, size, rise, colors, teeth=None, wide=0.21, sag=0.35, high=
         return path[i].lerp(path[i + 1], gap)
 
     def shade(p, t):
-        return ramp(colors, 0.5 * t + 0.5 * min(max(p.z / high, 0), 1))
+        return ramp(colors, 0.45 * t + 0.55 * min(max(p.z / high, 0), 1))
 
     first = 0.2
-    marks = [first + (1 - first) * (1 - (1 - i / teeth) ** 1.12) * 0.95 for i in range(teeth + 1)]  # teeth get shorter to the tip
-    roll = rng.uniform(-0.2, 0.2)
-    points, tones, normals, faces = [], [], [], []
-
-    def dot(p, c, n):
-        points.append(p)
-        tones.append(c)
-        normals.append(n.normalized())
-        return len(points) - 1
-
-    def reach(t):
-        u = (t - first) / (1 - first)
-        return size * wide * (0.5 + 0.5 * math.sin(math.pi * min(u / 0.3, 1) / 2) if u < 0.3 else 1 - 0.9 * ((u - 0.3) / 0.7) ** 1.35)
-
-    frames = []
-    for t in marks:
+    roll = rng.uniform(-0.15, 0.15)
+    for i in range(pairs):
+        u = i / (pairs - 1)
+        t = first + (0.975 - first) * (1 - (1 - u) ** 1.15)
+        gap = (0.975 - first) / pairs * 1.15 * max(1 - u, 0.06) ** 0.15 * steps[-1]
+        p = at(t)
         ahead = (at(t + 0.03) - at(t - 0.03)).normalized()
         flat = Vector((ahead.y, -ahead.x, 0))
-        side = (flat.normalized() if flat.length > 1e-3 else polar(a - 1.57))
+        side = flat.normalized() if flat.length > 1e-3 else polar(a - 1.57)
         up = side.cross(ahead).normalized()
-        frames.append((at(t), ahead, side, up if up.z > 0 else -up))
-    ribs = [dot(p, mix(shade(p, t), BLACK, 0.16), up + UP * 0.6) for (p, _, _, up), t in zip(frames, marks)]
-    for d in (-1, 1):
-        notches, tips = [], []
-        for (p, ahead, side, up), t in zip(frames, marks):
-            w = reach(t)
-            uneven = rng.uniform(0.9, 1.1)
-            span = side * d * w * uneven + ahead * w * 0.55 + up * w * (0.24 + roll * d - 0.3 * t)
+        up = up if up.z > 0 else -up
+        long = size * wide * (0.55 + 0.45 * math.sin(math.pi / 2 * u / 0.3) if u < 0.3 else 1 - 0.86 * ((u - 0.3) / 0.7) ** 1.3)
+        for d in (-1, 1):
+            reach = long * rng.uniform(0.9, 1.08)
+            way = (side * d + ahead * (0.3 + 0.5 * u + rng.uniform(-0.07, 0.07)) + up * (0.2 + roll * d + rng.uniform(-0.08, 0.08) - 0.25 * u)).normalized()
+            across = (ahead - way * ahead.dot(way)).normalized()
+            n = (up + UP * 0.8 - side * d * 0.2 + ahead * rng.uniform(-0.2, 0.2)).normalized()
             c = shade(p, t)
-            n = up + UP * 0.6 - side * d * 0.25
-            notches.append(dot(p + span * 0.4, mix(c, BLACK, 0.08), n) if notches else None)
-            if len(tips) < teeth:
-                tips.append(dot(p + span, mix(c, colors[3], 0.36 + 0.36 * t), n))
-        for i in range(teeth):
-            faces += [(ribs[i], tips[i], notches[i + 1]), (ribs[i], notches[i + 1], ribs[i + 1])]
-        end = at(1.0)
-        last = dot(end, mix(shade(end, 1), colors[3], 0.6), frames[-1][3] + UP * 0.6)
-        faces.append((ribs[teeth], notches[teeth], last))
-    start = len(s.points)
-    s.points += points
-    s.colors += tones
-    s.normals += normals
-    for face in faces:
-        x, y, z = (points[i] for i in face)
-        flip = (y - x).cross(z - x).dot(normals[face[0]]) < 0
-        s.faces.append([start + i for i in (face[::-1] if flip else face)])
-    foot, neck, side = path[0], frames[0][0], frames[0][2]
-    s.patch([foot - side * 0.07, foot + side * 0.07, neck + side * 0.05, neck - side * 0.05], [(0, 1, 2), (0, 2, 3)], [colors[0], colors[0], shade(neck, 0.2), shade(neck, 0.2)], (UP + out * 0.5).normalized())
+            low, tip = mix(c, BLACK, 0.1), mix(c, colors[3], 0.34 + 0.4 * t)
+            foot = p + ahead * gap * 0.5 * (d > 0)
+            end = foot + way * reach - UP * reach * 0.12
+            if u < 0.45:
+                belly = foot + way * reach * 0.34
+                s.patch([foot, belly + across * gap * 0.62, end, belly - across * gap * 0.62], [(0, 1, 2), (0, 2, 3)], [low, mix(low, tip, 0.5), tip, mix(low, tip, 0.35)], n)
+            else:
+                s.patch([foot + across * gap * 0.5, end, foot - across * gap * 0.5], [(0, 1, 2)], [c, tip, c], n)
+    spine = [path[0], *(at(x) for x in (0.25, 0.42, 0.56, 0.7, 0.84)), at(1.0)]
+    light = [colors[0]] + [mix(shade(p, x), colors[3], 0.5) for p, x in zip(spine[1:], (0.25, 0.42, 0.56, 0.7, 0.84, 1))]
+    s.line([spine[0], *(p + UP * 0.015 for p in spine[1:])], polar(a + 1.57), 0.05 + 0.014 * size, light, UP + out * 0.3, lambda t: 1.1 - 0.75 * t)
     return path
 
 
@@ -433,7 +429,7 @@ def fern_thicket_a():
     """Two open funnels grown into each other, a few low fronds at the foot, rolled shoots in the middle."""
     s = Skin(121)
     rng = s.rng
-    for x, y, turn, sizes in ((-0.7, 0.45, 0.3, (3.4, 2.8, 3.2, 2.4, 3.0)), (0.95, -0.35, 1.0, (3.0, 2.3, 2.75))):
+    for x, y, turn, sizes in ((-0.7, 0.45, 0.3, (3.4, 2.8, 3.25, 2.7)), (0.95, -0.35, 1.0, (3.05, 2.4, 2.8))):
         for i, size in enumerate(sizes):
             a = turn + i / len(sizes) * TAU + rng.uniform(-0.25, 0.25)
             old = i == 1
@@ -449,13 +445,13 @@ def fern_thicket_b():
     """Undergrowth: fronds leaning out of one old stock to one side, broad shade leaves in front, dead brown fronds below."""
     s = Skin(122)
     rng = s.rng
-    for i, size in enumerate((2.9, 3.4, 2.5, 3.2, 3.45, 2.4, 3.05)):
-        a = 0.85 + i * 0.6 + rng.uniform(-0.15, 0.15)
-        frond(s, Vector((-0.5, -0.4, 0)) + polar(a) * 0.25, a, size, (1.0, 0.95, 0.72, 1.06, 0.9, 1.0, 0.74)[i], tone(rng, FERN, 0.1), sag=rng.uniform(0.3, 0.5))
+    for i, size in enumerate((3.0, 3.4, 2.6, 3.45, 2.5, 3.15)):
+        a = 0.85 + i * 0.72 + rng.uniform(-0.15, 0.15)
+        frond(s, Vector((-0.5, -0.4, 0)) + polar(a) * 0.25, a, size, (1.0, 0.95, 0.74, 1.04, 1.0, 0.78)[i], tone(rng, FERN, 0.1), sag=rng.uniform(0.3, 0.5))
     for a, size in ((1.9, 2.6),):
-        frond(s, Vector((-0.4, -0.3, 0)), a, size, 0.26, FERN_OLD, 5, 0.2, sag=0.7)
-    for i in range(7):  # broad leaves on bent stalks, in two storeys so that none cuts through its neighbour
-        a = 3.6 + i * 0.5 + rng.uniform(-0.08, 0.08)
+        frond(s, Vector((-0.4, -0.3, 0)), a, size, 0.26, FERN_OLD, 13, 0.2, sag=0.7)
+    for i in range(6):  # broad leaves on bent stalks, in two storeys so that none cuts through its neighbour
+        a = 3.7 + i * 0.52 + rng.uniform(-0.08, 0.08)
         high = i % 2
         r = (1.75, 0.75)[high] + rng.uniform(-0.1, 0.1)
         foot = Vector((0.35, -0.55, 0)) + polar(a) * r * 0.55
@@ -538,6 +534,23 @@ class Rocks:
             for points in ([top, belt[j], belt[o]], [belt[j], rim[j], rim[o], belt[o]]):
                 self.polys.append((points, UP, mix(C["rock_dark"], BLACK, 0.55)))
 
+    def dark(self, *rows):
+        """Inside of a burrow: faces painted black, seen from -Y and from above."""
+        for points in rows:
+            points = [Vector(p) for p in points]
+            n = (points[1] - points[0]).cross(points[2] - points[1]).normalized()
+            if n.y > 0.01 or (abs(n.y) <= 0.01 and n.z < 0):
+                points.reverse()
+                n = -n
+            self.polys.append((points, n, (0.035, 0.032, 0.035)))
+
+    def probe(self):
+        points, faces = [], []
+        for poly, _, _ in self.polys:
+            faces.append(list(range(len(points), len(points) + len(poly))))
+            points += poly
+        return BVHTree.FromPolygons(points, faces)
+
     def object(self, name):
         points, faces, tones, normals = [], [], [], []
         for poly, n, c in self.polys:
@@ -582,46 +595,172 @@ def dry_tufts(s, spots):
             blade(s, Vector((x, y, 0)) + polar(a) * 0.1, a, high * rng.uniform(0.65, 1.1), rng.uniform(0.35, 0.8), rng.uniform(0.16, 0.24), tone(rng, STRAW if i % 3 else GRASS), high, 2, 0.15)
 
 
+CUSHION = (rgb(66, 76, 48), rgb(124, 132, 78), rgb(178, 178, 112))
+EARTH = (rgb(62, 52, 42), rgb(116, 98, 74))
+LICHEN = ((rgb(136, 82, 50), rgb(174, 110, 64)), (rgb(146, 152, 130), rgb(190, 192, 164)))
+
+
+def height(tree, x, y):
+    hit = tree.ray_cast(Vector((x, y, 9)), Vector((0, 0, -1)))[0]
+    return max(hit.z, 0) if hit else 0.0
+
+
+def cushion(s, tree, x, y, size, high, petals=None, flowers=4, sides=7):
+    """Cushion plant: a low uneven dome pressed between the stones, its border follows them down."""
+    rng = s.rng
+    base = height(tree, x, y)
+    turn = rng.uniform(0, TAU)
+    rim = [polar(turn + j / sides * TAU) * size * rng.uniform(0.84, 1.14) for j in range(sides)]
+    points = [Vector((x, y, base + high))]
+    points += [Vector((x + p.x * 0.68, y + p.y * 0.68, base + high * rng.uniform(0.55, 0.9))) for p in rim]
+    points += [Vector((x + p.x, y + p.y, min(height(tree, x + p.x, y + p.y), base + 0.05) - 0.12)) for p in rim]
+    faces = [(0, 1 + j, 1 + (j + 1) % sides) for j in range(sides)]
+    for j in range(sides):
+        o = (j + 1) % sides
+        faces += [(1 + j, 1 + sides + j, 1 + sides + o), (1 + j, 1 + sides + o, 1 + o)]
+    low, middle, tip = tone(rng, CUSHION, 0.08)
+    s.patch(points, faces, [tip] + [mix(middle, tip, rng.uniform(0.2, 0.7)) for _ in rim] + [low] * sides, UP, Vector((x, y, base - size * 0.5)), 0.6)
+    for i in range(flowers if petals else 0):  # small flowers with three petals, close to the cushion
+        p = points[1 + (i * 3) % sides].lerp(points[0], rng.uniform(-0.1, 0.6)) + UP * 0.03
+        b = rng.uniform(0, TAU)
+        for q in range(3):
+            s.dart(p, polar(b + q / 3 * TAU, 0.12), UP, 0.14, 0.13, mix(petals, (0.86, 0.74, 0.4), 0.45), petals)
+
+
+def lichens(s, r, tree, count, size=0.5, sides=6):
+    """Crusts on the stone tops. They lie on one face of the stone and end before its edges."""
+    rng = s.rng
+    slack, lift = (0.02, 0.014) if sides > 4 else (0.15, 0.1)  # far stones are uncut, their tops are not quite flat
+    tops = []
+    for poly, n, _ in r.polys:
+        middle = sum(poly, Vector()) / len(poly)
+        room = min((p - middle).length for p in poly)
+        if n.z > 0.6 and middle.z > 0.28 and room > 0.3 and abs(height(tree, middle.x, middle.y) - middle.z) < slack * 1.5:
+            hit = tree.ray_cast(middle + n * 0.6, -n)
+            if hit[0] is not None and abs(hit[3] - 0.6) < slack:
+                tops.append((room * (0.6 + middle.z), middle, n, poly))
+    tops.sort(key=lambda e: -e[0])
+    done = 0
+    for i, (_, middle, n, poly) in enumerate(tops):
+        for again in range(2 if i < 3 else 1):  # the two largest faces carry two
+            if done >= count:
+                return
+            at = middle.lerp(poly[(i + again * 2) % len(poly)], 0.4 if i < 3 else 0.12)
+            a = n.orthogonal().normalized()
+            b = n.cross(a)
+            points = []
+            for j in range(sides):
+                d = a * math.cos(j / sides * TAU) + b * math.sin(j / sides * TAU)
+                far = size * (1, 0.5, 0.8, 0.62)[done % 4] * rng.uniform(0.55, 1.25)
+                while far > 0.06:
+                    hit = tree.ray_cast(at + d * (far + 0.06) + n * 0.6, -n)
+                    if hit[0] is not None and abs(hit[3] - 0.6) < slack:
+                        break
+                    far *= 0.8
+                points.append(at + d * far + n * lift)
+            low, tip = tone(rng, LICHEN[(1, 0, 1, 1, 0)[done % 5]], 0.08)
+            if sides > 4:
+                s.patch([at + n * 0.016, *points], [(0, 1 + j, 1 + (j + 1) % sides) for j in range(sides)], [mix(low, tip, 0.5)] + [mix(mix(low, tip, rng.uniform(0.5, 1)), rgb(92, 88, 84), rng.choice((0.0, 0.25, 0.6))) for _ in points], n)
+            else:
+                s.patch(points, [(0, 1, 2), (0, 2, 3)], [mix(low, tip, 0.8)] * 4, n)
+            done += 1
+
+
+def trodden(s, tree, points):
+    """Earth worn flat in front of a burrow: lies close on the rubble, its border goes under it."""
+    middle = sum((Vector((x, y, 0)) for x, y in points), Vector()) / len(points)
+    lie = lambda p, up: Vector((p.x, p.y, min(height(tree, p.x, p.y), 0.24) + up))
+    outer = [lie(Vector((x, y, 0)), -0.08) for x, y in points]
+    inner = [lie(Vector((x, y, 0)).lerp(middle, 0.28), 0.05) for x, y in points]
+    n = len(points)
+    faces = [(0, 1 + j, 1 + (j + 1) % n) for j in range(n)]
+    for j in range(n):
+        o = (j + 1) % n
+        faces += [(1 + j, 1 + n + j, 1 + n + o), (1 + j, 1 + n + o, 1 + o)]
+    s.patch([lie(middle, 0.05), *inner, *outer], faces, [EARTH[1]] + [mix(*EARTH, s.rng.uniform(0.5, 0.9)) for _ in inner] + [EARTH[0]] * n, UP)
+
+
+def nest(s, x, y, size, count, high=0.24):
+    """Dry stalks dragged together: bent along the border of the hollow, ends sticking out, open to -Y."""
+    rng = s.rng
+    for i in range(count):
+        a = -0.35 + (math.pi + 0.7) * (i * 0.618 % 1)
+        r = size * rng.uniform(0.75, 1.1)
+        spin = rng.choice((-1, 1))
+        z = high + 0.014 * i * rng.uniform(0.3, 1)
+        path = [Vector((x, y, 0)) + polar(a + spin * q * rng.uniform(0.35, 0.5)) * r * (1 + 0.1 * q * q) + UP * (z + (0.0, 0.1, 0.02 + 0.14 * (i % 3 == 0))[q]) for q in range(3)]
+        c = tone(rng, STRAW, 0.15)
+        s.line(path, polar(a) + UP * 0.5, rng.uniform(0.07, 0.1), [c[1], c[2], c[3]], UP, thin)
+
+
 def scree_bed_a():
-    """Slabs: split plates that slid over each other, the largest leans on two others and leaves a dark den open to -Y."""
+    """Den: two slabs lean against each other over a black burrow, open to -Y. The ground in front is trodden flat, dry stalks are
+    dragged to the mouth, a feather lies there. Cushions grow between the stones, lichen on their tops."""
     r = Rocks(131)
     r.floor((3.6, 2.9))
     plan = [  # at, size, turn
-        ((-0.1, 0.75, 1.28), (3.5, 2.5, 0.5), (0.42, 0.1, 0.15), 3), ((-1.75, 0.15, 0.48), (1.5, 1.7, 1.15), (0.15, -0.2, 0.5), 3), ((1.6, 0.3, 0.55), (1.2, 2.0, 1.25), (-0.12, 0.3, -0.35), 3),
-        ((0.2, 2.0, 0.5), (2.4, 1.0, 1.3), (-0.3, 0.05, 0.1), 2), ((2.9, 1.1, 0.25), (1.7, 1.5, 0.42), (0.12, 0.34, 0.9), 2), ((-3.1, 0.95, 0.25), (1.8, 1.4, 0.45), (0.1, -0.36, -0.4), 2),
-        ((-1.5, -1.75, 0.16), (1.7, 1.2, 0.4), (-0.24, 0.1, 0.7), 2), ((1.55, -1.7, 0.2), (1.5, 1.25, 0.45), (0.1, -0.28, 2.3), 2), ((2.9, -0.75, 0.1), (1.0, 0.8, 0.55), (0.3, 0.2, 1.2), 2),
-        ((-3.0, -0.75, 0.08), (0.95, 0.75, 0.5), (0.1, 0.4, 0.3), 2), ((0.1, -2.5, 0.05), (0.8, 0.65, 0.42), (0.3, 0.1, 1.9), 1), ((-2.3, 2.2, 0.1), (1.0, 0.8, 0.6), (0.2, 0.3, 0.6), 1),
-        ((-0.55, -1.15, 0.2), (0.75, 0.55, 0.4), (0.4, 0.3, 0.9), 1), ((1.9, 2.0, 0.1), (0.9, 0.7, 0.6), (0.3, 0.4, 2.2), 1), ((0.75, -1.35, 0.1), (0.5, 0.45, 0.35), (0.2, 0.5, 0.3), 1), ((3.9, 0.1, 0.0), (0.6, 0.5, 0.4), (0.5, 0.1, 1.0), 1)]
+        ((-0.98, 0.2, 0.98), (0.5, 2.5, 2.6), (0.05, 0.56, 0.1), 2), ((0.98, 0.1, 0.9), (0.55, 2.3, 2.4), (-0.06, -0.5, -0.12), 2), ((0.1, 1.75, 0.7), (2.5, 1.3, 1.9), (-0.25, 0.08, 0.1), 3),
+        ((-2.35, 0.4, 0.4), (1.5, 1.7, 1.0), (0.15, -0.25, 0.5), 3), ((2.3, 0.55, 0.42), (1.3, 1.8, 1.05), (-0.12, 0.3, -0.35), 3), ((3.3, 0.0, 0.1), (1.0, 1.1, 0.5), (0.12, 0.34, 0.9), 2),
+        ((-3.2, -0.5, 0.12), (1.0, 1.2, 0.5), (0.1, -0.36, -0.4), 2), ((-1.95, -1.5, 0.16), (1.3, 1.0, 0.5), (-0.2, 0.1, 0.7), 2), ((1.95, -1.35, 0.2), (1.3, 1.1, 0.6), (0.1, -0.2, 2.3), 2),
+        ((-2.0, 2.0, 0.12), (1.0, 0.8, 0.6), (0.2, 0.3, 0.6), 1), ((2.0, 2.0, 0.1), (0.9, 0.7, 0.6), (0.3, 0.4, 2.2), 1), ((-1.15, -2.35, 0.03), (0.6, 0.5, 0.35), (0.3, 0.1, 1.9), 1)]
     for at, size, turn, cuts in plan:
         r.stone(at, size, turn, cuts)
+    r.dark([(-1.6, 0.25, 0.0), (1.55, 0.25, 0.0), (0.45, 0.3, 1.95), (-0.35, 0.3, 1.95)], [(-1.2, -0.75, 0.19), (1.2, -0.75, 0.19), (1.5, 0.27, 0.12), (-1.5, 0.27, 0.12)])
+    tree = r.probe()
     s = Skin(131)
-    dry_tufts(s, ((-2.3, -0.95, 1.25, 8), (2.35, 0.1, 1.0, 6), (0.85, -2.05, 0.85, 6), (1.5, 2.2, 1.3, 7)))
+    trodden(s, tree, ((-1.0, -0.75), (-1.15, -1.5), (-0.55, -2.3), (0.35, -2.55), (1.05, -1.9), (1.0, -0.75)))
+    nest(s, 0.05, -1.05, 0.82, 13, 0.26)
+    for x, y, size, high, petals, count in ((-1.55, -0.75, 0.78, 0.24, rgb(232, 226, 214), 5), (2.75, -0.85, 0.72, 0.22, rgb(214, 166, 170), 4), (-3.0, 0.95, 0.78, 0.24, None, 0), (1.5, 1.35, 0.66, 0.2, rgb(232, 226, 214), 3)):
+        cushion(s, tree, x, y, size, high, petals, count)
+    lichens(s, r, tree, 7, 0.6, 7)
+    dry_tufts(s, ((-2.7, -1.25, 0.95, 5), (1.3, 2.5, 1.15, 5)))
+    quill = [Vector((x, y, min(height(tree, x, y), 0.24) + z)) for x, y, z in ((0.1, -2.0, 0.07), (0.35, -1.86, 0.11), (0.63, -1.75, 0.12), (0.87, -1.7, 0.08))]  # shed feather
+    for d in (-1, 1):
+        edge = [p + Vector((0.3 * d * -0.45, 0.3 * d, 0.05)) * w for p, w in zip(quill, (0.12, 0.42, 0.4, 0.0))]
+        s.patch([*quill, *edge[:3]], [(0, 1, 4), (1, 5, 4), (1, 2, 5), (2, 6, 5), (2, 3, 6)], [rgb(226, 218, 200), rgb(214, 204, 184), rgb(150, 128, 116), rgb(86, 72, 76), rgb(222, 214, 196), rgb(196, 182, 164), rgb(104, 86, 88)], UP)
     return f.pieces("scree_bed_a", rock=r.object("Rock"), leaves=s.object("Leaves"))
 
 
 def scree_bed_b():
-    """Blocks: one boulder burst in three, the crack runs through the whole field, small splinters along it."""
+    """Blocks: one boulder burst, its halves lean together over a narrow black cleft; shell bits and a few stalks in front of it."""
     r = Rocks(132)
     r.floor((3.9, 2.7))
     plan = [
-        ((-1.5, 0.35, 0.75), (1.9, 2.1, 2.3), (0.16, -0.26, 0.25), 5), ((0.75, 0.75, 0.55), (1.7, 1.8, 2.0), (0.14, 0.34, 0.1), 5), ((0.55, -1.25, 0.35), (1.9, 1.15, 1.35), (-0.36, 0.16, -0.2), 4),
-        ((2.75, 0.3, 0.3), (1.3, 1.5, 1.05), (0.25, 0.3, 0.7), 3), ((-3.3, -0.35, 0.25), (1.2, 1.5, 0.95), (0.1, -0.3, 0.2), 3), ((-1.6, -1.75, 0.2), (1.5, 1.0, 0.8), (-0.2, 0.15, 0.6), 2),
-        ((2.5, -1.5, 0.15), (1.1, 0.9, 0.7), (0.2, 0.3, 1.5), 2), ((-0.5, 2.3, 0.2), (1.4, 0.9, 0.9), (0.3, 0.1, 0.4), 2), ((3.7, -0.6, 0.02), (0.7, 0.6, 0.5), (0.3, 0.2, 0.2), 1),
-        ((-0.4, -2.45, 0.05), (0.7, 0.6, 0.5), (0.4, 0.1, 0.9), 1), ((-2.7, 1.6, 0.1), (0.9, 0.8, 0.7), (0.1, 0.4, 2.0), 2), ((1.9, 2.0, 0.1), (0.9, 0.7, 0.6), (0.3, 0.0, 1.2), 1),
-        ((-0.35, 0.1, 0.25), (0.7, 0.5, 0.4), (0.5, 0.2, 0.4), 1), ((1.75, -0.35, 0.2), (0.6, 0.5, 0.4), (0.2, 0.5, 1.1), 1), ((-2.5, -2.1, 0.0), (0.6, 0.5, 0.4), (0.3, 0.2, 0.3), 1)]
+        ((-1.45, 0.45, 0.72), (1.8, 2.0, 2.1), (0.1, 0.24, 0.2), 4), ((1.0, 0.65, 0.6), (1.7, 1.8, 2.0), (0.1, -0.26, -0.1), 4), ((1.75, -1.2, 0.3), (1.6, 1.1, 1.0), (-0.3, 0.16, -0.5), 3),
+        ((2.8, 0.45, 0.3), (1.3, 1.5, 1.0), (0.2, 0.3, 0.7), 3), ((-3.1, -0.2, 0.25), (1.2, 1.5, 0.95), (0.1, -0.3, 0.2), 3), ((-1.95, -1.55, 0.18), (1.4, 1.0, 0.75), (-0.2, 0.15, 0.6), 2),
+        ((-0.3, 2.0, 0.3), (1.5, 1.0, 1.1), (0.3, 0.1, 0.4), 2), ((3.6, -0.75, 0.02), (0.7, 0.6, 0.5), (0.3, 0.2, 0.2), 1), ((0.75, -2.35, 0.03), (0.7, 0.6, 0.45), (0.4, 0.1, 0.9), 1),
+        ((-2.6, 1.7, 0.1), (0.9, 0.8, 0.7), (0.1, 0.4, 2.0), 2), ((1.9, 2.0, 0.1), (0.9, 0.7, 0.6), (0.3, 0.0, 1.2), 1), ((-3.0, -1.75, 0.0), (0.6, 0.5, 0.4), (0.3, 0.2, 0.3), 1)]
     for at, size, turn, cuts in plan:
         r.stone(at, size, turn, cuts)
+    r.dark([(-1.2, 0.3, 0.0), (0.9, 0.3, 0.0), (0.3, 0.35, 1.45), (-0.6, 0.35, 1.45)], [(-1.0, -0.4, 0.18), (0.6, -0.4, 0.18), (0.8, 0.32, 0.12), (-1.1, 0.32, 0.12)])
+    tree = r.probe()
     s = Skin(132)
-    dry_tufts(s, ((-0.45, -0.35, 1.7, 8), (1.75, -0.65, 1.1, 7), (-2.5, -1.1, 1.0, 6), (1.3, 2.2, 1.1, 5)))
+    trodden(s, tree, ((-0.75, -0.45), (-0.95, -1.15), (-0.3, -1.75), (0.45, -1.35), (0.45, -0.45)))
+    nest(s, -0.2, -0.7, 0.5, 7, 0.25)
+    for x, y, size, high, petals, count in ((-1.15, -1.0, 0.7, 0.22, rgb(214, 166, 170), 4), (2.75, -0.95, 0.78, 0.24, rgb(232, 226, 214), 5), (-2.75, 0.95, 0.7, 0.22, None, 0), (0.85, 1.9, 0.74, 0.24, rgb(232, 226, 214), 4)):
+        cushion(s, tree, x, y, size, high, petals, count)
+    lichens(s, r, tree, 7, 0.6, 7)
+    dry_tufts(s, ((0.95, -1.75, 0.85, 5), (-1.6, 2.2, 1.1, 5)))
+    for x, y, a in ((0.0, -1.3, 0.4), (-0.35, -1.5, 2.6), (0.2, -1.05, 4.4)):  # shell bits, the hollow side up
+        p = Vector((x, y, 0.22))
+        s.patch([p, p + polar(a) * 0.17 + UP * 0.09, p + polar(a + 1.3) * 0.15 + UP * 0.1, p + polar(a + 2.7) * 0.15 + UP * 0.06], [(0, 1, 2), (0, 2, 3)], [rgb(150, 146, 136), rgb(224, 220, 204), rgb(212, 204, 186), rgb(224, 220, 204)], UP)
     return f.pieces("scree_bed_b", rock=r.object("Rock"), leaves=s.object("Leaves"))
 
 
 def scree_bed_far():
     r = Rocks(133)
     r.floor((4.2, 3.1), sides=6)
-    for at, size, turn in (((-1.2, 0.5, 0.85), (2.6, 2.2, 1.9), (0.25, -0.2, 0.3)), ((1.2, 0.6, 0.6), (2.0, 2.1, 1.5), (0.1, 0.3, 0.1)), ((1.4, -1.5, 0.25), (3.0, 1.3, 1.0), (-0.3, 0.3, 0.5)), ((-2.5, -1.1, 0.2), (2.0, 1.7, 0.9), (0.1, -0.3, -0.5))):
+    for at, size, turn in (((-1.45, 0.5, 0.75), (1.9, 2.3, 2.0), (0.15, 0.25, 0.2)), ((1.25, 0.6, 0.65), (1.9, 2.2, 1.8), (0.1, -0.25, -0.1)), ((2.0, -1.35, 0.2), (2.0, 1.3, 1.0), (-0.3, 0.3, 0.5)), ((-2.6, -1.0, 0.2), (1.8, 1.7, 0.9), (0.1, -0.3, -0.5))):
         r.stone(at, size, turn, int(size[2] > 1.2))
-    return f.pieces("scree_bed_far", rock=r.object("Rock"))
+    r.dark([(-1.0, -0.45, 0.0), (0.9, -0.45, 0.0), (-0.1, -0.35, 1.4)])
+    tree = r.probe()
+    s = Skin(133)
+    lichens(s, r, tree, 5, 0.8, 4)
+    for x, y, size in ((-0.75, -1.7, 1.05), (3.0, 0.1, 1.0), (-2.9, 0.75, 1.05), (0.5, 2.0, 1.0)):
+        base = height(tree, x, y)
+        rim = [Vector((x, y, 0)) + polar(j / 5 * TAU + x) * size for j in range(5)]
+        s.patch([Vector((x, y, base + 0.55)), *(Vector((p.x, p.y, min(height(tree, p.x, p.y), base) - 0.12)) for p in rim)], [(0, 1 + j, 1 + (j + 1) % 5) for j in range(5)], [CUSHION[2]] + [mix(CUSHION[0], CUSHION[1], 0.6)] * 5, UP)
+    return f.pieces("scree_bed_far", rock=r.object("Rock"), leaves=toned(s, "scree_bed_far").object("Leaves"))
 
 
 # ---------------------------------------------------------------- heath
@@ -771,24 +910,176 @@ def leaf_drift_far():
         low, tip = (mix(c, BLACK, 0.2) for c in LITTER[i * 3 % 5])
         turn = rng.uniform(0, TAU) if r < 0.7 else a + math.pi + rng.uniform(-1.2, 1.2)  # border scraps lie on the heap
         s.dart(Vector((math.cos(a) * 3.0 * r, math.sin(a) * 2.3 * r, 0.62 - 0.64 * r * r + 0.03)), polar(turn, rng.uniform(0.0, 0.35) if r < 0.7 else 0.12), UP, rng.uniform(0.8, 1.2), 0.7, low, tip)
-    return f.pieces("leaf_drift_far", leaves=s.object("Leaves"))
+    return f.pieces("leaf_drift_far", leaves=toned(s, "leaf_drift_far").object("Leaves"))
 
 
-COVER = {m.__name__: m for m in (tall_grass_a, tall_grass_b, tall_grass_c, tall_grass_edge, tall_grass_far, reed_bed_a, reed_bed_b, reed_bed_far, fern_thicket_a, fern_thicket_b, fern_thicket_far,
-                                 scree_bed_a, scree_bed_b, scree_bed_far, heath_bloom_a, heath_bloom_b, heath_bloom_far, leaf_drift, leaf_drift_far)}
+def leaf_drift_b():
+    """Something lives in it: leaves pushed up to a mound, a dark hole under a hood of leaves open to -Y, twigs and nut shells in front."""
+    s = Skin(153)
+    rng = s.rng
+    humps = ((0.1, 0.35, 2.3, 1.75, 1.1), (-1.7, 0.1, 1.6, 1.5, 0.42), (1.7, -0.3, 1.5, 1.6, 0.34))
+
+    def ground(x, y):
+        return max(h * max(1 - ((x - a) / rx) ** 2 - ((y - b) / ry) ** 2, 0) ** 0.8 for a, b, rx, ry, h in humps)
+
+    sides = 10
+    rim = [polar(j / sides * TAU) * rng.uniform(0.88, 1.12) for j in range(sides)]
+    points = [Vector((0.1, 0.4, 1.06))]
+    for t in (0.5, 0.94):
+        for p in rim:
+            x, y = p.x * 3.0 * t, p.y * 2.3 * t
+            mouth = t < 0.9 and abs(x - 0.1) < 1.0 and y < 0  # the heap ends behind the hole
+            points.append(Vector((x, -0.45, 0.0)) if mouth else Vector((x, y, ground(x, y) if t < 0.9 else ROOT)))
+    faces = [(0, 1 + j, 1 + (j + 1) % sides) for j in range(sides)] + [(1 + j, 1 + sides + j, 1 + sides + (j + 1) % sides, 1 + (j + 1) % sides) for j in range(sides)]
+    s.patch(points, faces, [mix(mix(*LITTER[i % 5], 0.35), BLACK, 0.25) for i in range(len(points))], UP)
+    # the hood: half a tube that comes out of the mound, black behind it
+    arch = [(0.1 + math.cos(j / 5 * math.pi) * 0.88, math.sin(j / 5 * math.pi) * 0.98) for j in range(6)]
+    front = [Vector((x, -1.5 + 0.12 * math.sin(j * 2), z - 0.05)) for j, (x, z) in enumerate(arch)]
+    back = [Vector((0.1 + (x - 0.1) * 1.05, 0.2, z + 0.08)) for x, z in arch]
+    earth, night = rgb(74, 54, 40), (0.05, 0.04, 0.04)
+    s.patch(front + back, [q for j in range(5) for q in ((j, j + 1, 7 + j), (j, 7 + j, 6 + j))], [earth] * 6 + [mix(earth, BLACK, 0.3)] * 6, (UP - Vector((0, 0.3, 0))).normalized())
+    s.patch([Vector((p.x, -0.95, max(p.z, 0))) for p in front], [(0, j, j + 1) for j in range(1, 5)], [night] * 6, Vector((0, -1, 0)))
+    s.patch([Vector((-0.76, -0.93, 0.13)), Vector((0.96, -0.93, 0.13)), Vector((0.86, -1.65, 0.1)), Vector((0.1, -2.1, 0.05)), Vector((-0.62, -1.7, 0.1))], [(0, 1, 2), (0, 2, 4), (4, 2, 3)], [night, night, rgb(58, 46, 36), rgb(84, 66, 48), rgb(58, 46, 36)], UP)
+
+    def scrap(p, way, nod, long, dull=0.18, broad=False, edge=0.0):
+        low, tip = tone(rng, LITTER[rng.choices(range(5), (5, 4, 3, 1.5, 3))[0]], 0.14)
+        s.leaf(p - way * long * 0.5, way, nod, long, long * rng.uniform(0.46, 0.64), mix(low, BLACK, dull + 0.3 * edge), mix(tip, BLACK, 0.25 * edge), fold=rng.uniform(0.15, 0.5), droop=rng.uniform(-0.2, 0.2), broad=broad)
+
+    for i in range(17):  # leaves of the hood, lying along its arch, tips over the mouth
+        j = (i * 0.618 % 1) * 0.86 + 0.07
+        d = Vector((math.cos(j * math.pi), 0, math.sin(j * math.pi)))
+        y = (-1.3, -0.95, -0.55)[i % 3]
+        p = Vector((0.1 + d.x * 0.9, y, d.z * 1.0 + (0.0 if y < -1.2 else 0.05)))
+        way = (Vector((rng.uniform(-0.6, 0.6), -1, 0)) + Vector((-d.z, 0, d.x)) * rng.uniform(-0.6, 0.6)).normalized()
+        scrap(p, way, d + Vector((0, -0.15, 0)), rng.uniform(0.6, 0.85), 0.1)
+    for i in range(90):
+        r = ((i + 0.5) / 90) ** 0.62  # closer together on the mound
+        a = i * 2.39996 + rng.uniform(-0.25, 0.25)
+        x, y = math.cos(a) * 2.9 * r + rng.uniform(-0.15, 0.15), math.sin(a) * 2.25 * r + rng.uniform(-0.15, 0.15)
+        if abs(x - 0.1) < 1.05 and y < -0.45:
+            if y > -1.6:
+                continue  # the mouth stays free
+            y -= 0.1
+        edge = max(r - 0.75, 0)
+        tilt = rng.uniform(-0.25, 0.6) if r < 0.85 else rng.uniform(-0.05, 0.2)
+        scrap(Vector((x, y, ground(x, y) + (0.03 + 0.07 * rng.random() if r < 0.75 else 0.02))), polar(rng.uniform(0, TAU), tilt * 0.8), (UP + polar(rng.uniform(0, TAU)) * rng.uniform(0.1, 0.7)).normalized(), rng.uniform(0.75, 1.15) - 0.25 * edge, edge=edge)
+    bark = [C["bark_dark"], C["bark"]]
+    for x, y, a, long in ((-1.75, -1.55, -0.35, 1.35), (1.75, -1.45, 3.75, 1.2)):  # twigs dragged to the door
+        p = Vector((x, y, 0.12))
+        s.stick([(p, 0.05), (p + polar(a, 0.12) * long, 0.025)], bark)
+        s.line([p + polar(a, 0.12) * long * 0.5, p + polar(a, 0.12) * long * 0.5 + polar(a + 0.8, 0.5) * 0.4], polar(a + 1.57), 0.05, [C["bark"], C["rock_light"]], UP, thin)
+    for x, y, a in ((-0.2, -2.05, 0.3), (0.35, -1.9, 2.0), (0.12, -2.3, 4.0), (-0.5, -2.25, 5.2)):  # halves of nut shells, hollow side up
+        p = Vector((x, y, 0.02))
+        lip = [p + Vector((math.cos(a + j / 5 * TAU) * 0.15, math.sin(a + j / 5 * TAU) * 0.12, 0.13 + 0.02 * (j % 2))) for j in range(5)]
+        s.patch([p, *lip], [(0, 1 + j, 1 + (j + 1) % 5) for j in range(5)], [rgb(60, 42, 30)] + [rgb(196, 160, 110)] * 5, UP)
+    return f.pieces("leaf_drift_b", leaves=s.object("Leaves"))
+
+
+# ---------------------------------------------------------------- cave floor
+
+
+SPROUT = (rgb(92, 82, 74), rgb(150, 138, 120), rgb(204, 194, 172))
+CAP = (rgb(112, 92, 82), rgb(176, 160, 138), rgb(214, 204, 182))
+GLOW = (rgb(60, 112, 108), rgb(110, 176, 168))  # TEAL of caves.py
+WEB = (rgb(150, 150, 142), rgb(206, 206, 196))
+
+
+def sprout(s, glow, x, y, a, tall, cap, far=0.3, bell=0.55, sides=6, light=False):
+    """Thin pale mushroom: bent stalk, soft pointed cap with an uneven lip, seen from below as well."""
+    rng = s.rng
+    foot = Vector((x, y, ROOT))
+    top = Vector((x, y, tall)) + polar(a) * far
+    s.stick([(foot, 0.07), (Vector((x, y, tall * 0.5)) + polar(a) * far * 0.25, 0.05), (top, 0.035)], [SPROUT[0], mix(SPROUT[0], SPROUT[1], 0.7), SPROUT[2]])
+    way = (UP + polar(a) * far * 0.6).normalized()
+    b = way.orthogonal().normalized()
+    c = way.cross(b)
+    lip = [top + (b * math.cos(j / sides * TAU) + c * math.sin(j / sides * TAU)) * cap * rng.uniform(0.85, 1.12) - way * cap * bell * rng.uniform(0.8, 1.15) for j in range(sides)]
+    where = glow if light else s
+    low, _, tip = tone(rng, CAP, 0.1)
+    where.patch([top + way * cap * 0.22, *lip], [(0, 1 + j, 1 + (j + 1) % sides) for j in range(sides)], [GLOW[0]] + [GLOW[1]] * sides if light else [low] + [tip] * sides, way, top - way * cap, 0.5)
+
+
+def threads(s, glow, spots, count, tall, bright=5):
+    """Hair-thin fungus threads, some with a glowing tip."""
+    rng = s.rng
+
+    def thread(p, a, h, lean, ring, i):
+        path = blade(s, p, a, tall * h * rng.uniform(0.5, 1.1), rng.uniform(0.1, 0.6), 0.09, SPROUT, tall, 2, rng.uniform(0, 0.3), lean, 1.5, shape=lambda t: 1 - 0.5 * t)
+        if glow and i < bright:
+            ahead = (path[-1] - path[-2]).normalized()
+            for q in range(2):
+                glow.dart(path[-1] - ahead * 0.12, ahead + polar(a + q * 3.1) * 0.25, polar(a + 1.57 * q) + UP * 0.2, 0.3, 0.12, GLOW[0], GLOW[1])
+
+    stand(s, spots, count, thread)
+
+
+def cave_sprout_a():
+    """A funnel web in the floor: dark burrow with a woven rim, held by threads that are tied to the mushrooms around it."""
+    s, g = Skin(161), Skin(162)
+    rng = s.rng
+    hole, n = Vector((0.25, -0.75, 0)), 9
+    rim = [polar(j / n * TAU) * rng.uniform(0.88, 1.12) for j in range(n)]
+    rows = [[hole + p * r + UP * z for p in rim] for r, z in ((1.6, -0.12), (0.8, 0.0), (0.4, 0.08))]
+    for j in range(n):  # pulled up where a thread holds it
+        rows[1][j].z = (0.4, 0.2, 0.28)[j % 3] + rng.uniform(-0.05, 0.05)
+    faces = []
+    for q in range(2):
+        for j in range(n):
+            o = (j + 1) % n
+            faces += [(q * n + j, q * n + o, q * n + n + o), (q * n + j, q * n + n + o, q * n + n + j)]
+    faces += [(2 * n, 2 * n + j, 2 * n + j + 1) for j in range(1, n - 1)]
+    s.patch([p for row in rows for p in row], faces, [mix(rgb(62, 56, 52), WEB[0], 0.6 * (j % 3 == 0)) for j in range(n)] + [mix(mix(*WEB, 0.5), rgb(84, 80, 76), (0.0, 0.75, 0.45)[j % 3]) for j in range(n)] + [(0.04, 0.04, 0.045)] * n, UP)
+    plan = ((-1.5, 0.3, 2.6, 2.3, 0.62), (-1.0, 0.95, 1.8, 1.7, 0.46), (1.65, 0.45, 0.4, 1.95, 0.52), (1.25, 1.15, 1.1, 1.35, 0.38), (-1.6, -1.15, 3.9, 1.15, 0.36), (2.05, -0.75, 5.8, 1.0, 0.32), (0.1, 1.2, 1.6, 2.05, 0.5))
+    for i, (x, y, a, tall, cap) in enumerate(plan):
+        sprout(s, g, x, y, a, tall, cap, 0.3, light=i in (1, 4, 5))
+    for i, (x, y, a, tall, cap) in enumerate(plan):  # tied to the rim
+        end, start = Vector((x, y, tall * 0.45)) + polar(a) * 0.07, rows[1][min(range(n), key=lambda j: (rows[1][j] - Vector((x, y, 0.4))).length)]
+        s.line([start, start.lerp(end, 0.5) - UP * 0.12, end], UP, 0.05, [WEB[1], WEB[0], WEB[1]], (UP + hole - end).normalized(), thin)
+    for j in range(0, n, 2):  # strands across the funnel
+        s.line([rows[0][j] + UP * 0.1, rows[1][j] + UP * 0.02, rows[2][(j + 1) % n] + UP * 0.02], polar(j / n * TAU + 1.57), 0.045, [WEB[0], WEB[1], WEB[0]], UP, thin)
+    threads(s, g, [(-1.3, 0.7, 1.1, 1.0, 0, 0), (1.5, 0.8, 1.0, 0.8, 0, 0), (-1.7, -1.1, 0.6, 0.6, 0, 0)], 22, 1.3)
+    return f.pieces("cave_sprout_a", leaves=s.object("Leaves"), glow=g.object("Glow"))
+
+
+def cave_sprout_b():
+    """Dense tuft: many thin mushrooms and threads in three groups, leaning apart, small glowing caps low between them."""
+    s, g = Skin(163), Skin(164)
+    for i, (x, y, a, tall, cap) in enumerate(((-1.2, 0.6, 2.4, 2.35, 0.5), (-0.6, 1.0, 1.5, 1.9, 0.42), (-1.9, 0.0, 3.3, 1.65, 0.4), (-1.0, -0.2, 4.4, 1.25, 0.32), (1.5, 0.45, 0.3, 1.9, 0.48), (2.05, -0.3, 5.9, 1.4, 0.38), (1.1, 1.2, 1.2, 1.35, 0.34), (0.1, -1.7, 4.8, 1.3, 0.42), (0.8, -1.9, 5.4, 0.95, 0.3), (-0.6, -1.9, 3.9, 0.8, 0.28))):
+        sprout(s, g, x, y, a, tall, cap, 0.34, sides=5 + (i % 3 == 0), light=i in (3, 6, 8))
+    threads(s, g, [(-1.2, 0.3, 1.6, 1.0, 0, 0), (1.6, 0.3, 1.4, 0.84, 0, 0), (0.1, -1.8, 1.2, 0.66, 0, 0)], 36, 1.6, 6)
+    return f.pieces("cave_sprout_b", leaves=s.object("Leaves"), glow=g.object("Glow"))
+
+
+def cave_sprout_far():
+    s = Skin(165)
+    rng = s.rng
+    for i, (x, y, tall, cap) in enumerate(((-1.2, 0.5, 2.3, 0.62), (-0.4, 0.9, 1.8, 0.5), (1.4, 0.4, 1.95, 0.56), (0.9, 1.1, 1.35, 0.42), (-1.5, -0.8, 1.15, 0.4), (0.3, -1.3, 1.2, 0.45), (1.7, -0.7, 1.0, 0.38))):
+        top = Vector((x, y, tall)) + polar(i * 2.4) * 0.25
+        s.dart(Vector((x, y, -0.3)), top - Vector((x, y, -0.3)), polar(i * 1.7), tall + 0.3, 0.26, SPROUT[0], SPROUT[2])
+        color = GLOW[1] if i in (1, 4) else CAP[2]
+        s.patch([top + UP * 0.12, *(top + polar(j / 4 * TAU + i) * cap - UP * cap * 0.55 for j in range(4))], [(0, 1 + j, 1 + (j + 1) % 4) for j in range(4)], [mix(color, CAP[0], 0.6)] + [color] * 4, UP)
+    for i in range(20):
+        p = polar(i * 2.4) * 2.6 * math.sqrt((i + 0.5) / 20)
+        s.dart(p - UP * 0.3, UP * rng.uniform(0.9, 1.5) + polar(i * 1.9) * 0.3, polar(i * 1.3), rng.uniform(1.0, 1.7), 0.2, SPROUT[0], SPROUT[2])
+    return f.pieces("cave_sprout_far", leaves=toned(s, "cave_sprout_far").object("Leaves"))
+
+
+COVER = {m.__name__: m for m in (tall_grass_a, tall_grass_b, tall_grass_c, tall_grass_edge, tall_grass_far, reed_bed_a, reed_bed_b, reed_bed_c, reed_bed_far, fern_thicket_a, fern_thicket_b, fern_thicket_far,
+                                 scree_bed_a, scree_bed_b, scree_bed_far, heath_bloom_a, heath_bloom_b, heath_bloom_far, leaf_drift, leaf_drift_b, leaf_drift_far, cave_sprout_a, cave_sprout_b, cave_sprout_far)}
 MODELS = {f"{name}_{part}": (lambda name=name, part=part: COVER[name]()[part]) for name in COVER
-          for part in (("rock",) if name == "scree_bed_far" else ("rock", "leaves") if name.startswith("scree") else ("leaves",))}
+          for part in (("rock", "leaves") if name.startswith("scree") else ("leaves", "glow") if name in ("cave_sprout_a", "cave_sprout_b") else ("leaves",))}
 
 # Test fields: near models with their share, edge model with its scale, far model, distance between clumps, ground (sRGB)
 PATCHES = {
     "tall_grass": ((("tall_grass_a", 5), ("tall_grass_b", 4), ("tall_grass_c", 1.2)), ("tall_grass_edge", 1.0), "tall_grass_far", 3.5, "meadow"),
-    "reed_bed": ((("reed_bed_a", 5), ("reed_bed_b", 4)), ("reed_bed_b", 0.6), "reed_bed_far", 3.4, "water"),
+    "reed_bed": ((("reed_bed_a", 5), ("reed_bed_b", 4)), ("reed_bed_c", 0.85), "reed_bed_far", 3.4, "water"),
     "fern_thicket": ((("fern_thicket_a", 5), ("fern_thicket_b", 4)), ("fern_thicket_b", 0.62), "fern_thicket_far", 3.5, "forest"),
     "scree_bed": ((("scree_bed_a", 4), ("scree_bed_b", 4)), ("scree_bed_b", 0.55), "scree_bed_far", 4.4, "stony"),
     "heath_bloom": ((("heath_bloom_a", 4), ("heath_bloom_b", 4)), ("heath_bloom_a", 0.65), "heath_bloom_far", 3.3, "meadow"),
-    "leaf_drift": ((("leaf_drift", 1),), ("leaf_drift", 0.6), "leaf_drift_far", 3.9, "forest"),
+    "leaf_drift": ((("leaf_drift", 3), ("leaf_drift_b", 1)), ("leaf_drift", 0.6), "leaf_drift_far", 3.9, "forest"),
+    "cave_sprout": ((("cave_sprout_a", 2), ("cave_sprout_b", 3)), ("cave_sprout_b", 0.6), "cave_sprout_far", 4.2, "cave"),
 }
-GROUND = {"meadow": rgb(108, 130, 64), "water": rgb(84, 82, 60), "forest": rgb(88, 92, 58), "stony": rgb(104, 104, 84)}
+GROUND = {"meadow": rgb(108, 130, 64), "water": rgb(84, 82, 60), "forest": rgb(88, 92, 58), "stony": rgb(104, 104, 84), "moss": rgb(99, 118, 48), "cave": rgb(74, 72, 70)}
 
 
 # ---------------------------------------------------------------- pictures
@@ -855,9 +1146,9 @@ def shots(name, parts, folder, size=420):
     camera = sky()
     scene = bpy.context.scene
     scene.render.resolution_x = scene.render.resolution_y = size
-    for ob in parts.values():
+    for part, ob in parts.items():
         ob.data.materials.clear()
-        ob.data.materials.append(f.paint(False))
+        ob.data.materials.append(f.paint(False, part == "glow") if part != "rock" else slate(f.paint(False)))
     points = [v.co for ob in parts.values() for v in ob.data.vertices]
     low, high = (Vector([g(p[i] for p in points) for i in range(3)]) for g in (min, max))
     middle = (low + high) / 2
@@ -952,10 +1243,10 @@ def close(name, folder):
     k.reset()
     camera = sky()
     scene = bpy.context.scene
-    for ob in COVER[name]().values():
-        ob.data.materials.append(f.paint(False))
+    for part, ob in COVER[name]().items():
+        ob.data.materials.append(slate(f.paint(False)) if part == "rock" else f.paint(False, part == "glow"))
     bpy.ops.mesh.primitive_plane_add(size=400)
-    bpy.context.object.data.materials.append(plain(GROUND["forest"]))
+    bpy.context.object.data.materials.append(plain(GROUND["cave" if name.startswith("cave") else "stony" if name.startswith("scree") else "forest"]))
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720
     for tag, far in (("close", 5.0), ("10", 10.0)):
         d = Vector((0.45, -1, 0)).normalized()
@@ -964,11 +1255,14 @@ def close(name, folder):
         bpy.ops.render.render(write_still=True)
 
 
-def field(kind, folder, measure=False):
+def field(kind, folder, measure=False, shade=False):
     k.reset()
     rng = random.Random(len(kind) * 7)
     near, (border, _), far, gap, soil = PATCHES[kind]
-    camera = sky()
+    camera = sky(0.35 if shade else 0.7)
+    if shade:  # forest floor below the trees: no sun, the ground comes out at about RGB 45, 62, 28 as in the game
+        bpy.data.objects["Sun"].hide_render = True
+        soil = "moss"
     scene = bpy.context.scene
     meshes, count = {}, {}
     for name in {m for m, _ in near} | {border, far}:
@@ -976,7 +1270,7 @@ def field(kind, folder, measure=False):
         count[name] = 0
         for part, ob in COVER[name]().items():
             ob.data.materials.clear()
-            ob.data.materials.append(slate(f.paint(False)) if part == "rock" else f.paint(False))
+            ob.data.materials.append(slate(f.paint(False)) if part == "rock" else f.paint(False, part == "glow"))
             meshes[name].append(ob.data)
             count[name] += sum(len(p.vertices) - 2 for p in ob.data.polygons)
             bpy.data.objects.remove(ob)
@@ -1025,7 +1319,7 @@ def field(kind, folder, measure=False):
             g.hide_render = key != group
         scene.render.resolution_x, scene.render.resolution_y = wide, high
         aim(camera, eye, look, angle)
-        scene.render.filepath = str(folder / f"patch_{kind}_{tag}.png")
+        scene.render.filepath = str(folder / f"patch_{kind}{'_shade' if shade else ''}_{tag}.png")
         bpy.ops.render.render(write_still=True)
 
 
@@ -1046,7 +1340,7 @@ if __name__ == "__main__":
         print("COVER", name, "triangles", total, "radius", round(far[-1], 1), "most", round(far[int(len(far) * 0.9)], 1), "low", round(min(p.z for p in points), 2), "high", round(max(p.z for p in points), 2))
         if "clumps" in arguments:
             shots(name, parts, pics)
-            if name in ("fern_thicket_a", "fern_thicket_b"):
+            if name.startswith(("fern", "scree", "leaf_drift_b", "cave")) and not name.endswith("far"):
                 close(name, pics)
     if "patches" in arguments or "match" in arguments:
         for kind in [n for n in PATCHES if not names or any(n.startswith(x) or x.startswith(n) for x in names)]:
@@ -1054,3 +1348,5 @@ if __name__ == "__main__":
                 field(kind, pics, True)
             if "patches" in arguments:
                 field(kind, pics)
+                if kind in ("fern_thicket", "leaf_drift"):
+                    field(kind, pics, shade=True)

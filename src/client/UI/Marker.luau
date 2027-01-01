@@ -81,11 +81,22 @@ function Marker.start()
 		local corner = safe.AbsolutePosition - gui.AbsolutePosition
 		local low = corner + Vector2.new(EDGE.side, EDGE.top) * scale
 		local high = corner + safe.AbsoluteSize - Vector2.new(EDGE.side, EDGE.bottom) * scale
+		-- Never over the menu buttons, and not over the notices at the top.
+		local room = (SIZE / 2 + 10) * scale
+		local from, size = HudMenu.area()
+		from -= gui.AbsolutePosition
+		if size.X > 0 and from.X < corner.X + safe.AbsoluteSize.X / 2 then
+			low = Vector2.new(math.max(low.X, from.X + size.X + room), low.Y)
+		elseif size.X > 0 then
+			high = Vector2.new(math.min(high.X, from.X - room), high.Y)
+		end
+		local notices = Kit.topStack()
+		local under = notices.AbsolutePosition.Y - gui.AbsolutePosition.Y + notices.AbsoluteSize.Y
+		low = Vector2.new(low.X, math.min(math.max(low.Y, under + room), high.Y - 40 * scale))
 		local x, y = point.X, point.Y
 		-- WorldToViewportPoint's second value is false outside the screen as well as behind the camera.
-		local inside = inFront and x >= low.X and x <= high.X and y <= high.Y
+		local inside = inFront and x >= low.X and x <= high.X and y >= low.Y and y <= high.Y
 		if inside then
-			y = math.max(y, corner.Y + SIZE * scale)
 			if not Kit.isCalm() then
 				y += math.sin(os.clock() * 5) * 5 * scale
 			end
@@ -108,13 +119,6 @@ function Marker.start()
 			)
 			x = center.X + direction.X * reach
 			y = center.Y + direction.Y * reach
-			-- Not on top of the menu buttons.
-			local from, size = HudMenu.area()
-			from -= gui.AbsolutePosition
-			local room = (SIZE / 2 + 8) * scale
-			if x > from.X - room and x < from.X + size.X + room and y > from.Y - room and y < from.Y + size.Y + room then
-				x = if from.X + size.X / 2 < center.X then from.X + size.X + room else from.X - room
-			end
 			arrow.Rotation = math.deg(math.atan2(direction.Y, direction.X)) - 90 -- the glyph points down
 		end
 		root.Position = UDim2.fromOffset(x, y)

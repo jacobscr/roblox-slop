@@ -26,6 +26,7 @@ export type Gait = {
 	distance: number, -- studs walked so far, turns wheels and swings legs
 	pace: number, -- 0 = stands, 1 = walks
 	slope: number, -- studs up per stud ahead
+	side: number, -- studs up per stud to the right: one leg stands higher than the other
 	head: number, -- yaw, radians
 }
 
@@ -143,7 +144,7 @@ function BotModel.headPoint(bot: Bot): Attachment
 end
 
 function BotModel.gait(): Gait
-	return { distance = 0, pace = 0, slope = 0, head = 0 }
+	return { distance = 0, pace = 0, slope = 0, side = 0, head = 0 }
 end
 
 -- One step of walking: `flat` studs over the ground and `turned` radians since the last one.
@@ -216,12 +217,13 @@ function BotModel.draw(bot: Bot, root: CFrame, gait: Gait, lean: CFrame, parts: 
 		local standing = if cycle < 0.5 then left else right
 		local drop = leg - math.sqrt(leg * leg - standing * standing)
 		body = root * CFrame.new(0, -drop, 0) * lean * CFrame.Angles(0, 0, math.sin(cycle * 2 * math.pi) * 0.025 * gait.pace)
-		for side = 1, 2 do
-			local hip = if side == 1 then bot.hipL else bot.hipR
-			local ahead, up = if side == 1 then left else right, if side == 1 then leftUp else rightUp
+		local side = math.clamp(gait.side, -MAX_SLOPE, MAX_SLOPE)
+		for index = 1, 2 do
+			local hip = if index == 1 then bot.hipL else bot.hipR
+			local ahead, up = if index == 1 then left else right, if index == 1 then leftUp else rightUp
 			local reach = math.sqrt(leg * leg - ahead * ahead)
-			local lift = up * STEP_HEIGHT * leg + slope * ahead + reach - leg
-			own[if side == 1 then "legL" else "legR"] = root * CFrame.new(0, lift, 0) * around(hip, CFrame.Angles(math.asin(ahead / leg), 0, 0))
+			local lift = up * STEP_HEIGHT * leg + slope * ahead + side * hip.X + reach - leg
+			own[if index == 1 then "legL" else "legR"] = root * CFrame.new(0, lift, 0) * around(hip, CFrame.Angles(math.asin(ahead / leg), 0, 0))
 		end
 	else
 		-- Stands on the slope itself and leans into the ride.
