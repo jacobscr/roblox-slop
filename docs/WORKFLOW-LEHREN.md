@@ -134,3 +134,12 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Sperrkreise brauchen eine Höhe.** Der große Pilz auf dem Gipfel hielt auch die ganze Wand darunter frei, deshalb blieb sie kahl. `Growth.patch` misst den Abstand im Raum.
 - **Weißer Planet trotz bestandener Prüfungen (1.1.2027):** Studio merkt sich im Bearbeiten-Modus jedes einmal geladene Modul. Nach dem Hochladen las der Weltbau noch die alte Bilderliste ohne IDs; alle 16 Prüfungen waren grün, der Planet aber weiß. Regel: Listen, die sich gerade geändert haben, im Weltbau über eine frische Kopie laden (`require(modul:Clone())`), fehlende Bilder laut melden, und nach jedem Test auch die Bilder ansehen.
 - **Frisch hochgeladene Bilder (1.1.2027):** Roblox braucht einige Minuten, bis ein neues Bild geliefert wird. Wer es vorher anzeigt, bekommt in dieser Studio-Sitzung dauerhaft Weiß, auch wenn das Bild längst da ist (die Adresse ist als Fehlschlag gemerkt, `PreloadAsync` meldet weiter Failure). Prüfen mit `AssetService:CreateEditableImageAsync`; ansehen nach dem neuen Öffnen des Place. Im Spiel zeigt `SpaceSceneController` bis dahin eine Grundfarbe statt Weiß.
+
+## Platzieren und Schilder (01.01.2027, nachmittags)
+- **Schilder von hinten ansehen.** Die Wegweiser trugen Symbol und Text auf beiden Seiten, linksbündig und auf einem schiefen Brett; gefunden hat es Jacob, nicht die Prüfung. Ursache war eigener Schriftcode neben `Kit.sign`. Jetzt gibt es eine Funktion, und `tools/all_round.py` zeigt jedes Modell von sechs Seiten.
+- **`highland.py build` räumt den Ort ganz ab.** Danach immer Bewuchs, Ufer und Code neu einspielen, sonst fehlt die halbe Wiese.
+- **Breitere Wege ändern das Gelände.** Häuser, Schilder und Bahnpunkte daneben danach neu prüfen und setzen.
+- **Brückenköpfe nicht vergrößern, sondern passend neu bauen.** Der vergrößerte stand im Hauptweg und in der Bahnstrecke.
+- **Jeden Sitz der Bahn testen**, nicht nur den ersten.
+- **`upload_models.py` nimmt Namen von Teilen** (`signpost_metal`), nicht von Modellen.
+- **Warten auf ein Bild über `SurfaceAppearance.ColorMap` geht im Spiel nicht** (Lesen ist gesperrt und bricht die Schleife ab). Die Instanz selbst an `PreloadAsync` geben.

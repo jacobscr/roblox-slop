@@ -72,6 +72,20 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
 - Leere ist erlaubt, wenn die Landschaft dort wirkt. Dichte entsteht durch Natur (Bewuchs, Fels, Wasser), nicht durch verstreute Gegenstände.
 - Landefelder und andere Plattformen liegen ganz frei auf ebenem oder gestütztem Grund. Kein Teil verschwindet im Hang, die Rakete steht ganz auf dem Feld.
 
+**Schilder (Jacob, 01.01.2027, 12:27: „Die Schrift soll nicht durchgehen und […] jede Schrift an 'nem Schild einfach zentriert sein, damit sie nicht so schief und komisch aussieht.“)**
+- Schrift und Symbol stehen nur auf der Vorderseite. Von hinten sieht man ein glattes Brett. Nichts scheint durch (kein `AlwaysOnTop`, keine zweite Schriftfläche im Brett).
+- Symbol und Text sind eine Gruppe, waagrecht und senkrecht mittig auf der freien Brettfläche, mit gleichem Rand links und rechts. Die Pfeilspitze zählt nicht zur Fläche.
+- Bretter und Schrift sind waagrecht. Nichts ist abgeschnitten. Je Schildart eine Schriftgröße.
+- Der Pfosten steht hinter oder neben dem Brett, nie davor und nie durch die Schrift.
+- Nachts ist die Schrift so dunkel wie das Brett, sie leuchtet nicht wie ein Bildschirm.
+- Es gibt genau eine Schild-Funktion (`Kit.sign`, im Gelände über `Place.sign`). Keine Schrift daneben von Hand setzen.
+- Prüfung: jedes Schild von vorn, hinten und schräg, bei Tag und bei Nacht.
+
+**Rundum-Prüfung (Jacob, 01.01.2027: „bitte überleg mehr, wenn du was platzierst, wenn du was baust“)**
+- Jedes Modell vor dem Hochladen und vor dem Aufstellen von vorn, hinten, links, rechts, oben, unten, nah, fern, bei Tag und bei Nacht ansehen: `python tools/all_round.py ORDNER [--night] [Namen]`.
+- Fragen dabei: Stimmt es von jeder Seite? Offene Rückseite, fehlende Fläche, Schrift auf der falschen Seite, durchscheinende oder ineinander steckende Teile?
+- Vor dem Setzen: Woher kommt der Spieler, wohin schaut er, was sieht er von hinten?
+
 **Prüfung vor jeder Lieferung:** ein Skript, das für jedes Modell Einsinken, Schweben, Überschneidung, Hangneigung und Standort-Regel misst und eine Liste der Verstöße ausgibt, plus ein Rundgang mit Bildern, auf dem ein frischer Prüfer nur nach Durchdringungen und Unsinn sucht. Ein sichtbarer Verstoß ist ein Ausschlussgrund.
 
 ## Ablauf

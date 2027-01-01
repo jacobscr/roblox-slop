@@ -172,7 +172,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 801** (740 in Gebrauch, 61 ersetzt)
+**Zähler: 802** (740 in Gebrauch, 62 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -706,7 +706,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | signal_tower_metal | 99299674181011 |
 | signal_tower_stone | 79570551585714 |
 | signal_tower_timber | 75918764985383 |
-| signpost_metal | 72370785468099 |
+| signpost_metal | 77724600951024 |
 | signpost_stone | 111001329234493 |
 | sinter_patch_a_grass | 103986260629874 |
 | sinter_patch_a_sinter | 131979951918936 |
@@ -927,3 +927,11 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 
 Geprüft nach dem Hochladen: tree_highland_wood (erste Fassung, ID 120813100932242, am 01.01.2027 ersetzt, weil die Maserung neue Koordinaten brauchte) und hopper_skin
 (21 Knochen, 4.674 Dreiecke): Größe, Dreiecke, Eckfarben, Drehpunkt und Knochen gleich wie das Original.
+
+## Modelle aus dem LihFolk-Paket (privat auf Jacobs Konto, eigener Zähler)
+Erlaubt von Jacob (Karte vom 31.12.2026, 18:19 „Ja, hochladen“, Ordner am 01.01.2027 freigegeben). Dateien und Vorschaubilder nie ins Git. Weg: `open_cloud_invoke` direkt aus dem Ordner.
+**Zähler: 1.** `MeshPart.Color` kommt grau an und muss weiß gesetzt werden.
+
+| Nr. | Modell | Asset-ID | MeshId | Urteil |
+|---|---|---|---|---|
+| 1 | Barrel_01 (Test) | 111608937000459 | 81223718290877 | technisch gut, passt nicht zum Stil (glatte Comic-Farben), nicht aufgestellt |

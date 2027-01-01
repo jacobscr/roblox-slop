@@ -23,49 +23,19 @@ local MOSS = { "glow_moss_a", "glow_moss_b", "glow_moss_c" }
 
 -- Signposts --------------------------------------------------------------------------
 
--- The three plates of the model signpost, top down: middle of the plate in front of it, and which way it points.
+-- The three plates of the model signpost, top down: middle of the free face (without the arrow tip) in front of it, and which way it points.
+-- The post stands behind the plates. They are written on the front only: from behind one sees bare metal.
 local PLATES = {
-	{ at = CFrame.new(-1.45, 8.4, -0.42) * CFrame.Angles(0, math.rad(9), 0), way = -1, size = 1.3 },
-	{ at = CFrame.new(1.15, 6.5, -0.42) * CFrame.Angles(0, math.rad(-16), 0), way = 1, size = 1.2 },
-	{ at = CFrame.new(-0.75, 4.6, -0.42) * CFrame.Angles(0, math.rad(4), math.rad(-8)), way = -1, size = 1.1 },
+	{ at = CFrame.new(-1.48, 8.4, -0.42) * CFrame.Angles(0, math.rad(9), 0), way = -1, face = Vector2.new(3.9, 1.3) },
+	{ at = CFrame.new(1.18, 6.5, -0.42) * CFrame.Angles(0, math.rad(-16), 0), way = 1, face = Vector2.new(3.3, 1.2) },
+	{ at = CFrame.new(-0.88, 4.6, -0.42) * CFrame.Angles(0, math.rad(4), 0), way = -1, face = Vector2.new(2.9, 1.1) },
 }
 export type Goal = { icon: string, name: string, x: number, z: number }
-local BEHIND = 0.5 -- studs from the front of a plate to its back
-
--- Icon and one short word on a plate, printed on both sides.
-local function picture(parent: Instance, name: string, at: CFrame, size: number, goal: Goal)
-	local icons = (require :: any)(ReplicatedStorage.StarPals.Shared.Config.PaintIds).icons
-	local width = 2.7
-	for index, side in { CFrame.identity, CFrame.new(0, 0, BEHIND) * CFrame.Angles(0, math.pi, 0) } do
-		local plate = Kit.carrier(parent, if index == 1 then name else name .. "_Back", at * side, v3(width, size, 0.05))
-		local gui = Instance.new("SurfaceGui")
-		gui.Name = "PictureGui"
-		gui.Face = Enum.NormalId.Front
-		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = 64
-		gui.LightInfluence = 0.9
-		gui.MaxDistance = 70
-		local image = Instance.new("ImageLabel")
-		image.Name = "Picture"
-		image.BackgroundTransparency = 1
-		image.Size = UDim2.fromScale(0.8 * size / width, 0.8)
-		image.Position = UDim2.fromScale(0.02, 0.1)
-		image.Image = icons[goal.icon] or ""
-		image.Parent = gui
-		local label = Instance.new("TextLabel")
-		label.Name = "Title"
-		label.BackgroundTransparency = 1
-		label.Position, label.Size = UDim2.fromScale(0.86 * size / width, 0.18), UDim2.fromScale(0.96 - 0.86 * size / width, 0.64)
-		label.FontFace = Font.fromName("FredokaOne")
-		label.Text, label.TextColor3, label.TextScaled = goal.name, INK, true
-		label.TextXAlignment = Enum.TextXAlignment.Left
-		label.Parent = gui
-		gui.Parent = plate
-	end
-end
+local LETTERS = 0.62 -- studs, the same on all three
 
 -- Every plate takes the goal that lies best in its direction.
 local function pictures(context: Context, model: Instance, at: CFrame, goals: { Goal })
+	local icons = (require :: any)(ReplicatedStorage.StarPals.Shared.Config.PaintIds).icons
 	local left = table.clone(goals)
 	for index, plate in PLATES do
 		local way = (at * plate.at):VectorToWorldSpace(v3(plate.way, 0, 0))
@@ -77,7 +47,8 @@ local function pictures(context: Context, model: Instance, at: CFrame, goals: { 
 			end
 		end
 		if found > 0 and best > 0 then
-			picture(model, "Plate_" .. index, at * plate.at, plate.size, left[found])
+			local goal = left[found]
+			Place.sign(model, "Plate_" .. index, at * plate.at, plate.face, goal.name, INK, { icon = icons[goal.icon], size = LETTERS, room = 0.94 })
 			table.remove(left, found)
 		end
 	end
@@ -201,13 +172,12 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 	counter.model.Name = "Counter"
 	local odds = (post :: any).OddsPrompt :: BasePart
 	odds.Size, odds.CFrame = v3(2, 1.1, 0.05), counter.anchor("screen") * CFrame.new(0, 0, -0.04)
-	for _, item in odds:GetDescendants() do
-		if item:IsA("TextLabel") then
-			item.Text, item.TextColor3 = "ODDS  %", rgb(150, 232, 220)
-		elseif item:IsA("SurfaceGui") then
-			item.LightInfluence, item.Brightness, item.MaxDistance = 0.2, 1.4, 60
-		end
+	local old = odds:FindFirstChildOfClass("SurfaceGui")
+	if old then
+		old:Destroy()
 	end
+	local screen = Kit.sign(odds, "OddsGui", "Symbol", "ODDS  %", rgb(150, 232, 220), { room = 0.8 })
+	screen.LightInfluence, screen.MaxDistance = 0.6, 60 -- a dim screen, not a lamp
 	local plate = Kit.carrier(post, "Name", counter.anchor("name") * CFrame.new(0, 0, -0.03), v3(2.5, 0.62, 0.05))
 	local gui = Kit.sign(plate, "SignGui", "Title", spot.name, INK)
 	gui.MaxDistance = 60

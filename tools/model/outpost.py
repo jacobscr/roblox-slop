@@ -937,11 +937,11 @@ def footbridge():
 
 
 def signpost():
-    """Three blank metal plates clamped to a pipe; the lowest has slipped. Text comes from the game."""
+    """Three blank metal plates clamped to the front of a pipe, all level: the writing (front only, from the game) has to sit straight."""
     rng = random.Random(1)
     parts = [rod((0, 0, -0.8), (0.1, 0, 9.6), 0.2, C["steel"], 8), lathe([(0.27, 9.5), (0.27, 9.75), (0.15, 9.85), (0, 9.85)], C["metal_dark"], 8)]
     put(parts[-1], (0.1, 0, 0))
-    for z, w, h, yaw, roll, way, c in ((8.4, 5.4, 1.5, 9, 0, 1, "metal"), (6.5, 4.8, 1.4, -16, 0, -1, "paint"), (4.6, 4.0, 1.3, 4, 8, 1, "metal")):
+    for z, w, h, yaw, roll, way, c in ((8.4, 5.4, 1.5, 9, 0, 1, "metal"), (6.5, 4.8, 1.4, -16, 0, -1, "paint"), (4.6, 4.2, 1.3, 4, 0, 1, "metal")):
         shape = [(-0.9, -h / 2), (w - 1.6, -h / 2), (w - 0.95, 0), (w - 1.6, h / 2), (-0.9, h / 2)]
         shape = [(x * way, q) for x, q in shape]
         sign = plate(shape, 0.14, tint(C[c], rng, 0.03), 0.03, y=-0.24)
