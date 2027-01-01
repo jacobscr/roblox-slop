@@ -12,6 +12,7 @@ local SightingController = require(script.Parent.Parent.Controllers.SightingCont
 local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
+local HudMenu = require(script.Parent.HudMenu)
 local State = require(script.Parent.Parent.State)
 
 local TUTORIAL_DONE = 6
@@ -107,6 +108,13 @@ function Marker.start()
 			)
 			x = center.X + direction.X * reach
 			y = center.Y + direction.Y * reach
+			-- Not on top of the menu buttons.
+			local from, size = HudMenu.area()
+			from -= gui.AbsolutePosition
+			local room = (SIZE / 2 + 8) * scale
+			if x > from.X - room and x < from.X + size.X + room and y > from.Y - room and y < from.Y + size.Y + room then
+				x = if from.X + size.X / 2 < center.X then from.X + size.X + room else from.X - room
+			end
 			arrow.Rotation = math.deg(math.atan2(direction.Y, direction.X)) - 90 -- the glyph points down
 		end
 		root.Position = UDim2.fromOffset(x, y)

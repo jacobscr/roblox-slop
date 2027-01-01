@@ -2,6 +2,10 @@
 
 Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.1, Gelände der ganzen Bubble Meadow auf der Probefläche).
 
+## Letzte Speicherung
+- **Version 136** (01.01.2027): erstes Viertel ganz, Spieltest 83 von 83 grün direkt davor. Bilder `docs/bilder/viertel-1-1..5.jpg`, `viertel-1.gif`.
+- Code im Repo ist weiter als der Place: Wald, Fälle, Hügel, See (`MeadowWilds`), Fernfassungen und die Zielmarke neben dem Menü sind noch nicht in Studio.
+
 ## Etappe 5.3, erstes Viertel: Dorf (01.01.2027, im Place gespeichert)
 - **Gespeichert:** Version 123 (Dorf spielbar), **Version 131** (echte Tiere, neue Bewohner, Gleiter, leichtere Modelle). Rückweg bleibt Version 100.
   Neuere Stände stehen unten bei „Letzte Speicherung“.

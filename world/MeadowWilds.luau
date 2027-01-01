@@ -1,6 +1,6 @@
 --!strict
 -- The quarters outside the village: forest (canopy village, rope bridges, hollow stump), falls (stone bridge, gauge station,
--- floating islands, hot springs) and hill (the giant fungus, hut, cave mouth, standing stones).
+-- floating islands, hot springs), hill (the giant fungus, hut, cave mouth, standing stones) and lake (lighthouse, boardwalk).
 -- Places: world/places/*.json, written into MeadowPlaces by tools/places.py. Models: tools/model/quarter_*.py.
 
 local Big = require(script.Parent.Big)
@@ -19,8 +19,8 @@ local rgb = Color3.fromRGB
 local Wilds = {}
 
 -- Which quarters stand. Ids of Plan.LANDMARK_SLOTS and toys that are there because of them, for MeadowLife.
-Wilds.QUARTERS = { "forest", "falls", "hill" }
-Wilds.BUILT = { "CanopyVillage", "HollowStump", "PompomTitan", "KingMushroom" }
+Wilds.QUARTERS = { "forest", "falls", "hill", "lake" }
+Wilds.BUILT = { "CanopyVillage", "HollowStump", "PompomTitan", "KingMushroom", "SpireLighthouse" }
 
 -- Lamps of a model: anchor, range, brightness. Few: 23 per site, 12 in sight (TECHNIK.md).
 local LIGHTS: { [string]: { { any } } } = {
@@ -32,6 +32,8 @@ local LIGHTS: { [string]: { { any } } } = {
 	mycel_giant = { { "lamp_hollow", 26, 1 }, { "lamp_deck", 28, 1 } },
 	hill_hut = { { "lamp_door", 22, 0.9 } },
 	spore_gate = { { "lamp", 26, 0.9 } },
+	lighthouse = { { "lamp_gate_left", 26, 1 }, { "lamp_lens", 40, 1.4 } },
+	stilt_house = { { "lamp_porch", 22, 0.9 } },
 }
 -- Seen from far away: never streamed out as long as they have no coarse copy.
 local ALWAYS = { rock_bridge = true, isle_a = true, isle_b = true, isle_c = true }
@@ -90,6 +92,16 @@ local EXTRA: { [string]: (context: Context, folder: Instance, placed: Placed) ->
 		local head = Place.model(context, folder, "spore_collector_head", placed.anchor("head"), { solid = false })
 		for _, part in head.pieces do
 			Lively.move(part, { motion = "swing", axis = "Y", amount = 24, seconds = 9, range = 120 })
+		end
+	end,
+	lighthouse_lens = function(_, _, placed)
+		for _, part in placed.pieces do
+			Lively.move(part, { motion = "spin", axis = "Y", speed = 7, range = 400 })
+		end
+	end,
+	boat = function(_, _, placed)
+		for _, part in placed.pieces do
+			Lively.move(part, { motion = "bob", amount = 0.22, seconds = 5, range = 90 })
 		end
 	end,
 	lift_mast = function(context, folder, placed)
@@ -185,7 +197,10 @@ function Wilds.keep(): { { x: number, z: number, radius: number } }
 		canopy_tree_a = 24, canopy_tree_b = 24, canopy_tree_c = 24, hollow_stump = 17, leaning_giant = 14, mycel_giant = 30, hill_hut = 11,
 		spore_ring = 18, spore_gate = 12, root_gate = 11, observer_hide = 9, gauge_station = 11, rock_bridge = 0, isle_a = 0, isle_b = 0, isle_c = 0,
 		lift_mast = 9, lift_cage = 0, lookout = 7, steam_vent_a = 6, steam_vent_b = 5, mycel_tall_a = 6, mycel_tall_b = 6, mycel_tall_c = 6,
-		rope_bridge = 0, rope_bridge_end = 7, mycel_wall = 0, mycel_cluster_a = 1.5, mycel_cluster_b = 1.5,
+		rope_bridge = 0, rope_bridge_end = 7, lighthouse = 26, lighthouse_lens = 0, sea_arch = 0, sea_stack_a = 8, sea_stack_b = 10, stilt_house = 0,
+		boardwalk_straight = 0, boardwalk_bend = 0, boardwalk_end = 0, bridge_long = 0, bridge_long_pylon = 0, lily_pad_a = 0, lily_pad_b = 0, water_plant = 0, boat = 0,
+		shore_ledge = 0, shore_mud = 0, shore_reeds = 0, shore_pebbles = 0, driftwood_a = 3, driftwood_b = 3, net_rack = 4, dock_gear = 0,
+		 mycel_wall = 0, mycel_cluster_a = 1.5, mycel_cluster_b = 1.5,
 	}
 	local list = {}
 	for _, quarter in Wilds.QUARTERS do

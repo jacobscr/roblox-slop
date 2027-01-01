@@ -86,11 +86,23 @@ local function bindKeys()
 	end)
 end
 
+local buttons: GuiObject? = nil
+
+-- The menu buttons on the screen: upper left corner and size in pixels, for what has to stay clear of them.
+function HudMenu.area(): (Vector2, Vector2)
+	local grid = buttons
+	if grid == nil then
+		return Vector2.zero, Vector2.zero
+	end
+	return grid.AbsolutePosition, grid.AbsoluteSize
+end
+
 function HudMenu.start()
 	local gui = Kit.screen("Menu", Kit.Order.hud)
 	local root = Kit.box(gui, { name = "Menu" })
 	Kit.fit(root)
 	local grid = Kit.box(root, { name = "Buttons" })
+	buttons = grid
 	local layout = Instance.new("UIGridLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
