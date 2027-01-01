@@ -3,10 +3,11 @@
 Zuletzt aktualisiert: 01.01.2027, abends, von Jacobs PC (Etappe 6: Fanggründe im Place, Rest der Platzierung läuft).
 
 ## Letzte Speicherung
-- **Version 306** (01.01.2027, abends, aktuell): 39 Fanggründe, neue Spuren, Pfeil am grauen Knopf dreht sich, Roboterfüße passen sich dem Hang an.
-  Direkt davor auf genau diesem Bau: Spieltest 83 von 83, Einheitstests 338.767 ohne Fehler, GROUNDS, COVER und FEET OK, Platzierung 2596 Modelle mit 1 bekanntem Fund, Roboterfüße -0,37 bis +0,07.
-  Die Fänge in allen 39 Gründen liefen am selben Tag auf dem Bau davor (gleiche Gründe, gleicher Code bis auf Spuren und Pfeil).
-  Nicht geprüft auf diesem Stand: Handy, zwei Spieler, ganze Bahnrunde, Flug, Leistung als Ganzes, alle 166 Wege.
+- **Version 310** (01.01.2027, 17:30, aktuell): 39 Fanggründe, neue Spuren, Pfeil am grauen Knopf dreht sich, hohes Gras legt sich beim Fangen um das Tier, Roboterfüße passen sich dem Hang an.
+  Geprüft: Spieltest 83 von 83 und Platzierung (2596 Modelle, 1 bekannter Fund) auf Version 306, danach kam nur das Gras beim Fangen dazu. Damit: ganzer Fang in allen 39 Gründen 109 von 109,
+  zwei Spieler 20 von 20 (auch gleichzeitige Landung, der zweite fliegt zum nächsten freien Feld, nach 22 s ist das Feld frei), Einheitstests 338.767 ohne Fehler.
+  Nicht geprüft auf diesem Stand: Handy, ganze Bahnrunde, großer Flugtest, Leistung als Ganzes, alle 166 Wege.
+- **Version 306**: wie 310, aber ohne das Gras beim Fangen.
 - **Version 276** (01.01.2027, 14:39): Dorf mit Robotern. Fangbare Tiere laufen nicht mehr frei herum (Schalter, Code bleibt), 11 Bewohner sind Roboter aus 8 Bauarten.
   Direkt davor: Spieltest 83 von 83, Einheitstests 281.949 ohne Fehler, die vier Läufer je gut 2 Minuten verfolgt (Füße -0,51 bis +0,30, durch nichts hindurch), Platzierung 2593 Modelle mit 1 Fund.
   Nicht geprüft auf diesem Stand: Handy, zwei Spieler, ganze Bahnrunde, Leistung, alle 166 Wege.
@@ -30,7 +31,7 @@ Zuletzt aktualisiert: 01.01.2027, abends, von Jacobs PC (Etappe 6: Fanggründe i
 - **Arten:** Alle 10 haben mindestens einen Lebensraum. Hummbo nur in Blossom Fields, Glubbin nur am Bach, Solmellow (legendär) nur an einer Spur im Geröll. Geröll hat drei Flächen, Laub zwei.
 - **Im Playtest gelaufen:** ganzer Fang in jedem der 39 Gründe, Spuren mit Bonus, frischer Grund, Anzeige, grauer Knopf mit Pfeil, Leertaste springt und lockt nicht, Mausklick lockt, Weggehen bricht ab
   (`tools/ground_keys.py`), Buchseiten mit Belohnungsknopf.
-- **Nicht geprüft:** Handy, Gamepad, zwei Spieler im selben Grund, Scannerstufen, Auto-Fang, Knopf „Claim“ im Buch gedrückt, der Rand von River West.
+- **Nicht geprüft:** Handy, Gamepad, Scannerstufen, Auto-Fang, Knopf „Claim“ im Buch gedrückt, der Rand von River West.
 - **Merken (Abweichungen im Code):** häufige Arten in mehr als drei Lebensräumen, Buchbelohnungen sind Startwerte, Fänge anderer Spieler in Gründen sind nicht zu sehen, Aufgaben der Bewohner für einen alten
   Fangplatz zählen in Gründen nicht.
 
