@@ -29,12 +29,12 @@ from hero_drawn import V, back, both, hexa, ink, lay, step, unit, world
 A = np.array
 ID, HEIGHT = "lillop", 2.0
 LEAF, EDGE, BODY, UNDER = (hexa(c) for c in ("357455", "9DB061", "84624F", "B8486A"))  # leaf and body a touch lighter than on the sheet: the light of the game
-DARK = hexa("2E2320")
+DARK, MOSS = hexa("2E2320"), hexa("6A7A48")
 HINGE = V(0, 1.21, -0.52)
 TILT = ink.rot((0, 0, 1), -10) @ ink.rot((1, 0, 0), -25)
 TILT_HERO = ink.rot((0, 0, 1), -17) @ ink.rot((1, 0, 0), -20)
 WIDE, MIDDLE, NOTCH = 1.20, 0.36, 0.23  # radius of the shield, its middle before the hinge, half of the notch in radians
-TOP = HINGE + TILT @ V(0, -0.20, 0.30)  # where the hump meets the shield
+TOP = HINGE + TILT @ V(0, -0.28, 0.30)  # where the hump meets the shield
 EYES = [(V(0.190, 1.135, 1.03), 0.114, unit(V(0.22, 0.24, 1))), (V(0.375, 1.010, 0.95), 0.090, unit(V(0.80, 0.24, 0.75)))]
 TUBE = [V(0, 0.62, -0.68), V(0, 0.645, -1.00), V(0.02, 0.73, -1.33), V(0.04, 0.95, -1.58), V(0.06, 1.25, -1.67)]
 LEGS = {  # hip, knee, ankle, end of the paddle
@@ -73,7 +73,7 @@ def trunk():
     b.ell((0, 0.90, 0.98), (0.40, 0.205, 0.30), k=0.06)  # broad head
     b.ell((0, 0.815, 1.22), (0.295, 0.135, 0.215), k=0.12)  # blunt snout
     b.ell((0.24, 0.80, 1.05), (0.15, 0.13, 0.20), k=0.07, both=True)  # jaw muscle
-    b.cone((0, 0.66, -0.34), 0.34, TOP, 0.17, k=0.14)  # shoulder hump that carries the shield
+    b.cone((0, 0.66, -0.34), 0.30, TOP, 0.14, k=0.10)  # shoulder hump that carries the shield
     for at, r, out in EYES:
         b.ell(at - out * r * 0.45 - V(0, r * 0.2, 0), (r * 1.10,) * 3, k=0.035, both=True)  # cups of the eyes
     b.cone((0.05, 0.755, 1.445), 0.012, (0.20, 0.765, 1.37), 0.012, k=0.03, both=True, cut=True)  # line of the mouth
@@ -82,14 +82,12 @@ def trunk():
 
 def leg_form():
     b = ink.Blob(0.04)
-    for which, (hip, knee, ankle, end) in LEGS.items():
-        b.cone(hip, 0.185, knee, 0.110, k=0.07 if which == "h" else 0.04, both=True)
-        b.ell(knee, (0.118,) * 3, k=0.03, both=True)
-        b.ell(ink.lerp(hip, knee, 0.42) + V(0, 0.012, 0), (0.168, 0.155, 0.168), k=0.05, both=True)  # muscle of the upper arm
-        b.cone(knee, 0.090, ankle, 0.066, k=0.02, both=True)
-        b.ell(ink.lerp(knee, ankle, 0.34), (0.097, 0.12, 0.097), k=0.04, both=True)  # and of the lower one
-        b.ell(ankle, (0.076,) * 3, k=0.02, both=True)
-        b.cone(ankle, 0.062, ink.lerp(ankle, end, 0.35) - V(0, 0.03, 0), 0.050, k=0.02, both=True)
+    for which, (hip, knee, ankle, end) in LEGS.items():  # no ball at the knee: thigh and shin flow into each other
+        b.cone(hip, 0.185, knee, 0.112, k=0.07 if which == "h" else 0.05, both=True)
+        b.ell(ink.lerp(hip, knee, 0.45) + V(0, 0.012, 0), (0.172, 0.150, 0.165), k=0.10, both=True)  # muscle of the thigh
+        b.cone(knee, 0.108, ankle, 0.066, k=0.09, both=True)
+        b.ell(ink.lerp(knee, ankle, 0.30) + V(0.012, 0, 0), (0.100, 0.15, 0.100), k=0.09, both=True)  # and of the shin
+        b.cone(ankle, 0.066, ink.lerp(ankle, end, 0.35) - V(0, 0.03, 0), 0.050, k=0.03, both=True)
     return b
 
 
@@ -132,21 +130,29 @@ def skin_tex(p, n, a):
     c = lay(c, BODY * 0.72, step(-up + 0.16 * soft, 0.10, 0.18) * 0.7)
     c = lay(c, BODY * 0.86, step(fine, 0.30, 0.40) * 0.5)  # few dark flecks of bark
     trunk_ = TRUNK.d(q) < LIMBS.d(q)
-    seam = np.abs(rings(q) - 0.5)
-    plates = trunk_ * step(0.30 - q[:, 2], 0.0, 0.02) * step(q[:, 2], -0.76, -0.72) * step(1.0 - q[:, 1], 0, 0.05)
-    c = lay(c, BODY * 1.35, h.line(seam - 0.10, 0.022) * plates * 0.6)
+    wave = h.noise(p * (1, 0.75, 1), 3.6, 21) * 0.75 + h.noise(p, 9, 22) * 0.25
+    back_ = step(up + 0.35 * (q[:, 1] - 0.6) + 0.25 * wave, 0.05, 0.25)
+    moss = lay(np.tile(MOSS, (len(p), 1)), MOSS * 1.25, step(wave, 0.20, 0.24) * 0.7)
+    c = lay(c, moss, step(wave, 0.045, 0.07) * back_ * step(0.86 - q[:, 2], 0.0, 0.04))  # the leaf has rubbed off: green islands on back and thighs
+    c = lay(c, BODY * 0.66, h.line(wave - 0.055, 0.014) * back_ * step(0.86 - q[:, 2], 0.0, 0.04) * 0.55)
+    c = lay(c, UNDER * 0.95, step(h.noise(p, 9.5, 31), 0.50, 0.53) * back_ * step(0.95 - q[:, 2], 0.0, 0.04) * 0.85)  # a few pink dots
+    seam = np.abs((rings(q) + 0.35 * wave) % 1 - 0.5)
+    low = q[:, 1] - 0.535 - 0.035 * wave - 0.10 * step(q[:, 2], 0.6, 0.9)
+    belly = step(-low, -0.006, 0.006) * trunk_
+    light = lay(np.tile(EDGE * 1.02, (len(p), 1)), EDGE * 0.80, step(-up + 0.15 * wave, 0.70, 0.78) * 0.6)
+    light = lay(light, EDGE * 0.68, (1 - step(seam, 0.04, 0.10)) * step(0.55 - q[:, 2], 0.0, 0.1) * 0.55)
+    c = lay(c, light, belly * step(0.62 - q[:, 2], 0.0, 0.05))
+    c = lay(c, hexa("B98A6C"), step(-low, -0.006, 0.006) * trunk_ * step(q[:, 2], 0.57, 0.62))  # light throat and chin
+    c = lay(c, hexa("CDCB92"), h.line(low, 0.013) * trunk_ * 0.9)
     mouth = np.abs(q[:, 1] - 0.755 - 0.01 * np.cos(q[:, 0] * 9) - 0.10 * np.clip(s_[:, 0] - 0.16, 0, 1))
     c = lay(c, DARK, (1 - step(mouth, 0.007, 0.013)) * step(q[:, 2], 1.16, 1.20) * step(0.27 - s_[:, 0], 0.0, 0.03))
-    belly = step(0.50 - 0.04 * np.cos(q[:, 0] * 9) - q[:, 1], -0.006, 0.006) * trunk_ * (q[:, 2] < 0.62)
-    green = lay(np.tile(EDGE * 0.88, (len(p), 1)), EDGE * 0.64, step(-up + 0.1 * soft, 0.72, 0.8) * 0.7)
-    c = lay(c, green, belly)
-    c = lay(c, DARK, (1 - step(seam, 0.045, 0.075)) * plates * (1 - 0.35 * belly))
-    for hip, knee, ankle, end in LEGS.values():  # shins lighter towards the water, black cuffs beside the knees
-        far = np.linalg.norm(s_ - knee, axis=1)
+    for hip, knee, ankle, end in LEGS.values():  # shins lighter towards the water, uneven dark saddles over the shin
         mine = ~trunk_ & (np.sign(s_[:, 2]) == np.sign(knee[2])) & (s_[:, 0] > 0.42)
-        c = lay(c, BODY * 1.45, step(0.30 - s_[:, 1], 0.0, 0.06) * mine * 0.45)
-        c = lay(c, DARK * 0.9, h.line(far - 0.165, 0.021, 0.35) * mine)
-        c = lay(c, BODY * 1.55, h.line(far - 0.196, 0.008, 0.5) * mine * 0.7)
+        along = (s_ - knee) @ unit(ankle - knee) / np.linalg.norm(ankle - knee)
+        outer = step((s_ - knee) @ unit(V(1, 0.5, 0.35 * np.sign(knee[2]))) + 0.07 * along, -0.06, 0.02)
+        c = lay(c, BODY * 1.40, step(along + 0.14 * wave, 0.42, 0.55) * mine * 0.55)
+        for at, wide in ((0.24, 0.085), (0.60, 0.060)):
+            c = lay(c, BODY * 0.52, h.line(along - at - 0.30 * wave, wide * (0.6 + 0.4 * outer), 0.25) * mine * outer * 0.85)
     for at, r, _ in EYES:  # dark rims around the beads
         c = lay(c, DARK, (1 - step(np.linalg.norm(s_ - at, axis=1), r * 1.16, r * 1.28)) * 0.85)
     return lay(c, BODY * 1.5, step(q[:, 2], 1.22, 1.27) * step(up, 0.1, 0.3) * 0.4)
@@ -177,9 +183,8 @@ def leaf_tex(p, n, a):
     # underside: signal colour at the rim, brown skin in the middle, swollen veins
     b = np.tile(UNDER, (len(p), 1))
     b = lay(b, hexa("D96C86"), step(r, 0.90, 0.92) * 0.7)
-    b = lay(b, hexa("8E3458"), step(wave, 0.10, 0.17) * 0.6)
-    skin = lay(np.tile(BODY * 0.86, (len(p), 1)), BODY * 0.62, step(wave, 0.0, 0.08) * 0.6)
-    b = lay(b, skin, step(0.70 + 0.05 * np.sin(count * 6.283) - r, -0.008, 0.008))
+    b = lay(b, hexa("A03E62"), step(wave, 0.10, 0.17) * 0.5)
+    b = lay(b, hexa("7A4046"), (1 - step(r + 0.05 * wave, 0.10, 0.78)) * 0.9)  # towards the stalk the pink fades into warm brown
     b = lay(b, hexa("6B2A45"), (rib + fork * 0.6) * 0.85)
     return lay(c, b, step(low, 0.45, 0.55))
 
@@ -200,10 +205,11 @@ def oar_tex(p, n, a):
 
 def plate_tex(p, n, a):
     t, u, low, number = a.T
-    c = BODY * (0.90 + 0.08 * number[:, None])
-    c = lay(c, BODY * 1.34, step(0.26 - np.abs(u - 0.5) + 0.03 * np.sin(u * 23), 0.0, 0.03) * 0.6)
-    c = lay(c, BODY * 1.6, step(t, 0.86, 0.90) * 0.55)
-    c = lay(c, BODY * 0.62, (1 - step(t, 0.12, 0.34)) * 0.7)
+    wave = h.noise(p, 4.5, 23)
+    c = np.tile(MOSS * 0.92, (len(p), 1))
+    c = lay(c, MOSS * 1.28, step(0.24 - np.abs(u - 0.5) + 0.10 * wave, 0.0, 0.03) * 0.6)
+    c = lay(c, hexa("B9B97C"), step(t + 0.04 * wave, 0.84, 0.88) * 0.8)
+    c = lay(c, MOSS * 0.58, (1 - step(t, 0.10, 0.36)) * 0.75)
     return lay(c, DARK, low * 0.8)
 
 
@@ -265,25 +271,18 @@ def shield(rig):
             else:
                 f.append((top[x], low[y], low[y + 1])[::way])
                 y += 1
-    stalk = [HINGE + TILT @ V(0, y, z) for y, z in ((-0.36, 0.30), (-0.20, 0.30), (-0.115, 0.30), (-0.065, 0.30))]
-    brown = lambda p, n, a: lay(np.tile(BODY * 0.8, (len(p), 1)), hexa("6B2A45"), step(a[:, 0], 0.6, 0.9))
-    hub = d.loft(rig, "shield", stalk, [0.13, 0.185, 0.24, 0.35], [0.13, 0.185, 0.24, 0.35], brown, n=5, sec=d.ROUND(11), sharp=180, ends=(0.1, 0.1))
+    stalk = [HINGE + TILT @ V(0, y, z) for y, z in ((-0.39, 0.30), (-0.345, 0.30), (-0.23, 0.30), (-0.135, 0.30), (-0.065, 0.30))]
+    brown = lambda p, n, a: lay(lay(np.tile(BODY * 0.8, (len(p), 1)), MOSS * 0.75, 1 - step(a[:, 0], 0.30, 0.55)), hexa("6B2A45"), step(a[:, 0], 0.6, 0.9))
+    hub = d.loft(rig, "shield", stalk, [0.13, 0.150, 0.180, 0.215, 0.35], [0.13, 0.150, 0.180, 0.215, 0.35], brown, n=7, sec=d.ROUND(12), sharp=180, ends=(0.1, 0.1))
     return named("shield", [d.made(rig, "shield", v, f, leaf_tex, a, sharp=55, room=1.25), hub])
 
 
 def eyes(rig):
     one = []
     for (at, r, out), bone in zip(EYES, ("lid_l", "lido_l")):
-        one += d.eyeball(rig, "head", at, r, out, hexa("4A2430"), (44, 44), 64, 14, glint=False, room=2.0)
-        for high, aside, size, color in ((0.42, 0.28, 0.20, (0.90, 0.93, 0.92)), (-0.30, -0.35, 0.09, (0.42, 0.40, 0.45))):  # two wet lights
-            way = unit(world(out) + A((aside, 0, high)))
-            x = unit(np.cross((0, 0, 1), way))
-            y = np.cross(way, x)
-            ring = [world(at) + unit(way + (x * math.cos(i / 7 * math.tau) + y * math.sin(i / 7 * math.tau)) * size) * r * 1.012 for i in range(7)]
-            g = m.part(ring, [tuple(range(7))], color, rig.only(7, head=1), [way] * 7, lit=False)
-            g["room"] = 2
-            one.append(g)
-        one.append(d.lid(rig, bone, at, r, out, 62, 185, BODY * 1.12, BODY * 0.5, bulge=1.06, across=7))
+        one += d.eyeball(rig, "head", at, r, out, hexa("4A2430"), (44, 44), 64, 18, glint=False, room=2.0)
+        one += d.glints(rig, "head", at, r, out, [(0.42, 0.28, 0.20, (0.90, 0.93, 0.92)), (-0.30, -0.35, 0.09, (0.42, 0.40, 0.45))])
+        one.append(d.lid(rig, bone, at, r, out, 62, 185, BODY * 1.12, BODY * 0.5, bulge=1.105, across=9, rows=5))
     return named("eyes", one + [h.mirror(p, rig) for p in one])
 
 
@@ -308,7 +307,7 @@ def fins(rig):
 
 
 def feelers(rig):
-    one = d.loft(rig, "head", [V(0.235, 0.755, 1.24), V(0.335, 0.715, 1.335), V(0.415, 0.735, 1.425)], [0.050, 0.046, 0.042], [0.050, 0.044, 0.040], feeler_tex, n=5, sec=d.ROUND(8), sharp=180, ends=(0.5, 0.7))
+    one = d.loft(rig, "head", [V(0.235, 0.755, 1.24), V(0.335, 0.715, 1.335), V(0.415, 0.735, 1.425)], [0.050, 0.046, 0.042], [0.050, 0.044, 0.040], feeler_tex, n=5, sec=d.ROUND(10), sharp=180, ends=(0.5, 0.9))
     return named("feelers", [one, h.mirror(one, rig)])
 
 
@@ -343,15 +342,22 @@ def tube(rig):
         ts += [(i + 0.42) / 11, (i + 0.58) / 11, (i + 0.95) / 11]
     ts = [t for t in ts if t < 0.93] + [0.93, 0.965, 1.0]
     swell = lambda t, sec: sec * (1.13 - 0.15 * (math.cos(t * math.tau * 11) < -0.5) if t < 0.93 else 1.02)
-    size = {0: 0.10, 0.25: 0.078, 0.5: 0.066, 0.8: 0.066, 0.93: 0.074, 0.965: 0.100, 1: 0.112}
-    return named("tube", [d.loft(rig, share, TUBE, size, size, tube_tex, n=ts, sec=d.ROUND(9), flare=swell, sharp=60, ends=(0.2, -0.7))])
+    size = {0: 0.10, 0.25: 0.078, 0.5: 0.066, 0.8: 0.066, 0.93: 0.070, 0.965: 0.082, 1: 0.088}
+    return named("tube", [d.loft(rig, share, TUBE, size, size, tube_tex, n=ts, sec=d.ROUND(11), flare=swell, sharp=60, ends=(0.2, -0.7))])
 
 
 def build(folder, paint):
     k.reset()
     rig = m.Rig([(n, up, w3(at), why, *limbs) for n, up, at, why, *limbs in BONES])
     body = d.skinned(rig, field, 2800, skin_tex, ((-1.4, -0.05, -1.35), (1.4, 1.35, 1.6)), detail, cell=0.024, soft=0.07, room=lambda q: np.where(q[:, 2] > 0.62, 1.4, 1.0))
-    parts = [*named("body", [body]), *shield(rig), *eyes(rig), *fins(rig), *feelers(rig), *plates(rig), *tube(rig)]
+    scales = plates(rig)
+    for p in (body, *scales):  # the upper half of the hump goes with the shield, so that the neck of the leaf bends instead of breaking
+        q = back(p["v"])
+        up = step(q[:, 1], 0.80, 1.00) * (np.abs(q[:, 0]) < 0.34) * step(0.10 - q[:, 2], 0.0, 0.1) * step(q[:, 2], -0.80, -0.70)
+        p["w"] = p["w"] * (1 - up[:, None])
+        p["w"][:, rig.names.index("shield")] += up
+    holes = [d.spot(rig, "head", [body], V(x, 0.865, 1.8), (0, 0, -1), (1, 0.3 * np.sign(x), 0), 0.020, 0.014, DARK) for x in (0.075, -0.075)]  # nostrils
+    parts = [*named("body", [body]), *named("nostrils", holes), *shield(rig), *eyes(rig), *fins(rig), *feelers(rig), *scales, *tube(rig)]
     d.finish(ID, folder, rig, parts, None, HEIGHT, paint)
 
 
@@ -374,7 +380,7 @@ def poses():
     return {
         "rest": {**stand(goals={"f_l": (0, 0, 0.06), "f_r": (0, 0, -0.05), "h_l": (0, 0, -0.03), "h_r": (0, 0, 0.05)}), "shield": [0, 0, 3], "head": [3, 6, 3]},
         "curious": {**stand((5, 0, 0), (0, 0.05, 0.04)), "shield": [14, 0, 5], "head": [6, 14, 13], "tube_1": [-10, 0, 0], "tube_2": [-16, 0, 8]},
-        "shy": {**stand((0, 0, 0), (0, -0.37, 0), {"f": (-0.20, 0, 0.10), "h": (-0.22, 0, -0.02)}, {"f": (1, 0.0, -0.1), "h": (1, 0.0, 0.1)}), "shield": [-16, 0, 0], "head": [-8, 0, 0], "tube_1": [4, 0, 0], "tube_2": [12, 0, 0]},
+        "shy": {**stand((0, 0, 0), (0, -0.37, 0), {"f": (-0.20, 0, 0.10), "h": (-0.22, 0, -0.02)}, {"f": (1, 0.0, -0.1), "h": (1, 0.0, 0.1)}), "shield": [-26, 0, 7], "head": [-8, 0, 0], "tube_1": [4, 0, 0], "tube_2": [12, 0, 0]},
         "step": {**stand((8, 0, 0), (0, 0.15, 0.15), {"f": (0, 0, -0.16), "h": (0, 0, -0.08)}), "shield": [-6, 0, 0], "head": [-2, 0, 0], "tube_1": [-10, 0, 0], "tube_2": [-16, 0, 0]},
     }, {"drawn": {**stand(goals={"f_l": (0, 0, 0.25), "f_r": (0, 0, -0.25), "h_l": (0, 0, -0.15), "h_r": (0, 0, 0.15)}), "shield": d.turns(TILT_HERO @ TILT.T)}}
 
@@ -383,7 +389,7 @@ def rig_of(folder):
     table, extra = poses()
     blink = {**d.closing(EYES[0][0], EYES[0][2], 118), **d.closing(EYES[1][0], EYES[1][2], 118, ("lido_l", "lido_r"))}
     table["shy"].update({n: [round(x * 0.45, 1) for x in t] for n, t in blink.items()})
-    d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, table, {"shy": {"head": [0, -0.21, 0.30], "shield": [0, -0.05, 0]}}, blink, [f"paddle_{w}_{s}" for w in "fh" for s in "lr"], extra=extra)
+    d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, table, {"shy": {"head": [0, -0.27, 0.30], "shield": [0, -0.12, 0]}}, blink, [f"paddle_{w}_{s}" for w in "fh" for s in "lr"], extra=extra)
 
 
 if __name__ == "__main__":

@@ -104,7 +104,7 @@ def leg_form():
         b.cone(hip, 0.145, knee, 0.105, both=True)
         b.cone(knee, 0.102, ankle, 0.072, k=0.03, both=True)
         b.ell(ink.lerp(knee, ankle, 0.30) + V(0.01, 0, 0), (0.108, 0.13, 0.108), k=0.05, both=True)
-        b.ell(ankle + V(0.01, -0.030, 0.05), (0.105, 0.052, 0.110), k=0.04, both=True)  # palm
+        b.ell(ankle + V(0.01, -0.030, 0.05), (0.108, 0.066, 0.112), k=0.04, both=True)  # palm
     return b
 
 
@@ -124,12 +124,14 @@ def jaw_zone(q, over, behind):
 
 
 def head_field(q):
-    return most(least(TRUNK.d(q), LIMBS.d(q), 0.06), -jaw_zone(q, 0.0, JAW[2] + 0.03), 0.022)
+    return most(least(TRUNK.d(q), LIMBS.d(q), 0.06), -jaw_zone(q, 0.0, JAW[2] + 0.03), 0.036)
 
 
-def jaw_field(q):
-    hollow = 0.035 * np.clip(1 - (q[:, 0] / 0.42) ** 2, 0, 1) * step(q[:, 2], 1.1, 1.25)
-    return most(TRUNK.d(q) + 0.008, jaw_zone(q, -0.020 - hollow, JAW[2] - 0.07), 0.026)
+def surface(at, way, far):
+    """Distance at which a ray from inside the trunk leaves the skin."""
+    line = A(at, float) + np.linspace(0, far, 240)[:, None] * unit(A(way, float))
+    out = np.flatnonzero(TRUNK.d(line) > 0)
+    return far * (out[0] if len(out) else 239) / 239
 
 
 def chain(v):
@@ -173,7 +175,7 @@ def hide(p, q):
     c = lay(c, MARBLE * 1.35, step(wave, 0.27, 0.30) * 0.6)
     c = lay(c, BACK * 1.45, h.line(wave - 0.10, 0.014) * 0.35)
     fleck = h.noise(p * (1, 0.6, 1), 13, 8)
-    return lay(c, BELLY, step(fleck, 0.46, 0.49))
+    return lay(c, BELLY, step(fleck - 0.25 * step(np.abs(q[:, 0]), 0.40, 0.50) * (q[:, 2] < 0.8), 0.50, 0.53))
 
 
 def under(p):
@@ -227,8 +229,7 @@ def jaw_tex(p, n, a):
     c = lay(c, BELLY * 0.80, h.line(((q[:, 2] - 0.10 * (q[:, 0] / 0.4) ** 2) * 8) % 1 - 0.5, 0.05) * step(-n[:, 2], 0.3, 0.6) * 0.4)
     inner = lay(np.tile(MOUTH, (len(p), 1)), MOUTH * 0.68, step(np.abs(q[:, 0]) - 0.17 + 0.25 * np.clip(q[:, 2] - 1.45, 0, 1), 0.0, 0.03) * 0.8)  # the tongue lies lighter in the middle
     inner = lay(inner, MOUTH * 1.3, step(0.09 - np.abs(q[:, 0]), 0, 0.05) * step(1.42 - q[:, 2], 0, 0.05) * 0.5)
-    edge = TRUNK.d(q)
-    return lay(c, inner, step(n[:, 2], 0.55, 0.72) * step(-edge, 0.030, 0.042))
+    return lay(c, inner, step(a[:, 2], 0.45, 0.55))
 
 
 def fin_tex(p, n, a):
@@ -284,26 +285,44 @@ def detail(q):
     eye = np.linalg.norm(s_ - EYE, axis=1) - R
     mouth = np.abs(q[:, 1] - lips(q))
     return np.maximum.reduce([np.full(len(q), 0.06), step(q[:, 2], 0.7, 0.9) * 0.32, (1 - step(mouth, 0.03, 0.09)) * step(q[:, 2], 1.0, 1.08) * 0.62, (1 - step(eye, 0.03, 0.08)) * 0.60,
-                              step(s_[:, 0], 0.44, 0.54) * step(0.9 - q[:, 2], 0, 0.1) * 0.52, step(-q[:, 2], 1.0, 1.6) * 0.45])
+                              step(s_[:, 0], 0.44, 0.54) * step(0.9 - q[:, 2], 0, 0.1) * (0.55 + 0.25 * step(0.26 - q[:, 1], 0, 0.08)), step(-q[:, 2], 1.1, 1.7) * 0.60, step(-q[:, 2], 1.8, 2.2) * 0.92])
+
+
+def jaw(rig):
+    """The lower jaw is a bowl with a clean rim: rays from the middle of the mouth to the skin of the head, so it closes the cut exactly."""
+    mid, n, v, a, f = V(0, JAW[1] - 0.014, 1.13), 28, [], [], []
+    rows = [(0.45, 0, 1), (0.86, 0, 1), (0.97, 0, 1), (1, -3, 0), (1, -16, 0), (1, -36, 0), (1, -62, 0)]
+    for row, (share, down, top) in enumerate(rows):
+        for i in range(n):
+            t = i / n * math.tau
+            x, z = math.sin(t), math.cos(t)
+            inside = float(step(A([-z]), 0.0, 0.35)[0])  # the rear part hides in the throat
+            e = math.radians(down)
+            way = V(x * math.cos(e), math.sin(e), z * math.cos(e))
+            long = min(surface(mid, way, 0.8) + 0.006 - 0.045 * inside, 0.8 - 0.52 * inside)
+            p = mid + way * long * share
+            p[1] += float(lips(p[None])[0]) - JAW[1] - 0.012 - (0.0, 0.0, 0.055, 0.085)[(share < 1) + (share < 0.9) + (share < 0.5)] if down > -10 else 0
+            v.append(p)
+            a.append((row / 6, i / n, top, 0))
+    at = lambda row, i: row * n + i % n
+    for row in range(len(rows) - 1):
+        f += [(at(row, i), at(row + 1, i), at(row + 1, i + 1), at(row, i + 1)) for i in range(n)]
+    v += [mid - V(0, 0.085, 0), mid - V(0, surface(mid, (0, -1, 0), 0.8), 0)]
+    a += [(0, 0, 1, 0), (1, 0, 0, 0)]
+    f += [(len(v) - 2, at(0, i), at(0, i + 1)) for i in range(n)] + [(len(v) - 1, at(6, i + 1), at(6, i)) for i in range(n)]
+    return d.made(rig, "jaw", v, f, jaw_tex, a, sharp=70, room=1.2)
 
 
 def body(rig):
-    one = d.skinned(rig, head_field, 2500, body_tex, ((-1.05, -0.02, -2.5), (1.05, 1.1, 1.85)), detail, cell=0.024, soft=0.07, weigh=weigh, room=lambda q: np.where(q[:, 2] > 0.7, 1.35, 1.0))
-    low = d.skinned(rig, jaw_field, 560, jaw_tex, ((-0.75, 0.15, 0.85), (0.75, 0.7, 1.85)), lambda q: np.maximum(0.1, (1 - step(np.abs(q[:, 1] - lips(q) + 0.02), 0.03, 0.08)) * 0.5), cell=0.022, weigh=lambda v: {"jaw": np.ones(len(v))}, room=1.1)
+    one = d.skinned(rig, head_field, 2380, body_tex, ((-1.05, -0.02, -2.5), (1.05, 1.1, 1.85)), detail, cell=0.024, soft=0.07, weigh=weigh, room=lambda q: np.where(q[:, 2] > 0.7, 1.35, 1.0))
+    low = jaw(rig)
     holes = [d.spot(rig, "head", [one], H + V(x, 0.055, 0.9), (0, 0, -1), (1, 0.25 * np.sign(x), 0), 0.021, 0.015, INK) for x in (0.105, -0.105)]
     return named("body", [one]) + named("jaw", [low]) + named("nostrils", holes)
 
 
 def eyes(rig):
     one = d.eyeball(rig, "head", EYE, R, LOOK, hexa("C98A3C"), (44, 44), 62, 16, glint=False, room=2.0)
-    for high, aside, size, color in ((0.42, 0.26, 0.19, (0.90, 0.93, 0.90)), (-0.30, -0.32, 0.09, (0.45, 0.50, 0.48))):  # two wet lights
-        way = unit(world(LOOK) + A((aside, 0, high)))
-        x = unit(np.cross((0, 0, 1), way))
-        y = np.cross(way, x)
-        ring = [world(EYE) + unit(way + (x * math.cos(i / 7 * math.tau) + y * math.sin(i / 7 * math.tau)) * size) * R * 1.012 for i in range(7)]
-        g = m.part(ring, [tuple(range(7))], color, rig.only(7, head=1), [way] * 7, lit=False)
-        g["room"] = 2
-        one.append(g)
+    one += d.glints(rig, "head", EYE, R, LOOK, [(0.42, 0.26, 0.19, (0.90, 0.93, 0.90)), (-0.30, -0.32, 0.09, (0.45, 0.50, 0.48))])
     one.append(d.lid(rig, "lid_l", EYE, R, LOOK, 62, 182, BACK * 1.10, INK, bulge=1.095, across=9, rows=5))
     return named("eyes", one + [h.mirror(p, rig) for p in one])
 
@@ -320,12 +339,12 @@ def fins(rig):
             hh = high * math.sin(math.pi * (u**1.25 * 0.90 + 0.035)) ** 0.8
             row = []
             for v in np.linspace(0, 1, cols):
-                wave = 1 + 0.075 * math.cos(u * math.tau * 5) * v  # five soft scallops, four rows each
+                wave = 1 + 0.055 * math.cos(u * math.tau * 5) * v  # five soft scallops, five rows each
                 row.append(c + V(0.055 * math.sin(u * 15) * v**2, sign * (r * 0.72 + v * hh * wave), 0) - t * V(0, 0, 1) * 0.24 * -v * hh)
             grid.append(row)
         thick = np.broadcast_to(np.linspace(0.050, 0.016, cols), (rows, cols))
         return d.plate(rig, chain, grid, thick, fin_tex, number=0.0 if sign > 0 else 1.0, sharp=75, room=1.1)
-    return named("fins", [sheet(1, 0.64, 17, 21, 5), sheet(-1, 0.17, 33, 13, 3)])
+    return named("fins", [sheet(1, 0.64, 17, 26, 4), sheet(-1, 0.17, 33, 13, 3)])
 
 
 def gills(rig):
@@ -335,7 +354,7 @@ def gills(rig):
         face = unit(V(0.58, 0.0, 1.0))  # the fern looks forward and a third to the side
         skin.append(d.loft(rig, bone, line, [0.088, 0.064, 0.043, 0.020], [0.082, 0.058, 0.038, 0.016], stem_tex, n=7, sec=d.ROUND(7), sharp=180, ends=(0.1, 0.8)))
         path = ink.spline(line, 101)
-        count = (12, 10, 8)[g]
+        count = (11, 9, 7)[g]
         ends = [(path[-1], unit(path[-1] - path[-6]), 1.35)]
         for i in range(count):
             f = (i + 0.5) / count
@@ -347,17 +366,18 @@ def gills(rig):
                 long = (0.30 * math.sin(math.pi * (0.18 + 0.74 * f)) + 0.04) * (0.86 if name == "low" else 1) * rng.uniform(0.90, 1.10)
                 e = c + unit(w + dd * 0.70) * long + V(0, -0.025, 0.02 * q)
                 bow = ink.lerp(c, e, 0.52) + dd * 0.022
-                skin.append(d.loft(rig, bone, [c, bow, e], {0: 0.022, 0.45: 0.050, 1: 0.012}, {0: 0.018, 0.45: 0.016, 1: 0.007}, leaf_tex, n=(0, 0.45, 1), up=face, sec=[(1, 0), (0, 1), (-1, 0), (0, -1)], number=float(rng.random()), sharp=35, ends=(0.0, 0.8), room=0.8))
-                if (i + (q > 0)) % 2 == 0 and i > 1:
+                skin.append(d.loft(rig, bone, [c, bow, e], {0: 0.022, 0.45: 0.050, 1: 0.012}, {0: 0.020, 0.45: 0.024, 1: 0.009}, leaf_tex, n=(0, 0.45, 1), up=face, sec=[(1, 0), (0, 1), (-1, 0)], number=float(rng.random()), sharp=35, ends=(0.0, 0.8), room=0.8))
+                if (2 * i + (q > 0)) % 3 == 0 and i > 1:
                     ends.append((e, unit(e - bow), 1.0))
         for e, way, big in ends:
-            glow.append(bead(rig, bone, e + way * 0.012, 0.031 * big))
+            glow.append(bead(rig, bone, e + way * 0.012, 0.034 * big))
     return named("gills", skin + [h.mirror(p, rig) for p in skin]), named("glow", glow + [h.mirror(p, rig) for p in glow])
 
 
 def bead(rig, bone, at, r):
-    v = [at + V(0, r, 0), at - V(0, r, 0)] + [at + V(math.cos(t), 0, math.sin(t)) * r for t in (i / 5 * math.tau for i in range(5))]
-    f = [(0, 2 + i, 2 + (i + 1) % 5) for i in range(5)] + [(1, 2 + (i + 1) % 5, 2 + i) for i in range(5)]
+    g = (1 + math.sqrt(5)) / 2  # twenty faces: round enough not to read as a dice
+    v = [at + unit(V(*q)) * r for q in ((-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1))]
+    f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
     return d.made(rig, bone, v, f, color=LIGHT, sharp=180, lit=False)
 
 
@@ -370,7 +390,7 @@ def toes(rig):
             e = a + way * long
             e[1] = 0.036
             one.append(d.loft(rig, f"{NAMES[which][2]}_l", [a, ink.lerp(a, e, 0.5) + V(0, 0.020, 0), e], {0: 0.044, 0.4: 0.034, 0.72: 0.036, 0.9: 0.046, 1: 0.036}, {0: 0.036, 0.4: 0.031, 0.72: 0.030, 0.9: 0.036, 1: 0.026}, toe_tex,
-                              n=(0, 0.4, 0.72, 0.9, 1), sec=d.ROUND(6), sharp=180, ends=(0, 0.8)))
+                              n=(0, 0.4, 0.72, 0.9, 1), sec=d.ROUND(5), sharp=180, ends=(0, 0.8)))
     return named("toes", one + [h.mirror(p, rig) for p in one])
 
 
@@ -411,12 +431,13 @@ def fan(which, share=1.0):
 
 def poses():
     tail = lambda *turns: {f"tail_{i + 1}": list(t) for i, t in enumerate(turns)}
-    return {
-        "rest": {**stand((0, 3, 0), (0, 6, 0), goals={"f_l": (0, 0, 0.07), "f_r": (0, 0, -0.06), "h_l": (0, 0, -0.05), "h_r": (0, 0, 0.06)}), "head": [2, 7, 5], "jaw": [-3, 0, 0], **tail((0, 12, 0), (0, 14, 0), (0, 12, 0), (0, -8, 0))},
+    table = {
+        "rest": {**stand((0, 3, 0), (0, 6, 0), goals={"f_l": (0, 0, 0.07), "f_r": (0, 0, -0.06), "h_l": (0, 0, -0.05), "h_r": (0, 0, 0.06)}), "head": [2, 7, 5], "jaw": [-3, 0, 0], **tail((0, 8, 0), (0, 3, 0), (0, -16, 0), (0, -20, 0))},
         "curious": {**stand((6, 0, 0), (-2, -5, 0)), "head": [6, -6, 15], "jaw": [-14, 0, 0], **tail((-3, -10, 0), (-4, -14, 0), (-5, -14, 0), (-5, 10, 0)), **fan(5)},
         "shy": {**stand((-3, -6, 0), (0, 10, 0), (0, -0.13, -0.04), {"f": (0.05, 0, 0.03), "h": (0.05, 0, 0.03)}), "head": [-4, -8, 0], **tail((0, 20, 0), (0, 26, 0), (0, 30, 0), (0, 32, 0)), **fan(6)},
         "step": {**stand((0, 11, 0), (0, -12, 0), goals={"f_l": (0, 0, -0.15), "f_r": (0, 0, 0.15), "h_l": (0, 0, 0.14), "h_r": (0, 0, -0.14)}), "head": [2, -12, 0], "jaw": [-2, 0, 0], **tail((0, -10, 0), (0, 8, 0), (0, 16, 0), (0, 16, 0)), **fan(6, 0.12)},
-    }, {"drawn": {**stand(goals={"f_l": (0, 0, 0.14), "f_r": (0, 0, -0.14), "h_l": (0, 0, -0.14), "h_r": (0, 0, 0.14)}), "head": [0, -4, 11], "jaw": [-5, 0, 0], **tail((0, -14, 0), (0, -16, 0), (0, -12, 0), (0, -6, 0))}}
+    }
+    return table, {"front": {**table["rest"], "head": [0, 0, 0]}, "drawn": {**stand(goals={"f_l": (0, 0, 0.14), "f_r": (0, 0, -0.14), "h_l": (0, 0, -0.14), "h_r": (0, 0, 0.14)}), "head": [0, -4, 11], "jaw": [-5, 0, 0], **tail((0, -14, 0), (0, -16, 0), (0, -12, 0), (0, -6, 0))}}
 
 
 def rig_of(folder):

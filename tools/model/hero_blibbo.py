@@ -165,7 +165,7 @@ def body_tex(p, n, a):
     skin = lay(skin, hexa("25626C"), (1 - step(free, 0.27, 0.62)) * step(0.98 - y, 0.0, 0.2) * 0.85)  # where it hangs on the chest it is thick and dark
     c = lay(c, skin, step(free, 0.24, 0.27))
     far = np.linalg.norm(both(p) - EYE, axis=1)
-    return lay(c, INK * 1.4, (1 - step(far, R * 1.10, R * 1.16)) * 0.9)  # dark rim of the socket
+    return lay(c, DEEP * 0.72, (1 - step(far, R * 1.10, R * 1.16)) * 0.95)  # shade in the socket; not black, or it looks like a slit when the lids are closed
 
 
 def leg_tex(p, n, a):

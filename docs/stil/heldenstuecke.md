@@ -99,3 +99,8 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Scheue Haltung zerknüllt das Modell (Noctulip): sie braucht eine eigene saubere Form, nicht nur gedrehte Knochen. Einzeln ansehen, in voller Größe.
 - Leuchtpunkte überstrahlen das Gesicht (Noctulip): Augen müssen bei ganzer Figur im Bild noch lesbar sein, Leuchten um sie herum wegnehmen.
 - Kleine Kugeln mit sichtbaren Ecken, und Kugeln, deren Stiel von der Seite verschwindet (wirken schwebend): von nah und von der Seite prüfen.
+- Puppengelenke (Lillop, Blumsy, 01.01.2027): gerade Rohre mit Kugeln und schwarzen Ringen wirken wie Spielzeug. Oberschenkel und Schienbein verjüngen sich, das Knie ist eine weiche Verdickung.
+- Scheu wirkt mürrisch (Blumsy): waagrechte schwere Lider. Lider fallen nach außen ab, der Lichtpunkt bleibt sichtbar, der Blick geht zur Seite.
+- Lidrand als Drahtring neben dem Auge (Blumsy): der Rand liegt auf der Kugel auf und ist dick genug.
+- Schwanz dicker als der Kopf und hinten eingekerbt (Glubbin): im Umriss zwei Köpfe. Der Kopf ist die größte Masse, der Schwanz läuft dünn aus.
+- Stachelige dünne Beine an rundem Bauch (Hummbo): wirkt wie eine Zecke. Weiche Beine mit Polstern, der Kopf klar über den Schultern.

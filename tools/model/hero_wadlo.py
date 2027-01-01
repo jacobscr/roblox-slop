@@ -302,7 +302,8 @@ def bill(rig):
 
 
 def eyes(rig):
-    one = d.eyeball(rig, "head", EYE, R, LOOK, hexa("F0932E"), (31, 31), 66, 16)
+    one = d.eyeball(rig, "head", EYE, R, LOOK, hexa("F0932E"), (31, 31), 66, 20, glint=False)
+    one += d.glints(rig, "head", EYE, R, LOOK, [(0.40, 0.20, 0.15, (0.86, 0.89, 0.86)), (-0.26, -0.22, 0.07, (0.42, 0.42, 0.44))])
     one.append(d.lid(rig, "lid_l", EYE, R, LOOK, 46, 175, BACK * 1.12, CAP * 0.55, bulge=1.095, across=9, rows=5))
     one.append(d.lid(rig, "head", EYE, R, LOOK, -52, -130, BACK * 0.95, CAP * 0.55, rows=1, bulge=1.055, across=8))
     return named("eyes", one + [h.mirror(p, rig) for p in one])

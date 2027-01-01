@@ -22,10 +22,10 @@ import meadow_animals_a as m
 A, unit, hexa, lay, step, noise, line = np.array, m.unit, m.hexa, h.lay, h.step, h.noise, h.line
 TAU = math.tau
 NAMES = {0: "Can Lamp", 1: "Hand Lamp", 2: "Shutter Lamp", 3: "Ring Lamp", 4: "Tri-Arm Lamp", 5: "Heliograph"}
-SCALE = {0: 1.0, 1: 0.86, 2: 0.86, 3: 0.82, 4: 0.84, 5: 0.58}  # as in the template
-GRIP = {0: (0, -1.857, 0.314), 1: (0, -2.32, 0), 2: (0, -2.16, -0.28), 3: (0, -2.84, 0), 4: (0, -2.1, -0.45), 5: (0, -2.835, -0.3)}  # middle of the wrapped or ribbed stretch, in the measures of the template
+SCALE = {0: 1.0, 1: 0.86, 2: 0.86, 3: 0.82, 4: 0.82, 5: 0.58}  # as in the template
+GRIP = {0: (0, -1.857, 0.314), 1: (0, -2.32, 0), 2: (0, -2.16, -0.28), 3: (0, -2.77, 0), 4: (0, -1.96, -0.45), 5: (0, -2.835, -0.3)}  # middle of the wrapped or ribbed stretch, in the measures of the template
 LEAN = {0: -9.0}  # the stick of the can lamp leans: its foot points a little forward
-TIP = {0: (0, 0, 0.8), 1: (0, 0.19, 0.61), 2: (0, 0, 0.76), 3: (0, 0, 0.1), 4: (0, 0, 1.45), 5: (0, 0, 0.78)}
+TIP = {0: (0, 0, 0.8), 1: (0, 0.19, 0.61), 2: (0, 0, 0.76), 3: (0, -0.02, 0), 4: (0, 0, 1.4), 5: (0, 0, 0.78)}
 AXES = A([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)  # template -> Blender
 
 WHITE, DARK, ORANGE, FOIL, MIRROR = hexa("d9d6ca"), hexa("33383e"), hexa("cf6a2c"), hexa("cc9a3e"), hexa("a4c4cf")
@@ -62,6 +62,16 @@ def put(parts, at=(0, 0, 0), rot=(0, 0, 0), size=1.0, matrix=None):
     """Scale, turn (x, then y, then z), shift; the paint keeps the places of the unmoved form."""
     r = turn(rot) if matrix is None else matrix
     return [{**p, "v": p["v"] * size @ r.T + A(at, float), "n": p["n"] @ r.T, "turn": r @ p["turn"], "at": r @ p["at"] * size + A(at, float), "size": p["size"] * size} for p in flat(parts)]
+
+
+def deep(parts, k):
+    """Stretches parts along z; the paint keeps the places of the unstretched form."""
+
+    def spot(p):
+        old, t, at, size = p["spot"], p["turn"], p["at"], p["size"]
+        return lambda q, n, a: old((((q * size) @ t.T + at) * (1, 1, 1 / k) - at) @ t / size, n, a)
+
+    return [{**p, "v": p["v"] * (1, 1, k), "n": p["n"] * (1, 1, 1 / k) / np.linalg.norm(p["n"] * (1, 1, 1 / k), axis=1)[:, None], "spot": spot(p)} for p in flat(parts)]
 
 
 def flat(parts):
@@ -259,9 +269,10 @@ def plate(q, thick, paint, bevel=0.03, pane=None, deep=0.0, back=True):
 
 
 def tube(points, r, paint, sides=7, caps=(True, True), phase=0.5, flat=1.0):
-    """Round wire, hose or bar; `flat` widens a path in the xy plane along z. a = (along, angle 0..1)."""
+    """Round wire, hose or bar; r may be one radius per point; `flat` widens a path in the xy plane along z. a = (along, angle 0..1)."""
     pts = [A(p, float) for p in points]
     n = len(pts)
+    r = np.broadcast_to(r, n)
     v, a, f, t, long = [], [], [], None, 0.0
     for i, p in enumerate(pts):
         w = unit(pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)])
@@ -272,7 +283,7 @@ def tube(points, r, paint, sides=7, caps=(True, True), phase=0.5, flat=1.0):
         long += np.linalg.norm(p - pts[i - 1]) if i else 0
         for j in range(sides):
             g = (j + phase) / sides * TAU
-            v.append((p + (s * math.cos(g) + t * math.sin(g)) * r) * (1, 1, flat))
+            v.append((p + (s * math.cos(g) + t * math.sin(g)) * r[i]) * (1, 1, flat))
             a.append((long, j / sides))
     f = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(n - 1) for j in range(sides)]
     f += [tuple(range(sides))[::-1]] * caps[0] + [tuple(range((n - 1) * sides, n * sides))] * caps[1]
@@ -654,8 +665,8 @@ def clean(seed, deco=()):
     return coat(WHITE, deco, seed=seed, spots=0, grime=0.35, fade=0.3, wear=1.6, chips=0.8)
 
 
-def stem(long, seed=0):
-    """Upright handle that hangs from the origin: socket, collar, orange ring, rubber rings, end. Measures of stem() in beamer.mjs."""
+def stem(long, seed=0, end="plain"):
+    """Upright handle that hangs from the origin: socket, collar, orange ring, rubber rings, end. Measures of stem() in beamer.mjs; every lamp has its own end."""
     n = round((long - 0.62) / 0.14)
 
     def paint(s):
@@ -664,10 +675,17 @@ def stem(long, seed=0):
         s.crest = step(s.r, 0.19, 0.215)
         return np.where((s.d > 0.56)[:, None], rubber(seed + 4)(s), c)
 
-    top = [(0.05, 0), (0.17, 0), (0.21, 0.06), (0.21, 0.3), (0.26, 0.32), (0.26, 0.42), (0.215, 0.44), (0.215, 0.52), (0.14, 0.56), (0.15, 0.61)]
+    wide = {"plug": 0.33, "knob": 0.24}.get(end, 0.26)
+    top = [(0.05, 0), (0.17, 0), (0.21, 0.06), (0.21, 0.3), (wide, 0.32), (wide, 0.42), (0.215, 0.44), (0.215, 0.52), (0.14, 0.56), (0.15, 0.61)]
     rings = [(0.165, 0.49)] + [q for i in range(n) for q in ((0.155, 0.61 + i * 0.14), (0.205, 0.64 + i * 0.14), (0.217, 0.68 + i * 0.14), (0.205, 0.72 + i * 0.14))]
-    foot = [(0.15, 0.61 + n * 0.14), (0.14, long), (0.21, long + 0.04), (0.21, long + 0.16), (0.15, long + 0.22), (0, long + 0.22)]
-    return [lathe(top, paint, 18, "-y", bevel=0.014), lathe(rings + foot[:1], paint, 16, "-y", bevel=0, angle=70), lathe(foot, paint, 18, "-y", bevel=0.012)]
+    foot = [(0.15, 0.61 + n * 0.14), (0.14, long)] + [(q, long + z) for q, z in {
+        "plain": ((0.21, 0.04), (0.21, 0.16), (0.15, 0.22), (0, 0.22)),
+        "loop": ((0.21, 0.04), (0.21, 0.14), (0.12, 0.2), (0.12, 0.26), (0, 0.26)),
+        "knob": ((0.2, 0.03), (0.3, 0.1), (0.32, 0.17), (0.3, 0.24), (0.19, 0.3), (0, 0.3)),
+        "plug": ((0.27, 0.02), (0.27, 0.11), (0.17, 0.13), (0.17, 0.27), (0.12, 0.31), (0, 0.31)),
+    }[end]]
+    extra = [tube([(math.cos(a) * 0.12, -long - 0.36 + math.sin(a) * 0.17, math.cos(a) * 0.12) for a in np.linspace(0, TAU, 13)], 0.04, metal(TIN, seed + 6, rub=0.6), 6, (False, False))] if end == "loop" else []
+    return [lathe(top, paint, 18, "-y", bevel=0.014), lathe(rings + foot[:1], paint, 16, "-y", bevel=0, angle=70), lathe(foot, paint, 18, "-y", bevel=0.012), *extra]
 
 
 def reflector(warm_at, rim):
@@ -710,6 +728,11 @@ def dome(r, z, flat=1.0, sides=22, start=0):
 def swing_x(degrees, spin=np.eye(3)):
     """Degrees for the game: a turn about the x axis of a frame that is itself turned by `spin` (a quarter at a time). Stays on one axis, so that blending is a true turn."""
     return [round(x * degrees / 10, 1) + 0.0 for x in m.angles(m.TURN @ (AXES @ spin @ turn((10, 0, 0)) @ spin.T @ AXES.T) @ m.TURN.T)]
+
+
+def to_game(turned):
+    """Degrees for the game of a turn in the axes of the template."""
+    return [round(float(x), 2) + 0.0 for x in m.angles(m.TURN @ (AXES @ turned @ AXES.T) @ m.TURN.T)]
 
 
 def hand_lamp():
@@ -839,13 +862,13 @@ def shutter_lamp():
         yoke += put(knob, (0.84 * x, 0, 0), (0, 90 * x, 0))
     out += put(yoke, (0, 0, -0.28))
     out.append(tube(smooth([(0, -0.15, -0.95), (0.02, -0.7, -1.14), (0.05, -1.15, -0.95), (0.04, -1.45, -0.62), (0, -1.55, -0.36)], 4), 0.055, sleeve(DARK, 99, ORANGE, 0.06), 7, (False, False)))
-    out += put(stem(1.55, 100), (0, -1.06, -0.28))
+    out += put(stem(1.55, 100, "knob"), (0, -1.06, -0.28))
     return out, [dome(0.23, 0.655, 0.48)], bones, poses
 
 
 # Tier 3: Ring Lamp ---------------------------------------------------------------------------------------------------------------
 
-RING, GAP = 1.12, 32  # radius of the ring; half the opening at the top, in degrees
+RING, GAP = 1.12, 42  # radius of the ring; half the opening at the top, in degrees
 
 
 def arc(r, a0, a1, n):
@@ -854,78 +877,101 @@ def arc(r, a0, a1, n):
 
 def ring_lamp():
     dark, steel = metal(DARK, 3, rub=0.6), clean(5)
-    lamplight = lambda side, c: lay(c, c * (1.25, 1.02, 0.66) + (0.22, 0.14, 0.02), 0.75 * step(side, 0.05, 0.2))  # glow of the band on everything that looks at it
+    lamplight = lambda side, c: lay(c, c * (0.5, 0.42, 0.28) + (0.5, 0.35, 0.14), 0.7 * step(side, 0.05, 0.2))  # glow of the band on everything that looks at it
     out, glow, bones, poses = [], [], [("root", None, GRIP[3], "grip, igniter and ring")], {"rest": {}, "open": {}}
+
+    back = turn((-12, 0, 0))  # the ring leans back a little over the igniter
+    lean = lambda parts: put(put(parts, (0, 1, 0)), (0, -1, 0), matrix=back)
+    middle = tuple(A((0, -1, 0)) + back @ A((0, 1, 0)))
 
     # ring tube with eight copper coils between white caps
     out.append(tube(arc(RING, 90 + GAP, 450 - GAP, 26), 0.15, dark, 8))
     for i in range(8):
-        wire = [q for k in range(4) for q in ((0.165, k * 0.11 - 0.22), (0.222, k * 0.11 - 0.198), (0.222, k * 0.11 - 0.132))] + [(0.165, 0.22)]
-        copper = metal(COPPER * 1.02, 20 + i, rub=0.5, oil=0.35)
+        wire = [q for k in range(3) for q in ((0.165, k * 0.135 - 0.2), (0.225, k * 0.135 - 0.172), (0.225, k * 0.135 - 0.094))] + [(0.165, 0.2)]
+        copper = metal(hexa("9c5f38"), 20 + i, rub=0.5, oil=0.35)  # browner than the warning orange
         white = clean(30 + i)
         parts = [lathe(wire, lambda s, c=copper: lamplight(-s.x, c(s)), 10, "y", bevel=0, angle=50, phase=18)]
-        for d in (-0.255, 0.255):
+        for d in (-0.235, 0.235):
             parts.append(lathe([(0.1, d - 0.042), (0.27, d - 0.042), (0.27, d + 0.042), (0.1, d + 0.042)], lambda s, c=white: lamplight(-s.x, c(s)), 8, "y", bevel=0.018, phase=22.5))
-        out += put(put(parts, (RING, 0, 0)), rot=(0, 0, 90 + 57 + 246 * i / 7))
+        out += put(put(parts, (RING, 0, 0)), rot=(0, 0, 90 + 64.5 + 231 * i / 7))
 
-    # two electrodes stand up out of the ends of the ring
+    out = deep(out, 1.45)
+
+    # the ring ends in two blunt horns, bent up and outwards; between them a dark cup holds the spark
+    horn = lambda s: lay(metal(DARK, 51, rub=0.5)(s), (1.0, 0.84, 0.5), 0.55 * step(s.d, 0.42, 0.62))
     for x in (-1, 1):
-        pole = [lathe([(0, -0.1), (0.29, -0.1), (0.29, 0.06), (0, 0.06)], coat(ORANGE, seed=45 + x, spots=0, chips=0.3), 16, bevel=0.03)]
-        pole.append(lathe([(0.21, 0.04), (0.21, 0.22), (0.17, 0.24), (0, 0.24)], clean(48 + x), 16, bevel=0.02))
-        tip = lambda s: lay(metal(DARK, 51, rub=0.5)(s), (1.0, 0.86, 0.5), 0.85 * step(s.d, 0.36, 0.52))
-        pole.append(lathe([(0.15, 0.2), (0.15, 0.3), (0.05, 0.53), (0, 0.55)], tip, 12, bevel=0.0))
-        a = math.radians(90 - x * (GAP + 1))
-        out += put(put(pole, rot=(0, -90 * x, 0)), (math.cos(a) * RING, math.sin(a) * RING, 0), (0, 0, -x * (GAP + 12)))
+        a = math.radians(90 - x * GAP)
+        root = A((math.cos(a) * RING, math.sin(a) * RING, 0))
+        pole = [lathe([(0, -0.1), (0.29, -0.1), (0.29, 0.05), (0, 0.05)], coat(ORANGE, seed=45 + x, spots=0, chips=0.3), 16, bevel=0.03), lathe([(0.225, 0.03), (0.225, 0.16), (0.19, 0.18), (0, 0.18)], clean(48 + x), 16, bevel=0.02)]
+        out += put(deep(put(pole, rot=(0, -90 * x, 0)), 1.25), tuple(root), (0, 0, -x * (GAP + 4)))
+        spots, here = [], root.copy()
+        for turned, far in ((134, 0.1), (124, 0.1), (108, 0.1), (92, 0.11), (76, 0.11), (62, 0.1), (56, 0.07), (56, 0.04)):
+            way = math.radians(turned)
+            here = here + A((math.cos(way) * x, math.sin(way), 0)) * far
+            spots.append(tuple(here))
+        out.append(tube(spots, [0.17, 0.165, 0.155, 0.14, 0.13, 0.125, 0.11, 0.07], horn, 12))
+        out.append(tube([spots[2], (0.38 * x, 1.14, 0), (0.2 * x, 1.1, 0)], 0.06, dark, 7, (False, False)))
+    nest = (0, 1.33, 0)
+    out.append(lathe([(0.08, -0.28), (0.24, -0.26), (0.28, -0.13), (0.28, -0.08), (0.235, -0.08), (0.15, -0.18)], dark, 16, "y", bevel=0, angle=40, at=nest))
+
+    out = lean(out)
 
     # igniter with its pilot lamp; to one side an insulator with the cable into the ring, to the other the crank of the generator
     shell = [(-0.34, -0.98), (-0.44, -1.34), (-0.28, -1.68), (0.28, -1.68), (0.44, -1.34), (0.34, -0.98)]
     out.append(plate(shell[::-1] if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(shell, shell[1:] + shell[:1])) < 0 else shell, 0.54, clean(55), 0.05))
     out.append(block((0.72, 0.1, 0.6), coat(ORANGE, seed=57, spots=0, chips=0.3), 0.025, (0, -1.54, 0)))
-    out.append(lathe([(0.19, 0.2), (0.19, 0.31), (0.12, 0.33), (0.12, 0.28), (0, 0.28)], dark, 18, bevel=0.018, at=(0, -1.27, 0)))
+    pack = [q for k in range(3) for q in ((0.16, 0.26 + k * 0.1), (0.215, 0.285 + k * 0.1), (0.215, 0.335 + k * 0.1))] + [(0.16, 0.56)]  # coil pack looks forwards, the pilot lamp on its end
+    lamp = [lathe(pack, metal(hexa("9c5f38"), 58, rub=0.5), 14, bevel=0, angle=50)]
+    lamp.append(lathe([(0.1, 0.55), (0.26, 0.55), (0.26, 0.66), (0.19, 0.68), (0.17, 0.62), (0, 0.62)], dark, 16, bevel=0.015))
+    upwards = lambda parts: put(parts, (0, -1.22, 0.02), (-22, 0, 0))
+    out += upwards(lamp)
     stack = [(0.15, 0.34), (0.15, 0.42), *[q for k in range(3) for q in ((0.27 - 0.025 * k, 0.45 + 0.17 * k), (0.27 - 0.025 * k, 0.52 + 0.17 * k), (0.12, 0.57 + 0.17 * k))], (0.12, 0.94), (0.15, 0.95), (0.15, 1.08), (0, 1.08)]
     glaze = lambda s, a=clean(61), b=dark: np.where((s.d > 0.925)[:, None] | (s.d < 0.425)[:, None], b(s), a(s))
     out += put(lathe(stack, glaze, 14, "x", bevel=0.014), (0, -1.34, 0), (0, 0, 8))
-    way = smooth([(1.0, -1.2, 0), (1.22, -1.16, 0), (1.47, -1.0, 0), (1.56, -0.70, 0), (1.44, -0.42, 0), (1.14, -0.33, 0)], 4)
+    way = smooth([(1.0, -1.2, 0), (1.22, -1.16, 0), (1.47, -1.0, -0.02), (1.56, -0.70, -0.07), (1.44, -0.42, -0.12), (1.14, -0.33, -0.14)], 4)
     out.append(tube(way, 0.06, sleeve(ORANGE, 66, DARK, 0.07), 7, (False, False)))
-    axis = A((0, -1.3, -0.46))
-    out.append(lathe([(0, -0.3), (0.25, -0.3), (0.25, 0.3), (0, 0.3)], clean(70), 16, "x", bevel=0.03, at=tuple(axis)))
-    out.append(lathe([(0.23, -0.06), (0.285, -0.06), (0.285, 0.06), (0.23, 0.06)], coat(ORANGE, seed=71, spots=0, chips=0.3), 16, "x", bevel=0.015, at=tuple(axis)))
+    axis = A((0, -1.38, -0.55))
+    out.append(lathe([(0, -0.3), (0.31, -0.3), (0.31, 0.3), (0, 0.3)], clean(70), 16, "x", bevel=0.03, at=tuple(axis)))
+    out.append(lathe([(0.29, -0.06), (0.345, -0.06), (0.345, 0.06), (0.29, 0.06)], coat(ORANGE, seed=71, spots=0, chips=0.3), 16, "x", bevel=0.015, at=tuple(axis)))
     out.append(lathe([(0, 0.28), (0.12, 0.28), (0.12, 0.42), (0, 0.42)], dark, 12, "-x", bevel=0.02, at=tuple(axis)))
     crank = [lathe([(0, 0.4), (0.075, 0.4), (0.075, 0.66), (0, 0.66)], metal(TIN, 72, rub=0.5), 8, "-x", bevel=0.015), block((0.1, 0.56, 0.17), steel, 0.03, (-0.58, -0.19, 0))]
     crank.append(lathe([(0, 0.52), (0.07, 0.52), (0.07, 0.64), (0.115, 0.66), (0.125, 0.82), (0.115, 1.04), (0.07, 1.08), (0, 1.08)], coat(ORANGE, seed=73, spots=0, chips=0.5), 10, "-x", bevel=0.0, at=(0, -0.38, 0)))
-    out += on("crank", put(crank, tuple(axis)))
+    out += on("crank", put(crank, tuple(axis), (50, 0, 0)))
     bones.append(("crank", "root", tuple(axis), "crank of the generator, can be spun round x"))
-    poses["open"]["crank"], poses["rest"]["crank"] = [0, 0, 0], swing_x(100)
-    out += put(stem(1.6, 74), (0, -1.66, 0))
+    poses["open"]["crank"], poses["rest"]["crank"] = [0, 0, 0], swing_x(90)
+    out += put(stem(1.46, 74, "loop"), (0, -1.66, 0))
 
     # light: band inside the ring, two runners that climb it, the spark, the pilot lamp
-    section = [(0.9, -0.1), (0.84, -0.07), (0.84, 0.07), (0.9, 0.1)]
+    section = [(0.9, -0.15), (0.84, -0.11), (0.84, 0.11), (0.9, 0.15)]
     angles = np.radians(np.linspace(90 + GAP + 5, 450 - GAP - 5, 41))
     v = [(math.cos(a) * q, math.sin(a) * q, z) for a in angles for q, z in section]
     f = [(i * 4 + j, i * 4 + 4 + j, i * 4 + 4 + (j + 1) % 4, i * 4 + (j + 1) % 4) for i in range(40) for j in range(4)] + [(0, 1, 2, 3), (163, 162, 161, 160)]
     band = solid(v, f, None, None, angle=50)
     band["c"] = np.broadcast_to(A((1.0, 0.84, 0.50)), band["v"].shape).copy()
-    glow.append(band)
+    glow += lean(band)
     white_hot = lambda p: {**p, "c": np.broadcast_to(A((1.0, 0.97, 0.84)), p["v"].shape).copy()}
     for x, side in ((-1, "left"), (1, "right")):
         bead = tube(arc(0.84, 90 - x * (GAP + 8), 90 - x * (GAP + 34), 8), 0.05, None, 6)
         slim = np.sin(np.clip(bead["a"][:, 0] / bead["a"][:, 0].max(), 0.04, 0.96) * math.pi) ** 0.6  # thick in the middle, pointed at both ends
         far = np.hypot(bead["v"][:, 0], bead["v"][:, 1])
-        bead["v"] = bead["v"] * np.stack([(0.84 + (far - 0.84) * slim) / far] * 2 + [1.5 * slim], axis=1)
-        glow += on(f"run_{side}", white_hot(bead))
-        bones.append((f"run_{side}", "root", (0, 0, 0), "light that climbs the ring to its electrode"))
+        bead["v"] = bead["v"] * np.stack([(0.84 + (far - 0.84) * slim) / far] * 2 + [2.2 * slim], axis=1)
+        glow += on(f"run_{side}", lean(white_hot(bead)))
+        bones.append((f"run_{side}", "root", middle, "light that climbs the ring to its electrode"))
         poses["open"][f"run_{side}"] = [0, 0, 0]
-        poses["rest"][f"run_{side}"] = swing_x(-x * 112, turn((0, -90, 0)))
-    zig = [(-0.24, RING + 0.18, 0), (-0.14, RING + 0.27, 0.03), (-0.07, RING + 0.12, -0.02), (0.05, RING + 0.27, 0.02), (0.11, RING + 0.11, -0.03), (0.24, RING + 0.18, 0)]
-    glow.append(white_hot(tube(zig, 0.034, None, 5)))
-    glow += put(dome(0.1, 0.0, 1.0, 12, -90), (0, RING + 0.19, 0))
-    glow += put(dome(0.115, 0.28, 0.7, 14, 0), (0, -1.27, 0))
+        poses["rest"][f"run_{side}"] = swing_x(-x * 112, back @ turn((0, -90, 0)))
+    glow += lean(put(dome(0.25, 0.0, 1.0, 14, -50), nest))
+    glow += upwards(dome(0.165, 0.615, 0.6, 14, 0))
     return out, glow, bones, poses
 
 
 # Tier 4: Tri-Arm Lamp ------------------------------------------------------------------------------------------------------------
 
-ELBOW, WRIST = (1.5, 0, 0.14), (1.49, 0, 0.9)
+ARMS = (  # shoulder, elbow, wrist, way the dish looks away from the middle: one high and long, one in the middle, one low and short
+    ((-0.10, 0.44, 0.0), (-0.44, 1.22, 0.06), (-0.04, 1.36, 0.56), (0.15, 1.0)),
+    ((-0.44, -0.02, 0.0), (-1.06, -0.34, 0.02), (-0.94, 0.2, 0.42), (-1.0, 0.25)),
+    ((0.36, -0.25, 0.0), (0.70, -0.72, 0.12), (0.92, -0.5, 0.72), (1.0, -0.3)),
+)
+OUTWARDS, AIM = 33.0, (0, 0, 3.4)  # carried: the dishes look away from each other; working: all three look at one point
 
 
 def tri_arm_lamp():
@@ -952,47 +998,64 @@ def tri_arm_lamp():
     front.append({**lathe([(0.33, 0.27), (0.3, 0.35), (0.2, 0.43), (0.1, 0.47), (0, 0.48)], mirror, 24, bevel=0, angle=80), "lit": False})
     out += on("hub", put(front, size=0.88))
 
-    # three arms like those of a desk lamp: base, two bars and a spring, elbow, two bars, lamp
-    elbow, wrist = A(ELBOW), A(WRIST)
-    for i, a in enumerate((90, 210, 330), 1):
-        spin, frame = turn((0, 0, a)), lambda parts: put(parts, rot=(0, 0, a))
-        bar_at = lambda p, q, y, n: bar((float(np.linalg.norm(q - p)), 0.075, 0.1), clean(20 + 10 * i + n), 0.02, tuple((p + q) / 2 + (0, y, 0)), (0, -math.degrees(math.atan2(q[2] - p[2], q[0] - p[0])), 0))
-        shoulder = A((0.5, 0, 0.02))
-        upper = [block((0.28, 0.36, 0.32), dark, 0.05, (0.49, 0, 0.0))] + [bar_at(shoulder, elbow, y, k) for k, y in enumerate((-0.12, 0.12))]
-        turns = [q for k in range(6) for q in ((0.045, k * 0.11 - 0.33), (0.085, k * 0.11 - 0.3), (0.085, k * 0.11 - 0.25))] + [(0.045, 0.33)]
-        upper += put(lathe(turns, metal(COPPER * 1.05, 23 + i, rub=0.5), 7, "x", bevel=0, angle=50), tuple((shoulder + elbow) / 2 + (0.06, 0, 0)), (0, -math.degrees(math.atan2(0.12, 1.0)), 0))
-        upper.append(lathe([(0, -0.2), (0.18, -0.2), (0.18, 0.2), (0, 0.2)], dark, 14, "y", bevel=0.03, at=ELBOW))
-        for y in ("y", "-y"):
-            upper.append(lathe([(0.11, 0.18), (0.11, 0.26), (0, 0.26)], coat(ORANGE, seed=25 + i, spots=0, chips=0.3), 6, y, bevel=0.018, at=ELBOW))
-        lower = [bar_at(elbow, wrist, y, 4 + k) for k, y in enumerate((-0.1, 0.1))]
-        lower.append(tube([elbow, wrist], 0.04, metal(COPPER, 27 + i), 6, (False, False)))
+    # three arms like those of a desk lamp: shoulder, two bars and a spring, elbow, two bars, dish
+    def frame(p, q, h):
+        x = unit(q - p)
+        return np.stack([x, h, np.cross(x, h)], axis=1)
 
+    for i, (shoulder, elbow, wrist, away) in enumerate(ARMS, 1):
+        shoulder, elbow, wrist = A(shoulder, float), A(elbow, float), A(wrist, float)
+        h = unit(np.cross(elbow - shoulder, wrist - elbow))  # axis of the elbow
+        up, low = frame(shoulder, elbow, h), frame(elbow, wrist, h)
+        long, short = np.linalg.norm(elbow - shoulder), np.linalg.norm(wrist - elbow)
+        rail = lambda p, q, f, y, n: put(bar((float(np.linalg.norm(q - p)), 0.075, 0.1), clean(20 + 10 * i + n), 0.02), tuple((p + q) / 2 + f[:, 1] * y), matrix=f)
+        upper = put(block((0.26, 0.36, 0.32), dark, 0.05), tuple(shoulder), matrix=up) + rail(shoulder, elbow, up, -0.12, 0) + rail(shoulder, elbow, up, 0.12, 1)
+        n = round((long - 0.24) / 0.11)
+        turns = [q for k in range(n) for q in ((0.045, k * 0.11), (0.085, k * 0.11 + 0.03), (0.085, k * 0.11 + 0.08))] + [(0.045, n * 0.11)]
+        upper += put(lathe(turns, metal(hexa("9c5f38"), 23 + i, rub=0.5), 7, "x", bevel=0, angle=50), tuple(shoulder + up[:, 0] * 0.11), matrix=up)
+        joint = [lathe([(0, -0.2), (0.17, -0.2), (0.17, 0.2), (0, 0.2)], dark, 14, "y", bevel=0.03)] + [lathe([(0.105, 0.18), (0.105, 0.26), (0, 0.26)], coat(ORANGE, seed=25 + i, spots=0, chips=0.3), 6, y, bevel=0.018) for y in ("y", "-y")]
+        upper += put(joint, tuple(elbow), matrix=up)
+        lower = rail(elbow, wrist, low, -0.1, 4) + rail(elbow, wrist, low, 0.1, 5) + [tube([elbow, wrist], 0.04, metal(hexa("9c5f38"), 27 + i), 6, (False, False))]
+
+        # dish: flat socket, bell, wide flat rim, bowl and bulb
         orange, white = coat(ORANGE, seed=33 + i, spots=0, chips=0.3), clean(36 + i)
-        skin = lambda s, o=orange, w=white: np.where((s.d > 0.33)[:, None], dark(s), np.where(((s.d > 0.03) & (s.d < 0.13))[:, None], o(s), w(s)))
-        lamp = [lathe([(0, -0.36), (0.16, -0.36), (0.24, -0.29), (0.28, 0.02), (0.32, 0.03), (0.32, 0.13), (0.29, 0.14), (0.38, 0.34), (0.43, 0.35), (0.43, 0.46), (0.36, 0.46), (0.34, 0.4)], skin, 16, bevel=0.012)]
-        lamp.append(lathe([(0, -0.44), (0.24, -0.44), (0.24, -0.35), (0, -0.35)], dark, 14, bevel=0.02))
-        lamp.append(lathe([(0, -0.2), (0.1, -0.2), (0.1, 0.2), (0, 0.2)], dark, 10, "y", bevel=0.02, at=(0.02, 0, -0.46)))
-        pose = lambda parts: put(parts, (1.46, 0, 1.17), (0, -30, 0))
-        bulb = dome(0.345, 0.4, 0.4, 16, 0)
-        cable = tube(smooth([(0.62, 0, -0.06), (1.1, 0, -0.14), (1.7, 0, -0.06), (1.86, 0, 0.28), (1.83, 0, 0.58), (1.69, 0, 0.79)], 4), 0.05, sleeve(DARK, 41 + i, ORANGE, 0.05), 6, (False, False))
+        skin = lambda s, o=orange, w=white: np.where(((s.d > 0.195) & (s.d < 0.295))[:, None], o(s), w(s))
+        dish = [lathe([(0, -0.04), (0.26, -0.04), (0.26, 0.08), (0, 0.08)], dark, 14, bevel=0.02)]
+        dish.append(lathe([(0.19, 0.06), (0.23, 0.2), (0.275, 0.2), (0.285, 0.29), (0.26, 0.3), (0.34, 0.45), (0.46, 0.59), (0.58, 0.66)], skin, 18, bevel=0, angle=35))
+        dish.append(lathe([(0.55, 0.65), (0.645, 0.65), (0.645, 0.75), (0.56, 0.75), (0.545, 0.69)], rubber(40 + i, dust=0.1), 18, bevel=0.014))
+        dish.append({**lathe([(0.555, 0.72), (0.4, 0.62), (0.22, 0.48), (0, 0.48)], reflector(0.58, 0.62), 18, bevel=0, angle=70), "lit": False})
+        bulb = dome(0.23, 0.58, 1.0, 16, -25)
+        look = math.sin(math.radians(OUTWARDS)) * unit(A((*away, 0.0))) + math.cos(math.radians(OUTWARDS)) * A((0, 0, 1.0))
+        side = unit(h - (h @ look) * look)
+        stand = np.stack([side, np.cross(look, side), look], axis=1)
+        pose = lambda parts: put(parts, tuple(wrist), matrix=stand)
+
+        bow = unit(elbow - (shoulder + wrist) / 2)  # the cable takes the outer way round the elbow
+        cable = tube(smooth([shoulder + up[:, 0] * 0.06 + bow * 0.1, (shoulder + elbow) / 2 + bow * 0.17, elbow + bow * 0.28, (elbow + wrist) / 2 + bow * 0.25, wrist + bow * 0.16 + look * 0.02], 5), 0.048, sleeve(DARK, 41 + i, ORANGE, 0.05), 6, (False, False))
         full = cable["a"][:, 0].max()
-        early, late = (lambda q, f=full: step(q[:, 0] / f, 0.3, 0.7)), (lambda q, f=full: step(q[:, 0] / f, 0.78, 0.98))
+        early, late = (lambda q, f=full: step(q[:, 0] / f, 0.35, 0.65)), (lambda q, f=full: step(q[:, 0] / f, 0.8, 0.98))
         cable["share"] = {"hub": lambda q, e=early: 1 - e(q), f"arm_{i}": lambda q, e=early, l=late: e(q) - l(q), f"lamp_{i}": late}
-        out += on("hub", frame(upper)) + on(f"arm_{i}", frame(lower)) + on(f"lamp_{i}", frame(pose(lamp))) + frame([cable])
-        glow += on(f"lamp_{i}", frame(pose(bulb)))
-        bones += [(f"arm_{i}", "hub", tuple(spin @ elbow), "forearm, turns in the elbow"), (f"lamp_{i}", f"arm_{i}", tuple(spin @ wrist), "lamp, tips at the end of the arm")]
-        side = spin @ turn((0, 0, 90))  # x of this frame = the axis of the elbow
-        poses["open"] |= {f"arm_{i}": [0, 0, 0], f"lamp_{i}": [0, 0, 0]}
-        poses["rest"] |= {f"arm_{i}": swing_x(16, side), f"lamp_{i}": swing_x(14, side)}
+        out += on("hub", upper) + on(f"arm_{i}", lower) + on(f"lamp_{i}", pose(dish)) + [cable]
+        glow += on(f"lamp_{i}", pose(bulb))
+        bones += [(f"arm_{i}", "hub", tuple(elbow), "forearm, turns in the elbow"), (f"lamp_{i}", f"arm_{i}", tuple(wrist), "dish, tips at the end of the arm")]
+
+        # working: the forearm swings towards the axis of the light, the dish looks at the common point
+        about = lambda w, t: np.eye(3) * math.cos(t) + math.sin(t) * np.cross(np.eye(3), w) + (1 - math.cos(t)) * np.outer(w, w)
+        swing = min((about(h, math.radians(t)) for t in (-8, 8)), key=lambda q: np.hypot(*(elbow + q @ (wrist - elbow))[:2]))
+        goal = unit(A(AIM, float) - (elbow + swing @ (wrist - elbow)))
+        w = np.cross(look, goal)
+        whole = about(unit(w), math.atan2(np.linalg.norm(w), look @ goal))
+        poses["rest"] |= {f"arm_{i}": [0, 0, 0], f"lamp_{i}": [0, 0, 0]}
+        poses["open"] |= {f"arm_{i}": to_game(swing), f"lamp_{i}": to_game(swing.T @ whole)}
 
     # neck, tank, handle: all behind the arms, so that they can pass
     out.append(block((0.38, 0.62, 0.36), clean(51), 0.06, (0, -0.6, -0.46)))
     out.append(block((0.44, 0.11, 0.42), coat(ORANGE, seed=53, spots=0, chips=0.3), 0.025, (0, -0.76, -0.46)))
-    tank = [(0, -0.42), (0.09, -0.4), (0.16, -0.32), (0.18, -0.22), (0.18, 0.2), (0.14, 0.26), (0, 0.26)]
-    banded = lambda s, o=coat(ORANGE, seed=55, spots=0, chips=0.3), w=clean(57): np.where((np.abs(s.d + 0.02) < 0.06)[:, None], o(s), w(s))
-    out.append(lathe(tank, banded, 16, bevel=0.0, at=(0, -0.62, -0.98)))
-    out.append(block((0.18, 0.14, 0.3), dark, 0.03, (0, -0.62, -0.68)))
-    out += put(stem(1.7, 60), (0, -0.86, -0.45))
+    tank = [(0, -0.3), (0.1, -0.28), (0.17, -0.21), (0.19, -0.13), (0.19, 0.16), (0.15, 0.23), (0.08, 0.25), (0.08, 0.33), (0, 0.33)]
+    banded = lambda s, o=coat(ORANGE, seed=55, spots=0, chips=0.3), w=clean(57): np.where((s.d > 0.24)[:, None], dark(s), np.where((np.abs(s.d - 0.02) < 0.06)[:, None], o(s), w(s)))
+    out.append(lathe(tank, banded, 14, "y", bevel=0.0, at=(0, -0.72, -0.92)))  # stands upright behind the neck
+    out.append(block((0.2, 0.14, 0.24), dark, 0.03, (0, -0.72, -0.7)))
+    out += put(stem(1.46, 60, "plug"), (0, -0.86, -0.45))
     return out, glow, bones, poses
 
 
@@ -1217,7 +1280,7 @@ def build(tier, folder, size=1024):
     g = h.whole(seat([{**p, "paint": None} for p in glow], tier, rig))
     data = m.to_json(f"{name}_glow", g, rig, {**info, "triangles": len(g["f"]), "material": "Neon"})
     (folder / f"{name}_glow.json").write_text(json.dumps(data, separators=(",", ":")))
-    row = {"name": name, **info, "glow_triangles": len(g["f"]), "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); open = as modelled",
+    row = {"name": name, **info, "glow_triangles": len(g["f"]), "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
            "bones": [{"name": n, "parent": u, "joint": show(m.TURN @ place(tier, q)), "purpose": why} for n, u, q, why in bones], "poses": poses or {"rest": {}}}
     (folder / f"{name}_rig.json").write_text(json.dumps(row, indent=1))
     print("BUILT", name, "triangles", len(all_["f"]), "+", len(g["f"]), "size", info["size"], "tip", info["tip"])

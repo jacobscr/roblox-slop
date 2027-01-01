@@ -75,7 +75,7 @@ def blind(folder, name="blind"):
     scale = 1500 / np.linalg.norm(v.max(0) - v.min(0))
     sheet = Image.new("L", (1800, 820), 222)
     for i, (yaw, pitch) in enumerate(((0, 6), (90, 4), (42, 12))):
-        mask = outline(own["v_stand"] if i == 0 else v, f, yaw, pitch, scale, 14, middle)
+        mask = outline((own["v_front"] if "v_front" in own else own["v_stand"]) if i == 0 else v, f, yaw, pitch, scale, 14, middle)
         cell = Image.fromarray(np.where(mask, 10, 222).astype(np.uint8)[250:1750, 250:1750])
         sheet.paste(cell.resize((600, 600), 3), (600 * i, 0))
         small = max(8, int(1500 / scale * 14))
@@ -267,6 +267,19 @@ def eyeball(rig, bone, at, r, out, iris, pupil=(30, 30), wide=60, sides=16, glin
     parts = m.eye(rig, bone, world(A(at, float)), r, world(unit(out)), iris, pupil, wide, sides, glint=glint)
     for p in parts:
         p["room"] = room
+    return parts
+
+
+def glints(rig, bone, at, r, out, lights, corners=11):
+    """Wet lights on an eye at +x: lights = [(up, outward, size, color)]."""
+    parts = []
+    for high, aside, size, color in lights:
+        way = unit(world(unit(out)) + A((aside, 0, high)))
+        x = unit(np.cross((0, 0, 1), way))
+        y = np.cross(way, x)
+        ring = [world(A(at, float)) + unit(way + (x * math.cos(i / corners * math.tau) + y * math.sin(i / corners * math.tau)) * size) * r * 1.012 for i in range(corners)]
+        parts.append(m.part(ring, [tuple(range(corners))], color, rig.only(corners, **{bone: 1}), [way] * corners, lit=False))
+        parts[-1]["room"] = 2
     return parts
 
 
