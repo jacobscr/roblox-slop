@@ -47,6 +47,15 @@ local spotRewards: { [string]: number } = {
 	meadow_mushroom = 150,
 	meadow_crown = 200,
 	meadow_grotto = 200,
+	-- One page per habitat of the large grounds. Small: the same species also fill the pages above.
+	meadow_grass = 50,
+	meadow_fields = 50,
+	meadow_forest = 50,
+	meadow_canopy = 50,
+	meadow_lake = 50,
+	meadow_brook = 50,
+	meadow_scree = 100, -- its legendary only comes at a trace
+	meadow_caves = 50,
 	dunes_oasis = 800,
 	dunes_rocks = 800,
 	hollow_garden = 2000,

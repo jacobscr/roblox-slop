@@ -29,6 +29,8 @@ export type AlienDef = {
 	rarity: RarityId,
 	site: string,
 	spots: { string },
+	habitats: { [string]: number }?, -- habitat id -> share of its tier there: 1 = at home, less = a neighbour that visits
+	onlyAt: "trace"?, -- in a habitat only where the cover moves (Services/TraceService); the special places do not care
 	valueFactor: number,
 	night: boolean?,
 	weatherOnly: boolean?,
@@ -43,7 +45,41 @@ export type SpotDef = {
 	pool: { string },
 	hidden: boolean?, -- secret until the player has been there
 	weights: { [string]: number }?, -- alien id -> share of its rarity's base weight; nil = the tier is split evenly
+	kind: "ground"?, -- a habitat: many areas of the site share this one entry (Config/Grounds); nil = a single place
 }
+
+-- One kind of cover that hides aliens, all over a site. Its areas stand in the world, tagged CatchGround.
+export type HabitatDef = {
+	id: string, -- also the id of its SpotDef
+	site: string,
+	name: string,
+	cover: "grass" | "leaves" | "water" | "stone" | "spores", -- what moves there: looks of the traces and of the throw
+	color: Color3,
+}
+
+-- A part of the world where one can lure. Positions are in the space of the world, outlines flat in x and z.
+export type GroundShape = {
+	outline: { Vector2 }?, -- a simple polygon, either direction; nil = round or a box
+	center: Vector2,
+	radius: number?, -- round
+	half: Vector2?, -- box: half sizes along its own axes
+	yaw: number?, -- box: turn in radians, same sense as CFrame.Angles(0, yaw, 0)
+	low: number,
+	high: number, -- the cover lies between these heights
+}
+export type Ground = {
+	id: string,
+	habitat: string,
+	shapes: { GroundShape },
+	low: Vector2, -- box around everything, to find it quickly
+	high: Vector2,
+	area: number,
+}
+-- Where a treat thrown in some direction lands.
+export type GroundAim = { ground: Ground, point: Vector3, inside: boolean, trace: string? }
+
+-- A place where the cover moves. Same for every player of the site.
+export type Trace = { id: string, ground: string, habitat: string, position: Vector3, endsAt: number, left: number }
 
 export type SiteDef = {
 	id: string,
@@ -54,6 +90,7 @@ export type SiteDef = {
 	lighting: string, -- key into Sites.lighting
 	weather: string, -- key into Conditions.weather.byId
 	spots: { string }, -- spot ids in the order of the book; the first is the one for newcomers
+	habitats: { string }?, -- habitat ids (Config/Grounds); nil = only single spots here
 }
 
 export type CaughtAlien = { u: string, a: string, z: SizeId, sh: boolean?, wv: boolean?, t: number }
@@ -204,6 +241,7 @@ export type CatchContext = {
 	luck: number, -- final luck from Luck.total (weather bonus already inside)
 	night: boolean,
 	weather: string?, -- id of the weather active on this planet, or nil
+	trace: boolean?, -- the lure lands where the cover moves
 }
 
 export type LuckSources = {
@@ -213,6 +251,8 @@ export type LuckSources = {
 	buddy: number?,
 	index: number?,
 	hidden: number?, -- hidden catch spot
+	trace: number?, -- thrown where the cover moves
+	fresh: number?, -- first catches in a ground one has not used for a while
 }
 
 export type OddsEntry = { alien: string, rarity: RarityId, chance: number }
