@@ -128,8 +128,8 @@ def main() -> None:
             f"| {sum(seen) / len(seen):.1f} | {parts} | {max(p['answer'] for p in group):.0f} |"
         )
     names = sorted({name for cost in costs for name in cost})
-    average = {n: sum(c[n]["average"] for c in costs) / len(costs) for n in names}
-    worst = {n: max(c[n]["worst"] for c in costs) for n in names}
+    average = {n: sum(c.get(n, {"average": 0})["average"] for c in costs) / len(costs) for n in names}
+    worst = {n: max(c.get(n, {"worst": 0})["worst"] for c in costs) for n in names}
     text += ["", "Skriptzeit je Bild am PC: " + ", ".join(f"{n} {average[n]:.2f} ms (Spitze {worst[n]:.1f})" for n in names)
              + f". **Zusammen {sum(average.values()):.2f} ms** (Grenze 4 ms)."]
     text += ["", f"Beim Messen: {min(p['rate'] for p in points)} bis {max(p['rate'] for p in points)} Bilder/s, {min(p['out'] for p in points)} bis {max(p['out'] for p in points)} Roboter geladen."]
