@@ -1,0 +1,19 @@
+[
+{"model": "rock_bridge", "x": 164, "y": 63.5, "z": -196, "yaw": 178.67, "roll": -2.33},
+{"model": "isle_a", "x": 126, "y": 84, "z": -200, "yaw": 0},
+{"model": "isle_b", "x": 104, "y": 104, "z": -236, "yaw": 0},
+{"model": "isle_c", "x": 205, "y": 118, "z": -206, "yaw": 0},
+{"model": "gauge_station", "x": 227.4, "y": 91.5, "z": -228, "yaw": 180},
+{"model": "gauge_station_wheel", "x": 214.0, "y": 93.2, "z": -223, "yaw": 180},
+{"model": "steam_vent_a", "x": 238, "y": 95.6, "z": -262, "yaw": 150},
+{"model": "steam_vent_b", "x": 229, "y": 95.6, "z": -259, "yaw": 200},
+{"model": "lift_mast", "x": 186, "y": 13.1, "z": -171, "yaw": 180},
+{"model": "lift_cage", "x": 186, "y": 13.9, "z": -164.9, "yaw": 180},
+{"model": "lookout", "x": 157, "y": 88, "z": -242, "yaw": 60},
+{"model": "isle_b", "x": -160, "y": 70, "z": -112, "yaw": 70},
+{"model": "isle_a", "x": -210, "y": 88, "z": -124, "yaw": 200},
+{"model": "isle_b", "x": -262, "y": 104, "z": -98, "yaw": 250, "scale": 1.08},
+{"model": "isle_b", "x": 44, "y": 56, "z": 196, "yaw": 150, "scale": 1.05},
+{"model": "isle_a", "x": 86, "y": 70, "z": 226, "yaw": 310, "scale": 0.9},
+{"model": "isle_a", "x": 176, "y": 44, "z": 14, "yaw": 110, "scale": 0.95}
+]

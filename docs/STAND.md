@@ -2,20 +2,20 @@
 
 Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.1, Gelände der ganzen Bubble Meadow auf der Probefläche).
 
-## Etappe 5.3, erstes Viertel: Dorf (01.01.2027, mitten in der Arbeit unterbrochen, Nutzungsgrenze)
-- **Achtung, nicht speichern:** In Studio (Edit) steht das neue Gelände jetzt am echten Platz (0, 0, 0), der alte Ort ist dort ersetzt. **Nicht gespeichert.**
-  Letzter Stand im Place ist **Version 100** (= Rückweg: Studio ohne Speichern schließen). Die Modelle sind nur Vorschau und wären nach dem Speichern weg,
-  Fangstellen, Spawn, Grenzen für das Spiel, Szenen und Wildtiere fehlen noch. Das Spiel läuft so **nicht**.
-- **Dateien:** `world/pompom_meadow.luau` ist jetzt das neue Gelände (früher `meadow_highland`), der alte Erbauer liegt in Git (Commit c19fd5c).
-  `world/Place.luau` stellt Modelle mit Ankern und Kollision auf, `world/MeadowVillage.luau` das Dorf. `highland.py quarters` baut nur die Gebäude neu.
-- **Steht, nur auf Bildern geprüft:** Riesenbaum, Funkturm, Landeterrasse mit drei Feldern und Rakete, Kiosk, Buchtafel, Markt, zwei Häuser, zwei Brücken,
-  kleine Wasserstufen im Bach mit Steinen. Bild: `docs/bilder/viertel-1-zwischenstand.jpg`.
-- **Nächste Schritte:** 1. Spawn, Fangstellen (`Village.SPOTS` ist nur Daten), `MeadowLife`/`MeadowTown` und die Configs auf die Plätze aus
-  `docs/integration/meadow3.md` Abschnitt 7. 2. Gras rund um die Kamera. 3. Modelle hochladen (Material und DoubleSided mit in `model_ids.json` schreiben).
-  4. Playtest, speichern, 4 Bilder, 1 Aussichtsbild, GIF.
-- **Schwach:** Holzmaserung läuft an den großen Bäumen noch quer (`mesh_code` in `tools/model_preview.py`, Umstellung zeigte keine sichtbare Wirkung),
-  Lampen zu grell gelb, ein Baum steht zu dicht am Spawn, Wegweiser ohne Text, Ostwand des Pilzbergs wie eine Mauer.
-- **Vier Modellierer gestoppt, nicht fertig:** See, Wald, Fälle, Hügel (`tools/model/quarter_*.py`, `world/anchors/forest.json`, `hill.json`). Ungeprüfte Zwischenstände.
+## Etappe 5.3, erstes Viertel: Dorf (01.01.2027, im Place gespeichert)
+- **Gespeichert:** Version 123 (Dorf spielbar), **Version 131** (echte Tiere, neue Bewohner, Gleiter, leichtere Modelle). Rückweg bleibt Version 100.
+  Neuere Stände stehen unten bei „Letzte Speicherung“.
+- **Im Playtest bestanden (Stand 131):** Spieltest Teile 1 bis 7 mit Neubeitritt, 83 von 83: landen, laufen, fangen, verkaufen, kaufen, Wege, Spielstände.
+  Flugtest F1 bis F13 mit dem neuen Gleiter. Einheitstests 281.401, keiner rot.
+- **Was neu ist:** Gelände am echten Platz, Dorf aus eigenen Modellen, 10 echte Tierarten mit Knochen, Bewohner als Tiere und Roboter, Flugschiff, eigener Himmel
+  (Tag, Ereignis, Nacht), Grotte mit Wasserfall, Pilzring, Windrad, Nest, Tram, Ballon, Boote, Splitter, Schilder mit Symbol und Wort, Ufersteine.
+- **Bauen nach einer Änderung:** neue Modelle hochladen (`upload_models.py ORDNER namen`, dann `--stock namen`), `highland.py grow` nur bei Bewuchs,
+  `highland.py quarters`, `sync.py`. Ändert sich das Gelände: erst `highland.py build`, `falls.py lay`, `highland.py lay -`, `backdrop`, `grow`.
+- **Leistung (Studio, PC, vor den letzten Modellen gemessen):** 60 Bilder/s, aber schlimmster Blick 873.000 Dreiecke auf Stufe 3 und 1,16 Millionen auf Stufe 21.
+  Ziel sind 600.000. Nicht erreicht.
+- **Nicht geprüft:** Handy und Geräteansicht, Lebendigkeit nach der Regel, Spielgeräte und Ereignisse auf der neuen Karte, zwei Spieler.
+- **Schwach (Kritik-Runde):** Boden an steilen Hängen unscharf und leer, Wasser in der Grotte kaum als Wasser zu erkennen, Zielmarke liegt über „Bag“,
+  Tiergruppen laufen in einer Reihe, Geländerenden am Nest.
 
 ## Etappe 5.1: Gelände im neuen Stil (01.01.2027, steht auf der Probefläche)
 - **Wo:** ganzer Ort bei (-3000, 0, -3000), noch **nicht** am echten Platz. Grund: Dort hängen Kiosk, Fangstellen und Szenen noch am alten Boden. Der Umzug

@@ -19,6 +19,7 @@ export type Options = {
 	skip: { string }?, -- pieces that stay away, `far` always does
 	only: { string }?,
 	scale: number?,
+	stretch: number?, -- longer along Z only (rope bridges)
 	solid: boolean?, -- false: no boxes
 	near: boolean?, -- true: streams in piece by piece, for small things that stand far from every view
 	lights: { { any } }?, -- { anchor, range, brightness }
@@ -29,7 +30,8 @@ export type Placed = { model: Model, at: CFrame, anchor: (name: string) -> CFram
 
 -- Which meshes belong to which model: the longest model name wins, so `reed_wall_bent_wood` is no piece of `reed_wall`.
 local pieces: { [string]: { string } }? = nil
-local LOOSE = { "wood", "metal", "fabric", "glow", "stone", "leaves", "timber", "rock", "glass", "flesh", "shell", "lining", "sinter", "water" }
+local FAR = 0 -- number of the last model with a coarse copy for the distance (DistanceController)
+local LOOSE = { "wood", "metal", "fabric", "glow", "stone", "leaves", "timber", "rock", "glass", "flesh", "shell", "lining", "sinter", "water", "cap", "stem", "grass" }
 local function piecesOf(name: string): { string }
 	local known = pieces
 	if known == nil then
@@ -69,14 +71,14 @@ local function listed(list: { string }?, piece: string): boolean
 	return list ~= nil and table.find(list, piece) ~= nil
 end
 
-local function frameOf(at: CFrame, one: any, scale: number): CFrame
+local function frameOf(at: CFrame, one: any, scale: number, stretch: number): CFrame
 	local turn = one.turn or { one.tilt or 0, one.yaw or 0, 0 }
-	return at * CFrame.new(v3(one.at[1], one.at[2], one.at[3]) * scale) * CFrame.fromOrientation(math.rad(turn[1]), math.rad(turn[2]), math.rad(turn[3]))
+	return at * CFrame.new(v3(one.at[1], one.at[2], one.at[3] * stretch) * scale) * CFrame.fromOrientation(math.rad(turn[1]), math.rad(turn[2]), math.rad(turn[3]))
 end
 
 function Place.model(context: Context, parent: Instance, name: string, at: CFrame, options: Options?): Placed
 	local wanted: Options = options or {}
-	local scale = wanted.scale or 1
+	local scale, stretch = wanted.scale or 1, wanted.stretch or 1
 	local about = facts[name] or { anchors = {}, colliders = {} }
 	local model = Kit.model(parent, name)
 	model.ModelStreamingMode = if wanted.near then Enum.ModelStreamingMode.Default else Enum.ModelStreamingMode.Atomic
@@ -86,7 +88,11 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 	if #list == 0 then
 		Kit.warn(context, "no model " .. name)
 	end
+	local farAway: { string } = {}
 	for _, piece in list do
+		if (piece == "far" or string.find(piece, "_far$")) and not wanted.only and not listed(wanted.skip, piece) then
+			table.insert(farAway, piece)
+		end
 		if piece == "far" or string.find(piece, "_far$") or listed(wanted.skip, piece) or (wanted.only and not listed(wanted.only, piece)) then
 			continue
 		end
@@ -95,8 +101,13 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 			elseif string.find(piece, "^stone") or string.find(piece, "^rock") then now.stone.color
 			elseif string.find(piece, "^leaves") then now.leaf
 			else nil
-		local part = Models.put(model, `{name}_{piece}`, at, scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
+		local part = Models.put(model, `{name}_{piece}`, at, v3(1, 1, stretch) * scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
 		part.Name = piece
+		if string.find(piece, "^water") then
+			part.Transparency, part.CastShadow = 0.25, false
+		elseif string.find(piece, "^leaves") then
+			part.DoubleSided = true
+		end
 		found[piece] = part
 		if string.find(piece, "^glow") and not wanted.lit then -- glass by day, light by night (AmbientController)
 			part.Material = Enum.Material.SmoothPlastic
@@ -109,8 +120,8 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 			local part = Instance.new("Part")
 			part.Name = if box.walk then "Walk" else "Solid"
 			part.Anchored, part.CanTouch, part.CastShadow, part.Transparency = true, false, false, 1
-			part.Size = v3(box.size[1], box.size[2], box.size[3]) * scale
-			part.CFrame = frameOf(at, box, scale)
+			part.Size = v3(box.size[1], box.size[2], box.size[3] * stretch) * scale
+			part.CFrame = frameOf(at, box, scale, stretch)
 			part.Parent = model
 			if box.walk then
 				CollectionService:AddTag(part, "SP_Ground")
@@ -123,11 +134,25 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 			Kit.warn(context, `{name} has no anchor {id}`)
 			return at
 		end
-		return frameOf(at, one, scale)
+		return frameOf(at, one, scale, stretch)
 	end
 	for _, lamp in wanted.lights or {} do
 		local carrier = Kit.carrier(model, "Lamp", anchor(lamp[1]))
 		Kit.light(carrier, "Light", lamp[2], lamp[3], lamp[4] or WARM)
+	end
+	if #farAway > 0 then
+		FAR += 1
+		model:SetAttribute("FarId", FAR)
+		CollectionService:AddTag(model, "SP_Near")
+		local folder = context.container:FindFirstChild("Far") or Kit.folder(context.container, "Far")
+		local coarse = Kit.model(folder, name)
+		coarse.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		coarse:SetAttribute("FarId", FAR)
+		for _, piece in farAway do
+			local source = Models.original(`{name}_{piece}`) :: MeshPart
+			Models.put(coarse, `{name}_{piece}`, at, scale, { material = source.Material, shadow = false }).LocalTransparencyModifier = 1 -- shown by DistanceController
+		end
+		CollectionService:AddTag(coarse, "SP_Far")
 	end
 	model.WorldPivot = at
 	local biggest: MeshPart? = nil

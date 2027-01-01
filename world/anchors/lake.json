@@ -2,10 +2,10 @@
  "lighthouse": {
   "size": [63.3, 89.4, 60.4],
   "triangles": {
-   "rock": 3691,
+   "rock": 3719,
    "stone": 528,
    "wood": 2414,
-   "metal": 5102,
+   "metal": 5036,
    "fabric": 384,
    "leaves": 378,
    "glass": 72,
@@ -665,7 +665,7 @@
   "note": "Origin on the lake bed, water line 2.5 above it. Top 22.5 = 20 over the water."
  },
  "stilt_house": {
-  "size": [19.0, 18.6, 13.6],
+  "size": [19.0, 21.4, 13.6],
   "triangles": {
    "wood": 2818,
    "fabric": 1594,
@@ -781,10 +781,10 @@
     "walk": true
    }
   ],
-  "note": "Origin in the middle of the floor top, level with the boardwalk (y -24.4); the porch edge (front) touches the boardwalk. Piles end 6.2 below."
+  "note": "Origin in the middle of the floor top, level with the boardwalk (y -24.4); the porch edge (front) touches the boardwalk. Piles end 9 below."
  },
  "boardwalk_straight": {
-  "size": [9.3, 9.1, 12.5],
+  "size": [9.3, 11.9, 12.5],
   "triangles": {
    "wood": 358,
    "fabric": 318
@@ -815,7 +815,7 @@
   "note": "12 long, origin in the middle of the deck top. Rope and posts stand on one side only."
  },
  "boardwalk_bend": {
-  "size": [8.8, 14.3, 9.1],
+  "size": [8.8, 17.0, 9.1],
   "triangles": {
    "wood": 292,
    "fabric": 102,
@@ -865,7 +865,7 @@
   "note": "Turns by 30 degrees on a radius of 14; the chord from end_1 to end_2 is 7.25 long and runs along the depth axis."
  },
  "boardwalk_end": {
-  "size": [13.1, 14.5, 10.3],
+  "size": [13.1, 17.3, 10.3],
   "triangles": {
    "wood": 480,
    "fabric": 108,

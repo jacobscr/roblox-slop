@@ -338,3 +338,12 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
 - Bis Selten ist Halten etwa gleich schnell wie Loslassen. Dort lohnt Loslassen nur wegen des Perfekt-Bonus (jetzt 15 %).
 - Hilfe nach zwei Fluchten in Folge: `fleeStreakGrace` jetzt +0,1 s statt +0,2 s. Mit 0,2 hätte Durchhalten bei Legendär schon mit Beamer 0 zu 84 %
   geklappt. Mit 0,1 sind es 4, 9, 23, 44 % bei Beamer 0 bis 3, bei Episch 100 %. Gilt immer nur für den nächsten Fang.
+
+## 14. Neue Welt (Stand 01.01.2027)
+- **Modelle:** Blender (`tools/model/*.py`) → `tools/upload_models.py` → `world/model_ids.json` → `ServerStorage.StarPalsModels` → `world/Place.luau`. Ein Modell besteht aus
+  einem Mesh je Werkstoff (Endung `wood`, `metal`, `glow`, ...). Kollision sind unsichtbare Kästen aus `world/anchors/*.json`, nie das Mesh selbst.
+- **Fernfassung:** Endung `_far`. `Place.model` stellt sie in den Ordner `Far`, `DistanceController` schaltet zwischen nah und fern um (Marken `SP_Near`, `SP_Far`).
+- **Orte der Viertel:** `world/places/*.json` → `python tools/places.py` → `world/MeadowPlaces.luau` → `world/MeadowWilds.luau` (Wald, Fälle, Hügel, Brücken). Dorf: `MeadowVillage`.
+- **Nur auf dem Client:** Gras um die Kamera (`GroundCoverController`), ferne Kleinpflanzen aus (`DistanceController`), Tiere mit Knochen (`Util/Beasts`, `BeastMotion`),
+  Roboter (`Util/BotModel`), Fahrzeuge und Splitter (`Util/Stock`, Vorlagen in `StarPals.Assets.Moving`).
+- **Laufwinkel** der Figuren: 50 Grad. Holz bekommt eine eigene Maserung als Textur.

@@ -21,6 +21,9 @@ local Life = {}
 -- What stands by now. Everything with `needs` waits for its landmark or toy and is not built before: add the id here as soon
 -- as the thing is there (ids of Plan.LANDMARK_SLOTS and of the toys in Plan).
 local BUILT: { [string]: boolean } = { GreatDreamTree = true }
+for _, id in Wilds.BUILT do
+	BUILT[id] = true
+end
 
 local function isReady(needs: string?): boolean
 	return needs == nil or BUILT[needs] == true

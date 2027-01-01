@@ -50,24 +50,24 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Zweck | ID |
 |---|---|
 | Boden Wiese, Bubble Meadow | 116261716213627 |
-| Himmel Bubble Meadow Tag, Back | 73147558793550 |
-| Himmel Bubble Meadow Tag, Down | 138922677385272 |
-| Himmel Bubble Meadow Tag, Front | 110124520506572 |
-| Himmel Bubble Meadow Tag, Left | 113803364811807 |
-| Himmel Bubble Meadow Tag, Right | 106757545616421 |
-| Himmel Bubble Meadow Tag, Up | 71023782252983 |
-| Himmel Bubble Meadow Blasenregen, Back | 97985514843144 |
-| Himmel Bubble Meadow Blasenregen, Down | 126298456966437 |
-| Himmel Bubble Meadow Blasenregen, Front | 77227246797181 |
-| Himmel Bubble Meadow Blasenregen, Left | 93967177066857 |
-| Himmel Bubble Meadow Blasenregen, Right | 131715244949390 |
-| Himmel Bubble Meadow Blasenregen, Up | 134018433720229 |
-| Himmel Bubble Meadow Nacht, Back | 136295436330173 |
-| Himmel Bubble Meadow Nacht, Down | 113186792118810 |
-| Himmel Bubble Meadow Nacht, Front | 122567308912477 |
-| Himmel Bubble Meadow Nacht, Left | 70947073478990 |
-| Himmel Bubble Meadow Nacht, Right | 119336259225140 |
-| Himmel Bubble Meadow Nacht, Up | 124186879150416 |
+| (ersetzt) Himmel Bubble Meadow Tag, Back | 73147558793550 |
+| (ersetzt) Himmel Bubble Meadow Tag, Down | 138922677385272 |
+| (ersetzt) Himmel Bubble Meadow Tag, Front | 110124520506572 |
+| (ersetzt) Himmel Bubble Meadow Tag, Left | 113803364811807 |
+| (ersetzt) Himmel Bubble Meadow Tag, Right | 106757545616421 |
+| (ersetzt) Himmel Bubble Meadow Tag, Up | 71023782252983 |
+| (ersetzt) Himmel Bubble Meadow Blasenregen, Back | 97985514843144 |
+| (ersetzt) Himmel Bubble Meadow Blasenregen, Down | 126298456966437 |
+| (ersetzt) Himmel Bubble Meadow Blasenregen, Front | 77227246797181 |
+| (ersetzt) Himmel Bubble Meadow Blasenregen, Left | 93967177066857 |
+| (ersetzt) Himmel Bubble Meadow Blasenregen, Right | 131715244949390 |
+| (ersetzt) Himmel Bubble Meadow Blasenregen, Up | 134018433720229 |
+| (ersetzt) Himmel Bubble Meadow Nacht, Back | 136295436330173 |
+| (ersetzt) Himmel Bubble Meadow Nacht, Down | 113186792118810 |
+| (ersetzt) Himmel Bubble Meadow Nacht, Front | 122567308912477 |
+| (ersetzt) Himmel Bubble Meadow Nacht, Left | 70947073478990 |
+| (ersetzt) Himmel Bubble Meadow Nacht, Right | 119336259225140 |
+| (ersetzt) Himmel Bubble Meadow Nacht, Up | 124186879150416 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -78,10 +78,28 @@ Gemalt mit `tools/paint/icons.py`, privat hochgeladen mit `python tools/upload_p
 Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel der drei anderen Orte, Menüsymbole, Bodenbilder). Im Spiel über
 `Config/PaintIds.icons`, gezeigt von `UI/Kit`.
 
-**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **39 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
+**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **57 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
 
 | Zweck | ID |
 |---|---|
+| Neuer Himmel Bubble Meadow Tag, Front | 104314378967123 |
+| Neuer Himmel Bubble Meadow Tag, Left | 93967021454822 |
+| Neuer Himmel Bubble Meadow Tag, Back | 96205984689550 |
+| Neuer Himmel Bubble Meadow Tag, Right | 135660598092890 |
+| Neuer Himmel Bubble Meadow Tag, Up | 72564941838362 |
+| Neuer Himmel Bubble Meadow Tag, Down | 102951801689222 |
+| Neuer Himmel Bubble Meadow Blasenregen, Front | 121291752366550 |
+| Neuer Himmel Bubble Meadow Blasenregen, Left | 92167466322678 |
+| Neuer Himmel Bubble Meadow Blasenregen, Back | 125706737919395 |
+| Neuer Himmel Bubble Meadow Blasenregen, Right | 100223907447652 |
+| Neuer Himmel Bubble Meadow Blasenregen, Up | 101139939323997 |
+| Neuer Himmel Bubble Meadow Blasenregen, Down | 105216413842098 |
+| Neuer Himmel Bubble Meadow Nacht, Front | 132146435648781 |
+| Neuer Himmel Bubble Meadow Nacht, Left | 133570258305292 |
+| Neuer Himmel Bubble Meadow Nacht, Back | 77589543530454 |
+| Neuer Himmel Bubble Meadow Nacht, Right | 73273025987817 |
+| Neuer Himmel Bubble Meadow Nacht, Up | 84549540635613 |
+| Neuer Himmel Bubble Meadow Nacht, Down | 118851920966937 |
 | Wasserfasern für Wasserfälle (`tools/paint/water_streaks.py`) | 73779657128343 |
 | Symbol Polarlicht | 89033693275195 |
 | Symbol Beamer | 128669521249613 |
@@ -129,7 +147,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 190** (175 in Gebrauch, 15 ersetzt)
+**Zähler: 268** (253 in Gebrauch, 15 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -161,6 +179,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | crate_frame_fabric | 121708610353347 |
 | crate_frame_metal | 112681271252849 |
 | crate_frame_wood | 96703335359345 |
+| crown_nest_lining | 77186230577798 |
+| crown_nest_shell | 140207891801386 |
+| crown_nest_timber | 92882115559184 |
 | drystone_wall_leaves | 123885869613288 |
 | drystone_wall_stone | 128482668191609 |
 | elder_tree_fabric | 87974934153709 |
@@ -190,14 +211,50 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | giant_glow | 130117683410635 |
 | giant_leaves | 86622291662971 |
 | giant_stalk | 123281906559084 |
+| glider_glass | 103904994423683 |
+| glider_glow | 122200402823875 |
+| glider_legs_metal | 107262473721953 |
+| glider_metal | 110411236565752 |
+| glow_moss_a_glow | 124569273965309 |
+| glow_moss_a_leaves | 136833454105078 |
+| glow_moss_b_glow | 112582810381880 |
+| glow_moss_b_leaves | 112021575952726 |
+| glow_moss_c_glow | 105921687612852 |
+| glow_moss_c_leaves | 85560157421243 |
 | glow_reed_glow | 76279877075487 |
 | glow_reed_leaves | 74881428975998 |
 | glubbin_glow_skin | 78044749158523 |
 | glubbin_skin | 82184084635358 |
+| golden_capsule_glass | 80616237267986 |
+| golden_capsule_glow | 85999637610740 |
+| golden_capsule_metal | 108236219106385 |
 | grass_meadow_leaves | 114239185002780 |
 | grass_sedge_leaves | 82995635268298 |
 | grass_tall_leaves | 118616921626321 |
 | grass_tussock_leaves | 83560810220728 |
+| grotto_basin_sinter | 101542607129715 |
+| grotto_basin_water | 100004676885872 |
+| grotto_column_sinter | 86266465340379 |
+| grotto_flow_sinter | 140037356341790 |
+| grotto_flow_water | 129864453749994 |
+| grotto_hang_a_sinter | 93094232008354 |
+| grotto_hang_b_sinter | 83676847648519 |
+| grotto_moss_glow | 128965504314686 |
+| grotto_moss_leaves | 109297185995226 |
+| grotto_shrooms_a_glow | 79808962693641 |
+| grotto_shrooms_a_leaves | 128967259391151 |
+| grotto_shrooms_b_glow | 125524247448331 |
+| grotto_shrooms_b_leaves | 126271347291257 |
+| grotto_skylight_glow | 127337036652985 |
+| grotto_skylight_leaves | 73889227484859 |
+| grotto_skylight_rock | 112101711180686 |
+| grotto_stand_a_sinter | 106026604242732 |
+| grotto_stand_b_sinter | 74215950323300 |
+| grotto_threads_glow | 109554724086169 |
+| grotto_threads_leaves | 108388728847079 |
+| grotto_wall_a_rock | 90318900721737 |
+| grotto_wall_b_rock | 113372953940562 |
+| grotto_wall_c_rock | 85181515537654 |
 | ground_creeper_leaves | 137539296010572 |
 | ground_moss_leaves | 93299334585736 |
 | ground_rosette_leaves | 105959629894281 |
@@ -241,6 +298,12 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | outcrop_b | 99746110744073 |
 | pearlo_glow_skin | 80150147777895 |
 | pearlo_skin | 83326886212714 |
+| pinwheel_tower_fabric | 92782013297847 |
+| pinwheel_tower_glow | 101246329703697 |
+| pinwheel_tower_metal | 134621632690066 |
+| pinwheel_tower_rotor_fabric | 122595394664003 |
+| pinwheel_tower_rotor_metal | 112193731187177 |
+| pinwheel_tower_stone | 130778127175705 |
 | pip_bot_glow_head | 113169929339826 |
 | pip_bot_metal | 116033126931737 |
 | pip_bot_metal_head | 140618863723739 |
@@ -252,7 +315,21 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | power_pole_metal | 135410707227691 |
 | power_pole_stone | 118169785985419 |
 | power_pole_wood | 103647462125787 |
+| reed_boat_fabric | 138651628102804 |
+| reed_boat_glow | 110567947300349 |
+| reed_boat_metal | 131395610708337 |
+| reed_boat_wood | 138691946501937 |
 | reeds_leaves | 128876561450653 |
+| ring_fallen_flesh | 79383174167541 |
+| ring_fallen_glow | 126098022732513 |
+| ring_funnel_flesh | 114440806390012 |
+| ring_funnel_glow | 126332871382582 |
+| ring_inkcap_flesh | 80378435521927 |
+| ring_inkcap_glow | 82093297709934 |
+| ring_parasol_flesh | 87436260712479 |
+| ring_parasol_glow | 125874813676009 |
+| ring_young_flesh | 112193674618098 |
+| ring_young_glow | 120028025079490 |
 | rocket_fabric | 75262846135835 |
 | rocket_glow | 73302108950935 |
 | rocket_metal | 112262578755281 |
@@ -261,6 +338,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | rubble_cluster | 80047049046467 |
 | sample_rack_glow | 108415163525244 |
 | sample_rack_metal | 71435096068980 |
+| service_bot_fabric | 82473795766841 |
+| service_bot_glow | 74075196928820 |
+| service_bot_metal | 121246412503062 |
 | shelter_fabric | 109860630344231 |
 | shelter_glow | 94447000393022 |
 | shelter_metal | 81845734473256 |
@@ -277,6 +357,22 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | solar_panel_metal | 88481585357120 |
 | solmellow_glow_skin | 82097395423398 |
 | solmellow_skin | 86523370833143 |
+| star_shard_glow | 102568341198248 |
+| star_shard_stone | 130425511604111 |
+| survey_balloon_fabric | 120184581679667 |
+| survey_balloon_glow | 135635542141173 |
+| survey_balloon_metal | 76317675780220 |
+| survey_balloon_wood | 110773798298625 |
+| track_cart_fabric | 78013341379354 |
+| track_cart_glow | 124968102283067 |
+| track_cart_leaves | 123263028244640 |
+| track_cart_metal | 134293852162131 |
+| tram_car_fabric | 100141743121870 |
+| tram_car_glow | 75334289594726 |
+| tram_car_metal | 71681277056551 |
+| tram_engine_fabric | 110886628698552 |
+| tram_engine_glow | 113235332505070 |
+| tram_engine_metal | 124076617510745 |
 | tree_highland_leaves | 126682851022390 |
 | tree_highland_olive_leaves | 133898115040553 |
 | tree_highland_olive_wood | 136177967348584 |

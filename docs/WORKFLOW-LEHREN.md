@@ -95,3 +95,13 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Ferne Berge als Höhenfeld sehen aus wie Stoffbahnen.** Als Dichtegitter mit Gesteinsschichten und harten Kanten bauen.
 - **Wasser in einem Kasten füllt auch die Wand darunter.** Jedem Becken eine größte Tiefe geben.
 - **Hilfsskripte gehören in den Arbeitsordner der Sitzung**, nicht neben das Repo. Aufräumen mit `rm ../…` stoppt die Schutzsperre den ganzen Befehl.
+
+## 01.01.2027, erstes Viertel
+- **Eingebaute Materialien ignorieren die Bildlage (UV) eines Modells.** Holz braucht deshalb eine eigene Maserung als Textur, sonst läuft sie quer.
+- **Hochgeladene Modelle mit Knochen kommen ohne Knochen-Objekte an.** Der eigene Code legt sie an (`tools/beasts.py stock`).
+- **Vorschau-Modelle überleben das Speichern nicht.** Erst anschauen, dann hochladen, dann speichern.
+- **Modelle mit wiederholter Form nicht pro Stelle neu hochladen**, dieselbe ID mehrmals aufstellen.
+- **Eine Luau-Zeile darf nicht mit „(“ beginnen**, sie wird sonst an die Zeile davor gehängt.
+- **Ein abgebrochenes Bauskript lässt eine Kopie von `StarPalsWorld` liegen.** Vor dem Speichern nachsehen.
+- **Lange Tests in eine Datei schreiben, nicht nur zählen.** Sonst fehlt der Name des Fehlers.
+- **Die Grafikstufe lässt sich nicht per Skript setzen.** Für Messungen gibt es das Attribut `TestDetail`.

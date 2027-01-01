@@ -17,6 +17,7 @@ local Growth = require(script.Parent.Growth)
 local Field = require(script.Parent.Field)
 local Place = require(script.Parent.Place)
 local Village = require(script.Parent.MeadowVillage)
+local Wilds = require(script.Parent.MeadowWilds)
 local Life = require(script.Parent.MeadowLife)
 local Town = require(script.Parent.MeadowTown)
 local Stir = require(script.Parent.MeadowStir)
@@ -228,8 +229,11 @@ end
 -- Rock in the air ----------------------------------------------------------------
 
 local solids: { Landforms.Solid } = {}
+local MODELLED = { RainbowArch = true, BubbleIsle_1 = true, BubbleIsle_2 = true, BubbleIsle_3 = true, SporeIsle_1 = true, SporeIsle_2 = true, SporeIsle_3 = true, PetalIsle_1 = true, PetalIsle_2 = true, PearlIsle = true }
 for _, solid in Plan.SOLIDS do
-	if solid.kind == "arch" then
+	if MODELLED[(solid :: any).id] then
+		continue -- a mesh, see MeadowWilds
+	elseif solid.kind == "arch" then
 		table.insert(solids, { kind = "arch", from = solid.from, to = solid.to, rise = solid.rise, thick = solid.radius * 1.15 })
 	else
 		table.insert(solids, { kind = "island", x = solid.x, z = solid.z, top = solid.top, rx = solid.rx, rz = solid.rz, depth = solid.depth * 1.25 })
@@ -313,6 +317,8 @@ function Site.growth(context: any): { [string]: number }
 	Life.reserve({ circles = clear } :: any)
 	Town.reserve(clear)
 	table.move(Village.keep(), 1, #Village.keep(), #clear + 1, clear)
+	local wild = Wilds.keep()
+	table.move(wild, 1, #wild, #clear + 1, clear)
 	local function add(list: any, at: Vector3, radius: number)
 		table.insert(list, { x = at.X, z = at.Z, radius = radius })
 	end
@@ -514,7 +520,7 @@ local MOVING = {
 }
 
 function Site.quarters(context: any, options: any)
-	for _, name in { "BL-03", "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
+	for _, name in { "BL-03", "Far", "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
 		local old = context.container:FindFirstChild(name)
 		if old then
 			old:Destroy()
@@ -565,6 +571,7 @@ function Site.quarters(context: any, options: any)
 	end
 	local folder = Kit.folder(context.container, "Quarters")
 	Village.build(context, folder, options)
+	Wilds.build(context, folder)
 	local at = Kit.at((Kit.ground(context, Village.SPAWN.x, Village.SPAWN.z)), Village.SPAWN.yaw)
 	local spawnPart = Instance.new("SpawnLocation")
 	spawnPart.Name = "Spawn"

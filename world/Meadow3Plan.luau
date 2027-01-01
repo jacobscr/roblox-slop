@@ -83,6 +83,7 @@ Plan.SHAPES = {
 	-- Mushroom Hill: the mountain is one path that winds up. Beside it the terrace of the fairy ring.
 	{ kind = "plateau", x = -220, z = -18, rx = 84, rz = 84, edge = 24, top = 8 },
 	Plan.SPIRAL,
+	{ kind = "plateau", x = -220, z = -18, rx = 26, rz = 26, edge = 5, top = 96 }, -- the foot of the giant fungus
 	{ kind = "spire", x = -174, z = -76, radius = 17, top = 53, flank = 11 },
 	{ kind = "ridge", points = { v3(-290, 30, 118), v3(-250, 26, 112), v3(-206, 20, 116) }, width = 14, flank = 30 },
 
