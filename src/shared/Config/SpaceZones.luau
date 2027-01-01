@@ -90,7 +90,7 @@ local zoneList: { SpaceZone } = {
 		radius = 800,
 		inner = 480,
 		minRocket = 0,
-		color = rgb(255, 170, 205),
+		color = rgb(111, 168, 140),
 		greeting = "Home is right below you.",
 	},
 	{
@@ -100,27 +100,27 @@ local zoneList: { SpaceZone } = {
 		radius = 380,
 		inner = 130,
 		minRocket = 0,
-		color = rgb(255, 206, 120),
+		color = rgb(255, 184, 102),
 		greeting = "Everybody stops here for cocoa.",
 	},
 	{
 		id = "space_nebula",
-		name = "Cotton Nebula",
+		name = "Rust Nebula",
 		center = V(-900, 300, -2600),
 		radius = 480,
 		inner = 0,
 		minRocket = 1,
-		color = rgb(255, 150, 214),
+		color = rgb(181, 88, 63),
 		greeting = "Soft clouds. Fly right through!",
 	},
 	{
 		id = "space_asteroids",
-		name = "Pebble Garden",
+		name = "Boulder Drift",
 		center = V(-2300, -200, 50),
 		radius = 450,
 		inner = 0,
 		minRocket = 1,
-		color = rgb(222, 178, 130),
+		color = rgb(165, 138, 102),
 		greeting = "The rocks are bouncy. Go on, bump one!",
 	},
 	{
@@ -130,7 +130,7 @@ local zoneList: { SpaceZone } = {
 		radius = 480,
 		inner = 0,
 		minRocket = 2,
-		color = rgb(255, 176, 96),
+		color = rgb(191, 228, 242),
 		greeting = "Warm sparks from a thousand comets.",
 	},
 	{
@@ -140,7 +140,7 @@ local zoneList: { SpaceZone } = {
 		radius = 800,
 		inner = 480,
 		minRocket = 2,
-		color = rgb(178, 140, 255),
+		color = rgb(122, 107, 214),
 		greeting = "Hear the crystals ring?",
 	},
 	{
@@ -151,7 +151,7 @@ local zoneList: { SpaceZone } = {
 		inner = 70,
 		minRocket = 2,
 		hidden = true,
-		color = rgb(226, 226, 206),
+		color = rgb(201, 198, 180),
 		greeting = "Shh. It thinks nobody can see it.",
 	},
 	{
@@ -161,7 +161,7 @@ local zoneList: { SpaceZone } = {
 		radius = 550,
 		inner = 0,
 		minRocket = 3,
-		color = rgb(120, 240, 170),
+		color = rgb(79, 211, 154),
 		greeting = "Curtains of light, as tall as worlds.",
 	},
 	{
@@ -171,7 +171,7 @@ local zoneList: { SpaceZone } = {
 		radius = 650,
 		inner = 0,
 		minRocket = 3,
-		color = rgb(112, 92, 170),
+		color = rgb(51, 64, 122),
 		greeting = "So quiet. Something old lives here.",
 	},
 }
@@ -184,7 +184,7 @@ local OPEN: SpaceZone = {
 	radius = RADIUS,
 	inner = 0,
 	minRocket = 0,
-	color = rgb(150, 150, 210),
+	color = rgb(135, 147, 184),
 	greeting = "Stars in every direction.",
 }
 
@@ -686,7 +686,7 @@ local races: { RingRace } = {
 	},
 	{
 		id = "race_pebble_slalom",
-		name = "Pebble Slalom",
+		name = "Boulder Slalom",
 		zone = "space_asteroids",
 		minRocket = 1,
 		rings = 10,
@@ -881,9 +881,9 @@ local photos = {
 	list = {
 		{ id = "photo_home", name = "Hello, Pompom!", position = V(-1560, 260, -1300), minRocket = 0 },
 		{ id = "photo_lanterns", name = "Lantern Night", position = V(-1100, 260, -860), minRocket = 0 },
-		{ id = "photo_cotton", name = "Pink All Around", position = V(-900, 520, -2600), minRocket = 1 },
-		{ id = "photo_pebbles", name = "Rock Family", position = V(-2300, 120, 50), minRocket = 1 },
-		{ id = "photo_glimmer", name = "Violet Morning", position = V(1500, 420, 1200), minRocket = 2 },
+		{ id = "photo_cotton", name = "Inside the Cloud", position = V(-900, 520, -2600), minRocket = 1 },
+		{ id = "photo_pebbles", name = "Among the Boulders", position = V(-2300, 120, 50), minRocket = 1 },
+		{ id = "photo_glimmer", name = "Dark Side Morning", position = V(1500, 420, 1200), minRocket = 2 },
 		{ id = "photo_veil", name = "Behind the Curtain", position = V(2500, 900, -1700), minRocket = 3 },
 	},
 }

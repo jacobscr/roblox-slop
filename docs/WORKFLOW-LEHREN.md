@@ -113,3 +113,9 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Leichtere Kulissen vor dem Hochladen im echten Licht ansehen:** Die Berge mit 2.600 statt 7.000 Dreiecken sahen in Blender gleich aus, in Roblox eckig. Alte Fassung zurückgeholt,
   die alten IDs standen noch in der Git-Geschichte.
 - **Spart am meisten:** erst Fernfassungen der großen Bauten, dann kleine Dinge in der Ferne ausblenden. Zusammen 873.000 auf 596.000 Dreiecke.
+- **Ein Skriptfehler macht Messungen schön:** Die Wildtiere fielen ganz aus, dadurch sahen die Dreiecke gut aus. Jetzt meldet jeder Testlauf eigene Skriptfehler als FAIL.
+  Nach jeder Zahl, die plötzlich besser ist, zuerst die Konsole lesen.
+- **Ein Rettungsweg versteckt Fehler:** Der Flugtest war 13 von 13, obwohl jede Landung erst durch die Notrettung nach 28 s endete. Zeiten mitprüfen, nicht nur das Ergebnis.
+- **Roblox zeichnet Gelände bis zu 5 Studs außerhalb der festen Fläche.** Wandverkleidungen brauchen dahinter Luft (`grow` in den Höhlen).
+- **Glas neben einer Lampe leuchtet wie Lava.** Harz und Bernstein als glatten Kunststoff mit dunkler Farbe bauen.
+- **Der Himmel, `SunRays` und Materialersatz gelten für den ganzen Place**, auch im All. Nach jeder Änderung dort auch den Weltraum ansehen.

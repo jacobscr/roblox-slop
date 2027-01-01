@@ -128,7 +128,7 @@ end
 for index = 1, 16 do
 	local angle = index / 16 * math.pi * 2
 	local x, z = math.cos(angle), math.sin(angle)
-	local far = 262 / math.max(math.abs(x), math.abs(z))
+	local far = math.min(262 / math.max(math.abs(x), math.abs(z)), 330) -- the corners are cut
 	walk("edge_" .. index, { at(Vector3.new(x * far, 0, z * far)), O + Vector3.new(x * (far + 110), 0, z * (far + 110)) }, true)
 end
 template:Destroy()
