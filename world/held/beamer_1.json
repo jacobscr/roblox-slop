@@ -1,0 +1,74 @@
+{
+ "name": "Hand Lamp",
+ "tier": 1,
+ "triangles": 5194,
+ "size": [
+  2.391,
+  3.939,
+  1.897
+ ],
+ "axes": "Roblox: up +Y, front -Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "tip": [
+  0.0,
+  2.159,
+  -0.525
+ ],
+ "glow_triangles": 494,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "handle, battery and fork"
+  },
+  {
+   "name": "head",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.995,
+    0.0
+   ],
+   "purpose": "the lamp tips in the fork"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "head": [
+    -17.0,
+    0.0,
+    0.0
+   ]
+  },
+  "open": {
+   "head": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scale": 0.68
+}

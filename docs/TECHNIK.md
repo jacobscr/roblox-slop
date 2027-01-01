@@ -363,6 +363,8 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
   gerechnet nur in `Logic/GroundMap`, auf Server und Client gleich.
 - **`Catch.Begin(spotId, look?)`:** Für Fanggründe `("ground", { x, z })`. Der Lebensraum beim Namen wird abgelehnt (`invalid`). Antwort zusätzlich `spot, ground?, point?, trace?, fresh`.
   Neuer Fehler `noGround`. **`Trace.State({ site, list })`** S→C bei jeder Änderung und beim Beitritt.
+- **`shape` in der Antwort von `Catch.Begin`:** Kennung der Art, nur für den schwarzen Umriss, der aus der Deckung schaut (`AlienPresenter`). Was es wirklich ist, sagt erst `Catch.Finish`. Wer das Netzwerk mitliest, kennt die Art also vorher, ändern kann er daran nichts.
+- **Werkzeug in der Hand:** `HeldGearController` zeigt jedem Client die Lampe aller Spieler, der Server schreibt nur `BeamerLevel`. Modelle liegen in `StarPals.Assets.Held` (`tools/held.py stock`), Griffe und Haltungen in `Config/Held`, geschrieben von `tools/held.py config` aus `world/held/*.json`, nie von Hand. Fehlt ein Modell, zeigt er die nächstniedrigere Stufe. Stand 01.01.2027: im Laufen noch nicht geprüft.
 - **`CatchService.addRule`** kennt zusätzlich `source` (`hidden`, `trace`, `fresh`: unter welchem Namen das Glück angezeigt wird) und `lure` (Faktor auf die Wartezeit). `luck`, `allow` und `lure` bekommen am Ende
   `place` (`GroundPlace?`). `begun` liefert `place` als drittes Argument, `CaughtInfo` als Feld.
 - **Dienst `GroundService`:** Spuren und Frischer Grund. **Client:** `GroundController` (Ziel, Pfeil, Glück), `TraceController` (Partikel), `UI/GroundPanel`.
