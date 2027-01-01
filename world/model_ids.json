@@ -1605,6 +1605,39 @@
   ],
   "uri": "rbxassetid://113915461520020&version=1"
  },
+ "far_arch": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   3.475,
+   -77.145,
+   -2.81
+  ],
+  "uri": "rbxassetid://111757704452636&version=1"
+ },
+ "far_mesa": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.575,
+   -90.535,
+   7.195
+  ],
+  "uri": "rbxassetid://96253328500170&version=1"
+ },
+ "far_needles": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -24.055,
+   -88.795,
+   -4.33
+  ],
+  "uri": "rbxassetid://109755375736546&version=1"
+ },
  "far_range_a": {
   "color": "ffffff",
   "double": false,

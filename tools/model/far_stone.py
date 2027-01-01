@@ -31,13 +31,13 @@ def clip(poly, point, normal):
     return out
 
 
-def cracks(rng, wide, deep, size, grain=0.0):
-    """Cells of a cracked plan. grain: the cracks prefer one direction, as in real slate."""
+def cracks(rng, wide, deep, size, loose=0.36):
+    """Cells of a cracked plan. loose: how unequal they are."""
     spots = []
     nx, nz = int(wide * 2 / size) + 2, int(deep * 2 / size) + 2
     for i in range(-2, nx + 2):  # two rows more: a cell at the border would be a giant
         for j in range(-2, nz + 2):
-            spots.append(((i + 0.5 * (j % 2) + rng.uniform(-0.36, 0.36)) * size - wide - size / 2, (j + rng.uniform(-0.36, 0.36)) * size - deep - size / 2))
+            spots.append(((i + 0.5 * (j % 2) + rng.uniform(-loose, loose)) * size - wide - size / 2, (j + rng.uniform(-loose, loose)) * size - deep - size / 2))
     spots = np.array(spots)
     cells = []
     for n, s in enumerate(spots):
@@ -124,7 +124,7 @@ class Stone:
 def mesa(folder):
     s = Stone(41)
     wide, deep, tall = 122, 66, 148
-    for spot, poly in cracks(s.rng, wide, deep, 25):
+    for spot, poly in cracks(s.rng, wide, deep, 22, 0.55):
         x, z = spot
         turn = math.atan2(z / deep, x / wide)
         edge = 1 + 0.1 * math.sin(turn * 3 + 1) + 0.07 * math.sin(turn * 7)
@@ -132,11 +132,11 @@ def mesa(folder):
         if out > 1.02:
             continue
         broken = smooth(20, 118, x + 0.4 * z)  # one end has come down in steps
-        top = tall * (1 - 0.68 * broken) + s.rng.uniform(-5, 5)
+        top = tall * (1 - 0.68 * broken) * (1 - 0.14 * out ** 2) + 9 * math.sin(x / 23) + s.rng.uniform(-5, 5)
         if out > 0.8:
-            top *= s.rng.choice([1, 0.95, 0.72, 0.42], p=[0.42, 0.2, 0.22, 0.16])
+            top *= s.rng.choice([1, 0.84, 0.6, 0.34, 0.2], p=[0.3, 0.2, 0.2, 0.17, 0.13])
         top = max(18, top)
-        s.column(poly, 0 if out > 0.55 else max(0, top - 50), top, taper=0.07, grow=0.14 if out > 0.8 else 0)
+        s.column(poly, 0 if out > 0.55 else max(0, top - 50), top, lean=(-0.13 * x / wide, -0.1 * z / deep), taper=0.06, grow=0.32 if out > 0.8 else 0, rough=0.1, gap=0.0, sharp=0.25)
     for spot, poly in cracks(s.rng, 34, 22, 21):  # a smaller crown on top, off the middle
         if math.hypot(spot[0] / 34, spot[1] / 22) < 1:
             s.column(poly + np.array([-52, -6]), tall - 12, tall + s.rng.uniform(14, 34), taper=0.1)
@@ -146,7 +146,7 @@ def mesa(folder):
 def arch(folder):
     s = Stone(7)
     span = lambda x: 78 * math.sqrt(max(0, 1 - ((x - 12) / 47) ** 2)) + 12  # the opening, not in the middle
-    for spot, poly in cracks(s.rng, 128, 30, 23):
+    for spot, poly in cracks(s.rng, 128, 30, 20, 0.5):
         x, z = spot
         deep = 27 - 7 * math.exp(-((x - 12) / 40) ** 2)
         if abs(z) > deep or x < -112 or x > 104:
@@ -156,7 +156,7 @@ def arch(folder):
         if abs(z) > deep * 0.62 and not over:
             top *= s.rng.choice([1, 0.8, 0.5], p=[0.55, 0.25, 0.2])
         low = span(x) + s.rng.uniform(-3, 5) if over else 0
-        s.column(poly, low, max(low + 22, top), taper=0.05, grow=0 if over else 0.16)
+        s.column(poly, low, max(low + 22, top), taper=0.05, grow=0 if over else 0.24, rough=0.1, gap=0.0, sharp=0.2)
     return s.save(folder, "far_arch")
 
 

@@ -503,7 +503,52 @@ function Site.growth(context: any): { [string]: number }
 	end
 	counts.steps = Growth.steps(site, folder, low)
 	counts.shore = Growth.shore(site, folder)
-	counts.patches = Growth.patch(site, Kit.folder(folder, "Patches"), folder, {
+	local busy: { { at: Vector3, radius: number } } = {}
+	local function hands(at: Vector3, radius: number)
+		table.insert(busy, { at = at, radius = radius })
+	end
+	for _, one in wild do
+		if one.y then
+			hands(v3(one.x, one.y, one.z), one.radius * 0.6)
+		end
+	end
+	for _, slide in Plan.SLIDES do
+		for index = 2, #slide.points do
+			local from, to = slide.points[index - 1], slide.points[index]
+			for step = 0, 1, 0.1 do
+				hands(from:Lerp(to, step), 6)
+			end
+		end
+	end
+	for _, toy in Plan.LAUNCHES do
+		hands(toy.from, 8)
+		hands(toy.to, 8)
+	end
+	for _, lift in Plan.LIFTS do
+		for y = 0, 80, 8 do
+			hands(lift.from + v3(0, y, 0), 7)
+		end
+	end
+	for _, deck in Plan.DECKS do
+		hands(deck.at, 13)
+	end
+	for _, bridge in Plan.BRIDGES do
+		hands(bridge.points[1], 7)
+		hands(bridge.points[#bridge.points], 7)
+	end
+	for _, cave in Site.caves do
+		if cave.kind == "tunnel" then
+			hands(cave.points[1], 14)
+			hands(cave.points[#cave.points], 15)
+		end
+	end
+	for _, at in Town.places() do
+		hands(at, 7)
+	end
+	for _, at in Big.curve(Plan.TRAM.points, 9) do
+		hands(at, 6)
+	end
+	counts.patches = Growth.patch(site, Kit.folder(folder, "Patches"), folder, busy, {
 		{ x = Plan.SPIRAL.x, z = Plan.SPIRAL.z, radius = 74, fungus = true }, { x = 200, z = -185, radius = 46 },
 	})
 	counts.tram += clearTram(context, folder)

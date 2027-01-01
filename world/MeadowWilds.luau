@@ -199,7 +199,7 @@ function Wilds.build(context: Context, parent: Instance)
 end
 
 -- Circles where nothing grows.
-function Wilds.keep(): { { x: number, z: number, radius: number } }
+function Wilds.keep(): { { x: number, y: number?, z: number, radius: number } }
 	local room: { [string]: number } = {
 		canopy_tree_a = 24, canopy_tree_b = 24, canopy_tree_c = 24, hollow_stump = 17, leaning_giant = 14, mycel_giant = 30, hill_hut = 11,
 		spore_ring = 18, spore_gate = 12, root_gate = 11, observer_hide = 9, gauge_station = 11, rock_bridge = 0, isle_a = 0, isle_b = 0, isle_c = 0,
@@ -214,7 +214,7 @@ function Wilds.keep(): { { x: number, z: number, radius: number } }
 		for _, spot in (Places :: any)[quarter] do
 			local radius = (room[spot.model] or 6) * (spot.scale or 1)
 			if radius > 0 then
-				table.insert(list, { x = spot.x, z = spot.z, radius = radius })
+				table.insert(list, { x = spot.x, y = spot.y, z = spot.z, radius = radius })
 			end
 		end
 	end

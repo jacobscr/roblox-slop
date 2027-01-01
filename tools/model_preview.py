@@ -137,7 +137,17 @@ stock.Name = "StarPalsModels" stock.Parent = game.ServerStorage
 for _, name in game:GetService("HttpService"):JSONDecode([==[%s]==]) do local old = stock:FindFirstChild(name) if old then old:Destroy() end end
 return "stock"
 """
-CLEAR = 'local m = game.ServerStorage:FindFirstChild("StarPalsModels") if m then m:Destroy() end local s = workspace:FindFirstChild("ModelPreview") if s then s:Destroy() end return "preview cleared"'
+# Only what has no id: the uploaded models in the same folder stay, the whole world is built from them.
+CLEAR = """
+local gone, kept = 0, 0
+local stock = game.ServerStorage:FindFirstChild("StarPalsModels")
+for _, one in if stock then stock:GetChildren() else {} do
+	if one:IsA("MeshPart") and one.MeshId == "" then one:Destroy() gone += 1 else kept += 1 end
+end
+local stage = workspace:FindFirstChild("ModelPreview")
+if stage then stage:Destroy() end
+return ("preview cleared: %d without id removed, %d uploaded kept"):format(gone, kept)
+"""
 
 
 def main() -> None:

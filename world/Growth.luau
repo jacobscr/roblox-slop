@@ -290,37 +290,57 @@ function Growth.winding(site: Site, parent: Instance, points: { Vector3 }, middl
 	return count
 end
 
--- The last look at walls that people see from afar: where nothing but ground still shows, a broken plate of rock lies on it,
--- brackets of fungus or a ledge with something growing. Has its own dice and runs at the end, so nothing else moves.
-function Growth.patch(site: Site, parent: Instance, all: Instance, areas: { { x: number, z: number, radius: number, fungus: boolean? } }): number
+-- The last look at walls that people see from afar: where nothing but ground still shows, a block of rock sits in it
+-- with something growing above, or brackets of fungus. Has its own dice and runs at the end, so nothing else moves.
+function Growth.patch(site: Site, parent: Instance, all: Instance, busy: { { at: Vector3, radius: number } }, areas: { { x: number, z: number, radius: number, fungus: boolean? } }): number
 	local rng = Random.new(site.seed + 29)
 	local count = 0
-	local rocks = OverlapParams.new()
-	rocks.FilterType = Enum.RaycastFilterType.Include
-	rocks.FilterDescendantsInstances = { all }
-	local function bare(at: Vector3, radius: number): boolean
-		for _, part in Workspace:GetPartBoundsInRadius(at, radius, rocks) do
-			if part.CanCollide and part.Transparency < 1 then
+	local rocks = RaycastParams.new()
+	rocks.FilterType, rocks.IgnoreWater, rocks.RespectCanCollide = Enum.RaycastFilterType.Include, true, true
+	rocks.FilterDescendantsInstances = { all, Workspace.Terrain :: Instance }
+	local function bare(at: Vector3, normal: Vector3): boolean -- what one sees when looking straight at the wall
+		local side = normal:Cross(Vector3.yAxis).Unit * 2.4
+		for _, off in { Vector3.zero, side, -side } do
+			local seen = Workspace:Raycast(at + off + normal * 9, normal * -13, rocks)
+			if seen and seen.Instance ~= Workspace.Terrain then
 				return false
 			end
 		end
 		return true
 	end
+	local why = { kept = 0, flat = 0, covered = 0, way = 0 }
 	for _, area in areas do
 		for x = -area.radius, area.radius, 6 do
 			for z = -area.radius, area.radius, 6 do
 				local px, pz = area.x + x + rng:NextNumber(-2, 2), area.z + z + rng:NextNumber(-2, 2)
 				local kind, turned, size = rng:NextNumber(), rng:NextNumber(-0.25, 0.25), rng:NextNumber(0.85, 1.15)
-				if x * x + z * z > area.radius ^ 2 or not free(site.quiet, px, pz, 3) or not free(site.keep, px, pz, 3) then
+				if x * x + z * z > area.radius ^ 2 then
 					continue
 				end
 				local h = site.height(px, pz)
 				local hit = Workspace:Raycast(site.origin + v3(px, h + 9, pz), v3(0, -20, 0), params)
-				if not hit or hit.Normal.Y > 0.72 or hit.Normal.Y < 0.05 or not bare(hit.Position, 3.2) then
+				if not hit or hit.Normal.Y > 0.8 or hit.Normal.Y < 0.05 then
+					why.flat += 1
+					continue
+				elseif not bare(hit.Position, hit.Normal) then
+					why.covered += 1
+					continue
+				end
+				local near = hit.Position - site.origin
+				local taken = false
+				for _, one in busy do -- in space and not on the plan: a wall below a tree on the summit is free
+					if (one.at - near).Magnitude < one.radius + 4 then
+						taken = true
+						break
+					end
+				end
+				if taken then
+					why.kept += 1
 					continue
 				end
 				local space = site.trod(px, pz)
 				if space < 3 then
+					why.way += 1
 					continue
 				end
 				local out = (hit.Normal * v3(1, 0, 1)).Unit
@@ -332,25 +352,27 @@ function Growth.patch(site: Site, parent: Instance, all: Instance, areas: { { x:
 						local part = Models.put(parent, "mycel_wall" .. piece, at, size, { solid = false })
 						part.RenderFidelity = Enum.RenderFidelity.Performance
 					end
-				elseif kind < 0.72 then
-					-- a plate: wide, low and pressed into the slope, its foot below the ground
-					local small = if space < 6 then 0.24 else 0.34
-					local scale = v3(small * size * 1.25, small * size, small * 1.5)
-					local turn = flat * CFrame.Angles(0, turned, 0) * CFrame.Angles(lean, 0, turned * 0.5)
-					Growth.put(parent, "cliff_back", turn + hit.Position - turn.UpVector * (35.8 * scale.Y * 0.5) - turn.LookVector * 0.7, scale, true)
 				else
-					local turn = flat * CFrame.Angles(turned, turned * 3, turned)
-					local scale = (if space < 6 then 0.8 else 1.25) * size
-					Growth.put(parent, if kind < 0.86 then "slab_tilted" else "boulder_medium", turn + hit.Position - v3(0, 1.6 * scale, 0) - out * 0.8, scale * 0.8, true)
-					local ground = Workspace:Raycast(hit.Position - out * 2.5 + v3(0, 12, 0), v3(0, -20, 0), params)
+					-- a block that sits in the slope, two thirds of it in the ground, often with a smaller one and something green
+					local name = if kind < 0.55 then "outcrop_a" elseif kind < 0.78 then "boulder_medium" else "slab_tilted"
+					local scale = (if space < 6 then 0.55 else 0.85) * size
+					local turn = flat * CFrame.Angles(turned, turned * 4, turned)
+					Growth.put(parent, name, turn + hit.Position - v3(0, 2.6 * scale, 0) - out * 1.6 * scale, scale, true)
+					local side = v3(-out.Z, 0, out.X) * (if turned > 0 then 4.5 else -4.5) * scale
+					local foot = Workspace:Raycast(hit.Position + side + out * 1.5 + v3(0, 10, 0), v3(0, -22, 0), params)
+					if foot and space > 6 then
+						Growth.put(parent, "boulder_small", CFrame.new(foot.Position - v3(0, 0.8, 0)) * CFrame.Angles(turned, kind * 30, turned), size * 1.5, true)
+					end
+					local ground = Workspace:Raycast(hit.Position - out * 2.5 * scale + v3(0, 12, 0), v3(0, -20, 0), params)
 					if ground then
-						Growth.put(parent, if kind < 0.8 then "bush_cane" else "bush_dry", CFrame.new(ground.Position - v3(0, 0.7, 0)) * CFrame.Angles(0, kind * 40, 0), size * 0.85, false)
+						Growth.put(parent, if kind < 0.6 then "bush_cane" else "bush_dry", CFrame.new(ground.Position - v3(0, 0.7, 0)) * CFrame.Angles(0, kind * 40, 0), size * 0.9, false)
 					end
 				end
 				count += 1
 			end
 		end
 	end
+	print("patch", count, why.kept, why.flat, why.covered, why.way)
 	return count
 end
 

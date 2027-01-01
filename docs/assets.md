@@ -154,7 +154,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 714** (660 in Gebrauch, 54 ersetzt)
+**Zähler: 717** (663 in Gebrauch, 54 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -304,6 +304,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | fallen_trunk_bridge_leaves | 81216984553155 |
 | fallen_trunk_bridge_timber | 98597341720041 |
 | fallen_trunk_bridge_wood | 113915461520020 |
+| far_arch | 111757704452636 |
+| far_mesa | 96253328500170 |
+| far_needles | 109755375736546 |
 | far_range_a | 113822909513803 |
 | far_range_b | 98776496577509 |
 | fern_leaves | 115648637083205 |
