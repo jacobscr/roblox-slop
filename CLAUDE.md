@@ -17,6 +17,8 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
   Aliens sympathisch, aber als echte Tierarten, die mythischen mächtig und etwas unheimlich. Erst Stilprobe, dann ausrollen.
 - **Technik im Baukasten-Stil (Jacob, 01.01.2027, 17:12: „Ich finde den Kerbal Space Program Stil auch klasse … vor allem in den Raumschiffen … aber auch, wenn es geht, woanders“):**
   Alles Gebaute sichtbar aus Teilen gesteckt, weiß, grau, Orange als Warnfarbe, ehrliche Mechanik, Gebrauchsspuren. Nur die Bauweise übernehmen, keine fremden Teile oder Figuren. `docs/STIL.md`, Abschnitt Technik.
+- **Heldenstücke (Jacob, 01.01.2027, 17:40: „modelliere alles was der spieler aquiren kann danach“):** Alles, was man fängt, kauft oder ausrüstet, wird nach `docs/stil/heldenstuecke.md` gebaut:
+  erst Steckbrief und gezeichnete Vorlage, dann Rohform mit Umriss-Test in Schwarz, dann Einzelheiten, zuletzt Farbe. Die Datei samt Fehlerliste vor jedem Bau lesen.
 - **Platzierung, ab jetzt immer (Jacob, 01.01.2027):** Jedes Objekt braucht einen Grund, warum es genau dort steht. Nichts nur zum Füllen. Nichts auf Wegen.
   Nichts steckt im Gelände oder schwebt. Lieber viele verschiedene Modelle, jedes selten, als wenige sehr oft. Einzelheiten und Prüfung: `docs/STIL.md`, Abschnitt Platzierung.
 - **Erst denken, dann bauen (Jacob, 01.01.2027: „bitte überleg mehr, wenn du was platzierst, wenn du was baust“):** Jedes Modell und jede Stelle vor der
