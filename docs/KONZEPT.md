@@ -289,6 +289,11 @@ Wege, Dorfplatz, kahler Boden und Fels sind das „Land“: dort fängt man nich
 - **Frischer Grund:** Die ersten 3 Fänge in einem Fanggrund, in dem man 5 Minuten nicht gefangen hat, geben +10 % Glück. Belohnt das Umherziehen, bestraft nichts.
   Keine Erschöpfung, keine Strafe fürs Stehenbleiben. Die Glücksgrenze von +300 % gilt weiter für alles zusammen.
 
+### Wasser ist immer Fanggrund (Entscheidung des Kopfes, 01.01.2027, 14:20)
+Wie in Fisch erwartet der Spieler, dass man in Wasser fangen kann. Der ganze See (Lebensraum See, mit reicheren Teilflächen wie Schilfbucht und Seerosenbucht)
+und der Fluss samt Teich (Lebensraum Bach, in Abschnitten) sind Fanggrund. Ausgenommen: unter Brücken und Stegen und direkt an der Landeplattform.
+Wasser zählt nicht in die 35 bis 45 % der Landfläche. Fanggründe dürfen ineinander liegen: Attribut `Priority`, bei Gleichstand gewinnt die kleinere Fläche.
+
 ### Platzierung der Fanggründe (gilt mit `docs/STIL.md`, Abschnitt Platzierung)
 - Jeder Fanggrund hat einen Grund im Gelände: hohes Gras in feuchten Senken und an Feldrändern, Schilf am Ufer, Farn im Schatten des Waldes, Geröll unter Felswänden,
   Pilze in Höhlen und an totem Holz. Keine Rechtecke, keine gleich großen Flecken in gleichen Abständen.
