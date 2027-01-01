@@ -107,11 +107,11 @@ local list: { WalkerDef } = {
 		start = 0,
 		lines = {
 			"One sip for you, one sip for me. Oops!",
-			"Ring the bell flowers. Every bell sings its own note!",
-			"Psst! A slide on the east hill ends inside the maze.",
-			"I water the pinwheels too. They never grow. Strange!",
+			"Brush past the flowers. They always nod back!",
+			"Psst! A tunnel runs right through the mushroom mountain.",
+			"I water the signposts too. They never grow. Strange!",
 		},
-		sleepLine = "Zzz... grow, little pinwheel... zzz...",
+		sleepLine = "Zzz... grow, little signpost... zzz...",
 	},
 	{
 		id = "finnegan",
@@ -133,7 +133,7 @@ local list: { WalkerDef } = {
 		lines = {
 			"I caught a boot today. It has a lovely smile!",
 			"Something hums behind the big waterfall. Go and look!",
-			"Hop on the lily pads, they carry you to the island!",
+			"The lake lies deep in an old crater. Mind the edge!",
 			"The secret is patience. And snacks. Mostly snacks.",
 		},
 		sleepLine = "Zzz... biggest boot ever... zzz...",
@@ -158,7 +158,7 @@ local list: { WalkerDef } = {
 		lines = {
 			"Fresh berry buns! Well... I ate them. Sorry!",
 			"Five golden capsules hide here every single day!",
-			"Best picnic spot? The hill with the big pinwheels.",
+			"Best picnic spot? The high crest in the south west.",
 			"Star shower! Run to the glowing circles, quick!",
 		},
 		sleepLine = "Zzz... just one more bun... zzz...",
@@ -182,8 +182,8 @@ local list: { WalkerDef } = {
 		start = 0,
 		lines = {
 			"Boom, boom, tock! The mushrooms love that one.",
-			"Jump on the drum caps. Your feet make the music!",
-			"Big Cap has a slide right down to the village!",
+			"Drum on anything you like. The mountain drums back!",
+			"The path winds all the way up the mushroom mountain!",
 			"At night a shy guest visits the Mushroom Ring.",
 		},
 		sleepLine = "Zzz... boom... zzz... tock...",
@@ -208,8 +208,8 @@ local list: { WalkerDef } = {
 		lines = {
 			"My balloon wants to fly. I told it: after lunch!",
 			"There is a real nest on top of the big tree!",
-			"From the nest, a bubble zips to the lighthouse. Wheee!",
-			"Bounce mushrooms! Bounce mushrooms! Bounce mushrooms!",
+			"Steps wind around the big trunk, higher and higher. Wheee!",
+			"My balloon saw the whole valley. Now it never stops talking!",
 		},
 	},
 	{
@@ -231,9 +231,9 @@ local list: { WalkerDef } = {
 		start = 0.5,
 		lines = {
 			"The wind says hello. It also says: nice shoes!",
-			"Grab a fluffy glider flower and sail over everything!",
-			"Run along the south lane. The wind pushes you!",
-			"The puff cannon shoots you to the island. Softly!",
+			"Up on the crest the wind never sleeps. Listen!",
+			"Run along the crest path. The wind pushes you!",
+			"My kite once reached the clouds. It came back damp.",
 		},
 	},
 	{
@@ -252,7 +252,7 @@ local list: { WalkerDef } = {
 		start = 0.35,
 		lines = {
 			"Parcel for... the big tree? How do I ring?",
-			"Beep! Bounce mushrooms in the forest reach the treehouses.",
+			"Beep! The bubble tram stops at the lake, falls and forest.",
 			"I walk the whole round trip. Twice before breakfast!",
 			"Do not shake! It giggles when you shake it.",
 		},
@@ -296,7 +296,7 @@ local list: { WalkerDef } = {
 			"A light for you. The dark is only shy!",
 			"Behind the waterfall it glows. I did not put that there.",
 			"Some aliens only come out at night. Stay a while!",
-			"A bubble lifts you up from the beach to the falls.",
+			"The climb beside the falls is steep. The view is better!",
 		},
 	},
 }

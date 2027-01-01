@@ -1,4 +1,4 @@
--- needs flight_grey.luau; put lib.luau in front
+-- needs a gate from flight_grey.luau; put lib.luau in front
 local CollectionService = game:GetService("CollectionService")
 local dev = RS:WaitForChild("DevClient", 10)
 local F = "Controllers/FlightController"
@@ -20,7 +20,7 @@ local function getIn(id)
 	return waitState("SiteFlight", 10)
 end
 local function hull() return workspace.StarPalsFlights["Rocket_" .. me.UserId].Hull end
-check("F1 board", getIn("grey_1"), { state = flight("getState") })
+check("F1 board", getIn("LandingPad"), { state = flight("getState") })
 local from = hull().Position
 flight("setTouchSteer", Vector2.new(0.3, 0)) task.wait(3)
 flight("setTouchSteer", nil) task.wait(4.5) -- it glides out
@@ -53,7 +53,7 @@ if flight("getState") == "SpaceFlight" then table.insert(lines, `stuck {math.flo
 check("F7 descent", waitState("Descent", 12), { seconds = os.clock() - started })
 local offset = hull().Position -- the meadow is at 0, 0, 0
 check("F8 above the site", offset.Y > 600 and Vector2.new(offset.X, offset.Z).Magnitude < 60, { y = offset.Y })
-check("F9 streamed in", workspace:Raycast(Vector3.new(0, 560, 0), Vector3.new(0, -700, 0)) ~= nil and pad("grey_1") ~= nil)
+check("F9 streamed in", workspace:Raycast(Vector3.new(0, 560, 0), Vector3.new(0, -700, 0)) ~= nil and pad("LandingPad") ~= nil)
 check("F10 below the clouds", waitState("SiteFlight", 25))
 
 local landing = os.clock()

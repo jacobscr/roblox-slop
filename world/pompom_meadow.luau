@@ -2,11 +2,14 @@
 -- Bubble Meadow, stage 5: the plan of Meadow3Plan as a natural highland (docs/STIL.md, version B).
 -- Built by tools/build_world.py pompom_meadow. Until it replaces the old site it stands on the test stage.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local Kit = require(script.Parent.Kit)
 local Plan = require(script.Parent.Meadow3Plan)
 local Relief3 = require(script.Parent.Relief3)
 local Landforms = require(script.Parent.Landforms)
 local Highland = require(script.Parent.Highland)
+local Look = require(script.Parent.Look)
 local Models = require(script.Parent.Models)
 local Ground = require(script.Parent.MeadowGround)
 local Growth = require(script.Parent.Growth)
@@ -306,6 +309,7 @@ end
 function Site.growth(context: any): { [string]: number }
 	local clear, quiet = table.clone(keep), {}
 	Life.reserve({ circles = clear } :: any)
+	Town.reserve(clear)
 	table.move(Village.keep(), 1, #Village.keep(), #clear + 1, clear)
 	local function add(list: any, at: Vector3, radius: number)
 		table.insert(list, { x = at.X, z = at.Z, radius = radius })
@@ -380,8 +384,10 @@ Site.SPOTS = { -- outside the village
 	{ id = "meadow_grotto", name = "Bubble Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, yaw = 138 } },
 } :: { Field.Spot }
 
+local COVERS = { "grass_meadow", "grass_sedge", "grass_tall", "grass_tussock", "fern", "flower_nod", "flower_umbel", "ground_creeper", "ground_moss", "ground_rosette", "ground_spiky" }
+
 function Site.quarters(context: any, options: any)
-	for _, name in { "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
+	for _, name in { "BL-03", "Quarters", "Landmark", "Kiosk", "IndexBoard", "LandingPad", "Rocket", "Spawn", "Spots", "AmbientZones", "Life", "Town", "Stir" } do
 		local old = context.container:FindFirstChild(name)
 		if old then
 			old:Destroy()
@@ -389,6 +395,17 @@ function Site.quarters(context: any, options: any)
 	end
 	context.container:SetAttribute("GroundCover", true)
 	context.container:SetAttribute("Origin", context.origin)
+	-- What GroundCoverController lays around the camera
+	local assets = ReplicatedStorage.StarPals:FindFirstChild("Assets") or Kit.folder(ReplicatedStorage.StarPals, "Assets")
+	local covers = assets:FindFirstChild("GroundCover")
+	if covers then
+		covers:Destroy()
+	end
+	covers = Kit.folder(assets, "GroundCover")
+	for _, name in COVERS do
+		local part = Models.put(covers, name .. "_leaves", CFrame.identity, 1, { shadow = false, color = Look.now().leaf })
+		part.Name, part.DoubleSided = name, true
+	end
 	local folder = Kit.folder(context.container, "Quarters")
 	Village.build(context, folder, options)
 	local at = Kit.at((Kit.ground(context, Village.SPAWN.x, Village.SPAWN.z)), Village.SPAWN.yaw)

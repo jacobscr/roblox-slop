@@ -47,7 +47,7 @@ local SWAY_RADIUS, SWAY_FADE = 32, 10
 local SWAY_STEP = 1 / 20
 
 local SLOW_FRAME, FAST_FRAME = 1 / 35, 1 / 45
-local STEP_DOWN_SECONDS, STEP_UP_SECONDS = 5, 30
+local STEP_DOWN_SECONDS, STEP_UP_SECONDS = 8, 10
 
 local RAY_TOP, RAY_LENGTH = 360, 640 -- from above, so that every client finds the same ground
 local MAX_LAYERS = 4 -- things one can walk through, above the ground
@@ -109,7 +109,7 @@ local misses = 0
 
 local level = LEVELS[1]
 local stepsDown = 0
-local steppedAt = -math.huge
+local steppedAt = 0
 local patience = STEP_UP_SECONDS
 local reach = 1
 
@@ -684,6 +684,9 @@ local function scan()
 		site, origin = here, at
 		since = clock
 		clearance, misses = 0, 0
+		if here then
+			groundParams.FilterDescendantsInstances = { Workspace.Terrain :: Instance, here }
+		end
 	end
 	if here == nil then
 		if folder and clock - leftAt > FORGET_SECONDS then
@@ -691,7 +694,6 @@ local function scan()
 		end
 		return
 	end
-	groundParams.FilterDescendantsInstances = { Workspace.Terrain :: Instance, here }
 	findSpots(here)
 	measureClearance()
 	updateCells()

@@ -32,7 +32,7 @@ if not b.quick then
 end
 call("Catch.Finish", b.token, {})
 
-debug("place", Vector3.new(-13, 4, 136 + 90))
+debug("place", Vector3.new(26, 12, 96))
 task.wait(0.5)
 check("2.6", call("Catch.Begin", "meadow_flowers").error == "far")
 check("2.7a", call("Catch.Begin", "dunes_oasis").error == "far")

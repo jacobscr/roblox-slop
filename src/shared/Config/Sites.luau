@@ -159,22 +159,22 @@ end
 local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
 
 local lighting: { [string]: Types.SiteLighting } = {
-	-- Numbers from docs/welt/pompom_meadow.md, section 3. The horizon colours are painted into the
-	-- sky images. haze and glare stay 0, any haze draws a grey bar over them. Low bloom, so gold and petals keep their colour.
+	-- Version B of docs/STIL.md; the day is the same light as Look.light.day in world/Look.luau. haze and glare stay 0,
+	-- any haze draws a grey bar over the sky images.
 	pompom_meadow = {
 		day = {
-			clockTime = 16.3,
-			ambient = rgb(122, 108, 122),
-			outdoorAmbient = rgb(168, 150, 160),
-			brightness = 2.4,
+			clockTime = 15.9,
+			ambient = rgb(84, 86, 90),
+			outdoorAmbient = rgb(146, 148, 148),
+			brightness = 2.9,
 			exposure = 0,
-			atmosphere = { density = 0.3, offset = 0.15, color = rgb(255, 222, 210), decay = rgb(255, 176, 160), glare = 0, haze = 0 },
-			bloom = { intensity = 0.35, size = 24, threshold = 1.8 },
-			colorCorrection = { brightness = 0.02, contrast = 0.06, saturation = 0.12, tint = rgb(255, 248, 240) },
+			atmosphere = { density = 0.26, offset = 0.12, color = rgb(190, 204, 208), decay = rgb(140, 156, 168), glare = 0, haze = 0 },
+			bloom = { intensity = 0.25, size = 20, threshold = 2 },
+			colorCorrection = { brightness = 0, contrast = 0.08, saturation = 0.075, tint = rgb(255, 251, 243) },
 			stars = 300,
 			aurora = 0,
-			colorShiftTop = rgb(255, 214, 170),
-			colorShiftBottom = rgb(90, 120, 130),
+			colorShiftTop = rgb(52, 32, 6),
+			colorShiftBottom = rgb(0, 0, 0),
 			latitude = MEADOW_LATITUDE,
 		},
 		night = {
@@ -194,18 +194,18 @@ local lighting: { [string]: Types.SiteLighting } = {
 			paintedClockTime = 15,
 		},
 		event = {
-			clockTime = 16.3,
-			ambient = rgb(124, 116, 138),
-			outdoorAmbient = rgb(164, 158, 184),
+			clockTime = 15.9,
+			ambient = rgb(86, 90, 100),
+			outdoorAmbient = rgb(140, 148, 158),
 			brightness = 2.1,
 			exposure = 0,
-			atmosphere = { density = 0.32, offset = 0.15, color = rgb(226, 206, 255), decay = rgb(240, 206, 240), glare = 0, haze = 0 },
-			bloom = { intensity = 0.4, size = 22, threshold = 1.6 },
-			colorCorrection = { brightness = 0.03, contrast = 0.04, saturation = 0.18, tint = rgb(250, 242, 255) },
+			atmosphere = { density = 0.32, offset = 0.14, color = rgb(186, 200, 212), decay = rgb(140, 156, 176), glare = 0, haze = 0 },
+			bloom = { intensity = 0.3, size = 20, threshold = 1.8 },
+			colorCorrection = { brightness = 0, contrast = 0.06, saturation = 0, tint = rgb(244, 248, 255) },
 			stars = 300,
 			aurora = 0,
-			colorShiftTop = rgb(255, 206, 236),
-			colorShiftBottom = rgb(90, 120, 150),
+			colorShiftTop = rgb(36, 30, 18),
+			colorShiftBottom = rgb(0, 0, 0),
 			latitude = MEADOW_LATITUDE,
 		},
 	},

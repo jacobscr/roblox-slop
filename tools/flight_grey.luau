@@ -1,7 +1,7 @@
--- flight_grey: edit mode, only in the place Speichertest. AT = free, flat ground in the meadow.
+-- flight_grey: edit mode, only in the place Speichertest. A gate in space for the flight test; remove workspace.FlightGrey afterwards.
 local CollectionService = game:GetService("CollectionService")
 assert(game.PlaceId == 87060657048024, "wrong place")
-local AT = { Vector3.new(120, 0, 120), Vector3.new(160, 0, 120) }
+local AT = {} -- pads: the meadow has its own
 local old = workspace:FindFirstChild("FlightGrey")
 if old then old:Destroy() end
 local root = Instance.new("Folder")

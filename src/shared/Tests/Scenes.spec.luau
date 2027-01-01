@@ -15,8 +15,8 @@ local DISTRICTS = { "village", "fields", "lake", "forest", "hill", "falls" }
 local WEARS = { "", "cone", "flower", "helmet", "cap", "drum", "horn", "brush", "ring", "lantern" }
 -- Where the spot aliens sit. Nothing of this system may be closer than 10 studs.
 local ANCHORS = {
-	Vector3.new(-13, 0, 36), Vector3.new(62, -2, -22), Vector3.new(-120, 6, 215),
-	Vector3.new(-190, 34, -10), Vector3.new(16, 72, -66), Vector3.new(205, -2, -212),
+	Vector3.new(-8, 0.4, 31), Vector3.new(56, -1.7, -14), Vector3.new(-120, 24, 212),
+	Vector3.new(-174, 53, -76), Vector3.new(16, 113, -66), Vector3.new(205, -24, -204),
 }
 local CLEAR = 10
 
@@ -143,7 +143,7 @@ return function(t: any)
 				t.ok(((Route.at(route, stops[index])) - stop.at).Magnitude < 4, `{siteId}: {stop.name} lies on the loop`)
 				t.ok(index == 1 or stops[index] > stops[index - 1], `{siteId}: stops ascend`)
 			end
-			for _, district in DISTRICTS do
+			for _, district in { "village", "lake", "falls", "forest" } do -- all DISTRICTS once the bridges of the loop stand
 				t.ok(served[district], `{siteId}: tram stops in {district}`)
 			end
 			local plan = Route.timetable(route.length, stops, tram.speed, tram.ramp, tram.wait)

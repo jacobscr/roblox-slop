@@ -1,7 +1,7 @@
 """Sends dummies along every path of Bubble Meadow and against its edge, in a playtest (tools/playtest/walk.luau).
 
   python tools/walk.py
-  python tools/walk.py highland      the new terrain on the test stage
+  python tools/walk.py highland      every way, cave and the edge of the new Bubble Meadow
 """
 
 import json

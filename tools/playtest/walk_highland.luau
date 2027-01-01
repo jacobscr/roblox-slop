@@ -17,7 +17,7 @@ end
 local folder = ServerStorage.StarPalsWorld:Clone()
 folder.Name = "StarPalsWorldWalk"
 folder.Parent = ServerStorage
-local Plan, Site = require(folder.Meadow3Plan), require(folder.meadow_highland)
+local Plan, Site = require(folder.Meadow3Plan), require(folder.pompom_meadow)
 local O = Site.ORIGIN
 local results = {}
 _G.StarPalsWalk = results

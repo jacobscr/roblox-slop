@@ -2,6 +2,7 @@
 PERMANENT: only run it for models Jacob has approved by himself, final versions only.
 
   python tools/upload_models.py --list                      what is up there
+  python tools/upload_models.py --doc                       writes the table of ids into docs/assets.md
   python tools/upload_models.py MODEL_DIR name [name ...]   uploads; names that already have an id are skipped
   python tools/upload_models.py --stock [name ...]          puts the uploaded models into ServerStorage.StarPalsModels
 
@@ -9,6 +10,7 @@ Ids go to world/model_ids.json. Afterwards list them in docs/assets.md. Never re
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from model_preview import WOOD, STOCK, mesh_code
 from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
+REPLACED = 1  # uploaded, but a newer version is in use: count them too
 LIMIT = 200  # what Jacob was asked for first; since 31.12.2026 self-made models may go up without a new question
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
@@ -61,11 +64,23 @@ def main() -> None:
     if sys.argv[1:] == ["--list"]:
         print(len(ids), "of", LIMIT, json.dumps(ids, indent=1))
         return
+    if sys.argv[1:] == ["--doc"]:
+        path = ROOT / "docs" / "assets.md"
+        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        head, rest = text.split("<!-- modelle -->")
+        count = len(ids) + REPLACED
+        rows = "".join(f"| {name} | {re.search(r'\d+', entry['uri'])[0]} |\n" for name, entry in sorted(ids.items()))
+        table = f"\n**Zähler: {count}** ({len(ids)} in Gebrauch, {REPLACED} ersetzt)\n\n| Name | ID |\n|---|---|\n{rows}"
+        path.write_text(head + "<!-- modelle -->" + table + "<!-- /modelle -->" + rest.split("<!-- /modelle -->")[1], encoding="utf-8", newline="\n")
+        print(count)
+        return
     studio = Studio()
     try:
         if sys.argv[1] == "--stock":
             wanted = sys.argv[2:] or sorted(name for name in ids if not name.endswith("_skin"))
             studio.run(STOCK % json.dumps(wanted))
+            if not sys.argv[2:]:  # previews do not survive saving
+                print(studio.run("local ids, n = game:GetService('HttpService'):JSONDecode([==[" + json.dumps(wanted) + "]==]), 0 for _, one in game.ServerStorage.StarPalsModels:GetChildren() do if not table.find(ids, one.Name) then one:Destroy() n += 1 end end return n .. ' previews removed'"))
             for name in wanted:
                 print(studio.run(take(name, ids[name])), flush=True)
             return
@@ -74,7 +89,7 @@ def main() -> None:
             if name in ids:
                 print("already there:", name)
                 continue
-            assert len(ids) < LIMIT, "limit reached"
+            assert len(ids) + REPLACED < LIMIT, "limit reached"
             if not name.endswith("_skin"):  # animals with bones: put there by tools/skin.py
                 studio.run(STOCK % json.dumps([name]))
                 print(studio.run(mesh_code(folder / f"{name}.json")))

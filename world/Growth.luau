@@ -77,6 +77,9 @@ local function free(list: { { x: number, z: number, radius: number } }, x: numbe
 	return true
 end
 
+-- Too small for a shadow worth its price: hundreds of them stand on the map.
+local FLAT: { [string]: boolean } = { boulder_small = true, rubble_cluster = true, flower_nod = true, flower_umbel = true, fern = true, glow_reed = true, reeds = true, log = true }
+
 function Growth.put(parent: Instance, name: string, at: CFrame, scale: number | Vector3, solid: boolean?): boolean
 	local now, found = Look.now(), false
 	for _, piece in PIECES do
@@ -89,8 +92,9 @@ function Growth.put(parent: Instance, name: string, at: CFrame, scale: number | 
 		local part = Models.put(parent, name .. piece, at, scale, {
 			solid = solid and rock, material = if rock then now.stone.material else source.Material,
 			color = if rock then now.stone.color elseif piece == "_leaves" then now.leaf else nil,
-			shadow = piece ~= "_glow",
+			shadow = piece ~= "_glow" and not FLAT[name] and not (piece == "_wood" and string.sub(name, 1, 5) == "bush_"),
 		})
+		part.RenderFidelity = Enum.RenderFidelity.Performance -- a tenth fewer triangles, no difference to be seen
 		if piece == "_leaves" then
 			part.DoubleSided = true
 		end

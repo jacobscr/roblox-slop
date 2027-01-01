@@ -78,7 +78,7 @@ Gemalt mit `tools/paint/icons.py`, privat hochgeladen mit `python tools/upload_p
 Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel der drei anderen Orte, Menüsymbole, Bodenbilder). Im Spiel über
 `Config/PaintIds.icons`, gezeigt von `UI/Kit`.
 
-**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **38 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
+**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **39 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
 
 | Zweck | ID |
 |---|---|
@@ -115,6 +115,7 @@ Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel de
 | Symbol Wecker | 132342648263314 |
 | Symbol Haken | 121206623395978 |
 | Symbol Loslassen (Hand) | 92691226187746 |
+| Holzmaserung, grau, 512 x 512 (`tools/paint/wood_grain.py`) | 94024388236706 |
 | Symbol Verkaufen (Preisschild) | 120245741072200 |
 | Symbol Uncommon (Blatt) | 88538914400569 |
 | Symbol Rare (Tropfen) | 96022060972839 |
@@ -127,9 +128,172 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
-**Zähler: 2**
+<!-- modelle -->
+**Zähler: 161** (160 in Gebrauch, 1 ersetzt)
 
-| Nr. | Name | ID | Geprüft |
-|---|---|---|---|
-| 1 | tree_highland_wood | 120813100932242 | Testmodell, 01.01.2027: Größe, 1.808 Dreiecke, 410 Eckfarben, UVs und Drehpunkt gleich wie das Original; privat, nicht verkäuflich |
-| 2 | hopper_skin | 127389146704826 | Knochentest, 01.01.2027: ein Mesh mit 21 Knochen, 4.674 Dreiecke. Alle Knochen, Gewichte und Größen gleich wie das Original, Hals und Schwanz lassen sich biegen |
+| Name | ID |
+|---|---|
+| bench_log_leaves | 74341438342121 |
+| bench_log_metal | 78435093651237 |
+| bench_log_stone | 96248402717935 |
+| bench_log_wood | 98959334251323 |
+| boulder_medium | 75206780312772 |
+| boulder_small | 79638502019720 |
+| bush_broad_leaves | 138383190914897 |
+| bush_broad_wood | 104982819906452 |
+| bush_cane_leaves | 104623829601715 |
+| bush_cane_wood | 138440620480457 |
+| bush_dry_leaves | 103201601732254 |
+| bush_dry_wood | 121574834760070 |
+| cable_reel_metal | 100902249145263 |
+| cable_reel_wood | 125643873456867 |
+| cairn_fabric | 84768975369945 |
+| cairn_metal | 135591123792948 |
+| cairn_stone | 140299768709623 |
+| cliff_back | 70435976156360 |
+| cliff_narrow | 94787245285184 |
+| cliff_tall | 102604824867795 |
+| cliff_wide | 127162785410243 |
+| cloud_sea | 137981978053773 |
+| crate_case_metal | 75665866929472 |
+| crate_frame_fabric | 121708610353347 |
+| crate_frame_metal | 112681271252849 |
+| crate_frame_wood | 96703335359345 |
+| drystone_wall_leaves | 123885869613288 |
+| drystone_wall_stone | 128482668191609 |
+| elder_tree_fabric | 87974934153709 |
+| elder_tree_glow | 125755795070017 |
+| elder_tree_leaves_low | 87266298159215 |
+| elder_tree_leaves_mid | 85682510157193 |
+| elder_tree_leaves_top | 99386132840703 |
+| elder_tree_metal | 96565766705364 |
+| elder_tree_stone | 76929808998614 |
+| elder_tree_timber | 84734308515455 |
+| elder_tree_wood_high | 131513015681215 |
+| elder_tree_wood_low | 70414854422470 |
+| far_range_a | 90313064525818 |
+| far_range_b | 97837989628311 |
+| fern_leaves | 115648637083205 |
+| field_lamp_glow | 124135081228791 |
+| field_lamp_metal | 115762757275682 |
+| flower_nod_leaves | 91439221146376 |
+| flower_umbel_leaves | 72056759043806 |
+| folding_chair_fabric | 119264878384192 |
+| folding_chair_metal | 103720953232547 |
+| footbridge_fabric | 138640294023025 |
+| footbridge_metal | 127415114120595 |
+| footbridge_stone | 126698604277007 |
+| footbridge_wood | 85846137769585 |
+| fuel_drum_metal | 94324209420778 |
+| giant_glow | 130117683410635 |
+| giant_leaves | 86622291662971 |
+| giant_stalk | 123281906559084 |
+| glow_reed_glow | 76279877075487 |
+| glow_reed_leaves | 74881428975998 |
+| grass_meadow_leaves | 114239185002780 |
+| grass_sedge_leaves | 82995635268298 |
+| grass_tall_leaves | 118616921626321 |
+| grass_tussock_leaves | 83560810220728 |
+| ground_creeper_leaves | 137539296010572 |
+| ground_moss_leaves | 93299334585736 |
+| ground_rosette_leaves | 105959629894281 |
+| ground_spiky_leaves | 96890608872416 |
+| hopper_skin | 127389146704826 |
+| index_board_fabric | 119316183896229 |
+| index_board_glow | 111379447048924 |
+| index_board_metal | 70636859952211 |
+| index_board_stone | 103364012393586 |
+| index_board_timber | 130642397220512 |
+| kiosk_fabric | 133128847144922 |
+| kiosk_glow | 129470094033854 |
+| kiosk_metal | 126534315755711 |
+| kiosk_timber | 109052440107271 |
+| landing_field_glow | 73708720951125 |
+| landing_field_metal | 74839945749337 |
+| landing_field_stone | 71729115611322 |
+| log_leaves | 114938063439981 |
+| log_wood | 115543399537048 |
+| market_awning_fabric | 121990194991705 |
+| market_awning_glow | 102364012347224 |
+| market_awning_stone | 110734280392630 |
+| market_awning_timber | 115637723427373 |
+| market_stall_a_fabric | 93333298132488 |
+| market_stall_a_glow | 79195639897537 |
+| market_stall_a_leaves | 124840727634837 |
+| market_stall_a_stone | 99121491927977 |
+| market_stall_a_timber | 138203379752414 |
+| market_stall_b_fabric | 139731341652514 |
+| market_stall_b_glow | 83271217616752 |
+| market_stall_b_metal | 94548963424630 |
+| mast_fabric | 75752904345362 |
+| mast_glow | 78154341543690 |
+| mast_metal | 140547834442567 |
+| outcrop_a | 128127040280639 |
+| outcrop_b | 99746110744073 |
+| pip_bot_glow_head | 113169929339826 |
+| pip_bot_metal | 116033126931737 |
+| pip_bot_metal_head | 140618863723739 |
+| pod_house_fabric | 108653006557069 |
+| pod_house_glow | 77122713310872 |
+| pod_house_leaves | 98954473629190 |
+| pod_house_stone | 102071190076478 |
+| pod_house_timber | 139031290628917 |
+| power_pole_metal | 135410707227691 |
+| power_pole_stone | 118169785985419 |
+| power_pole_wood | 103647462125787 |
+| reeds_leaves | 128876561450653 |
+| rocket_fabric | 75262846135835 |
+| rocket_glow | 73302108950935 |
+| rocket_metal | 112262578755281 |
+| rope_fence_fabric | 121351690895697 |
+| rope_fence_metal | 130603364568834 |
+| rubble_cluster | 116059338175859 |
+| sample_rack_glow | 108415163525244 |
+| sample_rack_metal | 71435096068980 |
+| shelter_fabric | 109860630344231 |
+| shelter_glow | 94447000393022 |
+| shelter_metal | 81845734473256 |
+| signal_tower_fabric | 128575257761870 |
+| signal_tower_glow | 138101563152722 |
+| signal_tower_hand_hour_metal | 83188524044463 |
+| signal_tower_hand_minute_metal | 109388462175385 |
+| signal_tower_metal | 99299674181011 |
+| signal_tower_stone | 79570551585714 |
+| signal_tower_timber | 75918764985383 |
+| signpost_metal | 72370785468099 |
+| signpost_stone | 111001329234493 |
+| slab_tilted | 106855551038921 |
+| solar_panel_metal | 88481585357120 |
+| tree_highland_leaves | 126682851022390 |
+| tree_highland_olive_leaves | 133898115040553 |
+| tree_highland_olive_wood | 82591296728043 |
+| tree_highland_wood | 125817642204941 |
+| tree_highland_young_leaves | 135208386449826 |
+| tree_highland_young_wood | 82792090557438 |
+| tree_moss_leaves | 126221199104929 |
+| tree_moss_olive_leaves | 74223412992405 |
+| tree_moss_olive_wood | 111265547474991 |
+| tree_moss_wood | 101239053673757 |
+| tree_moss_young_leaves | 138035378892269 |
+| tree_moss_young_wood | 79931567138647 |
+| tree_rust_leaves | 139822765122359 |
+| tree_rust_wood | 117648151796342 |
+| tree_rust_young_leaves | 108961246440835 |
+| tree_rust_young_wood | 86032733575229 |
+| water_falls | 136560778343523 |
+| water_steps | 139927042476116 |
+| ways_ne | 121309306187262 |
+| ways_nw | 76648276150856 |
+| ways_se | 136199970690304 |
+| ways_sw | 138684466355627 |
+| wind_gauge_fabric | 110337038620774 |
+| wind_gauge_glow | 83340550139097 |
+| wind_gauge_metal | 116855884305588 |
+| workbench_fabric | 134864415382748 |
+| workbench_glow | 138060501502465 |
+| workbench_metal | 104627885625759 |
+| workbench_wood | 94011885364694 |
+<!-- /modelle -->
+
+Geprüft nach dem Hochladen: tree_highland_wood (erste Fassung, ID 120813100932242, am 01.01.2027 ersetzt, weil die Maserung neue Koordinaten brauchte) und hopper_skin
+(21 Knochen, 4.674 Dreiecke): Größe, Dreiecke, Eckfarben, Drehpunkt und Knochen gleich wie das Original.

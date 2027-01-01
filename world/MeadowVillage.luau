@@ -223,7 +223,7 @@ local function market(context: Context, parent: Instance)
 end
 
 local function houses(context: Context, parent: Instance)
-	for _, one in { { 90, 30, 32 }, { 72, 105, 64 } } do
+	for _, one in { { 79, 31, -35 }, { 72, 105, 64 } } do
 		local placed = Place.model(context, parent, "pod_house", Place.ground(context, one[1], one[2], one[3]), { lights = { { "lamp_porch", 18, 0.8 } } })
 		local smoke = Kit.carrier(placed.model, "Smoke", placed.anchor("smoke"), v3(0.6, 0.2, 0.6))
 		local puffs = Instance.new("ParticleEmitter")
@@ -397,6 +397,8 @@ function Village.keep(): { { x: number, z: number, radius: number } }
 	add(-46, -46, 14)
 	add(40, 49, 12)
 	add(57, 54, 9)
+	add(79, 31, 14) -- the two houses and their stairs
+	add(72, 105, 13)
 	return list
 end
 

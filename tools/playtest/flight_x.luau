@@ -1,4 +1,4 @@
--- needs flight_grey.luau; put lib.luau in front
+-- needs a gate from flight_grey.luau; put lib.luau in front
 local CollectionService = game:GetService("CollectionService")
 local dev = RS:WaitForChild("DevClient", 10)
 local F = "Controllers/FlightController"
@@ -21,11 +21,11 @@ local function getIn(id)
 end
 local function hull() return workspace.StarPalsFlights["Rocket_" .. me.UserId].Hull end
 debug("gear", "rocket", 0)
-check("X1 no ship", call("Flight.Land", "grey_1").error == "invalid")
+check("X1 no ship", call("Flight.Land", "LandingPad").error == "invalid")
 debug("place", Vector3.new(0, 40, 0)) task.wait(1)
-check("X2 board far", call("Flight.Board", "grey_1").error == "far")
+check("X2 board far", call("Flight.Board", "LandingPad").error == "far")
 check("X3 bad type", call("Flight.Board", 12).error == "invalid")
-check("X4 board", getIn("grey_1"))
+check("X4 board", getIn("LandingPad"))
 check("X5 enter from a site", call("Flight.Enter", "pompom_meadow").error == "flying")
 check("X6 exit too low", call("Flight.Exit").error == "far")
 check("X7 locked", call("Flight.Autopilot", "glimmer_lake").error == "locked")

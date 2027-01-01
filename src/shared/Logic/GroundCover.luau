@@ -33,7 +33,7 @@ export type Spot = { x: number, z: number, radius: number }
 local rad = math.rad
 
 GroundCover.KINDS = {
-	grass_tall = { sizes = { 0.7, 0.85, 1.05 }, lean = 0.5, sway = rad(5) },
+	grass_tall = { sizes = { 0.6, 0.75, 0.95 }, lean = 0.5, sway = rad(5) },
 	grass_meadow = { sizes = { 0.8, 1, 1.25 }, lean = 0.5, sway = rad(4) },
 	grass_sedge = { sizes = { 0.75, 0.95, 1.2 }, lean = 0.5, sway = rad(2.5) },
 	grass_tussock = { sizes = { 0.7, 0.9, 1.15 }, lean = 0.5, sway = rad(2.5) },
@@ -49,7 +49,7 @@ GroundCover.KINDS = {
 type Choice = { any } -- name, share, name, share ...; the shares add up to 1
 local MIX: { [string]: { Choice } } = { -- by rank
 	meadow = {
-		{ "grass_tall", 0.82, "ground_spiky", 0.18 },
+		{ "grass_tall", 0.52, "grass_meadow", 0.32, "ground_spiky", 0.16 },
 		{ "grass_meadow", 0.7, "grass_tall", 0.16, "grass_sedge", 0.14 },
 		{ "grass_tussock", 0.46, "grass_meadow", 0.36, "ground_rosette", 0.09, "grass_sedge", 0.09 },
 	},
@@ -162,7 +162,7 @@ function GroundCover.plan(cellX: number, cellZ: number): Plan
 		for number = 1, rng:NextInteger(1, if value > 0.1 then 2 else 1) do
 			add(2, rng:NextNumber(1.4, 3) * wide, turn + (number + 1) * GOLDEN, false)
 		end
-		for number = 1, rng:NextInteger(1, if value > 0.05 then 4 else 2) do
+		for number = 1, rng:NextInteger(2, if value > 0.05 then 5 else 3) do
 			add(3, rng:NextNumber(2.2, 4.6) * wide, turn + (number + 4) * GOLDEN, false)
 		end
 	end
