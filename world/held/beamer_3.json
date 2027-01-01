@@ -1,0 +1,114 @@
+{
+ "name": "Ring Lamp",
+ "tier": 3,
+ "triangles": 7868,
+ "size": [
+  2.477,
+  4.312,
+  1.494
+ ],
+ "axes": "Roblox: up +Y, front -Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "tip": [
+  0.0,
+  2.255,
+  0.0
+ ],
+ "glow_triangles": 866,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "grip, igniter and ring"
+  },
+  {
+   "name": "crank",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.14,
+    0.451
+   ],
+   "purpose": "crank of the generator, can be spun round x"
+  },
+  {
+   "name": "run_left",
+   "parent": "root",
+   "joint": [
+    0.0,
+    2.253,
+    0.17
+   ],
+   "purpose": "light that climbs the ring to its electrode"
+  },
+  {
+   "name": "run_right",
+   "parent": "root",
+   "joint": [
+    0.0,
+    2.253,
+    0.17
+   ],
+   "purpose": "light that climbs the ring to its electrode"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "crank": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "run_left": [
+    2.2,
+    23.5,
+    -109.8
+   ],
+   "run_right": [
+    -2.2,
+    -23.5,
+    109.8
+   ]
+  },
+  "open": {
+   "crank": [
+    0,
+    0,
+    0
+   ],
+   "run_left": [
+    0,
+    0,
+    0
+   ],
+   "run_right": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scale": 0.72
+}

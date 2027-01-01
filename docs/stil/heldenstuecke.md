@@ -92,3 +92,43 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Harte Platte am Kopf wirkt wie Helm oder Mütze (Plungo beim Zeichnen, 01.01.2027): Platte flach auf den Schädel legen, kein überstehender Rand, und eine Hautwulst über den Rand wachsen lassen.
 - Heller Ring mit kleiner Pupille wirkt wie ein Kulleraugen-Aufkleber (Chimbo, Lunafin, 01.01.2027): dunkler Ring, große Pupille, ein kleiner Lichtpunkt.
 - Dunkles Tier vor dunkler Deckung verschwindet (Flapsi, Starloom, 01.01.2027): helleren Schein hinter das Tier setzen oder den Kopf heller färben als den Körper (Glaskrag).
+- Kopf hängt tief zwischen zwei Beinen und liest sich von vorn als Bauch (Palmoo, Boldozy beim Zeichnen, 01.01.2027): Kopf zur Seite drehen oder mit dünnem Hals und Luft ringsum frei stellen.
+- Aufrechtes Rohr mit Lappen und Flossen wirkt als Umriss wie ein Totempfahl (Sandoo): S-Bogen, schlanker Hals, unter dem Kopf Luft lassen.
+- Flossen mit Fingern wirken wie Menschenarme: kurze, breite Paddel mit stumpfen Nägeln.
+- Dünner Schwanz genau hinter dem Tier liest sich von vorn als Zitze oder fehlt: in der Ruhehaltung zur Seite schwingen.
+- Zwei Flieger in derselben Welt (Kitelo, Duskaboo): verschiedener Grundumriss nötig, sonst sind sie klein nicht zu unterscheiden.
+- Umriss von vorn (Blibbo, 01.01.2027): das Erkennungszeichen verschwand im Körper, und die Schwanzspitze hing zwischen den Beinen und wirkte anstößig. Von vorn muss das Merkmal über den Körper
+  hinausragen, und zwischen den Beinen darf in keiner Haltung etwas Spitzes hängen. Vor der Farbe prüfen.
+- Hockendes Tier ohne sichtbares Knie (Blibbo): das angewinkelte Bein muss im schwarzen Umriss von der Seite stehen, mit Luft zum Körper.
+- Stacheln an einer Öffnung lesen sich als Zähne, das Tier wirkt feindlich und wie ein bekanntes Monster (Noctulip): weiche Fransen, die nach außen und hinten zeigen. Frage an jeden Prüfer: Wirkt es
+  feindlich, und erinnert es an eine bekannte Figur?
+- Kopf, Schnabel und Hals verschmelzen von vorn (Wadlo): zwischen den Teilen braucht der Umriss eine sichtbare Kerbe.
+- Lampen von vorn: runder Kopf auf Stiel sieht aus wie Keule, Spiegel oder Ventilator. Jede Stufe braucht auch von vorn etwas, das seitlich hinausragt.
+- Prüfer vor „fertig“ (Noctulip, 01.01.2027): Ich fand sie fertig, ein frischer Prüfer gab nur 6. Jedes Stück geht nach der Farbe noch einmal an jemanden, der es nicht kennt, erst dann zählt es als fertig.
+- Scheue Haltung zerknüllt das Modell (Noctulip): sie braucht eine eigene saubere Form, nicht nur gedrehte Knochen. Einzeln ansehen, in voller Größe.
+- Leuchtpunkte überstrahlen das Gesicht (Noctulip): Augen müssen bei ganzer Figur im Bild noch lesbar sein, Leuchten um sie herum wegnehmen.
+- Kleine Kugeln mit sichtbaren Ecken, und Kugeln, deren Stiel von der Seite verschwindet (wirken schwebend): von nah und von der Seite prüfen.
+- Puppengelenke (Lillop, Blumsy, 01.01.2027): gerade Rohre mit Kugeln und schwarzen Ringen wirken wie Spielzeug. Oberschenkel und Schienbein verjüngen sich, das Knie ist eine weiche Verdickung.
+- Scheu wirkt mürrisch (Blumsy): waagrechte schwere Lider. Lider fallen nach außen ab, der Lichtpunkt bleibt sichtbar, der Blick geht zur Seite.
+- Lidrand als Drahtring neben dem Auge (Blumsy): der Rand liegt auf der Kugel auf und ist dick genug.
+- Schwanz dicker als der Kopf und hinten eingekerbt (Glubbin): im Umriss zwei Köpfe. Der Kopf ist die größte Masse, der Schwanz läuft dünn aus.
+- Stachelige dünne Beine an rundem Bauch (Hummbo): wirkt wie eine Zecke. Weiche Beine mit Polstern, der Kopf klar über den Schultern.
+- Stimmungen unterscheiden sich kaum (Wadlo, Lillop, Glubbin, 01.01.2027, drei Prüfer, 5 bis 6 Punkte): Die Stimmung muss im ganzen Körper und im schwarzen Umriss zu sehen sein, nicht nur an den Lidern.
+  Neugierig: nach oben und vorn gestreckt, Kopf etwa 15 Grad schief, Merkmal offen zum Betrachter, ein Fuß gehoben. Scheu: tiefer, zur Seite gedreht, Merkmal zu, Blick zur Seite. Vor dem Rendern die drei Umrisse nebeneinander legen.
+- Gehobenes Bein lässt den Oberschenkel zurück (Wadlo): Rohr endet am Bauch. Der Oberschenkel geht mit.
+- Kleine runde Dinge mit Ecken (Lichtpunkte, Zehen, Ränder): glätten, mehr Seiten.
+- Leuchtteil wirkt lose (Beamer 3): in eine sichtbare dunkle Rille setzen, nichts sticht durch die Kante.
+- Nachts bleiben nur Kugeln übrig (Beamer 4): Reflektor mit gemaltem Lichtverlauf und schmalem Leuchtring. Höhere Stufe muss nachts reicher aussehen als die niedrigere.
+- Werkzeuge sieht der Spieler meist von hinten: Rückseite genauso ausarbeiten.
+- Jedes Blatt bekommt eine Reihe mit dem schwarzen Umriss.
+- Von hinten kein Licht (Beamer 4, 01.01.2027): Der Spieler sieht Werkzeuge fast immer von hinten. Ein kleiner Leuchtspalt oder Ring hinten, höchstens einer je Kopf.
+- Bewegliche Klappen, die in Ruhe nicht schließen (Beamer 2): Ruhehaltung genauso prüfen wie die Arbeitshaltung.
+- Glühbirne ohne Fassung (Beamer 0): wirkt wie eine lose Kugel. Sockel und Hals zeigen.
+- Das Gratisstück darf nicht das größte sein (Beamer 0): Größe in der Hand je Stufe vergleichen.
+- Leuchttier ist nachts tot (Noctulip, Pearlo, 01.01.2027): Nur der Kern leuchtet, der Rest wird schwarz. Das Licht des Kerns auf die Umgebung malen (Blütenblätter, Schale, Hände), Augen bleiben lesbar.
+- Perle sieht aus wie ein Eidotter (Pearlo): Leuchtfarbe zu orange. Mitte fast weiß, Schimmer am Rand, Unterseite dunkler.
+- Ruhe schon so offen wie neugierig (Pearlo): In Ruhe halb zu, damit das Öffnen eine Überraschung bleibt.
+- Leuchten zwischen Rippen an der Kehle liest sich als Zahnreihe (Cometot, 01.01.2027), blasse Zapfen um den Mund als Reißzähne (Snoozle): ein weiches Fenster mit krummen Adern, am Mundrand nichts Spitzes.
+- Langes Band von vorn nur ein Klumpen (Noodlune): Die Schlaufe muss so weit sein, dass man von vorn durch sie hindurchsieht.
+- Kopf und Bauch verschmelzen von vorn (Moofin): Der Kopf hängt deutlich unter oder neben dem Rumpf, bei Seitenaugen liegt keine Flosse darüber (Zippet).
+- Flügelspitze wirkt abgehackt (Eclipsoo): Vorder- und Hinterkante müssen in einem Punkt enden.
