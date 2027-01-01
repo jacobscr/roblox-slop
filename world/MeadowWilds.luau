@@ -4,6 +4,7 @@
 -- Places: world/places/*.json, written into MeadowPlaces by tools/places.py. Models: tools/model/quarter_*.py.
 
 local Big = require(script.Parent.Big)
+local Field = require(script.Parent.Field)
 local Kit = require(script.Parent.Kit)
 local Lively = require(script.Parent.Lively)
 local Place = require(script.Parent.Place)
@@ -33,6 +34,7 @@ local LIGHTS: { [string]: { { any } } } = {
 	spore_gate = { { "lamp", 26, 0.9 } },
 	lighthouse = { { "lamp_gate_left", 26, 1 }, { "lamp_lens", 40, 1.4 } },
 	stilt_house = { { "lamp_porch", 22, 0.9 } },
+	lake_platform = { { "lamp", 24, 1 } },
 }
 -- Seen from far away: never streamed out as long as they have no coarse copy.
 local ALWAYS = { rock_bridge = true, isle_a = true, isle_b = true, isle_c = true }
@@ -44,7 +46,10 @@ local function frame(context: Context, spot: any): CFrame
 	if spot.y then
 		return CFrame.new(context.origin + v3(spot.x, spot.y, spot.z)) * CFrame.fromOrientation(pitch, math.rad(spot.yaw), 0) * CFrame.Angles(0, 0, roll)
 	end
-	return Place.ground(context, spot.x, spot.z, spot.yaw, -0.25)
+	if string.find(spot.model, "^mycel_[wt]") then
+		return Place.ground(context, spot.x, spot.z, spot.yaw, -0.25)
+	end
+	return Place.stand(context, spot.model, spot.x, spot.z, spot.yaw, -0.05)
 end
 
 local HEAD = { "head_fabric", "head_metal" } -- of the spore collector, it turns
@@ -74,6 +79,12 @@ end
 
 -- What a model needs besides its meshes.
 local EXTRA: { [string]: (context: Context, folder: Instance, placed: Placed) -> () } = {
+	lake_platform = function(context, folder, placed)
+		Field.pad(context, folder, "Pad_Lake", "Pad_Lake", placed.anchor("stand"), 10.5)
+	end,
+	landing_field = function(context, folder, placed)
+		Field.pad(context, folder, "Pad_Falls", "Pad_Falls", placed.at * CFrame.new(0, 0.55, 0), 12.5)
+	end,
 	canopy_tree_c = function(_, _, placed)
 		truss(placed.model, placed.anchor("ladder_foot"), 32)
 	end,
@@ -96,6 +107,16 @@ local EXTRA: { [string]: (context: Context, folder: Instance, placed: Placed) ->
 		for _, part in head.pieces do
 			Lively.move(part, { motion = "swing", axis = "Y", amount = 24, seconds = 9, range = 120 })
 		end
+	end,
+	kite_winch = function(context, folder, placed)
+		-- the kite stands in the wind high above the south rim, its line runs back to the winch
+		local line = placed.anchor("line").Position
+		local knot = line + placed.at:VectorToWorldSpace(v3(0, 0, 1)) * 44 + v3(0, 46, 0)
+		local kite = Place.model(context, folder, "weather_kite", CFrame.lookAt(knot, knot + placed.at:VectorToWorldSpace(v3(0, 0, -1)) * v3(1, 0, 1)), { solid = false })
+		for _, part in kite.pieces do
+			Lively.move(part, { motion = "swing", axis = "Z", amount = 4, seconds = 7, range = 260 })
+		end
+		Place.cable(folder, knot, line, 3, 0.1, rgb(60, 60, 64))
 	end,
 	lighthouse_lens = function(_, _, placed)
 		for _, part in placed.pieces do
@@ -206,6 +227,7 @@ function Wilds.keep(): { { x: number, y: number?, z: number, radius: number } }
 		lift_mast = 9, lift_cage = 0, lookout = 7, sinter_terrace = 21, sinter_patch_a = 3, sinter_patch_b = 3, rim_rocks_a = 4, rim_rocks_b = 4, mycel_tall_a = 6, mycel_tall_b = 6, mycel_tall_c = 6,
 		rope_bridge = 0, rope_bridge_end = 7, lighthouse = 26, lighthouse_lens = 0, sea_arch = 0, sea_stack_a = 8, sea_stack_b = 10, stilt_house = 0,
 		boardwalk_straight = 0, boardwalk_bend = 0, boardwalk_end = 0, bridge_long = 0, bridge_long_pylon = 0, lily_pad_a = 0, lily_pad_b = 0, water_plant = 0, boat = 0,
+		landing_field = 17, shelter = 9, mast = 5, lake_platform = 16, boat_repair = 8, kite_winch = 7, core_drill = 8, paint_place = 7, cave_kit = 6, rope_workshop = 8, nest_boxes = 5, spyglass = 4, rest_tarp = 8,
 		shore_ledge = 0, shore_mud = 0, shore_reeds = 0, shore_pebbles = 0, driftwood_a = 3, driftwood_b = 3, net_rack = 4, dock_gear = 0,
 		 mycel_wall = 0, mycel_cluster_a = 1.5, mycel_cluster_b = 1.5,
 	}

@@ -64,18 +64,10 @@ local function picture(parent: Instance, name: string, at: CFrame, size: number,
 	end
 end
 
--- Every free plate takes the goal that lies best in its direction. Goals closer than 20 studs need no sign.
-local function pictures(context: Context, model: Instance, at: CFrame, goals: { Goal }, taken: number?)
-	local left = {}
-	for _, goal in goals do
-		if ((context.origin + v3(goal.x, 0, goal.z) - at.Position) * v3(1, 0, 1)).Magnitude > 20 then
-			table.insert(left, goal)
-		end
-	end
+-- Every plate takes the goal that lies best in its direction.
+local function pictures(context: Context, model: Instance, at: CFrame, goals: { Goal })
+	local left = table.clone(goals)
 	for index, plate in PLATES do
-		if taken and index ~= 1 then -- a catch spot: plate 2 has its name, plate 3 the chances
-			continue
-		end
 		local way = (at * plate.at):VectorToWorldSpace(v3(plate.way, 0, 0))
 		local best, found = -2, 0
 		for number, goal in left do
@@ -89,10 +81,13 @@ local function pictures(context: Context, model: Instance, at: CFrame, goals: { 
 			table.remove(left, found)
 		end
 	end
+	if #left > 0 then
+		Kit.warn(context, "signpost: no board points to " .. left[1].name)
+	end
 end
 
 function Field.signpost(context: Context, parent: Instance, x: number, z: number, yaw: number, goals: { Goal }): Model
-	local at = Place.ground(context, x, z, yaw, -0.15)
+	local at = Place.stand(context, "signpost", x, z, yaw, -0.05)
 	local model = Place.model(context, parent, "signpost", at, { near = true }).model
 	local pole = Kit.carrier(model, "Solid", at * CFrame.new(0, 4.6, 0), v3(0.8, 9.2, 0.8))
 	pole.CanCollide = true
@@ -106,9 +101,8 @@ export type Spot = {
 	id: string, name: string, x: number, z: number, radius: number, yaw: number, -- where the alien looks
 	y: number?, -- floor under something (cave, tree)
 	over: number?, -- local height the alien appears at; else on the ground
-	sign: { x: number, z: number, yaw: number, y: number? },
+	sign: { x: number, z: number, y: number? }, -- the counter; it looks at the middle of the spot by itself
 	hidden: boolean?,
-	goals: { Goal }?, -- for the two other plates of its signpost
 }
 
 function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Folder)
@@ -135,7 +129,7 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 	local model, habitat = Kit.spot(context, parent, {
 		id = spot.id, name = spot.name, x = spot.x, y = below, z = spot.z, radius = spot.radius, hidden = spot.hidden,
 		anchorY = (spot.over or ground) + 0.4, anchorYaw = spot.yaw, accent = TEAL,
-		sign = { x = spot.sign.x, y = (Kit.ground(context, spot.sign.x, spot.sign.z)).Y - context.origin.Y, z = spot.sign.z, yaw = spot.sign.yaw },
+		sign = { x = spot.sign.x, y = (Kit.ground(context, spot.sign.x, spot.sign.z)).Y - context.origin.Y, z = spot.sign.z, yaw = 0 },
 	})
 	context.ceiling = ceiling
 	local zone = (model :: any).Zone :: BasePart
@@ -193,23 +187,31 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 			end
 		end
 	end
+	-- The counter of the researchers: its lens watches the spot, its screen shows the chances to whoever stands behind it.
 	local post = (model :: any).SignPost :: Model
-	local at = Kit.at(context.origin + v3(spot.sign.x, floor(spot.sign.x, spot.sign.z, spot.sign.y or spot.y) - 0.15, spot.sign.z), spot.sign.yaw)
+	local turn = math.deg(math.atan2(spot.sign.x - spot.x, spot.sign.z - spot.z))
+	local at = if spot.sign.y then Kit.at(context.origin + v3(spot.sign.x, floor(spot.sign.x, spot.sign.z, spot.sign.y), spot.sign.z), turn)
+		else Place.stand(context, "spot_counter", spot.sign.x, spot.sign.z, turn)
 	for _, item in post:GetChildren() do
 		if item.Name ~= "OddsPrompt" then
 			item:Destroy()
 		end
 	end
+	local counter = Place.model(context, post, "spot_counter", at, {})
+	counter.model.Name = "Counter"
 	local odds = (post :: any).OddsPrompt :: BasePart
-	odds.CFrame = at * PLATES[3].at
-	local held = Place.model(context, post, "signpost", at, {})
-	held.model.Name = "Post"
-	local pole = Kit.carrier(post, "Pole", at * CFrame.new(0, 4.6, 0), v3(0.8, 9.2, 0.8))
-	pole.CanCollide = true
-	local plate = Kit.carrier(post, "Name", at * PLATES[2].at, v3(3.4, 1.1, 0.05))
+	odds.Size, odds.CFrame = v3(2, 1.1, 0.05), counter.anchor("screen") * CFrame.new(0, 0, -0.04)
+	for _, item in odds:GetDescendants() do
+		if item:IsA("TextLabel") then
+			item.Text, item.TextColor3 = "ODDS  %", rgb(150, 232, 220)
+		elseif item:IsA("SurfaceGui") then
+			item.LightInfluence, item.Brightness, item.MaxDistance = 0.2, 1.4, 60
+		end
+	end
+	local plate = Kit.carrier(post, "Name", counter.anchor("name") * CFrame.new(0, 0, -0.03), v3(2.5, 0.62, 0.05))
 	local gui = Kit.sign(plate, "SignGui", "Title", spot.name, INK)
-	gui.MaxDistance = 80
-	pictures(context, post, at, spot.goals or {}, 2)
+	gui.MaxDistance = 60
+	local pole = Kit.carrier(post, "Pole", at * CFrame.new(0, 1.2, 0), v3(0.8, 2.4, 0.8))
 	Kit.setPivot(post, pole, at)
 	if spot.hidden then
 		Kit.hiddenMark(post, spot.id)
@@ -220,17 +222,36 @@ end
 -- Sales robot -----------------------------------------------------------------------------
 
 function Field.bot(context: Context, parent: Instance, name: string, x: number, z: number, yaw: number): Model
-	local at = Place.ground(context, x, z, yaw)
+	local at = Place.stand(context, "pip_bot", x, z, yaw)
 	local model = Kit.model(parent, name)
 	model:SetAttribute("KioskKind", "bot")
 	local floor = Kit.carrier(model, "Floor", at * CFrame.new(0, 2, 1), v3(3, 4, 3))
 	floor.CanCollide = true
 	Place.model(context, model, "pip_bot", at, {})
-	Place.model(context, model, "crate_case", at * CFrame.new(3.6, 0, 0.6) * CFrame.Angles(0, 0.5, 0), {})
-	Place.model(context, model, "field_lamp", at * CFrame.new(-3.8, 0, 2), {})
 	Kit.prompt(Kit.carrier(model, "SellPrompt", at * CFrame.new(0, 3.6, -3)), { name = "Sell", action = "Sell", object = "Pip Bot", distance = 12 })
 	CollectionService:AddTag(model, "Kiosk")
 	Kit.setPivot(model, floor, at)
+	return model
+end
+
+-- Landing stand ----------------------------------------------------------------------------
+
+-- Where a rocket may come down. The tag and the attributes belong to FlightService, the name "LandingPad" to TravelController.
+-- `at` = middle of the stand, on top of whatever is under it; the thing itself is invisible.
+function Field.pad(context: Context, parent: Instance, name: string, id: string, at: CFrame, radius: number): Model
+	local model = Kit.model(parent, name)
+	local deck = Instance.new("Part")
+	deck.Name = "Deck"
+	deck.Shape = Enum.PartType.Cylinder
+	deck.Size = v3(1.2, radius * 2, radius * 2)
+	deck.CFrame = at * CFrame.new(0, -0.58, 0) * CFrame.Angles(0, 0, math.rad(90))
+	deck.Anchored, deck.CanTouch, deck.CastShadow, deck.Transparency = true, false, false, 1
+	deck.Parent = model
+	Kit.markGround(context, deck)
+	Kit.setPivot(model, deck, at)
+	model:SetAttribute("PadId", id)
+	model:SetAttribute("SiteId", "pompom_meadow")
+	CollectionService:AddTag(model, "LandingPad")
 	return model
 end
 

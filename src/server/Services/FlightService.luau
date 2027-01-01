@@ -149,13 +149,18 @@ local function findPad(siteId: string, padId: string): Pad?
 	return nil
 end
 
--- Somebody else sits in a rocket on this pad.
+-- Somebody else sits in a rocket on this pad, or has just left one there (Flight.landing.parkTime).
 local function isTaken(pad: Pad, except: Player): boolean
 	for player, pilot in pilots do
 		if player ~= except and pilot.mode == "landed" then
 			if (pilot.hull.Position - pad.surface.Position).Magnitude <= Flight.landing.padRadius + pilot.stand then
 				return true
 			end
+		end
+	end
+	for player, rocket in parked do
+		if player ~= except and (rocket.hull.Position - pad.surface.Position).Magnitude <= Flight.landing.padRadius + 6 then
+			return true
 		end
 	end
 	return false

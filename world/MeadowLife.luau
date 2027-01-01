@@ -233,7 +233,7 @@ local RESIDENTS: { Home } = {
 	{ id = "echo", x = 190, y = -25.2, z = -204, yaw = -120, under = true },
 }
 
-local PILLOWS = { { x = -116, z = -241 }, { x = -66, z = -186 }, { x = 30, z = -262 } }
+local PILLOWS = { { x = -106, z = -249 }, { x = -87, z = -213 }, { x = 37, z = -271 } }
 
 -- Stretches of a path that make you faster, as corner points of the path.
 local SPEED = {
@@ -330,7 +330,7 @@ end
 
 local function buildPillows(context: Context, parent: Folder)
 	for index, place in PILLOWS do
-		local at = CFrame.new(groundAt(context, place.x, place.z)) * CFrame.Angles(0, index * 1.9, 0)
+		local at = Place.stand(context, "crate_case", place.x, place.z, index * 109)
 		local model = Place.model(context, parent, "crate_case", at, { solid = false }).model -- Snorri's bedding, packed for the trip
 		model.Name = "Pillow_0" .. index
 		model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic

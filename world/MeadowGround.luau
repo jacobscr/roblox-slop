@@ -75,6 +75,35 @@ Ground.late = {
 	{ kind = "ridge", points = { v3(47, -2, -17), v3(54, -2, -7) }, width = 3, flank = 4 }, -- sill of the pond
 } :: { Relief3.Shape }
 
+-- Level ground for everything people have built: nobody puts a house on a slope without cutting the slope first. Comes after
+-- the bumps, so it is really level. Size = footprint plus two or three studs. x, z, rx, rz, edge, top
+Ground.level = {
+	{ -46, -46, 14, 13, 6, 11 }, -- signal tower
+	{ -65, -51, 9, 7, 6, 11 }, -- its power house
+	{ 79, 31, 16, 16, 4, 7.8 }, { 66.5, 105, 16, 15, 3, 8 }, -- pod houses
+	{ 38, 97, 19, 12, 5, 6.1 }, -- market street
+	{ 38, 112, 7, 5, 4, 6 }, -- stock of the market
+	{ 48.5, 117, 8, 4, 4, 6.7 }, -- washing line of the second house
+	{ 62, 84.5, 12, 10, 3, 5.6 }, -- cooking place between market and houses
+	{ 57, 54, 9, 10, 3, 3 }, -- index board
+	{ -62, 54, 6.5, 4.5, 3, 8 }, -- board for the arrivals
+	{ 27, 71, 9, 7, 6, 3.6 }, -- trial beds
+	{ -6.5, 56.5, 5, 4.5, 4, 3.2 }, -- bench over the brook
+	{ 22.5, 39.5, 7, 6.5, 4, 1.8 }, -- village pump
+	{ 42.5, -18.5, 8, 5, 3.5, 0.2 }, -- field laboratory at the pond
+	{ 21.5, -28, 5, 5, 4, 8 }, -- signpost of the north crossing
+	{ -44, 24, 3.5, 12, 4, 3.5 }, -- step in the slope for the legs of the landing field
+	{ 263, -262, 19, 18, 7, 92.4 }, -- landing field of the gauge station
+	{ 270, -237, 17, 6, 4, 92.4 }, -- its shelter and mast
+	{ -84, 190, 5.5, 5, 5, 6.5 }, { -150, -44, 5.5, 5.5, 4, 9.2 }, { 109, -154.5, 5.5, 4.5, 4, 14.5 }, { 226, -274.5, 5, 4, 4, 96 }, -- the four PipBots
+	{ -149.5, -60, 8.5, 7.5, 4, 9 }, { -20, -152, 6, 6, 4, 18.3 }, { 148, -222, 8, 8, 4, 77.8 }, { 186, -181, 6.5, 6, 3, 15 }, { 86, 182.5, 7, 7, 4, 0.2 }, { -168, -88, 6, 6, 4, 52.7 }, -- steam launchers on the ground
+	{ 186, -170, 5, 5.5, 3.5, 14 }, -- lift at the falls
+	{ -225, -57.5, 10, 9, 4, 47 }, -- hill hut
+	{ -24, -262, 7, 6, 4, 42.6 }, -- hide of the observers
+	{ -75, 240, 6, 6, 4, 49.8 }, { 182, -270, 4.5, 4.5, 3, 92.3 }, -- start of the long slide, mast of the falls zip line
+	{ -116, 215, 6, 6, 4, 24 }, { 182, 226.5, 6, 5, 4, 29 }, { 131, -235, 5, 5, 4, 89.3 }, { 236, -245, 6.5, 6.5, 4, 94.6 }, { -187, 58.5, 5, 4, 3, 11.5 }, { 13, -178, 6, 7, 4, 16 }, -- weather kite, core drill, painter, kit at the cave, rope workshop
+} :: { { number } }
+
 -- Ways --------------------------------------------------------------------------
 
 export type Kind = "earth" | "gravel" | "slabs"
@@ -89,14 +118,14 @@ local village: { Way } = {
 	{ name = "MainSouth", width = 9, kind = "slabs", points = { on(0, 78), on(3, 58), on(10, 38), v3(11, 1.5, 20) } },
 	{ name = "MainNorth", width = 9, kind = "slabs", points = { v3(13, 1.5, -4), on(12, -22), on(15, -41) } },
 	{ name = "PadArmEast", width = 7, kind = "gravel", points = { on(0, 74), on(-10, 66), v3(-21, 5, 63) } },
-	{ name = "PadArmWest", width = 7, kind = "gravel", points = { v3(-45, 6, 57), on(-52, 48), on(-50, 42) } },
-	{ name = "KioskArm", width = 8, kind = "slabs", points = { on(4, 52), on(18, 48), on(31, 51) } },
-	{ name = "BookArm", width = 6, kind = "earth", points = { on(26, 50), on(36, 62), on(52, 58) } },
-	{ name = "MarketArm", width = 8, kind = "slabs", points = { on(0, 78), on(12, 87), on(20, 96), on(30, 97) } },
-	{ name = "HouseArm", width = 6, kind = "earth", points = { on(30, 97), on(46, 97), on(61, 100) } },
-	{ name = "PodArm", width = 5, kind = "earth", points = { on(70, 14), on(80, 16), on(85, 19) } },
-	{ name = "PondArm", width = 6, kind = "earth", points = { on(13, -12), on(28, -20), on(42, -24) } },
-	{ name = "NookArm", width = 6, kind = "earth", points = { on(13, -16), on(-8, -32), on(-28, -36), on(-47, -36) } },
+	{ name = "PadArmWest", width = 7, kind = "gravel", points = { v3(-45, 6, 57), on(-55, 50), on(-66, 43) } },
+	{ name = "KioskArm", width = 8, kind = "slabs", points = { on(4, 52), on(18, 48), on(26, 50.5) } },
+	{ name = "BookArm", width = 6, kind = "earth", points = { on(26, 50), on(36, 62), on(47, 61) } },
+	{ name = "MarketArm", width = 8, kind = "slabs", points = { on(0, 78), on(12, 87), on(20, 96) } },
+	{ name = "HouseArm", width = 6, kind = "earth", points = { on(20, 96), on(30, 97), on(46, 97), on(53, 97.5) } },
+	{ name = "PodArm", width = 5, kind = "earth", points = { on(70, 14), on(80, 15), on(84, 16.5) } },
+	{ name = "PondArm", width = 6, kind = "earth", points = { on(13, -12), on(26, -19), on(34, -18.5) } },
+	{ name = "NookArm", width = 6, kind = "earth", points = { on(13, -16), on(-8, -31), on(-28, -33), on(-45, -32) } },
 	{ name = "SouthGate", width = 8, kind = "gravel", points = { on(0, 78), on(-5, 94), on(3, 110), v3(2, 0.4, 128) } },
 	{ name = "EastGate", width = 7, kind = "gravel", points = { on(10, 34), on(30, 27), on(52, 21), on(70, 14), on(86, 8), on(103, 0) } },
 	{ name = "KioskGate", width = 7, kind = "earth", points = { on(46, 62), on(58, 67), on(68, 69), on(80, 76), on(96, 82) } },
@@ -106,7 +135,7 @@ local instead: { [string]: { Vector3 } } = {
 		v3(55, 20, -198), v3(74, 17, -176), v3(94, 13, -146), v3(101, 8, -114), on(92, -96), on(104, -66), on(97, -34), v3(103, 1, -4), on(96, 18), on(104, 52),
 		v3(95, 1, 82), v3(88, 2, 101),
 	},
-	WestGate = { on(-50, 42), on(-64, 35), on(-73, 18), on(-81, 10), v3(-91, 8, 11) },
+	WestGate = { on(-66, 43), on(-74, 30), on(-75, 14), v3(-91, 8, 11) },
 	NorthGate = { on(15, -41), on(38, -30), on(55, -48), on(58, -76), on(50, -102), v3(20, 10, -130), v3(2, 15, -160), v3(-2, 17, -184) },
 	-- around the shaft of the Hollow Stump, not through it
 	StumpWay = { v3(-66, 32, -232), v3(-50, 38, -243), v3(-44, 42.5, -256), v3(-35, 42.3, -260) },

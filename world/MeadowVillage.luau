@@ -18,98 +18,60 @@ local rgb = Color3.fromRGB
 local Village = {} :: any
 
 Village.SPAWN = { x = -4, z = 66, yaw = -12 }
-local PALE, TEAL, AMBER = rgb(238, 232, 214), rgb(126, 226, 214), rgb(255, 190, 110)
-local CABLE = rgb(46, 46, 50)
+local PALE = rgb(238, 232, 214)
 
--- Things that only stand there: name, x, z, yaw, options.
-local ITEMS: { { any } } = {
-	-- around the spawn
-	{ "bench_log", -15, 70, 70, { lying = true } },
-	{ "bench_log", 9, 73, -100, { lying = true } },
-	{ "cairn", -17, 56, 30 },
-	{ "field_lamp", -13, 76, 140, { lights = { { "", 26, 1.2 } } } },
-	{ "crate_frame", 12.5, 60, 24 },
-	-- kiosk corner
-	{ "crate_case", 33, 42.5, 40 },
-	{ "crate_frame", 47, 44, -20 },
-	{ "crate_case", 49, 47.6, 66 },
-	{ "sample_rack", 49.5, 51, 60 },
-	{ "field_lamp", 30, 58.5, -50 },
-	{ "solar_panel", 52, 40, 200 },
-	{ "bench_log", 46, 64, 15, { lying = true } },
-	-- market
-	{ "crate_frame", 17.5, 103, 12 },
-	{ "crate_case", 20.5, 105, 70 },
-	{ "crate_frame", 58.5, 90.5, 40 },
-	{ "cable_reel", 62, 93, 110 },
-	{ "drystone_wall", 20, 110.5, 4, { lying = true } },
-	{ "drystone_wall", 32.5, 112, 8, { lying = true } },
-	{ "drystone_wall", 46, 82.5, -4, { lying = true } },
-	{ "field_lamp", 20, 88, 30 },
-	-- brook and pond
-	{ "wind_gauge", 46, -34, 200 },
-	{ "bench_log", 47, -20.5, -95, { lying = true } },
-	{ "workbench", 41, -31, 160 },
-	{ "folding_chair", 44.5, -27, 110 },
-	-- foot of the tower
-	{ "cable_reel", -36, -55, 30 },
-	{ "crate_case", -33.5, -51, 75 },
-	{ "fuel_drum", -58, -52, 10 },
-	{ "solar_panel", -62, -46, 120 },
-}
+-- Every thing here has somebody who put it there (docs/STIL.md, Platzierung): name, x, z, yaw, options.
+-- `keep` = room around it where nothing grows. `lights` = anchor, range, brightness.
+type Item = { any }
+Village.ITEMS = {
+	{ "bench_log", -6.5, 56.5, 75, { keep = 4 } }, -- to wait for friends at the arrival place
+	{ "village_pump", 22.5, 39.5, 75, { keep = 6 } }, -- water for everybody, in the middle, between kiosk and main way
+	{ "trial_beds", 27, 71, 0, { keep = 8 } }, -- seeds from the other meadows, tried out below the market
+	{ "cook_place", 62, 84.5, -12, { keep = 10, lights = { { "lamp_table", 22, 0.9 } } } }, -- the residents eat here, between market and houses
+	{ "market_store", 38, 112, 0, { keep = 6 } }, -- stock behind the stalls
+	{ "laundry_line", 48.5, 117, 0, { keep = 6 } }, -- of the second pod house
+	{ "pond_lab", 42.5, -19, -100, { keep = 7 } }, -- samples out of the pond
+	{ "tower_power", -64.5, -52, 180, { keep = 8 } }, -- current for the signal tower
+	-- arrival
+	{ "port_workshop", -84, 31, -90, { keep = 8 } }, -- rockets are mended beside the field
+	{ "port_freight", -85.5, 20.5, -90, { keep = 5 } }, -- what came last, ready to be carried to the market
+	{ "port_tap", -56, -19, 180, { keep = 7 } }, -- fuel, at the quiet end of the field
+	{ "arrival_board", -62, 53.5, 0, { keep = 5, lights = { { "lamp", 20, 0.9 } } } }, -- map for whoever comes off the field
+	-- light where somebody has to see the step or the fork
+	{ "lamp_hook", -13.5, 70.2, -90, { keep = 3, lights = { { "lamp", 22, 0.9 } } } }, -- bridge to the landing field
+	{ "lamp_stone", 10, 78, 0, { keep = 3, lights = { { "lamp", 16, 0.8 } } } }, -- fork of the market way
+	{ "lamp_hook", 17.5, 21, 0, { keep = 3, lights = { { "lamp", 22, 0.9 } } } }, -- bridge over the brook
+} :: { Item }
 
-local function put(context: Context, parent: Instance, item: { any })
+local function put(context: Context, parent: Instance, item: Item): Place.Placed?
 	local options = item[5] or {}
-	local at = if options.lying then Place.lying(context, item[2], item[3], item[4], -0.15) else Place.ground(context, item[2], item[3], item[4], -0.15)
-	local lights = options.lights
-	local placed = Place.model(context, parent, item[1], at, { near = true, solid = true, scale = options.scale })
-	if #(placed.model:GetChildren()) > 0 and not placed.model:FindFirstChild("Solid") then -- outpost things came without boxes
-		local _, size = placed.model:GetBoundingBox()
-		local part = Kit.carrier(placed.model, "Solid", at * CFrame.new(0, size.Y * 0.4, 0), v3(size.X * 0.7, size.Y * 0.8, size.Z * 0.7))
-		part.CanCollide, part.CanQuery = true, true
+	if not Place.has(item[1]) then
+		Kit.warn(context, "no model " .. item[1])
+		return nil
 	end
-	if lights then
-		local carrier = Kit.carrier(placed.model, "Lamp", at * CFrame.new(0, 7.6, 0))
-		Kit.light(carrier, "Light", lights[1][2], lights[1][3], rgb(255, 214, 160))
+	local at = Place.stand(context, item[1], item[2], item[3], item[4], -0.05)
+	local placed = Place.model(context, parent, item[1], at, { near = true, lights = options.lights, skip = { "sock" } })
+	if item[1] == "port_tap" then -- the windsock hangs in the wind of the valley
+		local sock = placed.anchor("sock").Position
+		local part = Models.put(placed.model, "port_tap_sock", CFrame.lookAt(sock, sock + v3(0.55, -0.15, 0.8)), 1, {})
+		part.Name = "sock"
 	end
+	return placed
 end
 
--- Landing terrace ---------------------------------------------------------------
+-- Landing field -----------------------------------------------------------------
 
-Village.PADS = {
-	{ id = "LandingPad", x = -52, z = 22, yaw = -90, use = "own" },
-	{ id = "Pad_2", x = -72, z = 49, yaw = -60, use = "visitors" },
-	{ id = "Pad_3", x = -72, z = -6, yaw = -115, use = "visitors" },
-}
+-- One field on stilts over the slope to the brook, with two stands: one for the players, one for the visitors (Config/Traffic).
+-- The field lies free: nothing else stands on it, the ground is lower everywhere.
+Village.FIELD = { x = -52, y = 10.7, z = 10 }
 
--- A field of metal plates on rock. The name "LandingPad" and the tag "LandingPad" belong to TravelController and FlightService.
-function Village.pad(context: Context, parent: Instance, name: string, at: CFrame): Model
-	local placed = Place.model(context, parent, "landing_field", at, {})
-	local model = placed.model
-	model.Name = name
-	local deck = Instance.new("Part")
-	deck.Name = "Deck"
-	deck.Shape = Enum.PartType.Cylinder
-	deck.Size = v3(2, 25, 25)
-	deck.CFrame = at * CFrame.new(0, -0.45, 0) * CFrame.Angles(0, 0, math.rad(90))
-	deck.Anchored, deck.CanTouch, deck.CastShadow, deck.Transparency = true, false, false, 1
-	deck.Parent = model
-	Kit.markGround(context, deck)
-	local lamp = Kit.carrier(model, "PadLight", at * CFrame.new(0, 5, 0))
-	Kit.light(lamp, "Light", 24, 0.7, rgb(190, 232, 226))
-	Kit.setPivot(model, deck, at)
-	return model
-end
-
-local function terrace(context: Context, parent: Instance, rocketLevel: number)
-	for _, pad in Village.PADS do
-		local at = Place.ground(context, pad.x, pad.z, pad.yaw, 0.1)
-		local model = Village.pad(context, if pad.id == "LandingPad" then context.container else parent, pad.id, at)
-		CollectionService:AddTag(model, "LandingPad")
-		model:SetAttribute("PadId", pad.id)
-		model:SetAttribute("SiteId", "pompom_meadow")
-	end
-	local own = Place.ground(context, -52, 22, -125, 0.6)
+local function field(context: Context, parent: Instance, rocketLevel: number)
+	local at = Kit.at(context.origin + v3(Village.FIELD.x, Village.FIELD.y, Village.FIELD.z), 0)
+	local placed = Place.model(context, parent, "landing_deck", at, { lights = { { "lamp_1", 24, 0.9 }, { "lamp_2", 24, 0.9 } } })
+	placed.model.Name = "LandingDeck"
+	local stand = placed.anchor("stand_1")
+	Field.pad(context, context.container, "LandingPad", "LandingPad", stand, 10.5)
+	local own = stand * CFrame.Angles(0, math.rad(-60), 0)
 	local rocket = Kit.model(context.container, "Rocket")
 	local hitbox = Kit.carrier(rocket, "Hitbox", own * CFrame.new(0, 6, 0), v3(6, 12, 6))
 	hitbox.CanCollide = true
@@ -119,25 +81,12 @@ local function terrace(context: Context, parent: Instance, rocketLevel: number)
 	visual.Name = "Visual"
 	visual:SetAttribute("RocketLevel", rocketLevel)
 	Kit.setPivot(rocket, hitbox, own)
-
-	for _, item in {
-		{ "shelter", -85, 24, -92 }, { "mast", -88, 3, 40 }, { "workbench", -79, 33.5, -100 }, { "fuel_drum", -60, 41, 60 }, { "fuel_drum", -63.6, 39.4, 130 },
-		{ "fuel_drum", -59.6, 1, 20 }, { "crate_case", -84, 13, 10 }, { "crate_case", -81, 10.4, 64 }, { "crate_frame", -87, 36, 24 }, { "cable_reel", -56, 4.5, 70 },
-		{ "solar_panel", -88, -16, 210 }, { "solar_panel", -83, -22, 205 }, { "field_lamp", -45, 40, -30, { lights = { { "", 28, 1.1 } } } }, { "field_lamp", -58.5, 7.5, 150 },
-		{ "folding_chair", -79.5, 27, 200 }, { "folding_chair", -78, 21, 260 },
-	} :: { { any } } do
-		put(context, parent, item)
-	end
-	-- a rope along the edge over the brook
-	for _, edge in { { -37, 4, 96 }, { -36.2, 9, 92 }, { -36, 14, 90 }, { -36, 19, 88 }, { -36.6, 24, 84 }, { -37.4, 29, 80 } } do
-		Place.model(context, parent, "rope_fence", Place.ground(context, edge[1], edge[2], edge[3], -0.1), { near = true })
-	end
 end
 
 -- Kiosk and index ---------------------------------------------------------------
 
 local function kiosk(context: Context, parent: Instance)
-	local at = Place.ground(context, 40, 49, 110)
+	local at = Place.stand(context, "kiosk", 40, 49, 110)
 	local placed = Place.model(context, parent, "kiosk", at, { lights = { { "lamp", 22, 0.9 } } })
 	local model = placed.model
 	model.Name = "Kiosk"
@@ -149,7 +98,7 @@ local function kiosk(context: Context, parent: Instance)
 		name = "Upgrade", action = "Upgrade", object = "Pip's Kiosk", distance = 12, key = Enum.KeyCode.F, gamepad = Enum.KeyCode.ButtonY,
 	})
 	Place.sign(model, "SignPlate", placed.anchor("sign"), Vector2.new(7, 2.2), "SHOP", PALE)
-	local bot = Place.model(context, model, "pip_bot", placed.anchor("robot"), {})
+	local bot = Place.model(context, model, "pip_bot", placed.anchor("robot") * CFrame.new(1.2, 0, 2.6), {})
 	for name, part in bot.pieces do
 		if string.find(name, "_head$") then
 			part:SetAttribute("PipHead", true)
@@ -158,7 +107,7 @@ local function kiosk(context: Context, parent: Instance)
 end
 
 local function index(context: Context, parent: Instance)
-	local at = Place.ground(context, 57, 54, 122)
+	local at = Place.stand(context, "index_board", 57, 54, 122)
 	local placed = Place.model(context, parent, "index_board", at, {})
 	local model = placed.model
 	model.Name = "IndexBoard"
@@ -181,7 +130,7 @@ local function elder(context: Context, parent: Instance)
 end
 
 local function tower(context: Context, parent: Instance)
-	local at = Place.ground(context, -46, -46, -166)
+	local at = Place.stand(context, "signal_tower", -46, -46, -166)
 	local placed = Place.model(context, parent, "signal_tower", at, { skip = { "hand_hour_metal", "hand_minute_metal" }, lights = { { "lamp_top", 30, 1.2 } } })
 	placed.model.Name = "SignalTower"
 	placed.model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
@@ -211,7 +160,7 @@ local function market(context: Context, parent: Instance)
 		Place.model(context, folder, "market_awning", at, { lights = { { "lamp_2", 22, 0.9 } } })
 		for side = -1, 1, 2 do
 			local name = if (number + side) % 4 < 2 then "market_stall_a" else "market_stall_b"
-			local stall = at * CFrame.new(8.4 * side, 0, 0) * CFrame.Angles(0, math.rad(90 * side), 0)
+			local stall = at * CFrame.new(9 * side, 0, 0) * CFrame.Angles(0, math.rad(90 * side), 0)
 			local low = math.huge -- its four feet stand on uneven ground: the lowest one counts
 			for _, corner in { v3(-5, 0, -3), v3(5, 0, -3), v3(-5, 0, 4), v3(5, 0, 4) } do
 				local foot = stall * corner - context.origin
@@ -223,8 +172,8 @@ local function market(context: Context, parent: Instance)
 end
 
 local function houses(context: Context, parent: Instance)
-	for _, one in { { 79, 31, -35 }, { 72, 105, 64 } } do
-		local placed = Place.model(context, parent, "pod_house", Place.ground(context, one[1], one[2], one[3]), { lights = { { "lamp_porch", 18, 0.8 } } })
+	for _, one in { { 79, 31, -35 }, { 66.5, 105, 64 } } do
+		local placed = Place.model(context, parent, "pod_house", Place.stand(context, "pod_house", one[1], one[2], one[3]), { lights = { { "lamp_porch", 18, 0.8 } } })
 		local smoke = Kit.carrier(placed.model, "Smoke", placed.anchor("smoke"), v3(0.6, 0.2, 0.6))
 		local puffs = Instance.new("ParticleEmitter")
 		puffs.Texture = "rbxasset://textures/particles/smoke_main.dds"
@@ -260,38 +209,26 @@ function Village.footbridge(context: Context, parent: Instance, from: Vector3, t
 	end
 end
 
--- Ropes and cables -----------------------------------------------------------------
-
-local function cables(context: Context, parent: Instance)
-	local folder = Kit.folder(parent, "Cables")
-	local poles = {}
-	for _, one in { { 24, 41.5, 60 }, { 57, 66, 20 }, { 62, 84, 10 } } do
-		local placed = Place.model(context, folder, "power_pole", Place.ground(context, one[1], one[2], one[3], -0.2), {})
-		table.insert(poles, placed)
-	end
-	for number = 1, #poles - 1 do
-		for _, wire in { "cable_1", "cable_2" } do
-			Place.cable(folder, poles[number].anchor(wire).Position, poles[number + 1].anchor(wire).Position, 2.4, 0.16, CABLE)
-		end
-	end
-end
-
 -- Catch spots ---------------------------------------------------------------------
 
 Village.SPOTS = {
-	{ id = "meadow_flowers", name = "Flower Patch", x = -8, z = 31, radius = 11, yaw = 150, sign = { x = 2, z = 39, yaw = 150 } },
-	{ id = "meadow_pond", name = "Still Pond", x = 56, z = -14, radius = 14, yaw = 95, over = -1.7, sign = { x = 44, z = -24, yaw = 75 } },
-	{ id = "meadow_crown", name = "Crown Nest", x = 16, z = -66, y = 113, radius = 12, yaw = 18, sign = { x = 9, z = -74, yaw = 9 }, hidden = true },
+	{ id = "meadow_flowers", name = "Flower Patch", x = -8, z = 31, radius = 11, yaw = 150, sign = { x = 2, z = 36.5 } },
+	{ id = "meadow_pond", name = "Still Pond", x = 56, z = -14, radius = 14, yaw = 95, over = -1.7, sign = { x = 46.5, z = -16.5 } },
+	{ id = "meadow_crown", name = "Crown Nest", x = 16, z = -66, y = 113, radius = 12, yaw = 18, sign = { x = 28, z = -90 }, hidden = true },
 } :: { Field.Spot }
 
-local SHOP: Field.Goal, BOOK: Field.Goal, ROCKET: Field.Goal = { icon = "sell", name = "Shop", x = 40, z = 49 }, { icon = "book", name = "Book", x = 57, z = 54 }, { icon = "rocket", name = "Ships", x = -52, z = 22 }
-local FLOWERS: Field.Goal, POND: Field.Goal, MARKET: Field.Goal = { icon = "leaf", name = "Flowers", x = -8, z = 31 }, { icon = "drop", name = "Pond", x = 56, z = -14 }, { icon = "gift", name = "Market", x = 38, z = 97 }
-local NEST: Field.Goal, TOWER: Field.Goal = { icon = "alien", name = "Nest", x = 16, z = -66 }, { icon = "scanner", name = "Tower", x = -46, z = -46 }
-Village.GOALS = { SHOP, BOOK, ROCKET, FLOWERS, POND, MARKET, NEST, TOWER }
+-- Two signposts, each at a real crossing and beside the way. The boards point where the thing lies.
 Village.POSTS = {
-	{ x = 7.5, z = 51, yaw = 168, goals = { SHOP, ROCKET, MARKET, NEST } },
-	{ x = 18, z = -12, yaw = -10, goals = { POND, TOWER, NEST, SHOP } },
-	{ x = -43, z = 47, yaw = 120, goals = { ROCKET, SHOP, FLOWERS, MARKET } },
+	{ -- main way, kiosk arm and the bridge to the landing field
+		x = -1.5, z = 50.5, yaw = 180, goals = {
+			{ icon = "sell", name = "Shop", x = 40, z = 49 }, { icon = "rocket", name = "Ships", x = -52, z = 10 }, { icon = "gift", name = "Market", x = 38, z = 97 },
+		},
+	},
+	{ -- north of the brook: tower, pond, the way to the falls
+		x = 21.5, z = -28, yaw = 180, goals = {
+			{ icon = "drop", name = "Pond", x = 56, z = -14 }, { icon = "scanner", name = "Tower", x = -46, z = -46 }, { icon = "star", name = "Falls", x = 205, z = -190 },
+		},
+	},
 } :: { { x: number, z: number, yaw: number, goals: { Field.Goal } } }
 
 -- Flowers that turn to whoever comes, around the first catch spot.
@@ -301,7 +238,7 @@ local function flowers(context: Context, habitat: Instance)
 		local angle, far = rng:NextNumber(0, 6.28), 4 + 9 * math.sqrt(rng:NextNumber())
 		local x, z = -8 + math.cos(angle) * far * 1.15, 31 + math.sin(angle) * far
 		local ground, normal = Kit.ground(context, x, z)
-		if normal.Y < 0.8 then
+		if normal.Y < 0.8 or ground.Y - context.origin.Y < -2.5 or x > 1 then -- not into the brook, not on the main way
 			continue
 		end
 		local kind = if number % 3 == 0 then "flower_umbel" else "flower_nod"
@@ -342,7 +279,6 @@ end
 -- The elder tree has to stand: one spot is its nest.
 function Village.spots(context: Context, parent: Instance)
 	for _, spot in Village.SPOTS do
-		spot.goals = Village.GOALS
 		local _, habitat = Field.spot(context, parent, spot)
 		if spot.id == "meadow_crown" then
 			local nest = Place.model(context, habitat, "crown_nest", Kit.at(context.origin + v3(14.7, 113, -65.5), -27), { scale = 0.9 })
@@ -363,7 +299,7 @@ function Village.build(context: Context, parent: Instance, options: { rocketLeve
 	local folder = Kit.folder(parent, "Village")
 	elder(context, context.container)
 	tower(context, folder)
-	terrace(context, Kit.folder(folder, "Terrace"), options.rocketLevel or 0)
+	field(context, Kit.folder(folder, "Port"), options.rocketLevel or 0)
 	kiosk(context, context.container)
 	index(context, context.container)
 	market(context, folder)
@@ -372,13 +308,12 @@ function Village.build(context: Context, parent: Instance, options: { rocketLeve
 		Village.footbridge(context, folder, bridge[1], bridge[2])
 	end
 	local things = Kit.folder(folder, "Things")
-	for _, item in ITEMS do
+	for _, item in Village.ITEMS do
 		put(context, things, item)
 	end
 	for number, post in Village.POSTS do
 		Field.signpost(context, things, post.x, post.z, post.yaw, post.goals).Name = "Signpost_" .. number
 	end
-	cables(context, folder)
 end
 
 -- Circles where nothing grows: every thing of this file with the room it needs.
@@ -387,15 +322,19 @@ function Village.keep(): { { x: number, z: number, radius: number } }
 	local function add(x: number, z: number, radius: number)
 		table.insert(list, { x = x, z = z, radius = radius })
 	end
-	for _, item in ITEMS do
-		add(item[2], item[3], 4)
+	for _, item in Village.ITEMS do
+		add(item[2], item[3], (item[5] and item[5].keep) or 5)
 	end
+	add(-52, 10, 26) -- the landing field and its ramp
+	add(-52, -6, 15)
+	add(-52, 26, 15)
+	add(-68, 10, 8)
 	for _, spot in Village.SPOTS do
 		add(spot.x, spot.z, spot.radius)
 		add(spot.sign.x, spot.sign.z, 3)
 	end
 	for _, post in Village.POSTS do
-		add(post.x, post.z, 4)
+		add(post.x, post.z, 3.5)
 	end
 	add(34, -92, 7) -- lift to the nest
 	add(9, 72, 15) -- free view from the spawn

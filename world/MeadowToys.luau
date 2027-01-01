@@ -151,8 +151,17 @@ local function flume(context: Context, parent: Instance, id: string, slide: any)
 				end
 			elseif hit and hit.Distance > 3 then
 				local top = a.Y - 1.56 / math.max(((b - a) * FLAT).Magnitude / (b - a).Magnitude, 0.5)
-				local trestle = Place.model(context, model, "flume_trestle", CFrame.lookAt(hit.Position, hit.Position + (b - a) * FLAT), { solid = false })
-				local tall = (top - hit.Position.Y) / 16
+				local stand = CFrame.lookAt(hit.Position, hit.Position + (b - a) * FLAT)
+				local low = hit.Position.Y -- all four legs reach the ground; on the uphill side they stand in it
+				for turn = 0, 3 do
+					local leg = Workspace:Raycast(stand * v3(if turn % 2 == 0 then 3 else -3, 6, if turn < 2 then 1.6 else -1.6), v3(0, -16, 0), params)
+					low = math.min(low, if leg then leg.Position.Y else -math.huge)
+				end
+				if low < hit.Position.Y - 6 then
+					continue -- over the edge of a cliff nobody builds a support
+				end
+				local trestle = Place.model(context, model, "flume_trestle", stand.Rotation + v3(hit.Position.X, low - 0.3, hit.Position.Z), { solid = false })
+				local tall = (top - low + 0.3) / 16
 				for _, part in trestle.pieces do
 					local at = part:GetPivot()
 					part.Size *= v3(1, tall, 1)
@@ -213,6 +222,10 @@ local function launcher(context: Context, parent: Instance, launch: any)
 	local from = if wet then context.origin + launch.from else land(context, launch.from)
 	local to = land(context, launch.to)
 	local at = CFrame.lookAt(from, from + (to - from) * FLAT)
+	if not (launch.on and launch.on.from) then
+		local _, turn = at:ToOrientation()
+		at = Place.ground(context, launch.from.X, launch.from.Z, math.deg(turn), 0.1)
+	end
 	local placed = Place.model(context, model, "steam_launcher", at, {})
 	local base = Kit.part(model, "Plate", "Upright", v3(6, 1, 6), at, ROPE, { transparency = 1 })
 	base.CastShadow = false

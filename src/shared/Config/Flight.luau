@@ -115,7 +115,7 @@ return Freeze.deep({
 		getOutAfter = 0.9,
 		boardReach = 24, -- server: distance from the pad for getting in
 		sideStep = 9, -- the pal stands this far beside the rocket
-		parkTime = 40, -- an empty rocket stays on its pad this long
+		parkTime = 20, -- an empty rocket stays on its pad this long, then it is stored and the pad is free
 	},
 
 	-- The way through the clouds. Client: glow, cover, hold until the other side is there, open.

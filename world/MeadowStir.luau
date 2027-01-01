@@ -6,6 +6,8 @@
 
 local CollectionService = game:GetService("CollectionService")
 
+local Workspace = game:GetService("Workspace")
+
 local Kit = require(script.Parent.Kit)
 local Lively = require(script.Parent.Lively)
 local Models = require(script.Parent.Models)
@@ -48,6 +50,12 @@ local function walkable(context: Context, x: number, z: number): Vector3?
 	end
 	local ground, normal = Kit.ground(context, x, z)
 	if normal.Y < 0.82 or ground.Y - context.origin.Y < Plan.WATER_TOP + 0.4 then
+		return nil
+	end
+	local look = RaycastParams.new()
+	look.FilterType, look.FilterDescendantsInstances, look.IgnoreWater = Enum.RaycastFilterType.Include, { Workspace.Terrain :: Instance }, false
+	local top = Workspace:Raycast(ground + v3(0, 12, 0), v3(0, -12.5, 0), look)
+	if top and top.Material == Enum.Material.Water then -- a brook runs there
 		return nil
 	end
 	return ground
@@ -192,10 +200,10 @@ local function answers(context: Context, parent: Instance, rng: Random, land: La
 			local angle, far = number * 1.26 + index, 1.4 + number * 0.5
 			local x, z = point.X - context.origin.X + math.cos(angle) * far, point.Z - context.origin.Z + math.sin(angle) * far
 			local ground = walkable(context, x, z)
-			if ground and land.trod(x, z) > 0.5 then
+			if ground and land.trod(x, z) > 1.6 then
 				local model = Kit.model(folder, string.format("Flower_%03d_%d", index, number))
 				model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-				local at = CFrame.new(ground - v3(0, 0.1, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+				local at = CFrame.new(ground - v3(0, 0.35, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
 				local part = Models.put(model, "flower_nod_leaves", at, rng:NextNumber(0.9, 1.5), { shadow = false })
 				part.DoubleSided = true
 				Kit.setPivot(model, part, at)

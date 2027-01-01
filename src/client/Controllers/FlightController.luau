@@ -150,7 +150,7 @@ local function origin(siteId: string): Vector3
 	return Sites.byId[siteId].origin
 end
 
--- Is somebody else sitting in a rocket on this pad? Empty ones make room by themselves.
+-- Does another rocket stand on this pad? Empty ones are stored after Flight.landing.parkTime.
 local function isTaken(position: Vector3): boolean
 	local folder = Workspace:FindFirstChild(Flight.folder)
 	if folder == nil then
@@ -158,7 +158,7 @@ local function isTaken(position: Vector3): boolean
 	end
 	for _, model in folder:GetChildren() do
 		local hull = if model:IsA("Model") then model.PrimaryPart else nil
-		if hull and model:GetAttribute("OwnerId") ~= localPlayer.UserId and not model:GetAttribute("Parked") then
+		if hull and model:GetAttribute("OwnerId") ~= localPlayer.UserId then
 			if (hull.Position - position).Magnitude <= Flight.landing.padRadius + 6 then
 				return true
 			end

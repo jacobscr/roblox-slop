@@ -24,6 +24,7 @@ local Caves = require(script.Parent.MeadowCaves)
 local Life = require(script.Parent.MeadowLife)
 local Town = require(script.Parent.MeadowTown)
 local Stir = require(script.Parent.MeadowStir)
+local Tidy = require(script.Parent.Tidy)
 
 local v2, v3 = Vector2.new, Vector3.new
 
@@ -98,6 +99,9 @@ end
 local channel: Relief3.Shape = { kind = "river", points = river.points, width = 15, wall = 12 }
 table.insert(shapes, channel)
 table.move(Ground.late, 1, #Ground.late, #shapes + 1, shapes)
+for _, one in Ground.level do
+	table.insert(shapes, { kind = "plateau", x = one[1], z = one[2], rx = one[3], rz = one[4], edge = one[5], top = one[6] })
+end
 
 -- Flat or exact places: here nothing bends and nothing bumps.
 local keep: { { x: number, z: number, radius: number } } = {}
@@ -125,6 +129,9 @@ hold(90, 30, 12)
 hold(72, 104, 12)
 for _, bot in Plan.BOTS do
 	hold(bot.x, bot.z, 6)
+end
+for _, one in Ground.level do
+	hold(one[1], one[2], math.max(one[3], one[4]))
 end
 hold(205, -236, 34) -- the falls keep their steps
 hold(205, -186, 34)
@@ -415,7 +422,8 @@ local function clearTram(context: Context, folder: Instance): number
 	return gone
 end
 
-function Site.growth(context: any): { [string]: number }
+-- Circles where nothing grows; where no cliff may stand; mouths of the caves; places of the quarters.
+local function rooms(): (any, any, any, any)
 	local clear, quiet, mouths = table.clone(keep), {}, {}
 	Life.reserve({ circles = clear } :: any)
 	Town.reserve(clear)
@@ -479,6 +487,11 @@ function Site.growth(context: any): { [string]: number }
 	for _, at in Life.sightings() do
 		add(quiet, at, 21)
 	end
+	return clear, quiet, mouths, wild
+end
+
+function Site.growth(context: any): { [string]: number }
+	local clear, quiet, mouths, wild = rooms()
 	local site = {
 		origin = context.origin, half = 300, seed = 31, caves = Site.caves, height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
 		keep = clear, quiet = quiet, zone = Site.zone,
@@ -603,9 +616,9 @@ end
 
 -- Buildings, signs and everything the game code looks for (docs/TECHNIK.md, section 7). Needs the growth to stand already.
 Site.SPOTS = { -- outside the village
-	{ id = "meadow_pinwheel", name = "Windward Field", x = -120, z = 212, radius = 15, yaw = -36, sign = { x = -107, z = 208, yaw = -90 } },
-	{ id = "meadow_mushroom", name = "Mushroom Ring", x = -174, z = -76, radius = 13, yaw = 100, sign = { x = -187, z = -68, yaw = 32 } },
-	{ id = "meadow_grotto", name = "Waterfall Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, yaw = 138 } },
+	{ id = "meadow_pinwheel", name = "Windward Field", x = -120, z = 212, radius = 15, yaw = -36, sign = { x = -106, z = 207 } },
+	{ id = "meadow_mushroom", name = "Mushroom Ring", x = -174, z = -76, radius = 13, yaw = 100, sign = { x = -186, z = -68.5 } },
+	{ id = "meadow_grotto", name = "Waterfall Grotto", x = 205, z = -204, y = -24, radius = 14, yaw = 180, hidden = true, sign = { x = 214, z = -196, y = -24 } },
 } :: { Field.Spot }
 
 -- Old, torn and fallen mushrooms in a circle: model, x, z, yaw, scale.
@@ -626,13 +639,12 @@ local RING = {
 	{ "ring_inkcap", -163.9, -83.9, 18, 1.15 },
 	{ "ring_funnel", -162.6, -80.4, 191, 0.85 },
 	{ "ring_young", -161.4, -77.8, 108, 1.45 },
-	{ "ring_young", -160.6, -75.1, 306, 0.9 },
 }
 local GILLS = { glow = Color3.fromRGB(84, 190, 178) }
 
 local function mushroomRing(context: any, habitat: Instance)
 	for _, one in RING :: { { any } } do
-		local at = Place.ground(context, one[2], one[3], one[4], -0.25)
+		local at = Place.ground(context, one[2], one[3], one[4], if one[1] == "ring_fallen" then -0.7 else -0.25)
 		Place.model(context, habitat, one[1], at, { scale = one[5], lit = true, tint = GILLS })
 	end
 end
@@ -721,7 +733,6 @@ local function grotto(context: any, habitat: Instance, spot: Field.Spot)
 	end
 	local before = context.ceiling
 	context.ceiling = (spot.y :: number) + 6
-	Place.model(context, habitat, "field_lamp", Place.ground(context, spot.x + 10, spot.z + 7, 215, -0.1), { lit = true, lights = { { "", 26, 0.9 } } })
 	local pool = Kit.carrier(habitat, "GrottoLight", CFrame.new(context.origin + v3(spot.x, (spot.y :: number) + 7, spot.z)))
 	Kit.light(pool, "Light", 40, 0.55, Color3.fromRGB(150, 214, 210))
 	context.ceiling = before
@@ -803,7 +814,6 @@ function Site.quarters(context: any, options: any)
 	local spots = Kit.folder(context.container, "Spots")
 	Village.spots(context, spots)
 	for _, spot in Site.SPOTS do
-		spot.goals = Village.GOALS
 		local _, habitat = Field.spot(context, spots, spot)
 		if spot.id == "meadow_grotto" then
 			grotto(context, habitat, spot)
@@ -821,6 +831,15 @@ function Site.quarters(context: any, options: any)
 		{ id = "pond_bubbles", x = 56, y = 0, z = -14, radius = 36 },
 		{ id = "flowers_hum", x = -8, y = 2, z = 31, radius = 24 },
 	})
+	local growth = context.container:FindFirstChild("Growth")
+	if growth then
+		local counts = Tidy.run(context.origin, { growth, context.container:FindFirstChild("Falls") or growth:FindFirstChildOfClass("Model") or growth }, { folder, context.container.Spots, context.container.Landmark }, Site.ways :: any, (rooms()))
+		local text = {}
+		for name, count in counts do
+			table.insert(text, name .. " " .. count)
+		end
+		Kit.warn(context, "tidy: " .. table.concat(text, ", "))
+	end
 	if options.still then
 		return
 	end

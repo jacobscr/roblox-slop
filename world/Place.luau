@@ -114,12 +114,18 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 			else nil
 		local part = Models.put(model, meshName(name, piece), at, v3(1, 1, stretch) * scale, { material = source.Material, color = color, shadow = not string.find(piece, "glow") })
 		part.Name = piece
+		if part.MeshId == "" then -- shown without an upload (tools/model_preview.py)
+			part:SetAttribute("Mesh", meshName(name, piece))
+		end
 		if string.find(piece, "^water") then
 			part.Transparency, part.CastShadow = 0.25, false
 		elseif string.find(piece, "^leaves") then
 			part.DoubleSided = true
 		end
 		found[piece] = part
+		if piece == "pulse" then -- edge lights of a landing stand
+			part.Material, part.CastShadow = Enum.Material.Neon, false
+		end
 		if string.find(piece, "^glow") and not wanted.lit then -- glass by day, light by night (AmbientController)
 			part.Material = Enum.Material.SmoothPlastic
 			part.Color = Color3.fromRGB(226, 214, 196)
@@ -194,6 +200,37 @@ end
 function Place.ground(context: Context, x: number, z: number, yaw: number, lift: number?): CFrame
 	local position = (Kit.ground(context, x, z))
 	return Kit.at(position + v3(0, lift or 0, 0), yaw)
+end
+
+-- For everything people have built: looks at the ground under the whole footprint, not only under the middle, and stands a
+-- little under its usual height. Says so when the ground there is no building ground (MeadowGround.level).
+function Place.stand(context: Context, name: string, x: number, z: number, yaw: number, lift: number?): CFrame
+	local low, high = v3(math.huge, 0, math.huge), v3(-math.huge, 0, -math.huge)
+	for _, piece in piecesOf(name) do
+		local source = Models.original(meshName(name, piece)) :: MeshPart
+		local middle, half = -source.PivotOffset.Position, source.Size / 2
+		if middle.Y - half.Y < 2 then -- a sign or a roof high up needs no ground
+			low, high = low:Min(middle - half), high:Max(middle + half)
+		end
+	end
+	if low.X > high.X then
+		return Place.ground(context, x, z, yaw, lift)
+	end
+	local flat = Kit.at(context.origin + v3(x, 0, z), yaw)
+	local heights = {}
+	for a = 0, 1, 0.25 do
+		for b = 0, 1, 0.25 do
+			local at = flat * v3(low.X + (high.X - low.X) * (0.08 + 0.84 * a), 0, low.Z + (high.Z - low.Z) * (0.08 + 0.84 * b)) - context.origin
+			table.insert(heights, (Kit.ground(context, at.X, at.Z)).Y)
+		end
+	end
+	table.sort(heights)
+	local lowest, highest, usual = heights[1], heights[#heights], heights[13]
+	local y = math.max(lowest, usual - 0.35) -- most of it stands on the ground as drawn; a low corner has to come from the level, not from sinking the rest
+	if highest - lowest > 0.9 then
+		Kit.warn(context, string.format("%s at %.0f, %.0f: the ground under it rises by %.1f", name, x, z, highest - lowest))
+	end
+	return Kit.at(v3(context.origin.X + x, y + (lift or 0), context.origin.Z + z), yaw)
 end
 
 -- Same, but it lies with the slope (stones, benches, crates).

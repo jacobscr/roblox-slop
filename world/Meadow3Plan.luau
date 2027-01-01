@@ -405,11 +405,10 @@ Plan.LANDMARK_SLOTS = {
 } :: { Slot }
 
 export type Pad = { id: string, x: number, y: number, z: number, radius: number, yaw: number, use: string }
-Plan.LANDING_PADS = {
-	{ id = "Pad_1", x = -50, y = 0, z = 22, radius = 15, yaw = -145, use = "own rocket, as in stage 2" },
-	{ id = "Pad_2", x = -70, y = 0, z = 51, radius = 14, yaw = -90, use = "visitors" },
-	{ id = "Pad_3", x = -70, y = 0, z = -7, radius = 14, yaw = -90, use = "other players" },
-	{ id = "Pad_Far", x = 206, y = 38, z = 252, radius = 9, yaw = 160, use = "far pad on the east crest" },
+Plan.LANDING_PADS = { -- one field per quarter that needs one; the village field has two stands
+	{ id = "LandingPad", x = -52, y = 9, z = 10, radius = 26, yaw = 0, use = "village: own rocket and the visitors" },
+	{ id = "Pad_Falls", x = 263, y = 92.4, z = -262, radius = 17, yaw = 180, use = "gauge station above the falls" },
+	{ id = "Pad_Lake", x = 178.5, y = -22.8, z = 62, radius = 13, yaw = 0, use = "platform beside the boardwalk" },
 } :: { Pad }
 
 Plan.SPOTS = {
@@ -442,28 +441,28 @@ Plan.CATCH_SPOTS = {
 	{ id = "meadow_grotto", x = 205, y = -24, z = -204, hidden = true, on = "cave" },
 }
 
-Plan.BOTS = {
-	{ id = "PipBot_Bloom", x = -84, y = 6.8, z = 182, yaw = 50 },
-	{ id = "PipBot_Spore", x = -152, y = 8, z = -44, yaw = -90 },
-	{ id = "PipBot_Splash", x = 110, y = 9.6, z = -156, yaw = -18 },
-	{ id = "PipBot_Spring", x = 226, y = 96.3, z = -276, yaw = 180 },
+Plan.BOTS = { -- beside the way, looking at it
+	{ id = "PipBot_Bloom", x = -84, y = 6.5, z = 189.5, yaw = 0 },
+	{ id = "PipBot_Spore", x = -150, y = 9.2, z = -44, yaw = -90 },
+	{ id = "PipBot_Splash", x = 109, y = 14.5, z = -155, yaw = 180 },
+	{ id = "PipBot_Spring", x = 226, y = 96, z = -274, yaw = 0 },
 } :: { Place }
-Plan.SELL_POINTS = { v3(36, 0, 50), v3(-84, 6.8, 182), v3(-152, 8, -44), v3(110, 9.6, -156), v3(226, 96.3, -276) } -- kiosk first
+Plan.SELL_POINTS = { v3(36, 0, 50), v3(-84, 6.5, 189.5), v3(-150, 9.2, -44), v3(109, 14.5, -155), v3(226, 96, -274) } -- kiosk first
 
 -- Toys: the types of MeadowPlan plus `on`, what start and end stand on (default ground).
 export type On = { from: string?, to: string? }
 export type Launch = { id: string, from: Vector3, to: Vector3, arc: number, size: number, on: On? }
 Plan.LAUNCHES = {
-	{ id = "BM-01", from = v3(-152, 9, -60), to = v3(-168, 53, -70), arc = 14, size = 8 },
+	{ id = "BM-01", from = v3(-149.2, 9, -60), to = v3(-168, 53, -70), arc = 14, size = 8 },
 	{ id = "BM-02", from = v3(-168, 53, -88), to = v3(-161, 72, -108), arc = 9, size = 7, on = { to = "solid" } },
 	{ id = "BM-03", from = v3(-168, 71, -116), to = v3(-202, 90, -122), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
 	{ id = "BM-04", from = v3(-219, 89, -118), to = v3(-256, 106, -100), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
-	{ id = "BM-05", from = v3(-20, 17.9, -152), to = v3(-34, 45, -160), arc = 9, size = 7, on = { to = "deck" } },
-	{ id = "BM-06", from = v3(155, 77.8, -222), to = v3(133, 86, -204), arc = 9, size = 7, on = { to = "solid" } },
+	{ id = "BM-05", from = v3(-20, 18.3, -152), to = v3(-34, 45, -160), arc = 9, size = 7, on = { to = "deck" } },
+	{ id = "BM-06", from = v3(148, 77.8, -222), to = v3(133, 86, -204), arc = 9, size = 7, on = { to = "solid" } },
 	{ id = "BM-07", from = v3(120, 86, -206), to = v3(107, 106, -228), arc = 9, size = 6, on = { from = "solid", to = "solid" } },
-	{ id = "BM-08", from = v3(71, 1, 183), to = v3(50, 57, 194), arc = 12, size = 8, on = { to = "solid" } },
+	{ id = "BM-08", from = v3(86, 0.2, 182.5), to = v3(50, 57, 194), arc = 12, size = 8, on = { to = "solid" } },
 	{ id = "BM-09", from = v3(38, 57, 200), to = v3(80, 71, 224), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
-	{ id = "BM-10", from = v3(186, 15.3, -180), to = v3(177, 67, -195), arc = 10, size = 7, on = { to = "solid" } },
+	{ id = "BM-10", from = v3(186, 15, -180), to = v3(177, 67, -195), arc = 10, size = 7, on = { to = "solid" } },
 	{ id = "PC-01", from = v3(96, 0, 56), to = v3(233, 15, -4), arc = 40, size = 7, on = { to = "part" } },
 	{ id = "LP-01", from = v3(150, -26, -60), to = v3(157, -26, -70), arc = 5, size = 7, on = { from = "water", to = "water" } },
 	{ id = "LP-02", from = v3(157, -26, -70), to = v3(168, -6, -62), arc = 8, size = 7, on = { from = "water", to = "part" } },

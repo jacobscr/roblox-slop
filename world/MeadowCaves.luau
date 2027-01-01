@@ -122,7 +122,8 @@ function Caves.build(context: Context, parent: Instance)
 			local at = wall and wall - out * rng:NextNumber(6, 7.6) -- the lining stands up to five studs in front of the terrain
 			local ground = at and ray(v3(at.X, eye.Y, at.Z), v3(0, -14, 0))
 			if ground and fromWay(ground.X, ground.Z, cave.floor) > 2.5 then
-				put(small[rng:NextInteger(1, #small)], ground.X, ground.Y - 0.2, ground.Z, -out, rng:NextNumber(0.8, 1.15), false)
+				local kind = small[rng:NextInteger(1, #small)]
+				put(kind, ground.X, ground.Y - (if kind == "mycel_cluster_a" then 0.5 else 0.3), ground.Z, -out, rng:NextNumber(0.8, 1.15), false)
 			end
 		end
 		-- the middle: two or three islands beside the way, stone and something growing, so the floor is not one bare sheet
@@ -149,7 +150,7 @@ function Caves.build(context: Context, parent: Instance)
 						local angle = turn + index * 1.5
 						local side = ray(spot + v3(math.sin(angle), 0, math.cos(angle)) * dice:NextNumber(2, 3.6), v3(0, -14, 0))
 						if side then
-							put(if index == 1 then "boulder_small" else small[dice:NextInteger(1, #small)], side.X, side.Y - 0.25, side.Z, front, if index == 1 then 1.1 else dice:NextNumber(0.7, 1.05), false)
+							put(if index == 1 then "boulder_small" else small[dice:NextInteger(1, #small)], side.X, side.Y - (if index == 1 then 0.25 else 0.6), side.Z, front, if index == 1 then 1.1 else dice:NextNumber(0.7, 1.05), false)
 						end
 					end
 				end
@@ -177,7 +178,7 @@ function Caves.build(context: Context, parent: Instance)
 					if ground then
 						since, side = 0, -side
 						local glowing = small[rng:NextInteger(1, #small)]
-						put(glowing, ground.X, ground.Y - 0.2, ground.Z, across * -side, rng:NextNumber(0.9, 1.2), false)
+						put(glowing, ground.X, ground.Y - (if glowing == "mycel_cluster_a" then 1.7 else 0.3), ground.Z, across * -side, rng:NextNumber(0.9, 1.2), false)
 					end
 				end
 			end

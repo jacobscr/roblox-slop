@@ -93,16 +93,18 @@ local tram: Tram = {
 local rockets: Rockets = {
 	-- 60 to 150 s between two landings: slot - jitter to slot + jitter.
 	plan = { slot = 105, jitter = 45, landing = 7, parked = 26, leaving = 7, seed = 23 },
-	berth = v3(-72, 9.6, 49), -- Pad_2, beside the pad of the player's rocket
-	yaw = -10,
+	berth = v3(-52, 10.7, 21.5), -- second stand of the landing field; the first one is for the player's rocket
+	yaw = 60,
 	height = 120,
-	-- down to the village over PadBridge, a round past the kiosk, and back
+	-- over the field, down its ramp, over PadBridge to the village, a round past the kiosk, and back
 	way = {
-		v3(-72, 9.6, 49), v3(-58, 6.1, 46.5), v3(-51, 4, 48.5), v3(-45, 6, 57), v3(-21, 5, 63), v3(-10, 2.7, 66),
+		v3(-52, 10.7, 21.5), v3(-57, 10.7, 12), v3(-63, 10.7, 10), v3(-70.5, 8.9, 10), v3(-75, 8.9, 16), v3(-74, 9, 30), v3(-66, 8.9, 43), v3(-55, 6.3, 50),
+		v3(-45, 6, 57), v3(-21, 5, 63), v3(-10, 2.7, 66),
 		v3(1, 3.9, 74), v3(5, 3.9, 66), v3(11, 3, 55), v3(18, 2.5, 48), v3(10.5, 3.1, 56.5), v3(3, 3.8, 67),
-		v3(-4, 3.5, 71.5), v3(-12, 2.7, 67), v3(-21, 5, 63), v3(-45, 6, 57), v3(-52, 4.3, 46), v3(-60, 7, 48),
+		v3(-4, 3.5, 71.5), v3(-12, 2.7, 67), v3(-21, 5, 63), v3(-45, 6, 57), v3(-55, 6.3, 50), v3(-66, 8.9, 43), v3(-74, 9, 30), v3(-75, 8.9, 16),
+		v3(-70.5, 8.9, 10), v3(-63, 10.7, 10), v3(-57, 10.7, 12),
 	},
-	stops = { 3, 7, 10, 13 }, -- above the river, market, kiosk, spawn
+	stops = { 8, 12, 15, 18 }, -- above the river, market, kiosk, spawn
 	speed = 4.6,
 	out = 2,
 	-- Guests come from the other sites, so they show what else there is to find.
