@@ -90,3 +90,8 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Werkzeug in der Hand sieht beim Laufen unnatürlich aus, Handbewegung anatomisch falsch (Jacob, 01.01.2027, 18:48): jedes Werkzeug an der Figur beim Stehen, Gehen, Rennen, Springen und Fangen ansehen. Beim Laufen ruhige Tragehaltung nah am Körper, Heben nur beim Locken und Fangen, Handgelenk nie verdreht.
 - Umriss von vorn (Blibbo, 01.01.2027): das Erkennungszeichen verschwand im Körper, und die Schwanzspitze hing zwischen den Beinen und wirkte anstößig. Von vorn muss das Merkmal über den Körper
   hinausragen, und zwischen den Beinen darf in keiner Haltung etwas Spitzes hängen. Vor der Farbe prüfen.
+- Hockendes Tier ohne sichtbares Knie (Blibbo): das angewinkelte Bein muss im schwarzen Umriss von der Seite stehen, mit Luft zum Körper.
+- Stacheln an einer Öffnung lesen sich als Zähne, das Tier wirkt feindlich und wie ein bekanntes Monster (Noctulip): weiche Fransen, die nach außen und hinten zeigen. Frage an jeden Prüfer: Wirkt es
+  feindlich, und erinnert es an eine bekannte Figur?
+- Kopf, Schnabel und Hals verschmelzen von vorn (Wadlo): zwischen den Teilen braucht der Umriss eine sichtbare Kerbe.
+- Lampen von vorn: runder Kopf auf Stiel sieht aus wie Keule, Spiegel oder Ventilator. Jede Stufe braucht auch von vorn etwas, das seitlich hinausragt.
