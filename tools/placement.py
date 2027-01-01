@@ -1,0 +1,666 @@
+"""Does everything stand where it belongs? Measures every placed model against the real ground, ways, water and neighbours.
+
+  python tools/placement.py stock DIR [DIR ...]   collects the shapes of all models in stock out of their Blender json into CACHE
+  python tools/placement.py export                reads terrain, ways and all placed models of the meadow out of Studio into CACHE
+  python tools/placement.py check [--write] [name]   lists what breaks a rule of docs/STIL.md, "Platzierung"; no Studio needed
+  python tools/placement.py count                 how many of each model stand on the map, and at most in one view
+
+The shapes are the real ones (every corner of the mesh), not boxes: a tree whose trunk floats on its downhill side is found.
+"""
+
+import base64
+import json
+import math
+import os
+import pickle
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = Path(os.environ.get("LOCALAPPDATA", ".")) / "Temp" / "starpals_placement"
+SITE = "pompom_meadow"
+HALF, BOTTOM, TOP, VOXEL = 360, -104, 152, 4
+CHUNK = 60000
+
+BOX = """
+local function leave(name, text)
+	local box = game.ServerStorage:FindFirstChild("LongAnswer") or Instance.new("Folder") box.Name = "LongAnswer" box.Parent = game.ServerStorage
+	for n = 1, #text, %d do box:SetAttribute("P" .. (n - 1) // %d, string.sub(text, n, n + %d - 1)) end
+	return tostring(#text)
+end
+""" % (CHUNK, CHUNK, CHUNK)
+# Occupancy of ground and water, 0..15 each in one byte, run lengths in two bytes.
+TERRAIN = BOX + """
+local half, bottom, top = %d, %d, %d
+local out, last, run = {}, -1, 0
+local b = buffer.create(3)
+local pieces = {}
+local function flush() if run > 0 then pieces[#pieces + 1] = string.char(last, run %% 256, run // 256) end end
+for x = -half, half - 1, 40 do
+	local region = Region3.new(Vector3.new(x, bottom, -half), Vector3.new(x + 40, top, half))
+	local data = workspace.Terrain:ReadVoxelChannels(region, 4, { "SolidOccupancy", "LiquidOccupancy" })
+	local solid, water = data.SolidOccupancy, data.LiquidOccupancy
+	for i = 1, 10 do for j = 1, (top - bottom) / 4 do for k = 1, half / 2 do
+		local v = math.round(solid[i][j][k] * 15) * 16 + math.round(water[i][j][k] * 15)
+		if v ~= last or run == 65535 then flush() last, run = v, 1 else run += 1 end
+	end end end
+	task.wait()
+end
+flush()
+local raw = table.concat(pieces)
+return leave("t", buffer.tostring(game:GetService("EncodingService"):Base64Encode(buffer.fromstring(raw))))
+""" % (HALF, BOTTOM, TOP)
+# The true surface from above, one ray per stud, in sixteenths; plus distance to the nearest way in quarters.
+HEIGHT = BOX + """
+local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.FilterDescendantsInstances = { workspace.Terrain } params.IgnoreWater = true
+local n = %d
+local b = buffer.create(n * n * 2)
+for i = 0, n - 1 do for k = 0, n - 1 do
+	local hit = workspace:Raycast(Vector3.new(i - %d, 200, k - %d), Vector3.new(0, -320, 0), params)
+	buffer.writei16(b, (i * n + k) * 2, if hit then math.round(hit.Position.Y * 16) else -32000)
+end if i %% 40 == 0 then task.wait() end end
+return leave("h", buffer.tostring(game:GetService("EncodingService"):Base64Encode(b)))
+""" % (2 * HALF + 1, HALF, HALF)
+WAYS = BOX + """
+local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
+local Site = require(copy.pompom_meadow)
+local lines = {}
+for _, way in Site.ways do
+	local points = {}
+	for _, p in way.points do points[#points + 1] = string.format("%.2f,%.2f,%.2f", p.X, p.Y, p.Z) end
+	lines[#lines + 1] = way.kind .. ";" .. way.half .. ";" .. table.concat(points, " ")
+end
+copy:Destroy()
+return leave("w", table.concat(lines, "\\n"))
+"""
+UNITS = BOX + """
+local site = workspace.World.%s
+local lines = {}
+local function numbers(cf) local t = { cf:GetComponents() } for i, v in t do t[i] = string.format(if i < 4 then "%%.3f" else "%%.5f", v) end return table.concat(t, ",") end
+for _, part in site:GetDescendants() do
+	if not part:IsA("BasePart") or part:FindFirstAncestor("Far") or part:FindFirstAncestor("Backdrop") or part:FindFirstAncestor("Ways") then continue end
+	local path = string.sub(part:GetFullName(), #site:GetFullName() + 2)
+	local kind = if part:IsA("MeshPart") then "mesh" elseif part.CanCollide then "box" else "aid"
+	if kind == "aid" then continue end
+	if kind == "mesh" and string.find(part.Name, "_far") then continue end
+	local pivot = part:GetPivot().Position
+	local mesh = if kind == "mesh" then part:GetAttribute("Mesh") or part.Name else part.Name
+	lines[#lines + 1] = table.concat({ kind, mesh, path, string.format("%%.3f,%%.3f,%%.3f", part.Size.X, part.Size.Y, part.Size.Z), numbers(part.CFrame), string.format("%%.2f,%%.2f,%%.2f", pivot.X, pivot.Y, pivot.Z), if kind == "mesh" then part.MeshId else "" }, ";")
+end
+return leave("u", table.concat(lines, "\\n"))
+""" % SITE
+MARKS = BOX + """
+local out = {}
+local tags = game:GetService("CollectionService")
+local site = workspace.World.%s
+for _, tag in { "LandingPad", "CatchSpot", "Kiosk", "BubbleLift", "Launcher", "Slide", "Zipline", "TramStop", "Resident" } do
+	for _, one in tags:GetTagged(tag) do
+		if one:IsDescendantOf(site) then local p = if one:IsA("PVInstance") then one:GetPivot().Position else nil
+			if p then out[#out + 1] = tag .. ";" .. one.Name .. ";" .. string.format("%%.2f,%%.2f,%%.2f", p.X, p.Y, p.Z) end end
+	end
+end
+for _, prompt in site:GetDescendants() do if prompt:IsA("ProximityPrompt") and prompt.Parent and prompt.Parent:IsA("BasePart") then local p = prompt.Parent.Position out[#out + 1] = "prompt;" .. prompt:GetFullName() .. ";" .. string.format("%%.2f,%%.2f,%%.2f", p.X, p.Y, p.Z) end end
+local spawn = site:FindFirstChild("Spawn") if spawn then local p = spawn.Position out[#out + 1] = "spawn;Spawn;" .. string.format("%%.2f,%%.2f,%%.2f", p.X, p.Y, p.Z) end
+return leave("m", table.concat(out, "\\n"))
+""" % SITE
+
+
+def fetch(studio, code: str) -> str:
+    size = int(studio.run(code))
+    text = "".join(studio.run(f'return "<" .. game.ServerStorage.LongAnswer:GetAttribute("P{n}") .. ">"').strip()[1:-1] for n in range((size + CHUNK - 1) // CHUNK))
+    studio.run("game.ServerStorage.LongAnswer:Destroy() return 1")
+    assert len(text) == size, (len(text), size)
+    return text
+
+
+def export() -> None:
+    from sync import Studio
+
+    CACHE.mkdir(parents=True, exist_ok=True)
+    studio = Studio()
+    try:
+        raw = np.frombuffer(base64.b64decode(fetch(studio, TERRAIN)), np.uint8).reshape(-1, 3)
+        cells = np.repeat(raw[:, 0], raw[:, 1].astype(int) + raw[:, 2].astype(int) * 256)
+        cells = cells.reshape(2 * HALF // VOXEL, (TOP - BOTTOM) // VOXEL, 2 * HALF // VOXEL)
+        height = np.frombuffer(base64.b64decode(fetch(studio, HEIGHT)), "<i2").reshape(2 * HALF + 1, 2 * HALF + 1) / 16.0
+        np.savez_compressed(CACHE / "ground.npz", solid=(cells >> 4) / 15, water=(cells & 15) / 15, height=height)
+        for name, code in (("ways", WAYS), ("units", UNITS), ("marks", MARKS)):
+            (CACHE / f"{name}.txt").write_text(fetch(studio, code), encoding="utf-8")
+    finally:
+        studio.close()
+    print("exported", cells.shape, height.shape, len((CACHE / "units.txt").read_text(encoding="utf-8").splitlines()), "parts")
+
+
+# Shapes -----------------------------------------------------------------------------------------------------------------
+
+ENDINGS = "wood metal fabric glow stone leaves timber rock glass flesh shell lining sinter water cap stem grass mud stalk high low head top mid outer".split()
+IDS = json.loads((ROOT / "world" / "model_ids.json").read_text(encoding="utf-8"))
+MESH_OF = {re.search(r"\d+", entry["uri"]).group(): name for name, entry in IDS.items()}
+FULL = {"cliff_tall", "lighthouse_lens"}
+
+
+def base(mesh: str) -> str:
+    """tree_moss_leaves -> tree_moss"""
+    mesh = re.sub(r"_far(_.*)?$", "", mesh)
+    while "_" in mesh and mesh not in FULL and mesh.rsplit("_", 1)[1] in ENDINGS:
+        mesh = mesh.rsplit("_", 1)[0]
+    return mesh
+
+
+def stock(folders: list) -> None:
+    """The json files of a model folder are `v` corners and `f` faces; the newest file whose size fits the uploaded mesh counts."""
+    from sync import Studio
+
+    studio = Studio()
+    try:
+        text = fetch(studio, BOX + """local o = {} for _, p in game.ServerStorage.StarPalsModels:GetChildren() do if p:IsA("MeshPart") then local q = p.PivotOffset.Position
+            o[#o + 1] = string.format("%s,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", p.Name, p.Size.X, p.Size.Y, p.Size.Z, q.X, q.Y, q.Z) end end return leave("s", table.concat(o, "\\n"))""")
+    finally:
+        studio.close()
+    path = CACHE / "shapes.pkl"
+    shapes = pickle.loads(path.read_bytes()) if path.exists() else {}
+    files = defaultdict(list)
+    for folder in folders:
+        for file in Path(folder).rglob("*.json"):
+            files[file.stem].append(file)
+    missing = []
+    for line in text.splitlines():
+        name, *numbers = line.split(",")
+        want = np.array(list(map(float, numbers)))
+
+        def off(v):
+            low, high = v.min(0), v.max(0)
+            return max(np.abs(high - low - want[:3]).max(), np.abs(-(low + high) / 2 - want[3:]).max())
+
+        if name in shapes and off(shapes[name][0]) < 0.3:
+            continue
+        for file in sorted(files[name], key=os.path.getmtime, reverse=True):
+            data = json.loads(file.read_text(encoding="utf-8"))
+            if "v" in data:
+                v = np.array(data["v"], float)[:, :3]
+                if off(v) < 0.3:
+                    shapes[name] = (v.astype(np.float32), np.array([f[:3] for f in data["f"]], np.int32))
+                    break
+        else:
+            missing.append(name)
+    path.write_bytes(pickle.dumps(shapes))
+    print(len(shapes), "shapes, missing:", missing)
+
+
+class Ground:
+    ISO = 0.21  # share of a voxel at which Roblox draws the surface, measured against rays
+
+    def __init__(self):
+        data = np.load(CACHE / "ground.npz")
+        self.solid, self.water, self.height = data["solid"], data["water"], data["height"]
+
+    def _take(self, grid, p):
+        q = (p - np.array([-HALF, BOTTOM, -HALF])) / VOXEL - 0.5
+        i = np.floor(q).astype(int)
+        f = q - i
+        total = np.zeros(len(p))
+        for a in (0, 1):
+            for b in (0, 1):
+                for c in (0, 1):
+                    w = (f[:, 0] if a else 1 - f[:, 0]) * (f[:, 1] if b else 1 - f[:, 1]) * (f[:, 2] if c else 1 - f[:, 2])
+                    total += w * grid[np.clip(i[:, 0] + a, 0, grid.shape[0] - 1), np.clip(i[:, 1] + b, 0, grid.shape[1] - 1), np.clip(i[:, 2] + c, 0, grid.shape[2] - 1)]
+        return total
+
+    def top(self, x, z):
+        """Height of the open ground, -2000 where there is none."""
+        gx, gz = np.clip(x + HALF, 0, 2 * HALF - 0.01), np.clip(z + HALF, 0, 2 * HALF - 0.01)
+        i, k = gx.astype(int), gz.astype(int)
+        f, g = gx - i, gz - k
+        h = self.height
+        return (h[i, k] * (1 - f) + h[i + 1, k] * f) * (1 - g) + (h[i, k + 1] * (1 - f) + h[i + 1, k + 1] * f) * g
+
+    def inside(self, p, margin=0.3):
+        """In the ground, at least `margin` studs under its surface."""
+        below = p[:, 1] < self.top(p[:, 0], p[:, 2]) - margin
+        out = np.zeros(len(p), bool)
+        if below.any():
+            out[below] = self._take(self.solid, p[below] + [0, margin, 0]) > self.ISO
+        return out
+
+    def wet(self, p):
+        return self._take(self.water, p) > 0.3
+
+    def below(self, p, reach=6.0, step=0.15):
+        """Studs from every point down to the ground; 0 when it is in it, `reach` when there is none."""
+        gap = np.maximum(p[:, 1] - self.top(p[:, 0], p[:, 2]), 0)
+        deep = p[:, 1] < self.top(p[:, 0], p[:, 2]) - 0.05  # under something: caves
+        if deep.any():
+            q, far = p[deep].copy(), np.full(deep.sum(), reach)
+            for down in np.arange(0, reach, step):
+                hit = (far == reach) & (self._take(self.solid, q - [0, down, 0]) > self.ISO)
+                far[hit] = down
+            gap[deep] = far
+        return np.minimum(gap, reach)
+
+
+class Unit:
+    """One placed model: all meshes of the same name at the same pivot."""
+
+    def __init__(self, name, path, pivot):
+        self.name, self.path, self.pivot, self.parts = name, path, pivot, []
+
+    def finish(self):
+        self.points = np.concatenate([p for _, p, _ in self.parts])
+        self.area = np.concatenate([a for _, _, (a, _) in self.parts])
+        self.up = np.concatenate([u for _, _, (_, u) in self.parts])
+        self.low, self.high = self.points.min(0), self.points.max(0)
+        return self
+
+
+def load():
+    shapes = pickle.loads((CACHE / "shapes.pkl").read_bytes())
+    units, boxes, unknown = {}, [], Counter()
+    for line in (CACHE / "units.txt").read_text(encoding="utf-8").splitlines():
+        kind, mesh, path, size, frame, pivot, uri = line.split(";")
+        size, frame = np.array(list(map(float, size.split(",")))), list(map(float, frame.split(",")))
+        at, turn = np.array(frame[:3]), np.array(frame[3:]).reshape(3, 3)
+        if kind == "box":
+            boxes.append((mesh, path, size, at, turn))
+            continue
+        number = re.search(r"\d+", uri)
+        mesh = MESH_OF.get(number.group() if number else "", mesh)
+        if mesh not in shapes:
+            unknown[mesh] += 1
+            continue
+        v, f = shapes[mesh]
+        low, high = v.min(0), v.max(0)
+        world = ((v - (low + high) / 2) * (size / np.maximum(high - low, 1e-3))) @ turn.T + at
+        a, b, c = world[f[:, 0]], world[f[:, 1]], world[f[:, 2]]
+        normal = np.cross(b - a, c - a)
+        area = np.linalg.norm(normal, axis=1) / 2
+        longest = np.sqrt(np.maximum(((a - b) ** 2).sum(1), np.maximum(((b - c) ** 2).sum(1), ((c - a) ** 2).sum(1))))
+        points, areas, ups = [(a + b + c) / 3], [area.copy()], [normal[:, 1] / np.maximum(area * 2, 1e-6)]
+        big = longest > 2.5  # large faces: more samples, otherwise a deck is four points
+        if big.any():
+            n = 24
+            rng = np.random.default_rng(1)
+            r, s = rng.random((n, big.sum(), 1)), rng.random((n, big.sum(), 1))
+            r, s = np.where(r + s > 1, 1 - r, r), np.where(r + s > 1, 1 - s, s)
+            more = a[big] + r * (b[big] - a[big]) + s * (c[big] - a[big])
+            areas[0][big] /= n + 1
+            points.append(more.reshape(-1, 3))
+            areas.append(np.tile(areas[0][big], n))
+            ups.append(np.tile(ups[0][big], n))
+        corners = world  # corners weigh nothing but count for feet
+        points.append(corners)
+        areas.append(np.zeros(len(corners)))
+        ups.append(np.zeros(len(corners)))
+        name = base(mesh)
+        key = (name, pivot)
+        if key not in units:
+            units[key] = Unit(name, path, np.array(list(map(float, pivot.split(",")))))
+        units[key].parts.append((mesh, np.concatenate(points), (np.concatenate(areas), np.concatenate(ups))))
+    if unknown:
+        print("no shape for", dict(unknown))
+    return [u.finish() for u in units.values()], boxes
+
+
+def ways():
+    """kind, half width, points every stud"""
+    out = []
+    for line in (CACHE / "ways.txt").read_text(encoding="utf-8").splitlines():
+        kind, half, points = line.split(";")
+        p = np.array([list(map(float, q.split(","))) for q in points.split()])
+        dense = [p[:1]]
+        for a, b in zip(p[:-1], p[1:]):
+            n = max(1, int(np.linalg.norm(b - a)))
+            dense.append(a + (b - a) * (np.arange(1, n + 1) / n)[:, None])
+        out.append((kind, float(half), np.concatenate(dense)))
+    return out
+
+
+# Rules ------------------------------------------------------------------------------------------------------------------
+# What a family may do. First match counts. `sunk`: share of the upper three quarters that may lie in the ground. `gap`: studs of air
+# under a foot. `slope`: steepest ground under it. `way`: may stand on a way. `near`: must have this within so many studs.
+
+def feet_table() -> None:
+    """world/Feet.luau: how far the foot of every plant and rock reaches, so that Growth can seat it on the real ground."""
+    shapes = pickle.loads((CACHE / "shapes.pkl").read_bytes())
+    parts = defaultdict(list)
+    for mesh, (v, _) in shapes.items():
+        if "_far" not in mesh and not mesh.endswith("_leaves"):
+            parts[base(mesh)].append(v)
+    for mesh, (v, _) in shapes.items():
+        if mesh.endswith("_leaves") and "_far" not in mesh and base(mesh) not in parts:
+            parts[base(mesh)].append(v)
+    lines = []
+    for name in sorted(parts):
+        if not re.search(r"^(tree_|bush_|boulder|outcrop|slab_|log$|giant$|reeds|glow_reed|rubble|flower_|water_plant)", name):
+            continue
+        v = np.concatenate(parts[name])
+        whole = np.concatenate([w for m, (w, _) in shapes.items() if base(m) == name and "_far" not in m])
+        low = v[:, 1].min()
+        foot = v[v[:, 1] < max(low, min(0.0, v[:, 1].max() - 1)) + 1.2]
+        body = whole[whole[:, 1] < 7]
+        lines.append(f"\t{name} = {{ foot = {np.percentile(np.hypot(foot[:, 0], foot[:, 2]), 92):.1f}, low = {low:.1f}, body = {np.percentile(np.hypot(body[:, 0], body[:, 2]), 97):.1f} }},")
+    (ROOT / "world" / "Feet.luau").write_text("--!strict\n-- Written by tools/placement.py feet: reach of the foot, its lowest point, reach of everything below seven studs (scale 1).\n\n"
+                                              "local Feet: { [string]: { foot: number, low: number, body: number } } = {\n" + "\n".join(lines) + "\n}\n\nreturn Feet\n", encoding="utf-8", newline="\n")
+
+
+def rule(pattern, **wanted):
+    return re.compile(pattern), dict({"sunk": 0.02, "gap": 0.45, "slope": None, "way": False, "wet": False, "touch": True}, **wanted)
+
+
+SKIP = re.compile(r"^(water_|cloud|far_|ways|space_|isle_|flume_(straight|end)|rope_bridge|bridge_long$|footbridge|lily_pad|glow_moss|cave|grotto_|spore_ring|lighthouse_lens|gauge_station_wheel|"
+                  r"signal_tower_hand|pinwheel_tower_rotor|zip_harness|lift_cage|crown_nest|rock_bridge|fallen_trunk|mycel_shelf|canopy_tree|leaning_giant|shore$|boat|trap_line|sinter_terrace|ground_|grass_|air_lift$)")
+RULES = [
+    rule(r"^(cliff_|outcrop|slab_|sea_|rim_rocks|rubble|shore_|boulder|sinter|steam_vent|log$|driftwood|cairn|drystone)", sunk=0.97, gap=0.9, wet=True, rock=True),
+    rule(r"^(tree_|giant$|elder_tree|hollow_stump|mycel_giant|root_gate)", sunk=0.06, gap=0.3, wet=False, tree=True),
+    rule(r"^mycel_wall", sunk=0.8, wall=True),
+    rule(r"^(bush_|fern|flower_|ring_|mycel_)", sunk=0.35, gap=0.5, plant=True),
+    rule(r"^(reeds|glow_reed|water_plant)", sunk=0.35, gap=0.6, wet=True, plant=True, near=("water", 7)),
+    rule(r"^landing_field", sunk=0.0, gap=0.5, deck=True, way=True),
+    rule(r"^(kiosk|index_board|pod_house|hill_hut|shelter|market_|signal_tower|gauge_station|stilt_house|lighthouse|pinwheel_tower|lookout|observer_hide|spore_gate|mast$|lift_mast)", sunk=0.03, gap=0.5, slope=0.45, house=True),
+    rule(r"^(boardwalk|bridge_long_pylon|stilt|dock|net_rack|flume|zip_|lift_)", sunk=0.06, gap=0.6, wet=True, way=True),
+    rule(r".", sunk=0.05, gap=0.4, slope=0.6, thing=True),
+]
+
+
+def about(name):
+    for pattern, wanted in RULES:
+        if pattern.search(name):
+            return wanted
+
+
+def check(units, boxes, ground, only=None):
+    """(rule, unit, measure, words) for everything that is wrong."""
+    found = []
+    lines = ways()
+    way_points = np.concatenate([p for _, _, p in lines])
+    way_half = np.concatenate([np.full(len(p), h) for _, h, p in lines])
+    water = np.argwhere(ground.water > 0.3)
+    water = water * VOXEL + np.array([-HALF, BOTTOM, -HALF]) + VOXEL / 2
+    # what one can stand on besides the ground: cells of half a stud with their highest top
+    decks = defaultdict(list)
+    for name, path, size, at, turn in boxes:
+        if name in ("Walk", "Deck", "Floor", "Solid") and abs(turn[1, 1]) > 0.5 or name == "Deck":
+            reach = np.abs(turn) @ size / 2
+            decks[int(at[0] // 24), int(at[2] // 24)].append((path, size, at, turn, reach))
+
+    # rocks and islands carry as well: cells of 0.75 studs that they fill
+    carrier = re.compile(r"^(cliff_|outcrop|slab_|sea_|rim_rocks|boulder|isle_|rock_bridge|sinter|grotto_|cave|elder_tree|canopy_tree|hollow_stump|mycel_giant|leaning_giant|lighthouse$|shore_ledge|water_steps)")
+    rock_cells = defaultdict(set)
+    for index, unit in enumerate(units):
+        if carrier.search(unit.name):
+            for k in map(tuple, np.unique(np.floor(unit.points / 0.75).astype(np.int32), axis=0)):
+                rock_cells[k].add(index)
+
+    def on_rock(p, index):
+        gap = np.full(len(p), 99.0)
+        for n, q in enumerate(p):
+            x, y, z = np.floor(q / 0.75).astype(int)
+            for down in range(0, 5):
+                if any(rock_cells.get((x + dx, y - down, z + dz), frozenset()) - {index} for dx in (-1, 0, 1) for dz in (-1, 0, 1)):
+                    gap[n] = max(0, down - 1) * 0.75
+                    break
+        return gap
+
+    def on_deck(p, path):
+        """smallest air between the points and a box below them that is not their own"""
+        gap = np.full(len(p), 99.0)
+        mine = path.rsplit(".", 2)[0]
+        cx, cz = int(p[:, 0].mean() // 24), int(p[:, 2].mean() // 24)
+        for i in range(cx - 3, cx + 4):
+            for k in range(cz - 3, cz + 4):
+                for other, size, at, turn, reach in decks.get((i, k), ()):
+                    if other.rsplit(".", 1)[0] == path.rsplit(".", 1)[0]:
+                        continue
+                    if abs(at[0] - p[:, 0].mean()) > reach[0] + 20 or abs(at[2] - p[:, 2].mean()) > reach[2] + 20:
+                        continue
+                    for down in (0.0, 0.3, 0.6, 1.0):
+                        q = np.abs((p - [0, down, 0] - at) @ turn)
+                        hit = (q <= size / 2 + 0.1).all(1)
+                        gap[hit] = np.minimum(gap[hit], down)
+        return gap
+
+    for index, unit in enumerate(units):
+        if SKIP.search(unit.name) or (only and only not in unit.name):
+            continue
+        want = about(unit.name)
+        p, area, tall = unit.points, unit.area, unit.high[1] - unit.low[1]
+        centre = unit.pivot
+        where = tuple(round(float(c), 1) for c in centre)
+
+        def bad(what, measure, words):
+            found.append((what, unit, float(measure), words, where))
+
+        # sunk
+        in_ground = ground.inside(p)
+        foot = np.median(ground.top(p[:, 0], p[:, 2])) if False else unit.low[1]
+        upper = (p[:, 1] > foot + tall * 0.25) & (area > 0)
+        if want.get("deck"):
+            top = (unit.up > 0.7) & (area > 0) & (p[:, 1] > unit.high[1] - 6)
+            level = np.median(p[top][:, 1]) if top.any() else unit.high[1]
+            top &= np.abs(p[:, 1] - level) < 1.2
+            share = area[top][ground.top(p[top][:, 0], p[top][:, 2]) > p[top][:, 1] + 0.05].sum() / max(area[top].sum(), 1e-6)
+            if share > 0.002:
+                bad("platform under the ground", share, f"{share:.0%} of its top")
+        elif upper.any():
+            share = area[upper & in_ground].sum() / max(area[upper].sum(), 1e-6)
+            if share > want["sunk"]:
+                bad("sunk", share, f"{share:.0%} of its upper part in the ground")
+        # air under the feet: the lowest point in every square stud of its foot
+        if want.get("wall"):  # grows out of a wall: some of it must be in something
+            some = p[:: max(1, len(p) // 300)]
+            touch = (ground.inside(some, 0) | (on_rock(some, index) < 0.1)).mean()
+            if touch < 0.04:
+                bad("floats", 9, "touches no wall")
+        elif want["gap"]:
+            feet = p[p[:, 1] < unit.low[1] + min(1.2, max(0.35, tall * 0.08))]
+            if want.get("tree"):
+                wood = [q for m, q, _ in unit.parts if re.search("wood|stalk|flesh|stem", m)]
+                wood = np.concatenate(wood) if wood else p
+                feet = wood[wood[:, 1] < wood[:, 1].min() + 1.2]
+            cells = {}
+            for q in feet:
+                key = (int(q[0] // 1), int(q[2] // 1))
+                if key not in cells or cells[key][1] > q[1]:
+                    cells[key] = q
+            feet = np.array(list(cells.values()))
+            gaps = np.minimum(np.minimum(ground.below(feet), on_deck(feet, unit.path)), on_rock(feet, index))
+            # stones and trunks lie on their lowest point, everything else on all of them
+            measure = np.percentile(gaps, 25 if want.get("rock") or want.get("plant") else 90)
+            if measure > want["gap"]:
+                bad("floats", measure, f"{measure:.1f} studs of air under its foot")
+        if want["slope"]:
+            r = max(2.0, min(unit.high[0] - unit.low[0], unit.high[2] - unit.low[2]) / 2)
+            turns = np.arange(8) * math.pi / 4
+            h = ground.top(centre[0] + np.cos(turns) * r, centre[2] + np.sin(turns) * r)
+            steep = np.abs(h[:4] - h[4:]).max() / (2 * r)
+            if steep > want["slope"] and ground.top(centre[:1], centre[2:])[0] < centre[1] + 3:
+                bad("on a slope", steep, f"ground rises {steep:.0%} under it")
+        # on a way: anything between ankle and head height
+        if not want["way"]:
+            body = p[(p[:, 1] < unit.low[1] + 7)]
+            near = np.abs(way_points - centre).max(1) < 30
+            if near.any():
+                q = body[:: max(1, len(body) // 400)]
+                gap = np.sqrt(((q[:, None, [0, 2]] - way_points[near][None, :, [0, 2]]) ** 2).sum(2)) - way_half[near][None]
+                same = np.abs(q[:, None, 1] - way_points[near][None, :, 1]) < 9
+                gap[~same] = 99
+                # the ground itself must be near: nothing under a bridge or in a cave below
+                over = np.abs(q[:, 1] - ground.top(q[:, 0], q[:, 2])) < 7
+                gap = gap.min(1)
+                gap[~over] = 99
+                if gap.min() < -0.5:
+                    bad("on a way", -gap.min(), f"{-gap.min():.1f} studs into a way")
+        if want.get("near"):
+            far = np.sqrt(((water - centre) ** 2).sum(1)).min()
+            if far > want["near"][1]:
+                bad("wrong place", far, f"{far:.0f} studs from water")
+        if not want["wet"]:
+            q = centre + [0, 1.0, 0]
+            if ground.wet(q[None])[0]:
+                bad("in water", 1, "its foot stands in water")
+    found += overlaps(units, only)
+    return found
+
+
+NATURE = re.compile(r"^(bush_|fern|flower_|glow_moss|reeds|glow_reed|water_plant|grotto_|cave|mycel_|ring_|ground_|grass_)")
+
+
+def overlaps(units, only=None):
+    """Two models in the same place: share of the half-stud cells of the smaller one that the other one fills as well."""
+    found, cells = [], defaultdict(list)
+    sizes = []
+    for index, unit in enumerate(units):
+        if re.search(r"^(water_|cloud|far_|ways|glow_moss|space_|ground_|grass_|shore$)", unit.name):
+            sizes.append(0)
+            continue
+        solid = np.concatenate([q for m, q, _ in unit.parts if not re.search("leaves|water|glow", m)] or [unit.points[:0]])
+        key = np.unique(np.floor(solid / 0.75).astype(np.int32), axis=0)
+        sizes.append(len(key))
+        for k in map(tuple, key):
+            cells[k].append(index)
+    pairs = Counter()
+    for list_ in cells.values():
+        if len(list_) > 1:
+            for i, a in enumerate(list_):
+                for b in list_[i + 1:]:
+                    pairs[a, b] += 1
+    rocks = re.compile(r"^(cliff_|outcrop|slab_|sea_stack|rim_rocks|rubble|shore_|boulder|sinter|isle_|log$|driftwood|drystone|rock_bridge)")
+    kits = re.compile(r"^(flume|rope_bridge|bridge_long|boardwalk|canopy_tree|zip|lift|pip_bot|signpost|stilt|fallen)")
+    for (a, b), count in pairs.items():
+        ua, ub = units[a], units[b]
+        small, big = (ua, ub) if sizes[a] <= sizes[b] else (ub, ua)
+        if only and only not in small.name and only not in big.name:
+            continue
+        if rocks.search(ua.name) and rocks.search(ub.name):
+            continue  # rocks lie in heaps
+        if kits.search(ua.name) and kits.search(ub.name):
+            continue  # pieces that belong together
+        share = count / max(1, min(sizes[a], sizes[b]))
+        limit = 0.3 if NATURE.search(small.name) or NATURE.search(big.name) else 0.1
+        if rocks.search(ua.name) or rocks.search(ub.name):
+            limit = max(limit, 0.16)
+        if share > limit:
+            found.append(("in one another", small, share, f"{share:.0%} of it inside {big.name}", tuple(round(float(c), 1) for c in small.pivot)))
+    return found
+
+
+def report(found) -> str:
+    groups = defaultdict(list)
+    for what, unit, measure, words, where in found:
+        groups[what].append((measure, unit, words, where))
+    lines = []
+    for what in sorted(groups, key=lambda k: -len(groups[k])):
+        names = Counter(u.name for _, u, _, _ in groups[what])
+        lines.append(f"{what}: {len(groups[what])}   " + ", ".join(f"{n} {c}" for n, c in names.most_common(12)))
+    return "\n".join(lines)
+
+
+def draw(path: str, x1: int, z1: int, x2: int, z2: int, scale: int = 3, found=()) -> None:
+    """Map from above: heights with lines every 5 studs, water, ways, everything that stands there; findings in red."""
+    from PIL import Image, ImageDraw
+
+    ground = Ground()
+    gx, gz = np.meshgrid(np.arange(x1, x2, 1 / scale), np.arange(z1, z2, 1 / scale), indexing="ij")
+    h = ground.top(gx.ravel(), gz.ravel()).reshape(gx.shape)
+    dx, dz = np.gradient(h, 1 / scale)
+    light = np.clip(0.75 - 0.35 * dx - 0.35 * dz, 0.25, 1.2)
+    steep = np.clip(np.hypot(dx, dz), 0, 1.2) / 1.2
+    colour = np.stack([120 + 40 * steep, 165 - 40 * steep, 110 + 30 * steep], 2) * light[..., None]
+    level = ground.water.copy()
+    top = np.where(level.max(1) > 0.3, BOTTOM + VOXEL * (level.shape[1] - np.argmax(level[:, ::-1] > 0.3, 1)), -999)
+    i, k = ((gx + HALF) // VOXEL).astype(int).clip(0, 179), ((gz + HALF) // VOXEL).astype(int).clip(0, 179)
+    colour[top[i, k] > h + 0.5] = (70, 130, 170)
+    line = np.floor(h / 5)
+    edge = (line != np.roll(line, 1, 0)) | (line != np.roll(line, 1, 1))
+    colour[edge] *= 0.72
+    picture = Image.fromarray(np.clip(colour, 0, 255).astype(np.uint8).transpose(1, 0, 2))
+    pen = ImageDraw.Draw(picture)
+
+    def at(x, z):
+        return (x - x1) * scale, (z - z1) * scale
+
+    for _, half, p in ways():
+        for q in p:
+            a, b = at(q[0], q[2])
+            pen.ellipse([a - half * scale, b - half * scale, a + half * scale, b + half * scale], fill=(196, 170, 120))
+    for x in range(x1 - x1 % 20, x2, 20):
+        pen.text(at(x, z1 + 1), str(x), fill=(255, 255, 255))
+    for z in range(z1 - z1 % 20, z2, 20):
+        pen.text(at(x1 + 1, z), str(z), fill=(255, 255, 255))
+    wrong = {id(f[1]) for f in found}
+    for unit in load()[0]:
+        if re.search("^(water|cloud|far|ways|shore$|ground|grass)", unit.name) or unit.high[0] < x1 or unit.low[0] > x2 or unit.high[2] < z1 or unit.low[2] > z2:
+            continue
+        nature = NATURE.search(unit.name) or re.search("^(tree|boulder|cliff|outcrop|slab|rubble|giant)", unit.name)
+        a, b = at(unit.low[0], unit.low[2]), at(unit.high[0], unit.high[2])
+        pen.rectangle([*a, *b], outline=(220, 40, 40) if id(unit) in wrong else (40, 90, 50) if nature else (20, 20, 30))
+        if not nature:
+            pen.text((a[0] + 1, a[1] + 1), unit.name, fill=(0, 0, 0))
+    picture.save(path)
+
+
+def way_gap(x, z) -> float:
+    """Studs from a point to the edge of the nearest way."""
+    best = 99.0
+    for _, half, p in ways():
+        q = np.asarray(p, float)
+        best = min(best, float(np.hypot(q[:, 0] - x, q[:, 2] - z).min()) - half)
+    return best
+
+
+def flats(x0, z0, radius, r, more=3.0) -> None:
+    """Level free places near a point: flattest circles of radius r that keep `more` studs to ways, water and things."""
+    ground = Ground()
+    units = [u for u in load()[0] if not re.search("^(cloud|far|ways|grass|ground)", u.name)]
+    boxes = np.array([[u.low[0], u.low[2], u.high[0], u.high[2], u.low[1], u.high[1]] for u in units])
+    plant = np.array([bool(NATURE.search(u.name)) for u in units])
+    found = []
+    ring = [(0, 0)] + [(math.cos(a) * f, math.sin(a) * f) for f in (r * 0.5, r) for a in np.arange(0, 6.28, 0.52)]
+    for x in np.arange(x0 - radius, x0 + radius + 1, 3):
+        for z in np.arange(z0 - radius, z0 + radius + 1, 3):
+            if math.hypot(x - x0, z - z0) > radius:
+                continue
+            px, pz = np.array([x + a for a, _ in ring]), np.array([z + b for _, b in ring])
+            h = ground.top(px, pz)
+            gap = way_gap(x, z)
+            if h.max() - h.min() > 8 or gap < r + more:
+                continue
+            near = (boxes[:, 0] < x + r) & (boxes[:, 2] > x - r) & (boxes[:, 1] < z + r) & (boxes[:, 3] > z - r) & (boxes[:, 5] > h.min() - 1) & (boxes[:, 4] < h.max() + 12)
+            hard = sorted({units[i].name for i in np.nonzero(near & ~plant)[0]})
+            found.append((h.max() - h.min() + 2 * len(hard), x, z, h.min(), h.max(), gap, hard, int((near & plant).sum())))
+    for one in sorted(found, key=lambda o: o[0])[:14]:
+        print("x %5.0f z %5.0f  low %5.1f high %5.1f  way %4.1f  plants %d  %s" % (*one[1:6], one[7], ",".join(one[6])))
+
+
+def main() -> None:
+    command = sys.argv[1]
+    if command == "at":  # at x z r: how the ground lies there
+        ground, (x, z, r) = Ground(), map(float, sys.argv[2:5])
+        h = [ground.top(np.array([x + math.cos(a) * r]), np.array([z + math.sin(a) * r]))[0] for a in np.arange(0, 6.28, 0.785)]
+        return print("middle %.1f  E,SE,S,SW,W,NW,N,NE %s  way %.1f" % (ground.top(np.array([x]), np.array([z]))[0], " ".join("%.1f" % v for v in h), way_gap(x, z)))
+    if command == "flats":  # flats x z search_radius free_radius
+        return flats(*map(float, sys.argv[2:]))
+    if command == "map":  # map FILE x1 z1 x2 z2 [scale]
+        return draw(sys.argv[2], *map(int, sys.argv[3:]))
+    if command == "export":
+        return export()
+    if command == "feet":
+        return feet_table()
+    if command == "stock":
+        return stock(sys.argv[2:])
+    units, boxes = load()
+    if command == "check":
+        only = next((a for a in sys.argv[2:] if not a.startswith("--")), None)
+        found = check(units, boxes, Ground(), only)
+        print(len(units), "models,", len(found), "findings")
+        print(report(found))
+        with open(CACHE / "found.txt", "w", encoding="utf-8") as file:
+            for what, unit, measure, words, where in sorted(found, key=lambda f: (f[0], f[1].name, -f[2])):
+                file.write(f"{what} | {unit.name} | {where} | {words} | {unit.path}\n")
+
+
+if __name__ == "__main__":
+    main()
