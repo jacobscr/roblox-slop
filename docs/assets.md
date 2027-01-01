@@ -94,6 +94,17 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Rucksack 0, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 101 | 113553394953692 |
 | Rucksack 1, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 102 | 87147491218309 |
 | Rucksack 2, gemalte Textur 1024 (01.01.2027), Zähler Bilder: 103 | 102715322985951 |
+| Blumsy, zweite Fassung, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 104 | 97551942020662 |
+| Hummbo, zweite Fassung, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 105 | 95400205806188 |
+| Leckerli Speedy Snack, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 106 | 87606589822108 |
+| Leckerli Star Candy, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 107 | 99421833996760 |
+| Leckerli Moon Cake, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 108 | 125163446345396 |
+| Rucksack 3, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 109 | 118484206629084 |
+| Rucksack 4, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 110 | 103752691057439 |
+| Rucksack 5, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 111 | 72351634268418 |
+| Scanner 3, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 112 | 125150013374805 |
+| Scanner 4, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 113 | 114442449390703 |
+| Scanner 5, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 114 | 115591294895361 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.

@@ -267,13 +267,10 @@ Der künftige Weltraum-Controller ruft bei jedem Gezeitenwechsel `FlightControll
 - Mindestens 3 Pads je Ort, 24 Studs breit, 30 Studs Abstand. Das alte Model `World.<ort>.LandingPad` ist **nicht** getaggt und trägt eine feste Rakete. Neue Pads daneben bauen oder diese Rakete entfernen.
 - Das Attribut `Surface` und die Taste „Fly“ setzt der Server selbst.
 - Kein Pad unter 45 Studs neben dem Terminal der Sternkarte, sonst liegen zwei Tasten übereinander.
-- Raketen: Ordner `ServerStorage.StarPalsRockets`, darin die vier Modelle aus `world/space/Rockets.luau`. Einmal in der Command Bar, `Space` ist das Weltmodul:
-```lua
-local folder = Instance.new("Folder")
-folder.Name = "StarPalsRockets"
-folder.Parent = game.ServerStorage
-for tier = 0, 3 do Space.Rockets.build(folder, CFrame.new(), { tier = tier }) end
-```
+- Raketen (seit 02.01.2027): `python tools/rocket_stock.py` baut aus den hochgeladenen Modellen und `world/ships/<schiff>.json` vier Schiffe: `ServerStorage.StarPalsRockets.Ship_0..3`
+  (Hopper, Scout, Ranger, Ring Cruiser) und dieselben ohne Flammen in `ReplicatedStorage.StarPals.Assets.Ships` für das Schiff im Stand, das jeder Client nach seiner eigenen Stufe zeigt.
+  Hülle 6 x 5 x 12, Sitz und Boden (3,4 unter der Mitte) bei allen gleich. Flammen mit `Booster` brennen nur beim Boost, Welds mit `TurnSpeed` (Wohnrad, Schüssel) dreht der Client.
+  Die Kiste im Stand liegt in der Kollisionsgruppe der Raketen, sonst setzt ein landendes Schiff auf ihr auf.
 Fehlt ein Modell, baut der Server eine graue Ersatzrakete und warnt einmal.
 
 ## 5. Reihenfolge beim Einbau

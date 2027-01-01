@@ -13,7 +13,6 @@ local Forms = require(script.Forms)
 local Globes = require(script.Globes)
 local Moons = require(script.Moons)
 local Nebula = require(script.Nebula)
-local Rockets = require(script.Rockets)
 local Signs = require(script.Signs)
 local Station = require(script.Station)
 local Whale = require(script.Whale)
@@ -30,7 +29,6 @@ local Space = {
 	Globes = Globes,
 	Moons = Moons,
 	Nebula = Nebula,
-	Rockets = Rockets,
 	Signs = Signs,
 	Station = Station,
 	Whale = Whale,
@@ -58,7 +56,7 @@ local function label(parent: Instance, text: string, position: Vector3, size: nu
 end
 
 -- Everything in rows, front to back, seen from -Z. Rows and their distance from `at`:
---   0 rockets, 90 small drift, 260 asteroids, 460 garden pieces and signs, 700 race, 1000 large drift, 1500 whale and station,
+--   90 small drift, 260 asteroids, 460 garden pieces and signs, 700 race, 1000 large drift, 1500 whale and station,
 --   2100 moons, 2900 nebulae, 4000 backdrop, 6500 both globes with beacons.
 -- `only` = names of rows, for a single picture. Returns the folder; destroy it when done.
 export type PreviewOptions = { at: Vector3?, only: { string }? }
@@ -82,13 +80,6 @@ function Space.preview(parent: Instance, opts: PreviewOptions?): Folder
 		end
 	end
 
-	local rockets: { Piece } = {}
-	for tier, name in { "0 Little Hopper", "1 Dune Skipper", "2 Star Jumper", "3 Aurora Express" } do
-		table.insert(rockets, { text = name, make = function(home, at)
-			Rockets.build(home, at, { tier = tier - 1, anchored = true })
-		end })
-	end
-	row("Rockets", 0, 30, 19, 2.4, rockets)
 
 	row("Finds", 90, 50, 30, 3, {
 		{ text = "Capsule", make = function(home, at) Drift.capsule(home, at) end },

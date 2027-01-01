@@ -259,7 +259,7 @@ local function greyRocket(tier: number): Model
 	for _, side in { -1, 1 } do
 		part("Leg", Vector3.new(0.8, 2.4, 6), CFrame.new(3.2 * side, -3.2, 0), Color3.fromRGB(90, 84, 120)).Parent = legs
 		part("Thruster", Vector3.new(1.8, 1.8, 2), CFrame.new(1.7 * side, 0, 6.6), Color3.fromRGB(90, 84, 120))
-		-- As in world/space/Rockets: an egg around the mouth, half of it hides in the nozzle.
+		-- An egg around the mouth, half of it hides in the nozzle.
 		local flame = part("Flame", Vector3.new(1.4, 1.4, 9), CFrame.new(1.7 * side, 0, 7.6), Color3.fromRGB(255, 190, 120))
 		flame.Material = Enum.Material.Neon
 		flame:SetAttribute("Thrust", 1)

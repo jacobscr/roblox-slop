@@ -184,3 +184,7 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Gespiegelte Haut braucht eine gespiegelte Form,** und Glieder vor dem Backen der Schatten auseinanderziehen, sonst liegen Schatten an falschen Stellen.
 - **Ein Teil, das seine Größe ändert, braucht eine eigene geschlossene Haut** (Kehlsack von Blibbo), sonst reißt der Rand.
 - **Studio zeichnet manchmal kein 3D mehr** (nach langer Auslastung der Grafik). Place schließen und öffnen, notfalls zweimal. Nicht am Modell suchen.
+- **Ein Schiff landete auf der unsichtbaren Kiste des Standes** (nur manchmal, ein Wettlauf zwischen Landung und Client). Was nur Fußgänger aufhalten soll, gehört in die Kollisionsgruppe der Schiffe. Nach der Landung
+  die Lage des Servers übernehmen, nicht die zuletzt selbst gerechnete.
+- **Köder liegen im hohen Gras.** Was der Spieler sehen soll, braucht Platz: Das Gras legt sich beim Aufprall etwas zur Seite.
+- **Im Flug überschreibt die Flugkamera jede Testkamera.** Für Bilder von außen zuerst `UnbindFromRenderStep("StarPalsFlightCamera")`.
