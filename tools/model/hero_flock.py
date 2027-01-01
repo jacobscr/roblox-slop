@@ -262,7 +262,22 @@ def paw(rig, bone, ball, way, up, size, triangles, tex, cell, stem, toes=(-0.62,
         return s.su(size * 0.7, d, s.cone(p, stem[0], ball, stem[1], stem[1] * 0.9))
     far = size * (long + 1.2)
     low, high = np.minimum(ball - far, A(stem[0]) - size), np.maximum(ball + far, A(stem[0]) + size)
-    return skin(rig, field, triangles, tex, (tuple(low), tuple(high)), lambda p: step(np.linalg.norm((p - ball) * (1, 1, 0), axis=1), size * 1.0, size * 1.5) * 0.65, cell, lambda v: rig.only(len(v), **{bone: 1}), even=False)
+    p = skin(rig, field, triangles, tex, (tuple(low), tuple(high)), lambda p: step(np.linalg.norm((p - ball) * (1, 1, 0), axis=1), size * 1.0, size * 1.5) * 0.65, cell, lambda v: rig.only(len(v), **{bone: 1}), even=False)
+    p["field"] = field
+    return p
+
+
+def weld(shin, sides, field, wide, sink=0.0015):
+    """Lets the last ring of a limb run out on the skin of the foot and take over its normals: no edge where both meet."""
+    ring = shin["v"][-sides:]
+    c, before = ring.mean(axis=0), shin["v"][-2 * sides : -sides].mean(axis=0)
+    fore = unit(c - before)
+    for i, q in enumerate(ring.copy()):
+        e, n = land(field, c + unit(q - c - fore * ((q - c) @ fore)) * wide, 20)
+        shin["v"][len(shin["v"]) - sides + i] = e - n * sink
+    shin["n"] = m.soft_normals(shin["v"], shin["f"])
+    shin["n"][-sides:] = s.slope(field, shin["v"][-sides:])
+    return shin
 
 
 def slanted(at_, out, deg, tilt=0.0, roll=0.0):

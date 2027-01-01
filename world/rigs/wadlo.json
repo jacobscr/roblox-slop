@@ -2,9 +2,9 @@
  "name": "wadlo",
  "height": 1.8,
  "size": [
-  1.37,
-  1.79,
-  2.72
+  1.38,
+  1.8,
+  2.23
  ],
  "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
  "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
@@ -14,98 +14,108 @@
    "parent": null,
    "joint": [
     0.0,
-    0.9745,
-    0.1846
+    0.8035,
+    0.1514
    ],
-   "purpose": "root: boat-shaped trunk, rolls from side to side"
+   "purpose": "trunk, all weight hangs here"
   },
   {
    "name": "neck",
    "parent": "body",
    "joint": [
     0.0,
-    1.1078,
-    -0.2462
+    0.9128,
+    -0.2187
    ],
-   "purpose": "stretches forward"
+   "purpose": "swings the spoon to and fro"
   },
   {
    "name": "head",
    "parent": "neck",
    "joint": [
     0.0,
-    1.4771,
-    -0.4308
+    1.5269,
+    -0.387
    ],
-   "purpose": "swings the spoon left and right"
+   "purpose": "nods, turns"
   },
   {
    "name": "jaw",
    "parent": "head",
    "joint": [
     0.0,
-    1.4669,
-    -0.636
+    1.5563,
+    -0.5888
    ],
-   "purpose": "lower half of the spoon, clatters"
+   "purpose": "lower half of the spoon claps"
   },
   {
    "name": "lid_l",
    "parent": "head",
    "joint": [
-    -0.1559,
-    1.5746,
-    -0.5744
+    -0.1329,
+    1.6405,
+    -0.5594
    ],
-   "purpose": "blinks"
+   "purpose": "blink"
   },
   {
    "name": "lid_r",
    "parent": "head",
    "joint": [
-    0.1559,
-    1.5746,
-    -0.5744
+    0.1329,
+    1.6405,
+    -0.5594
    ],
-   "purpose": "blinks"
+   "purpose": "blink"
   },
   {
    "name": "tail",
    "parent": "body",
    "joint": [
     0.0,
-    1.0771,
-    0.7386
+    0.8455,
+    0.572
    ],
-   "purpose": "short fan, balance"
+   "purpose": "fan of the tail"
+  },
+  {
+   "name": "crest",
+   "parent": "head",
+   "joint": [
+    0.0,
+    1.7204,
+    -0.429
+   ],
+   "purpose": "feathers on the head: up when curious, flat when shy"
   },
   {
    "name": "flap_l",
    "parent": "body",
    "joint": [
-    -0.3488,
-    1.1181,
-    -0.1026
+    -0.2524,
+    0.8792,
+    -0.1346
    ],
-   "purpose": "stiff flap, rows and balances"
+   "purpose": "rudder flap"
   },
   {
    "name": "thigh_l",
    "parent": "body",
    "joint": [
-    -0.2052,
-    0.7796,
-    0.2257
+    -0.1851,
+    0.6436,
+    0.0505
    ],
-   "purpose": "hip"
+   "purpose": "lifts the knee to the belly"
   },
   {
    "name": "shank_l",
    "parent": "thigh_l",
    "joint": [
-    -0.2564,
-    0.5129,
-    0.1026
+    -0.2734,
+    0.4249,
+    -0.0673
    ],
    "purpose": "knee"
   },
@@ -113,49 +123,49 @@
    "name": "foot_l",
    "parent": "shank_l",
    "joint": [
-    -0.2667,
-    0.1539,
-    0.2359
+    -0.3028,
+    0.1305,
+    0.0673
    ],
-   "purpose": "ankle"
+   "purpose": "keeps the sole flat"
   },
   {
    "name": "toes_l",
    "parent": "foot_l",
    "joint": [
-    -0.2975,
-    0.0821,
-    -0.1436
+    -0.3112,
+    0.08,
+    -0.1346
    ],
-   "purpose": "front of the foot, curls when lifted"
+   "purpose": "toes bend and slap down"
   },
   {
    "name": "flap_r",
    "parent": "body",
    "joint": [
-    0.3488,
-    1.1181,
-    -0.1026
+    0.2524,
+    0.8792,
+    -0.1346
    ],
-   "purpose": "stiff flap, rows and balances"
+   "purpose": "rudder flap"
   },
   {
    "name": "thigh_r",
    "parent": "body",
    "joint": [
-    0.2052,
-    0.7796,
-    0.2257
+    0.1851,
+    0.6436,
+    0.0505
    ],
-   "purpose": "hip"
+   "purpose": "lifts the knee to the belly"
   },
   {
    "name": "shank_r",
    "parent": "thigh_r",
    "joint": [
-    0.2564,
-    0.5129,
-    0.1026
+    0.2734,
+    0.4249,
+    -0.0673
    ],
    "purpose": "knee"
   },
@@ -163,229 +173,317 @@
    "name": "foot_r",
    "parent": "shank_r",
    "joint": [
-    0.2667,
-    0.1539,
-    0.2359
+    0.3028,
+    0.1305,
+    0.0673
    ],
-   "purpose": "ankle"
+   "purpose": "keeps the sole flat"
   },
   {
    "name": "toes_r",
    "parent": "foot_r",
    "joint": [
-    0.2975,
-    0.0821,
-    -0.1436
+    0.3112,
+    0.08,
+    -0.1346
    ],
-   "purpose": "front of the foot, curls when lifted"
+   "purpose": "toes bend and slap down"
   }
  ],
  "poses": {
-  "rest": {},
-  "curious": {
-   "body": [
-    -4,
-    0,
-    0
-   ],
+  "rest": {
    "neck": [
-    -52,
-    0,
-    0
+    0.0,
+    2.0,
+    0.0
    ],
    "head": [
-    50,
-    12,
-    8
-   ],
-   "jaw": [
-    -14,
-    0,
-    0
+    6.0,
+    6.0,
+    3.0
    ],
    "tail": [
-    16,
-    0,
-    0
+    14.0,
+    0.0,
+    0.0
+   ]
+  },
+  "curious": {
+   "body": [
+    -9.0,
+    0.0,
+    0.0
+   ],
+   "neck": [
+    -7.0,
+    -4.0,
+    0.0
+   ],
+   "head": [
+    27.0,
+    12.0,
+    15.0
+   ],
+   "jaw": [
+    -8.0,
+    0.0,
+    0.0
+   ],
+   "tail": [
+    -26.0,
+    0.0,
+    0.0
+   ],
+   "crest": [
+    -48.0,
+    0.0,
+    0.0
    ],
    "flap_l": [
-    0,
-    0,
-    -14
+    0.0,
+    -12.0,
+    -6.0
    ],
    "flap_r": [
-    0,
-    0,
-    14
+    0.0,
+    12.0,
+    6.0
    ],
    "thigh_l": [
-    4,
-    0,
-    0
+    9.0,
+    0.0,
+    0.0
    ],
    "thigh_r": [
-    4,
-    0,
-    0
+    68.0,
+    0.0,
+    7.0
+   ],
+   "shank_r": [
+    -64.0,
+    0.0,
+    0.0
+   ],
+   "foot_r": [
+    -2.0,
+    0.0,
+    -7.0
+   ],
+   "toes_r": [
+    -9.0,
+    0.0,
+    0.0
+   ],
+   "lid_l": [
+    3.8,
+    -0.3,
+    -8.1
+   ],
+   "lid_r": [
+    3.8,
+    0.3,
+    8.1
    ]
   },
   "shy": {
    "body": [
-    6,
-    0,
-    -4
+    0.0,
+    -24.0,
+    0.0
    ],
    "neck": [
-    34,
-    24,
-    0
+    50.0,
+    26.0,
+    0.0
    ],
    "head": [
-    -46,
-    96,
-    0
-   ],
-   "flap_l": [
-    0,
-    -12,
-    -22
-   ],
-   "thigh_r": [
-    62,
-    0,
-    4
-   ],
-   "shank_r": [
-    -128,
-    0,
-    0
-   ],
-   "foot_r": [
-    60,
-    0,
-    0
-   ],
-   "toes_r": [
-    -30,
-    0,
-    0
-   ],
-   "thigh_l": [
-    -6,
-    0,
-    10
-   ],
-   "foot_l": [
-    0,
-    0,
-    -6
+    -50.0,
+    74.0,
+    0.0
    ],
    "tail": [
-    -12,
-    0,
-    0
+    22.0,
+    0.0,
+    0.0
+   ],
+   "crest": [
+    16.0,
+    0.0,
+    0.0
+   ],
+   "thigh_l": [
+    42.0,
+    0.0,
+    0.0
+   ],
+   "thigh_r": [
+    42.0,
+    0.0,
+    0.0
+   ],
+   "shank_l": [
+    -88.0,
+    0.0,
+    0.0
+   ],
+   "shank_r": [
+    -88.0,
+    0.0,
+    0.0
+   ],
+   "foot_l": [
+    46.0,
+    0.0,
+    0.0
+   ],
+   "foot_r": [
+    46.0,
+    0.0,
+    0.0
+   ],
+   "flap_l": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "flap_r": [
+    0.0,
+    -2.0,
+    0.0
+   ],
+   "lid_l": [
+    19.8,
+    -3.3,
+    35.1
+   ],
+   "lid_r": [
+    19.8,
+    3.3,
+    -35.1
    ]
   },
   "step": {
    "body": [
-    0,
-    0,
-    6
+    0.0,
+    0.0,
+    3.0
    ],
    "neck": [
-    -8,
-    0,
-    -4
+    -4.0,
+    0.0,
+    -2.0
    ],
    "head": [
-    6,
-    -14,
-    -3
+    3.0,
+    -8.0,
+    0.0
    ],
-   "thigh_r": [
-    44,
-    0,
-    0
-   ],
-   "shank_r": [
-    -52,
-    0,
-    0
-   ],
-   "foot_r": [
-    20,
-    0,
-    0
-   ],
-   "toes_r": [
-    -20,
-    0,
-    0
+   "jaw": [
+    -2.0,
+    0.0,
+    0.0
    ],
    "thigh_l": [
-    -20,
-    0,
-    0
+    55.0,
+    0.0,
+    -8.0
    ],
    "shank_l": [
-    2,
-    0,
-    0
+    -66.0,
+    0.0,
+    0.0
    ],
    "foot_l": [
-    18,
-    0,
-    -6
+    8.0,
+    0.0,
+    8.0
+   ],
+   "toes_l": [
+    -9.0,
+    0.0,
+    0.0
+   ],
+   "thigh_r": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "shank_r": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "foot_r": [
+    6.0,
+    0.0,
+    -3.0
    ],
    "flap_l": [
-    0,
-    0,
-    -18
+    0.0,
+    -8.0,
+    -4.0
    ],
    "flap_r": [
-    0,
-    0,
-    26
+    0.0,
+    8.0,
+    4.0
    ],
    "tail": [
-    6,
-    0,
-    0
+    -6.0,
+    0.0,
+    0.0
    ]
   }
  },
  "root_offset": {
   "rest": [
    0,
-   -0.008,
+   0.0,
    0
   ],
   "curious": [
    0,
-   -0.011,
+   0.014,
    0
   ],
   "shy": [
    0,
-   -0.016,
+   -0.322,
    0
   ],
   "step": [
    0,
-   -0.017,
+   -0.015,
    0
   ]
  },
  "blink": {
   "lid_l": [
-   -29.2,
-   -29.8,
-   60.1
+   -27.7,
+   -25.9,
+   85.9
   ],
   "lid_r": [
-   -29.2,
-   29.8,
-   -60.1
+   -27.7,
+   25.9,
+   -85.9
   ]
+ },
+ "triangles": 7774,
+ "moves": {
+  "curious": {
+   "head": [
+    0,
+    0.07,
+    -0.02
+   ]
+  },
+  "shy": {
+   "head": [
+    0,
+    -0.15,
+    0.02
+   ]
+  }
  }
 }

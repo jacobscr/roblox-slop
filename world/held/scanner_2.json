@@ -1,0 +1,101 @@
+{
+ "name": "Yagi Scanner",
+ "tier": 2,
+ "triangles": 6852,
+ "size": [
+  2.434,
+  3.386,
+  0.735
+ ],
+ "above_grip": 2.864,
+ "axes": "Roblox: up +Y, front -Z, screen looks to +Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "hand": "left",
+ "tip": [
+  0.0,
+  2.331,
+  -0.054
+ ],
+ "glow_triangles": 958,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "handle, box and mast"
+  },
+  {
+   "name": "antenna",
+   "parent": "root",
+   "joint": [
+    0.0,
+    2.106,
+    -0.054
+   ],
+   "purpose": "comb of rods, turns about the upright mast (y)",
+   "turns": "y",
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "sweep",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.107,
+    0.27
+   ],
+   "purpose": "beam on the screen, turns about z"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "antenna": [
+    0,
+    0,
+    0
+   ],
+   "sweep": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open": {
+   "antenna": [
+    0.0,
+    -25.0,
+    0.0
+   ],
+   "sweep": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scale": 0.64
+}

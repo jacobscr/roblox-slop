@@ -261,7 +261,8 @@ local texts: { [string]: string } = {
 	-- World events
 	["luck.hidden"] = "Hidden spot",
 	-- Large grounds
-	["ground.seek"] = "{name} {distance} studs",
+	["ground.seek"] = "{name}, {distance} studs",
+	["ground.seek.near"] = "{name}, right here",
 	["ground.here"] = "{name}, home of",
 	["ground.fresh"] = "Fresh ground: {luck} luck",
 	["ground.trace"] = "Something moves, {distance} studs",

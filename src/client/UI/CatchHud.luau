@@ -273,7 +273,7 @@ function CatchHud.start()
 		readyText.TextSize = if seek then 17 else 24
 		if seek then -- grey: nothing to throw at from here, the arrow shows the way to the nearest ground
 			readyArrow.Rotation = math.deg(seek.angle)
-			readyText.Text = Strings.get("ground.seek", { name = seek.title, distance = math.floor(seek.distance) })
+			readyText.Text = Strings.get(if seek.distance < 5 then "ground.seek.near" else "ground.seek", { name = seek.title, distance = math.floor(seek.distance) })
 			ready.BackgroundColor3 = Kit.Color.dusk
 			readyBorder.Color = Kit.Color.line
 			Kit.setOutlined(readyText, true)

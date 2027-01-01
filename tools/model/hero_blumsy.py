@@ -3,7 +3,7 @@
   blender -b --factory-startup --python tools/model/hero_blumsy.py -- OUT_DIR [form|paint|look|moods]
 
 Places and sizes come from tools/concept/species/blumsy.py. Wanted departures from the drawing, after two blind checks of the black outline:
-  1. frill: seven broad petals with one soft point each and clear notches instead of stars, the lower ones smaller, a wider gap at the bottom for the trunk;
+  1. frill: seven cupped petals that end in one point each, with clear notches instead of one starry skin, the lower ones smaller, a wider gap at the bottom for the trunk;
   2. the frill is a shallow bowl that opens to the front, its rims bent outwards, so the side view shows a blossom and not a line;
   3. the trunk swings about 30 degrees to its right side and curls its tip outwards, a little shorter than drawn;
   4. longer eye stalks, both eyes stand free above the frill;
@@ -42,15 +42,14 @@ def frame(way):
 
 RIGHT, UP, FORE = frame((0.0, 0.16, 1.0))  # the frill looks a little up (axes of the drawing)
 TURNS = [math.radians(a) for a in (-136, -95, -47, 1, 48, 97, 138)]
-LONG = (0.43, 0.53, 0.58, 0.60, 0.57, 0.54, 0.41)
-WIDE = (0.160, 0.190, 0.205, 0.205, 0.205, 0.190, 0.155)
+LONG = (0.47, 0.57, 0.62, 0.62, 0.61, 0.58, 0.45)
+WIDE = (0.190, 0.225, 0.240, 0.235, 0.240, 0.225, 0.185)
 
 
 def half_width(v):
-    """Petal: narrow at the throat, widest beyond the middle, round end. 1 = widest."""
+    """Petal: narrow at the throat, widest in the middle, both rims run to one soft point. 1 = widest."""
     v = np.clip(v, 0, 1)
-    return np.where(v < 0.6, 0.50 + 0.50 * np.sin(v / 0.6 * np.pi / 2), 1 - 0.20 * ((v - 0.6) / 0.4) ** 2)
-
+    return np.where(v < 0.42, 0.50 + 0.50 * np.sin(v / 0.42 * np.pi / 2), np.maximum(1 - ((v - 0.42) / 0.58) ** 1.16, 0))
 
 
 OUT = [RIGHT * math.sin(t) + UP * math.cos(t) for t in TURNS]
@@ -80,10 +79,10 @@ def eye_places(s):
 
 
 LEG = []
-for deg, r in ((66, 0.62), (-70, 0.64), (165, 0.70)):
+for deg, r, hip_r, back in ((66, 0.62, 0.155, -0.24), (-70, 0.64, 0.155, -0.24), (165, 0.70, 0.15, -0.12)):
     t = math.radians(deg)
     o = A((math.sin(t), 0, math.cos(t)))
-    hip, knee, ankle, foot = A((0, 1.20, -0.12)) + o * 0.15, A((0, 1.30, -0.10)) + o * 0.57, A((0, 0.52, -0.08)) + o * 0.66, A((0, 0.05, -0.06)) + o * (r + 0.15)
+    hip, knee, ankle, foot = A((0, 1.20, back)) + o * hip_r, A((0, 1.30, -0.10 if deg > 90 else -0.17)) + o * 0.57, A((0, 0.52, -0.08)) + o * 0.66, A((0, 0.05, -0.06)) + o * (r + 0.15)
     d = unit((foot - ankle) * (1, 0, 1))
     toes = [foot + A((d[0] * math.cos(a) + d[2] * math.sin(a), d[1], d[2] * math.cos(a) - d[0] * math.sin(a))) * (0.175 if a == 0 else 0.150) + (0, -0.014, 0) for a in (-0.90, 0, 0.90)]
     LEG.append([at(*q) for q in (hip, knee, ankle, foot, *toes)])
@@ -96,8 +95,8 @@ def body_field(p):
     ahead = unit(LINE[FROM + 1][:3] - LINE[FROM - 1][:3])
     off = p - LINE[FROM][:3]
     d = np.where(np.linalg.norm(off, axis=1) < 0.25, np.maximum(d, off @ ahead - 0.004), d)  # ends in the groove
-    for hip, knee, *_ in LEG:  # haunches
-        d = su(0.13, d, cone(p, hip, hip + (knee - hip) * 0.22, 0.140, 0.118))
+    for hip, knee, *_ in LEG:  # haunches: a ball as thick as the thigh, so that the leg may turn any way in it
+        d = su(0.08, d, cone(p, hip, hip + (knee - hip) * 0.02, 0.126, 0.126))
     for s in (1, -1):  # brow: the stalks grow out of the head
         a, e, _ = eye_places(s)
         d = su(0.05, d, cone(p, a, a + (e - a) * 0.10, 0.060, 0.050))
@@ -108,13 +107,13 @@ def leg(rig, i, end):
     """Thigh and shin in one skin, the foot a flat pad of its own."""
     hip, knee, ankle, foot, *_ = LEG[i]
     way = unit(foot - ankle)
-    rows = [(0.02, 0.120), (0.20, 0.126), (0.54, 0.103), (0.72, 0.091), (0.84, 0.086), (0.92, 0.085), (1.0, 0.085), (1.05, 0.083), (1.11, 0.079), (1.20, 0.073), (1.34, 0.068), (1.70, 0.053), (1.84, 0.049),
-            (1.94, 0.054), (2.0, 0.057), (2.09, 0.054), (2.22, 0.046), (2.50, 0.038), (2.80, 0.030)]
+    rows = [(0.02, 0.140), (0.20, 0.150), (0.42, 0.137), (0.62, 0.113), (0.80, 0.092), (0.92, 0.084), (1.0, 0.083), (1.06, 0.080), (1.14, 0.074), (1.28, 0.070), (1.48, 0.061), (1.72, 0.046), (1.86, 0.042),
+            (1.95, 0.047), (2.0, 0.049), (2.08, 0.046), (2.24, 0.037), (2.50, 0.032), (2.72, 0.034), (2.84, 0.040), (2.92, 0.050)]
     share = leg_weights(rig, i, end)
     tube = q_.limb(rig, (hip, knee, ankle, foot), rows, 12, lambda v, t: share(v), leg_tex(i), soften=0.10, across=np.cross(knee - hip, ankle - knee) + 1e-6, caps=(False, False))
-    pad = q_.paw(rig, f"foot_{end}", foot - (0, 0, 0.004), (foot - ankle) * (1, 1, 0), (0, 0, 1), 0.076, 470, leg_tex(i), 0.011, (foot - way * 0.13, 0.039), toes=(-0.72, 0.0, 0.72), long=2.0)
+    pad = q_.paw(rig, f"foot_{end}", foot - (0, 0, 0.004), (foot - ankle) * (1, 1, 0), (0, 0, 1), 0.076, 470, leg_tex(i), 0.011, (foot - way * 0.085, 0.029), toes=(-0.72, 0.0, 0.72), long=2.0)
     pad["v"][:, 2] = np.maximum(pad["v"][:, 2], 0.0)
-    return [tube, pad]
+    return [q_.weld(tube, 12, pad["field"], 0.062), pad]
 
 
 def hide(p, n, seed=11):
@@ -177,7 +176,7 @@ def leg_tex(i):
                 ball = np.tile(VEIN, (len(p), 1))
                 ball = lay(ball, hexa("AD7733"), step(n[:, 2] + 0.1 * w, 0.28, 0.40) * 0.9)
                 ball = lay(ball, hexa("5E3C1C"), step(-n[:, 2] + 0.1 * w, 0.35, 0.5) * 0.8)
-                c = lay(c, ball, 1 - step(d, 0.066, 0.072))
+                c = lay(c, ball, 1 - step(d, 0.058, 0.064))
             c = lay(c, VEIN, h.line(d - (0.108 if full else 0.165), 0.0125, 0.25))
             c = lay(c, VEIN, h.line(d - (0.145 if full else 0.205), 0.0085, 0.3))
         low = step(0.10 - p[:, 2], 0.0, 0.05)
@@ -192,24 +191,21 @@ def leg_tex(i):
 def lobe(rig, i):
     """One petal of skin: two sheets that meet in a thin rim. a = (across -1..1, along 0..1, number, side)."""
     o, q, long = OUT[i], ACROSS[i], LONG[i]
-    xs = A([-1, -0.88, -0.66, -0.42, -0.20, 0, 0.20, 0.42, 0.66, 0.88, 1]) if i != 5 else A([-1, -0.84, -0.5, -0.1, 0.16, 0.27, 0.35, 0.43, 0.58, 0.86, 1])
-    vs = A([0, 0.16, 0.36, 0.56, 0.74, 0.90, 1.0])
+    xs = A([-1, -0.86, -0.62, -0.38, -0.17, 0, 0.17, 0.38, 0.62, 0.86, 1])
+    vs = A([0, 0.18, 0.38, 0.56, 0.72, 0.87, 1.0])
 
     def point(x, v):
-        wide = WIDE[i] * half_width(v) * (1 + 0.03 * np.sin(v * 15 + i))
-        reach = long * (v - 0.47 * (np.sqrt(x * x + 0.012) - 0.1095) * step(v, 0.25, 1.15) / step(1.0, 0.25, 1.15)) * (1 + 0.012 * np.cos(x * 9 + i * 2) * step(v, 0.7, 1))
-        reach = reach + long * 0.055 * np.exp(-(x / 0.20) ** 2) * step(v, 0.72, 1)  # soft tip
-        ragged = (np.sin(x * 13 + i * 1.7) * 0.014 + np.sin(x * 29 + i * 4.1) * 0.010) * np.abs(x)
-        reach = reach + long * ragged * step(v, 0.80, 1)
-        if i == 5:  # the torn one
-            reach = reach * (1 - 0.20 * np.exp(-((x - 0.35) / 0.11) ** 2) * step(v, 0.5, 1))
+        wide = WIDE[i] * half_width(v) * (1 + 0.035 * np.sin(v * 15 + i + 1.5 * x))
+        reach = long * v * (1 + 0.010 * np.sin(x * 7 + i * 2) * np.sin(np.pi * np.clip(v, 0, 1)))
         bowl = 0.225 * np.sin(np.clip(v, 0, 1) * 1.95) * long / 0.6
-        lift = 0.01 + bowl + 0.060 * x + 0.022 * (x * x) * np.sin(np.pi * v) + 0.005 * np.cos(x * 9) * np.sin(np.pi * np.clip(v, 0, 1))
+        cup = np.sin(np.pi * np.clip(v, 0, 1) ** 0.85)
+        lift = 0.01 + bowl + 0.045 * x * half_width(v) + 0.085 * (x * x) * cup + 0.006 * np.cos(x * 9) * cup - 0.05 * step(v, 0.72, 1.0)  # a shell, its point bent back a little
         g = A((0, 1.47, 0.26)) + o * (0.10 + reach)[..., None] + q * (x * wide)[..., None] + FORE * lift[..., None]
         return np.stack([g[..., 0], -g[..., 2], g[..., 1]], axis=-1)
     X, V = np.meshgrid(xs, vs)
     mid = point(X, V)
-    n = np.cross(point(X + 1e-3, V) - point(X - 1e-3, V), point(X, V + 1e-3) - point(X, V - 1e-3))
+    W = np.minimum(V, 0.95)  # all points of the last row are one, it has no direction of its own
+    n = np.cross(point(X + 1e-3, W) - point(X - 1e-3, W), point(X, W + 1e-3) - point(X, W - 1e-3))
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
     if n[3, 4] @ turned(FORE) < 0:
         n = -n
@@ -320,7 +316,7 @@ def snout(rig):
     return [p]
 
 
-SWING = (60, -60, 60)  # shy: knees out to the sides instead of up
+SWING = (-25, 45, 5)  # shy: knees out to the sides instead of up
 
 
 def rb(x, y, z):
@@ -422,7 +418,7 @@ def build(folder, form=False):
     poses = {
         "rest": {},
         "curious": {"body": [14, 0, 0], "head": [2, 10, 15], **fold((-12, -14, -10, -16, -10, -14, -12)), **roll((22, -34, 0), (16, -22, 0), (14, -14, 0), (8, -8, 0), (-20, 0, 0)), "eye_l": [-10, 0, 0], "eye_r": [-16, 0, 6], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -8)},
-        "shy": {"body": [-8, 15, 0], "head": [-10, 13, -6], **fold((18, 18, 22, 32, 42, 42, 36)), "lid_l": tilt(1, -4), "lid_r": tilt(-1, -4)},
+        "shy": {"body": [-8, 15, 0], "head": [-10, 13, -6], **fold((18, 18, 22, 32, 38, 42, 36)), "lid_l": tilt(1, -4), "lid_r": tilt(-1, -4)},
         "step": {"body": [-5, 0, -6], "head": [6, -4, 7], **fold((6, -4, 4, -8, 4, -4, 6)), **roll((8, 10, 0), (10, 0, 8), (8, 0, 0), (4, 0, 0), (0, 0, 0)), "eye_l": [5, 0, -4], "eye_r": [5, 0, -4], "thigh_l": [26, 0, 0], "shin_l": [34, 0, 0], "foot_l": [-62, 0, 0]}}
     offsets = {"rest": [0, 0, 0], "curious": [0, 0.07, -0.18], "shy": [0, -0.42, 0.10], "step": [0.05, -0.03, -0.14], "drawing": [0, 0, 0]}
     moves = {p: {} for p in offsets}
@@ -443,7 +439,7 @@ def build(folder, form=False):
     names = {end: (f"thigh_{end}", f"shin_{end}", f"foot_{end}") for end in "lrb"}
     poses["curious"] = q_.plant(data, poses["curious"], offsets["curious"], moves["curious"], [(*names["l"], (0, 0.30, -0.22), (12, 0, 0)), names["r"], names["b"]])
     wide = lambda i, far: [round(float(q), 3) for q in m.TURN @ (unit((LEG[i][2] - LEG[i][0]) * (1, 1, 0)) * far * grow)]
-    poses["shy"] = q_.crouch(data, poses["shy"], offsets["shy"], moves["shy"], [(*names["l"], wide(0, 0.10), SWING[0]), (*names["r"], wide(1, 0.10), SWING[1]), (*names["b"], wide(2, 0.10), SWING[2])])
+    poses["shy"] = q_.crouch(data, poses["shy"], offsets["shy"], moves["shy"], [(*names["l"], wide(0, 0.14), SWING[0]), (*names["r"], wide(1, 0.10), SWING[1]), (*names["b"], wide(2, 0.26), SWING[2])])
     poses["step"] = q_.plant(data, poses["step"], offsets["step"], {}, [names["r"], names["b"]])
     poses["drawing"] = q_.plant(data, {}, [0, 0, 0], {}, [
         (*names["l"], rb(0.34 - 0.603, 0.66 - 0.52, 0.44 - 0.188) * grow, between((0.11, -0.47, 0.06), (-0.44, -0.34, 0.18))),

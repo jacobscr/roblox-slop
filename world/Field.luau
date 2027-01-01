@@ -191,13 +191,32 @@ end
 
 -- Sales robot -----------------------------------------------------------------------------
 
+-- The robot has three legs: it stands on the plane through its feet instead of sinking one leg into the slope.
+local FEET = { { -145, 1.96 }, { -35, 1.96 }, { 90, 2.13 } } -- degrees and studs, tools/model/quarter_village.py pip_bot
+function Field.tripod(at: CFrame, heightAt: (Vector3) -> number): CFrame
+	local feet = {}
+	for index, foot in FEET do
+		local turn = math.rad(foot[1])
+		local p = at * v3(-math.cos(turn) * foot[2], 0, math.sin(turn) * foot[2])
+		feet[index] = v3(p.X, heightAt(p), p.Z)
+	end
+	local up = (feet[2] - feet[1]):Cross(feet[3] - feet[1]).Unit
+	up = if up.Y < 0 then -up else up
+	local y = feet[1].Y + ((feet[1].X - at.X) * up.X + (feet[1].Z - at.Z) * up.Z) / up.Y -- of the plane below the middle
+	local right = at.LookVector:Cross(up).Unit
+	return CFrame.fromMatrix(v3(at.X, y, at.Z), right, up)
+end
+
 function Field.bot(context: Context, parent: Instance, name: string, x: number, z: number, yaw: number): Model
 	local at = Place.stand(context, "pip_bot", x, z, yaw)
 	local model = Kit.model(parent, name)
 	model:SetAttribute("KioskKind", "bot")
 	local floor = Kit.carrier(model, "Floor", at * CFrame.new(0, 2, 1), v3(3, 4, 3))
 	floor.CanCollide = true
-	Place.model(context, model, "pip_bot", at, {})
+	Place.model(context, model, "pip_bot", Field.tripod(at, function(p)
+		local onSite = p - context.origin
+		return Kit.ground(context, onSite.X, onSite.Z).Y
+	end), {})
 	Kit.prompt(Kit.carrier(model, "SellPrompt", at * CFrame.new(0, 3.6, -3)), { name = "Sell", action = "Sell", object = "Pip Bot", distance = 12 })
 	CollectionService:AddTag(model, "Kiosk")
 	Kit.setPivot(model, floor, at)

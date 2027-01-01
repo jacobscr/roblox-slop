@@ -1,0 +1,130 @@
+{
+ "name": "pack_0",
+ "title": "Patched Sack",
+ "tier": 0,
+ "triangles": 7018,
+ "size": [
+  2.195,
+  2.058,
+  2.182
+ ],
+ "axes": "Roblox: up +Y, front -Z (to the wearer), origin = middle of the back plane of an R15 UpperTorso",
+ "glow_triangles": 0,
+ "seat": {
+  "part": "UpperTorso",
+  "offset": [
+   0,
+   0,
+   0.5
+  ],
+  "note": "pack CFrame = UpperTorso.CFrame * CFrame.new(0, 0, UpperTorso.Size.Z / 2); made for an UpperTorso of 2 x 1.6 x 1. R6: Torso.CFrame * CFrame.new(0, 0.2, 0.5)"
+ },
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "sack and ropes, stays on the back"
+  },
+  {
+   "name": "cup",
+   "parent": "root",
+   "joint": [
+    0.561,
+    0.044,
+    0.628
+   ],
+   "purpose": "tin cup, swings from its loop"
+  },
+  {
+   "name": "rope_end_1",
+   "parent": "root",
+   "joint": [
+    0.05,
+    0.53,
+    0.69
+   ],
+   "purpose": "long end of the rope, swings from the knot"
+  },
+  {
+   "name": "rope_end_2",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.53,
+    0.69
+   ],
+   "purpose": "short end of the rope"
+  }
+ ],
+ "room": {
+  "bag_x": [
+   -0.767,
+   0.868
+  ],
+  "bag_y": [
+   -0.932,
+   1.095
+  ],
+  "bag_z": [
+   0.02,
+   1.051
+  ],
+  "below_head_top_2.0": 0.905,
+  "above_hips_-1.0": 0.068,
+  "head": 0.079,
+  "arm_r15": [
+   0.132,
+   -75
+  ],
+  "arm_r6": [
+   0.132,
+   -85
+  ],
+  "leg_free_to": 35,
+  "strap_points_in_torso": 0,
+  "strap_beside_torso": 0.098,
+  "strap_to_head": 0.005
+ },
+ "swing": {
+  "cup": [
+   2,
+   0,
+   8
+  ],
+  "rope_end_1": [
+   7,
+   0,
+   9
+  ],
+  "rope_end_2": [
+   6,
+   0,
+   -11
+  ]
+ },
+ "poses": {
+  "rest": {
+   "cup": [
+    -2,
+    0,
+    8
+   ],
+   "rope_end_1": [
+    -7,
+    0,
+    0
+   ],
+   "rope_end_2": [
+    -6,
+    0,
+    0
+   ]
+  }
+ }
+}

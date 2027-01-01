@@ -283,6 +283,12 @@ def rail_line(x, side):
     return V((x, MID(x) + side * 4.75, TOP(x)))
 
 
+def rooted(tree, p, deep):
+    """How deep a post may go: where the slab hangs over, its foot ends inside the rock instead of below it."""
+    under = tree.ray_cast(V((p.x, p.y, p.z - 0.05)), V((0, 0, -1)))[3]
+    return min(deep, 0.6 * (under + 0.05)) if under else deep
+
+
 def rock_bridge():
     rng = random.Random(41)
     strata = bridge_strata()
@@ -345,7 +351,7 @@ def rock_bridge():
     for x, s in ((1.2, 1), (84.6, -1), (46.4, -1)):  # resin lamps at both ends and at the repair
         p = rail_line(x, s) + V((0, s * 0.2, 0))
         a = -s
-        wood += mat(WOOD, [fl.limb([(p.x, p.y, p.z - 0.7, 0.3), (p.x + 0.15, p.y + s * 0.25, p.z + 3.6, 0.22), (p.x + 0.1, p.y + s * 0.1, p.z + 6.2, 0.18), (p.x, p.y + a * 0.9, p.z + 7.3, 0.14), (p.x, p.y + a * 1.7, p.z + 7.3, 0.08)], sides=5, steps=1, lobes=2, depth=0.12, seed=x)])
+        wood += mat(WOOD, [fl.limb([(p.x, p.y, p.z - rooted(tree, p, 0.7), 0.3), (p.x + 0.15, p.y + s * 0.25, p.z + 3.6, 0.22), (p.x + 0.1, p.y + s * 0.1, p.z + 6.2, 0.18), (p.x, p.y + a * 0.9, p.z + 7.3, 0.14), (p.x, p.y + a * 1.7, p.z + 7.3, 0.08)], sides=5, steps=1, lobes=2, depth=0.12, seed=x)])
         for ob in qv.lantern((p.x, p.y + a * 1.5, p.z + 6.5), rng, 0.85, 0.8):
             ob["mat"] = {"timber": WOOD}.get(ob["mat"], ob["mat"])
             glow.append(ob)
@@ -449,7 +455,7 @@ def bridge_rails(rng, tree, wood, ropes, metal):
             p = rail_line(x, s) + V((0, s * far, 0))
             high = 3.5 + rng.uniform(-0.2, 0.9)
             lean = V((rng.uniform(-0.25, 0.25), s * rng.uniform(0.0, 0.35), 0))
-            wood.append(qt.log([(p.x, p.y, p.z - 0.9, 0.26), (p.x + lean.x * 1.4, p.y + lean.y * 0.3, p.z + high * 0.5, 0.2), (p.x + lean.x, p.y + lean.y, p.z + high, 0.15)], sides=5, steps=1, seed=i + int(x), color=tint(LOG, rng, 0.2)))
+            wood.append(qt.log([(p.x, p.y, p.z - rooted(tree, p, 0.9), 0.26), (p.x + lean.x * 1.4, p.y + lean.y * 0.3, p.z + high * 0.5, 0.2), (p.x + lean.x, p.y + lean.y, p.z + high, 0.15)], sides=5, steps=1, seed=i + int(x), color=tint(LOG, rng, 0.2)))
             hold = lambda h, p=p, lean=lean, high=high: V((p.x + lean.x * (1.2 if h < 2.4 else 1), p.y + lean.y * h / high, p.z + h))
             tops.append((hold(3.05), hold(1.6)))
             ropes.append(band(tops[-1][0], (0, 0, 1), 0.19))

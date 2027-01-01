@@ -8,11 +8,11 @@ Out: scanner_N.json + scanner_N.png (one mesh, one texture), scanner_N_glow.json
 Bones: `antenna` turns about the upright mast in all three; 0 has `needle`; 1 and 2 have `sweep` (the beam on the screen); 1 has `rod_left`, `rod_right`.
 --form = raw form only, no texture.
 
-Wanted departures from the drawings (after a blind check of the black outlines):
-  all  0.85 to 0.9 of the drawn size and a shorter mast, so that the top stays near the shoulder when carried
-  0    lid a quarter wider, looks higher up (40 instead of 34 degrees), the fork stands clear beyond its rim; tin smaller and crooked; the wire ends on the mast, so that the lid can turn
-  1    rods unequal, one leans to the player, one away, on a turntable; one bow instead of two, loudspeaker on the other side; square frame round the screen; strap
-  2    body a quarter narrower and taller than wide, round corners, controls under the screen; comb longer and thicker; fins in copper; grey front panel; lead in a clip; lit bead on the driven rod
+Wanted departures from the drawings (after two rounds of blind checks):
+  all  0.85 (0), 0.99 (1), 0.9 (2) of the drawn size; antenna turns on a bearing of its own; its free turn is measured (rig: `limit` of `antenna`)
+  0    lid looks higher up (40 instead of 34 degrees); the fork holds the lamp below its prongs in front of the lid; sheet bracket with a bolt instead of tape; tin smaller and crooked; punched vent behind; the wire ends on the mast
+  1    rods unequal and widely splayed, one leans to the player, one away, on a turntable that may turn 35 degrees to either side; one bow instead of two, loudspeaker on the other side; square frame round the screen; short strap at the side
+  2    body a quarter narrower and taller than wide, round corners, controls under the screen; mast 0.14 studs higher and the two long rods shorter below, so that nothing comes near the housing; orange balls only on the two longest rods; moulded grip; cooling fins behind; copper, grey front panel
 """
 import json
 import math
@@ -133,13 +133,14 @@ def hold(y, long=0.95, seed=0):
     n = round((long - 0.28) / 0.13)
 
     def paint(s):
-        c = np.where((s.d < 0.1)[:, None], white(seed + 1)(s), bumper(seed + 2)(s))
+        c = np.where((s.d < 0.1)[:, None], white(seed + 1)(s), plain(A(DARK) * 1.35 + 0.012)(s))
         c = np.where(((s.d > 0.103) & (s.d < 0.187))[:, None], orange(seed + 3)(s), c)
         return c
 
     def grip(s):
-        s.crest = step(s.r, 0.203, 0.213)
-        return bumper(seed + 4)(s)
+        c = plain(A(DARK) * 1.35 + 0.012)(s)
+        c = lay(c, SOOT, 0.7 * (1 - step(s.r, 0.160, 0.185)))  # dark between the rings
+        return lay(c, hexa("858b8e"), 0.6 * step(s.r, 0.2045, 0.2075))  # one even worn band on the crest of every ring
 
     top = [(0, -0.02), (0.222, -0.02), (0.222, 0.095), (0.205, 0.105), (0.205, 0.185), (0.15, 0.2), (0.15, 0.3)]
     rings = [q for i in range(n) for q in ((0.155, 0.275 + i * 0.13), (0.2, 0.298 + i * 0.13), (0.214, 0.34 + i * 0.13), (0.2, 0.382 + i * 0.13))] + [(0.155, 0.275 + n * 0.13)]
@@ -356,16 +357,17 @@ def tin_dish():
 
     cool = TIN * (0.80, 0.85, 0.89)
     front = calm(cool, 5, turned=0.05, cuts=(((-0.70, 0.12), (-0.50, 0.28)), ((-0.66, 0.06), (-0.55, 0.15)), ((0.34, -0.60), (0.58, -0.42)), ((0.22, -0.40), (0.30, -0.24))))
-    behind = calm(cool * 0.92, 6, turned=0.05, rust=0.8, cuts=(((-0.45, -0.35), (-0.2, -0.55)), ((0.3, 0.45), (0.55, 0.3))))
+    behind = calm(cool * 1.12, 6, turned=0.05, rust=0.8, cuts=(((-0.45, -0.35), (-0.2, -0.55)), ((0.3, 0.45), (0.55, 0.3))))
 
     def tin(s):
         inside = s.fore > 0.05
         c = np.where(inside[:, None], front(s), behind(s))
-        for a, half, tone in ((118, 24, 1.14), (296, 30, 1.12), (28, 20, 0.86), (205, 26, 0.88)):  # spun sheet: broad bright and dark fans with a clear edge
+        for a, half, tone in ((118, 24, 1.07), (296, 30, 1.06), (28, 20, 0.93), (205, 26, 0.94)):  # spun sheet: broad bright and dark fans with a clear edge
             far = np.abs((s.g - a + 180) % 360 - 180) 
             c = lay(c, c * tone, inside * (1 - step(far, half - 2, half + 2)) * step(s.r, 0.07, 0.16))
         c = lay(c, c * 0.45 + TEAL * 0.5, 0.8 * inside * (1 - step(np.hypot(s.x - 0.05, s.y - 0.06), 0.12, 0.46)))  # the little lamp shines into the lid
         c = lay(c, c * 0.5, 0.5 * line(s.r - 0.57, 0.018) * inside)
+        c = lay(c, (0.92, 0.93, 0.89), 0.8 * ~inside * step(s.r, 0.832, 0.838))  # seen from behind the rim is a clean bright line
         return lay(c, (0.92, 0.93, 0.89), 0.6 * step(s.r, 0.842, 0.86))  # rolled rim rubbed bright
 
     lid = [lathe(row, tin, 42, bevel=0, bend=dent, angle=38)]
@@ -376,7 +378,7 @@ def tin_dish():
     steel = metal(TIN * 0.95, 11, rub=0.9, oil=0.3)
     neck = smooth([(0, 0.79, 0.44), (0, 0.87, 0.58), (0, 0.89, 0.80), (0, 0.84, 1.02), (0, 0.72, 1.18), (0, 0.60, 1.215)], 3)
     arm = [tube(neck, 0.040, steel, 8)]
-    wire = smooth([(0.05, 0.10, -0.06), (0.055, 0.30, 0.075), (0.05, 0.56, 0.17), (0.055, 0.80, 0.30), (0.055, 0.925, 0.40), (0.05, 0.91, 0.58), (0.05, 0.90, 0.80), (0.04, 0.80, 0.97), (0.02, 0.52, 0.95), (0.0, 0.26, 0.875)], 2)
+    wire = smooth([(0.05, 0.10, -0.06), (0.055, 0.30, 0.075), (0.05, 0.56, 0.17), (0.055, 0.80, 0.30), (0.055, 0.925, 0.40), (0.05, 0.91, 0.58), (0.05, 0.90, 0.80), (0.04, 0.80, 0.97), (0.02, 0.50, 0.94), (0.0, 0.205, 0.848)], 2)
     arm.append(tube(wire, 0.021, sleeve(DARK, 12, ORANGE, 0.05), 6, (False, False)))
     arm += put(lathe([(0.03, -0.035), (0.070, -0.03), (0.070, 0.03), (0.03, 0.035)], b.cloth(19), 12, bevel=0, angle=60), (0.01, 0.89, 0.78))  # a strip of cloth ties the wire to it
     # bracket: a strip of orange sheet folded over the rim, a bolt right through with a nut behind
@@ -386,10 +388,10 @@ def tin_dish():
     root = [(-0.108, 0.0), (0.108, 0.0), (0.102, 0.07), (0.074, 0.12), (0.042, 0.17), (0.036, 0.30), (-0.036, 0.30), (-0.042, 0.17), (-0.074, 0.12), (-0.102, 0.07)]
     head = [plate(root, 0.046, steel, 0.010)]
     for x in (-0.087, -0.029, 0.029, 0.087):  # stout prongs; they hold the lamp like fingers
-        head.append(tube([(x, 0.02, 0), (x, -0.13, 0.014), (x, -0.27, -0.002), (x * 0.9, -0.365, -0.03)], [0.0215, 0.0215, 0.020, 0.013], steel, 6))
+        head.append(tube([(x, 0.02, 0), (x * 0.96, -0.24, -0.006), (x * 0.78, -0.30, -0.032), (x * 0.74, -0.325, -0.040)], [0.0215, 0.020, 0.016, 0.012], steel, 6))
     # the lamp hangs below the tips of the prongs, where nothing hides it, and looks into the lid
     head.append(lathe([(0, 0.0), (0.055, 0.0), (0.084, 0.05), (0.084, 0.125), (0.070, 0.125), (0.062, 0.09)], dark, 18, "-y", bevel=0.006, at=(0, -0.27, -0.105)))
-    head += put(lathe([(0.088, -0.028), (0.104, -0.022), (0.104, 0.022), (0.088, 0.028)], b.cloth(20), 12, "y", bevel=0, angle=70, bend=lambda v: v * A((1.12, 1.18, 1))), (0, -0.325, -0.088))
+    head += put(lathe([(0.060, -0.027), (0.104, -0.022), (0.104, 0.022), (0.060, 0.027)], b.cloth(20), 12, "y", bevel=0, angle=70, bend=lambda v: v * A((1.12, 1.18, 1))), (0, -0.325, -0.088))
     lamp = put(ball(0.078, None, sides=18, rings=10), (0, -0.425, -0.105))
     bow = lambda p: put(put(p, (0, 0.42, 1.10), (32, 0, 0)), rot=(0, 0, ROLL))
     lid += put(arm, rot=(0, 0, ROLL)) + bow(head)
@@ -498,12 +500,16 @@ def signal_box():
     glow += place(stand) + on("sweep", place(run))
     for y, r, c, a in ((0.19, 0.1, orange(15, 0.15), 40), (-0.04, 0.075, rubber(16), -50)):
         out += put([lathe([(r, 0), (r, 0.07), (r * 0.8, 0.1), (0, 0.1)], c, 24, bevel=0.012), block((0.022, r * 0.8, 0.02), white(17, chips=0), 0.005, (0, r * 0.45, 0.1))], (0.37, y, 0.22), (0, 0, a))
-    out += put(slots(0.30, 0.19, 3, white(18, chips=0.4), rim=0.022), (0.37, -0.235, 0.226))
+    out += put(slots(0.24, 0.152, 3, white(18, chips=0.4), rim=0.018), (0.37, -0.232, 0.226))
     # one bow to carry it on the left, the flat loudspeaker on the right
     for y in (-0.235, 0.235):
         out.append(block((0.04, 0.13, 0.16), dark, 0.01, (-0.59, y, 0)))
     out.append(tube([(-0.56, 0.235, 0), (-0.72, 0.2, 0), (-0.76, 0.14, 0), (-0.76, -0.14, 0), (-0.72, -0.2, 0), (-0.56, -0.235, 0)], 0.045, lambda s, a=dark, o=orange(21): np.where((np.abs(s.d - s.long / 2) < 0.13)[:, None], o(s), a(s)), 10))
-    out += put(slots(0.32, 0.5, 5, grey(23), 0.08, 0.05, rim=0.04), (0.60, 0, 0), (0, 90, 0))
+    frame = [(-0.18, -0.30), (0.18, -0.30), (0.18, 0.30), (-0.18, 0.30)]
+    side = [plate(frame, 0.06, grey(23), 0.012, [(-0.14, -0.225), (0.14, -0.225), (0.14, 0.225), (-0.14, 0.225)], 0.05)]
+    side.append(put(slots(0.28, 0.45, 5, grey(24, 0.3), 0.05, 0.027, rim=0.03), (0, 0, -0.012))[0])
+    side += [screw((0, y, 0.028), 0.026, "z", 8 + i, 30 + 50 * i) for i, y in enumerate((-0.262, 0.262))]
+    out += put(side, (0.595, 0, 0), (0, 90, 0))
     # back: battery hatch with an orange latch and two screws, slots for the warmth
     out += put(plate(rounded(0.9, 0.54, 0.05, arc=2), 0.05, white(25), 0.014), (0, -0.01, -0.225))
     out.append(block((0.16, 0.1, 0.06), orange(27), 0.015, (0, 0.235, -0.25)))
@@ -541,7 +547,18 @@ def yagi():
     dark = metal(DARK, 3, rub=0.6)
     copper = metal(hexa("9a5a38"), 4, rub=0.3, oil=0.15)
     out, glow = [], []
-    seam = lambda s, c: lay(c, SOOT, 0.6 * line(s.z + 0.08, 0.008))  # two halves of sheet
+    def seam(s, c):
+        """Two halves of sheet; behind, in the upper half, the joint of a service lid and a few scratches along its edges."""
+        c = lay(c, SOOT, 0.6 * line(s.z + 0.08, 0.008))
+        back = s.z < -0.2395
+        lid = np.hypot(np.maximum(np.abs(s.x + 0.13) - 0.20, 0), np.maximum(np.abs(s.y - 0.36) - 0.065, 0)) - 0.03
+        c = lay(c, c * 1.1 + 0.05, 0.7 * back * line(lid - 0.010, 0.005))  # light on the lower lip
+        c = lay(c, SOOT, 0.75 * back * line(lid, 0.006, 0.3))
+        q = np.stack([s.x, s.y, s.x * 0], axis=1)
+        for a, e in (((-0.37, 0.475), (-0.30, 0.435)), ((-0.345, 0.485), (-0.31, 0.465)), ((0.085, 0.29), (0.125, 0.25)), ((-0.06, 0.475), (0.02, 0.50)), ((0.36, 0.44), (0.395, 0.37))):
+            c = lay(c, hexa("8d9598"), 0.8 * back * (1 - step(h.dash(q, (*a, 0), (*e, 0)), 0.0025, 0.006)))
+        return c
+
     out.append(plate(rounded(0.94, 1.08, 0.17, arc=6), 0.48, white(5, [seam, ticks((0.27, -0.38), 0.085, (-30, 30, 90, 150, 210))]), 0.065))
     out.append(put(plate(rounded(0.80, 0.94, 0.12), 0.04, grey(7), 0.012), (0, 0.0, 0.24))[0])
     eye = (0, 0.1)
@@ -585,19 +602,19 @@ def yagi():
     for i, (x, l, low) in enumerate(COMB):
         comb.append(tube([(x, -low, 0), (x, l, 0)], 0.05, copper if i == 1 else metal(DARK, 30 + i, rub=0.5), 10, (False, False)))
         comb.append(block((0.16, 0.2, 0.2), orange(19) if i == 1 else dark, 0.035, (x, 0, 0)))
-        comb += [lathe(cap, plain(ORANGE), 14, way, bevel=0, angle=180, at=(x, y, 0)) for y, way in ((-low, "-y"), (l, "y"))]
+        comb += [lathe(cap, plain(ORANGE if i < 2 else A(DARK) * 1.3), 14, way, bevel=0, angle=180, at=(x, y, 0)) for y, way in ((-low, "-y"), (l, "y"))]
     comb.append(tube(smooth([(-0.72, -0.07, 0.07), (-0.56, -0.20, 0.13), (-0.28, -0.24, 0.14), (-0.06, -0.12, 0.09)], 5), 0.032, sleeve(hexa("9a5a38"), 41, DARK, 0.04), 8, (False, False)))
     comb.append(block((0.32, 0.24, 0.26), grey(43), 0.04, (0.06, -0.03, 0)))
     comb += [bolt((x, -0.03, 0.13), 0.03, "z", 9) for x in (-0.03, 0.15)]
     comb.append(lathe([(0, 0), (0.07, 0), (0.07, 0.04), (0.05, 0.04), (0.05, 0.02)], dark, 12, bevel=0.005, at=(-0.78, 0, 0.1)))
     bead = shine(ball(0.048, None, (-0.78, 0, 0.13), 14, 8), TEAL)
-    up = lambda p: on("antenna", put(p, (0, 1.3 + RAISE, -0.06), matrix=turn((0, 42, 0)) @ turn((0, 0, 9))))  # the short rods point away from the player
+    up = lambda p: on("antenna", put(p, (0, 1.3 + RAISE, -0.06), matrix=turn((0, 7, 0)) @ turn((0, 0, 9))))  # at rest the whole comb is seen from behind, the short rods a little away from the player
     out += up(comb)
     glow += up(bead)
     out += mould(-0.56)
     bones = [("root", None, GRIP[2], "handle, box and mast"), ("antenna", "root", (0, 1.05 + RAISE, -0.06), "comb of rods, turns about the upright mast (y)"), ("sweep", "root", (*eye, 0.30), "beam on the screen, turns about z")]
     zero = {n: [0, 0, 0] for n, *_ in bones[1:]}
-    return out, glow, bones, {"rest": zero, "open": {**zero, "antenna": b.to_game(turn((0, -60, 0)))}}
+    return out, glow, bones, {"rest": zero, "open": {**zero, "antenna": b.to_game(turn((0, -25, 0)))}}
 
 
 # Build ------------------------------------------------------------------------------------------------------------------------

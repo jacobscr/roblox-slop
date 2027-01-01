@@ -1,7 +1,7 @@
 {
  "name": "noctulip",
  "height": 2.5,
- "triangles": 4204,
+ "triangles": 9763,
  "axes": "Roblox: right +X, up +Y, front -Z, ground Y = 0; bone.Transform = CFrame.Angles(rad rx, rad ry, rad rz); +rx lifts what lies in front of the joint, +ry turns the front to the animal's own left (-X), +rz leans the top to its left",
  "meshes": [
   "noctulip_skin",
@@ -12,638 +12,1153 @@
    "parent": null,
    "joint": [
     0.0,
-    0.5,
-    0.13
+    0.465,
+    0.085
    ],
    "for": "root: glides level above the roots"
   },
   "root_1": {
    "parent": "body",
    "joint": [
-    0.106,
-    0.52,
-    0.044
+    0.2,
+    0.438,
+    -0.142
    ],
-   "for": "root foot 1, -62 degrees from the front (+ = own left)"
+   "for": "root foot 1"
   },
   "root_1_low": {
    "parent": "root_1",
    "joint": [
-    0.44,
-    0.372,
-    -0.213
+    0.4,
+    0.164,
+    -0.34
    ],
    "for": "its lower half"
   },
   "root_2": {
    "parent": "body",
    "joint": [
-    -0.106,
-    0.52,
-    0.044
+    -0.293,
+    0.438,
+    0.009
    ],
-   "for": "root foot 2, 62 degrees from the front (+ = own left)"
+   "for": "root foot 2"
   },
   "root_2_low": {
    "parent": "root_2",
    "joint": [
-    -0.466,
-    0.378,
-    -0.144
+    -0.566,
+    0.164,
+    -0.069
    ],
    "for": "its lower half"
   },
   "root_3": {
    "parent": "body",
    "joint": [
-    0.106,
-    0.52,
-    0.156
+    0.304,
+    0.438,
+    0.089
    ],
-   "for": "root foot 3, -118 degrees from the front (+ = own left)"
+   "for": "root foot 3"
   },
   "root_3_low": {
    "parent": "root_3",
    "joint": [
-    0.41,
-    0.382,
-    0.409
+    0.603,
+    0.164,
+    0.006
    ],
    "for": "its lower half"
   },
   "root_4": {
    "parent": "body",
    "joint": [
-    -0.108,
-    0.52,
-    0.153
+    -0.193,
+    0.438,
+    0.32
    ],
-   "for": "root foot 4, 116 degrees from the front (+ = own left)"
+   "for": "root foot 4"
   },
   "root_4_low": {
    "parent": "root_4",
    "joint": [
-    -0.462,
-    0.374,
-    0.416
+    -0.426,
+    0.164,
+    0.505
    ],
    "for": "its lower half"
   },
   "root_5": {
    "parent": "body",
    "joint": [
-    0.025,
-    0.52,
-    -0.017
+    -0.078,
+    0.438,
+    -0.208
    ],
-   "for": "root foot 5, -12 degrees from the front (+ = own left)"
+   "for": "root foot 5"
   },
   "root_5_low": {
    "parent": "root_5",
    "joint": [
-    0.142,
-    0.386,
-    -0.417
+    -0.105,
+    0.164,
+    -0.501
    ],
    "for": "its lower half"
   },
   "root_6": {
    "parent": "body",
    "joint": [
-    -0.021,
-    0.52,
-    0.218
+    0.131,
+    0.438,
+    0.36
    ],
-   "for": "root foot 6, 170 degrees from the front (+ = own left)"
+   "for": "root foot 6"
   },
   "root_6_low": {
    "parent": "root_6",
    "joint": [
-    -0.017,
-    0.39,
-    0.603
+    0.332,
+    0.164,
+    0.584
    ],
    "for": "its lower half"
   },
   "neck_1": {
    "parent": "body",
    "joint": [
-    0.0,
-    0.92,
-    0.3
+    -0.024,
+    0.613,
+    0.188
    ],
    "for": "neck, lowest third"
   },
   "neck_2": {
    "parent": "neck_1",
    "joint": [
-    0.0,
-    1.28,
-    0.33
+    -0.059,
+    1.187,
+    0.433
    ],
    "for": "neck, middle"
   },
   "neck_3": {
    "parent": "neck_2",
    "joint": [
-    0.0,
-    1.64,
-    0.18
+    -0.03,
+    1.753,
+    0.385
    ],
    "for": "neck, upper bend"
   },
   "head": {
    "parent": "neck_3",
    "joint": [
-    0.0,
-    1.9,
-    -0.12
+    -0.003,
+    1.991,
+    0.115
    ],
    "for": "cup with the light and the five eye points"
   },
   "lobe_1": {
    "parent": "head",
    "joint": [
-    0.0,
-    2.046,
-    -0.38
+    -0.015,
+    2.221,
+    -0.062
    ],
-   "for": "lobe 1 (1 = top, then towards its own left and round), closes the bud"
+   "for": "lobe 1 (1 = top, then towards its own left and round), opens the bud"
   },
-  "lobe_1_tip": {
+  "lobe_1_mid": {
    "parent": "lobe_1",
    "joint": [
-    0.0,
-    2.36,
-    -0.622
+    -0.032,
+    2.477,
+    -0.262
    ],
-   "for": "outer half of it, curls"
+   "for": "middle of the lobe, bends"
+  },
+  "lobe_1_far": {
+   "parent": "lobe_1_mid",
+   "joint": [
+    -0.034,
+    2.511,
+    -0.56
+   ],
+   "for": "upper part of the lobe, bends"
+  },
+  "lobe_1_tip": {
+   "parent": "lobe_1_far",
+   "joint": [
+    -0.024,
+    2.38,
+    -0.821
+   ],
+   "for": "end of the lobe, curls"
   },
   "lobe_2": {
    "parent": "head",
    "joint": [
-    0.143,
-    1.945,
-    -0.358
+    -0.204,
+    2.065,
+    -0.068
    ],
-   "for": "lobe 2 (1 = top, then towards its own left and round), closes the bud"
+   "for": "lobe 2 (1 = top, then towards its own left and round), opens the bud"
   },
-  "lobe_2_tip": {
+  "lobe_2_mid": {
    "parent": "lobe_2",
    "joint": [
-    0.458,
-    2.013,
-    -0.535
+    -0.452,
+    2.133,
+    -0.288
    ],
-   "for": "outer half of it, curls"
+   "for": "middle of the lobe, bends"
+  },
+  "lobe_2_far": {
+   "parent": "lobe_2_mid",
+   "joint": [
+    -0.46,
+    2.145,
+    -0.602
+   ],
+   "for": "upper part of the lobe, bends"
+  },
+  "lobe_2_tip": {
+   "parent": "lobe_2_far",
+   "joint": [
+    -0.302,
+    2.113,
+    -0.862
+   ],
+   "for": "end of the lobe, curls"
   },
   "lobe_3": {
    "parent": "head",
    "joint": [
-    0.088,
-    1.781,
-    -0.324
+    -0.112,
+    1.835,
+    -0.076
    ],
-   "for": "lobe 3 (1 = top, then towards its own left and round), closes the bud"
+   "for": "lobe 3 (1 = top, then towards its own left and round), opens the bud"
   },
-  "lobe_3_tip": {
+  "lobe_3_mid": {
    "parent": "lobe_3",
    "joint": [
-    0.293,
-    1.471,
-    -0.43
+    -0.249,
+    1.622,
+    -0.313
    ],
-   "for": "outer half of it, curls"
+   "for": "middle of the lobe, bends"
+  },
+  "lobe_3_far": {
+   "parent": "lobe_3_mid",
+   "joint": [
+    -0.248,
+    1.633,
+    -0.635
+   ],
+   "for": "upper part of the lobe, bends"
+  },
+  "lobe_3_tip": {
+   "parent": "lobe_3_far",
+   "joint": [
+    -0.155,
+    1.791,
+    -0.888
+   ],
+   "for": "end of the lobe, curls"
   },
   "lobe_4": {
    "parent": "head",
    "joint": [
-    -0.088,
-    1.781,
-    -0.324
+    0.136,
+    1.852,
+    -0.075
    ],
-   "for": "lobe 4 (1 = top, then towards its own left and round), closes the bud"
+   "for": "lobe 4 (1 = top, then towards its own left and round), opens the bud"
   },
-  "lobe_4_tip": {
+  "lobe_4_mid": {
    "parent": "lobe_4",
    "joint": [
-    -0.278,
-    1.494,
-    -0.421
+    0.302,
+    1.662,
+    -0.31
    ],
-   "for": "outer half of it, curls"
+   "for": "middle of the lobe, bends"
+  },
+  "lobe_4_far": {
+   "parent": "lobe_4_mid",
+   "joint": [
+    0.302,
+    1.671,
+    -0.63
+   ],
+   "for": "upper part of the lobe, bends"
+  },
+  "lobe_4_tip": {
+   "parent": "lobe_4_far",
+   "joint": [
+    0.19,
+    1.812,
+    -0.884
+   ],
+   "for": "end of the lobe, curls"
   },
   "lobe_5": {
    "parent": "head",
    "joint": [
-    -0.143,
-    1.945,
-    -0.358
+    0.195,
+    2.092,
+    -0.067
    ],
-   "for": "lobe 5 (1 = top, then towards its own left and round), closes the bud"
+   "for": "lobe 5 (1 = top, then towards its own left and round), opens the bud"
   },
-  "lobe_5_tip": {
+  "lobe_5_mid": {
    "parent": "lobe_5",
    "joint": [
-    -0.47,
-    2.015,
-    -0.543
+    0.431,
+    2.194,
+    -0.283
    ],
-   "for": "outer half of it, curls"
+   "for": "middle of the lobe, bends"
+  },
+  "lobe_5_far": {
+   "parent": "lobe_5_mid",
+   "joint": [
+    0.442,
+    2.208,
+    -0.594
+   ],
+   "for": "upper part of the lobe, bends"
+  },
+  "lobe_5_tip": {
+   "parent": "lobe_5_far",
+   "joint": [
+    0.295,
+    2.157,
+    -0.853
+   ],
+   "for": "end of the lobe, curls"
+  },
+  "eye_1": {
+   "parent": "head",
+   "joint": [
+    -0.117,
+    2.155,
+    -0.145
+   ],
+   "for": "stalk of eye point 1, folds in with the bud"
+  },
+  "lid_1": {
+   "parent": "eye_1",
+   "joint": [
+    -0.23,
+    2.303,
+    -0.568
+   ],
+   "for": "lid of eye point 1"
+  },
+  "eye_2": {
+   "parent": "head",
+   "joint": [
+    -0.168,
+    1.948,
+    -0.151
+   ],
+   "for": "stalk of eye point 2, folds in with the bud"
+  },
+  "lid_2": {
+   "parent": "eye_2",
+   "joint": [
+    -0.332,
+    1.896,
+    -0.595
+   ],
+   "for": "lid of eye point 2"
+  },
+  "eye_3": {
+   "parent": "head",
+   "joint": [
+    0.013,
+    1.835,
+    -0.155
+   ],
+   "for": "stalk of eye point 3, folds in with the bud"
+  },
+  "lid_3": {
+   "parent": "eye_3",
+   "joint": [
+    0.029,
+    1.62,
+    -0.621
+   ],
+   "for": "lid of eye point 3"
+  },
+  "eye_4": {
+   "parent": "head",
+   "joint": [
+    0.176,
+    1.972,
+    -0.151
+   ],
+   "for": "stalk of eye point 4, folds in with the bud"
+  },
+  "lid_4": {
+   "parent": "eye_4",
+   "joint": [
+    0.347,
+    1.943,
+    -0.596
+   ],
+   "for": "lid of eye point 4"
+  },
+  "eye_5": {
+   "parent": "head",
+   "joint": [
+    0.096,
+    2.17,
+    -0.145
+   ],
+   "for": "stalk of eye point 5, folds in with the bud"
+  },
+  "lid_5": {
+   "parent": "eye_5",
+   "joint": [
+    0.19,
+    2.332,
+    -0.564
+   ],
+   "for": "lid of eye point 5"
+  },
+  "thread_1": {
+   "parent": "head",
+   "joint": [
+    -0.01,
+    2.154,
+    -0.124
+   ],
+   "for": "two threads with lights, fold in with the bud"
+  },
+  "thread_2": {
+   "parent": "head",
+   "joint": [
+    -0.135,
+    2.049,
+    -0.127
+   ],
+   "for": "two threads with lights, fold in with the bud"
+  },
+  "thread_3": {
+   "parent": "head",
+   "joint": [
+    -0.074,
+    1.898,
+    -0.132
+   ],
+   "for": "two threads with lights, fold in with the bud"
+  },
+  "thread_4": {
+   "parent": "head",
+   "joint": [
+    0.089,
+    1.909,
+    -0.131
+   ],
+   "for": "two threads with lights, fold in with the bud"
+  },
+  "thread_5": {
+   "parent": "head",
+   "joint": [
+    0.129,
+    2.068,
+    -0.127
+   ],
+   "for": "two threads with lights, fold in with the bud"
   }
  },
  "poses": {
   "rest": {
-   "neck_1": [
-    0.0,
-    0.0,
-    -3.0
-   ],
-   "neck_2": [
-    -4.0,
-    4.0,
-    -3.0
-   ],
-   "neck_3": [
-    -4.0,
-    4.0,
-    4.0
-   ],
-   "head": [
-    -4.0,
-    5.0,
-    4.0
-   ],
    "lobe_1": [
-    -6.0,
-    0.0,
+    -3.4,
+    2.1,
+    -1.9
+   ],
+   "lobe_1_mid": [
+    17.8,
+    -0.1,
+    -0.7
+   ],
+   "lobe_1_far": [
+    21.3,
+    0.9,
     0.0
    ],
+   "lobe_1_tip": [
+    38.8,
+    2.8,
+    -1.2
+   ],
    "lobe_2": [
-    -3.5,
-    11.2,
-    -2.0
+    -3.0,
+    -2.7,
+    -2.2
+   ],
+   "lobe_2_mid": [
+    6.9,
+    21.7,
+    -1.2
+   ],
+   "lobe_2_far": [
+    7.1,
+    25.7,
+    -0.7
    ],
    "lobe_2_tip": [
-    -2.4,
-    7.5,
-    -1.4
+    13.7,
+    45.9,
+    -5.0
    ],
    "lobe_3": [
-    20.1,
-    13.0,
-    -5.3
+    1.7,
+    -3.7,
+    -2.1
+   ],
+   "lobe_3_mid": [
+    -21.3,
+    14.0,
+    2.6
+   ],
+   "lobe_3_far": [
+    -25.5,
+    15.2,
+    4.0
    ],
    "lobe_3_tip": [
-    9.8,
-    6.7,
-    -2.0
+    -47.1,
+    24.0,
+    10.6
    ],
    "lobe_4": [
-    11.5,
-    -7.8,
-    2.5
+    4.1,
+    0.6,
+    -2.1
+   ],
+   "lobe_4_mid": [
+    -20.2,
+    -14.5,
+    -3.6
+   ],
+   "lobe_4_far": [
+    -23.0,
+    -17.7,
+    -4.1
    ],
    "lobe_4_tip": [
-    4.9,
-    -3.4,
-    0.9
+    -43.0,
+    -29.6,
+    -13.7
    ],
    "lobe_5": [
-    -0.6,
-    -1.9,
-    0.4
+    0.8,
+    4.2,
+    -1.9
+   ],
+   "lobe_5_mid": [
+    7.5,
+    -21.3,
+    0.2
+   ],
+   "lobe_5_far": [
+    10.1,
+    -24.7,
+    1.6
    ],
    "lobe_5_tip": [
-    1.3,
-    3.7,
-    -0.8
+    21.8,
+    -43.1,
+    6.6
    ]
   },
   "curious": {
    "neck_1": [
-    -8.0,
-    0.0,
-    0.0
+    -13.1,
+    -0.1,
+    -1.3
    ],
    "neck_2": [
-    -8.0,
-    0.0,
-    6.0
+    11.9,
+    0.6,
+    3.6
    ],
    "neck_3": [
-    6.0,
-    0.0,
-    8.0
+    6.8,
+    -0.3,
+    -1.6
    ],
    "head": [
-    10.0,
-    0.0,
-    10.0
+    -1.6,
+    2.9,
+    -9.9
    ],
    "lobe_1": [
-    12.0,
-    0.0,
-    0.0
+    5.4,
+    7.5,
+    -5.5
+   ],
+   "lobe_1_mid": [
+    61.4,
+    6.0,
+    -1.1
+   ],
+   "lobe_1_far": [
+    44.9,
+    4.3,
+    -2.0
    ],
    "lobe_1_tip": [
-    12.0,
-    0.0,
-    0.0
+    41.4,
+    3.5,
+    -2.4
    ],
    "lobe_2": [
-    3.3,
-    -9.2,
-    2.2
+    -4.9,
+    8.9,
+    -4.9
+   ],
+   "lobe_2_mid": [
+    19.5,
+    61.5,
+    -7.4
+   ],
+   "lobe_2_far": [
+    11.5,
+    44.5,
+    -3.8
    ],
    "lobe_2_tip": [
-    5.5,
-    -14.7,
-    3.9
+    11.6,
+    42.3,
+    -4.5
    ],
    "lobe_3": [
-    -11.3,
-    -8.2,
-    0.9
+    -10.4,
+    -1.2,
+    -5.7
+   ],
+   "lobe_3_mid": [
+    -61.2,
+    25.6,
+    18.6
+   ],
+   "lobe_3_far": [
+    -42.0,
+    21.0,
+    8.3
    ],
    "lobe_3_tip": [
-    -9.7,
-    -7.0,
-    0.9
+    -39.2,
+    20.7,
+    6.8
    ],
    "lobe_4": [
-    -6.4,
-    4.6,
-    -0.7
+    -1.8,
+    -10.1,
+    -6.0
+   ],
+   "lobe_4_mid": [
+    -56.9,
+    -37.1,
+    -19.8
+   ],
+   "lobe_4_far": [
+    -37.8,
+    -28.3,
+    -11.4
    ],
    "lobe_4_tip": [
-    -14.5,
-    10.5,
-    -0.9
+    -36.1,
+    -26.5,
+    -11.1
    ],
    "lobe_5": [
-    4.0,
-    11.1,
-    -2.7
+    9.0,
+    -3.7,
+    -5.3
+   ],
+   "lobe_5_mid": [
+    38.4,
+    -54.7,
+    20.7
+   ],
+   "lobe_5_far": [
+    21.8,
+    -40.9,
+    6.5
    ],
    "lobe_5_tip": [
-    4.7,
+    19.6,
+    -39.3,
+    4.5
+   ],
+   "eye_1": [
+    3.8,
+    3.2,
+    0.0
+   ],
+   "eye_2": [
+    -1.9,
+    4.6,
+    0.2
+   ],
+   "eye_3": [
+    -5.0,
+    -0.3,
+    0.0
+   ],
+   "eye_4": [
+    -1.2,
+    -4.8,
+    -0.2
+   ],
+   "eye_5": [
+    4.2,
+    -2.6,
+    0.0
+   ],
+   "thread_1": [
+    12.0,
+    0.8,
+    -0.1
+   ],
+   "thread_2": [
+    2.9,
+    11.6,
+    0.1
+   ],
+   "thread_3": [
+    -10.2,
+    6.3,
+    0.8
+   ],
+   "thread_4": [
+    -9.3,
+    -7.7,
+    -0.9
+   ],
+   "thread_5": [
+    4.5,
+    -11.1,
+    0.1
+   ],
+   "lid_1": [
     12.9,
-    -3.3
+    -0.1,
+    -1.6
    ],
-   "root_1": [
-    0.0,
-    8.0,
-    0.0
+   "lid_2": [
+    12.8,
+    -0.2,
+    -2.4
    ],
-   "root_2": [
+   "lid_3": [
+    13.0,
     0.0,
-    -8.0,
-    0.0
+    0.2
+   ],
+   "lid_4": [
+    12.8,
+    0.2,
+    2.5
+   ],
+   "lid_5": [
+    12.9,
+    0.1,
+    1.4
    ]
   },
   "shy": {
    "neck_1": [
-    14.0,
-    0.0,
-    0.0
+    4.1,
+    4.2,
+    -10.4
    ],
    "neck_2": [
-    -16.0,
-    0.0,
-    0.0
+    -2.0,
+    -3.4,
+    23.7
    ],
    "neck_3": [
-    -26.0,
-    0.0,
-    0.0
+    -33.5,
+    27.6,
+    17.7
    ],
    "head": [
-    -22.0,
-    0.0,
-    0.0
-   ],
-   "lobe_1": [
-    -39.0,
-    0.0,
-    0.0
-   ],
-   "lobe_1_tip": [
-    -22.0,
-    0.0,
-    0.0
-   ],
-   "lobe_2": [
-    -11.7,
-    38.7,
-    -4.3
-   ],
-   "lobe_2_tip": [
-    -6.8,
-    22.6,
-    -3.4
-   ],
-   "lobe_3": [
-    34.9,
-    20.3,
+    6.2,
+    6.0,
     -11.5
    ],
+   "lobe_1": [
+    -0.1,
+    2.4,
+    -1.8
+   ],
+   "lobe_1_mid": [
+    0.2,
+    -2.0,
+    -1.1
+   ],
+   "lobe_1_far": [
+    2.1,
+    -1.0,
+    1.2
+   ],
+   "lobe_1_tip": [
+    9.0,
+    0.1,
+    0.5
+   ],
+   "lobe_2": [
+    -2.2,
+    0.6,
+    -1.9
+   ],
+   "lobe_2_mid": [
+    2.1,
+    -0.5,
+    -1.0
+   ],
+   "lobe_2_far": [
+    1.1,
+    -0.3,
+    1.3
+   ],
+   "lobe_2_tip": [
+    0.7,
+    -0.2,
+    0.8
+   ],
+   "lobe_3": [
+    -1.2,
+    -1.8,
+    -2.1
+   ],
+   "lobe_3_mid": [
+    1.2,
+    2.0,
+    -1.0
+   ],
+   "lobe_3_far": [
+    0.6,
+    0.9,
+    1.4
+   ],
    "lobe_3_tip": [
-    17.5,
-    11.5,
-    -4.3
+    0.3,
+    0.6,
+    0.9
    ],
    "lobe_4": [
-    35.8,
-    -20.7,
-    11.9
+    1.4,
+    -1.7,
+    -2.0
+   ],
+   "lobe_4_mid": [
+    -1.5,
+    1.7,
+    -0.9
+   ],
+   "lobe_4_far": [
+    -0.8,
+    0.8,
+    1.4
    ],
    "lobe_4_tip": [
-    20.1,
-    -13.0,
-    5.3
+    -0.5,
+    0.5,
+    0.9
    ],
    "lobe_5": [
-    -11.4,
-    -37.8,
-    4.3
+    2.1,
+    0.9,
+    -1.9
+   ],
+   "lobe_5_mid": [
+    -2.0,
+    -0.8,
+    -1.1
+   ],
+   "lobe_5_far": [
+    -1.1,
+    -0.5,
+    1.3
    ],
    "lobe_5_tip": [
-    -6.3,
-    -20.7,
-    3.2
+    -0.7,
+    -0.3,
+    0.8
    ],
-   "root_1": [
-    4.7,
+   "eye_1": [
+    3.6,
+    -7.1,
+    -1.5
+   ],
+   "eye_2": [
+    2.2,
+    -5.6,
+    -0.1
+   ],
+   "eye_3": [
+    6.0,
     0.4,
-    8.8
+    0.0
    ],
-   "root_1_low": [
-    -2.8,
-    0.1,
-    -5.3
+   "eye_4": [
+    1.4,
+    5.8,
+    0.1
    ],
-   "root_2": [
-    4.7,
-    -0.4,
-    -8.8
+   "eye_5": [
+    -5.1,
+    3.2,
+    0.2
    ],
-   "root_2_low": [
-    -2.8,
-    -0.1,
-    5.3
+   "thread_1": [
+    -12.0,
+    -0.8,
+    -0.1
    ],
-   "root_3": [
-    -4.7,
-    -0.4,
-    8.8
+   "thread_2": [
+    -3.0,
+    -11.6,
+    -0.7
    ],
-   "root_3_low": [
-    2.8,
-    -0.1,
-    -5.3
+   "thread_3": [
+    10.2,
+    -6.3,
+    0.4
    ],
-   "root_4": [
-    -4.4,
-    0.3,
-    -9.0
+   "thread_4": [
+    9.2,
+    7.7,
+    -0.4
    ],
-   "root_4_low": [
-    2.6,
-    0.1,
-    5.4
+   "thread_5": [
+    -4.6,
+    11.1,
+    0.8
    ],
-   "root_5": [
-    9.8,
-    0.2,
-    2.1
+   "lid_1": [
+    -23.8,
+    -0.7,
+    3.0
    ],
-   "root_5_low": [
-    -5.9,
-    0.1,
-    -1.2
+   "lid_2": [
+    -107.9,
+    -14.2,
+    9.7
    ],
-   "root_6": [
-    -9.8,
-    0.1,
-    -1.7
+   "lid_3": [
+    -110.0,
+    1.1,
+    -0.7
    ],
-   "root_6_low": [
-    5.9,
-    0.1,
-    1.0
+   "lid_4": [
+    -107.7,
+    14.8,
+    -10.2
+   ],
+   "lid_5": [
+    -109.3,
+    8.3,
+    -5.5
    ]
   },
   "step": {
-   "neck_1": [
-    -4.0,
-    0.0,
-    0.0
-   ],
-   "neck_2": [
-    3.0,
-    0.0,
-    0.0
-   ],
-   "head": [
-    2.0,
-    0.0,
-    0.0
-   ],
-   "lobe_1": [
-    -10.0,
-    0.0,
-    0.0
-   ],
-   "lobe_1_tip": [
-    -4.0,
-    0.0,
-    0.0
-   ],
-   "lobe_2": [
-    -3.5,
-    11.2,
-    -2.0
-   ],
-   "lobe_2_tip": [
-    -1.2,
-    3.7,
-    -0.7
-   ],
-   "lobe_3": [
-    13.2,
-    8.9,
-    -3.0
-   ],
-   "lobe_3_tip": [
-    3.2,
-    2.3,
-    -0.5
-   ],
-   "lobe_4": [
-    9.8,
-    -6.7,
-    2.0
-   ],
-   "lobe_4_tip": [
-    3.2,
-    -2.3,
-    0.5
-   ],
-   "lobe_5": [
-    -2.4,
-    -7.5,
-    1.4
-   ],
-   "lobe_5_tip": [
-    -1.2,
-    -3.7,
-    0.7
-   ],
    "root_1": [
     0.0,
-    18.0,
+    -15.0,
     0.0
    ],
    "root_2": [
-    7.7,
-    14.9,
-    -16.2
-   ],
-   "root_2_low": [
-    -4.5,
-    -0.3,
-    8.5
+    0.0,
+    15.0,
+    0.0
    ],
    "root_3": [
-    -7.9,
-    -18.8,
-    11.7
-   ],
-   "root_3_low": [
-    4.5,
-    -0.3,
-    -8.5
+    0.0,
+    15.0,
+    0.0
    ],
    "root_4": [
     0.0,
-    -16.0,
+    -15.0,
     0.0
    ],
    "root_5": [
-    16.1,
-    13.9,
-    -0.6
+    32.9,
+    11.4,
+    -19.0
    ],
    "root_5_low": [
-    -9.4,
-    0.2,
-    -2.0
+    -35.9,
+    -3.6,
+    10.9
    ],
    "root_6": [
-    0.0,
-    -14.0,
+    -33.4,
+    -17.4,
+    1.9
+   ],
+   "root_6_low": [
+    35.4,
+    -3.9,
+    -12.3
+   ],
+   "neck_1": [
+    2.3,
+    -4.6,
+    11.7
+   ],
+   "neck_2": [
+    -5.7,
+    6.3,
+    -6.6
+   ],
+   "neck_3": [
+    -1.8,
+    -7.7,
+    -12.3
+   ],
+   "head": [
+    -1.6,
+    -9.4,
+    5.7
+   ],
+   "lobe_1": [
+    -3.4,
+    2.1,
+    -1.9
+   ],
+   "lobe_1_mid": [
+    17.8,
+    -0.1,
+    -0.7
+   ],
+   "lobe_1_far": [
+    21.3,
+    0.9,
     0.0
+   ],
+   "lobe_1_tip": [
+    38.8,
+    2.8,
+    -1.2
+   ],
+   "lobe_2": [
+    -3.0,
+    -2.6,
+    -2.2
+   ],
+   "lobe_2_mid": [
+    6.7,
+    20.6,
+    -1.2
+   ],
+   "lobe_2_far": [
+    6.8,
+    24.5,
+    -0.6
+   ],
+   "lobe_2_tip": [
+    12.9,
+    44.0,
+    -4.4
+   ],
+   "lobe_3": [
+    1.6,
+    -3.6,
+    -2.1
+   ],
+   "lobe_3_mid": [
+    -20.2,
+    13.5,
+    2.3
+   ],
+   "lobe_3_far": [
+    -24.3,
+    14.6,
+    3.7
+   ],
+   "lobe_3_tip": [
+    -45.1,
+    23.3,
+    9.8
+   ],
+   "lobe_4": [
+    4.0,
+    0.5,
+    -2.1
+   ],
+   "lobe_4_mid": [
+    -19.3,
+    -13.8,
+    -3.3
+   ],
+   "lobe_4_far": [
+    -21.9,
+    -16.9,
+    -3.7
+   ],
+   "lobe_4_tip": [
+    -41.0,
+    -28.6,
+    -12.6
+   ],
+   "lobe_5": [
+    0.8,
+    4.1,
+    -1.9
+   ],
+   "lobe_5_mid": [
+    7.0,
+    -20.3,
+    0.0
+   ],
+   "lobe_5_far": [
+    9.5,
+    -23.5,
+    1.4
+   ],
+   "lobe_5_tip": [
+    20.5,
+    -41.4,
+    5.9
+   ],
+   "thread_1": [
+    -2.0,
+    -0.1,
+    0.0
+   ],
+   "thread_2": [
+    -0.5,
+    -1.9,
+    -0.1
+   ],
+   "thread_3": [
+    1.7,
+    -1.1,
+    0.0
+   ],
+   "thread_4": [
+    1.5,
+    1.3,
+    0.0
+   ],
+   "thread_5": [
+    -0.8,
+    1.9,
+    0.1
    ]
   }
  },
@@ -660,7 +1175,7 @@
   ],
   "shy": [
    0,
-   -0.09,
+   -0.107,
    0
   ],
   "step": [
@@ -669,5 +1184,175 @@
    0
   ]
  },
- "notes": ""
+ "notes": "",
+ "size": [
+  1.6,
+  2.57,
+  1.9
+ ],
+ "moves": {
+  "curious": {
+   "neck_1": [
+    0.01,
+    0.031,
+    -0.059
+   ],
+   "neck_2": [
+    -0.005,
+    0.074,
+    0.032
+   ],
+   "neck_3": [
+    0.006,
+    0.12,
+    -0.01
+   ],
+   "head": [
+    0.001,
+    0.01,
+    -0.011
+   ]
+  },
+  "shy": {
+   "neck_1": [
+    0.071,
+    0.088,
+    0.013
+   ],
+   "neck_3": [
+    -0.002,
+    -0.033,
+    0.003
+   ],
+   "head": [
+    -0.002,
+    -0.017,
+    0.019
+   ],
+   "root_1": [
+    0,
+    0.107,
+    0
+   ],
+   "root_2": [
+    0,
+    0.107,
+    0
+   ],
+   "root_3": [
+    0,
+    0.107,
+    0
+   ],
+   "root_4": [
+    0,
+    0.107,
+    0
+   ],
+   "root_5": [
+    0,
+    0.107,
+    0
+   ],
+   "root_6": [
+    0,
+    0.107,
+    0
+   ],
+   "eye_1": [
+    0.152,
+    -0.18,
+    -0.218
+   ],
+   "eye_2": [
+    0.069,
+    0.022,
+    0.214
+   ],
+   "eye_3": [
+    -0.005,
+    0.068,
+    0.216
+   ],
+   "eye_4": [
+    -0.073,
+    0.012,
+    0.214
+   ],
+   "eye_5": [
+    -0.04,
+    -0.07,
+    0.212
+   ],
+   "thread_1": [
+    0.004,
+    -0.064,
+    0.361
+   ],
+   "thread_2": [
+    0.052,
+    -0.024,
+    0.363
+   ],
+   "thread_3": [
+    0.028,
+    0.034,
+    0.364
+   ],
+   "thread_4": [
+    -0.034,
+    0.03,
+    0.364
+   ],
+   "thread_5": [
+    -0.05,
+    -0.031,
+    0.362
+   ]
+  },
+  "step": {
+   "neck_1": [
+    -0.052,
+    -0.018,
+    0.005
+   ],
+   "neck_2": [
+    0.001,
+    -0.009,
+    -0.004
+   ],
+   "head": [
+    0.004,
+    0.038,
+    -0.042
+   ]
+  }
+ },
+ "blink": {
+  "lid_1": [
+   -109.0,
+   -10.0,
+   6.7
+  ],
+  "lid_2": [
+   -107.9,
+   -14.2,
+   9.7
+  ],
+  "lid_3": [
+   -110.0,
+   1.1,
+   -0.7
+  ],
+  "lid_4": [
+   -107.7,
+   14.8,
+   -10.2
+  ],
+  "lid_5": [
+   -109.3,
+   8.3,
+   -5.5
+  ]
+ }
 }

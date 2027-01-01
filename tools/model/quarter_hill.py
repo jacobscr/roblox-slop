@@ -1487,7 +1487,8 @@ def threads(cap, angles, long, rng, name=CAP, t=0.9):
     for a in angles:
         p = cap.point(t, math.radians(a), 1)
         l = long * rng.uniform(0.5, 1.1)
-        out.append(twig([(*(p + UP * 0.25), 0.1), (*(p - UP * l * 0.5 + at(a, 0.15)), 0.06), (*(p - UP * l), 0)], mix(MARGIN, FURROW, 0.25)))
+        out.append(twig([(*(p + UP * min(0.25, 0.5 * cap.body(t))), 0.1),  # the start stays inside the flesh, never above the cap
+                          (*(p - UP * l * 0.5 + at(a, 0.15)), 0.06), (*(p - UP * l), 0)], mix(MARGIN, FURROW, 0.25)))
     return mat(name, out)
 
 

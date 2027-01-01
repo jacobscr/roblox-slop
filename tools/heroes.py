@@ -103,6 +103,12 @@ def put(studio: Studio, folder: Path, name: str, plain: bool = False) -> None:
     studio.run('game.ServerStorage.BeastText:Destroy() local p = game.ServerStorage:FindFirstChild("PaintRun") if p then p:Destroy() end return 1')
 
 
+def mean_color(picture: Path) -> str:
+    """Shown while the texture is still on its way: the colour of the thing itself instead of glaring white."""
+    used = [p for p in Image.open(picture).convert("RGB").resize((128, 128)).getdata() if sum(p) > 24]
+    return "%02x%02x%02x" % tuple(round(sum(p[i] for p in used) / len(used)) for i in range(3))
+
+
 def upload(studio: Studio, folder: Path, name: str) -> None:
     ids = json.loads(IDS.read_text())
     if name in ids:
@@ -128,6 +134,7 @@ def upload(studio: Studio, folder: Path, name: str) -> None:
     ids = json.loads(IDS.read_text())
     if uri and name in ids:
         ids[name]["texture"] = uri
+        ids[name]["color"] = mean_color(folder / f"{name}.png")
         IDS.write_text(json.dumps(ids, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
 

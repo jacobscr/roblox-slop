@@ -680,8 +680,9 @@ local function buildAnimal(source: Model, shown: Look, height: number, opts: Bui
 			local tint = if opts.shiny then mix(WHITE, shown.accent, 0.4) else WHITE
 			part.Color = if weather then mix(tint, weather.color, 0.3) else tint
 			part.Reflectance = if opts.shiny then 0.12 else 0
-			if paint then
+			if paint then -- the colour below it is seen only until the texture is there: that of the animal, not white
 				paint.Color = part.Color
+				part.Color = mix(source:FindFirstChild("Body") and (source :: any).Body.Color or WHITE, part.Color, 0.15)
 			end
 		end
 	end

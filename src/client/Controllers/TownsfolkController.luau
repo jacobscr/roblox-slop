@@ -29,6 +29,7 @@ local NEAR, MIDDLE = 35, 80 -- closer than NEAR every frame, then every 2nd, the
 local BEHIND_EVERY = 6 -- frames between two updates behind the camera
 local WAVE_SECONDS = 2.6
 local BUBBLE_GAP = 2 -- seconds between the bubbles of two walkers
+local FOOT_REACH = 1.2 -- studs above and below the middle where a foot looks for the ground
 local GROUND_NEAR, GROUND_FAR = 0, 0.5 -- seconds between two looks at the ground
 local MAX_LIFT = 12 -- studs between the route and the real ground
 local HEAD_TURN = math.rad(70)
@@ -317,6 +318,20 @@ local function lookAtGround(walker: Walker, at: Vector3)
 		local sin, cos, normal = math.sin(walker.yaw), math.cos(walker.yaw), hit.Normal
 		walker.wantedSlope = (sin * normal.X + cos * normal.Z) / normal.Y
 		walker.wantedSide = (sin * normal.Z - cos * normal.X) / normal.Y
+	end
+	-- On a crest or in a dip the ground under the feet is not where the middle says: near ones feel for it with each foot.
+	local bot = if walker.rig then walker.rig.bot else nil
+	if hit and bot and bot.drive == "legs" and walker.distance < 60 then
+		local right = CFrame.Angles(0, walker.yaw, 0).RightVector
+		local heights = {}
+		for index, across in { -bot.spread, bot.spread } do
+			local under = workspace:Raycast(hit.Position + right * across + V(0, FOOT_REACH, 0), V(0, -2 * FOOT_REACH, 0), groundParams)
+			heights[index] = if under then under.Position.Y else nil
+		end
+		if heights[1] and heights[2] then
+			walker.wantedSide = (heights[2] - heights[1]) / (2 * bot.spread)
+			walker.wantedRise = math.clamp((heights[1] + heights[2]) / 2 - at.Y, -MAX_LIFT, MAX_LIFT)
+		end
 	end
 end
 

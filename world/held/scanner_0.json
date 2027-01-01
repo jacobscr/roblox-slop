@@ -1,0 +1,101 @@
+{
+ "name": "Tin Dish",
+ "tier": 0,
+ "triangles": 6984,
+ "size": [
+  1.35,
+  3.166,
+  1.074
+ ],
+ "above_grip": 2.724,
+ "axes": "Roblox: up +Y, front -Z, screen looks to +Z, origin = middle of the grip",
+ "grip": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "front": [
+   0,
+   0,
+   -1
+  ]
+ },
+ "hand": "left",
+ "tip": [
+  0.0,
+  1.7,
+  0.06
+ ],
+ "glow_triangles": 384,
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled; rest = carried, open = working",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "handle, tin and mast"
+  },
+  {
+   "name": "antenna",
+   "parent": "root",
+   "joint": [
+    0.0,
+    1.419,
+    -0.034
+   ],
+   "purpose": "the lid with its fork, turns about the upright mast (y)",
+   "turns": "y",
+   "limit": [
+    -180,
+    180
+   ]
+  },
+  {
+   "name": "needle",
+   "parent": "root",
+   "joint": [
+    -0.06,
+    0.785,
+    0.212
+   ],
+   "purpose": "needle of the gauge, turns about z"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "antenna": [
+    0,
+    0,
+    0
+   ],
+   "needle": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open": {
+   "antenna": [
+    -180.0,
+    24.0,
+    -180.0
+   ],
+   "needle": [
+    0.0,
+    0.0,
+    50.0
+   ]
+  }
+ },
+ "scale": 0.62
+}

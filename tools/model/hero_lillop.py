@@ -79,7 +79,7 @@ def trunk():
     b.cone((0, 0.66, -0.34), 0.30, TOP, 0.14, k=0.10)  # shoulder hump that carries the shield
     for at, r, out in EYES:
         b.ell(at - out * r * 0.45 - V(0, r * 0.2, 0), (r * 1.10,) * 3, k=0.035, both=True)  # cups of the eyes
-    b.cone((0.20, 0.79, 1.16), 0.070, (0.295, 0.733, 1.26), 0.036, k=0.07, both=True)  # the barbels grow out of the lip
+    b.cone((0.20, 0.79, 1.16), 0.070, (0.295, 0.733, 1.26), 0.030, k=0.07, both=True)  # the barbels grow out of the lip
     b.cone((0.05, 0.755, 1.445), 0.012, (0.20, 0.778, 1.37), 0.012, k=0.03, both=True, cut=True)  # line of the mouth
     return b
 
@@ -140,7 +140,7 @@ def skin_tex(p, n, a):
     wave = h.noise(p * (1, 0.75, 1), 2.1, 21) * 0.9 + h.noise(p, 6, 22) * 0.10
     # one calm green saddle: it lies over the back and climbs the stalk to the pad
     lies = np.sqrt((q[:, 0] / 0.40) ** 2 + ((q[:, 2] + 0.20) / 0.56) ** 2) + 1.6 * np.clip(0.66 - q[:, 1], 0, 1)
-    lies = np.where(q[:, 1] > 0.84, np.minimum(lies, 0.5), lies)
+    lies = np.where((q[:, 1] > 0.84) & (np.abs(q[:, 0]) < 0.30) & (q[:, 2] < 0.3), np.minimum(lies, 0.5), lies)
     moss = lay(np.tile(MOSS * 1.05, (len(p), 1)), MOSS * 1.28, step(up, 0.45, 0.80) * 0.6)
     c = lay(c, moss, step(1.0 - lies, -0.05, 0.05) * step(0.52 - q[:, 2], 0.0, 0.06) * (trunk_ | (lies < 0.9)))
     seam = np.abs((rings(q) + 0.35 * wave) % 1 - 0.5)
@@ -278,9 +278,11 @@ def shield(rig):
             else:
                 f.append((top[x], low[y], low[y + 1])[::way])
                 y += 1
-    stalk = [HINGE + TILT @ V(0, y, 0.34) for y in (-0.39, -0.345, -0.23, -0.135, -0.065)]
-    brown = lambda p, n, a: lay(np.tile(MOSS * 1.05, (len(p), 1)), hexa("6B2A45"), step(a[:, 0], 0.45, 0.85))
-    hub = d.loft(rig, "shield", stalk, [0.13, 0.150, 0.180, 0.215, 0.35], [0.13, 0.150, 0.180, 0.215, 0.35], brown, n=7, sec=d.ROUND(12), sharp=180, ends=(0.1, 0.1))
+    # the stalk flares into the pad: a collar that lies close around the hump, in its colour, and fades to the underside
+    stalk = [HINGE + TILT @ V(0, y, 0.34) for y in (-0.335, -0.030)]
+    skin = lambda p, n, a: lay(lay(np.tile(MOSS * 1.05, (len(p), 1)), MOSS * 0.80, step(-n[:, 2], 0.25, 0.6) * 0.5), hexa("6B2A45"), step(a[:, 0], 0.50, 0.92))
+    wide = {0: 0.120, 0.14: 0.176, 0.42: 0.178, 0.62: 0.196, 0.80: 0.240, 0.92: 0.290, 1: 0.340}
+    hub = d.loft(rig, "shield", stalk, wide, wide, skin, n=(0, 0.14, 0.42, 0.62, 0.80, 0.92, 1), sec=d.ROUND(14), up=(0, 0, 1), sharp=180, ends=(0.05, 0.05))
     return named("shield", [d.made(rig, "shield", v, f, leaf_tex, a, sharp=55, room=1.25), hub])
 
 
@@ -323,7 +325,7 @@ def fins(rig):
 
 
 def feelers(rig):
-    one = d.loft(rig, "head", [V(0.235, 0.775, 1.17), V(0.305, 0.728, 1.27), V(0.375, 0.700, 1.35), V(0.445, 0.712, 1.41)], [0.052, 0.037, 0.024, 0.010], [0.052, 0.037, 0.024, 0.010], feeler_tex, n=7, sec=d.ROUND(10), sharp=180, ends=(0.5, 0.9))
+    one = d.loft(rig, "head", [V(0.235, 0.775, 1.17), V(0.305, 0.728, 1.27), V(0.375, 0.700, 1.35), V(0.445, 0.712, 1.41)], [0.048, 0.031, 0.019, 0.008], [0.048, 0.031, 0.019, 0.008], feeler_tex, n=7, sec=d.ROUND(10), sharp=180, ends=(0.5, 0.9))
     return named("feelers", [one, h.mirror(one, rig)])
 
 
@@ -350,7 +352,7 @@ def tube(rig):
 def build(folder, paint):
     k.reset()
     rig = m.Rig([(n, up, w3(at), why, *limbs) for n, up, at, why, *limbs in BONES])
-    body = d.skinned(rig, field, 2740, skin_tex, ((-1.4, -0.05, -1.35), (1.4, 1.35, 1.6)), detail, cell=0.024, soft=0.07, room=lambda q: np.where(q[:, 2] > 0.62, 1.4, 1.0))
+    body = d.skinned(rig, field, 2740, skin_tex, ((-1.4, -0.05, -1.35), (1.4, 1.70, 1.6)), detail, cell=0.024, soft=0.07, room=lambda q: np.where(q[:, 2] > 0.62, 1.4, 1.0))
     for p in (body,):  # the upper half of the hump goes with the shield, so that the neck of the leaf bends instead of breaking
         q = back(p["v"])
         up = step(q[:, 1], 0.88, 1.16) * (np.abs(q[:, 0]) < 0.34) * step(0.10 - q[:, 2], 0.0, 0.1) * step(q[:, 2], -0.80, -0.70)

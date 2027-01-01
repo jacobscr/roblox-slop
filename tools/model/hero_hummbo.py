@@ -114,17 +114,16 @@ def drum(rig):
 
 def rim(rig):
     """Hard hoop that holds the drum skin, lashed eleven times."""
-    sides, ring = 33, 7
+    sides, ring = 60, 7
     v, a = [], []
     for i in range(sides):
         t = i / sides * TAU
-        bump = max(math.cos(t * 11), 0) ** 2
         for j in range(ring):
             q = j / ring * TAU
-            r = HOOP + 0.074 * math.cos(q) * (1 + 0.16 * bump)
-            v.append(face_at(math.sin(t) * r, math.cos(t) * r * 1.02, 0.045 + 0.095 * math.sin(q) * (1 + 0.16 * bump) - 0.85 * (math.sin(t) * HOOP) ** 2 - 0.35 * (math.cos(t) * HOOP) ** 2))
+            r = HOOP + 0.074 * math.cos(q)
+            v.append(face_at(math.sin(t) * r, math.cos(t) * r * 1.02, 0.045 + 0.095 * math.sin(q) - 0.85 * (math.sin(t) * HOOP) ** 2 - 0.35 * (math.cos(t) * HOOP) ** 2))
             a.append((t * 11, q, 0, 0))
-    f = [(i * ring + j, ((i + 1) % sides) * ring + j, ((i + 1) % sides) * ring + (j + 1) % ring, i * ring + (j + 1) % ring) for i in range(sides) for j in range(ring)]
+    f = [(i * ring + j, ((i + 1) % sides) * ring + j, ((i + 1) % sides) * ring + (j + 1) % ring, i * ring + (j + 1) % ring) for i in range(sides) for j in range(ring) if j not in (3, 4)]  # without the strips under the drum skin
     p = m.part(v, f, DARK, rig.only(len(v), belly_1=1))
     if p["n"][ring // 4 + 1] @ (face_at(0, 0, 1) - face_at(0, 0, 0)) < 0:
         p["f"], p["n"] = p["f"][:, ::-1], -p["n"]
@@ -353,7 +352,7 @@ def spike(rig, start, way, long, thick, bend, share, color):
 
 def feeler(rig):
     pts = [at(*(H + q)) for q in ((0.105, 0.17, 0.05), (0.25, 0.47, 0.15), (0.55, 0.68, 0.24), (0.89, 0.57, 0.30))]
-    path = q_.spline([[*p, r] for p, r in zip(pts, (0.038, 0.030, 0.024, 0.013))], 14)
+    path = q_.spline([[*p, r] for p, r in zip(pts, (0.038, 0.030, 0.024, 0.013))], 11)
     parts = [q_.tube(rig, path[:, :3], path[:, 3], 7, lambda v, a: rig.only(len(v), feeler_l=1), dark_tex, caps=(False, True))]
     fine = q_.spline([[*p, 0] for p in pts], 20)[:, :3]
     for i in range(8, 20):
@@ -372,36 +371,41 @@ def small_eyes(rig):
     y = np.cross(LOOK, x)
     for dx, dy, r in ((-0.020, 0.150, 0.036), (-0.122, 0.090, 0.031), (0.118, 0.098, 0.030), (-0.125, -0.075, 0.027)):
         q, n = q_.land(head_field, EYE + LOOK * 0.05 + x * dx + y * dy)
-        v, f, sides = [q + n * r * 0.85], [], 12
+        v, f, sides = [q + n * r * 0.85], [], 14
         X = unit(np.cross(n, (0.2, 0.3, 1)))
         Y = np.cross(n, X)
-        for high, wide in ((0.72, 0.56), (0.25, 0.94), (-0.30, 1.0)):
+        for high, wide in ((0.87, 0.50), (0.47, 0.88), (-0.10, 0.995), (-0.75, 0.66)):
             v += [q + n * r * high * 0.85 + (X * math.cos(t) + Y * math.sin(t)) * r * wide for t in np.linspace(0, TAU, sides + 1)[:-1]]
         f += [(0, 1 + i, 1 + (i + 1) % sides) for i in range(sides)]
-        f += [(1 + j * sides + i, 1 + (j + 1) * sides + i, 1 + (j + 1) * sides + (i + 1) % sides, 1 + j * sides + (i + 1) % sides) for j in (0, 1) for i in range(sides)]
+        f += [(1 + j * sides + i, 1 + (j + 1) * sides + i, 1 + (j + 1) * sides + (i + 1) % sides, 1 + j * sides + (i + 1) % sides) for j in (0, 1, 2) for i in range(sides)]
         p = m.part(v, f, WING, rig.only(len(v), head=1))
         if p["n"][0] @ n < 0:
-            p["f"], p["n"] = p["f"][:, ::-1], -p["n"]
+            p["f"] = p["f"][:, ::-1]
+        ball = p["v"] - q
+        p["n"] = ball + n * (ball @ n)[:, None] * (1 / 0.85 ** 2 - 1)
+        p["n"] /= np.linalg.norm(p["n"], axis=1)[:, None]  # round like the ball it stands for
         p["a"] = np.zeros((len(v), 1))
         p["tex"] = lambda P, N, a: lay(lay(np.tile(WING, (len(P), 1)), hexa("F3E6BE"), step(N[:, 2], 0.35, 0.5)), FUR, step(-N[:, 2], 0.45, 0.6) * 0.6)
         parts.append(p)
     return parts
 
 
-LID = (40, 234, -0.30)
+LID = (40, 252, -0.30)
 
 
 def eyes(rig):
     """Dark ball with lights (skin) and a glowing ring (glow), a lid above, a fixed one below."""
-    ball = q_.bead(rig, "eye_l", EYE, EYE_R, LOOK, (0.055, 0.035, 0.030), (0.35, 0.16, 0.06), sides=20, light=(17, 13), end=128)
+    ball = q_.bead(rig, "eye_l", EYE, EYE_R, LOOK, (0.055, 0.035, 0.030), (0.35, 0.16, 0.06), sides=20, light=(17, 13), end=140)
     wet = ball[0]["tex"]
     ball[0]["tex"] = lambda q, n, a: lay(wet(q, n, a), DARK * 1.05, step(0.26 - (q - EYE) @ LOOK / EYE_R, 0.0, 0.05))  # skin in the corner behind the lids
-    upper = m.visor(rig, "lid_l", EYE, EYE_R, LOOK, LID[0], LID[1], HORN, SOOT, across=12, rows=6, tilt=LID[2], bulge=1.075, reach=90)
-    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -178, HORN, SOOT, across=12, rows=3, tilt=LID[2], bulge=1.055, reach=90)
+    upper = m.visor(rig, "lid_l", EYE, EYE_R, LOOK, LID[0], LID[1], HORN, SOOT, across=12, rows=7, tilt=LID[2], bulge=1.085, reach=90)
+    lower = m.visor(rig, "head", EYE, EYE_R, LOOK, -46, -205, HORN, SOOT, across=12, rows=3, tilt=LID[2], bulge=1.055, reach=90)
     for p in (upper, lower):
         q_.snug(p, EYE, LOOK, LID[2], least=1.025 if p is upper else 1.045, r=EYE_R)
         p["lit"] = False
         p["a"] = (np.abs(p["c"] - SOOT).sum(axis=1) < 1e-6).astype(float)[:, None]
+        corner = np.abs((p["v"] - EYE) @ unit(np.cross((0, 0, 1), LOOK))) / EYE_R
+        p["a"] = p["a"] * (corner < 0.9)[:, None]  # no dark rim in the corners, it looked like a notch
         p["tex"] = lambda q, n, a: lay(lay(np.tile(DARK * 1.15, (len(q), 1)), HORN * 1.15, step(((q - EYE) / EYE_R)[:, 2], 0.45, 0.55) * 0.9), SOOT, step(a[:, 0], 0.10, 0.25))
     x = unit(np.cross((0, 0, 1), LOOK))
     y, v, c, sides = np.cross(LOOK, x), [], [], 24
@@ -489,7 +493,7 @@ def leg(rig, name):
     """Hanging leg in one skin: full thigh, soft knee, slim ankle, and a small flat pad with two toes."""
     hip, knee, foot = LEGS[name]
     a, b = unit(knee - hip), unit(foot - knee)
-    rows = [(0.0, 0.088), (0.28, 0.094), (0.56, 0.084), (0.80, 0.068), (0.95, 0.064), (1.09, 0.062), (1.32, 0.056), (1.55, 0.046), (1.78, 0.034), (1.97, 0.029)]
+    rows = [(0.0, 0.090), (0.50, 0.088), (0.80, 0.068), (0.95, 0.064), (1.09, 0.062), (1.32, 0.056), (1.55, 0.046), (1.78, 0.034), (1.97, 0.029)]
 
     def share(v, t):
         return q_.chained(rig, len(v), (f"leg_{name}_l", f"shin_{name}_l"), (q_.hinge(v, knee, hip, foot, 0.08),))
@@ -508,7 +512,7 @@ def leg(rig, name):
     for turn in (-0.50, 0.50):  # two flat soft toes that grow out of the ankle
         d = unit(way * math.cos(turn) + side * math.sin(turn))
         path = [foot - b * 0.045, foot + b * 0.010 + d * 0.012, foot + d * 0.085, foot + d * 0.145]
-        parts.append(q_.tube(rig, path, (0.026, 0.038, 0.039, 0.022), 6, lambda v, t: rig.only(len(v), **{f"shin_{name}_l": 1}), tex, across=np.cross(up, d), caps=(False, True), squeeze=0.68))
+        parts.append(q_.tube(rig, path, (0.026, 0.038, 0.039, 0.022), 5, lambda v, t: rig.only(len(v), **{f"shin_{name}_l": 1}), tex, across=np.cross(up, d), caps=(False, True), squeeze=0.68))
     return parts
 
 
@@ -552,15 +556,18 @@ def deepest(data, turns, offset, moves, grow, low):
 def build(folder, form=False):
     k.reset()
     rig = m.Rig(BONES)
-    chest = q_.skin(rig, chest_field, 310, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
-    head = q_.skin(rig, head_field, 750, head_tex, ((-0.5, -1.05, 1.5), (0.5, -0.1, 2.4)), lambda p: np.maximum(step(0.19 - np.linalg.norm(both(p) - EYE, axis=1), 0, 0.05) * 0.8, step(H[1] - 0.17 - p[:, 2], 0, 0.05) * step(-p[:, 1] - H[2], 0, 0.05) * 0.7), 0.016, lambda v: rig.only(len(v), head=1))
+    chest = q_.skin(rig, chest_field, 200, fur_tex, ((-0.6, -0.75, 1.0), (0.6, 0.6, 2.0)), lambda p: np.zeros(len(p)), 0.035, chest_weights(rig))
+    head = q_.skin(rig, head_field, 685, head_tex, ((-0.5, -1.05, 1.5), (0.5, -0.1, 2.4)), lambda p: np.maximum(step(0.19 - np.linalg.norm(both(p) - EYE, axis=1), 0, 0.05) * 0.8, step(H[1] - 0.17 - p[:, 2], 0, 0.05) * step(-p[:, 1] - H[2], 0, 0.05) * 0.7), 0.016, lambda v: rig.only(len(v), head=1))
     rings, gaps = drum(rig)
     strips, glow_skin = membrane(rig)
     eye = eyes(rig)
     one = feeler(rig) + small_eyes(rig) + eye + [wing(rig, "front"), wing(rig, "hind")] + leg(rig, "front") + leg(rig, "mid") + leg(rig, "hind")
-    parts = [chest, head, locks(rig), rim(rig)] + rings + strips + one + [q_.mirror(p, rig) for p in one]
+    hair = locks(rig)
+    first = len(chest["v"]) + len(head["v"]) + len(hair["v"])
+    parts = [chest, head, hair, rim(rig)] + rings + strips + one + [q_.mirror(p, rig) for p in one]
     glow = h.whole(gaps + [glow_skin])
     all_ = h.whole(parts)
+    print(" line triangles:", np.bincount(all_["kind"]).tolist())
     uv, colors = q_.bake(all_, 256 if form else 1024, folder / "hummbo_skin.png", 0.35, 0.75, {})
     grow, low = 2.20 / np.ptp(all_["v"][:, 2]), all_["v"][:, 2].min()
     low_was = low
@@ -585,14 +592,14 @@ def build(folder, form=False):
         "rest": {},
         "curious": {"body": [17, 0, 0], "head": [0, 10, 16], "belly_1": [6, 0, 0], "belly_2": [4, 0, 0], **pair(wing_front=(0, 0, -30), wing_hind=(0, 0, -16), leg_front=(14, 0, 0), shin_front=(12, 0, -6), leg_mid=(0, 0, -8), shin_mid=(6, 0, -6), leg_hind=(-6, 0, 0)),
                     "leg_front_l": [40, 0, 0], "shin_front_l": [26, 0, -6], "feeler_l": [-34, 0, -6], "feeler_r": [-14, 0, 20], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -12)},
-        "shy": {"body": [-20, 22, 0], "head": [-8, 18, -8], "eye_l": [-4, 15, 0], "eye_r": [-4, 15, 0], "belly_1": [20, 0, 0], "belly_2": [6, 0, 0], **pair(wing_front=(0, 58, 40), wing_hind=(0, 36, 26), leg_front=(16, 0, -6), shin_front=(6, 0, 10), leg_mid=(14, 0, -8), shin_mid=(4, 0, 16), leg_hind=(20, 0, 0), shin_hind=(14, 0, 8)), "lid_l": sad(1, 2), "lid_r": sad(-1, 2)},
+        "shy": {"body": [-20, 22, 0], "head": [-8, 18, -8], "eye_l": [-4, 15, 0], "eye_r": [-4, 15, 0], "belly_1": [10, 0, 0], "belly_2": [6, 0, 0], **pair(wing_front=(0, 58, 40), wing_hind=(0, 36, 26), leg_front=(16, 0, -6), shin_front=(6, 0, 10), leg_mid=(14, 0, -8), shin_mid=(4, 0, 16), leg_hind=(20, 0, 0), shin_hind=(14, 0, 8)), "lid_l": sad(1, 2), "lid_r": sad(-1, 2)},
         "step": {"body": [-14, 0, 0], "head": [12, 0, 0], "belly_1": [-10, 0, 0], "belly_2": [-4, 0, 0], **pair(wing_front=(0, 0, 50), wing_hind=(0, 0, 14), feeler=(-16, 0, 0), leg_front=(-16, 0, 20), shin_front=(-14, 0, -12), leg_mid=(-16, 0, 22), shin_mid=(-18, 0, -14), leg_hind=(-8, 0, 16), shin_hind=(-20, 0, -8))}}
     was = unit(at(0.785, 0.40, 0.25))
     for s, end in ((1, "l"), (-1, "r")):  # shy: the feelers lie back over the collar
         a, b = was * (s, 1, 1), unit(at(0.38 * s, -0.12, -0.92))
         poses["shy"][f"feeler_{end}"] = q_.about(np.cross(a, b), math.degrees(math.acos(a @ b)))
     out = lambda d: (m.TURN @ unit(face_at(0, 0, 1) - face_at(0, 0, 0)) * d * grow).round(3).tolist()
-    moves = {"rest": {}, "curious": {"drum": out(0.07), "head": [0, 0.05, -0.05]}, "shy": {"drum": out(-0.055), "head": [0, -0.08, 0.10]}, "step": {"drum": out(0.02)}, "drawing": {}}
+    moves = {"rest": {}, "curious": {"drum": out(0.07), "head": [0, 0.05, -0.05]}, "shy": {"drum": out(-0.055), "head": [0, -0.01, 0.05]}, "step": {"drum": out(0.02)}, "drawing": {}}
     poses["drawing"] = {"belly_1": [0, 0, -6], **pair(wing_front=(0, 0, -14), wing_hind=(0, 0, -12))}
     offsets = {p: [0, 0, 0] for p in poses}
     for p in ("curious", "shy", "step"):
@@ -602,6 +609,9 @@ def build(folder, form=False):
     low = {p: round(float(q_.lowest(data, poses[p], offsets[p], moves[p])), 3) for p in poses}
     q_.rig_file(folder, "hummbo", data, rig, info, poses, offsets, moves, blink, ["hummbo_skin", "hummbo_glow_skin"], "It hovers: lift the whole animal about 0.9 studs. Glow goes dark and still when shy, the game has to dim the Neon part.")
     for p in ("rest", "curious", "shy", "step"):
+        v, owner = A(m.posed(data, poses[p], offsets[p], moves[p])[0]), A([max(q, key=lambda e: e[1])[0] - 1 for q in data["w"]])
+        chin, hoop = v[owner == rig.names.index("head")], v[first : first + 462]
+        print(" line chin to hoop:", p, round(float(np.linalg.norm(chin[:, None] - hoop[None], axis=2).min()), 3))
         print(" line in the drum:", p, deepest(data, poses[p], offsets[p], moves[p], grow, low_was))
     print("BUILT", info, "glow", len(glow["f"]), "bones", len(rig.names), low)
 

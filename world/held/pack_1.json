@@ -1,0 +1,90 @@
+{
+ "name": "pack_1",
+ "title": "Day Pack",
+ "tier": 1,
+ "triangles": 6518,
+ "size": [
+  2.072,
+  2.31,
+  2.239
+ ],
+ "axes": "Roblox: up +Y, front -Z (to the wearer), origin = middle of the back plane of an R15 UpperTorso",
+ "glow_triangles": 0,
+ "seat": {
+  "part": "UpperTorso",
+  "offset": [
+   0,
+   0,
+   0.5
+  ],
+  "note": "pack CFrame = UpperTorso.CFrame * CFrame.new(0, 0, UpperTorso.Size.Z / 2); made for an UpperTorso of 2 x 1.6 x 1. R6: Torso.CFrame * CFrame.new(0, 0.2, 0.5)"
+ },
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "bag, mat, bottle, shoulder straps"
+  },
+  {
+   "name": "lid",
+   "parent": "root",
+   "joint": [
+    0.0,
+    0.48,
+    0.05
+   ],
+   "purpose": "lid with its two straps and the grab loop, hinge at the back; opens with rx from 0 to -25, further it would meet the head"
+  }
+ ],
+ "room": {
+  "bag_x": [
+   -0.739,
+   0.977
+  ],
+  "bag_y": [
+   -0.985,
+   1.325
+  ],
+  "bag_z": [
+   0.02,
+   1.155
+  ],
+  "below_head_top_2.0": 0.675,
+  "above_hips_-1.0": 0.015,
+  "head": 0.032,
+  "arm_r15": [
+   0.023,
+   -80
+  ],
+  "arm_r6": [
+   0.023,
+   -90
+  ],
+  "leg_free_to": 50,
+  "strap_points_in_torso": 0,
+  "strap_beside_torso": 0.036,
+  "strap_to_head": 0.004
+ },
+ "swing": {
+  "lid": [
+   -1.5,
+   0,
+   0
+  ]
+ },
+ "poses": {
+  "rest": {
+   "lid": [
+    -1.5,
+    0,
+    0
+   ]
+  }
+ }
+}

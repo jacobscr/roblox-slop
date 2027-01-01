@@ -4,10 +4,10 @@
 
 Departures from the drawing (after the outline checks, so that the drawing can follow):
   - lobes broad, round and cupped like a tulip, each of another length (the two lower ones longest); closed they roll over each other to a clean bud; the green tips are small and round
-  - the stiff lashes are a soft fringe: fewer, short, curved backwards along the lobes
+  - the stiff lashes are a soft fringe: fewer, short, curved backwards along the lobes, each broad and flat where it grows out of the edge
   - the stalk is longer; at rest the flower nods and looks slightly down, when it opens the stalk straightens and lifts the head; shy it bows and turns the bud aside
   - eight short blunt leaf scars, bent down, instead of eleven thorns
-  - the five eyes are larger and stand on short stalks around the heart instead of outside at the cup, so that one sees a face from the front; each has a lid
+  - the five eyes are larger and stand on short stalks around the heart instead of outside at the cup, so that one sees a face from the front; each has a lid; the irises belong to the glow mesh
   - the heart is larger and rounder, the ground around it is lit instead of dark
   - seven small light drops between the eyes; the other light spots are painted, as is the light of the heart on the lobes
   - shy the uppermost lobe lifts its end a little and one eye looks out of the slit
@@ -217,7 +217,7 @@ def root_detail(p):
 
 def roots(rig):
     grey = lambda q, n: np.full((len(q), 3), 0.5)
-    p = m.skin(rig, root_field, 1080, grey, ((-1.1, -1.1, -0.1), (1.1, 1.1, 0.8)), root_detail, 0.030, 0.085, even=False)
+    p = m.skin(rig, root_field, 900, grey, ((-1.1, -1.1, -0.1), (1.1, 1.1, 0.8)), root_detail, 0.030, 0.085, even=False)
     p["tex"], p["a"] = root_tex, np.zeros((len(p["v"]), 4))
     return p
 
@@ -234,7 +234,7 @@ def stalk(rig):
         g = unit(g - t * (g @ t))
         q = c[j] + g * 0.085
         w = stalk_share(rig)(at(q)[None])
-        p, _ = loft([q + t * 0.05 * size, q + g * 0.054 * size + t * 0.012, q + g * 0.095 * size - t * 0.060 * size], A([0.030, 0.050, 0.024]) * size, A([0.020, 0.036, 0.020]) * size, g, 4, 6, lambda v, w=w: np.repeat(w, len(v), axis=0), rig, thorn_tex, number=i)
+        p, _ = loft([q + t * 0.05 * size, q + g * 0.054 * size + t * 0.012, q + g * 0.095 * size - t * 0.060 * size], A([0.030, 0.050, 0.024]) * size, A([0.020, 0.036, 0.020]) * size, g, 4, 5, lambda v, w=w: np.repeat(w, len(v), axis=0), rig, thorn_tex, number=i)
         parts.append(p)
     return parts
 
@@ -246,7 +246,7 @@ def sheaths(rig):
         d, p = V(s * math.cos(tw), 0, math.sin(tw)), V(0, 0.42, -0.08)
         pts = [p + d * 0.08, p + d * 0.24 + V(0, long * 0.58, 0), p + d * 0.46 + V(0, long * 1.02, 0), p + d * 0.66 + V(0, long * 1.05, 0), p + d * 0.84 + V(0, long * 0.74, 0)]
         keel = lambda t, j: (1, 1, 0.55, 1, 1, 1, 1.25, 1)[j]  # a groove above, a keel below
-        q, _ = loft(pts, [0.10, 0.155, 0.150, 0.095, 0.010], [0.050, 0.036, 0.032, 0.024, 0.005], -d + V(0, 0.6, 0), 9, 8, {"body": 1}, rig, sheath_tex, mod=keel, number=n)
+        q, _ = loft(pts, [0.10, 0.155, 0.150, 0.095, 0.010], [0.050, 0.036, 0.032, 0.024, 0.005], -d + V(0, 0.6, 0), 7, 8, {"body": 1}, rig, sheath_tex, mod=keel, number=n)
         parts.append(q)
     return parts
 
@@ -305,6 +305,8 @@ def lashes(rig, i, side):
         s = s + 0.012 * math.sin(i * 3 + side)
         row = np.searchsorted(ALONG, s) - 1
         part_ = (s - ALONG[row]) / (ALONG[row + 1] - ALONG[row])
+        on_edge = lambda x, side_: ((1 - part_) * lobe_at([x], ALONG[row : row + 1], [side_], i) + part_ * lobe_at([x], ALONG[row + 1 : row + 2], [side_], i))[0]
+        deep_ = (on_edge(side * 0.80, 0) + on_edge(side * 0.80, 1)) / 2  # inside the lobe: here the hair begins as a point
         rim, foot = ((1 - part_) * a_ + part_ * b_ for a_, b_ in (lobe_at([x, x], ALONG[row : row + 2], [0, 0], i) for x in (side, side * 0.8)))  # on the built edge, so that the root sits in it
         before, after = lobe_at([side, side], [s - 0.04, s + 0.04], [0, 0], i)
         go = unit(after - before)
@@ -315,19 +317,19 @@ def lashes(rig, i, side):
         long = (0.17, 0.13, 0.19, 0.15)[(j + i) % 4]
         fat = (0.0135, 0.0115, 0.0140)[(j + 2 * i) % 3]
         curve = lambda q: out * 0.78 * math.sin(1.5 * q) + away * (-0.12 if side > 0 else 0.02) * q - go * (0.05 * q + 0.50 * q * q)
-        line_ = [rim - out * 0.014 + away * 0.002] + [rim + curve(q) * long for q in (0.20, 0.42, 0.64, 0.84, 1.0)]
+        line_ = [deep_, rim - out * 0.004] + [rim + curve(q) * long for q in (0.28, 0.56, 0.80, 1.0)]
         b = len(v)
         for n, c in enumerate(line_):
-            thin = (2.1, 1.5, 1.15, 0.95, 0.72, 0.40)[n]
-            v += [c - go * fat * thin, c + go * fat * thin, c + away * fat * thin * 1.7]
+            thin, high = ((0.15, 0.1), (2.3, 0.55), (1.25, 1.1), (1.0, 1.1), (0.72, 0.8), (0.30, 0.35))[n]  # broad and flat where it leaves the rim
+            v += [c - go * fat * thin, c + go * fat * thin, c + away * fat * high * 1.7]
         for n in range(5):
             for q in range(3):
                 e = (q + 1) % 3
                 f.append((b + 3 * n + q, b + 3 * n + e, b + 3 * n + 3 + e, b + 3 * n + 3 + q))
         f.append((b + 15, b + 16, b + 17))
         a += [(n / 5, 0, 0, i) for n in range(6) for _ in range(3)]
-        w += [s] * 18
-    p = m.part(at(A(v)), f, OUT, lobe_share(rig, w, i))
+        w.append(np.repeat((1 - part_) * lobe_share(rig, ALONG[row : row + 1], i) + part_ * lobe_share(rig, ALONG[row + 1 : row + 2], i), 18, axis=0))  # moves exactly like the edge it grows on
+    p = m.part(at(A(v)), f, OUT, np.concatenate(w))
     q = p["f"][0]
     if np.cross(p["v"][q[1]] - p["v"][q[0]], p["v"][q[2]] - p["v"][q[0]]) @ (p["v"][q].mean(axis=0) - p["v"][:6].mean(axis=0)) < 0:
         p["f"], p["n"] = p["f"][:, ::-1], -p["n"]
@@ -341,8 +343,25 @@ def lid(rig, bone, *about, **more):
     across = more["across"] + 1
     p["a"] = A([(row, -1 + 2 * j / (across - 1), 0, 0) for row in range(len(p["v"]) // across) for j in range(across)], float)
     p["tex"] = lid_tex
+    c = A(about[0])
+    p["v"][:across] = c + (p["v"][:across] - c) * (1.004 / (more["bulge"] * 0.965))  # the rim is thick and lies on the ball
     p["lit"] = np.zeros_like(p["lit"])  # no baked shadow: open, the lid lies against the cup and would keep a ragged dark patch
     return p
+
+
+IRIS = []
+
+
+def cut(p, low, high):
+    """Takes the faces between two points of the list out of a part and gives them back as a part that glows."""
+    f = np.asarray(p["f"])
+    mine = ((f >= low) & (f < high)).all(axis=1)
+    print("IRIS", int(mine.sum()))
+    q = {key: (np.array(x[low:high]) if isinstance(x, np.ndarray) and len(x) == len(p["v"]) else x) for key, x in p.items()}
+    q["f"], p["f"] = f[mine] - low, f[~mine]
+    q["c"] = np.concatenate([mix(hexa("7FA93A"), hexa("A9D054"), 0.5 - 0.5 * np.sin(np.arange(20) / 20 * math.tau))] * 2)  # lighter below, where the heart shines up
+    q["lit"] = False
+    return q
 
 
 def eyes(rig):
@@ -353,12 +372,12 @@ def eyes(rig):
         side = ray(turn_of(i) + 36)
         p, _ = loft([foot - side * 0.02 - AX * 0.03, (foot + q) / 2 + side * 0.035, q - out * 0.078, q - out * 0.034], [0.046, 0.042, 0.090, EYE_R * 1.07], [0.046, 0.042, 0.090, EYE_R * 1.07], Y, 6, 10, {bone: 1}, rig, socket_tex, number=i, dome=0)
         parts.append(p)
-        ball = m.eye(rig, bone, at(q), EYE_R, at(out), hexa("ECFF9C"), pupil=(33, 33), wide=55, sides=14, up=at(Y), rim=tuple(BEAD), glint=False)
-        ball[0]["c"][15:43] = np.clip(mix(hexa("E4FF7A"), hexa("FBFFD0"), np.tile(0.5 - 0.5 * np.sin(np.arange(14) / 14 * math.tau), 2)), 0, 1)  # the iris as bright as paint can be: the light of the heart falls on it
+        ball = m.eye(rig, bone, at(q), EYE_R, at(out), hexa("ECFF9C"), pupil=(33, 33), wide=55, sides=20, up=at(Y), rim=tuple(BEAD), glint=False)
+        IRIS.append(cut(ball[0], 21, 61))  # the iris glows by itself, or it goes dull at night
         ball[0]["room"] = 2.6  # a sharp edge for the pupil
         parts += ball
         parts.append(glint(rig, q, out, bone))
-        parts.append(lid(rig, f"lid_{i + 1}", at(q), EYE_R, at(out), 31, 188, PALE * 0.98, INN * 0.62, up=at(Y), across=10, rows=6, bulge=1.16, reach=89))
+        parts.append(lid(rig, f"lid_{i + 1}", at(q), EYE_R, at(out), 31, 188, PALE * 0.98, INN * 0.62, up=at(Y), across=12, rows=6, bulge=1.13, reach=89))
     return parts
 
 
@@ -391,7 +410,7 @@ def heart(rig):
     """Five swollen chambers; the dark seams between them lie on top as ribbons of their own."""
     grey = lambda q, n: np.full((len(q), 3), 0.5)
     low, high = at(CORE) - 0.36, at(CORE) + 0.36
-    q = m.skin(rig, heart_field, 480, grey, (low, high), None, 0.018, 0.05, even=False)
+    q = m.skin(rig, heart_field, 600, grey, (low, high), None, 0.014, 0.05, even=False)
     q["w"] = rig.only(len(q["v"]), head=1)
     w = back(q["v"]) - CORE
     deep = np.min([seam_gap(w, i) for i in range(5)], axis=0)
@@ -457,7 +476,7 @@ def threads(rig):
         p0, p3 = HEAD + o * 0.16 + AX * 0.12, HEAD + o * wide + AX * high
         mid = (p0 * 0.45 + p3 * 0.55) + o * 0.045
         share = {f"thread_{j + 1}": 1}
-        p, _ = loft([p0, mid, p3], [0.024, 0.018, 0.016], [0.024, 0.018, 0.016], V(0, 1, 0.1), 6, 5, share, rig, thread_tex, number=i)
+        p, _ = loft([p0, mid, p3], [0.024, 0.018, 0.016], [0.024, 0.018, 0.016], V(0, 1, 0.1), 5, 5, share, rig, thread_tex, number=i)
         lines.append(p)
         lights.append(drop(rig, p3, unit(p3 - mid), 0.030 if i % 2 == 0 else 0.026, share))
     return lines, lights
@@ -579,7 +598,7 @@ def lobe_tex(p, n, a):
     field = mix(field, INN * 0.62, step(ax, 0.84, 1.0) * 0.9)
     field = mix(field, OUT * 0.80, np.maximum(big, fine * 0.45) * step(s, 0.10, 0.16) * (1 - step(s, 0.90, 0.95)))
     light = (1 - step(s, 0.14, 0.86)) * (0.70 + 0.30 * (1 - ax)) * (1 - 0.5 * np.maximum(big, fine * 0.5))  # the light of the heart runs out over the lobe
-    field = mix(field * (0.80 + 0.20 * step(s, 0.1, 0.5))[:, None], hexa("D6F86C"), light)
+    field = mix(field * (0.80 + 0.20 * step(s, 0.1, 0.5))[:, None], hexa("E2FF7C"), light)
     # outside
     back_ = mix(OUT * 0.82, OUT * 1.22, step(s + 0.08 * np.sin(x * 6 + i * 3), 0.40, 0.43))
     back_ = mix(back_, INN * 0.95, np.maximum(big, fine * 0.8) * step(s, 0.12, 0.2))
@@ -686,7 +705,7 @@ def flower(pose, world):
 
 SINK = 0.10
 SWEEP = {1: -15, 4: -15, 5: 13, 2: 15, 3: 15, 6: -13}
-RISE = {"step": {3: 0.02}, "shy": {n: round(SINK * K, 3) for n in range(1, 7)}}  # shy: the body lies down between its feet, they stay where they are
+RISE = {"shy": {n: round(SINK * K, 3) for n in range(1, 7)}}  # shy: the body lies down between its feet, they stay where they are
 
 
 def poses(rig):
@@ -696,7 +715,7 @@ def poses(rig):
         flower(pose, world)
         if pose == "step":  # the roots sweep flat over the ground
             world.update({f"root_{n}": turned((0, 1, 0), SWEEP[n]) for n in SWEEP})
-            for n in (2, 5):  # two roots in the air, their ends hang
+            for n in (5, 6):  # two roots in the air, one in front and one behind, their ends hang; the game plays the other half of the step with y and z turned round
                 o = next(q[4] for q in ROOTS if q[3] == n)
                 over = np.cross(unit(o * (1, 0, 1)), (0, 1, 0))
                 world[f"root_{n}"] = turned((0, 1, 0), SWEEP[n] * 1.3) @ turned(over, 34)
@@ -765,7 +784,7 @@ def build(folder, size=1024, paint=True):
     core, chambers = heart(rig)
     lines, lights = threads(rig)
     groups["threads"] = [*core, *lines]
-    shine = {"heart": chambers, "lights": lights}
+    shine = {"heart": chambers, "lights": lights, "irises": IRIS}
     finish(folder, rig, groups, shine, size, paint, ROOM, 0.45, 0.62)
 
 

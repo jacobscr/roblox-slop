@@ -1,0 +1,114 @@
+{
+ "name": "pack_2",
+ "title": "Frame Pack",
+ "tier": 2,
+ "triangles": 7449,
+ "size": [
+  2.072,
+  2.985,
+  2.104
+ ],
+ "axes": "Roblox: up +Y, front -Z (to the wearer), origin = middle of the back plane of an R15 UpperTorso",
+ "glow_triangles": 140,
+ "seat": {
+  "part": "UpperTorso",
+  "offset": [
+   0,
+   0,
+   0.5
+  ],
+  "note": "pack CFrame = UpperTorso.CFrame * CFrame.new(0, 0, UpperTorso.Size.Z / 2); made for an UpperTorso of 2 x 1.6 x 1. R6: Torso.CFrame * CFrame.new(0, 0.2, 0.5)"
+ },
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); all zero = as modelled",
+ "bones": [
+  {
+   "name": "root",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "purpose": "frame, bags, mat, straps"
+  },
+  {
+   "name": "flag_1",
+   "parent": "root",
+   "joint": [
+    -0.56,
+    1.63,
+    0.45
+   ],
+   "purpose": "pennant, turns round the pole (ry)"
+  },
+  {
+   "name": "flag_2",
+   "parent": "flag_1",
+   "joint": [
+    -0.285,
+    1.63,
+    0.45
+   ],
+   "purpose": "outer half of the pennant (ry)"
+  },
+  {
+   "name": "lamp",
+   "parent": "root",
+   "joint": [
+    0.845,
+    0.655,
+    0.36
+   ],
+   "purpose": "small lamp, swings from its hook (rx, rz)"
+  }
+ ],
+ "room": {
+  "bag_x": [
+   -0.97,
+   0.971
+  ],
+  "bag_y": [
+   -0.987,
+   1.998
+  ],
+  "bag_z": [
+   0.004,
+   1.01
+  ],
+  "below_head_top_2.0": 0.002,
+  "above_hips_-1.0": 0.013,
+  "head": 0.033,
+  "arm_r15": [
+   0.029,
+   -80
+  ],
+  "arm_r6": [
+   0.029,
+   -90
+  ],
+  "leg_free_to": 25,
+  "strap_points_in_torso": 0,
+  "strap_beside_torso": 0.036,
+  "strap_to_head": 0.0
+ },
+ "swing": {
+  "flag_1": [
+   0,
+   26,
+   0
+  ],
+  "flag_2": [
+   0,
+   30,
+   0
+  ],
+  "lamp": [
+   13,
+   0,
+   15
+  ]
+ },
+ "poses": {
+  "rest": {}
+ }
+}

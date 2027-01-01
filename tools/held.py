@@ -18,11 +18,11 @@ RIGS = ROOT / "world" / "held"
 HEAD = """--!strict
 -- Grips and poses of what players hold. WRITTEN BY tools/held.py config from world/held/*.json, do not edit by hand.
 -- Everything is measured from the middle of the grip: up +Y, front -Z. Turns are degrees per bone.
--- `rest` is how it is carried, `open` how it works. A model without bones has no turns.
+-- `rest` is how it is carried, `open` how it works. `turns`: bones that go round by themselves, or to and fro when the limit is below 180 degrees. `swing`: loose parts, degrees at a run.
 
 local V = Vector3.new
 
-export type Held = { tip: Vector3, rest: { [string]: Vector3 }, open: { [string]: Vector3 } }
+export type Held = { tip: Vector3, rest: { [string]: Vector3 }, open: { [string]: Vector3 }, turns: { [string]: { axis: Vector3, limit: number } }, swing: { [string]: Vector3 } }
 
 local Held: { [string]: Held } = {
 """
@@ -51,8 +51,11 @@ def stock(studio: Studio, preview: bool, only: list[str]) -> None:
 def config() -> None:
     rows = []
     for name, rig in rigs():
-        turns = {pose: "".join(f" {bone} = {lua(turn)}," for bone, turn in rig["poses"].get(pose, {}).items() if any(turn)) for pose in ("rest", "open")}
-        rows.append(f"\t{name} = {{\n\t\ttip = {lua([x * rig.get('scale', 1) for x in rig['tip']])},\n\t\trest = {{{turns['rest']} }},\n\t\topen = {{{turns['open']} }},\n\t}},\n")
+        turns = {pose: "".join(f" {bone} = {lua(turn)}," for bone, turn in rig.get("poses", {}).get(pose, {}).items() if any(turn)) for pose in ("rest", "open")}
+        axes = {"x": "V(1, 0, 0)", "y": "V(0, 1, 0)", "z": "V(0, 0, 1)"}
+        turning = "".join(f" {b['name']} = {{ axis = {axes[b['turns']]}, limit = {max(map(abs, b.get('limit', [180])))} }}," for b in rig["bones"] if b.get("turns"))
+        swing = "".join(f" {bone} = {lua(turn)}," for bone, turn in rig.get("swing", {}).items())
+        rows.append(f"\t{name} = {{\n\t\ttip = {lua([x * rig.get('scale', 1) for x in rig.get('tip', (0, 0, 0))])},\n\t\trest = {{{turns['rest']} }},\n\t\topen = {{{turns['open']} }},\n\t\tturns = {{{turning} }},\n\t\tswing = {{{swing} }},\n\t}},\n")
     (ROOT / "src/shared/Config/Held.luau").write_text(HEAD + "".join(rows) + "}\n\nreturn table.freeze(Held)\n", encoding="utf-8", newline="\n")
     print(len(rows), "held things")
 

@@ -185,13 +185,31 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
+<!-- ersetzt -->
+Ersetzt: erste Fassung blibbo (blibbo_skin 84309847901724).
+
+Ersetzt: erste Fassung noctulip (noctulip_skin 84356710519844, noctulip_glow_skin 74433886761028).
+
+Ersetzt: erste Fassung pearlo (pearlo_skin 83326886212714, pearlo_glow_skin 80150147777895).
+
+Ersetzt: mycel_tall_a_cap 80615296520213, mycel_tall_b_cap 73408907210252, mycel_wall_cap 81390920319199, spore_gate_cap 95842962083221.
+
+Ersetzt: erste Fassung lillop (lillop_skin 87677485757436).
+
+Ersetzt: erste Fassung wadlo (wadlo_skin 102967471936732).
+
+Ersetzt: rock_bridge_wood 138969669046002.
+
+Ersetzt: rope_bridge_end_fabric 111646813107583.
+Ersetzt am 01.01.2027, ab 23:00: erste Fassung glubbin (glubbin_skin 82184084635358, glubbin_glow_skin 78044749158523).
+
 Ersetzt am 01.01.2027, 22:45: erste Can Lamp (Modell 116123121484993, Glut 112500579985634, Textur 73427567590480, Zähler Bilder 85).
 
 Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 82097395423398), und doppelt hochgeladen, weil `upload_models.py` Texturlage und Knochen verlor:
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 948** (826 in Gebrauch, 122 ersetzt)
+**Zähler: 973** (836 in Gebrauch, 137 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -219,7 +237,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | bench_log_metal | 78435093651237 |
 | bench_log_stone | 96248402717935 |
 | bench_log_wood | 98959334251323 |
-| blibbo_skin | 84309847901724 |
+| blibbo_skin | 74471763488642 |
 | blumsy_skin | 94066473449388 |
 | boardwalk_bend_fabric | 118546971400551 |
 | boardwalk_bend_glow | 120858535269620 |
@@ -475,8 +493,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | glow_moss_c_leaves | 85560157421243 |
 | glow_reed_glow | 76279877075487 |
 | glow_reed_leaves | 74881428975998 |
-| glubbin_glow_skin | 78044749158523 |
-| glubbin_skin | 82184084635358 |
+| glubbin_glow_skin | 122887217774241 |
+| glubbin_skin | 116615232873604 |
 | golden_capsule_glass | 80616237267986 |
 | golden_capsule_glow | 85999637610740 |
 | golden_capsule_metal | 108236219106385 |
@@ -603,7 +621,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | lighthouse_rock | 96935173821122 |
 | lighthouse_stone | 133525683187851 |
 | lighthouse_wood | 134897119338064 |
-| lillop_skin | 87677485757436 |
+| lillop_skin | 72266733691924 |
 | lily_pad_a_leaves | 100007131053919 |
 | lily_pad_b_glow | 135469192745688 |
 | lily_pad_b_leaves | 130407963156459 |
@@ -650,11 +668,11 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | mycel_shelf_rock_leaves | 93280242902886 |
 | mycel_shelf_rock_stone | 118933173353387 |
 | mycel_shelf_rock_wood | 83372766812229 |
-| mycel_tall_a_cap | 80615296520213 |
+| mycel_tall_a_cap | 114919028423590 |
 | mycel_tall_a_far | 73312005221642 |
 | mycel_tall_a_glow | 92503148049425 |
 | mycel_tall_a_stem | 84217752730461 |
-| mycel_tall_b_cap | 73408907210252 |
+| mycel_tall_b_cap | 100063029799827 |
 | mycel_tall_b_far | 80772951155365 |
 | mycel_tall_b_glow | 75050352082180 |
 | mycel_tall_b_stem | 123317935931159 |
@@ -663,7 +681,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | mycel_tall_c_glow | 90918969633143 |
 | mycel_tall_c_stem | 85371186360527 |
 | mycel_tall_c_water | 101417162698700 |
-| mycel_wall_cap | 81390920319199 |
+| mycel_wall_cap | 76453926496800 |
 | mycel_wall_glow | 125626963252759 |
 | nest_boxes_fabric | 99923157358340 |
 | nest_boxes_metal | 121721836148249 |
@@ -671,8 +689,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | net_rack_fabric | 85865782605095 |
 | net_rack_stone | 93284574452632 |
 | net_rack_wood | 110122727872275 |
-| noctulip_glow_skin | 74433886761028 |
-| noctulip_skin | 84356710519844 |
+| noctulip_glow_skin | 88016611921024 |
+| noctulip_skin | 107708045069874 |
 | observer_hide_fabric | 103438304332207 |
 | observer_hide_glow | 89417097718787 |
 | observer_hide_leaves | 113207647686616 |
@@ -682,11 +700,15 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | outcrop_a_far_rock | 90810703762159 |
 | outcrop_b | 99746110744073 |
 | outcrop_b_far_rock | 127820644712680 |
+| pack_0 | 133960489697526 |
+| pack_1 | 111200582498255 |
+| pack_2 | 124374853521651 |
+| pack_2_glow | 122902993405882 |
 | paint_place_fabric | 101152003631040 |
 | paint_place_metal | 82274313627611 |
 | paint_place_wood | 85112151881275 |
-| pearlo_glow_skin | 80150147777895 |
-| pearlo_skin | 83326886212714 |
+| pearlo_glow_skin | 107537396152774 |
+| pearlo_skin | 117931600294554 |
 | pinwheel_tower_fabric | 92782013297847 |
 | pinwheel_tower_far | 99643336700238 |
 | pinwheel_tower_glow | 101246329703697 |
@@ -748,7 +770,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | rock_bridge_leaves | 129827660309622 |
 | rock_bridge_metal | 103288714979417 |
 | rock_bridge_rock | 113331594239308 |
-| rock_bridge_wood | 138969669046002 |
+| rock_bridge_wood | 98621593349602 |
 | rocket_fabric | 75262846135835 |
 | rocket_glow | 73302108950935 |
 | rocket_metal | 112262578755281 |
@@ -757,7 +779,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | root_gate_glow | 73187794471462 |
 | root_gate_leaves | 112112521748573 |
 | root_gate_wood | 117946495034622 |
-| rope_bridge_end_fabric | 111646813107583 |
+| rope_bridge_end_fabric | 139858313875527 |
 | rope_bridge_end_glow | 90215727522095 |
 | rope_bridge_end_wood | 108321732542014 |
 | rope_bridge_fabric | 118614573573751 |
@@ -770,6 +792,12 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | rubble_cluster | 80047049046467 |
 | sample_rack_glow | 108415163525244 |
 | sample_rack_metal | 71435096068980 |
+| scanner_0 | 134251652964159 |
+| scanner_0_glow | 125912041800120 |
+| scanner_1 | 116641495436421 |
+| scanner_1_glow | 138304268558173 |
+| scanner_2 | 98705434883854 |
+| scanner_2_glow | 132615242103993 |
 | scree_bed_a_leaves | 116629327152553 |
 | scree_bed_a_rock | 82697936824598 |
 | scree_bed_b_leaves | 117699258864303 |
@@ -900,7 +928,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | spore_collector_head_fabric | 138341563245495 |
 | spore_collector_head_metal | 100549281627645 |
 | spore_collector_metal | 95146269374022 |
-| spore_gate_cap | 95842962083221 |
+| spore_gate_cap | 105984497912005 |
 | spore_gate_fabric | 131479240813640 |
 | spore_gate_far | 112489769956682 |
 | spore_gate_glass | 116060818155275 |
@@ -997,7 +1025,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | village_pump_metal | 117982564045606 |
 | village_pump_stone | 96643106315982 |
 | village_pump_wood | 98040986924576 |
-| wadlo_skin | 102967471936732 |
+| wadlo_skin | 75521755497535 |
 | water_core | 135127148285853 |
 | water_foam | 93524240191867 |
 | water_plant_glow | 90242167533975 |

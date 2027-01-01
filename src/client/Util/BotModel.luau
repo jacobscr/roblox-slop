@@ -18,6 +18,7 @@ export type Bot = {
 	top: Vector3, -- bubbles and signs hang above it
 	drive: Drive,
 	neck: Vector3, hipL: Vector3, hipR: Vector3, axle: Vector3,
+	spread: number, -- studs from the middle to each foot, the legs stand further out than the hips
 	tool: ParticleEmitter?, -- water of a gardener, sparks of a mechanic
 	frames: { [Group]: CFrame }, -- of this draw
 }
@@ -34,6 +35,9 @@ local STRIDE = 0.84 -- studs a foot is on the ground, per stud of leg
 local STEP_HEIGHT = 0.1 -- of the leg
 local TURN_WALK = 0.9 -- studs of walking per radian on the spot
 local MAX_SLOPE = 0.6
+local SOLE = { across = 0.15, along = 0.24 } -- studs a level sole is lifted per stud of slope, so that its uphill edge does not sink in
+
+local SPREAD: { [string]: number } = { surveyor = 0.98, gardener = 1.12, mechanic = 0.95, trader = 0.76, marshal = 0.58, warden = 1.3 } -- feet in tools/model/robots.py
 
 -- The stand-in, before there were eight of them.
 local OLD_HEIGHT = 6.5
@@ -101,6 +105,7 @@ function BotModel.build(model: Model, look: Robots.Look): Bot?
 		neck = point("HeadAxis") or OLD_NECK * k,
 		hipL = hipL or Vector3.zero,
 		hipR = hipR or Vector3.zero,
+		spread = (SPREAD[look.kind] or 0.9) * k,
 		axle = axle or Vector3.zero,
 		tool = nil,
 		frames = { body = CFrame.identity, head = CFrame.identity, legL = CFrame.identity, legR = CFrame.identity, wheel = CFrame.identity },
@@ -222,7 +227,7 @@ function BotModel.draw(bot: Bot, root: CFrame, gait: Gait, lean: CFrame, parts: 
 			local hip = if index == 1 then bot.hipL else bot.hipR
 			local ahead, up = if index == 1 then left else right, if index == 1 then leftUp else rightUp
 			local reach = math.sqrt(leg * leg - ahead * ahead)
-			local lift = up * STEP_HEIGHT * leg + slope * ahead + side * hip.X + reach - leg
+			local lift = up * STEP_HEIGHT * leg + slope * ahead + side * bot.spread * (if index == 1 then -1 else 1) + reach - leg + math.abs(side) * SOLE.across + math.abs(slope) * SOLE.along
 			own[if index == 1 then "legL" else "legR"] = root * CFrame.new(0, lift, 0) * around(hip, CFrame.Angles(math.asin(ahead / leg), 0, 0))
 		end
 	else

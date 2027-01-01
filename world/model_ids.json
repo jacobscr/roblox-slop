@@ -88,7 +88,7 @@
   "uri": "rbxassetid://84038181458502&version=1"
  },
  "beamer_0": {
-  "color": "ffffff",
+  "color": "715d4b",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -111,7 +111,7 @@
   "uri": "rbxassetid://86445321494555&version=1"
  },
  "beamer_1": {
-  "color": "ffffff",
+  "color": "6d635a",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -134,7 +134,7 @@
   "uri": "rbxassetid://96767629405613&version=1"
  },
  "beamer_2": {
-  "color": "ffffff",
+  "color": "665c55",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -157,7 +157,7 @@
   "uri": "rbxassetid://94879857959044&version=1"
  },
  "beamer_3": {
-  "color": "ffffff",
+  "color": "5a4d45",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -180,7 +180,7 @@
   "uri": "rbxassetid://128895228801569&version=1"
  },
  "beamer_4": {
-  "color": "ffffff",
+  "color": "6a6057",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -203,7 +203,7 @@
   "uri": "rbxassetid://95857757333231&version=1"
  },
  "beamer_5": {
-  "color": "ffffff",
+  "color": "7e7569",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -270,15 +270,16 @@
   "uri": "rbxassetid://98959334251323&version=1"
  },
  "blibbo_skin": {
-  "color": "ffffff",
+  "color": "517d6d",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
    0,
    -0.85,
-   0.0121
+   -0.0901
   ],
-  "uri": "rbxassetid://84309847901724&version=1"
+  "texture": "rbxassetid://137225260818689&version=1",
+  "uri": "rbxassetid://74471763488642&version=1"
  },
  "blumsy_skin": {
   "color": "ffffff",
@@ -3091,21 +3092,22 @@
   "material": "Neon",
   "pivot": [
    0,
-   -1.446,
-   0.284
+   -1.9177,
+   0.1268
   ],
-  "uri": "rbxassetid://78044749158523&version=1"
+  "uri": "rbxassetid://122887217774241&version=1"
  },
  "glubbin_skin": {
-  "color": "ffffff",
+  "color": "735b4a",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
    0,
-   -1.1945,
-   -0.3785
+   -1,
+   -0.2395
   ],
-  "uri": "rbxassetid://82184084635358&version=1"
+  "texture": "rbxassetid://118954182642576&version=1",
+  "uri": "rbxassetid://116615232873604&version=1"
  },
  "golden_capsule_glass": {
   "color": "ffffff",
@@ -4491,15 +4493,16 @@
   "uri": "rbxassetid://134897119338064&version=1"
  },
  "lillop_skin": {
-  "color": "ffffff",
+  "color": "77604a",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
-   0.02,
-   -1.0013,
-   -0.0433
+   0,
+   -1,
+   -0.0946
   ],
-  "uri": "rbxassetid://87677485757436&version=1"
+  "texture": "rbxassetid://107826456850390&version=1",
+  "uri": "rbxassetid://72266733691924&version=1"
  },
  "lily_pad_a_leaves": {
   "color": "ffffff",
@@ -5016,7 +5019,7 @@
    -16.9745,
    -0.2415
   ],
-  "uri": "rbxassetid://80615296520213&version=1"
+  "uri": "rbxassetid://114919028423590&version=1"
  },
  "mycel_tall_a_far": {
   "color": "ffffff",
@@ -5060,7 +5063,7 @@
    -7.07,
    1.589
   ],
-  "uri": "rbxassetid://73408907210252&version=1"
+  "uri": "rbxassetid://100063029799827&version=1"
  },
  "mycel_tall_b_far": {
   "color": "ffffff",
@@ -5159,7 +5162,7 @@
    -2.9315,
    1.132
   ],
-  "uri": "rbxassetid://81390920319199&version=1"
+  "uri": "rbxassetid://76453926496800&version=1"
  },
  "mycel_wall_glow": {
   "color": "b3ede5",
@@ -5243,22 +5246,23 @@
   "double": false,
   "material": "Neon",
   "pivot": [
-   0.0085,
-   -1.886,
-   0.6015
+   -0.0079,
+   -1.9769,
+   0.4568
   ],
-  "uri": "rbxassetid://74433886761028&version=1"
+  "uri": "rbxassetid://88016611921024&version=1"
  },
  "noctulip_skin": {
-  "color": "ffffff",
+  "color": "5d504e",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
-   0.013,
-   -1.271,
-   -0.045
+   0.0021,
+   -1.2848,
+   0.1054
   ],
-  "uri": "rbxassetid://84356710519844&version=1"
+  "texture": "rbxassetid://127960750226844&version=1",
+  "uri": "rbxassetid://107708045069874&version=1"
  },
  "observer_hide_fabric": {
   "color": "ffffff",
@@ -5359,6 +5363,53 @@
   ],
   "uri": "rbxassetid://127820644712680&version=1"
  },
+ "pack_0": {
+  "color": "8c7656",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.0009,
+   0.1025,
+   0.04
+  ],
+  "texture": "rbxassetid://113553394953692&version=1",
+  "uri": "rbxassetid://133960489697526&version=1"
+ },
+ "pack_1": {
+  "color": "766656",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.0297,
+   -0.0354
+  ],
+  "texture": "rbxassetid://87147491218309&version=1",
+  "uri": "rbxassetid://111200582498255&version=1"
+ },
+ "pack_2": {
+  "color": "6e5f53",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.3057,
+   0.0422
+  ],
+  "texture": "rbxassetid://102715322985951&version=1",
+  "uri": "rbxassetid://124374853521651&version=1"
+ },
+ "pack_2_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.845,
+   -0.3925,
+   -0.36
+  ],
+  "uri": "rbxassetid://122902993405882&version=1"
+ },
  "paint_place_fabric": {
   "color": "ffffff",
   "double": true,
@@ -5397,22 +5448,23 @@
   "double": false,
   "material": "Neon",
   "pivot": [
-   -0.0405,
-   -1.349,
-   0.0195
+   -0.1029,
+   -1.3112,
+   -0.1064
   ],
-  "uri": "rbxassetid://80150147777895&version=1"
+  "uri": "rbxassetid://107537396152774&version=1"
  },
  "pearlo_skin": {
-  "color": "ffffff",
+  "color": "715e4d",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
-   0,
-   -1.179,
-   -0.1165
+   -0.0009,
+   -1.1458,
+   0.0326
   ],
-  "uri": "rbxassetid://83326886212714&version=1"
+  "texture": "rbxassetid://134206163501623&version=1",
+  "uri": "rbxassetid://117931600294554&version=1"
  },
  "pinwheel_tower_fabric": {
   "color": "ffffff",
@@ -6094,7 +6146,7 @@
    6.2785,
    0.0635
   ],
-  "uri": "rbxassetid://138969669046002&version=1"
+  "uri": "rbxassetid://98621593349602&version=1"
  },
  "rocket_fabric": {
   "color": "ffffff",
@@ -6189,11 +6241,11 @@
   "double": true,
   "material": "Fabric",
   "pivot": [
-   0.0115,
-   -4.0105,
+   0,
+   -3.95,
    -1.884
   ],
-  "uri": "rbxassetid://111646813107583&version=1"
+  "uri": "rbxassetid://139858313875527&version=1"
  },
  "rope_bridge_end_glow": {
   "color": "fbdbba",
@@ -6326,6 +6378,75 @@
    0
   ],
   "uri": "rbxassetid://71435096068980&version=1"
+ },
+ "scanner_0": {
+  "color": "726659",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.1146,
+   -1.1408,
+   -0.2424
+  ],
+  "texture": "rbxassetid://103090779343127&version=1",
+  "uri": "rbxassetid://134251652964159&version=1"
+ },
+ "scanner_0_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.142,
+   -1.5398,
+   -0.3516
+  ],
+  "uri": "rbxassetid://125912041800120&version=1"
+ },
+ "scanner_1": {
+  "color": "5c5c5e",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0254,
+   -1.0745,
+   0.0687
+  ],
+  "texture": "rbxassetid://109125830289283&version=1",
+  "uri": "rbxassetid://116641495436421&version=1"
+ },
+ "scanner_1_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.1684,
+   -1.0907,
+   -0.2901
+  ],
+  "uri": "rbxassetid://138304268558173&version=1"
+ },
+ "scanner_2": {
+  "color": "605753",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.0051,
+   -1.1711,
+   0.0388
+  ],
+  "texture": "rbxassetid://123924536667615&version=1",
+  "uri": "rbxassetid://98705434883854&version=1"
+ },
+ "scanner_2_glow": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.236,
+   -1.4629,
+   -0.1909
+  ],
+  "uri": "rbxassetid://132615242103993&version=1"
  },
  "scree_bed_a_leaves": {
   "color": "ffffff",
@@ -6856,7 +6977,7 @@
   "uri": "rbxassetid://138239895990915&version=1"
  },
  "solmellow_skin": {
-  "color": "ffffff",
+  "color": "6d492a",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -7774,7 +7895,7 @@
    -6.695,
    2.9205
   ],
-  "uri": "rbxassetid://95842962083221&version=1"
+  "uri": "rbxassetid://105984497912005&version=1"
  },
  "spore_gate_fabric": {
   "color": "ffffff",
@@ -8789,7 +8910,7 @@
   "uri": "rbxassetid://140421477579275&version=1"
  },
  "tuftle_skin": {
-  "color": "ffffff",
+  "color": "3d3f26",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
@@ -8834,15 +8955,16 @@
   "uri": "rbxassetid://98040986924576&version=1"
  },
  "wadlo_skin": {
-  "color": "ffffff",
+  "color": "6b5c4c",
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
    0,
-   -0.9038,
-   0.0892
+   -0.9,
+   0.2186
   ],
-  "uri": "rbxassetid://102967471936732&version=1"
+  "texture": "rbxassetid://134833117526990&version=1",
+  "uri": "rbxassetid://75521755497535&version=1"
  },
  "water_core": {
   "color": "ffffff",

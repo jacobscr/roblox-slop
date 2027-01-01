@@ -80,7 +80,6 @@ def body_form():
     leg = ink.Blob(0.05)
     leg.cone(HIP, 0.175, KNEE, 0.088, both=True)
     leg.cone(KNEE, 0.070, ANKLE + V(0, 0.01, 0), 0.058, k=0.04, both=True)
-    leg.ell(ANKLE, (0.071, 0.071, 0.071), k=0.03, both=True)  # a ball in the joint: no notch when the foot bends
     leg.ell(KNEE + V(-0.004, 0.030, -0.008), (0.108, 0.075, 0.108), k=0.04, both=True)  # feathered cuff over the knee
     leg.ell(KNEE + V(0.005, 0.01, 0.03), (0.066, 0.076, 0.062), k=0.03, both=True)  # knee cap
     return b, leg
@@ -98,6 +97,7 @@ def foot_form():
     b = ink.Blob(0.05)
     at = lambda q: ANKLE + V(*q)
     b.cone(at((0, 0.03, 0)), 0.066, at((0, -0.055, 0.10)), 0.078)
+    b.ell(at((0, 0.004, 0)), (0.079, 0.079, 0.079), k=0.03)  # a ball around the joint: no notch when the foot bends
     for _, _, t in TOES:
         b.chain([at((0, -0.045, 0.05)), at(t * V(0.55, 0.4, 0.55) + V(0, 0.012, 0)), at(t)], [0.070, 0.058, 0.052], k=0.03)
         b.ell(at(t * V(0.58, 0.4, 0.58) + V(0, 0.016, 0)), (0.067, 0.058, 0.069), k=0.03)  # knuckles
@@ -307,9 +307,9 @@ def hang(v):
 def bill(rig):
     o, f, dn = BILL, V(0, 0, 1), V(0, -0.055, 0)
     up = d.loft(rig, "head", [o + V(*q) for q in DIP], SPOON, {0: 0.085, 0.27: 0.058, 0.5: 0.060, 0.75: 0.082, 0.95: 0.066, 1: 0.040},
-                bill_tex, n=list(SPOON), sec=UPPER, sharp=48, room=1.5, ends=(0.35, 0.5), bend=hang)
+                bill_tex, n=list(SPOON), sec=UPPER, sharp=48, room=1.5, ends=(0.35, 0.05), bend=hang)
     low = d.loft(rig, "jaw", [o + V(*q) * V(1, 1, 0.965) + dn * g for q, g in zip(DIP, (0.55, 0.46, 0.66, 1.20, 1.70))], {t: w * 0.87 for t, w in SPOON.items()}, {0: 0.05, 0.3: 0.034, 0.75: 0.056, 0.95: 0.046, 1: 0.030},
-                 jaw_tex, n=list(SPOON), sec=LOWER, sharp=48, room=1.3, ends=(0.35, 0.5), bend=hang)
+                 jaw_tex, n=list(SPOON), sec=LOWER, sharp=48, room=1.3, ends=(0.35, 0.05), bend=hang)
     at = o + f * 0.27
     holes = [d.spot(rig, "head", [up], at + V(x, 0.3, 0), (0, -1, 0), unit(f + V(x * 2, 0, 0)), 0.036, 0.0105, hexa("10161B")) for x in (0.030, -0.030)]
     return named("bill", [up, low, *holes])
@@ -411,9 +411,9 @@ wide = lambda by: d.closing(EYE, LOOK, -by)
 POSES = {
     "rest": {"neck": [0, 2, 0], "head": [6, 6, 3], "tail": [14, 0, 0]},
     "curious": {**sided({"body": [-9, 0, 0], "neck": [-7, -4, 0], "head": [27, 12, 15], "jaw": [-8, 0, 0], "tail": [-26, 0, 0], "crest": [-48, 0, 0], "flap_": [0, -12, -6], "thigh_l": [9, 0, 0]}),
-                "thigh_r": [60, 0, 7], "shank_r": [-62, 0, 0], "foot_r": [0, 0, -7], "toes_r": [-14, 0, 0], **wide(9)},
+                "thigh_r": [68, 0, 7], "shank_r": [-64, 0, 0], "foot_r": [-2, 0, -7], "toes_r": [-9, 0, 0], **wide(9)},
     "shy": {**sided({"body": [0, -24, 0], "neck": [50, 26, 0], "head": [-50, 74, 0], "tail": [22, 0, 0], "crest": [16, 0, 0], "thigh_": [42, 0, 0], "shank_": [-88, 0, 0], "foot_": [46, 0, 0]}), "flap_l": [0, 2, 0], "flap_r": [0, -2, 0], **d.droop(EYE, LOOK, 24, 32)},
-    "step": {"body": [0, 0, 3], "neck": [-4, 0, -2], "head": [3, -8, 0], "jaw": [-2, 0, 0], "thigh_l": [50, 0, -8], "shank_l": [-66, 0, 0], "foot_l": [10, 0, 8], "toes_l": [-16, 0, 0], "thigh_r": [-10, 0, 0], "shank_r": [4, 0, 0],
+    "step": {"body": [0, 0, 3], "neck": [-4, 0, -2], "head": [3, -8, 0], "jaw": [-2, 0, 0], "thigh_l": [55, 0, -8], "shank_l": [-66, 0, 0], "foot_l": [8, 0, 8], "toes_l": [-9, 0, 0], "thigh_r": [-10, 0, 0], "shank_r": [4, 0, 0],
              "foot_r": [6, 0, -3], "flap_l": [0, -8, -4], "flap_r": [0, 8, 4], "tail": [-6, 0, 0]},
 }
 MOVES = {"curious": {"head": [0, 0.07, -0.02]}, "shy": {"head": [0, -0.15, 0.02]}}
