@@ -4,10 +4,12 @@
 
 Departures from the drawing (after the outline checks, so that the drawing can follow):
   - the shell is an even fan with six large scallops and bold ribs; the notch in the rim is gone, the tilt stays; the lower shell has the same waves, closed they lock into each other
-  - both eye stalks are longer and spread, the eyes stand free beside the rim at different heights; closed they peep out of the slit; at rest they hang out to the sides, curious they stand up
-  - moods in the whole body: curious the stance is higher and leans to the viewer, shy it ducks and turns aside
-  - the hind feet stand wider than the front feet, the ankles further out; legs thicker, feet short and round, no spines
-  - the brushes are full soft tufts instead of fifteen stiff bristles
+  - at rest the shell is half open and the eye stalks are short and low in an S beside the rim, at different heights; curious the shell is fully open and they stretch to the viewer; closed they peep out of the slit
+  - moods in the whole body: curious the stance is higher, leans to the viewer and lifts one front leg, shy it ducks and turns aside
+  - the hind feet stand wider than the front feet, the ankles further out; legs are soft tapered limbs with dark rounded tips, no spines
+  - the brushes are ten soft curved hairs per hand that follow the round of the pearl, instead of fifteen stiff bristles
+  - five thin dim strips on the inner ribs of the upper shell belong to the glow mesh: the light of the pearl on mother-of-pearl, visible at night too
+  - a wall of skin closes the back behind the pearl
   - the pearl sinks into the mantle when the shell closes (bone `pearl`); the eyes sit on bones of their own (`bead_l`, `bead_r`) with lids
 
 All measures are those of the drawing (x sideways, y up, z to the front; +x = its own left); K brings them to 2.4 studs at the end.
@@ -177,8 +179,8 @@ def shell(rig, sign, chip, turn_, bone, across, inside):
 
 def seam(rig):
     """Skin along the two straight sides behind the pearl: closes the back when the shell is shut."""
-    pts = [low_at(x, 0.0, 0.07 + 0.155 * abs(x)) for x in (-0.98, -0.52, 0, 0.52, 0.98)]
-    p, _ = loft(pts, [0.012, 0.035, 0.05, 0.035, 0.012], [0.015, 0.085, 0.11, 0.085, 0.015], V(0, 1, 0), 11, 6, {"body": 1}, rig, trunk_tex)
+    pts = [low_at(x, y, up) for x, y, up in ((-0.58, 0.03, -0.01), (-0.34, 0.05, 0.10), (0, 0.06, 0.09), (0.34, 0.05, 0.10), (0.58, 0.03, -0.01))]  # both ends sink into the shell
+    p, _ = loft(pts, [0.030, 0.038, 0.05, 0.038, 0.030], [0.05, 0.10, 0.13, 0.10, 0.05], V(0, 1, 0), 9, 6, {"body": 1}, rig, trunk_tex)
     return p
 
 
@@ -275,7 +277,7 @@ def arms(rig):
             g = math.tau * (i + 0.30 * math.sin(i * 2.7)) / 10
             o = x * math.cos(g) * 1.08 + y * math.sin(g)
             wide = (0.52, 0.66, 0.58)[i % 3]
-            line_ = [w + d * far * 0.30 + o * 0.050, w + d * far * 0.66 + o * 0.118, on(-d + o * wide * 0.62), on(-d + o * wide)]
+            line_ = [w + d * far * 0.30 + o * 0.050, w + d * far * 0.66 + o * 0.092, on(-d + o * 0.36), on(-d + o * wide)]
             q, _ = loft(line_, [0.021, 0.022, 0.016, 0.008], [0.017, 0.018, 0.013, 0.007], np.cross(d, o), 6, 4, {f"brush_{e}": 1}, rig, bristle_tex, number=i)
             q["lit"] = np.zeros_like(q["lit"], dtype=bool)
             parts.append(q)
@@ -337,15 +339,42 @@ def glint(rig, q, out, bone):
     return facing(p, at(q))
 
 
+def rib_light(rig):
+    """Thin strips of light on the five inner ribs of the upper shell, bright near the pearl, running out towards the rim."""
+    parts, T = [], upper(BUILT)
+    rows = INSIDE[::-1]
+    grid = lambda ph, q: shell_at(np.array([ph]), np.array([q]), np.zeros(1), -1)[0]
+
+    def on_mesh(ph, side, q):
+        """A point of the built surface itself: straight between its rows and its columns."""
+        i = max(j for j in range(len(rows) - 1) if rows[j] <= q)
+        k_, col = (q - rows[i]) / (rows[i + 1] - rows[i]), ph + np.sign(side) * 2 * WIDE / 36
+        line_ = lambda c: grid(c, rows[i]) * (1 - k_) + grid(c, rows[i + 1]) * k_
+        return line_(ph) * (1 - abs(side)) + line_(col) * abs(side)
+
+    for i in range(1, FOLDS):
+        ph = -WIDE + 2 * WIDE * i / FOLDS
+        v, c = [], []
+        for j, (q, half) in enumerate(((0.16, 0.10), (0.26, 0.85), (0.36, 0.80), (0.47, 0.60), (0.58, 0.38), (0.70, 0.04))):
+            v += [T @ on_mesh(ph, e * half, q) - T @ V(0, 1, 0) * 0.011 + HINGE for e in (-1, 0, 1)]
+            c += [mix(hexa("A98652"), hexa("54504C"), np.array([j / 5]))[0]] * 3
+        f = [(a + b, a + b + 1, a + b + 4, a + b + 3) for a in range(0, 15, 3) for b in (0, 1)]
+        p = m.part(at(A(v)), f, A(c), rig.only(len(v), shell=1), lit=False)
+        if p["n"][10] @ at(T @ V(0, -1, 0)) < 0:
+            p["f"], p["n"] = p["f"][:, ::-1], -p["n"]
+        parts.append(p)
+    return parts
+
+
 def pearl(rig):
     p = hn.sphere(rig, PEARL_AT, PEARL_R, {"pearl": 1}, PEARL, 28, 15)
     n = back(p["n"])
     face = n @ unit(V(0.05, 0.42, 0.90))  # 1 in the middle of what one sees
     swirl = 0.5 + 0.5 * np.sin(n[:, 0] * 3.4 + 1.5 * np.sin(n[:, 1] * 3.1) + 0.8)
-    c = mix(hexa("F0D394"), hexa("FFF3D2"), step(face, 0.45, 0.95))
-    sheen = mix(hexa("DFA2A4"), hexa("9DB9D2"), step(swirl, 0.25, 0.75))  # mother-of-pearl: rose and blue at the edge
-    c = mix(c, sheen, (1 - step(face, -0.15, 0.62)) * 0.75)
-    p["c"] = mix(c, hexa("A07F68"), step(-(n @ LOWER @ V(-0.2, 1, 0.1)), 0.15, 0.95) * 0.75)
+    c = mix(hexa("E2C48A"), hexa("EEDAB0"), step(face, 0.40, 0.98))
+    sheen = mix(hexa("D0949A"), hexa("8FADCB"), step(swirl, 0.25, 0.75))  # mother-of-pearl: rose and blue at the edge
+    c = mix(c, sheen, (1 - step(face, 0.0, 0.78)) * 0.8)
+    p["c"] = mix(c, hexa("8A6A58"), step(-(n @ LOWER @ V(-0.2, 1, 0.1)), 0.15, 0.95) * 0.75)
     return [p]
 
 
@@ -391,7 +420,7 @@ def shell_tex(p, n, a):
     pale = mix(pale, NACRE * 0.72, line(r + wave - 0.80, 0.006) * 0.7)
     pale = mix(pale, NACRE * 1.3, line(r + wave - 0.875, 0.012) * 0.55)
     near = 1 - step(np.linalg.norm(w - PEARL_AT, axis=1), 0.50, 1.55)
-    near = near * (0.45 + 0.55 * step(ribs, -0.5, 0.7))  # the light of the pearl brushes over the ribs
+    near = near * (0.35 + 0.65 * step(-ribs, -0.5, 0.7))  # the light of the pearl brushes over the ribs
     pale = mix(pale, hexa("FFE7B4"), near * 0.80)
     pale = mix(pale, SHELL * 0.9, step(r, 0.955, 0.962))
     return mix(np.where((out > 0.5)[:, None], old, pale), SHELL * 0.9, 1 - step((WIDE - np.abs(ph)) * (r + 0.05), 0.026, 0.034))
@@ -517,7 +546,7 @@ def poses(rig):
         turn, lift = STANCE.get(pose, (np.eye(3), V(0, 0, 0)))
         if pose in STANCE:  # the body rises or ducks, the feet stay where they are
             for name, rest in LEGS.items():
-                foot = rest[3] + (V(-0.10, 0.50, 0.34) if (pose, name) == ("curious", "front_r") else V(0, 0, 0))
+                foot = rest[3] + (V(-0.20, 0.66, 0.42) if (pose, name) == ("curious", "front_r") else V(0, 0, 0))
                 if pose == "shy":  # it turns aside with small steps and spreads its feet
                     foot = turned((0, 1, 0), 16) @ (foot * V(1.06, 1, 1.06))
                 foot = turn.T @ (foot - ROOT - lift) + ROOT
@@ -585,7 +614,7 @@ def build(folder, size=1024, paint=True):
         "upper": [shell(rig, -1, True, upper(BUILT), "shell", 36, INSIDE)], "lower": [shell(rig, 1, False, LOWER, "body", 36, (0.985, 0.90, 0.62, 0.30, 0.02))], "barnacles": barnacles(rig),
         "mantle": [mantle(rig)], "trunk": [trunk(rig), seam(rig)], "legs": legs(rig), "arms": arms(rig), "eyes": eye_stalks(rig),
     }
-    hn.finish(folder, rig, groups, {"pearl": pearl(rig)}, size, paint, ROOM, 0.45, 0.62, ID, HEIGHT, K, write_rig)
+    hn.finish(folder, rig, groups, {"pearl": pearl(rig), "ribs": rib_light(rig)}, size, paint, ROOM, 0.45, 0.62, ID, HEIGHT, K, write_rig)
 
 
 ROOM = {"upper": 1.0, "lower": 0.8, "trunk": 0.5, "mantle": 1.0, "legs": 1.0, "arms": 1.0, "eyes": 1.2, "barnacles": 1.0}

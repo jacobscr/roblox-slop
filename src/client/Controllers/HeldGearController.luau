@@ -40,6 +40,7 @@ type Carrier = {
 	hold: number, -- 0 the arm of the animation, 1 the pose of this module
 	steps: number, -- radians, grows with the way walked
 	pace: number, -- 0 standing, 1 running
+	swam: number, -- os.clock() of the last moment in the water
 	upright: Upright?,
 	light: SpotLight?,
 }
@@ -52,15 +53,16 @@ local ANIMATION_SHARE = 0.12 -- of the animated arm that still shows, so that it
 local HOLD_SPEED = 6
 local PACE_SPEED = 8
 local RUN_SPEED = 16
+local DRY_AFTER = 0.8 -- seconds out of the water until the lamp is taken out again
 local STEP_LENGTH = 5.5 -- studs per left and right step together
 local function pitch(degrees: number, outward: number?): CFrame
 	return CFrame.Angles(math.rad(degrees), 0, math.rad(outward or 0))
 end
 -- Carried low beside the hip, leaning forward a little: the lens stays at shoulder height and never covers the face or the view. Working: the arm is stretched towards the animal.
-local SHOULDER = { rest = pitch(-10, 6), work = pitch(48), sway = pitch(4) }
-local ELBOW = { rest = pitch(62), work = pitch(36), sway = pitch(-2.5) }
-local WRIST = { rest = pitch(18), work = pitch(4), sway = pitch(-1.5) } -- works against the swing, the lamp stays upright
-local R6_ARM = { rest = 52, work = 84, sway = 4 } -- degrees the whole arm is raised
+local SHOULDER = { rest = pitch(-12, 6), work = pitch(30), sway = pitch(4) }
+local ELBOW = { rest = pitch(46), work = pitch(48), sway = pitch(-2.5) }
+local WRIST = { rest = pitch(22), work = pitch(8), sway = pitch(-1.5) } -- works against the swing, the lamp stays upright
+local R6_ARM = { rest = 46, work = 80, sway = 4, lean = 24 } -- degrees the whole arm is raised, and how far the carried lamp leans forward
 local PHASE_OPEN: { [string]: number } = { Luring = 0.45, Greeting = 1, Beaming = 1 }
 
 local HeldGearController = {}
@@ -181,17 +183,25 @@ local function build(carrier: Carrier, character: Model)
 	carrier.model, carrier.id, carrier.character = model, template.Name, character
 end
 
--- Both hands belong to the ship or the seat then.
-local function mayHold(player: Player, character: Model): boolean
+-- Both hands belong to the ship, the seat or the water then. A catch that runs while swimming keeps the lamp out.
+local function mayHold(carrier: Carrier, character: Model): boolean
+	local player = carrier.player
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	return player:GetAttribute("FlightMode") == nil and humanoid ~= nil and humanoid.Health > 0 and humanoid.SeatPart == nil
+	if humanoid == nil or humanoid.Health <= 0 or humanoid.SeatPart ~= nil or player:GetAttribute("FlightMode") ~= nil then
+		return false
+	end
+	if humanoid:GetState() == Enum.HumanoidStateType.Swimming then
+		carrier.swam = os.clock()
+	end
+	local busy = if player == localPlayer then CatchController.getPhase() ~= "Idle" else player:GetAttribute("CatchBeam") == true
+	return busy or os.clock() - carrier.swam > DRY_AFTER
 end
 
 local function check(carrier: Carrier, eye: Vector3)
 	local character = carrier.player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local near = root ~= nil and root:IsA("BasePart") and (root.Position - eye).Magnitude < VIEW_DISTANCE
-	local wanted = character ~= nil and near and mayHold(carrier.player, character)
+	local wanted = character ~= nil and near and mayHold(carrier, character)
 	if carrier.model and (not wanted or carrier.dirty or carrier.character ~= character or carrier.model.Parent == nil) then
 		clear(carrier)
 	end
@@ -236,7 +246,7 @@ local function bendArm(carrier: Carrier)
 	local upright = carrier.upright
 	if upright then
 		local raised = (R6_ARM.rest + (R6_ARM.work - R6_ARM.rest) * carrier.open) * carrier.hold
-		local grip = upright.grip * pitch(90 - raised)
+		local grip = CFrame.new(upright.grip.Position) * pitch(-raised - R6_ARM.lean * (1 - carrier.open)) -- only the place: this grip is not turned like the one of R15
 		for _, weld in upright.welds do
 			weld.C0 = grip
 		end
@@ -286,7 +296,7 @@ local function add(player: Player)
 	if carriers[player] then
 		return
 	end
-	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, open = 0, hold = 0, steps = 0, pace = 0 }
+	local carrier: Carrier = { player = player, connections = {}, dirty = true, bones = {}, bends = {}, open = 0, hold = 0, steps = 0, pace = 0, swam = -math.huge }
 	carriers[player] = carrier
 	for _, name in { "BeamerLevel", "FlightMode" } do
 		table.insert(carrier.connections, player:GetAttributeChangedSignal(name):Connect(function()

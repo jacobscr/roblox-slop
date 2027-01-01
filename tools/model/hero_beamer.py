@@ -636,12 +636,12 @@ def can_lamp():
     out += put(lid, hinge, askew) + strip([(0.648, 0.37), (0.668, 0.46), (0.742, 0.575), (0.86, 0.69), (0.955, 0.775)])
 
     # bulb in a dark socket that sits on the end of the stick
-    out.append(lathe([(0, -0.1), (0.19, -0.1), (0.19, 0.04), (0.17, 0.07), (0, 0.07)], metal(DARK, 11, turned=1.0), 14, bevel=0.0, at=(0, 0, -0.04)))
+    out.append(lathe([(0, -0.5), (0.1, -0.5), (0.1, -0.1), (0.19, -0.1), (0.19, 0.04), (0.17, 0.07), (0, 0.07)], metal(DARK, 11, turned=1.0), 14, bevel=0.0, at=(0, 0, -0.04)))
     thread = [q for i in range(4) for q in ((0.125, 0.03 + i * 0.055), (0.155, 0.05 + i * 0.055), (0.155, 0.065 + i * 0.055))] + [(0.125, 0.25), (0.11, 0.27), (0, 0.27)]
     out.append({**lathe([(0, 0.03), *thread], lambda s, a=metal(hexa("b9a06a"), 12, rub=0.8, oil=0.5): a(s) * 0.9, 16, bevel=0.0, angle=50), "lit": False})  # screw collar of the bulb, in the axis of the can
 
     # stick and cloth strip
-    stick = [lathe([(0, -2.72), (0.155, -2.72), (0.155, -2.2), (0.155, -0.9), (0.155, -0.1), (0, -0.1)], timber(WOOD * 0.85, 13), 12, "y", bevel=0.03)]
+    stick = [lathe([(0, -2.72), (0.155, -2.72), (0.155, -2.2), (0.155, -0.9), (0.155, -0.5), (0, -0.5)], timber(WOOD * 0.85, 13), 12, "y", bevel=0.03)]
     arc = [(0.165 + math.cos(a) * 0.06, math.sin(a) * 0.075) for a in np.radians((-125, -62, -22, 22, 62, 125))]
     for i in range(6):
         stick += put(lathe(arc, cloth(20 + i), 14, "y", bevel=0, angle=80, phase=i * 9), (0, -1.53 - i * 0.14, 0), (14, 0, 8))
@@ -828,7 +828,7 @@ def hand_lamp():
     return out, tip_up([dome(0.2, 0.15, start=-50), halo([(0.13, 0.035), (0.30, 0.035), (0.46, 0.168), (0.57, 0.375)], [(1.0, 0.95, 0.76), (1.0, 0.86, 0.55), (1.0, 0.72, 0.38), (0.80, 0.50, 0.24)], 28), *put(halo([(0.19, 0), (0.255, 0)], [(1.0, 0.76, 0.42), (1.0, 0.62, 0.28)], 20), (0, 0, -0.652), (0, 180, 0))]), bones, poses
 
 
-DOORS = {"top": (0, 1.16, 1.5, 1.06, 38, 155, 0.90), "left": (90, 1.0, 0.6, 0.63, 48, 178, 0.82), "bottom": (180, 1.16, 1.5, 0.50, 38, 160, 0.90), "right": (-90, 1.0, 0.6, 0.63, 48, 178, 0.82)}  # turn, widths, length, angle when open and shut, place of the hinge; shut: the side flaps meet in the middle, the lower one lies on them, the upper one over all
+DOORS = {"top": (0, 1.16, 1.5, 1.06, 38, 159, 0.90), "left": (90, 1.0, 0.6, 0.63, 48, 180, 0.82), "bottom": (180, 1.16, 1.5, 0.50, 38, 160, 0.90), "right": (-90, 1.0, 0.6, 0.63, 48, 180, 0.82)}  # turn, widths, length, angle when open and shut, place of the hinge; shut: the side flaps meet in the middle, the lower one lies on them, the upper one over all
 
 
 def flap_paint(seed, long):

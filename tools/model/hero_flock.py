@@ -483,12 +483,12 @@ def main(name, build, middle, reach, face):
     what = words[1] if len(words) > 1 else "paint"
     plain = h.stage
 
-    def stage(*a, **b):  # cleaner shadows in the pictures
+    def stage(*a, **b):  # traced pictures: no stripes and tiles from shadow maps
         scene, camera = plain(*a, **b)
-        scene.eevee.taa_render_samples = 96
+        scene.render.engine = "CYCLES"
+        scene.cycles.samples, scene.cycles.use_denoising = 40, True
         for lamp in (o.data for o in h.bpy.data.objects if o.type == "LIGHT"):
-            lamp.shadow_maximum_resolution, lamp.shadow_filter_radius = 0.002, 2.0
-            lamp.use_shadow_jitter = True
+            lamp.angle = 0.06
         return scene, camera
     h.stage = stage
     if what in ("form", "paint"):

@@ -3,12 +3,12 @@
   blender -b --factory-startup --python tools/model/hero_blumsy.py -- OUT_DIR [form|paint|look|moods]
 
 Places and sizes come from tools/concept/species/blumsy.py. Wanted departures from the drawing, after two blind checks of the black outline:
-  1. frill: seven broad petals with a soft ragged tip and clear notches instead of pointed stars, the lower ones smaller, a wider gap at the bottom for the trunk;
+  1. frill: seven broad petals with one soft point each and clear notches instead of stars, the lower ones smaller, a wider gap at the bottom for the trunk;
   2. the frill is a shallow bowl that opens to the front, its rims bent outwards, so the side view shows a blossom and not a line;
   3. the trunk swings about 30 degrees to its right side and curls its tip outwards, a little shorter than drawn;
   4. longer eye stalks, both eyes stand free above the frill;
   5. the rear leg stands 15 degrees to its left, the front legs a little wider: three separate legs from the front;
-  6. legs taper and have soft thickenings where the drawing has balls;
+  6. legs in one skin: a full thigh out of a haunch of the body, soft knee, slim ankle, flat pad with three toes, no balls;
   7. the end of the trunk is an open mouth with a soft lip (the drawing leaves the end open).
 """
 import math
@@ -49,7 +49,7 @@ WIDE = (0.160, 0.190, 0.205, 0.205, 0.205, 0.190, 0.155)
 def half_width(v):
     """Petal: narrow at the throat, widest beyond the middle, round end. 1 = widest."""
     v = np.clip(v, 0, 1)
-    return np.where(v < 0.6, 0.50 + 0.50 * np.sin(v / 0.6 * np.pi / 2), 1 - 0.10 * ((v - 0.6) / 0.4) ** 2)
+    return np.where(v < 0.6, 0.50 + 0.50 * np.sin(v / 0.6 * np.pi / 2), 1 - 0.20 * ((v - 0.6) / 0.4) ** 2)
 
 
 
@@ -91,51 +91,39 @@ for deg, r in ((66, 0.62), (-70, 0.64), (165, 0.70)):
 
 def body_field(p):
     d = su(0.10, ell(p, at(0, 1.28, -0.12), (0.25, 0.33, 0.235), (math.radians(-18), 0, 0)), cone(p, at(0, 1.34, 0.05), NECK, 0.19, 0.15), ell(p, N(0, 0.02, 0.10), (0.165, 0.17, 0.155)))
-    d = su(0.10, d, cone(p, at(0, 1.20, -0.38), at(0, 1.24, -0.56), 0.10, 0.035))
+    d = su(0.14, d, ell(p, at(0, 1.19, -0.33), (0.19, 0.17, 0.19)))  # round rump
     d = su(0.05, d, cone(p, N(0, 0.0, 0.10), LINE[3][:3], 0.14, LINE[3][3] * 0.935))
     ahead = unit(LINE[FROM + 1][:3] - LINE[FROM - 1][:3])
     off = p - LINE[FROM][:3]
     d = np.where(np.linalg.norm(off, axis=1) < 0.25, np.maximum(d, off @ ahead - 0.004), d)  # ends in the groove
-    q = both(p)
+    for hip, knee, *_ in LEG:  # haunches
+        d = su(0.13, d, cone(p, hip, hip + (knee - hip) * 0.22, 0.140, 0.118))
     for s in (1, -1):  # brow: the stalks grow out of the head
         a, e, _ = eye_places(s)
         d = su(0.05, d, cone(p, a, a + (e - a) * 0.10, 0.060, 0.050))
     return d
 
 
-def foot_field(i):
-    """Only the foot; above it the leg is a tube."""
-    hip, knee, ankle, foot, *toes = LEG[i]
-    way = unit(foot - ankle)
-
-    def field(p):
-        d = su(0.03, cone(p, foot - way * 0.080, foot, 0.039, 0.046), ell(p, foot + at(0, -0.012, 0), (0.058, 0.058, 0.040)))
-        for end in toes:
-            d = su(0.010, d, cone(p, foot + at(0, -0.014, 0), end, 0.034, 0.026), ell(p, end, (0.037, 0.037, 0.034)))
-        return cut(0.010, d, p[:, 2])
-    return field
-
-
-def leg_tube(rig, i, end):
-    """Thigh and shin in one skin: tapered, with soft thickenings at the joints."""
+def leg(rig, i, end):
+    """Thigh and shin in one skin, the foot a flat pad of its own."""
     hip, knee, ankle, foot, *_ = LEG[i]
-    a, b, c = unit(knee - hip), unit(ankle - knee), unit(foot - ankle)
-    top = knee + unit(a - b) * 0.004
-    path = [(hip - a * 0.02, 0.118), (hip + a * 0.12, 0.100), (hip + a * 0.24, 0.078)]
-    path += [((knee - a * 0.11) * (1 - s) ** 2 + top * 2 * s * (1 - s) + (knee + b * 0.11) * s ** 2, 0.068 + 0.008 * math.sin(math.pi * s)) for s in np.linspace(0, 1, 6)]
-    far = np.linalg.norm(ankle - knee)
-    path += [(knee + b * far * 0.38, 0.060), (knee + b * far * 0.66, 0.050), (ankle - b * 0.085, 0.047), (ankle - b * 0.035, 0.054), (ankle + c * 0.015, 0.056), (ankle + c * 0.065, 0.048), (ankle + c * 0.15, 0.040), (ankle + c * 0.28, 0.036), (foot - c * 0.085, 0.037), (foot - c * 0.035, 0.041), (foot - c * 0.005, 0.030)]
-    places, r = A([q for q, _ in path]), [s for _, s in path]
-    return q_.tube(rig, places, r, 9, lambda v, t: leg_weights(rig, i, end)(v), leg_tex(i), across=np.cross(a, b) + 1e-6, caps=(False, False))
+    way = unit(foot - ankle)
+    rows = [(0.02, 0.120), (0.20, 0.126), (0.36, 0.118), (0.54, 0.103), (0.72, 0.091), (0.84, 0.086), (0.92, 0.085), (1.0, 0.085), (1.05, 0.083), (1.11, 0.079), (1.20, 0.073), (1.34, 0.068), (1.52, 0.061), (1.70, 0.053), (1.84, 0.049),
+            (1.94, 0.054), (2.0, 0.057), (2.09, 0.054), (2.22, 0.046), (2.42, 0.040), (2.64, 0.036), (2.90, 0.036)]
+    share = leg_weights(rig, i, end)
+    tube = q_.limb(rig, (hip, knee, ankle, foot), rows, 12, lambda v, t: share(v), leg_tex(i), soften=0.10, across=np.cross(knee - hip, ankle - knee) + 1e-6, caps=(False, False))
+    pad = q_.paw(rig, f"foot_{end}", foot - (0, 0, 0.004), (foot - ankle) * (1, 1, 0), (0, 0, 1), 0.076, 420, leg_tex(i), 0.011, (foot - way * 0.12, 0.036), toes=(-0.72, 0.0, 0.72), long=2.0)
+    pad["v"][:, 2] = np.maximum(pad["v"][:, 2], 0.0)
+    return [tube, pad]
 
 
 def hide(p, n, seed=11):
     """Warm green hide: light from above, cool shade below, clear rims."""
     c = np.tile(BODY, (len(p), 1))
-    up = n[:, 2] + 0.09 * h.noise(p, 3.0, seed)
-    c = lay(c, LIGHT, step(up, 0.42, 0.56) * 0.9)
-    c = lay(c, SHADE, step(-up, 0.05, 0.18) * 0.9)
-    return lay(c, DEEP, step(-up, 0.50, 0.66) * 0.75)
+    up = n[:, 2] + 0.07 * h.noise(p, 2.4, seed)
+    c = lay(c, LIGHT, step(up, 0.15, 0.80) * 0.9)
+    c = lay(c, SHADE, step(-up, -0.10, 0.50) * 0.9)
+    return lay(c, DEEP, step(-up, 0.40, 1.0) * 0.6)
 
 
 SPOTS = [(at(x, y, z), r) for x, y, z, r in ((0.13, 1.45, -0.10, 0.030), (-0.10, 1.47, -0.16, 0.046), (0.06, 1.46, -0.26, 0.026), (0.21, 1.33, -0.22, 0.044), (-0.23, 1.32, -0.06, 0.028), (-0.18, 1.34, -0.30, 0.036), (0.24, 1.22, -0.06, 0.024), (-0.02, 1.38, -0.40, 0.032), (-0.25, 1.20, -0.22, 0.022), (0.12, 1.22, -0.44, 0.024))]
@@ -181,21 +169,21 @@ def leg_tex(i):
         c = hide(p, n, 20 + i)
         w = h.noise(p, 3.5, 30 + i)
         side = n[:, 0] * 0.5 + n[:, 2] + 0.15 * w  # a long calm shade down the tube
-        c = lay(c, LIGHT, step(side, 0.28, 0.36) * 0.7)
-        c = lay(c, SHADE, step(-side, 0.28, 0.36) * 0.7)
+        c = lay(c, LIGHT, step(side, 0.05, 0.75) * 0.7)
+        c = lay(c, SHADE, step(-side, 0.05, 0.75) * 0.7)
         for joint, full in ((knee, False), (ankle, True)):
             d = np.linalg.norm(p - joint, axis=1)
             if full:
                 ball = np.tile(VEIN, (len(p), 1))
                 ball = lay(ball, hexa("AD7733"), step(n[:, 2] + 0.1 * w, 0.28, 0.40) * 0.9)
                 ball = lay(ball, hexa("5E3C1C"), step(-n[:, 2] + 0.1 * w, 0.35, 0.5) * 0.8)
-                c = lay(c, ball, 1 - step(d, 0.060, 0.066))
-            c = lay(c, VEIN, h.line(d - (0.105 if full else 0.150), 0.0125, 0.25))
-            c = lay(c, VEIN, h.line(d - (0.142 if full else 0.190), 0.0085, 0.3))
+                c = lay(c, ball, 1 - step(d, 0.066, 0.072))
+            c = lay(c, VEIN, h.line(d - (0.108 if full else 0.165), 0.0125, 0.25))
+            c = lay(c, VEIN, h.line(d - (0.145 if full else 0.205), 0.0085, 0.3))
         low = step(0.10 - p[:, 2], 0.0, 0.05)
         c = lay(c, SHADE * 1.05, low * 0.45)
         for q in toes:  # every toe a light back
-            c = lay(c, LIGHT, (1 - step(np.linalg.norm((p - q - at(0, 0.03, 0)) * (1, 1, 0.8), axis=1), 0.024, 0.030)) * 0.85)
+            c = lay(c, LIGHT, (1 - step(np.linalg.norm((p - q - at(0, 0.03, 0)) * (1, 1, 0.8), axis=1), 0.018, 0.042)) * 0.7)
         c = lay(c, DEEP * 0.55, np.maximum(step(0.016 - p[:, 2], 0, 0.006), step(-n[:, 2], 0.5, 0.7) * low) * 0.9)  # dark sole
         return c
     return tex
@@ -209,9 +197,9 @@ def lobe(rig, i):
 
     def point(x, v):
         wide = WIDE[i] * half_width(v) * (1 + 0.03 * np.sin(v * 15 + i))
-        reach = long * (v - 0.44 * (1 - np.sqrt(np.maximum(1 - (0.97 * x) ** 2, 0))) * step(v, 0.25, 1.15) / step(1.0, 0.25, 1.15)) * (1 + 0.012 * np.cos(x * 9 + i * 2) * step(v, 0.7, 1))
-        reach = reach + long * 0.085 * np.exp(-((x - 0.10 * math.sin(i * 2.1)) / 0.24) ** 2) * step(v, 0.72, 1)  # soft tip
-        ragged = np.sin(x * 13 + i * 1.7) * 0.022 + np.sin(x * 29 + i * 4.1) * 0.018
+        reach = long * (v - 0.47 * (np.sqrt(x * x + 0.012) - 0.1095) * step(v, 0.25, 1.15) / step(1.0, 0.25, 1.15)) * (1 + 0.012 * np.cos(x * 9 + i * 2) * step(v, 0.7, 1))
+        reach = reach + long * 0.055 * np.exp(-(x / 0.20) ** 2) * step(v, 0.72, 1)  # soft tip
+        ragged = (np.sin(x * 13 + i * 1.7) * 0.014 + np.sin(x * 29 + i * 4.1) * 0.010) * np.abs(x)
         reach = reach + long * ragged * step(v, 0.80, 1)
         if i == 5:  # the torn one
             reach = reach * (1 - 0.20 * np.exp(-((x - 0.35) / 0.11) ** 2) * step(v, 0.5, 1))
@@ -287,7 +275,7 @@ def body_weights(rig):
 
 def leg_weights(rig, i, end):
     hip, knee, ankle, foot, *_ = LEG[i]
-    return lambda v: q_.chained(rig, len(v), (f"thigh_{end}", f"shin_{end}", f"foot_{end}"), (q_.hinge(v, knee, hip, ankle, 0.08), q_.hinge(v, ankle, knee, foot, 0.07)))
+    return lambda v: q_.chained(rig, len(v), (f"thigh_{end}", f"shin_{end}", f"foot_{end}"), (q_.hinge(v, knee, hip, ankle, 0.10), q_.hinge(v, ankle, knee, foot, 0.07)))
 
 
 LID = (34, 232, -0.26)
@@ -296,10 +284,10 @@ LID = (34, 232, -0.26)
 def eye(rig, s, end):
     a, e, look = eye_places(s)
     path = q_.spline([[*a, 0.062], [*(a + (e - a) * 0.28 + at(s * 0.030, 0, 0.035)), 0.047], [*(a + (e - a) * 0.62 + at(s * 0.035, 0, 0.040)), 0.041], [*(e - at(0, 0.055, 0.02)), 0.056]], 7)
-    stalk = q_.tube(rig, path[:, :3], path[:, 3], 9, lambda v, t: q_.chained(rig, len(v), ("head", f"eye_{end}"), (step(t[:, 0], 0.05, 0.30),)), lambda p, n, t: hide(p, n, 40), caps=(False, True))
-    parts = [stalk] + q_.bead(rig, f"ball_{end}", e, R, look, (0.050, 0.046, 0.052), (0.46, 0.31, 0.15), sides=14, light=(17, 12))
-    upper = m.visor(rig, f"lid_{end}", e, R, look, LID[0], LID[1], BODY, DEEP, across=10, rows=6, tilt=LID[2] * s, bulge=1.075, reach=90)
-    lower = m.visor(rig, f"ball_{end}", e, R, look, -50, -216, BODY, DEEP, across=10, rows=6, tilt=LID[2] * s, bulge=1.02, reach=90)
+    stalk = q_.tube(rig, path[:, :3], path[:, 3], 12, lambda v, t: q_.chained(rig, len(v), ("head", f"eye_{end}"), (step(t[:, 0], 0.05, 0.30),)), lambda p, n, t: hide(p, n, 40), caps=(False, True))
+    parts = [stalk] + q_.bead(rig, f"ball_{end}", e, R, look, (0.050, 0.046, 0.052), (0.46, 0.31, 0.15), sides=20, light=(17, 12))
+    upper = m.visor(rig, f"lid_{end}", e, R, look, LID[0], LID[1], BODY, DEEP, across=14, rows=6, tilt=LID[2] * s, bulge=1.075, reach=90)
+    lower = m.visor(rig, f"ball_{end}", e, R, look, -50, -216, BODY, DEEP, across=14, rows=6, tilt=LID[2] * s, bulge=1.02, reach=90)
     for p in (upper, lower):
         q_.snug(p, e, look, LID[2] * s, r=R)
         p["lit"] = False
@@ -330,6 +318,9 @@ def snout(rig):
     p["a"] = A(a, float)
     p["tex"] = lambda q, n, a: lay(lay(np.tile(hexa("A2528A"), (len(q), 1)), hexa("5A2349"), step(a[:, 0], 2.6, 3.1)), hexa("220B1C"), step(a[:, 0], 3.5, 3.9))
     return [p]
+
+
+SWING = (60, -60, 60)  # shy: knees out to the sides instead of up
 
 
 def rb(x, y, z):
@@ -409,14 +400,12 @@ def touching(data, rig, poses, offsets, moves, grow):
 def build(folder, form=False):
     k.reset()
     rig = m.Rig(BONES)
-    body = q_.skin(rig, body_field, 1050, body_tex, ((-0.45, -0.95, 0.85), (0.45, 0.75, 1.85)), lambda p: step(-p[:, 1], 0.2, 0.35) * 0.45, 0.026, body_weights(rig))
+    body = q_.skin(rig, body_field, 1400, body_tex, ((-0.45, -0.95, 0.85), (0.45, 0.75, 1.85)), lambda p: step(-p[:, 1], 0.2, 0.35) * 0.45, 0.026, body_weights(rig))
     chain = ["head"] + [f"trunk_{j}" for j in range(1, 6)]
     trunk = q_.tube(rig, LINE[FROM:, :3], LINE[FROM:, 3], 13, lambda v, a: q_.links(rig, chain, T0 + (1 - T0) * a[:, 0], (0.065, 0.24, 0.43, 0.61, 0.79), 0.055), trunk_tex, ribs=lambda t: 1 + 0.055 * math.cos((T0 + (1 - T0) * t) * math.tau * RINGS), caps=(False, False))
     parts = [body, trunk]
     for i, end in enumerate("lrb"):
-        pts = A(LEG[i][3:])
-        low, high = pts.min(axis=0) - 0.14, pts.max(axis=0) + (0.14, 0.14, 0.16)
-        parts += [leg_tube(rig, i, end), q_.skin(rig, foot_field(i), 480, leg_tex(i), (tuple(low), tuple(high)), lambda p: step(0.09 - p[:, 2], 0, 0.03) * 0.6, 0.010, lambda v, end=end: rig.only(len(v), **{f"foot_{end}": 1}), even=False)]
+        parts += leg(rig, i, end)
     parts += [lobe(rig, i) for i in range(7)] + snout(rig) + eye(rig, 1, "l") + eye(rig, -1, "r")
     all_ = h.whole(parts)
     uv, colors = q_.bake(all_, 256 if form else 1024, folder / "blumsy_skin.png", 0.35, 0.8, {2: (1, 0, 0), 3: (1, 0, -1), 4: (-1, 0, 0), 5: (-1, 0, -1), 6: (0, 1, 0), 7: (0, 1, -1)})
@@ -432,10 +421,10 @@ def build(folder, form=False):
     roll = lambda *a: {f"trunk_{i + 1}": list(q) for i, q in enumerate(a)}
     poses = {
         "rest": {},
-        "curious": {"body": [14, 0, 0], "head": [2, 10, 15], **fold((-12, -14, -10, -16, -10, -14, -12)), **roll((26, 4, 0), (24, 0, 0), (26, 0, 0), (18, 0, 0), (-20, 0, 0)), "eye_l": [-10, 0, 0], "eye_r": [-16, 0, 6], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -8)},
-        "shy": {"body": [-8, 16, 0], "head": [-10, 20, -6], **fold((34, 44, 44, 38, 34, 32, 34)), "lid_l": tilt(1, -4), "lid_r": tilt(-1, -4)},
+        "curious": {"body": [14, 0, 0], "head": [2, 10, 15], **fold((-12, -14, -10, -16, -10, -14, -12)), **roll((22, -34, 0), (16, -22, 0), (14, -14, 0), (8, -8, 0), (-20, 0, 0)), "eye_l": [-10, 0, 0], "eye_r": [-16, 0, 6], "lid_l": tilt(1, -14), "lid_r": tilt(-1, -8)},
+        "shy": {"body": [-8, 15, 0], "head": [-10, 13, -6], **fold((18, 18, 22, 32, 42, 42, 36)), "lid_l": tilt(1, -4), "lid_r": tilt(-1, -4)},
         "step": {"body": [-5, 0, -6], "head": [6, -4, 7], **fold((6, -4, 4, -8, 4, -4, 6)), **roll((8, 10, 0), (10, 0, 8), (8, 0, 0), (4, 0, 0), (0, 0, 0)), "eye_l": [5, 0, -4], "eye_r": [5, 0, -4], "thigh_l": [26, 0, 0], "shin_l": [34, 0, 0], "foot_l": [-62, 0, 0]}}
-    offsets = {"rest": [0, 0, 0], "curious": [0, 0.07, -0.18], "shy": [0, -0.36, 0.10], "step": [0.05, -0.03, -0.14], "drawing": [0, 0, 0]}
+    offsets = {"rest": [0, 0, 0], "curious": [0, 0.07, -0.18], "shy": [0, -0.42, 0.10], "step": [0.05, -0.03, -0.14], "drawing": [0, 0, 0]}
     moves = {p: {} for p in offsets}
     moves["curious"]["head"], moves["shy"]["head"] = [0, 0.04, -0.07], [0, -0.03, 0.10]
     for s, end in ((1, "l"), (-1, "r")):  # the stalks slide into the head
@@ -452,8 +441,9 @@ def build(folder, form=False):
         moves["shy"][f"fan_{i + 1}"] = (m.TURN @ turned(OUT[i]) * (0.02 if i in (0, 6) else 0.06 if i in (4, 5) else 0.035) * grow).round(3).tolist()
     poses["shy"].update(tuck(data, rig, poses["shy"], offsets["shy"], moves["shy"], grow, curl))
     names = {end: (f"thigh_{end}", f"shin_{end}", f"foot_{end}") for end in "lrb"}
-    for pose in ("curious", "shy"):
-        poses[pose] = q_.plant(data, poses[pose], offsets[pose], moves[pose], [names["l"] if pose == "shy" else (*names["l"], (0, 0.30, -0.22), (12, 0, 0)), names["r"], names["b"]])
+    poses["curious"] = q_.plant(data, poses["curious"], offsets["curious"], moves["curious"], [(*names["l"], (0, 0.30, -0.22), (12, 0, 0)), names["r"], names["b"]])
+    wide = lambda i, far: [round(float(q), 3) for q in m.TURN @ (unit((LEG[i][2] - LEG[i][0]) * (1, 1, 0)) * far * grow)]
+    poses["shy"] = q_.crouch(data, poses["shy"], offsets["shy"], moves["shy"], [(*names["l"], wide(0, 0.10), SWING[0]), (*names["r"], wide(1, 0.10), SWING[1]), (*names["b"], wide(2, 0.10), SWING[2])])
     poses["step"] = q_.plant(data, poses["step"], offsets["step"], {}, [names["r"], names["b"]])
     poses["drawing"] = q_.plant(data, {}, [0, 0, 0], {}, [
         (*names["l"], rb(0.34 - 0.603, 0.66 - 0.52, 0.44 - 0.188) * grow, between((0.11, -0.47, 0.06), (-0.44, -0.34, 0.18))),
