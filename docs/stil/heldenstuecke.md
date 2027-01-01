@@ -75,3 +75,4 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Schrift oder Muster scheint von hinten durch (Schilder, 01.01.2027): jede Fläche von hinten ansehen.
 - Lider verdecken die Augen (Blibbo, Blumsy, Pearlo beim Zeichnen, 01.01.2027): Lid nach hinten neigen, der Lichtpunkt im Auge muss von vorn und schräg sichtbar sein.
 - Das Besondere liegt auf der abgewandten Seite (Lillops Blatt beim Zeichnen, 01.01.2027): Haltung und Blickwinkel so wählen, dass man das Erkennungszeichen schräg von vorn sieht.
+- Werkzeug in der Hand sieht beim Laufen unnatürlich aus, Handbewegung anatomisch falsch (Jacob, 01.01.2027, 18:48): jedes Werkzeug an der Figur beim Stehen, Gehen, Rennen, Springen und Fangen ansehen. Beim Laufen ruhige Tragehaltung nah am Körper, Heben nur beim Locken und Fangen, Handgelenk nie verdreht.
