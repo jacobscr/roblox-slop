@@ -14,6 +14,7 @@ local Stats = require(Shared.Logic.Stats)
 local ERROR_CODES = {
 	"full",
 	"far",
+	"noGround",
 	"busy",
 	"locked",
 	"poor",
@@ -221,7 +222,7 @@ return function(t: any)
 	for _, rarityId in Economy.announceRarities do
 		table.insert(keys, "announce." .. rarityId)
 	end
-	for _, source in { "scanner", "treat", "weather", "buddy", "index", "hidden" } do
+	for _, source in { "scanner", "treat", "weather", "buddy", "index", "hidden", "trace", "fresh" } do
 		table.insert(keys, "luck." .. source)
 	end
 	for _, setting in { "tapToggle", "autoCatch", "leftHanded" } do

@@ -11,10 +11,12 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Defaults = require(Shared.Logic.Defaults)
 local CatchService = require(script.Parent.CatchService)
+local GroundService = require(script.Parent.GroundService)
 local MeteorService = require(script.Parent.MeteorService)
 local ProfileOps = require(script.Parent.ProfileOps)
 local ShardService = require(script.Parent.ShardService)
 local SightingService = require(script.Parent.SightingService)
+local WorldMap = require(script.Parent.WorldMap)
 
 local DebugService = {}
 
@@ -55,6 +57,14 @@ local actions: { [string]: (Player, any, ...any) -> any } = {
 	-- sighting, alienId?: starts one at the player's site now
 	sighting = function(_player: Player, profile: any, alienId: any): any
 		return SightingService.force(profile.site, alienId)
+	end,
+	-- trace: the cover moves near the player, in the nearest ground
+	trace = function(player: Player, profile: any): any
+		return GroundService.force(player, profile.site)
+	end,
+	-- grounds: what the server read from the tagged parts
+	grounds = function(_player: Player, profile: any): any
+		return WorldMap.grounds(profile.site)
 	end,
 	-- meteor: a shower at the player's site, first impact after the normal warning
 	meteor = function(_player: Player, profile: any): any

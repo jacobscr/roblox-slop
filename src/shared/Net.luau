@@ -14,7 +14,12 @@ local list: { Types.RemoteDef } = {
 		name = "Catch.Begin",
 		kind = "function",
 		direction = "C2S",
-		args = { { name = "spotId", type = "string", maxLength = MAX_ID_LENGTH } },
+		-- spotId = a single place, or Config/Grounds.word. Then `look` = { x, z } is the direction of the throw, and the
+		-- server finds the ground itself. The reply names it: spot (habitat id), ground, point, trace, fresh.
+		args = {
+			{ name = "spotId", type = "string", maxLength = MAX_ID_LENGTH },
+			{ name = "look", type = "table", items = "number", maxLength = 2, optional = true },
+		},
 		rate = { calls = 4, per = 2 },
 	},
 	{
@@ -268,6 +273,13 @@ local list: { Types.RemoteDef } = {
 		direction = "S2C",
 		-- { site, spot, district, alien, rarity, position, radius, endsAt, revealed, used, fresh, ended = false }
 		-- or { site, ended = true }
+		args = { { name = "state", type = "table" } },
+	},
+	{
+		name = "Trace.State",
+		kind = "event",
+		direction = "S2C",
+		-- { site, list = { { id, ground, habitat, position, endsAt, left } } }: always everything that moves on the site now
 		args = { { name = "state", type = "table" } },
 	},
 	{

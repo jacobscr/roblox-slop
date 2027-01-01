@@ -12,9 +12,11 @@ export type Kind = {
 	sizes: { number }, -- three fixed scales; parts are never resized later
 	lean: number, -- how far it follows the slope: flat plants all the way, upright ones half way
 	sway: number, -- radians in the strongest wind, 0 = stands still
+	solid: boolean?, -- one walks over it, not through it
 }
 -- x and z from the origin of the site; x2, z2 = second try if the first place is a rock, a building or too steep
-export type Clump = { x: number, z: number, x2: number, z2: number, taste: number, flower: string? }
+-- cover = the clump belongs to the tall cover of a catch ground (Logic/Cover)
+export type Clump = { x: number, z: number, x2: number, z2: number, taste: number, flower: string?, cover: string? }
 export type Item = {
 	clump: number,
 	lead: boolean, -- the middle of the clump; always comes before the others of its clump

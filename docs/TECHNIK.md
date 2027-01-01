@@ -355,3 +355,15 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
   unter einem anderen, Schrift mindestens 9 Pixel, Bildrate. Danach Studio zurückstellen.
 - **Bahn:** Die Strecke in `Config/Traffic` entsteht aus `Plan.TRAM` mit `tools/tram_way.luau`. `pompom_meadow.luau` räumt nach dem Bewuchs Felsen von der Strecke (`clearTram`).
 - **Fangen im Weltraum:** Die Kamera steht neben dem Schiff (`Flight.catching.catchBack`, `catchSide`, `catchFov`), das Tier ist um `grow` größer und hell umrandet.
+
+## 16. Große Fanggründe (01.01.2027, ohne Studio geprüft, Einbau in `docs/integration/fanggruende.md`)
+- **Eine Fangstelle mit Fläche:** Die 8 Lebensräume stehen als `SpotDef` mit `kind = "ground"` in `Sites.spots.byId`, damit `Luck.odds`, Regeln und Buch weiterlaufen. In
+  `Sites.spots.list` stehen sie nicht. `Sites.pages[siteId]` hat die Seiten des Buchs, Lebensräume zuerst. Pools kommen aus `AlienDef.habitats` (Anteil 0 bis 1), `onlyAt = "trace"` heißt nur an einer Spur.
+- **Tag `CatchGround`** auf einem Folder je Fanggrund: `GroundId`, `HabitatId`, `Title`, `Outline`, `MinY`, `MaxY`, `Priority?`. Gelesen nur von `Shared/GroundScan`,
+  gerechnet nur in `Logic/GroundMap`, auf Server und Client gleich.
+- **`Catch.Begin(spotId, look?)`:** Für Fanggründe `("ground", { x, z })`. Der Lebensraum beim Namen wird abgelehnt (`invalid`). Antwort zusätzlich `spot, ground?, point?, trace?, fresh`.
+  Neuer Fehler `noGround`. **`Trace.State({ site, list })`** S→C bei jeder Änderung und beim Beitritt.
+- **`CatchService.addRule`** kennt zusätzlich `source` (`hidden`, `trace`, `fresh`: unter welchem Namen das Glück angezeigt wird) und `lure` (Faktor auf die Wartezeit). `luck`, `allow` und `lure` bekommen am Ende
+  `place` (`GroundPlace?`). `begun` liefert `place` als drittes Argument, `CaughtInfo` als Feld.
+- **Dienst `GroundService`:** Spuren und Frischer Grund. **Client:** `GroundController` (Ziel, Pfeil, Glück), `TraceController` (Partikel), `UI/GroundPanel`.
+- **Prüfen:** `tools/check_grounds.luau` (misst, was im Place steht), `tools/playtest/grounds.luau` (Runden über `server_plan.py`), `tools/test_ground_service_lune.luau` (echte Dienste ohne Studio).

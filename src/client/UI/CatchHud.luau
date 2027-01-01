@@ -225,6 +225,7 @@ function CatchHud.start()
 	C.list(ready, Enum.FillDirection.Horizontal, 8)
 	local readyKey = Kit.keyCap(ready, 30, 1)
 	local readyIcon = Kit.glyph(ready, "Icon", Kit.iconGlyph("pack"), 28, 2)
+	local readyArrow = Kit.text(ready, { name = "Arrow", text = "▲", size = 20, order = 1 })
 	local readyText = Kit.text(ready, { name = "Word", size = 24, maxWidth = READY_TEXT, order = 3 })
 
 	-- Drawing -------------------------------------------------------------------
@@ -262,10 +263,22 @@ function CatchHud.start()
 	local function drawReady(view: CatchView.View)
 		local touch = InputController.kind() == "touch"
 		local full = view.stage == "full"
-		ready.Visible = not Menus.isAnyOpen() and (full or (view.stage == "ready" and not touch))
+		local seek = view.seek
+		ready.Visible = not Menus.isAnyOpen() and (full or ((view.stage == "ready" or seek ~= nil) and not touch))
 		placeReady()
 		readyIcon.Visible = full
-		readyKey.set(if full then nil else InputController.hintKey("primary"))
+		readyArrow.Visible = seek ~= nil
+		readyKey.set(if full or seek then nil else InputController.hintKey("primary"))
+		readyText.TextSize = if seek then 17 else 24
+		if seek then -- grey: nothing to throw at from here, the arrow shows the way to the nearest ground
+			readyArrow.Rotation = math.deg(seek.angle)
+			readyText.Text = Strings.get("ground.seek", { name = seek.title, distance = math.floor(seek.distance) })
+			ready.BackgroundColor3 = Kit.Color.dusk
+			readyBorder.Color = Kit.Color.line
+			Kit.setOutlined(readyText, true)
+			readyText.TextColor3 = Kit.Color.textMid
+			return
+		end
 		readyText.Text = Strings.get(view.hint)
 		-- The main thing to do is bright, as on phones; a full bag is only a message.
 		ready.BackgroundColor3 = if full then Kit.Color.dusk else Kit.Color.gold

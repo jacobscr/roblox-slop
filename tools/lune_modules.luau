@@ -64,6 +64,8 @@ local globals = {
 				return { IsClient = function() return false end, IsServer = function() return true end }
 			elseif name == "Workspace" then
 				return {}
+			elseif name == "CollectionService" then
+				return { GetTagged = function() return {} end }
 			end
 			error(`service {name} does not exist outside of Studio`, 2)
 		end,

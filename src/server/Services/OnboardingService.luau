@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
+local Grounds = require(Shared.Config.Grounds)
 local Sites = require(Shared.Config.Sites)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local CatchService = require(script.Parent.CatchService)
@@ -52,6 +53,10 @@ local function reached(player: Player, step: unknown)
 			setStep(player, profile, STEP_LURE)
 			return
 		end
+	end
+	-- So does any large ground: a newcomer may find the tall grass before the flower patch.
+	if WorldMap.isAtGround(player, profile.site, Grounds.reachSlack) then
+		setStep(player, profile, STEP_LURE)
 	end
 end
 
