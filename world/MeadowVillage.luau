@@ -112,10 +112,10 @@ local function index(context: Context, parent: Instance)
 	local placed = Place.model(context, parent, "index_board", at, {})
 	local model = placed.model
 	model.Name = "IndexBoard"
-	local gui = Place.sign(model, "PageLeft", placed.anchor("page_left") * CFrame.Angles(0, math.rad(-16), 0), Vector2.new(4.6, 6.4), "ALIEN\nBOOK", rgb(70, 58, 46))
-	local title = gui:FindFirstChild("Title") :: TextLabel
-	title.Position, title.Size = UDim2.fromScale(0.08, 0.1), UDim2.fromScale(0.84, 0.36)
-	Place.sign(model, "PageRight", placed.anchor("page_right") * CFrame.Angles(0, math.rad(16), 0), Vector2.new(4.6, 4.4), "? ? ?\n? ? ?\n? ? ?", rgb(70, 58, 46))
+	-- The paper swells beside the gutter: the writing stays on the flat part, parallel to the page, above the pressed fern.
+	local brown = rgb(70, 58, 46)
+	Place.sign(model, "PageLeft", placed.anchor("page_left") * CFrame.new(0.3, 0, -0.06), Vector2.new(2.9, 5.6), "ALIEN\nBOOK", brown, { size = 0.95 })
+	Place.sign(model, "PageRight", placed.anchor("page_right") * CFrame.new(-0.3, 0.8, -0.06), Vector2.new(2.9, 4), "? ? ?\n? ? ?\n? ? ?", brown, { size = 0.95 })
 	local prompt = Kit.carrier(model, "PromptPart", placed.anchor("prompt"))
 	Kit.prompt(prompt, { name = "AlienBook", action = "Alien Book", object = "Collection", distance = 10 })
 end

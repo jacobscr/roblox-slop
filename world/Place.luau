@@ -241,9 +241,9 @@ function Place.lying(context: Context, x: number, z: number, yaw: number, lift: 
 end
 
 -- Dark plate with letters, for signs and boards.
-function Place.sign(parent: Instance, name: string, at: CFrame, size: Vector2, text: string, color: Color3): SurfaceGui
+function Place.sign(parent: Instance, name: string, at: CFrame, size: Vector2, text: string, color: Color3, writing: Kit.Writing?): SurfaceGui
 	local plate = Kit.carrier(parent, name, at, v3(size.X, size.Y, 0.05))
-	local gui = Kit.sign(plate, "SignGui", "Title", text, color)
+	local gui = Kit.sign(plate, "SignGui", "Title", text, color, writing)
 	gui.MaxDistance = 90
 	return gui
 end

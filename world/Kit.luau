@@ -26,6 +26,7 @@ local CollectionService = game:GetService("CollectionService")
 local GeometryService = game:GetService("GeometryService")
 local MaterialService = game:GetService("MaterialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 local Workspace = game:GetService("Workspace")
 
 local PaintIds = require(ReplicatedStorage.StarPals.Shared.Config.PaintIds)
@@ -582,19 +583,58 @@ local function textLabel(name: string, text: string, color: Color3): TextLabel
 	return label
 end
 
--- Text on the front (-Z) of a block. Returns the gui so that callers can add more labels.
-function Kit.sign(part: BasePart, guiName: string, labelName: string, text: string, color: Color3): SurfaceGui
+-- The one way to write on a sign (rules: docs/STIL.md, Schilder). Writing on the front (-Z) of a thin block and nowhere else,
+-- picture and text as one group in the middle of the free face, the same margin left and right, never cut off.
+-- The light of the place falls on it: at night it is as dark as the board. Returns the gui so that callers can add more.
+export type Writing = {
+	icon: string?, -- picture left of the text
+	size: number?, -- height of the line in studs; smaller if the text would not fit
+	room: number?, -- share of the face that may be written on, 0.88
+}
+function Kit.sign(part: BasePart, guiName: string, labelName: string, text: string, color: Color3, writing: Writing?): SurfaceGui
+	local how: Writing = writing or {}
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = guiName
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = PIXELS_PER_STUD
-	gui.LightInfluence = 0.4
+	gui.LightInfluence, gui.Brightness = 1, 1
+	gui.AlwaysOnTop = false
 	gui.MaxDistance = 200
+
+	local room = how.room or 0.88
+	local wide, high = part.Size.X * room * PIXELS_PER_STUD, part.Size.Y * room * PIXELS_PER_STUD
+	local lines = #string.split(text, "\n")
+	local height = math.min((how.size or 99) * PIXELS_PER_STUD, high / lines, 100) -- 100 is the largest letter Roblox draws
+	local gap, picture = 0.16, if how.icon then 1.05 else 0 -- in lines
+	local params = Instance.new("GetTextBoundsParams")
+	params.Text, params.Font, params.Size, params.Width = text, FONT, 100, 1e4
+	local done, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
+	local long = if done then bounds.X / 100 else 0.6 * #text -- in lines
+	height = math.floor(math.min(height, wide / (long + (if how.icon then picture + gap else 0))))
+
+	local group = Instance.new("Frame")
+	group.Name = "Group"
+	group.BackgroundTransparency = 1
+	group.Size = UDim2.fromScale(1, 1)
+	local list = Instance.new("UIListLayout")
+	list.FillDirection, list.SortOrder = Enum.FillDirection.Horizontal, Enum.SortOrder.LayoutOrder
+	list.HorizontalAlignment, list.VerticalAlignment = Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center
+	list.Padding = UDim.new(0, math.floor(height * gap))
+	list.Parent = group
+	if how.icon then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Picture"
+		image.BackgroundTransparency, image.LayoutOrder = 1, 1
+		image.Size = UDim2.fromOffset(height * picture, height * picture)
+		image.Image = how.icon :: string
+		image.Parent = group
+	end
 	local label = textLabel(labelName, text, color)
-	label.Position = UDim2.fromScale(0.06, 0.1)
-	label.Size = UDim2.fromScale(0.88, 0.8)
-	label.Parent = gui
+	label.TextScaled, label.TextWrapped, label.TextSize, label.LayoutOrder = false, false, height, 2
+	label.Size = UDim2.fromOffset(math.ceil(long * height) + 2, math.ceil(height * lines))
+	label.Parent = group
+	group.Parent = gui
 	gui.Parent = part
 	return gui
 end
@@ -1630,14 +1670,7 @@ function Kit.indexBoard(parent: Instance, at: CFrame): Model
 		if side > 0 then
 			Kit.sign(page, "PageGui", "Grid", "? ? ?\n? ? ?\n? ? ?", INK)
 		else
-			local gui = Kit.sign(page, "PageGui", "Title", "ALIEN BOOK", INK)
-			local title = gui:FindFirstChild("Title") :: TextLabel
-			title.Position = UDim2.fromScale(0.08, 0.08)
-			title.Size = UDim2.fromScale(0.84, 0.28)
-			local progress = textLabel("Progress", "10 to find", INK)
-			progress.Position = UDim2.fromScale(0.08, 0.44)
-			progress.Size = UDim2.fromScale(0.84, 0.28)
-			progress.Parent = gui
+			Kit.sign(page, "PageGui", "Title", "ALIEN\nBOOK", INK)
 			local mark = Kit.part(model, "Bookmark", "Block", Vector3.new(0.9, 2.6, 0.3), cover * CFrame.new(-1.7, -3, -0.84), GOLD)
 			Kit.glowsAtNight(mark, GOLD_NIGHT)
 		end
