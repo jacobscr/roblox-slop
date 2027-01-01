@@ -283,9 +283,13 @@ end
 -- Far scenery -------------------------------------------------------------------
 -- The land stands in a sea of cloud, far slate mountains rise out of it. Nothing there can be reached.
 Site.CLOUD_SEA = -92
-Site.far = { -- model, angle, distance, turn, scale
-	{ "far_range_a", 205, 760, 12, 1.25 }, { "far_range_b", 238, 620, -20, 0.95 }, { "far_range_a", 275, 900, 160, 1.6 }, { "far_range_b", 322, 700, 14, 1.15 },
-	{ "far_range_a", 2, 820, 190, 1.3 }, { "far_range_b", 48, 900, -14, 1.5 }, { "far_range_b", 96, 660, 174, 0.8 }, { "far_range_a", 128, 860, 8, 1.35 }, { "far_range_b", 165, 800, 196, 1.2 },
+Site.far = { -- model, angle, distance, turn, scale. In groups with open sky between them, near ones in front of far ones
+	{ "far_needles", 197, 590, 10, 1.15 }, { "far_range_a", 214, 860, 12, 1.3 },
+	{ "far_mesa", 252, 680, -25, 1.25 }, { "far_range_b", 268, 930, 160, 1.45 },
+	{ "far_arch", 313, 600, 8, 1.3 }, { "far_range_b", 334, 850, 14, 1.35 },
+	{ "far_range_a", 12, 900, 190, 1.35 }, { "far_needles", 27, 640, 150, 1.0 },
+	{ "far_mesa", 68, 760, 165, 1.5 }, { "far_range_a", 86, 940, 8, 1.3 },
+	{ "far_arch", 126, 700, -12, 1.1 }, { "far_range_b", 149, 840, 196, 1.3 },
 } :: { { any } }
 
 -- Banks of cloud at the feet of the mountains and along the rim of the island: model, x, y, z, yaw, scale
@@ -499,6 +503,10 @@ function Site.growth(context: any): { [string]: number }
 	end
 	counts.steps = Growth.steps(site, folder, low)
 	counts.shore = Growth.shore(site, folder)
+	counts.patches = Growth.patch(site, Kit.folder(folder, "Patches"), folder, {
+		{ x = Plan.SPIRAL.x, z = Plan.SPIRAL.z, radius = 74, fungus = true }, { x = 200, z = -185, radius = 46 },
+	})
+	counts.tram += clearTram(context, folder)
 	return counts
 end
 

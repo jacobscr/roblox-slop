@@ -3,7 +3,7 @@
 Stand 31.12.2026. Diese Datei ersetzt die Reihenfolgen in `flight.md` (Abschnitt 5) und `space-data.md` (Kopf und Abschnitt 2). Bei Widerspruch gilt sie.
 Weltbau (`flight.md` 4, `space-data.md` 3) und Testlisten (`flight.md` 6, `space-data.md` 5) gelten weiter.
 
-**Noch nichts davon lief in Roblox Studio.** Geprüft ist ohne Studio: Typprüfung und Tests in Lune (Abschnitt 6).
+**Seit dem 01.01.2027 eingebaut und im Playtest geprüft** (`flight_test.py ORDNER space_c space_d space_e space_r`, alle grün; offen ist nur Schritt 11). Davor geprüft ohne Studio: Typprüfung und Tests in Lune (Abschnitt 6).
 
 ## 1. Kurz
 Alle Änderungen an bestehenden Dateien liegen fertig als Patch bei, von einer Probekopie erzeugt und mit den Tests geprüft:

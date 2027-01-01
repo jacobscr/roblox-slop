@@ -347,3 +347,11 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
 - **Nur auf dem Client:** Gras um die Kamera (`GroundCoverController`), ferne Kleinpflanzen aus (`DistanceController`), Tiere mit Knochen (`Util/Beasts`, `BeastMotion`),
   Roboter (`Util/BotModel`), Fahrzeuge und Splitter (`Util/Stock`, Vorlagen in `StarPals.Assets.Moving`).
 - **Laufwinkel** der Figuren: 50 Grad. Holz bekommt eine eigene Maserung als Textur.
+
+## 15. Tests im Playtest (Stand 01.01.2027)
+- `tools/server_plan.py` (Regeln, Ereignisse, Leben, Spielgeräte, Bahn), `tools/flight_test.py ORDNER flight_f flight_x space_c space_d space_e space_r` (Flug und Weltraum, filmt mit),
+  `tools/walk.py wilds|highland` (Wege), `tools/liveliness.py` (Lebendigkeit, Bildrate), `tools/two_players.py` (zwei Spieler, startet sie selbst über `StudioTestService`).
+- **Handy:** Gerät im Device Simulator einstellen, Grafikstufe 3, dann `flight_test.py ORDNER space_p`. Prüft je Bildschirm: Knöpfe mindestens 40 Pixel, nichts außerhalb, kein Knopf
+  unter einem anderen, Schrift mindestens 9 Pixel, Bildrate. Danach Studio zurückstellen.
+- **Bahn:** Die Strecke in `Config/Traffic` entsteht aus `Plan.TRAM` mit `tools/tram_way.luau`. `pompom_meadow.luau` räumt nach dem Bewuchs Felsen von der Strecke (`clearTram`).
+- **Fangen im Weltraum:** Die Kamera steht neben dem Schiff (`Flight.catching.catchBack`, `catchSide`, `catchFov`), das Tier ist um `grow` größer und hell umrandet.

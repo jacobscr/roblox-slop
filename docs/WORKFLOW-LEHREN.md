@@ -126,3 +126,7 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - Nach Änderungen an `src` zuerst `tools/sync.py`, dann erst Flug- und Spieltest. Vorschau-Modelle ohne ID sind im Playtest graue Kästen.
 - Testausgaben ganz in eine Datei schreiben und dann filtern, `tail` hat schon Ergebnisse abgeschnitten.
 - Wirkt Wasser grau, zuerst Spiegelung und Wellen prüfen, nicht den Grund.
+- **„Kein Fehler“ ist nicht „bestanden“.** Zwei Testteile liefen ohne Rundennamen und prüften gar nichts, der Lauf sah grün aus. Der Starter meldet so etwas jetzt als FAIL. Immer zählen, ob so viele Ergebnisse da sind wie erwartet.
+- **Eine ganze Fahrt testen, nicht nur das Einsteigen.** Die Bahn hielt und nahm Leute mit, warf sie aber an der dritten Station ab: Bewuchs und Gelände standen auf der Strecke.
+- **Zwei Spieler finden andere Fehler.** Beide saßen auf demselben Platz. `tools/two_players.py` startet sie ohne Klick.
+- **Nach dem Gerätetest Studio zurückstellen** (Gerät, Ausrichtung, Grafikstufe vorher aufschreiben).

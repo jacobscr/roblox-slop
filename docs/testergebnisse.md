@@ -69,9 +69,9 @@ Playtest in Studio (Speichertest) am 31.12.2026, ausgeführt mit `python tools/s
 | 8.3 | PASS |  |
 | 8.4 | PASS |  |
 | 8.5 | PASS |  |
-| 8.6 | TEILWEISE | die fünf Attribute werden gesetzt; dass ein zweiter Spieler sie liest, braucht zwei Spieler |
+| 8.6 | PASS | 01.01.2027 mit zwei Spielern (`tools/two_players.py`): der zweite liest alle fünf und sieht den Begleiter laufen |
 | 8.7 | PASS | Ansage nach 1,2 s, bei gewöhnlichen Fängen keine. Nur mit einem Spieler geprüft |
-| 8.8 | NICHT GEPRÜFT | braucht zwei Spieler |
+| 8.8 | PASS (Anzeige) | 01.01.2027 mit zwei Spielern: Freundes-Glück 0,1 daneben, 0 bei 70 Studs, gelesen am Client. Den Wert des Servers nur im Code geprüft |
 | 9.1 | PASS | keine Fehler, keine `[StarPals]`-Warnung; die Net-Zeilen kommen von den absichtlich falschen Aufrufen |
 | 9.2 | PASS | rund 50 s statt 5 Minuten: 7 Fänge, Zahlen stimmen überein |
 | 9.3 | PASS | Testprofile liegen unter eigenem Schlüssel, Helfer entfernt |
@@ -162,3 +162,16 @@ Unter der Regel:
 
 Schwankung: drei Läufe über alle 52 Punkte ergaben 44, 47 und 47; der dritte mit einer Änderung an den Tieren, die nichts brachte und zurückgenommen ist. Zwei weitere Läufe nur über 38 Punkte (ohne die im Fels) ergaben mit derselben Änderung 24 und 29; warum so viel weniger, ist nicht geklärt (Bildrate wurde dabei nicht mitgeschrieben).
 <!-- /liveliness -->
+
+## Offene Tests nachgeholt (01.01.2027, neue Karte)
+
+| Was | Ergebnis | Befehl |
+|---|---|---|
+| Sichtung, Sternschnuppen, Verstecke, Robo-Käufer | alle bestanden | `server_plan.py events:sighting,meteor events:hidden,bots` |
+| Wildtiere (jede 15. Gruppe), Splitter, 5 goldene Kapseln, Aufträge der Bewohner | alle bestanden | `server_plan.py living:wild living:shards,capsules living:residents` |
+| 13 Dampfkatapulte, 5 Luftschächte, 3 Rutschen, 3 Seilrutschen | 24 von 24 | `server_plan.py toys:launch toys:lift,slide,zip` |
+| Bahn, ganze Runde, 7 Halte, 124 s | bestanden nach Korrektur der Strecke | `server_plan.py tram` |
+| Handy: Galaxy A06 nachgestellt (705 x 338), Grafikstufe 3, 20 Bildschirme samt Flug | 20 von 20 nach vier Korrekturen | `flight_test.py ORDNER space_p`, vorher Gerät in Studio einstellen |
+| Zwei Spieler in einem Server | 16 von 16 nach einer Korrektur (gleicher Sitz in der Bahn) | `two_players.py` |
+
+Die 60 Bilder/s am nachgestellten Handy kommen vom PC. Ein echtes Handy ist damit nicht gemessen.
