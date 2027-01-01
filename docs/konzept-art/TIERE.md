@@ -242,3 +242,216 @@ Ein Knöchelgänger aus den Rosenfelsen, mit hohen Schultern, abfallendem Rücke
 - **Bewegung:** *Kopf am tiefen Hals:* Dreht sich allein zu dir, der Körper bleibt stehen. Kein Blinzeln. *Arme: Schulter, Ellbogen, Knöchel:* Passgang, jede Faust wird erst abgelegt, dann belastet. *Fugenglut:* Atmet langsam, bei Scheu erlischt sie bis auf einen Spalt.
 - **Maße (Breite × Höhe × Länge):** 4,8 × 4,0 × 6,1 Studs
 - **Farben:** `#2A242B` Platten · `#54454A` Bruchkanten · `#7A2E22` Heiße Ränder · `#FF5A2E` Fugen, Augen (Signal)
+
+# Starsea
+Alle auf einen Blick: [sammelblatt_starsea.png](sammelblatt_starsea.png)
+
+## Twinkip (`twinkip`), gewöhnlich
+![Twinkip](twinkip.png)
+
+Ein Verwandter der Schlangensterne: kleine gepanzerte Scheibe, daran fünf lange, dünne Arme aus Wirbeln, jeder anders gebogen. Mit den Stachelkämmen an den Armen fischt er Staub aus dem All, an jeder Armspitze sitzt eine Leuchtdrüse. Abends übt er ein Blinkmuster, macht Fehler und fängt von vorn an.
+
+- **Beim Fang:** Zwischen den Laternen blinkt ein Licht zu viel. Dann greift ein dünner Arm um die Strebe.
+- **Bewegung:** *Fünf Arme in je drei Gelenken:* Zwei rudern, drei schleppen nach. Bei Scheu rollen sich alle zu Spiralen ein. *Leuchtspitzen:* Blinken nacheinander, bei Neugier in deinem Tempo. *Scheibe:* Bleibt ruhig, kippt nur langsam dem ausgestreckten Arm nach.
+- **Maße (Breite × Höhe × Länge):** 1,6 × 1,8 × 0,3 Studs
+- **Farben:** `#8F5E3C` Scheibe · `#5C3A2A` Armringe · `#D8BC82` Stacheln, Unterseite · `#FFE08C` Armspitzen (Signal)
+
+## Moofin (`moofin`), gewöhnlich
+![Moofin](moofin.png)
+
+Eine schwere Seekuh des Alls: Tonnenrumpf, zwei Paddel, runde Schwanzfläche und eine hängende Oberlippe voller Borsten. Mit der Lippe weidet sie Staub und Moos von treibenden Brocken, eine Gasblase im Rücken hält sie in der Schwebe. Auf dem Rücken wächst ein kleines Riff aus Flechten. Sie hat es nie eilig und stört sich an nichts.
+
+- **Beim Fang:** Ein Felsen treibt an einer Wurzelinsel entlang und rupft das Gras ab. Dann dreht er sich um und schnuppert.
+- **Bewegung:** *Oberlippe, links und rechts:* Tastet einzeln, schiebt sich bei Neugier nach vorn. *Schwanzfläche:* Ein langsamer Schlag, dann treibt sie und dreht sich um die eigene Achse. *Paddel:* Stützen und steuern. Bei Scheu dreht sie dir den Rücken zu und hält still.
+- **Maße (Breite × Höhe × Länge):** 2,6 × 1,9 × 3,7 Studs
+- **Farben:** `#8C7074` Haut · `#CDBBAE` Bauch, Lippe · `#5D4A50` Falten · `#57A08E` Rückenflechten (Signal)
+
+## Crumbit (`crumbit`), gewöhnlich
+![Crumbit](crumbit.png)
+
+Ein weiches Krebstier, das sich in einen kleinen Asteroiden gebohrt hat. Außen ist echter Stein, innen die Wärme seines Stoffwechsels. Aus der Kerbe an der Unterseite greifen vier gebogene Klammerbeine, aus einem Krater schauen zwei Augen. Es treibt mit kleinen Gasstößen umher und sucht etwas Warmes zum Festhalten, am liebsten ein Schiff.
+
+- **Beim Fang:** Ein Brocken unter vielen. Dann glimmen seine Risse auf, und aus dem Krater schauen zwei Augen.
+- **Bewegung:** *Vier Klammerbeine:* Greifen paarweise zu. Bei Scheu klappen sie ganz in die Kerbe. *Glut in den Rissen:* Atmet langsam, bei Warnung ein Blitz, bei Scheu aus. *Augen und Tasthaare:* Schieben sich aus dem Krater, die Haare tasten einzeln.
+- **Maße (Breite × Höhe × Länge):** 2,5 × 1,8 × 1,9 Studs
+- **Farben:** `#77604F` Stein · `#3B302B` Krater, Beine · `#A58A72` Bruchkanten · `#E27F38` Glut in den Rissen (Signal)
+
+## Zippet (`zippet`), gewöhnlich
+![Zippet](zippet.png)
+
+Ein kleiner Kalmar mit hartem, spitzem Mantel, zwei gepfeilten Flossen und einer Rückstoßdüse unter dem Kopf. Acht kurze Arme liegen als Bündel an, zwei lange Fangarme schleppen als Schweif hinterher, die Streifen auf der Haut wechseln schnell. Er steht zitternd still und ist dann weg. Er fliegt vor, wartet ungeduldig und kommt zurück, um dich zu holen.
+
+- **Beim Fang:** Zwischen den Eisbrocken zittert ein roter Pfeil. Die Düse blitzt, und er steht genau vor dir.
+- **Bewegung:** *Zwei Flossen:* Liegen im Flug an, spreizen sich zum Bremsen wie Klappen. *Düse unter dem Kopf:* Pumpt auf, blitzt und stößt ihn weg. Zurück bleibt eine Staubwolke. *Zwei Fangarme:* Schleppen als lange Welle nach, holen ihn beim Halt ein.
+- **Maße (Breite × Höhe × Länge):** 1,7 × 0,6 × 3,4 Studs
+- **Farben:** `#A5442F` Mantel · `#E1C29C` Unterseite · `#4D211D` Flossen, Streifen · `#9FE3F2` Düse (Signal)
+
+## Glimsy (`glimsy`), gewöhnlich
+![Glimsy](glimsy.png)
+
+Ein Perlboot: Die Schale ist in einer Ebene aufgerollt und endet in einer großen, offenen Kammer, die innen tiefschwarz ist. An der Kammerwand sitzen kleine Leuchtpunkte auf kurzem Abstand, darunter hockt der Kopf mit einem Bündel kurzer Arme und einer ledrigen Kappe. Es schaukelt rückwärts durch den Staub und dreht sich manchmal so, dass man in seine Kammer sehen kann.
+
+- **Beim Fang:** Im violetten Staub steht ein dunkles Loch mit ein paar Lichtern darin. Dann hebt sich darüber eine Kappe.
+- **Bewegung:** *Kappe am oberen Rand:* Hebt sich bei Neugier wie ein Visier. Bei Scheu schließt sie die Mündung ganz. *Armbündel in drei Gruppen:* Tasten einzeln vor, ziehen sich beim Gasstoß zusammen. *Punkte in der Kammer:* Gehen nacheinander an, bei Scheu alle aus.
+- **Maße (Breite × Höhe × Länge):** 1,8 × 1,8 × 1,9 Studs
+- **Farben:** `#877F9E` Schale · `#473C5E` Bänder, Kappe · `#14112E` Kammer innen · `#C3AEB9` Arme, Kopf · `#86EBC4` Kammerpunkte (Signal)
+
+## Snoozle (`snoozle`), gewöhnlich
+![Snoozle](snoozle.png)
+
+Ein riesiges Bärtierchen: eine gekrümmte Walze aus fünf ledrigen Wülsten, die sich wie Dachziegel überlappen. Acht Stummelbeine mit je vier Krallen stehen seitlich ab, vorn sitzt eine runde Mundröhre mit einem rötlichen Ring. Es treibt schlafend durchs All, strampelt im Traum, geht drei Schritte ins Leere und schläft weiter.
+
+- **Beim Fang:** Am Kraterrand liegt eine faltige Tonne. Dann schiebt sich vorn eine Röhre heraus, und zwei Beine strampeln ins Leere.
+- **Bewegung:** *Acht Stummelbeine:* Strampeln paarweise versetzt. Bei Scheu zieht es alle ein und wird zur Tonne. *Mundröhre mit Ring:* Schiebt sich bei Neugier vor, der Ring öffnet sich. *Fünf Wülste:* Schieben sich beim Krümmen ineinander, die Falten werden tiefer.
+- **Maße (Breite × Höhe × Länge):** 2,1 × 1,9 × 2,9 Studs
+- **Farben:** `#B3AC97` Lederhaut · `#787159` Falten, Krallen · `#D6D0BC` Bauch · `#CF8763` Mundring (Signal)
+
+## Floofel (`floofel`), ungewöhnlich
+![Floofel](floofel.png)
+
+Das Tier ist nur die kleine Samenkapsel. Das große, gebogene Blattsegel darüber ist sein einziger Besitz. Es hält das Segel mit zwei dünnen Fangfäden an der dicken Mittelader, an der Kapsel sitzen vier Greifhaken und zwei kurze Stielaugen. Es lässt das Segel los, fällt ein Stück, wirft die Fäden aus und fängt es wieder. Ist der Rand zu zerschlissen, sucht es sich ein neues.
+
+- **Beim Fang:** Über dem Staub steht ein einzelnes Blatt im Wind. Darunter hängt an zwei Fäden etwas Kleines und schaut herüber.
+- **Bewegung:** *Zwei Fangfäden:* Drehpunkt an der Kapsel. Lassen los, werfen aus, wickeln sich um die Mittelader. *Blattsegel:* Kippt und bläht sich im Sonnenwind. Bei Scheu wickelt sich das Tier darin ein. *Stielaugen und Haken:* Die Augen drehen einzeln, die Haken spreizen sich vor dem Fangen.
+- **Maße (Breite × Höhe × Länge):** 1,9 × 2,1 × 1,7 Studs
+- **Farben:** `#8E9F48` Segel · `#586540` Segeladern · `#6D5A41` Kapsel · `#D2C79A` Unterseite, Haken · `#BC5488` Fäden (Signal)
+
+## Orbitoo (`orbitoo`), ungewöhnlich
+![Orbitoo](orbitoo.png)
+
+Zwei Tiere, die ihr Leben lang verbunden bleiben: eine große kupferne Hälfte, die frisst, und eine kleine petrolfarbene, die steuert. Jede Hälfte hat einen Kranz aus vier Flossenlappen und ein einziges Ringauge. Die flachen Innenseiten passen wie Zapfen und Mulde zusammen. Sie kreisen an einem dünnen, warmen Band umeinander und sind sich nicht immer einig, wohin es geht.
+
+- **Beim Fang:** Hinter der Strebe kreist etwas Kupfernes vorbei, gleich danach etwas Kleines in Petrol. Dazwischen glimmt ein dünnes Band.
+- **Bewegung:** *Zwei Hälften am Band:* Kreisen um die Bandmitte. Bei Scheu klappen sie zu einer Linse zusammen. *Band:* Spannt und lockert sich beim Kreisen, glimmt heller, wenn beide dich ansehen. *Acht Flossenlappen:* Die kleine Hälfte rudert und lenkt, die große hält nur die Lage.
+- **Maße (Breite × Höhe × Länge):** 2,6 × 2,1 × 1,3 Studs
+- **Farben:** `#B4693A` Große Hälfte · `#2C6F73` Kleine Hälfte · `#E3C49B` Bauch, Innenseiten · `#E3EE7C` Band (Signal)
+
+## Cometot (`cometot`), ungewöhnlich
+![Cometot](cometot.png)
+
+Eine Larve mit festem, heißem Kopf und vier Hautschleiern, die dreimal so lang sind wie der Körper. Durch die dünne Kehlhaut scheint der Kern, zwei Knospen an den Seiten zeigen, wo später Flossen wachsen. Die Schleier sind löchrig und ausgefranst und verlieren ständig Staub. In jeder Kurve überholen sie den Kopf und ziehen ihn herum.
+
+- **Beim Fang:** Hinter dem Eis glimmt ein kleines Licht. Erst kommt der runde Kopf hervor, viel später der Rest der Schleier.
+- **Bewegung:** *Vier Schleier, je drei Gelenke:* Laufen dem Kopf nach, jeder schwingt in eigenem Takt. *Kern in der Kehle:* Glimmt ruhig, wird bei Neugier heller. *Zwei Flossenknospen:* Rudern eifrig und bewirken fast nichts.
+- **Maße (Breite × Höhe × Länge):** 2,6 × 2,9 × 5,4 Studs
+- **Farben:** `#7E3539` Kopf · `#C9683A` Schleier vorn · `#E6C07F` Schleier hinten · `#FFF0C4` Kern in der Kehle
+
+## Noodlune (`noodlune`), ungewöhnlich
+![Noodlune](noodlune.png)
+
+Ein Riemenfisch: ein sehr langes, flaches Band, das in weiten Schlaufen durch den Raum zieht. Über den ganzen Rücken läuft eine gewellte Flosse, auf dem Kopf stehen fünf lange Flossenstrahlen als Kamm, darunter hängen zwei Tastfäden. Die Welle läuft von vorn nach hinten durch. Der Kopf begrüßt dich, und das Schwanzende kommt eine halbe Minute später an.
+
+- **Beim Fang:** Aus dem Staub schiebt sich ein Kopf mit rotem Kamm. Der Rest des Bandes steckt noch in der Wolke.
+- **Bewegung:** *Band aus acht Gliedern:* Eine Welle läuft von vorn nach hinten, bei Scheu rollt es sich zur flachen Scheibe. *Kamm aus fünf Strahlen:* Liegt im Zug an, stellt sich bei Neugier einzeln auf. *Zwei Tastfäden:* Tasten vor dem Kopf, schleppen sonst nach.
+- **Maße (Breite × Höhe × Länge):** 2,9 × 4,2 × 9,0 Studs
+- **Farben:** `#2B7065` Körper · `#C7D2B2` Unterseite, Auge · `#1A443F` Querbänder · `#C0526A` Flosse und Kamm
+
+## Nebbit (`nebbit`), selten
+![Nebbit](nebbit.png)
+
+Ein Springkrebs in einem Panzer aus sieben Ringen, die sich ineinander schieben, gekrümmt wie eine gespannte Feder. Zwei steife, geäderte Antennenblätter stehen wie Segel hoch und steuern, feine Beinkämme kämmen Staub aus, die Augen sitzen auf kurzen Stielen. Es spannt sich, schnellt rückwärts durch eine Wolke und schaut dann durch das runde Loch, das es hinterlassen hat.
+
+- **Merkmal:** Der Schwanzfächer aus fünf Blättern leuchtet rosa wie ein erleuchtetes Fenster. Er liegt nach vorn eingerollt unter der Brust, man sieht ihn auch von vorn.
+- **Beim Fang:** In der Wolke ist ein rundes Loch. Zwei Blätter schieben sich hoch, dahinter leuchtet es rosa.
+- **Bewegung:** *Sieben Panzerringe:* Krümmen sich zum Sprung und strecken sich mit einem Schlag. *Zwei Antennenblätter:* Stehen bei Neugier hoch, legen sich bei Scheu flach nach hinten. *Schwanzfächer:* Spreizt sich vor dem Sprung und wird heller.
+- **Maße (Breite × Höhe × Länge):** 1,6 × 2,3 × 2,9 Studs
+- **Farben:** `#9E4F58` Panzer · `#DDB9A0` Ringkanten, Beine · `#57303E` Rücken, Adern · `#E58BB0` Schwanzfächer
+
+## Flarepup (`flarepup`), selten
+![Flarepup](flarepup.png)
+
+Ein Jäger zwischen Seelöwe und Otter, mit langem Hals, spitzer Schnauze und vier kräftigen Paddeln. Vom Scheitel bis zum Rücken stehen Hautzungen mit dunkler Wurzel, unter ihnen tritt heißes Gas aus und schiebt. Es jagt Kometen in engen Bögen, bremst mit allen vier Paddeln und trägt in weichen Lippen einen Eisbrocken heran, den es erst beim dritten Mal hergibt.
+
+- **Merkmal:** Die Mähne brennt: sechs glühende Hautzungen vom Scheitel bis zum Rücken, die man schon von weitem flackern sieht.
+- **Beim Fang:** Zwischen den Eisbrocken flackert es rot. Ein spitzer Kopf taucht auf und legt dir ein Stück Eis hin.
+- **Bewegung:** *Mähne aus sechs Zungen:* Flackert von vorn nach hinten, bei Neugier schneller, bei Scheu erlischt sie. *Vier Paddel:* Vorn rudern sie, hinten steuern sie. Zum Bremsen stellen sich alle vier quer. *Langer Hals, Unterkiefer:* Der Kopf legt sich schief, die Lippen halten das Eis, ohne es zu zerdrücken.
+- **Maße (Breite × Höhe × Länge):** 2,5 × 3,0 × 5,0 Studs
+- **Farben:** `#433532` Fell · `#A9805F` Brust, Paddelkanten · `#231B1C` Schnauze · `#BFE4F2` Kometeneis · `#FF5E3A` Mähne (Signal)
+
+## Shelluna (`shelluna`), selten
+![Shelluna](shelluna.png)
+
+Eine Meeresschildkröte des Alls mit einem halbkugeligen Panzer, auf dem sich über Jahrhunderte Mondstaub und Einschläge gesammelt haben. Die Vorderflossen sind lang wie Flügel, der kleine Kopf mit Schnabel hängt an einem faltigen Hals tief vor dem Panzer. Sie macht einen Flossenschlag und gleitet dann lange, weicht jedem aus und nickt, bevor sie weiterschwimmt.
+
+- **Merkmal:** Ihr Panzer ist ein kleiner Mond: echte Krater mit hellen Auswurfstrahlen, und nur auf den Kraterböden glimmt Moos.
+- **Beim Fang:** Am Kraterrand liegt ein runder Hügel mehr als gestern. Dann schiebt sich unten ein Kopf heraus, und der Hügel hebt eine Flosse.
+- **Bewegung:** *Vorderflossen, innen und außen:* Ein langer Schlag wie ein Flügel, dann lange gleiten. Bei Scheu unter den Panzer gelegt. *Kopf am faltigen Hals:* Neigt sich zur Seite, um dich mit einem Auge anzusehen. Nickt vor dem Weiterschwimmen. *Hinterflossen:* Steuern wie Ruder, stehen beim Gleiten still.
+- **Maße (Breite × Höhe × Länge):** 6,0 × 2,0 × 4,3 Studs
+- **Farben:** `#9FA3A6` Panzer · `#6E7277` Krater, Bauch · `#3F5C54` Haut · `#D3D6D2` Auswurf, Ränder · `#7CCFB0` Kratermoos (Signal)
+
+## Wispern (`wispern`), selten
+![Wispern](wispern.png)
+
+Eine Verwandte der Seefedern, die aufrecht und vorgebeugt durch das Dunkel schwebt, unten ein eingerolltes Greifende. An beiden Seiten des Schafts sitzen zehn geschwungene Rippenkämme mit kleinen Filterarmen, die sich langsam wellen. Es hält seine Laterne immer dorthin, wo es dunkel ist, und wartet, wenn jemand langsamer ist.
+
+- **Merkmal:** Vor sich trägt es an einem gebogenen Stiel eine Laterne: ein Licht in einer Kokonhaut mit Schlitzen, das Streifen auf die eigenen Rippen wirft.
+- **Beim Fang:** Im Schwarzen hängt ein warmes Licht, wo keines sein kann. Es kommt näher, und dahinter wellen sich blasse Kämme.
+- **Bewegung:** *Laternenstiel:* Schwenkt die Laterne ins Dunkle, neben dich und nie vor deine Augen. *Zehn Rippenkämme:* Wellen sich von unten nach oben. Bei Scheu legen sie sich um die Laterne, das Licht wird klein. *Schaft und Greifende:* Der Schaft wiegt sich, das Greifende rollt sich ein und hält sich zum Ruhen fest.
+- **Maße (Breite × Höhe × Länge):** 1,8 × 3,0 × 1,8 Studs
+- **Farben:** `#2E4A62` Schaft, Stiel · `#5B89A0` Rippen · `#B5CBD2` Spitzen, Haut · `#FFC369` Laterne (Signal)
+
+## Mooncalf (`mooncalf`), episch
+![Mooncalf](mooncalf.png)
+
+Das Kalb eines Bartenwals, der zwischen den Monden zieht: schon so lang wie ein Schiff, mit Brustflossen, in die es erst hineinwachsen muss. Die Kehle liegt in tiefen Furchen, auf der Haut stehen dunkle Flecken wie Mondmeere, über den Rücken läuft eine Reihe flacher Buckel. Es schwimmt in Wellen, rollt sich auf die Seite und streckt eine Flosse hoch, und es antwortet auf Töne mit einem tieferen Ton.
+
+- **Merkmal:** Auf der Stirn trägt es ein Sternbild aus Leuchtpunkten, mit dem es im Dunkeln die Mutter findet.
+- **Beim Fang:** Der Staub wölbt sich, als ginge darunter ein Mond auf. Dann steigt eine Stirn voller Lichter heraus, und eine riesige Flosse hebt sich.
+- **Bewegung:** *Brustflossen:* Viel zu groß, rudern langsam. Beim Rollen steht eine senkrecht nach oben. *Schwanzstiel und Fluke:* Schlagen auf und ab, der ganze Körper schwimmt in einer Welle. *Kehle und Unterkiefer:* Die Furchen dehnen sich beim Tönen, die Stirnpunkte glimmen dann heller.
+- **Maße (Breite × Höhe × Länge):** 9,0 × 4,3 × 11,0 Studs
+- **Farben:** `#5A6076` Rücken · `#CEC7BC` Kehle, Bauch · `#3E4358` Flecken · `#E6EEF0` Eispocken · `#E0A074` Stirnpunkte (Signal)
+
+## Saturnip (`saturnip`), episch
+![Saturnip](saturnip.png)
+
+Ein rübenförmiger Schweber, der sich langsam dreht und sich nach unten zu einem Bündel Wurzelfäden verjüngt. Seine Haut liegt in Querbändern aus groben Schuppen, und was er davon abstößt, hält er mit Magnetfeldern als Ring um sich fest. Die zwei Kegelaugen über dem Ring drehen sich einzeln, eines schaut zu dir und eines prüft, ob der Ring noch sitzt.
+
+- **Merkmal:** Er trägt einen schiefen, breiten Ring aus eigenen Schuppen und Staub. Der Ring hat eine Lücke und wird von innen von einem Glutband beleuchtet.
+- **Beim Fang:** Zwischen den Brocken dreht sich eine helle Scheibe, die zu ordentlich ist für Geröll. Dann schaut über ihr ein Kegelauge hervor, und das zweite sucht dich noch.
+- **Bewegung:** *Ring auf eigener, gekippter Achse:* Dreht schneller als der Körper und gegenläufig, schwappt beim Anhalten nach. Bei Scheu eng am Körper. *Zwei Kegelaugen:* Drehen sich einzeln. Bei Neugier kippt er den Ring wie einen Hut. *Fünf Wurzelfäden:* Hängen nach und verdrehen sich mit der Drehung des Körpers.
+- **Maße (Breite × Höhe × Länge):** 5,5 × 4,5 × 5,3 Studs
+- **Farben:** `#B9833B` Körper · `#7D5129` Querbänder · `#DCC69A` Ringschuppen · `#9A5380` Wurzelfäden · `#F08CC8` Bandglut (Signal)
+
+## Veiloo (`veiloo`), episch
+![Veiloo](veiloo.png)
+
+Ein Lichtvorhang aus fünf gefalteten Bahnen, dünn wie Papier, der an einem dunklen Rückenstab im Polarlicht hängt. Fast alles an ihm ist Haut, der Stab trägt Nerven und sieben Sinnespunkte, ein Vorn und Hinten kennt es nicht. Es lebt vom Licht und spricht in Formen: Es faltet sich zu einem Bild, hält es zwei Atemzüge und lässt es wieder fallen.
+
+- **Merkmal:** Es faltet sich in den Umriss deiner Rakete: Spitze, Rumpf und Flossen, ganz aus Falten.
+- **Beim Fang:** Zwischen den Lichtbahnen hängt eine, die sich anders faltet. Ihr Saum leuchtet magenta.
+- **Bewegung:** *Fünf Bahnen, je zwei Gelenke:* Hängen und wellen sich wie Stoff im Wasser, der Saum kommt später nach. *Rückenstab:* Hängt in Ruhe als flacher Bogen, beim Falten biegt er sich spitz zusammen. *Falten:* Legen sich eng oder weit, so entsteht die neue Form. Bei Scheu wird alles ein schmaler Streifen.
+- **Maße (Breite × Höhe × Länge):** 7,0 × 4,7 × 1,4 Studs
+- **Farben:** `#1C4039` Rückenstab · `#3CB982` Bahnen, Lichtseite · `#2C7F78` Faltenschatten · `#BE52AC` Saum, Punkte (Signal)
+
+## Novabun (`novabun`), legendär
+![Novabun](novabun.png)
+
+Ein Weltenspringer zwischen Känguru und Antilope, mit riesigen Hinterläufen und feinem, kurzem Kupferfell. Seine Ohren sind zwei harte Sonnensegel, geformt wie Sensenblätter und länger als der ganze Körper, mit Grat und Kerben wie alte Klingen. Es duckt sich, spannt die Segel und macht einen einzigen, sehr weiten Sprung, dann schaut es zurück, ob du noch da bist.
+
+- **Merkmal:** Zwei Sensenblätter aus Licht, länger als der Körper, und durch die Brust laufen Risse, unter denen es glüht.
+- **Beim Fang:** Zwei helle Sensen stehen über den Brocken, darunter glimmen Risse. Es hat dich längst gesehen.
+- **Bewegung:** *Hinterläufe: Hüfte, Knie, Ferse, Zehen:* Stauchen tief, strecken sich ganz durch, im Flug hängen sie lang nach hinten. *Zwei Sensensegel:* Richten sich beim Aufstehen auf, legen sich im Sprung über den Rücken und kommen einen Moment später an. *Schwanz:* Stützt im Stand wie ein drittes Bein, steuert im Flug, die Quaste schwingt nach.
+- **Maße (Breite × Höhe × Länge):** 7,9 × 8,8 × 7,5 Studs
+- **Farben:** `#6E352C` Fell · `#D98E53` Bauch, Läufe · `#3E1F20` Segelkanten, Hufe · `#E2A63C` Auge · `#FFD0B0` Brustrisse, Segel (Signal)
+
+## Eclipsoo (`eclipsoo`), legendär
+![Eclipsoo](eclipsoo.png)
+
+Ein riesiger schwarzer Rochen, der mit gewölbten Flügeln durch das All gleitet und dabei kaum schlägt. Sein Rücken schluckt das Licht, am Rand sitzen Zellen, die Sonnenlicht wieder abgeben, und am Ende des Peitschenschwanzes hängt eine kleine Laterne. Er schiebt sich vor die Sonne, bis es dunkel wird, kippt dann zur Seite und gibt das Licht zurück.
+
+- **Merkmal:** Der ganze Rand des schwarzen Körpers brennt als Korona, wie die Sonne hinter dem Mond.
+- **Beim Fang:** Hinter dem Kometeneis wird es dunkel. Dann steht ein brennender Bogen über der Kante, und zwei Bernsteinaugen sehen herab.
+- **Bewegung:** *Flügel: innen und außen:* Langsame Welle von vorn nach hinten, die Spitzen kommen später nach. Bei Scheu klappen sie zur Scheibe. *Zwei Kopflappen:* In Ruhe eingerollt, bei Neugier rollen sie sich nach vorn aus. *Peitschenschwanz mit Laterne:* Steht im Bogen über dem Rücken und schwingt langsam nach, die Laterne pendelt.
+- **Maße (Breite × Höhe × Länge):** 13,0 × 8,5 × 11,3 Studs
+- **Farben:** `#1E1A1C` Rücken · `#4C3A63` Rückenzeichnung · `#C9B394` Unterseite · `#FFAE4A` Randkorona (Signal)
+
+## Vastara (`vastara`), mythisch
+![Vastara](vastara.png)
+
+Eine hohe, nach vorn gebeugte Säule in einem Mantel aus sechs Schwingen, älter als die Sterne ringsum. Es hat kein Gesicht, nur eine glatte Kopfplatte mit sechs schmalen Lichtspalten, und im hohlen Mantel steht ein kleiner weißer Stern. Es kommt nicht näher, es ist beim nächsten Hinsehen näher, und solange es da ist, werden die Sterne schwächer.
+
+- **Merkmal:** Verneigt es sich, öffnet sich der Mantel wie ein Altar: innen ist es hohl, und dort steht ein kleiner weißer Stern.
+- **Beim Fang:** Die Sterne ringsum werden schwächer. Im Dunkel steht ein Strich aus Licht, darüber ein gebrochener Bogen.
+- **Bewegung:** *Zwei Torschwingen vorn:* Öffnen sich beim Verneigen langsam zur Seite, bei Scheu schließen sie bis auf einen Lichtstrich. *Säule und Kopfplatte:* Beugen sich als Ganzes, die sechs Spalten gehen nacheinander auf, nie gleichzeitig. *Lichtbogen aus fünf Stücken:* Schwebt über dem Kopf, die Stücke treiben langsam und berühren sich nie.
+- **Maße (Breite × Höhe × Länge):** 5,3 × 11,0 × 4,6 Studs
+- **Farben:** `#1F1738` Mantel außen · `#4A3A78` Mantelkanten · `#C9A8F0` Mantel innen · `#FFE2AA` Stern, Bogen (Signal)
