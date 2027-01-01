@@ -1,0 +1,430 @@
+"""Hero piece Glubbin (rare), after docs/konzept-art/glubbin.png. Shapes and places from tools/concept/species/glubbin.py, see hero_drawn.py for the words.
+
+A long flat gill newt: broad head with a wide mouth that it forgets to close, six gill branches like antlers of red fern with points of light,
+a fin that grows out of the back and runs around the tail, short legs with long fingers.
+Two meshes: glubbin_skin (texture) and glubbin_glow_skin (Neon).
+
+Departs from the drawing on purpose, for the black outline:
+  gills    faces of the fern turned 30 degrees outward, so that they are broad from the side too (drawing: sticks); fewer, broader leaflets
+  tail     carried a little higher, lower fin half as high: nothing hangs between the legs from the front; in rest the tail lies in a curve
+  legs     a little thicker
+  eyes     a quarter larger, on clearer bumps, so that they stand out of the flat head
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.append(str(Path(__file__).parent))
+import hero as h
+import hero_drawn as d
+import kit as k
+import meadow_animals_a as m
+from hero_drawn import V, back, both, hexa, ink, lay, step, unit, world
+
+A = np.array
+ID, HEIGHT = "glubbin", 2.0
+BACK, BELLY, MARBLE, GILL = (hexa(c) for c in ("267677", "DCD2B4", "16484E", "D6583C"))  # back and marbling a touch lighter than on the sheet: the light of the game
+MOUTH, INK = hexa("B0493C"), hexa("10282C")
+LIGHT = hexa("F58F55")  # Neon brightens: one step darker and more orange than the FFB48A of the sheet
+SPINE = A([(0, 0.46, 0.95), (0, 0.52, 0.45), (0, 0.55, -0.10), (0, 0.53, -0.62), (0, 0.50, -1.10), (0, 0.49, -1.55), (0, 0.51, -1.95), (0, 0.56, -2.35)], float)
+RAD = A([0.30, 0.335, 0.35, 0.30, 0.215, 0.145, 0.085, 0.030])
+CEN, RR = ink.spline(SPINE, 61), ink.spline(RAD, 61)[:, 0]
+H = V(0, 0.57, 1.16)  # middle of the head
+EYE, R, LOOK = H + V(0.405, 0.165, 0.265), 0.100, unit(V(0.80, 0.30, 0.62))
+JAW = H + V(0, -0.055, -0.14)
+GILLS = {  # angle, length, place on the head, how far back, where it points when curious and when shy (left side)
+    "top": (62, 1.52, 0.07, -0.06, 0.34, V(0.62, 0.95, 0.42), V(0.42, 0.34, -1)),
+    "mid": (28, 1.20, 0.005, -0.13, 0.52, V(1.0, 0.42, 0.52), V(0.52, 0.10, -1)),
+    "low": (-3, 0.82, -0.06, -0.17, 0.55, V(1.0, -0.06, 0.55), V(0.50, -0.14, -1)),
+}
+LEGS = {  # hip, knee, ankle
+    "f": (V(0.29, 0.43, 0.32), V(0.62, 0.47, 0.24), V(0.76, 0.085, 0.40)),
+    "h": (V(0.26, 0.43, -0.62), V(0.57, 0.47, -0.74), V(0.69, 0.085, -0.56)),
+}
+NAMES = {"f": ("arm", "forearm", "hand", "chest"), "h": ("leg", "shank", "foot", "hips")}
+CHEST, HIPS = V(0, 0.53, 0.20), V(0, 0.52, -0.42)
+TAIL = (-0.92, -1.32, -1.70, -2.04)  # z of the four joints
+
+
+def gill_line(name):
+    ang, long, y, z, far, *_ = GILLS[name]
+    t = math.radians(ang)
+    way = V(math.cos(t), math.sin(t), -far * 0.854)
+    p = H + V(0.33, y, z)
+    return [p, p + way * long * 0.42, p + way * long * 0.80 + V(-0.10, 0.05, 0.02), p + way * long * 0.98 + V(-0.24 * math.sin(t) + 0.05, 0.05 - 0.12 * (name == "low"), 0.12)]
+
+
+w3 = lambda p: tuple(float(x) for x in world(A(p, float)))
+limb = lambda a, b, r0, r1: (w3(a), w3(b), r0, r1)
+mid_y = lambda z: float(np.interp(-z, -CEN[:, 2], CEN[:, 1]))
+at_z = lambda z: V(0, mid_y(z), z)
+BONES = [
+    ("body", None, at_z(-0.12), "root: middle of the trunk"),
+    ("chest", "body", CHEST, "front half of the trunk, sideways wave"),
+    ("head", "chest", V(0, 0.58, 0.80), "listens: tilts and turns"),
+    ("jaw", "head", JAW, "lower jaw, negative rx opens"),
+    ("lid_l", "head", EYE, "blinks"), ("lid_r", "head", EYE * (-1, 1, 1), "blinks"),
+    ("hips", "body", HIPS, "rear half of the trunk, sideways wave"),
+]
+for i, z in enumerate(TAIL):
+    BONES.append((f"tail_{i + 1}", f"tail_{i}" if i else "hips", at_z(z), ("tail root with fin", "tail with the highest fin", "rear part of the tail", "tip of the tail")[i]))
+for side, sg in (("l", 1), ("r", -1)):
+    f = A((sg, 1, 1))
+    for name in GILLS:
+        BONES.append((f"gill_{name}_{side}", "head", gill_line(name)[0] * f, "gill branch: fans forward when curious, lies along the neck when shy"))
+    for which, (hip, knee, ankle) in LEGS.items():
+        a, b, c, trunk = NAMES[which]
+        BONES += [(f"{a}_{side}", trunk, hip * f, "shoulder" if which == "f" else "hip"), (f"{b}_{side}", f"{a}_{side}", knee * f, "elbow" if which == "f" else "knee"),
+                  (f"{c}_{side}", f"{b}_{side}", ankle * f, "foot with four fingers")]
+
+
+# Forms -------------------------------------------------------------------------------------------------------------------------
+
+
+def trunk():
+    b = ink.Blob(0.14)
+    b.chain(list(CEN[::3]), list(RR[::3] * 0.96), k=0.06)
+    b.ell(H + V(0, 0.00, 0.02), (0.57, 0.215, 0.45))
+    b.ell(H + V(0, -0.01, 0.34), (0.47, 0.15, 0.26), k=0.12)
+    b.ell(H + V(0.34, -0.06, -0.02), (0.18, 0.16, 0.28), k=0.10, both=True)  # cheeks
+    b.ell(EYE - LOOK * R * 0.45, (R * 1.28,) * 3, k=0.05, both=True)  # bumps of the eyes
+    for hip, *_ in LEGS.values():
+        b.ell(hip + V(-0.02, 0.0, 0), (0.15, 0.16, 0.19), k=0.10, both=True)
+    for name in GILLS:  # fleshy roots of the gills
+        line = gill_line(name)
+        b.cone(line[0] - (line[1] - line[0]) * 0.1, 0.115, ink.lerp(line[0], line[1], 0.20), 0.085, k=0.05, both=True)
+    return b
+
+
+def leg_form():
+    b = ink.Blob(0.05)
+    for hip, knee, ankle in LEGS.values():
+        b.cone(hip, 0.145, knee, 0.105, both=True)
+        b.cone(knee, 0.102, ankle, 0.072, k=0.03, both=True)
+        b.ell(ink.lerp(knee, ankle, 0.30) + V(0.01, 0, 0), (0.108, 0.13, 0.108), k=0.05, both=True)
+        b.ell(ankle + V(0.01, -0.030, 0.05), (0.105, 0.052, 0.110), k=0.04, both=True)  # palm
+    return b
+
+
+TRUNK, LIMBS = trunk(), leg_form()
+most = lambda a, b, k_: np.maximum(a, b) + np.maximum(k_ - np.abs(a - b), 0) ** 2 / (4 * k_)
+least = lambda a, b, k_: -most(-a, -b, k_)
+
+
+def lips(q):
+    """Height of the line of the mouth: level in front, a little up at the corners."""
+    return JAW[1] + 0.012 - 0.030 * step(q[:, 2], 1.15, 1.45) + 0.008 * np.cos(q[:, 0] * 7)
+
+
+def jaw_zone(q, over, behind):
+    """Negative in the room of the lower jaw."""
+    return most(q[:, 1] - lips(q) - over, behind - q[:, 2], 0.05)
+
+
+def head_field(q):
+    return most(least(TRUNK.d(q), LIMBS.d(q), 0.06), -jaw_zone(q, 0.0, JAW[2] + 0.03), 0.022)
+
+
+def jaw_field(q):
+    hollow = 0.035 * np.clip(1 - (q[:, 0] / 0.42) ** 2, 0, 1) * step(q[:, 2], 1.1, 1.25)
+    return most(TRUNK.d(q) + 0.008, jaw_zone(q, -0.020 - hollow, JAW[2] - 0.07), 0.026)
+
+
+def chain(v):
+    """Weights along the spine."""
+    z, soft = v[:, 2], 0.11
+    cuts = [0.62, 0.02, -0.28, *TAIL]  # head | chest | body | hips | tail_1 ..
+    names = ["head", "chest", "body", "hips", "tail_1", "tail_2", "tail_3", "tail_4"]
+    past = [np.ones(len(z))] + [step(-z, -(c + soft), -(c - soft)) for c in cuts] + [np.zeros(len(z))]
+    return {n: past[i] - past[i + 1] for i, n in enumerate(names)}
+
+
+def weigh(v):
+    """Trunk along the spine; legs to their bones."""
+    w = chain(v)
+    x = np.abs(v[:, 0])
+    flat = np.stack([x, v[:, 1], v[:, 2]], axis=1)
+    for which, (hip, knee, ankle) in LEGS.items():
+        near = (np.abs(v[:, 2] - hip[2]) < 0.46) & (LIMBS.d(v) < TRUNK.d(v) + 0.10)
+        leave = near * step(x, hip[0] + 0.00, hip[0] + 0.15)
+        along = lambda a, b, r: step((flat - a) @ unit(b - a) / np.linalg.norm(b - a), 1 - r, 1 + r)
+        low, foot = along(hip, knee, 0.22), along(knee, ankle, 0.16)
+        low = np.maximum(low, step(knee[1] - v[:, 1], 0.08, 0.16))
+        for side, sg in (("l", 1), ("r", -1)):
+            here = leave * (v[:, 0] * sg > 0)
+            for n, part in zip(NAMES[which], ((1 - low), low * (1 - foot), low * foot)):
+                w[f"{n}_{side}"] = here * part
+        for n in ("head", "chest", "body", "hips", "tail_1", "tail_2", "tail_3", "tail_4"):
+            w[n] = w[n] * (1 - leave)
+    return w
+
+
+# Paint -------------------------------------------------------------------------------------------------------------------------
+
+
+def hide(p, q):
+    """Back of the animal: teal, large soft islands of marbling, few cream flecks."""
+    wave = h.noise(p * (1, 0.72, 1), 3.4, 5) * 0.7 + h.noise(p, 8, 2) * 0.3
+    c = np.tile(BACK, (len(p), 1))
+    c = lay(c, BACK * 1.30, step(-wave, 0.16, 0.21) * 0.6)
+    c = lay(c, MARBLE, step(wave, 0.09, 0.115))
+    c = lay(c, MARBLE * 1.35, step(wave, 0.27, 0.30) * 0.6)
+    c = lay(c, BACK * 1.45, h.line(wave - 0.10, 0.014) * 0.35)
+    fleck = h.noise(p * (1, 0.6, 1), 13, 8)
+    return lay(c, BELLY, step(fleck, 0.46, 0.49))
+
+
+def under(p):
+    wave = h.noise(p, 3.0, 9)
+    c = np.tile(BELLY, (len(p), 1))
+    c = lay(c, BELLY * 0.86, step(wave, 0.08, 0.14) * 0.6)
+    return lay(c, np.clip(BELLY * 1.12, 0, 1), step(-wave, 0.16, 0.22) * 0.6)
+
+
+def body_tex(p, n, a):
+    q, s_ = back(p), back(both(p))
+    wave = h.noise(p, 5, 4)
+    c = hide(p, q)
+    mid = np.interp(-q[:, 2], -CEN[:, 2], CEN[:, 1])
+    low = q[:, 1] - np.where(q[:, 2] > 0.80, H[1] + 0.02, mid)
+    size = np.interp(-q[:, 2], -CEN[:, 2], RR)
+    edge = low + np.minimum(0.095, size * 0.45) + 0.05 * wave
+    trunk_ = TRUNK.d(q) < LIMBS.d(q) + 0.01
+    belly = step(-edge, -0.006, 0.006) * trunk_
+    c = lay(c, MARBLE * 0.9, h.line(edge, 0.016) * trunk_ * 0.55)
+    c = lay(c, under(p), belly)
+    crease = np.abs((q[:, 2] * 6.2) % 1 - 0.5)  # folds along the flank
+    c = lay(c, BACK * 0.72, (1 - step(crease, 0.035, 0.075)) * step(0.17 - np.abs(low), 0.0, 0.08) * step(0.62 - q[:, 2], 0, 0.1) * step(q[:, 2], -0.85, -0.7) * trunk_ * (1 - belly) * 0.6)
+    limb_ = LIMBS.d(q) < TRUNK.d(q) - 0.01
+    c = lay(c, BACK * 0.95, limb_ * step(0.30 - q[:, 1], 0.0, 0.05) * 0.6)
+    for hip, knee, ankle in LEGS.values():
+        mine = limb_ & (np.sign(s_[:, 2] + 0.15) == np.sign(hip[2]))
+        foot = q[:, 1] - 0.150 - 0.022 * np.cos(np.arctan2(s_[:, 2] - ankle[2], s_[:, 0] - ankle[0]) * 4)
+        glove = lay(np.tile(GILL, (len(p), 1)), GILL * 1.22, step(n[:, 2], 0.5, 0.65) * 0.5)
+        c = lay(c, glove, step(-foot, -0.005, 0.005) * mine)
+        c = lay(c, INK, h.line(foot, 0.008) * mine * 0.6)
+    for name in GILLS:  # dark skin around the roots of the gills
+        line = gill_line(name)
+        far = np.linalg.norm(s_ - ink.lerp(line[0], line[1], 0.14), axis=1)
+        c = lay(c, MARBLE * 0.95, (1 - step(far, 0.10, 0.13)) * 0.9)
+    eye = np.linalg.norm(s_ - EYE, axis=1)
+    c = lay(c, INK, (1 - step(eye, R * 1.16, R * 1.30)) * 0.9)
+    c = lay(c, hexa("C98A3C"), h.line(eye - R * 1.40, 0.008) * step(q[:, 1] - EYE[1], -0.02, 0.05) * 0.8)
+    # mouth: palate, light lip with a dark line
+    over = q[:, 1] - lips(q)
+    front = step(q[:, 2], JAW[2] + 0.02, JAW[2] + 0.06)
+    lip = front * step(over, -0.01, 0.0) * (1 - step(over + 0.012 * wave, 0.030, 0.040))
+    c = lay(c, BELLY * 1.02, lip * 0.9)
+    roof = front * step(-n[:, 2], 0.62, 0.78) * (1 - step(over, 0.012, 0.020)) * step(0.56 - np.abs(q[:, 0]), 0, 0.02)
+    return lay(c, lay(np.tile(MOUTH * 0.72, (len(p), 1)), MOUTH * 0.5, step(wave, 0.1, 0.2) * 0.5), roof)
+
+
+def jaw_tex(p, n, a):
+    q = back(p)
+    c = under(p)
+    c = lay(c, BELLY * 0.80, h.line(((q[:, 2] - 0.10 * (q[:, 0] / 0.4) ** 2) * 8) % 1 - 0.5, 0.05) * step(-n[:, 2], 0.3, 0.6) * 0.4)
+    inner = lay(np.tile(MOUTH, (len(p), 1)), MOUTH * 0.68, step(np.abs(q[:, 0]) - 0.17 + 0.25 * np.clip(q[:, 2] - 1.45, 0, 1), 0.0, 0.03) * 0.8)  # the tongue lies lighter in the middle
+    inner = lay(inner, MOUTH * 1.3, step(0.09 - np.abs(q[:, 0]), 0, 0.05) * step(1.42 - q[:, 2], 0, 0.05) * 0.5)
+    edge = TRUNK.d(q)
+    return lay(c, inner, step(n[:, 2], 0.55, 0.72) * step(-edge, 0.030, 0.042))
+
+
+def fin_tex(p, n, a):
+    u, v, _, number = a.T
+    rays = 30 if number[0] < 0.5 else 16
+    ray = np.abs((u * rays) % 1 - 0.5)
+    c = np.tile(BACK * 0.95, (len(p), 1))
+    c = lay(c, MARBLE, step(v - 0.40 - 0.07 * np.sin(u * rays * math.tau), -0.02, 0.02))
+    c = lay(c, MARBLE * 0.8, (1 - step(ray, 0.07, 0.13)) * step(v, 0.06, 0.12) * step(0.44 - v, -0.05, 0.05) * 0.9)
+    c = lay(c, BACK * 1.25, (1 - step(ray, 0.09, 0.15)) * step(v, 0.46, 0.56) * step(0.93 - v, 0.0, 0.03) * 0.8)
+    rim = step(v - 0.870 - 0.018 * np.sin(u * rays * math.tau), -0.006, 0.006)
+    c = lay(c, lay(np.tile(GILL, (len(p), 1)), hexa("F08A62"), step(v, 0.945, 0.96) * 0.8), rim)
+    return lay(c, INK, h.line(v - 0.862 - 0.018 * np.sin(u * rays * math.tau), 0.008) * 0.6)
+
+
+def stem_tex(p, n, a):
+    t, x, y, _ = a.T
+    c = np.tile(GILL, (len(p), 1))
+    c = lay(c, GILL * 1.25, step(n[:, 2] * 0.6 + n[:, 1] * -0.5, 0.30, 0.42) * 0.55)
+    c = lay(c, GILL * 0.72, step(-n[:, 2] * 0.6 + n[:, 1] * 0.5, 0.30, 0.42) * 0.6)
+    cuff = t - 0.185 - 0.022 * np.sin(np.arctan2(y, x) * 3)
+    c = lay(c, MARBLE * 1.1, step(-cuff, -0.005, 0.005))
+    return lay(c, INK, h.line(cuff, 0.008) * 0.7)
+
+
+def leaf_tex(p, n, a):
+    t, x, y, number = a.T
+    c = np.tile(GILL * 0.98, (len(p), 1)) * (0.93 + 0.14 * number)[:, None]
+    c = lay(c, GILL * 0.66, (1 - step(t, 0.10, 0.30)) * 0.8)
+    c = lay(c, hexa("F0875E"), step(t, 0.56, 0.68) * 0.75)
+    return lay(c, GILL * 0.68, (1 - step(np.abs(x), 0.06, 0.16)) * step(0.72 - t, 0, 0.1) * 0.6)
+
+
+def toe_tex(p, n, a):
+    t = a[:, 0]
+    c = np.tile(GILL, (len(p), 1))
+    c = lay(c, GILL * 1.22, step(n[:, 2], 0.45, 0.6) * 0.5)
+    c = lay(c, GILL * 0.70, h.line(t - 0.50, 0.022) * 0.6)
+    return lay(c, hexa("F0A07C"), step(t, 0.78, 0.82) * 0.7)
+
+
+# Parts -------------------------------------------------------------------------------------------------------------------------
+
+
+def named(name, parts):
+    for p in parts:
+        p["name"] = name
+    return parts
+
+
+def detail(q):
+    s_ = np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], axis=1)
+    eye = np.linalg.norm(s_ - EYE, axis=1) - R
+    mouth = np.abs(q[:, 1] - lips(q))
+    return np.maximum.reduce([np.full(len(q), 0.06), step(q[:, 2], 0.7, 0.9) * 0.32, (1 - step(mouth, 0.03, 0.09)) * step(q[:, 2], 1.0, 1.08) * 0.62, (1 - step(eye, 0.03, 0.08)) * 0.60,
+                              step(s_[:, 0], 0.44, 0.54) * step(0.9 - q[:, 2], 0, 0.1) * 0.52, step(-q[:, 2], 1.0, 1.6) * 0.45])
+
+
+def body(rig):
+    one = d.skinned(rig, head_field, 2500, body_tex, ((-1.05, -0.02, -2.5), (1.05, 1.1, 1.85)), detail, cell=0.024, soft=0.07, weigh=weigh, room=lambda q: np.where(q[:, 2] > 0.7, 1.35, 1.0))
+    low = d.skinned(rig, jaw_field, 560, jaw_tex, ((-0.75, 0.15, 0.85), (0.75, 0.7, 1.85)), lambda q: np.maximum(0.1, (1 - step(np.abs(q[:, 1] - lips(q) + 0.02), 0.03, 0.08)) * 0.5), cell=0.022, weigh=lambda v: {"jaw": np.ones(len(v))}, room=1.1)
+    holes = [d.spot(rig, "head", [one], H + V(x, 0.055, 0.9), (0, 0, -1), (1, 0.25 * np.sign(x), 0), 0.021, 0.015, INK) for x in (0.105, -0.105)]
+    return named("body", [one]) + named("jaw", [low]) + named("nostrils", holes)
+
+
+def eyes(rig):
+    one = d.eyeball(rig, "head", EYE, R, LOOK, hexa("C98A3C"), (44, 44), 62, 16, glint=False, room=2.0)
+    for high, aside, size, color in ((0.42, 0.26, 0.19, (0.90, 0.93, 0.90)), (-0.30, -0.32, 0.09, (0.45, 0.50, 0.48))):  # two wet lights
+        way = unit(world(LOOK) + A((aside, 0, high)))
+        x = unit(np.cross((0, 0, 1), way))
+        y = np.cross(way, x)
+        ring = [world(EYE) + unit(way + (x * math.cos(i / 7 * math.tau) + y * math.sin(i / 7 * math.tau)) * size) * R * 1.012 for i in range(7)]
+        g = m.part(ring, [tuple(range(7))], color, rig.only(7, head=1), [way] * 7, lit=False)
+        g["room"] = 2
+        one.append(g)
+    one.append(d.lid(rig, "lid_l", EYE, R, LOOK, 62, 182, BACK * 1.10, INK, bulge=1.095, across=9, rows=5))
+    return named("eyes", one + [h.mirror(p, rig) for p in one])
+
+
+def fins(rig):
+    def sheet(sign, high, start, rows, cols):
+        grid = []
+        for u in np.linspace(0, 1, rows):
+            j = start + (60 - start) * u
+            i = min(int(j), 59)
+            f = j - i
+            c, r = CEN[i] * (1 - f) + CEN[i + 1] * f, RR[i] * (1 - f) + RR[i + 1] * f
+            t = unit(CEN[min(i + 2, 60)] - CEN[max(i - 2, 0)])
+            hh = high * math.sin(math.pi * (u**1.25 * 0.90 + 0.035)) ** 0.8
+            row = []
+            for v in np.linspace(0, 1, cols):
+                wave = 1 + 0.075 * math.cos(u * math.tau * 5) * v  # five soft scallops, four rows each
+                row.append(c + V(0.055 * math.sin(u * 15) * v**2, sign * (r * 0.72 + v * hh * wave), 0) - t * V(0, 0, 1) * 0.24 * -v * hh)
+            grid.append(row)
+        thick = np.broadcast_to(np.linspace(0.050, 0.016, cols), (rows, cols))
+        return d.plate(rig, chain, grid, thick, fin_tex, number=0.0 if sign > 0 else 1.0, sharp=75, room=1.1)
+    return named("fins", [sheet(1, 0.64, 17, 21, 5), sheet(-1, 0.17, 33, 13, 3)])
+
+
+def gills(rig):
+    rng, skin, glow = np.random.default_rng(9), [], []
+    for g, name in enumerate(GILLS):
+        bone, line = f"gill_{name}_l", gill_line(name)
+        face = unit(V(0.58, 0.0, 1.0))  # the fern looks forward and a third to the side
+        skin.append(d.loft(rig, bone, line, [0.088, 0.064, 0.043, 0.020], [0.082, 0.058, 0.038, 0.016], stem_tex, n=7, sec=d.ROUND(7), sharp=180, ends=(0.1, 0.8)))
+        path = ink.spline(line, 101)
+        count = (12, 10, 8)[g]
+        ends = [(path[-1], unit(path[-1] - path[-6]), 1.35)]
+        for i in range(count):
+            f = (i + 0.5) / count
+            at = 20 + f * 76
+            for q in (-1, 1):
+                j = int(at + q * 1.5)
+                c, dd = path[j], unit(path[min(j + 3, 100)] - path[j - 3])
+                w = unit(np.cross(dd, face)) * q
+                long = (0.30 * math.sin(math.pi * (0.18 + 0.74 * f)) + 0.04) * (0.86 if name == "low" else 1) * rng.uniform(0.90, 1.10)
+                e = c + unit(w + dd * 0.70) * long + V(0, -0.025, 0.02 * q)
+                bow = ink.lerp(c, e, 0.52) + dd * 0.022
+                skin.append(d.loft(rig, bone, [c, bow, e], {0: 0.022, 0.45: 0.050, 1: 0.012}, {0: 0.018, 0.45: 0.016, 1: 0.007}, leaf_tex, n=(0, 0.45, 1), up=face, sec=[(1, 0), (0, 1), (-1, 0), (0, -1)], number=float(rng.random()), sharp=35, ends=(0.0, 0.8), room=0.8))
+                if (i + (q > 0)) % 2 == 0 and i > 1:
+                    ends.append((e, unit(e - bow), 1.0))
+        for e, way, big in ends:
+            glow.append(bead(rig, bone, e + way * 0.012, 0.031 * big))
+    return named("gills", skin + [h.mirror(p, rig) for p in skin]), named("glow", glow + [h.mirror(p, rig) for p in glow])
+
+
+def bead(rig, bone, at, r):
+    v = [at + V(0, r, 0), at - V(0, r, 0)] + [at + V(math.cos(t), 0, math.sin(t)) * r for t in (i / 5 * math.tau for i in range(5))]
+    f = [(0, 2 + i, 2 + (i + 1) % 5) for i in range(5)] + [(1, 2 + (i + 1) % 5, 2 + i) for i in range(5)]
+    return d.made(rig, bone, v, f, color=LIGHT, sharp=180, lit=False)
+
+
+def toes(rig):
+    one = []
+    for which, (_, _, ankle) in LEGS.items():
+        for spread, long in ((-0.55, 0.25), (0.05, 0.33), (0.62, 0.32), (1.22, 0.23)):
+            way = V(math.sin(spread), 0, math.cos(spread))
+            a = ankle + V(0.01, -0.030, 0.05) + way * 0.05
+            e = a + way * long
+            e[1] = 0.036
+            one.append(d.loft(rig, f"{NAMES[which][2]}_l", [a, ink.lerp(a, e, 0.5) + V(0, 0.020, 0), e], {0: 0.044, 0.4: 0.034, 0.72: 0.036, 0.9: 0.046, 1: 0.036}, {0: 0.036, 0.4: 0.031, 0.72: 0.030, 0.9: 0.036, 1: 0.026}, toe_tex,
+                              n=(0, 0.4, 0.72, 0.9, 1), sec=d.ROUND(6), sharp=180, ends=(0, 0.8)))
+    return named("toes", one + [h.mirror(p, rig) for p in one])
+
+
+def build(folder, paint):
+    k.reset()
+    rig = m.Rig([(n, up, w3(at), why, *limbs) for n, up, at, why, *limbs in BONES])
+    skin, glow = gills(rig)
+    d.finish(ID, folder, rig, [*body(rig), *eyes(rig), *fins(rig), *toes(rig), *skin], glow, HEIGHT, paint)
+
+
+# Poses -------------------------------------------------------------------------------------------------------------------------
+
+
+def stand(chest=(0, 0, 0), hips=(0, 0, 0), shift=(0, 0, 0), goals=None, pole=(0.5, 1, -0.1)):
+    """All four feet planted although chest and hips turn and the body moves."""
+    out = {"chest": list(chest), "hips": list(hips)}
+    for side, sg in (("l", 1), ("r", -1)):
+        f = A((sg, 1, 1))
+        for which, joints in LEGS.items():
+            change = A((goals or {}).get(f"{which}_{side}", (goals or {}).get(which, (0, 0, 0))), float)
+            about, turn = (CHEST, chest) if which == "f" else (HIPS, hips)
+            out.update(d.planted([f"{n}_{side}" for n in NAMES[which][:3]], [q * f for q in joints], (joints[2] + change) * f, A(pole, float) * f, d.turned(turn), shift, about))
+    return out
+
+
+def fan(which, share=1.0):
+    """Gill branches turned towards their curious (5) or shy (6) direction."""
+    out = {}
+    for name in GILLS:
+        line = gill_line(name)
+        for side, sg in (("l", 1), ("r", -1)):
+            f = A((sg, 1, 1))
+            now = unit((line[2] - line[0]) * f)
+            goal = unit(now * (1 - share) + unit(GILLS[name][which]) * f * share)
+            out[f"gill_{name}_{side}"] = d.turns(d.between(now, goal))
+    return out
+
+
+def poses():
+    tail = lambda *turns: {f"tail_{i + 1}": list(t) for i, t in enumerate(turns)}
+    return {
+        "rest": {**stand((0, 3, 0), (0, 6, 0), goals={"f_l": (0, 0, 0.07), "f_r": (0, 0, -0.06), "h_l": (0, 0, -0.05), "h_r": (0, 0, 0.06)}), "head": [2, 7, 5], "jaw": [-3, 0, 0], **tail((0, 12, 0), (0, 14, 0), (0, 12, 0), (0, -8, 0))},
+        "curious": {**stand((6, 0, 0), (-2, -5, 0)), "head": [6, -6, 15], "jaw": [-14, 0, 0], **tail((-3, -10, 0), (-4, -14, 0), (-5, -14, 0), (-5, 10, 0)), **fan(5)},
+        "shy": {**stand((-3, -6, 0), (0, 10, 0), (0, -0.13, -0.04), {"f": (0.05, 0, 0.03), "h": (0.05, 0, 0.03)}), "head": [-4, -8, 0], **tail((0, 20, 0), (0, 26, 0), (0, 30, 0), (0, 32, 0)), **fan(6)},
+        "step": {**stand((0, 11, 0), (0, -12, 0), goals={"f_l": (0, 0, -0.15), "f_r": (0, 0, 0.15), "h_l": (0, 0, 0.14), "h_r": (0, 0, -0.14)}), "head": [2, -12, 0], "jaw": [-2, 0, 0], **tail((0, -10, 0), (0, 8, 0), (0, 16, 0), (0, 16, 0)), **fan(6, 0.12)},
+    }, {"drawn": {**stand(goals={"f_l": (0, 0, 0.14), "f_r": (0, 0, -0.14), "h_l": (0, 0, -0.14), "h_r": (0, 0, 0.14)}), "head": [0, -4, 11], "jaw": [-5, 0, 0], **tail((0, -14, 0), (0, -16, 0), (0, -12, 0), (0, -6, 0))}}
+
+
+def rig_of(folder):
+    table, extra = poses()
+    blink = d.closing(EYE, LOOK, 122)
+    table["shy"].update({n: [round(x * 0.4, 1) for x in t] for n, t in blink.items()})
+    d.write_rig(ID, folder, {b[0]: b[3] for b in BONES}, table, {}, blink, [f"{NAMES[w][2]}_{s}" for w in "fh" for s in "lr"], extra=extra)
+
+
+if __name__ == "__main__":
+    d.main(ID, build, rig_of, (0, 0.85, -0.35), 2.35, (0.15, 0.66, 1.25, 0.85, 32, 12))
