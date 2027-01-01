@@ -2,9 +2,16 @@
 
   python tools/highland.py build
   python tools/highland.py look B|dusk             light in Edit; the old values are kept, tools/stil.py clear restores them
+  python tools/highland.py ways OUT_DIR            worn paths as ribbons on the real ground, way_01.json ...
+  python tools/highland.py lay DIR                 puts way_*.json on the stage (preview, nothing uploaded)
+  python tools/highland.py backdrop                only the far scenery again, after stocking new models
+  python tools/highland.py clear                   empties the stage and restores the light; always before save_place
   python tools/highland.py shots OUT_DIR [names or x,y,z,x,y,z]      also writes sheet.jpg
 """
 
+import json
+import math
+import random
 import sys
 import time
 from pathlib import Path
@@ -13,6 +20,7 @@ from PIL import Image
 
 import stil
 from edit_shots import capture
+from model_preview import MESH, STOCK
 from sync import Studio
 
 AT = stil.AT
@@ -33,6 +41,117 @@ SHOTS = {
     "grotto": ([205, -16, -182], [205, -14, -214]),
 }
 
+# One line per way: "half;x,y,z,inside x,y,z,inside ..." with ROWS points across, `inside` 0 at the rim to 1 in the middle.
+ROWS = 7
+CHUNK = 40000
+WAYS = """
+local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
+local Site = require(copy.meadow_highland)
+local origin, noise = Site.ORIGIN, math.noise
+local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Include params.FilterDescendantsInstances = { workspace.Terrain } params.IgnoreWater = true
+local out = {}
+for index, way in Site.ways do
+	local dense, total = {}, 0
+	for n = 1, #way.points - 1 do
+		local a, b = way.points[n] * Vector3.new(1, 0, 1), way.points[n + 1] * Vector3.new(1, 0, 1)
+		local steps = math.max(1, math.ceil((b - a).Magnitude / 2))
+		for s = 0, steps - 1 do table.insert(dense, a:Lerp(b, s / steps)) end
+	end
+	table.insert(dense, way.points[#way.points] * Vector3.new(1, 0, 1))
+	for _ = 1, 6 do -- round the corners
+		local calm = table.clone(dense)
+		for n = 2, #dense - 1 do calm[n] = (dense[n - 1] + dense[n] * 2 + dense[n + 1]) / 4 end
+		dense = calm
+	end
+	local line = {}
+	for n, p in dense do
+		local ahead = dense[math.min(n + 1, #dense)] - dense[math.max(n - 1, 1)]
+		if ahead.Magnitude < 0.01 then continue end
+		ahead = ahead.Unit
+		local side = Vector3.new(-ahead.Z, 0, ahead.X)
+		local taper = math.min(1, 0.35 + math.min(n - 1, #dense - n) / 5)
+		local centre = p + side * noise(n / 9, index, 0.3) * way.half * 0.35
+		local left = way.half * taper * (0.86 + 0.42 * noise(n / 4, index, 3.1) + 0.25 * noise(n / 1.6, index, 5.7))
+		local right = way.half * taper * (0.86 + 0.42 * noise(n / 4, index, 8.4) + 0.25 * noise(n / 1.6, index, 9.9))
+		for r = 0, %d - 1 do
+			local t = r / (%d - 1) * 2 - 1
+			local at = centre + side * (if t < 0 then t * left else t * right)
+			local top = Site.height(at.X, at.Z)
+			local hit = workspace:Raycast(origin + Vector3.new(at.X, top + 5, at.Z), Vector3.new(0, -14, 0), params)
+			local inside = 1 - math.abs(t)
+			table.insert(line, string.format("%%.2f,%%.2f,%%.2f,%%.2f", at.X, if hit then hit.Position.Y - origin.Y else -999, at.Z, inside))
+		end
+		if n %% 40 == 0 then task.wait() end
+	end
+	table.insert(out, string.format("%%.1f;", way.half) .. table.concat(line, " "))
+end
+copy:Destroy()
+local text = table.concat(out, "\\n")
+local box = game.ServerStorage:FindFirstChild("LongAnswer") or Instance.new("Folder") box.Name = "LongAnswer" box.Parent = game.ServerStorage
+for n = 1, #text, %d do box:SetAttribute("P" .. (n - 1) // %d, string.sub(text, n, n + %d - 1)) end
+return tostring(#text)
+""" % (ROWS, ROWS, CHUNK, CHUNK, CHUNK)
+
+
+def long_answer(studio: Studio, code: str) -> str:
+    """Studio cuts long answers off, so the text is left in attributes and fetched in pieces."""
+    size = int(studio.run(code))
+    text = "".join(studio.run(f'return "<" .. game.ServerStorage.LongAnswer:GetAttribute("P{n}") .. ">"').strip()[1:-1] for n in range((size + CHUNK - 1) // CHUNK))
+    studio.run("game.ServerStorage.LongAnswer:Destroy() return 1")
+    assert len(text) == size, (len(text), size)
+    return text
+
+
+def write_ways(studio: Studio, folder: Path) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    rng = random.Random(4)
+    for index, text in enumerate(long_answer(studio, WAYS).splitlines(), 1):
+        points = [[float(n) for n in p.split(",")] for p in text.split(";")[1].split()]
+        v, c, f = [], [], []
+        for x, y, z, inside in points:
+            v.append([x, y + (0.2 if inside > 0.01 else -0.35), z])
+            worn = 0.72 + 0.28 * min(1, inside * 1.6) + rng.uniform(-0.05, 0.05)
+            c.append([round(255 * worn), round(250 * worn), round(240 * worn)])
+        for n in range(len(points) // ROWS - 1):
+            for r in range(ROWS - 1):
+                a, b, d, e = n * ROWS + r, n * ROWS + r + 1, (n + 1) * ROWS + r, (n + 1) * ROWS + r + 1
+                if min(points[i][1] for i in (a, b, d, e)) < -900 or max(points[i][1] for i in (a, b, d, e)) - min(points[i][1] for i in (a, b, d, e)) > 5:
+                    continue  # a bridge or a break in the ground
+                f += [[a, d, b], [b, d, e]]
+        if not f:
+            print("way", index, "has no ground")
+            continue
+        normal = [[0.0, 1e-6, 0.0] for _ in v]
+        for a, b, d in f:
+            p, q, s = v[a], v[b], v[d]
+            u, w = [q[k] - p[k] for k in range(3)], [s[k] - p[k] for k in range(3)]
+            cross = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+            for i in (a, b, d):
+                normal[i] = [m + k for m, k in zip(normal[i], cross)]
+        up = sum(m[1] for m in normal) > 0
+        if not up:
+            f, normal = [[a, d, b] for a, b, d in f], [[-k for k in m] for m in normal]
+        normal = [[k / math.sqrt(sum(j * j for j in m)) for k in m] for m in normal]
+        name = f"way_{index:02d}"
+        data = {"name": name, "v": v, "c": c, "n": normal, "f": [[*t, *t] for t in f], "info": {"material": "Ground", "tile": 9, "double": False}}
+        (folder / f"{name}.json").write_text(json.dumps(data))
+        print(name, len(f), "triangles")
+
+
+LAY = """
+local folder = workspace.World.meadow_highland:FindFirstChild("Ways") or Instance.new("Folder")
+folder.Name = "Ways" folder.Parent = workspace.World.meadow_highland
+local n = 0
+for _, source in game.ServerStorage.StarPalsModels:GetChildren() do
+	if string.find(source.Name, "^way_") then
+		local old = folder:FindFirstChild(source.Name) if old then old:Destroy() end
+		local part = source:Clone() part.Color = Color3.fromRGB(%s) part.CanCollide = false part.CanQuery = false part.CanTouch = false part.CastShadow = false
+		part:PivotTo(CFrame.new(-3000, 0, -3000)) part.Parent = folder n += 1
+	end
+end
+return n .. " ways"
+"""
+
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -49,7 +168,28 @@ def main() -> None:
             print(studio.run(f"""local copy = game.ServerStorage.StarPalsWorld.Look:Clone() copy.Parent = game.ServerStorage
 local Look = require(copy) Look.apply() Look.applyLight("{'dusk' if sys.argv[2] == 'dusk' else 'day'}") copy:Destroy() return "light " .. Look.VERSION"""))
             return
+        if sys.argv[1] == "clear":
+            print(studio.run(stil.CLEAR.replace('"landform_lab"', '"landform_lab", "meadow_highland"').replace("for y = -48, 240, 96", "for y = -144, 240, 96")))
+            return
+        if sys.argv[1] == "backdrop":
+            print(studio.run("""local copy = game.ServerStorage.StarPalsWorld:Clone() copy.Parent = game.ServerStorage
+local site = workspace.World.meadow_highland
+local old = site:FindFirstChild("Backdrop") if old then old:Destroy() end
+local Kit = require(copy.Kit)
+require(copy.meadow_highland).backdrop({ origin = Vector3.new(-3000, 0, -3000), container = site, warnings = {} })
+copy:Destroy() return #site.Backdrop:GetChildren()"""))
+            return
         folder = Path(sys.argv[2])
+        if sys.argv[1] == "ways":
+            write_ways(studio, folder)
+            return
+        if sys.argv[1] == "lay":
+            names = sorted(p.stem for p in folder.glob("way_*.json"))
+            studio.run(STOCK % json.dumps(names))
+            for name in names:
+                print(studio.run(MESH % ((folder / f"{name}.json").read_text(), 0, 0, 0, "game.ServerStorage.StarPalsModels")))
+            print(studio.run(LAY % "118, 98, 76"))
+            return
         folder.mkdir(parents=True, exist_ok=True)
         studio.run("local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(Vector3.new(-3000, 60, -2900), Vector3.new(-3000, 20, -3000)) return 1")
         time.sleep(3)

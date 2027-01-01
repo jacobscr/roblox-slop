@@ -54,7 +54,7 @@ end
 -- Light of the day and of dusk, for Edit; the game reads the same numbers from Config (LightingController).
 Look.light = {
 	day = {
-		clock = 15.9, brightness = 2.9, ambient = rgb(70, 72, 74), outdoor = rgb(122, 124, 122), shiftTop = rgb(52, 32, 6),
+		clock = 15.9, brightness = 2.9, ambient = rgb(84, 86, 90), outdoor = rgb(146, 148, 148), shiftTop = rgb(52, 32, 6),
 		density = 0.26, offset = 0.12, air = rgb(190, 204, 208), decay = rgb(140, 156, 168), start = 150, contrast = 0.08, tint = rgb(255, 251, 243),
 	},
 	dusk = {

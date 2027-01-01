@@ -7,6 +7,7 @@ local Plan = require(script.Parent.Meadow3Plan)
 local Relief3 = require(script.Parent.Relief3)
 local Landforms = require(script.Parent.Landforms)
 local Highland = require(script.Parent.Highland)
+local Models = require(script.Parent.Models)
 
 local v2, v3 = Vector2.new, Vector3.new
 
@@ -27,13 +28,14 @@ local river = Highland.river(bed("RibbonRiver"), 16, 3.2, 2.8)
 Site.river = river
 Site.LAKE = -26
 -- Still water in a box; only where the ground is lower than the surface. `z2`/`x1` ends at the sill of a fall.
-Site.pools = {
+Site.pools = ({
 	{ x1 = 186, x2 = 224, z1 = -292, z2 = -229, level = 91.4 }, -- spring
 	{ x1 = 180, x2 = 230, z1 = -226, z2 = -209, level = 58 },
 	{ x1 = 180, x2 = 230, z1 = -204, z2 = -175, level = 14 },
 	{ x1 = 112, x2 = 304, z1 = -172, z2 = 100, level = Site.LAKE },
+	{ x1 = 104, x2 = 114, z1 = -247, z2 = -236, level = 54.9, deep = 3 }, -- the ledge of Little Falls
 	{ x1 = 48, x2 = 78, z1 = -36, z2 = -8, level = -1.5 }, -- Still Pond
-}
+} :: any) :: { { x1: number, x2: number, z1: number, z2: number, level: number, deep: number? } }
 local little = { points = bed("LittleStream"), width = 8 }
 Site.little = little
 
@@ -51,6 +53,8 @@ for _, shape in Plan.SHAPES do
 		table.insert(shapes, shape)
 	end
 end
+table.insert(shapes, { kind = "plateau", x = 108.5, z = -241.6, rx = 5, rz = 6, edge = 4, top = 53.6 }) -- ledge between the two Little Falls
+table.insert(shapes, { kind = "river", points = { v3(141, -20, 71), v3(146, -20.4, 63), v3(151, -21, 55) }, width = 13, wall = 6 }) -- lip of the river over the lake
 -- Sills hold the water back over every fall.
 for _, sill in {
 	{ v3(196, 90.4, -230), v3(214, 90.4, -230) }, { v3(190, 57, -210), v3(220, 57, -210) }, { v3(190, 13, -176), v3(220, 13, -176) },
@@ -104,7 +108,7 @@ function Site.water(x: number, z: number, ground: number): number?
 	local bx, bz = Relief3.bent(spec, "river", x, z)
 	local level: number? = nil
 	for _, pool in Site.pools do
-		if x > pool.x1 and x < pool.x2 and z > pool.z1 and z < pool.z2 then
+		if x > pool.x1 and x < pool.x2 and z > pool.z1 and z < pool.z2 and pool.level - ground < (pool.deep or 40) then
 			level = pool.level
 		end
 	end
@@ -117,6 +121,32 @@ function Site.water(x: number, z: number, ground: number): number?
 		level = Highland.levelOf(river, s)
 	end
 	return level
+end
+
+-- Every place where water falls: over the lips of the plan and over the sills of the river. tools/falls.py reads the rock there.
+export type Fall = { id: string, lip: Vector3, dir: Vector3, width: number, foot: number }
+function Site.falls(): { Fall }
+	local list: { Fall } = {}
+	for _, fall in Plan.WATER.falls do
+		local flat = (fall.foot - fall.lip) * v3(1, 0, 1)
+		table.insert(list, { id = fall.id, lip = fall.lip, dir = flat.Unit, width = fall.width, foot = fall.foot.Y })
+	end
+	for index = 1, #river.reaches - 1 do
+		local reach, gone = river.reaches[index], 0
+		for n = 1, #river.points - 1 do
+			local a, b = river.points[n] * v3(1, 0, 1), river.points[n + 1] * v3(1, 0, 1)
+			local long = (b - a).Magnitude
+			if gone + long >= reach.to then
+				local at = a:Lerp(b, (reach.to - gone) / math.max(long, 0.01))
+				local bx, bz = Relief3.bent(spec, "river", at.X, at.Z)
+				at = v3(2 * at.X - bx, reach.level, 2 * at.Z - bz)
+				table.insert(list, { id = "Sill_" .. index, lip = at, dir = (b - a).Unit, width = 13, foot = river.reaches[index + 1].level })
+				break
+			end
+			gone += long
+		end
+	end
+	return list
 end
 
 -- Ways -------------------------------------------------------------------------
@@ -140,6 +170,8 @@ end
 for _, road in roads do
 	way(road.points, road.width)
 end
+
+Site.ways = ways
 
 function Site.trod(x: number, z: number): number
 	local nearest = 99
@@ -185,6 +217,35 @@ for _, cave in Plan.CAVES do
 	table.insert(Site.caves, copy)
 end
 
+-- Far scenery -------------------------------------------------------------------
+-- The land stands in a sea of cloud, far slate mountains rise out of it. Nothing there can be reached.
+Site.CLOUD_SEA = -92
+Site.far = { -- model, angle, distance, turn, scale
+	{ "far_range_a", 205, 760, 12, 1.25 }, { "far_range_b", 238, 620, -20, 0.95 }, { "far_range_a", 275, 900, 160, 1.6 }, { "far_range_b", 322, 700, 14, 1.15 },
+	{ "far_range_a", 2, 820, 190, 1.3 }, { "far_range_b", 48, 900, -14, 1.5 }, { "far_range_b", 96, 660, 174, 0.8 }, { "far_range_a", 128, 860, 8, 1.35 }, { "far_range_b", 165, 800, 196, 1.2 },
+} :: { { any } }
+
+function Site.backdrop(context: any)
+	local folder = Kit.folder(context.container, "Backdrop")
+	local origin = context.origin
+	local function far(name: string, at: CFrame, scale: number)
+		if Models.has(name) then
+			local part = Models.put(folder, name, at, scale, { shadow = false })
+			part.CastShadow = false
+		else
+			Kit.warn(context, "no model " .. name)
+		end
+	end
+	for turn = 0, 3 do
+		far("cloud_sea", CFrame.new(origin + v3(0, Site.CLOUD_SEA, 0)) * CFrame.Angles(0, math.rad(90 * turn), 0), 1)
+	end
+	for _, one in Site.far do
+		local angle = math.rad(one[2])
+		local at = origin + v3(math.cos(angle) * one[3], Site.CLOUD_SEA, math.sin(angle) * one[3])
+		far(one[1], CFrame.lookAt(at, origin * v3(1, 0, 1) + v3(0, at.Y, 0)) * CFrame.Angles(0, math.rad(one[4]), 0), one[5])
+	end
+end
+
 function Site.terrain(origin: Vector3): { [string]: number }
 	return Highland.build(origin, {
 		half = 360, bottom = -104, top = 152, seed = 11,
@@ -200,6 +261,7 @@ function Site.build(options: any): any
 	local clock = os.clock()
 	local count = Site.terrain(Site.ORIGIN)
 	Kit.warn(context, string.format("terrain %.1f s, %d columns, %d wet, %d rock", os.clock() - clock, count.columns, count.wet, count.rock))
+	Site.backdrop(context)
 	return Kit.stats(context)
 end
 

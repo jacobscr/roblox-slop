@@ -4,6 +4,7 @@ signed in to Studio. PERMANENT: only run it for images Jacob has approved by him
   python tools/upload_paints.py --list
   python tools/upload_paints.py SP_MeadowLawn                 one texture
   python tools/upload_paints.py pompom_meadow_day             the six faces of one sky
+  python tools/upload_paints.py file SP_WaterStreaks PICTURE.png     one finished picture, up to 256 x 256
   python tools/upload_paints.py icons FOLDER                  menu icons painted by tools/paint/icons.py
 
 Images that already have an id in src/shared/Config/PaintIds.luau are skipped, so a stopped run can go on.
@@ -129,6 +130,17 @@ def main() -> None:
         upload_icons(Path(sys.argv[2]))
         return
     ids = known()
+    if sys.argv[1:2] == ["file"]:
+        name, picture = sys.argv[2], Image.open(sys.argv[3]).convert("RGBA")
+        assert name.startswith("SP_") and (name, "") not in ids, "already there"
+        studio = Studio()
+        answer = studio.run(UPLOAD_ICON % (base64.b64encode(picture.tobytes()).decode(), *picture.size, name))
+        studio.close()
+        print(name, answer[:300])
+        if answer.startswith("OK "):
+            ids[name, ""] = answer[3:].strip()
+            save(ids)
+        return
     if sys.argv[1:] == ["--list"]:
         print(json.dumps({" ".join(key).strip(): uri for key, uri in ids.items()}, indent=1))
         return
