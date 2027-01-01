@@ -28,6 +28,7 @@ local Motion = require(script.Parent.Parent.Util.Motion)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
 local CatchController = require(script.Parent.CatchController)
+local GroundCoverController = require(script.Parent.GroundCoverController)
 local SpotController = require(script.Parent.SpotController)
 
 type Mode = "none" | "treat" | "stand" | "celebrate" | "reveal" | "capture" | "leave"
@@ -322,6 +323,9 @@ local handSource: Instance? = nil
 local function setMode(newMode: Mode)
 	mode = newMode
 	modeTime = 0
+	if newMode == "none" then
+		GroundCoverController.close()
+	end
 end
 
 local function amount(count: number): number
@@ -754,6 +758,7 @@ local function updateTreat(rig: Rig)
 		elseif not noticed and clock >= nextRustle then
 			nextRustle = clock + RUSTLE_EVERY
 			rig.rustle:Emit(amount(3))
+			GroundCoverController.rustle(home.Position, 4, 0.7)
 			AudioController.play("catch.rustle")
 		end
 	end
@@ -946,6 +951,7 @@ local function onGreeting(info: CatchController.PhaseInfo)
 	useModel(rig, getMystery(hard), true, color)
 	rig.sparkle.Color = ColorSequence.new(color, WHITE)
 
+	GroundCoverController.open(home.Position) -- tall grass lies down, so that one sees what comes out
 	Spring.snap(rise, 0)
 	Spring.snap(size, 0.6)
 	Spring.snap(lean, 0)

@@ -1,9 +1,13 @@
 # Stand
 
-Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.3, Nacharbeit nach der dritten Prüfung; Weltraum-Modelle begonnen).
+Zuletzt aktualisiert: 01.01.2027, abends, von Jacobs PC (Etappe 6: Fanggründe im Place, Rest der Platzierung läuft).
 
 ## Letzte Speicherung
-- **Version 276** (01.01.2027, 14:39, aktuell): Dorf mit Robotern. Fangbare Tiere laufen nicht mehr frei herum (Schalter, Code bleibt), 11 Bewohner sind Roboter aus 8 Bauarten.
+- **Version 306** (01.01.2027, abends, aktuell): 39 Fanggründe, neue Spuren, Pfeil am grauen Knopf dreht sich, Roboterfüße passen sich dem Hang an.
+  Direkt davor auf genau diesem Bau: Spieltest 83 von 83, Einheitstests 338.767 ohne Fehler, GROUNDS, COVER und FEET OK, Platzierung 2596 Modelle mit 1 bekanntem Fund, Roboterfüße -0,37 bis +0,07.
+  Die Fänge in allen 39 Gründen liefen am selben Tag auf dem Bau davor (gleiche Gründe, gleicher Code bis auf Spuren und Pfeil).
+  Nicht geprüft auf diesem Stand: Handy, zwei Spieler, ganze Bahnrunde, Flug, Leistung als Ganzes, alle 166 Wege.
+- **Version 276** (01.01.2027, 14:39): Dorf mit Robotern. Fangbare Tiere laufen nicht mehr frei herum (Schalter, Code bleibt), 11 Bewohner sind Roboter aus 8 Bauarten.
   Direkt davor: Spieltest 83 von 83, Einheitstests 281.949 ohne Fehler, die vier Läufer je gut 2 Minuten verfolgt (Füße -0,51 bis +0,30, durch nichts hindurch), Platzierung 2593 Modelle mit 1 Fund.
   Nicht geprüft auf diesem Stand: Handy, zwei Spieler, ganze Bahnrunde, Leistung, alle 166 Wege.
 - **Version 267** (01.01.2027): alle 21 Schilder neu, Schrift nur vorn und mittig.
@@ -19,10 +23,16 @@ Zuletzt aktualisiert: 01.01.2027, von Jacobs PC (Etappe 5.3, Nacharbeit nach der
 - **Vorbild 2, Fisch, Startinsel** (Regel 3): Der Ort wächst an einer Linie, unten ankommen, in der Mitte handeln, oben das Wahrzeichen.
 - **Vorbild 3, Fisch, Wasser als Fanggrund** (KONZEPT Abschnitt 14): viele große Flächen mit eigenen Arten statt einzelner Punkte.
 
-## Große Fanggründe: Code aus der Cloud (01.01.2027, noch nicht im Place, nie in Studio gelaufen)
-- **Fertig geschrieben:** Regeln, Server, Client, Spuren, Anzeige, Buchseiten, Prüfskript und Playtest-Skript. Einbau und Testplan: `docs/integration/fanggruende.md`.
-- **Ohne Studio geprüft:** Specs, echter Server-Code in Lune, Typen gegen den alten Stand.
-- **Fehlt:** Ordner `CatchGround` im Place (`world/MeadowGrounds.luau`), sichtbarer Bewuchs aus denselben Flächen, jeder Playtest, Bilder der Anzeige, Leistung.
+## Große Fanggründe (01.01.2027, im Place)
+- **39 Fanggründe** in allen fünf Vierteln, 35,7 % der freien Landfläche und 87,4 % des Wassers. 99,7 % der Wegpunkte haben einen Grund in höchstens 60 Studs Nähe (weitester Punkt 64).
+  Prüfung im Place: `sync.py --run tools/check_grounds.luau`, `check_cover.luau` (nichts ragt in Wege), `check_feet.luau` (Köder und Spuren landen auf offenem Boden).
+- **Zeichen:** schwebende Samen über jedem Grund (nachts leuchtend). Spuren sind stärker, örtlich und bewegt: raschelnde Halme, auffliegendes Laub, Ringe im Wasser, Staub am Geröll, Sporen in Höhlen.
+- **Arten:** Alle 10 haben mindestens einen Lebensraum. Hummbo nur in Blossom Fields, Glubbin nur am Bach, Solmellow (legendär) nur an einer Spur im Geröll. Geröll hat drei Flächen, Laub zwei.
+- **Im Playtest gelaufen:** ganzer Fang in jedem der 39 Gründe, Spuren mit Bonus, frischer Grund, Anzeige, grauer Knopf mit Pfeil, Leertaste springt und lockt nicht, Mausklick lockt, Weggehen bricht ab
+  (`tools/ground_keys.py`), Buchseiten mit Belohnungsknopf.
+- **Nicht geprüft:** Handy, Gamepad, zwei Spieler im selben Grund, Scannerstufen, Auto-Fang, Knopf „Claim“ im Buch gedrückt, der Rand von River West.
+- **Merken (Abweichungen im Code):** häufige Arten in mehr als drei Lebensräumen, Buchbelohnungen sind Startwerte, Fänge anderer Spieler in Gründen sind nicht zu sehen, Aufgaben der Bewohner für einen alten
+  Fangplatz zählen in Gründen nicht.
 
 ## Nacharbeit nach der dritten Prüfung (01.01.2027)
 - **Prüfung 3: 5,5 von 10** (See 6,5, Wald 6, Hügel 5,5, Fälle 5, Höhlen 3,5, Dorf 7, Weltraum 5,5). Danach geändert:

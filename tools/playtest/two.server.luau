@@ -137,6 +137,43 @@ local function test()
 	check("M9 both start from the same pad", flyA and flyB, { a = ask(a, "call", "Controllers/FlightController", "getState"), b = ask(b, "call", "Controllers/FlightController", "getState") })
 	task.wait(1.5)
 	check("M10 each sees the other rocket", near(ask(b, "ship", a.Name), ask(a, "ship", a.Name), 12) and near(ask(a, "ship", b.Name), ask(b, "ship", b.Name), 12))
+	-- The meadow has one field. Both want down at the same time: no rocket inside another, nobody in a rocket, and the field is free again later.
+	local worst, seen = math.huge, 0
+	local watching = true
+	task.spawn(function()
+		while watching do
+			local hulls = {}
+			for _, item in workspace.StarPalsFlights:GetChildren() do
+				local hull = item:FindFirstChild("Hull")
+				if hull and near(hull.Position, pad, 40) then table.insert(hulls, hull) end
+			end
+			seen = math.max(seen, #hulls)
+			for i, one in hulls do for j = i + 1, #hulls do if one.Anchored and hulls[j].Anchored then worst = math.min(worst, (one.Position - hulls[j].Position).Magnitude) end end end
+			task.wait(0.05)
+		end
+	end)
+	local function down(player)
+		ask(player, "call", "Controllers/FlightController", "press", "autoLand")
+		return waitFor(40, function() return ask(player, "call", "Controllers/FlightController", "getState") == "OnFoot" end)
+	end
+	local landA, landB = both(a, b, down, down)
+	watching = false
+	check("M10a both land on the one field", landA and landB, { a = ask(a, "call", "Controllers/FlightController", "getState"), b = ask(b, "call", "Controllers/FlightController", "getState") })
+	check("M10b no standing rocket inside another", worst > 12, { apart = worst, atOnce = seen })
+	local function byPad(player) -- studs to the nearest landing field; the second one flies to the next free field
+		local best = math.huge
+		for _, item in CollectionService:GetTagged("LandingPad") do best = math.min(best, (item:GetPivot().Position - root(player).Position).Magnitude) end
+		return best
+	end
+	check("M10c both stand beside a field", byPad(a) < 24 and byPad(b) < 24, { a = byPad(a), b = byPad(b), apart = (root(a).Position - root(b).Position).Magnitude })
+	task.wait(22)
+	local left = 0
+	for _, item in workspace.StarPalsFlights:GetChildren() do if near(item:GetPivot().Position, pad, 40) then left += 1 end end
+	check("M10d the field is free again", left == 0, { left = left })
+	put(a, pad + Vector3.new(8, 5, 0)) put(b, pad + Vector3.new(-8, 5, 0))
+	task.wait(1.5)
+	board(a) ask(a, "steer", 0.2, 0.1) task.wait(3) ask(a, "steer")
+	board(b) task.wait(1.5)
 	local function up(player)
 		ask(player, "call", "Controllers/FlightController", "press", "space")
 		return waitFor(35, function() return ask(player, "call", "Controllers/FlightController", "getState") == "SpaceFlight" end)
@@ -167,7 +204,7 @@ local function test()
 end
 task.spawn(function()
 	local done = false
-	task.delay(330, function() if not done then table.insert(lines, "FAIL test took too long") Tests:EndTest(table.concat(lines, "\n")) end end)
+	task.delay(400, function() if not done then table.insert(lines, "FAIL test took too long") Tests:EndTest(table.concat(lines, "\n")) end end)
 	local good, problem = xpcall(test, function(text) return text .. "\n" .. traceback() end)
 	if not good then table.insert(lines, "FAIL broke: " .. tostring(problem)) end
 	done = true

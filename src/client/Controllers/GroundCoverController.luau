@@ -64,6 +64,8 @@ local FORGET_SECONDS = 30
 
 local RUSTLE, RUSTLE_SPEED = math.rad(13), 26 -- how far tall cover shakes, radians per second of the shaking
 local MAX_RUSTLE = 12 -- plants in one go
+local OPEN_RADIUS, OPEN_LANE, OPEN_LENGTH = 7, 3.2, 15 -- the cover lies down around a caught alien and on the line to the camera, or nobody sees it
+local OPEN_LEAN, OPEN_SECONDS, OPEN_AGAIN = math.rad(74), 0.35, 0.4
 local WIND_AXIS = Vector3.new(0.6, 0, -0.8) -- across the wind of GroundCover.wind
 
 -- State ------------------------------------------------------------------------
@@ -149,6 +151,11 @@ local nextSway = 0
 -- Cover that something rummages in, set off by TraceController.
 type Rustle = { plant: Plant, rest: CFrame, axis: Vector3, strength: number, began: number, ends: number }
 local rustling: { Rustle } = {}
+
+-- Cover that lies down during a catch. amount eases to goal; at 0 everything stands again.
+type Bent = { rest: CFrame, axis: Vector3, lean: number }
+local bent: { [Plant]: Bent } = {}
+local opening: { at: Vector3, amount: number, goal: number, lookAt: number }? = nil
 
 local dirty: { Plant } = {}
 local moveParts: { BasePart } = {}
@@ -782,7 +789,7 @@ local function chooseSwaying()
 		end
 	end
 	for _, plant in old do
-		if not chosen[plant] and plant.lift == 1 and plant.goal == 1 then
+		if not chosen[plant] and not bent[plant] and plant.lift == 1 and plant.goal == 1 then
 			move(plant, plant.rest * plant.toPart)
 		end
 	end
@@ -797,7 +804,7 @@ end
 local function updateSwaying()
 	local here = walker()
 	for _, plant in swaying do
-		if plant.lift ~= 1 or plant.goal ~= 1 then
+		if plant.lift ~= 1 or plant.goal ~= 1 or bent[plant] then
 			continue
 		end
 		local at = plant.rest.Position
@@ -823,14 +830,70 @@ local function updateRustling()
 		if clock >= one.ends or not stands then
 			rustling[index] = rustling[#rustling]
 			rustling[#rustling] = nil
-			if stands then
+			if stands and not bent[plant] then
 				move(plant, plant.rest * plant.toPart)
 			end
+			continue
+		elseif bent[plant] then
 			continue
 		end
 		local through = (clock - one.began) / (one.ends - one.began)
 		local angle = math.sin((clock - one.began) * RUSTLE_SPEED) * one.strength * math.sin(through * math.pi)
 		move(plant, CFrame.new(one.rest.Position) * CFrame.fromAxisAngle(one.axis, angle) * one.rest.Rotation * plant.toPart)
+	end
+end
+
+-- What stands on the alien or between it and the camera.
+local function findBent(at: Vector3)
+	local line = (viewer - at) * Vector3.new(1, 0, 1)
+	local along = if line.Magnitude > 0.1 then line.Unit else Vector3.zAxis
+	local length = math.min(line.Magnitude, OPEN_LENGTH)
+	for _, cell in standing do
+		if cell.distance > SWAY_RADIUS * 2 then
+			break
+		end
+		for _, plant in cell.plants do
+			if bent[plant] or plant.lift ~= 1 or plant.goal ~= 1 or plant.kind.solid or not Cover.KINDS[plant.part.Name] then
+				continue
+			end
+			local offset = (plant.rest.Position - at) * Vector3.new(1, 0, 1)
+			if math.abs(plant.rest.Position.Y - at.Y) > 9 then
+				continue
+			end
+			local on = math.clamp(offset:Dot(along), 0, length)
+			local aside = offset - along * on
+			local wide = if on > 0 then OPEN_LANE + (OPEN_RADIUS - OPEN_LANE) * math.max(1 - on / OPEN_RADIUS, 0) else OPEN_RADIUS
+			local far = aside.Magnitude
+			if far < wide then
+				local out = if far > 0.1 then aside / far else Vector3.new(-along.Z, 0, along.X)
+				bent[plant] = { rest = plant.rest, axis = Vector3.yAxis:Cross(out), lean = OPEN_LEAN * (1 - 0.45 * (far / wide) ^ 2) }
+			end
+		end
+	end
+end
+
+local function updateOpening(deltaTime: number)
+	local now = opening
+	if now == nil then
+		return
+	end
+	if now.goal == 1 and clock >= now.lookAt then
+		now.lookAt = clock + OPEN_AGAIN
+		findBent(now.at)
+	end
+	local step = if Motion.isReduced() then 1 else deltaTime / OPEN_SECONDS
+	now.amount = math.clamp(now.amount + (if now.goal == 1 then step else -step * 0.5), 0, 1)
+	local eased = now.amount * now.amount * (3 - 2 * now.amount)
+	for plant, one in bent do
+		if plant.rest ~= one.rest or plant.lift ~= 1 or plant.goal ~= 1 then
+			bent[plant] = nil -- taken away or used elsewhere
+			continue
+		end
+		move(plant, CFrame.new(one.rest.Position) * CFrame.fromAxisAngle(one.axis, one.lean * eased) * one.rest.Rotation * plant.toPart)
+	end
+	if now.goal == 0 and now.amount == 0 then
+		table.clear(bent)
+		opening = nil
 	end
 end
 
@@ -905,6 +968,7 @@ local function onFrame(deltaTime: number)
 			updateSwaying()
 		end
 		updateRustling()
+		updateOpening(deltaTime)
 	end
 	flush()
 end
@@ -931,6 +995,23 @@ function GroundCoverController.rustle(at: Vector3, radius: number, seconds: numb
 		end
 	end
 	return count
+end
+
+-- The tall cover lies down around `at` and towards the camera until close().
+function GroundCoverController.open(at: Vector3)
+	for plant, one in bent do -- of the catch before
+		if plant.rest == one.rest and plant.lift == 1 and plant.goal == 1 then
+			move(plant, plant.rest * plant.toPart)
+		end
+	end
+	table.clear(bent)
+	opening = { at = at, amount = 0, goal = 1, lookAt = 0 }
+end
+
+function GroundCoverController.close()
+	if opening then
+		opening.goal = 0
+	end
 end
 
 function GroundCoverController.getCount(): number
