@@ -80,6 +80,14 @@ local function walk(name, points, edge, high)
 							break
 						end
 						jumps += 1
+						-- where, and what is in the way (shins and chest)
+						local rays = RaycastParams.new()
+						rays.FilterDescendantsInstances = { dummy }
+						local way = Vector3.new(ahead.X, 0, ahead.Y).Unit * 4
+						local low = workspace:Raycast(root.Position - Vector3.new(0, 2, 0), way, rays)
+						local high = workspace:Raycast(root.Position + Vector3.new(0, 0.8, 0), way, rays)
+						item.hops = item.hops or {}
+						table.insert(item.hops, string.format("%d,%d,%d low %s high %s", root.Position.X - O.X, root.Position.Y, root.Position.Z - O.Z, if low then low.Instance.Parent.Name .. "." .. low.Instance.Name else "-", if high then high.Instance.Parent.Name .. "." .. high.Instance.Name else "-"))
 						humanoid.Jump = true
 					end
 					since, last = os.clock(), root.Position

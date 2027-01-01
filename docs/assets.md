@@ -154,7 +154,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 638** (593 in Gebrauch, 45 ersetzt)
+**Zähler: 641** (594 in Gebrauch, 47 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -270,6 +270,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | cliff_wide_far_rock | 76586505396491 |
 | cloud_bank_a | 96627026103010 |
 | cloud_bank_b | 83003099514910 |
+| cloud_far | 83407028775505 |
 | cloud_sea | 72571422973455 |
 | crate_case_metal | 75665866929472 |
 | crate_frame_fabric | 121708610353347 |
@@ -725,10 +726,10 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | tree_rust_young_wood | 86032733575229 |
 | tuftle_skin | 84266972441296 |
 | wadlo_skin | 102967471936732 |
-| water_falls | 136560778343523 |
+| water_falls | 95371997342271 |
 | water_plant_glow | 90242167533975 |
 | water_plant_leaves | 80801951565988 |
-| water_steps | 139927042476116 |
+| water_steps | 93336395896847 |
 | ways_ne | 121309306187262 |
 | ways_nw | 76648276150856 |
 | ways_se | 136199970690304 |

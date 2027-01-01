@@ -21,6 +21,7 @@ export type Site = {
 	water: (number, number, number) -> number?,
 	woods: (number, number) -> number,
 	trod: (number, number) -> (number, string?),
+	caves: { any }?, -- no rock in front of their mouths
 	keep: { { x: number, z: number, radius: number } }, -- nothing grows here
 	quiet: { { x: number, z: number, radius: number } }, -- no facing rock here (mouths of caves, falls)
 	cliffs: { { any } }?, -- by hand: model, x, y, z, yaw, scale; where the search leaves a wall bare
@@ -180,6 +181,27 @@ function Growth.faces(site: Site, parent: Instance): number
 					continue
 				elseif space < 6 then -- a way runs along the wall: only a thin face
 					face, deep = FACES[5], 0.75
+				end
+				-- and no way may run through the rock: only along its foot or on top of it
+				local across = v3(-into.Z, 0, into.X)
+				local through = false
+				for _, part in { -0.5, -0.25, 0, 0.25, 0.5 } do
+					for _, far in { 0, 4, 8 } do
+						local at = front + across * (face[2] * part) + into * far
+						if (site.trod(at.X, at.Z)) < 0.5 and site.height(at.X, at.Z) < foot + tall - 4 then
+							through = true
+						end
+						for _, cave in site.caves or {} do
+							for _, point in cave.points or {} do
+								if (point - v3(at.X, point.Y, at.Z)).Magnitude < 7 and point.Y > foot - 6 and point.Y < foot + tall then
+									through = true
+								end
+							end
+						end
+					end
+				end
+				if through then
+					continue
 				end
 				local up = math.clamp((tall + 1) / face[3] * rng:NextNumber(0.78, 1.02), 0.45, 1.6)
 				local wide = math.clamp(up * rng:NextNumber(1, 1.4), 0.7, 1.6)

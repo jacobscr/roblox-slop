@@ -92,24 +92,24 @@ local village: { Way } = {
 	{ name = "PadArmWest", width = 7, kind = "gravel", points = { v3(-45, 6, 57), on(-52, 48), on(-50, 42) } },
 	{ name = "KioskArm", width = 8, kind = "slabs", points = { on(4, 52), on(18, 48), on(31, 51) } },
 	{ name = "BookArm", width = 6, kind = "earth", points = { on(26, 50), on(36, 62), on(52, 58) } },
-	{ name = "MarketArm", width = 8, kind = "slabs", points = { on(0, 78), on(14, 84), on(30, 94) } },
-	{ name = "HouseArm", width = 6, kind = "earth", points = { on(30, 94), on(46, 96), on(61, 100) } },
+	{ name = "MarketArm", width = 8, kind = "slabs", points = { on(0, 78), on(12, 87), on(20, 96), on(30, 97) } },
+	{ name = "HouseArm", width = 6, kind = "earth", points = { on(30, 97), on(46, 97), on(61, 100) } },
 	{ name = "PodArm", width = 5, kind = "earth", points = { on(70, 14), on(80, 16), on(85, 19) } },
 	{ name = "PondArm", width = 6, kind = "earth", points = { on(13, -12), on(28, -20), on(42, -24) } },
-	{ name = "NookArm", width = 6, kind = "earth", points = { on(13, -16), on(-8, -32), on(-28, -36), on(-57, -42) } },
+	{ name = "NookArm", width = 6, kind = "earth", points = { on(13, -16), on(-8, -32), on(-28, -36), on(-47, -36) } },
 	{ name = "SouthGate", width = 8, kind = "gravel", points = { on(0, 78), on(-5, 94), on(3, 110), v3(2, 0.4, 128) } },
 	{ name = "EastGate", width = 7, kind = "gravel", points = { on(10, 34), on(30, 27), on(52, 21), on(70, 14), on(86, 8), on(103, 0) } },
-	{ name = "KioskGate", width = 7, kind = "earth", points = { on(50, 56), on(64, 62), on(80, 76), on(96, 82) } },
+	{ name = "KioskGate", width = 7, kind = "earth", points = { on(46, 62), on(58, 67), on(68, 69), on(80, 76), on(96, 82) } },
 }
 local instead: { [string]: { Vector3 } } = {
 	LoopEast = {
 		v3(55, 20, -198), v3(74, 17, -176), v3(94, 13, -146), v3(101, 8, -114), on(92, -96), on(104, -66), on(97, -34), v3(103, 1, -4), on(96, 18), on(104, 52),
 		v3(95, 1, 82), v3(88, 2, 101),
 	},
-	WestGate = { on(-50, 42), on(-66, 37), on(-80, 16), v3(-91, 8, 12) },
+	WestGate = { on(-50, 42), on(-64, 35), on(-73, 18), on(-81, 10), v3(-91, 8, 11) },
 	NorthGate = { on(15, -41), on(38, -30), on(55, -48), on(58, -76), on(50, -102), v3(20, 10, -130), v3(2, 15, -160), v3(-2, 17, -184) },
 	-- around the shaft of the Hollow Stump, not through it
-	StumpWay = { v3(-66, 32, -232), v3(-50, 38, -243), v3(-44, 42.5, -256), v3(-20, 42, -266) },
+	StumpWay = { v3(-66, 32, -232), v3(-50, 38, -243), v3(-44, 42.5, -256), v3(-35, 42.3, -260) },
 }
 local kinds: { [string]: Kind } = {
 	LoopWest = "gravel", LoopEast = "gravel", WestGate = "gravel", NorthGate = "gravel", MushroomSpiral = "gravel", CrestEast = "gravel", CrestWest = "gravel",

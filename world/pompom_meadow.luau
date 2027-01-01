@@ -439,7 +439,7 @@ function Site.growth(context: any): { [string]: number }
 		add(quiet, at, 21)
 	end
 	local site = {
-		origin = context.origin, half = 300, seed = 31, height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
+		origin = context.origin, half = 300, seed = 31, caves = Site.caves, height = Site.height, water = Site.water, woods = Site.woods, trod = Site.trod,
 		keep = clear, quiet = quiet, zone = Site.zone,
 		cliffs = { -- the high bank behind the lighthouse
 			{ "cliff_tall", 281, -30, -66, 90, 1.05 }, { "cliff_wide", 283, -30, -36, 80, 1.15 }, { "cliff_narrow", 286, -30, -14, 70, 0.8 }, { "cliff_wide", 285, -4, -50, 86, 0.8 },

@@ -1231,6 +1231,17 @@
   ],
   "uri": "rbxassetid://83003099514910&version=1"
  },
+ "cloud_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -1015,
+   51.205,
+   -1015
+  ],
+  "uri": "rbxassetid://83407028775505&version=1"
+ },
  "cloud_sea": {
   "color": "ffffff",
   "double": false,
@@ -6238,11 +6249,11 @@
   "double": true,
   "material": "SmoothPlastic",
   "pivot": [
-   -204.62,
-   -8.81,
-   87.482
+   -206.6955,
+   -8.78,
+   89.0405
   ],
-  "uri": "rbxassetid://136560778343523&version=1"
+  "uri": "rbxassetid://95371997342271&version=1"
  },
  "water_plant_glow": {
   "color": "b0e5de",
@@ -6271,11 +6282,11 @@
   "double": true,
   "material": "SmoothPlastic",
   "pivot": [
-   -20.812,
-   2.3225,
-   -19.7985
+   -19.492,
+   2.3525,
+   -22.1225
   ],
-  "uri": "rbxassetid://139927042476116&version=1"
+  "uri": "rbxassetid://93336395896847&version=1"
  },
  "ways_ne": {
   "color": "ffffff",
