@@ -27,7 +27,7 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 | 3D-Modell trifft eine vorher gezeichnete Vorlage | ohne Vorlage gebaut |
 
 ## 3. Ablauf je Stück (keinen Schritt auslassen)
-1. **Steckbrief, drei Sätze:** Was ist es? Welcher Stil (Tier nach `kreaturen.md`, Technik im Baukasten-Stil)? **Ein** Merkmal, das hängen bleibt.
+1. **Steckbrief, drei Sätze:** Was ist es? Welcher Stil (Tier nach `kreaturen.md`, Technik im Baukasten-Stil)? Ab „selten“ und ab Werkzeugstufe 3: **ein** Merkmal, das hängen bleibt.
 2. **Gezeichnete Vorlage** (`docs/konzept-art/<id>.png`, selbst gezeichnet): Ansicht von vorn, von der Seite und schräg, daneben der Umriss in Schwarz
    und die Farbpalette mit höchstens 5 Farben plus einer Leuchtfarbe. Die Vorlage wird zuerst geprüft. Ist der schwarze Umriss nicht eindeutig, neu zeichnen.
 3. **Rohform in Blender, ohne Farbe.** Bild von 8 Seiten plus oben und unten. **Umriss-Test:** ganz schwarz vor hellem Grund, aus 3 Blickwinkeln,
@@ -40,7 +40,9 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 8. **Fehler festhalten:** Jeder Fehler, den Prüfer oder Jacob finden, kommt als eine Zeile in Abschnitt 6 dieser Datei. Die Liste wird vor jedem Bau gelesen.
 
 ## 4. Maßstäbe
-- **Seltenheit sieht man.** Gewöhnlich: klare, schlichte Form, ein Merkmal. Selten: zweites Merkmal, mehr Oberfläche. Episch: leuchtende Stellen, bewegte Teile.
+- **Das Merkmal, das hängen bleibt, ist für die selteneren Stücke** (Jacob, 01.01.2027, 17:41: „merkmal das hängen bleibt muss nicht unbedingt bei jedem sondern eher bei den rareren“).
+  Gewöhnliche und ungewöhnliche Stücke sind sauber gebaut, gut erkennbar und schlicht. Sie brauchen kein Spektakel. So fällt das Seltene auf.
+- **Seltenheit sieht man.** Gewöhnlich und ungewöhnlich: klare, schlichte Form, guter Umriss. Selten: ein Merkmal, das hängen bleibt, mehr Oberfläche. Episch: dazu leuchtende Stellen, bewegte Teile.
   Legendär und mythisch: groß, mächtig, etwas unheimlich, eigene Partikel, ein Anblick wie in den Vorlagen. Gleiches bei Werkzeugen: Stufe 0 ist ein
   gebasteltes Gerät, Stufe 5 ein Prunkstück, und jede Stufe hat einen anderen Umriss, nicht nur eine andere Farbe.
 - **Tiere bleiben Tiere unseres Planeten:** sympathisch, kein Niedlichkeits-Kitsch, keine Monster zum Bekämpfen. Die harten Arten dürfen Furcht einflößen.
