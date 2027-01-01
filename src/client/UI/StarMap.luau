@@ -29,7 +29,7 @@ local BUTTON_WIDTH = 118
 local StarMap = {}
 
 type SiteRow = { site: Types.SiteDef, root: Frame, note: TextLabel, button: any, check: TextLabel }
-type PlanetCard = { planet: Types.PlanetDef, weather: Types.WeatherDef, tag: Frame, tagText: TextLabel }
+type PlanetCard = { planet: Types.PlanetDef, weather: Types.WeatherDef, name: TextLabel, tag: Frame, tagText: TextLabel }
 
 local window: Windows.Window? = nil
 local money: TextLabel? = nil
@@ -103,7 +103,7 @@ local function newPlanet(parent: Instance, planet: Types.PlanetDef, order: numbe
 	PlanetArt.new(root, planet.id, UDim.new(0, 20))
 	local content = Kit.box(root, { name = "Content", z = 2 })
 	C.pad(content, 8, 10, 10, 10)
-	Kit.text(content, { name = "Name", text = planet.name, size = 30, align = Enum.TextXAlignment.Left, position = UDim2.fromOffset(4, 0) })
+	local name = Kit.text(content, { name = "Name", text = planet.name, size = 30, align = Enum.TextXAlignment.Left, position = UDim2.fromOffset(4, 0) })
 	local blurb = Kit.text(content, {
 		name = "Blurb",
 		text = planet.blurb,
@@ -121,9 +121,10 @@ local function newPlanet(parent: Instance, planet: Types.PlanetDef, order: numbe
 	for index, siteId in planet.sites do
 		table.insert(rows, newSiteRow(list, Sites.byId[siteId], index))
 	end
-	table.insert(cards, { planet = planet, weather = weather, tag = tag, tagText = tagText })
+	table.insert(cards, { planet = planet, weather = weather, name = name, tag = tag, tagText = tagText })
 	Kit.onLayout(function()
 		blurb.Visible = not Kit.isSmall()
+		name.Visible = not Kit.isSmall() -- on a phone the two places fill the whole card
 	end)
 end
 
@@ -132,7 +133,7 @@ local function drawWeather()
 		local active, left = State.getWeather(card.planet.sites[1])
 		local soon = State.getNextWeather(card.planet.sites[1])
 		local glyph = Kit.iconGlyph(card.weather.id)
-		card.tag.Visible = active ~= nil or soon ~= nil
+		card.tag.Visible = card.name.Visible and (active ~= nil or soon ~= nil)
 		if active then
 			card.tagText.Text = `{glyph} {Strings.get("map.weatherNow", { name = card.weather.name, time = Format.time(left) })}`
 		elseif soon then

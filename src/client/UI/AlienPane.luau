@@ -78,7 +78,7 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 	-- Phones: picture and name side by side. Computers: the picture gets the whole width.
 	Kit.onLayout(function()
 		local small = Kit.isSmall()
-		local picture = if small then 92 else 176
+		local picture = if small then (if withButton then 78 else 92) else 176 -- with a button the worth still has to fit in between
 		local bottom = if withButton then BUTTON_HEIGHT + 14 else 6
 		plate.Size = UDim2.fromOffset(picture, picture)
 		if small then

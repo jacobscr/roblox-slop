@@ -12,6 +12,7 @@ local Format = require(Shared.Logic.Format)
 
 local State = require(script.Parent.Parent.State)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
+local FlightController = require(script.Parent.Parent.Controllers.FlightController)
 local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local Backpack = require(script.Parent.Backpack)
@@ -214,7 +215,11 @@ function HudMenu.start()
 	local function drawVisible()
 		local catching = CatchView.isCatching(CatchView.get().stage)
 		root.Visible = State.isReady() and not Menus.isAnyOpen() and not catching
+		-- On a phone it would lie under the steering thumb.
+		gift.root.Visible = not (Kit.isSmall() and FlightController.isActive())
 	end
+	FlightController.stateChanged:Connect(drawVisible)
+	Kit.onLayout(drawVisible)
 	Menus.changed:Connect(drawVisible)
 	CatchView.changed:Connect(drawVisible)
 

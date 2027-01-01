@@ -38,6 +38,7 @@ local KNOB = 46
 local SIGNS = 6 -- signs at the same time
 local SIGN_EDGE = 54 -- pixels from the border of the screen
 local SIGN_SIDE = 150 -- times the scale; at the sides: the menu buttons stand there
+local SIGN_SIDE_TOUCH = 245 -- also clear of the four big buttons of the thumb
 local SIGN_APART = Vector2.new(104, 34) -- between two signs at the border
 local PAD_NEAR = 500 -- studs; from space the pads of the station only count close by
 local TEXT_STEP = 0.1 -- seconds between two updates of the numbers
@@ -400,7 +401,7 @@ function FlightHud.start()
 			return
 		end
 		local view = camera.ViewportSize
-		local side = SIGN_SIDE * Kit.getScale()
+		local side = (if InputController.kind() == "touch" then SIGN_SIDE_TOUCH else SIGN_SIDE) * Kit.getScale()
 		local at = camera:WorldToViewportPoint(mark.position)
 		local x, y = at.X, at.Y
 		local isOut = at.Z <= 0 or x < side or y < SIGN_EDGE or x > view.X - side or y > view.Y - SIGN_EDGE

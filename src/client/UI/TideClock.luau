@@ -70,7 +70,9 @@ function TideClock.start()
 	hit.Text = ""
 	hit.AutoButtonColor = false
 	hit.BackgroundTransparency = 1
-	hit.Size = UDim2.fromScale(1, 1)
+	hit.Size = UDim2.new(1, 0, 1, 14) -- taller than the pill: a thumb has to hit it
+	hit.AnchorPoint = Vector2.new(0, 0.5)
+	hit.Position = UDim2.fromScale(0, 0.5)
 	hit.Selectable = false
 	hit.ZIndex = 5
 	hit.Parent = slot
