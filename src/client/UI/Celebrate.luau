@@ -9,7 +9,7 @@ local C = Kit.C
 local SHOW_SECONDS = 2.4
 local CONFETTI = 14
 local HEIGHT, TALL = 214, 246 -- tall: a line of text and the items below it
-local COLORS = { Kit.Color.gold, Kit.Color.curious, Kit.Color.shy, Kit.Color.good, Kit.Color.variant }
+local COLORS = { Kit.Color.gold, Kit.Color.textHi, Kit.Color.shy, Kit.Color.good, Kit.Color.variant }
 
 export type Party = { glyph: string, title: string, text: string?, items: { { glyph: string, text: string } }? }
 
@@ -41,7 +41,7 @@ local function build(): View
 		slot.Size = UDim2.new(0, if Kit.isSmall() then 340 else 400, slot.Size.Y.Scale, slot.Size.Y.Offset)
 		slot.Position = UDim2.fromScale(0.5, if Kit.isSmall() then 0.56 else 0.42)
 	end)
-	local card = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = UDim.new(0, 26), stroke = 4, strokeColor = Kit.Color.gold })
+	local card = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = Kit.Radius.panel, stroke = 2, strokeColor = Kit.Color.gold })
 	local rays = C.Sunburst({
 		size = UDim2.fromOffset(190, 190),
 		position = UDim2.new(0.5, 0, 0, 62),
@@ -87,8 +87,8 @@ local function build(): View
 			size = UDim2.fromOffset(0, 44),
 			order = index,
 			color = Kit.Color.sunken,
-			radius = UDim.new(0, 14),
-			stroke = 2.5,
+			radius = Kit.Radius.card,
+			stroke = 1.5,
 		})
 		tile.AutomaticSize = Enum.AutomaticSize.X
 		C.pad(tile, 0, 12, 0, 8)
@@ -107,7 +107,7 @@ local function build(): View
 			anchor = Vector2.new(0.5, 0.5),
 			color = COLORS[index % #COLORS + 1],
 			radius = UDim.new(if index % 2 == 0 then 0.5 else 0.25, 0),
-			stroke = 2,
+			stroke = 1,
 			z = 0, -- they fly out from behind the card and never cover what it says
 		})
 		table.insert(bits, bit)

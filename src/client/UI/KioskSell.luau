@@ -24,7 +24,6 @@ local Thumb = require(script.Parent.Thumb)
 local C = Kit.C
 local ROW_HEIGHT = 60
 local BUTTON_WIDTH = 132
-local WARNING_TEXT = Kit.Color.warning:Lerp(Color3.new(1, 1, 1), 0.35) -- readable at small sizes
 local CONFIRM_SECONDS = 3
 local CONFIRM_LOCK = 0.6 -- the second half of a double tap is no answer
 local CONFIRM_FROM = Rarities.byId.epic.order -- from here on selling asks once more
@@ -191,7 +190,7 @@ end
 -- Building -------------------------------------------------------------------
 
 local function newRow(parent: Instance, order: number): Row
-	local card = C.Card({ name = "Group", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
+	local card = Kit.card({ name = "Group", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
 	local thumb = Thumb.new(content, 48)
 	thumb.root.AnchorPoint = Vector2.new(0, 0.5)
@@ -278,7 +277,7 @@ local function drawRow(row: Row, group: Group)
 	end
 	local asking = confirmKey == group.key .. ":one" or confirmKey == group.key .. ":all"
 	row.note.Text = if asking then Strings.get("kiosk.sellRare", { rarity = rarity.name }) else sizeNote(group.list)
-	row.note.TextColor3 = if asking then WARNING_TEXT else Kit.Color.textMid
+	row.note.TextColor3 = if asking then Kit.Color.warning else Kit.Color.textMid
 	-- A single alien keeps its button at the right edge, where the thumb expects it.
 	row.one.root.Position = UDim2.new(1, if count > 1 then -(BUTTON_WIDTH + 20) else -8, 0.5, 0)
 	local cheapest = Kit.price(Value.of(group.list[1]))
@@ -311,7 +310,7 @@ local function drawSummary(groups: { Group })
 		note = "kiosk.precious"
 	end
 	view.note.Text = Strings.get(note, { count = precious })
-	view.note.TextColor3 = if precious > 0 then WARNING_TEXT else Kit.Color.textMid
+	view.note.TextColor3 = if precious > 0 then Kit.Color.warning else Kit.Color.textMid
 	view.button.setText(if asking then Strings.get("common.sure") else Strings.get("kiosk.sellAll", { amount = Kit.price(total) }))
 	view.button.setRole(if waiting then "locked" elseif asking then "danger" else "go")
 	view.button.setEnabled(not waiting)
@@ -359,7 +358,7 @@ end
 function KioskSell.build(body: Instance): { root: ScrollingFrame, draw: () -> (), first: () -> GuiObject? }
 	local list = Kit.scroller(body, "Sell")
 	scroll = list
-	local card = C.Card({ name = "Summary", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = 0, parent = list })
+	local card = Kit.card({ name = "Summary", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = 0, parent = list })
 	summary = {
 		root = card.root,
 		title = Kit.text(card.content, {

@@ -20,11 +20,87 @@ local AudioController = require(script.Parent.Parent.Controllers.AudioController
 local Motion = require(script.Parent.Parent.Util.Motion)
 
 local LihFolk = ReplicatedStorage.LihFolk.UI
-local Theme = require(LihFolk.LihFolkUITheme)
-local Icons = require(LihFolk.LihFolkUIIcons)
-local Components = require(LihFolk.LihFolkUIComponents)
+local LihTheme = require(LihFolk.LihFolkUITheme)
 
 local rgb = Color3.fromRGB
+
+-- Look -----------------------------------------------------------------------
+-- The one place for the colours of the interface: slate, weathered metal and cream, amber for what the player can do
+-- (docs/STIL.md). The theme is changed before the icons and components of the kit are loaded, because both read it while
+-- loading. Every text pair below has a contrast of at least 4.5 : 1.
+
+local INK, CREAM = rgb(13, 16, 20), rgb(240, 234, 220)
+
+-- A frozen theme cannot be changed. Then our own elements still get our colours from a copy, only windows keep theirs.
+local Theme: typeof(LihTheme) = if table.isfrozen(LihTheme) then table.clone(LihTheme) else LihTheme
+if Theme ~= LihTheme then
+	warn("[StarPals] LihFolkUITheme is frozen: windows keep the colours of the kit")
+end
+
+-- In place, so that whoever holds the table sees the new values; only a frozen table gives way to a copy.
+local function override(name: string, values: { [string]: any })
+	local owner = Theme :: any
+	if table.isfrozen(owner[name]) then
+		owner[name] = table.clone(owner[name])
+	end
+	for key, value in values do
+		owner[name][key] = value
+	end
+end
+
+-- One colour from top to bottom: painted metal, no shine.
+local function flat(face: Color3, shade: Color3, text: Color3, outlined: boolean)
+	return { top = face, bottom = face, shade = shade, text = text, textStroke = if outlined then INK else nil }
+end
+
+override("Palette", {
+	ink = INK,
+	dusk = rgb(30, 36, 44),
+	duskRaised = rgb(42, 50, 60),
+	duskRaisedHi = rgb(52, 62, 73),
+	duskSunken = rgb(19, 23, 29),
+	line = rgb(88, 100, 112),
+	textHi = CREAM,
+	textMid = rgb(182, 190, 182),
+	textLow = rgb(158, 168, 162),
+	positive = rgb(138, 196, 122),
+	negative = rgb(244, 140, 116), -- brick red, light enough for text
+	backdrop = rgb(8, 10, 13),
+	white = CREAM,
+	gold = rgb(255, 178, 84),
+})
+override("Roles", {
+	go = flat(rgb(255, 178, 84), rgb(168, 98, 30), INK, false),
+	neutral = flat(rgb(66, 77, 90), rgb(38, 45, 54), CREAM, true),
+	premium = flat(rgb(236, 200, 112), rgb(146, 110, 42), INK, false),
+	danger = flat(rgb(168, 62, 48), rgb(98, 32, 24), CREAM, true),
+	info = flat(rgb(58, 100, 126), rgb(30, 56, 74), CREAM, true),
+	done = flat(rgb(214, 207, 192), rgb(136, 130, 116), INK, false),
+	locked = flat(rgb(46, 54, 64), rgb(28, 33, 40), rgb(160, 168, 164), false),
+})
+-- Headers: weathered versions of what the expedition is made of.
+override("Menus", {
+	shop = flat(rgb(150, 76, 36), rgb(88, 42, 18), CREAM, true), -- rust
+	codes = flat(rgb(40, 88, 94), rgb(20, 50, 54), CREAM, true), -- verdigris
+	rebirth = flat(rgb(72, 88, 58), rgb(40, 50, 31), CREAM, true), -- moss
+	settings = flat(rgb(52, 80, 108), rgb(28, 46, 64), CREAM, true), -- steel
+	daily = flat(rgb(108, 82, 50), rgb(62, 46, 26), CREAM, true), -- leather
+	neutral = flat(rgb(62, 72, 84), rgb(36, 43, 51), CREAM, true), -- slate
+})
+override("Radius", { panel = 10, header = 6, card = 8, button = 8, input = 6, pill = UDim.new(0, 8) })
+override("Stroke", { panel = 2, card = 1.5, button = 1.5, input = 1.5, divider = 1 })
+local LIP = 3 -- units: the dark edge under a button
+override("Size", { depth = LIP, depthSmall = LIP })
+local outlines: { [string]: any } = {}
+for name, width in { display = 2, title = 1.5, button = 1.5, number = 1.5, small = 1.25 } :: { [string]: number } do
+	local style = table.clone((Theme.Text :: any)[name])
+	style.stroke = width
+	outlines[name] = style
+end
+override("Text", outlines)
+
+local Icons = require(LihFolk.LihFolkUIIcons)
+local Components = require(LihFolk.LihFolkUIComponents)
 
 local Kit = {}
 
@@ -32,23 +108,58 @@ Kit.Theme = Theme
 Kit.C = Components
 
 Kit.Color = {
-	gold = rgb(255, 214, 90), -- only for things the player can use
-	goldDark = rgb(176, 112, 16),
+	gold = Theme.Palette.gold, -- the warm main colour, only for things the player can use
+	goldDark = Theme.Roles.go.shade,
 	ink = Theme.Palette.ink,
+	line = Theme.Palette.line, -- thin outline of dark surfaces
 	dusk = Theme.Palette.dusk,
+	raised = Theme.Palette.duskRaised,
 	sunken = Theme.Palette.duskSunken,
 	textHi = Theme.Palette.textHi,
 	textMid = Theme.Palette.textMid,
 	good = Theme.Palette.positive,
 	bad = Theme.Palette.negative,
-	-- The same three colours AlienPresenter shows above the alien.
-	curious = rgb(255, 120, 170),
-	warning = rgb(255, 140, 70),
-	shy = rgb(110, 170, 255),
-	calm = rgb(190, 184, 226),
+	-- Moods of an alien. AlienPresenter shows them above the alien and should use the same colours.
+	curious = rgb(150, 206, 128),
+	warning = rgb(244, 150, 78),
+	shy = rgb(122, 180, 226),
+	calm = rgb(168, 178, 182),
 	shiny = rgb(255, 240, 180),
-	variant = rgb(140, 230, 255),
+	variant = rgb(132, 204, 220),
+	gate = rgb(150, 200, 226), -- ways between the places
+	medalGold = rgb(236, 196, 104),
+	medalSilver = rgb(206, 212, 216),
+	medalBronze = rgb(208, 146, 102),
 }
+
+-- Corners. `round` is for discs and dots, and for the big thumb buttons; everything else has small corners.
+Kit.Radius = { panel = UDim.new(0, 10), card = UDim.new(0, 8), chip = Theme.Radius.pill, round = UDim.new(0.5, 0) }
+
+local function luminance(color: Color3): number
+	local function linear(value: number): number
+		return if value <= 0.04045 then value / 12.92 else ((value + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * linear(color.R) + 0.7152 * linear(color.G) + 0.0722 * linear(color.B)
+end
+
+-- Outline that belongs to a surface: dark round bright things, a thin light line round dark ones.
+function Kit.edge(surface: Color3?): Color3
+	return if surface and luminance(surface) > 0.18 then INK else Kit.Color.line
+end
+
+local READABLE = 4.5
+
+-- The colour of a place or an event as text: as light as it takes to be read on slate and on the black of space.
+function Kit.readable(color: Color3): Color3
+	local floor = (luminance(Kit.Color.dusk) + 0.05) * READABLE - 0.05
+	for step = 0, 10 do
+		local lighter = color:Lerp(CREAM, step / 10)
+		if luminance(lighter) >= floor then
+			return lighter
+		end
+	end
+	return CREAM
+end
 
 -- DisplayOrder of every layer. The windows of the LihFolk controller use 40 (dimmer) and 41.
 Kit.Order = {
@@ -257,7 +368,7 @@ export type BoxProps = {
 	color: Color3?, -- nil = invisible
 	radius: UDim?,
 	stroke: number?,
-	strokeColor: Color3?,
+	strokeColor: Color3?, -- nil = Kit.edge of the surface
 }
 
 function Kit.box(parent: Instance, props: BoxProps): Frame
@@ -278,7 +389,7 @@ function Kit.box(parent: Instance, props: BoxProps): Frame
 		Components.corner(frame, props.radius)
 	end
 	if props.stroke then
-		Components.outline(frame, props.stroke, props.strokeColor)
+		Components.outline(frame, props.stroke, props.strokeColor or Kit.edge(props.color))
 	end
 	frame.Parent = parent
 	return frame
@@ -451,10 +562,10 @@ function Kit.text(parent: Instance, props: TextProps): TextLabel
 		end
 	end
 	if not props.calm then
-		-- Round fonts close their counters above about 7 % of the text size.
+		-- Just enough to stand in front of the world; more looks like a sticker.
 		local stroke = Instance.new("UIStroke")
 		stroke.Color = Theme.Palette.ink
-		stroke.Thickness = math.max(1, props.size * 0.075)
+		stroke.Thickness = math.max(1, props.size * 0.05)
 		stroke.LineJoinMode = Enum.LineJoinMode.Round
 		stroke.Parent = label
 	end
@@ -560,8 +671,8 @@ local function newHeart(parent: Instance, size: number): Frame
 		})
 	end
 	piece("Tip", 0.5, 0.55).Rotation = 45
-	piece("Left", 0.323, 0.373, Theme.Radius.pill)
-	piece("Right", 0.677, 0.373, Theme.Radius.pill)
+	piece("Left", 0.323, 0.373, Kit.Radius.round)
+	piece("Right", 0.677, 0.373, Kit.Radius.round)
 	return root
 end
 
@@ -572,8 +683,8 @@ function Kit.badge(parent: Instance, name: string, size: number, order: number?)
 		size = UDim2.fromOffset(size, size),
 		order = order,
 		color = Kit.Color.calm,
-		radius = Theme.Radius.pill,
-		stroke = 2,
+		radius = Kit.Radius.round,
+		stroke = 1.5,
 	})
 	local label = Kit.glyph(root, "Symbol", "", size)
 	label.Size = UDim2.fromScale(1, 1)
@@ -636,7 +747,7 @@ end
 -- For labels that Kit does not make itself.
 Kit.inlineArt = inlineArt
 
--- A slab button of the kit with our click sound. setEnabled(false) needs a matching role (locked or done).
+-- A slab button of the kit with our click sound and a low edge. setEnabled(false) needs a matching role (locked or done).
 function Kit.button(props: Components.ButtonProps): Components.Button
 	local onActivated = props.onActivated
 	local own = table.clone(props)
@@ -646,7 +757,13 @@ function Kit.button(props: Components.ButtonProps): Components.Button
 			onActivated()
 		end
 	end
+	own.depth = LIP
 	local button = Components.Button(own)
+	button.setRole = function(role: LihTheme.RoleName)
+		button.setSwatch(Theme.Roles[role])
+	end
+	-- A new button always has outlined text; this takes the outline off dark text.
+	button.setSwatch(props.swatch or Theme.Roles[props.role or "go"])
 	if props.icon then
 		centreContent(button)
 	end
@@ -655,6 +772,51 @@ function Kit.button(props: Components.ButtonProps): Components.Button
 	end
 	inlineArt(button.label)
 	return button
+end
+
+-- The parts of the kit with a built-in shine, without it.
+
+function Kit.card(props: Components.CardProps): Components.Card
+	local card = Components.Card(props)
+	local shine = card.root:FindFirstChildOfClass("UIGradient")
+	if shine then
+		shine:Destroy()
+	end
+	card.root.BackgroundColor3 = Kit.Color.raised
+	local border = card.root:FindFirstChildOfClass("UIStroke")
+	if border then
+		border.Color = Kit.Color.line
+	end
+	return card
+end
+
+function Kit.progressBar(props: Components.ProgressBarProps): Components.ProgressBar
+	local bar = Components.ProgressBar(props)
+	local gloss = bar.root:FindFirstChild("Gloss", true)
+	if gloss then
+		gloss:Destroy()
+	end
+	return bar
+end
+
+function Kit.toggle(props: Components.ToggleProps): Components.Toggle
+	local toggle = Components.Toggle(props)
+	local knob = toggle.root:FindFirstChild("Knob")
+	local shine = knob and knob:FindFirstChildOfClass("UIGradient")
+	if knob and knob:IsA("Frame") and shine then
+		shine:Destroy()
+		knob.BackgroundColor3 = CREAM
+	end
+	-- "ON" stands on amber, "OFF" on dark slate.
+	local word = toggle.root:FindFirstChild("State")
+	if word and word:IsA("TextLabel") then
+		local function paint()
+			Kit.setOutlined(word, not toggle.get())
+		end
+		word:GetPropertyChangedSignal("Text"):Connect(paint)
+		paint()
+	end
+	return toggle
 end
 
 -- Touch screens fade the engine's scroll bar out, so nobody sees that a list goes on. On phones this one stays.
@@ -722,7 +884,7 @@ function Kit.rarityChip(parent: Instance, order: number?, textSize: number?): Ra
 		radius = Theme.Radius.pill,
 	})
 	root.AutomaticSize = Enum.AutomaticSize.X
-	local border = Components.outline(root, 2)
+	local border = Components.outline(root, 1.5)
 	Components.pad(root, 0, 10, 0, 6)
 	Components.list(root, Enum.FillDirection.Horizontal, 4)
 	local symbol = Kit.glyph(root, "Symbol", "", 20, 1)
@@ -732,7 +894,7 @@ function Kit.rarityChip(parent: Instance, order: number?, textSize: number?): Ra
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		color = Kit.Color.textHi,
-		radius = Theme.Radius.pill,
+		radius = Kit.Radius.round,
 	})
 	local word = Kit.text(root, { name = "Word", size = wordSize, order = 2 })
 	return {
@@ -769,9 +931,9 @@ function Kit.rarityMark(parent: Instance, size: number): RarityMark
 		name = "RarityMark",
 		size = UDim2.fromOffset(size, size),
 		color = Kit.Color.ink,
-		radius = Theme.Radius.pill,
+		radius = Kit.Radius.round,
 	})
-	local border = Components.outline(root, 2)
+	local border = Components.outline(root, 1.5)
 	local symbol = Kit.glyph(root, "Symbol", "", size * 0.78)
 	symbol.AnchorPoint = Vector2.new(0.5, 0.5)
 	symbol.Position = UDim2.fromScale(0.5, 0.5)
@@ -781,7 +943,7 @@ function Kit.rarityMark(parent: Instance, size: number): RarityMark
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		color = Kit.Color.textHi,
-		radius = Theme.Radius.pill,
+		radius = Kit.Radius.round,
 	})
 	return {
 		root = root,
@@ -799,7 +961,7 @@ function Kit.rarityMark(parent: Instance, size: number): RarityMark
 	}
 end
 
--- White ring around the selected thing for gamepads, for buttons that do not come from the kit.
+-- Bright ring around the selected thing for gamepads, for buttons that do not come from the kit.
 function Kit.focusRing(button: GuiButton, radius: UDim)
 	local ring = Instance.new("Frame")
 	ring.Name = "Focus"
@@ -807,7 +969,7 @@ function Kit.focusRing(button: GuiButton, radius: UDim)
 	ring.Size = UDim2.new(1, 8, 1, 8)
 	ring.Position = UDim2.fromOffset(-4, -4)
 	Components.corner(ring, UDim.new(radius.Scale, radius.Offset + 4))
-	Components.outline(ring, 3.5, Color3.new(1, 1, 1))
+	Components.outline(ring, 3, CREAM)
 	button.SelectionImageObject = ring
 end
 
@@ -819,7 +981,7 @@ function Kit.tag(parent: Instance, name: string, color: Color3, order: number, l
 		order = order,
 		color = if loud then color else color:Lerp(Theme.Palette.ink, 0.72),
 		radius = Theme.Radius.pill,
-		stroke = 2,
+		stroke = 1.5,
 		strokeColor = if loud then Kit.Color.ink else color,
 	})
 	root.AutomaticSize = Enum.AutomaticSize.X
@@ -852,9 +1014,9 @@ function Kit.keyCap(parent: Instance, size: number, order: number?): KeyCap
 		name = "KeyCap",
 		size = UDim2.fromOffset(size, size),
 		order = order,
-		color = Color3.new(1, 1, 1),
-		radius = UDim.new(0.25, 0),
-		stroke = 2,
+		color = CREAM,
+		radius = UDim.new(0.2, 0),
+		stroke = 1.5,
 	})
 	local label = Instance.new("TextLabel")
 	label.Name = "Key"

@@ -15,7 +15,6 @@ local Motion = require(script.Parent.Parent.Util.Motion)
 local Kit = require(script.Parent.Kit)
 local Windows = require(script.Parent.Windows)
 
-local C = Kit.C
 local NAME = "Settings"
 local ROW_HEIGHT = 64
 
@@ -70,7 +69,7 @@ local function draw()
 end
 
 local function newRow(parent: Instance, def: RowDef, order: number): Row
-	local card = C.Card({ name = def.id, size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
+	local card = Kit.card({ name = def.id, size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
 	local glyph = Kit.glyph(content, "Icon", Kit.iconGlyph(def.glyph), 38)
 	glyph.AnchorPoint = Vector2.new(0, 0.5)
@@ -91,7 +90,7 @@ local function newRow(parent: Instance, def: RowDef, order: number): Row
 		box = UDim2.new(1, -180, 0, 22),
 		position = UDim2.fromOffset(64, 34),
 	})
-	local toggle = C.Toggle({
+	local toggle = Kit.toggle({
 		value = State.getSetting(def.id),
 		anchor = Vector2.new(1, 0.5),
 		position = UDim2.new(1, -14, 0.5, 0),
@@ -109,7 +108,7 @@ local function newRow(parent: Instance, def: RowDef, order: number): Row
 	hit.BackgroundTransparency = 1
 	hit.Size = UDim2.fromScale(1, 1)
 	hit.ZIndex = 20
-	Kit.focusRing(hit, UDim.new(0, 14))
+	Kit.focusRing(hit, Kit.Radius.card)
 	hit.Activated:Connect(function()
 		if def.id == "autoCatch" and not State.isAutoCatchUnlocked() then
 			AudioController.play("ui.error")

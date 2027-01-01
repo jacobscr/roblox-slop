@@ -17,10 +17,10 @@ local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 
 local C = Kit.C
-local PILL = UDim.new(0.5, 0)
+local PILL = Kit.Radius.round -- a thumb button like the jump button beside it
 
 local SIZE = 100
-local LIP = 8
+local LIP = 5
 local BACK_WIDTH = 72
 local BACK_HEIGHT = 48
 local GAP = 12
@@ -29,27 +29,24 @@ local JUMP_GAP = 20
 local JUMP_FALLBACK = Vector2.new(95, 90) -- from the lower right corner, until the real button is found
 local JUMP_FALLBACK_SIZE = 70
 
-type Look = { top: Color3, bottom: Color3, shade: Color3, symbol: string, outlined: boolean }
+type Look = { face: Color3, shade: Color3, symbol: string, outlined: boolean }
 local ACT: Look = {
-	top = Color3.fromRGB(255, 236, 160),
-	bottom = Kit.Color.gold,
+	face = Kit.Color.gold,
 	shade = Kit.Color.goldDark,
 	symbol = "",
-	outlined = false, -- white on gold is unreadable, so the text is ink
+	outlined = false, -- pale text on amber is unreadable, so the text is ink
 }
 local REST: Look = {
-	top = Kit.Theme.Roles.locked.top,
-	bottom = Kit.Theme.Roles.locked.bottom,
+	face = Kit.Theme.Roles.locked.bottom,
 	shade = Kit.Theme.Roles.locked.shade,
 	symbol = "",
 	outlined = true,
 }
 local RELEASE: Look = {
-	top = Color3.fromRGB(170, 210, 255),
-	bottom = Kit.Color.shy,
-	shade = Color3.fromRGB(30, 78, 160),
+	face = Kit.Color.shy,
+	shade = Kit.Theme.Roles.info.bottom,
 	symbol = Kit.iconGlyph("hand"),
-	outlined = true,
+	outlined = false,
 }
 
 local CatchButton = {}
@@ -95,13 +92,11 @@ function CatchButton.start()
 		anchor = Vector2.new(0.5, 0.5),
 		radius = PILL,
 		color = ACT.shade,
-		stroke = 4,
+		stroke = 2,
+		strokeColor = Kit.Color.ink,
 	})
 	local motion = Kit.motionScale(body)
-	local top = Kit.box(body, { name = "Face", size = UDim2.new(1, 0, 1, -LIP), color = Color3.new(1, 1, 1), radius = PILL })
-	local gradient = Instance.new("UIGradient")
-	gradient.Rotation = 90
-	gradient.Parent = top
+	local top = Kit.box(body, { name = "Face", size = UDim2.new(1, 0, 1, -LIP), color = ACT.face, radius = PILL })
 	C.list(top, Enum.FillDirection.Vertical, 0)
 	local symbol = Kit.glyph(top, "Symbol", "", 30, 1)
 	local label = Kit.text(top, { name = "Label", size = 24, order = 2, maxWidth = SIZE - 12 })
@@ -137,8 +132,8 @@ function CatchButton.start()
 	local pressed = false
 
 	local function paint()
-		-- Pressed = sunk in and without the bright upper edge.
-		gradient.Color = ColorSequence.new(if pressed then look.bottom else look.top, look.bottom)
+		-- Pressed = sunk in and a little darker.
+		top.BackgroundColor3 = if pressed then look.face:Lerp(look.shade, 0.25) else look.face
 		body.BackgroundColor3 = look.shade
 	end
 

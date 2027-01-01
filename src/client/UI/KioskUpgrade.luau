@@ -130,15 +130,15 @@ end
 -- Building ----------------------------------------------------------------------
 
 local function newCard(parent: Instance, name: string, icon: string, height: number, order: number): Frame
-	local card = C.Card({ name = name, size = UDim2.new(1, 0, 0, height), layout = "none", padding = 0, layoutOrder = order, parent = parent })
+	local card = Kit.card({ name = name, size = UDim2.new(1, 0, 0, height), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local plate = Kit.box(card.content, {
 		name = "IconPlate",
 		size = UDim2.fromOffset(56, 56),
 		position = UDim2.new(0, 12, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
 		color = Kit.Color.sunken,
-		radius = UDim.new(0, 14),
-		stroke = 2,
+		radius = Kit.Radius.card,
+		stroke = 1.5,
 	})
 	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph(icon), 42)
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -158,9 +158,9 @@ local function newGearRow(parent: Instance, line: Types.GearLine, order: number)
 			size = UDim2.fromOffset(13, 13),
 			order = level,
 			color = Kit.Color.sunken,
-			radius = UDim.new(0.5, 0),
+			radius = Kit.Radius.round,
 		})
-		table.insert(pips, { dot = dot, ring = C.outline(dot, 2) })
+		table.insert(pips, { dot = dot, ring = C.outline(dot, 1.5) })
 	end
 	local stats = Kit.text(content, {
 		name = "Stats",

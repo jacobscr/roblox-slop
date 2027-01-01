@@ -1,5 +1,7 @@
 --!strict
--- A flat little alien face made of a few frames: in the trust ring, and with "?" for species never caught.
+-- The sign for an animal nobody has seen yet: its footprint on a disc, and "?" while not even the rarity is known.
+-- In the trust ring, because the species stays secret until it is caught, and for species never caught.
+-- No face on purpose. The mood shows as the colour of the rim; the word and the symbol stand beside it in CatchHud.
 -- Only properties change after building.
 
 local Kit = require(script.Parent.Kit)
@@ -8,102 +10,73 @@ export type Mood = "happy" | "curious" | "warning" | "shy" | "unknown"
 export type Face = {
 	root: Frame,
 	setMood: (mood: Mood) -> (),
-	setColors: (body: Color3, detail: Color3) -> (),
+	setColors: (mark: Color3, disc: Color3) -> (),
 }
 
 local Face = {}
 
-local WHITE = Color3.new(1, 1, 1)
-local BLUSH = Color3.fromRGB(255, 120, 150)
-local SHADOW = Color3.fromRGB(34, 30, 52)
-local PILL = UDim.new(0.5, 0)
-
--- eye: share of the normal height. The mouth is a letter, turned by `turn` degrees.
-type Pose = { eye: number, pupil: number, mouth: string, turn: number, blush: boolean }
-local POSES: { [string]: Pose } = {
-	happy = { eye = 1, pupil = 0.62, mouth = ")", turn = 90, blush = false },
-	curious = { eye = 1.1, pupil = 0.72, mouth = ")", turn = 90, blush = true },
-	warning = { eye = 1.35, pupil = 0.36, mouth = "o", turn = 0, blush = false },
-	shy = { eye = 0.16, pupil = 0, mouth = "~", turn = 0, blush = true },
-	unknown = { eye = 0, pupil = 0, mouth = "?", turn = 0, blush = false },
+local RIMS: { [string]: Color3 } = {
+	happy = Kit.Color.line,
+	curious = Kit.Color.curious,
+	warning = Kit.Color.warning,
+	shy = Kit.Color.shy,
+	unknown = Kit.Color.line,
 }
-
-local function disc(parent: Instance, name: string, x: number, y: number, width: number, height: number, color: Color3, z: number): Frame
-	return Kit.box(parent, {
-		name = name,
-		size = UDim2.fromScale(width, height),
-		position = UDim2.fromScale(x, y),
-		anchor = Vector2.new(0.5, 0.5),
-		color = color,
-		radius = PILL,
-		z = z,
-	})
-end
+-- One broad pad and three long toes: x, y, width and height as shares of the disc, and the turn in degrees.
+local PRINT = {
+	{ name = "Pad", x = 0.5, y = 0.65, width = 0.4, height = 0.3, turn = 0 },
+	{ name = "ToeLeft", x = 0.27, y = 0.4, width = 0.15, height = 0.27, turn = -28 },
+	{ name = "ToeMiddle", x = 0.5, y = 0.29, width = 0.16, height = 0.3, turn = 0 },
+	{ name = "ToeRight", x = 0.73, y = 0.4, width = 0.15, height = 0.27, turn = 28 },
+}
 
 function Face.new(parent: Instance, size: number, order: number?): Face
 	local root = Kit.box(parent, { name = "Face", size = UDim2.fromOffset(size, size), order = order })
-	local outline = math.max(1.5, size * 0.045)
-	local ears: { Frame } = {}
-	for _, side in { -1, 1 } do
-		local ear = disc(root, "Ear", 0.5 + side * 0.3, 0.18, 0.26, 0.26, WHITE, 1)
-		Kit.C.outline(ear, outline)
-		table.insert(ears, ear)
+	local disc = Kit.box(root, {
+		name = "Disc",
+		size = UDim2.fromScale(0.94, 0.94),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Kit.Color.sunken,
+		radius = Kit.Radius.round,
+	})
+	local rim = Kit.C.outline(disc, math.max(1.5, size * 0.04), Kit.Color.line)
+	local pieces: { Frame } = {}
+	for _, spec in PRINT do
+		local piece = Kit.box(disc, {
+			name = spec.name,
+			size = UDim2.fromScale(spec.width, spec.height),
+			position = UDim2.fromScale(spec.x, spec.y),
+			anchor = Vector2.new(0.5, 0.5),
+			color = Kit.Color.textHi,
+			radius = Kit.Radius.round,
+			z = 2,
+		})
+		piece.Rotation = spec.turn
+		table.insert(pieces, piece)
 	end
-	local body = disc(root, "Body", 0.5, 0.54, 0.92, 0.88, WHITE, 2)
-	Kit.C.outline(body, outline)
-
-	local whites: { Frame } = {}
-	local pupils: { Frame } = {}
-	local cheeks: { Frame } = {}
-	for _, side in { -1, 1 } do
-		local white = disc(body, "Eye", 0.5 + side * 0.2, 0.42, 0.28, 0.3, WHITE, 3)
-		local pupil = disc(white, "Pupil", 0.5, 0.52, 0.62, 0.62, SHADOW, 4)
-		disc(pupil, "Glint", 0.34, 0.3, 0.36, 0.36, WHITE, 5)
-		table.insert(whites, white)
-		table.insert(pupils, pupil)
-		table.insert(cheeks, disc(body, "Cheek", 0.5 + side * 0.34, 0.64, 0.16, 0.1, BLUSH, 3))
-	end
-
-	local mouth = Instance.new("TextLabel")
-	mouth.Name = "Mouth"
-	mouth.BackgroundTransparency = 1
-	mouth.AnchorPoint = Vector2.new(0.5, 0.5)
-	mouth.FontFace = Kit.Theme.Fonts.display
-	mouth.ZIndex = 4
-	mouth.Parent = body
+	local question = Kit.text(disc, { name = "Unknown", text = "?", size = size * 0.56, box = UDim2.fromScale(1, 1), z = 2 })
 
 	local function setMood(mood: Mood)
-		local pose = POSES[mood]
 		local unknown = mood == "unknown"
-		for index, white in whites do
-			white.Visible = not unknown
-			white.Size = UDim2.fromScale(0.28, 0.3 * pose.eye)
-			white.BackgroundColor3 = if pose.pupil > 0 then WHITE else SHADOW
-			pupils[index].Visible = pose.pupil > 0
-			pupils[index].Size = UDim2.fromScale(pose.pupil, pose.pupil)
-			cheeks[index].Visible = pose.blush
+		for _, piece in pieces do
+			piece.Visible = not unknown
 		end
-		mouth.Text = pose.mouth
-		mouth.Rotation = pose.turn
-		mouth.TextSize = size * (if unknown then 0.56 else 0.26)
-		mouth.TextColor3 = if unknown then WHITE else SHADOW
-		mouth.Size = UDim2.fromOffset(size * 0.6, size * 0.6)
-		mouth.Position = UDim2.fromScale(0.5, if unknown then 0.5 else 0.72)
+		question.Visible = unknown
+		rim.Color = RIMS[mood]
 	end
 
-	local function setColors(bodyColor: Color3, detail: Color3)
-		body.BackgroundColor3 = bodyColor
-		for _, ear in ears do
-			ear.BackgroundColor3 = detail
-		end
-	end
-
-	setColors(SHADOW, SHADOW)
 	setMood("unknown")
 	return {
 		root = root,
 		setMood = setMood,
-		setColors = setColors,
+		setColors = function(mark: Color3, surface: Color3)
+			disc.BackgroundColor3 = surface
+			question.TextColor3 = mark
+			for _, piece in pieces do
+				piece.BackgroundColor3 = mark
+			end
+		end,
 	}
 end
 

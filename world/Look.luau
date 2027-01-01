@@ -1,6 +1,6 @@
 --!strict
 -- The one place for rock colours, ground tones and light of the highland. Change VERSION (or a value here), run
--- `python tools/look.py`, and terrain, rock models, leaves and water follow. A = amber sandstone, B = dark slate.
+-- `python tools/highland.py light day`, and terrain, rock models, leaves and water follow. A = amber sandstone, B = dark slate.
 
 local rgb = Color3.fromRGB
 local M = Enum.Material
@@ -41,7 +41,7 @@ function Look.slots(): { [string]: Slot }
 		ground = { slot = 23, material = M.Grass, color = rgb(100, 116, 58) },
 		path = { slot = 24, material = M.Ground, color = rgb(122, 104, 78) },
 		slope = { slot = 25, material = now.rock.material, color = now.rock.color },
-		moss = { slot = 35, material = M.LeafyGrass, color = rgb(72, 92, 50) },
+		moss = { slot = 35, material = M.Grass, color = rgb(72, 92, 50) },
 		dry = { slot = 36, material = M.Grass, color = rgb(122, 116, 62) },
 		bed = { slot = 37, material = M.Mud, color = rgb(92, 82, 66) },
 		cave = { slot = 38, material = now.band.material, color = rgb(92, 88, 86) },

@@ -20,7 +20,9 @@ local Treats = require(Shared.Config.Treats)
 local Stats = require(Shared.Logic.Stats)
 
 local State = require(script.Parent.Parent.State)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local AlienModels = require(script.Parent.Parent.Util.AlienModels)
+local CatchCamera = require(script.Parent.Parent.Util.CatchCamera)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
 local Spring = require(script.Parent.Parent.Util.Spring)
@@ -55,11 +57,11 @@ local STEP_FADE = 1.1
 local HEART_RATE = 8
 
 local WHITE = rgb(255, 255, 255)
-local DARK = rgb(40, 34, 62)
-local TREAT_COLOR = rgb(255, 170, 205)
-local EMOTE_CURIOUS = rgb(255, 120, 170)
-local EMOTE_WARNING = rgb(255, 120, 60)
-local EMOTE_SHY = rgb(110, 160, 255)
+local DARK = rgb(34, 40, 48)
+local TREAT_COLOR = rgb(255, 196, 120)
+local EMOTE_CURIOUS = Kit.Color.curious
+local EMOTE_WARNING = Kit.Color.warning
+local EMOTE_SHY = Kit.Color.shy
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
 -- The species is a secret until it is caught, so every silhouette of a kind looks the same.
@@ -104,7 +106,8 @@ type Rig = {
 	sparkle: ParticleEmitter,
 	beamStart: Part,
 	beamStop: Part,
-	beam: Beam,
+	beam: Beam, -- the bright core
+	band: Beam, -- the wide streaks around it
 	hearts: ParticleEmitter,
 	packPoint: Part,
 	packSparkle: ParticleEmitter,
@@ -177,7 +180,7 @@ local function createRig(): Rig
 
 	local beamStart, startAttachment = Fx.carrier("BeamStart")
 	local beamStop, stopAttachment = Fx.carrier("BeamStop")
-	local beam = Fx.beam(startAttachment, stopAttachment)
+	local beam, band = Fx.stream(startAttachment, stopAttachment)
 	beam.Parent = beamStart
 	local hearts = Fx.emitter("Trust", beamStop, {
 		texture = nil,
@@ -247,6 +250,7 @@ local function createRig(): Rig
 		beamStart = beamStart,
 		beamStop = beamStop,
 		beam = beam,
+		band = band,
 		hearts = hearts,
 		packPoint = packPoint,
 		packSparkle = packSparkle,
@@ -425,9 +429,13 @@ local function placeBeam(rig: Rig)
 	rig.beamStop.CFrame = CFrame.new(chestPosition())
 	local wave = if calm then 1 else 1 + math.sin(clock * (8 + progress * 10)) * 0.12
 	local width = beamWidth * math.max(0, power.value) * wave
-	rig.beam.Width0 = 0.25 * width
-	rig.beam.Width1 = (1.1 + progress * 0.9) * width
-	rig.beam.Brightness = 1 + progress * 1.5
+	rig.beam.Width0 = 0.1 * width
+	rig.beam.Width1 = (0.24 + progress * 0.2) * width
+	rig.beam.Brightness = 1.6 + progress * 1.6
+	rig.band.Width0 = 0.3 * width
+	rig.band.Width1 = (1.5 + progress * 1.2) * width
+	rig.band.Brightness = 1.2 + progress * 1.4
+	rig.band.TextureSpeed = if calm then 0.6 else 1.8 + progress * 2.2 -- faster the more it trusts
 end
 
 local function refreshHearts(rig: Rig, mood: string)
@@ -447,7 +455,7 @@ local function setBeam(on: boolean)
 		power.value = math.max(power.value, 0.5)
 		power.target = 1
 		placeBeam(rig)
-		rig.beam.Enabled = true
+		rig.beam.Enabled, rig.band.Enabled = true, true
 		AudioController.play("catch.beamOn")
 		AudioController.startLoop("catch.beam")
 	else
@@ -465,7 +473,7 @@ end
 local function dropBeam(rig: Rig)
 	beamWanted = false
 	Spring.snap(power, 0)
-	rig.beam.Enabled = false
+	rig.beam.Enabled, rig.band.Enabled = false, false
 	rig.hearts.Rate = 0
 	AudioController.stopLoop("catch.beam")
 end
@@ -495,7 +503,7 @@ local function useModel(rig: Rig, new: AlienModels.Built, isMystery: boolean, co
 	builtIsMystery = isMystery
 	appliedScale = -1 -- forces ScaleTo in the next pose
 	rig.highlight.OutlineColor = color
-	rig.highlight.OutlineTransparency = 0
+	rig.highlight.OutlineTransparency = 0.5
 	-- On the black of space a dark shape is invisible, there it is a pale one.
 	rig.highlight.FillColor = if State.isInSpace() then color:Lerp(WHITE, 0.35) else DARK
 	rig.highlight.FillTransparency = if isMystery then (if State.isInSpace() then 0.45 else 0.2) else 1
@@ -602,7 +610,7 @@ local function applyMood(mood: string)
 		eyeOpen.target = 1
 		liveliness = if beamWanted then 1.1 else 0.5
 		shiver = 0
-		showEmote(rig, if beamWanted then "♥" else "?", EMOTE_CURIOUS)
+		showEmote(rig, if beamWanted then "…" else "?", EMOTE_CURIOUS)
 	elseif mood == "warning" then
 		rise.target = 0.92
 		size.target = 0.88
@@ -821,7 +829,7 @@ local function onRender(deltaTime: number)
 	updateSteps(rig, deltaTime)
 	if rig.beam.Enabled then
 		if not beamWanted and power.value < 0.05 then
-			rig.beam.Enabled = false
+			rig.beam.Enabled, rig.band.Enabled = false, false
 		else
 			placeBeam(rig)
 		end
@@ -867,6 +875,7 @@ local function onThrowing(info: CatchController.PhaseInfo)
 	clear()
 	hideSteps(rig)
 	findHand()
+	calm = Motion.isReduced()
 	local anchor = info.spotId and SpotController.getAnchor(info.spotId)
 	if anchor == nil then
 		return -- spot streamed out: play without visuals
@@ -874,6 +883,9 @@ local function onThrowing(info: CatchController.PhaseInfo)
 	home = facePlayerFrom(anchor.Position)
 	rig.ground.CFrame = CFrame.new(anchor.Position + Vector3.new(0, 0.5, 0))
 	turnPlayer(anchor.Position)
+	if not calm then
+		CatchCamera.turnTo(anchor.Position)
+	end
 
 	local profile = State.getProfile()
 	local treat = if profile and profile.activeTreat then Treats.byId[profile.activeTreat] else nil
@@ -889,7 +901,8 @@ local function onThrowing(info: CatchController.PhaseInfo)
 	local level = State.getGear().beamer
 	local tier = Stats.tier("beamer", level)
 	local beamColor = if tier then tier.color else WHITE
-	rig.beam.Color = ColorSequence.new(WHITE, beamColor)
+	rig.beam.Color = ColorSequence.new(WHITE, beamColor:Lerp(WHITE, 0.4))
+	rig.band.Color = ColorSequence.new(beamColor:Lerp(WHITE, 0.3), beamColor)
 	rig.hearts.Color = ColorSequence.new(beamColor)
 	beamWidth = 1 + level * 0.14
 
@@ -961,7 +974,7 @@ local function onResult(info: CatchController.PhaseInfo)
 	eyeOpen.target = 1.15
 	liveliness = 0
 	shiver = 0
-	showEmote(rig, "♥", EMOTE_CURIOUS)
+	showEmote(rig, "!", EMOTE_CURIOUS)
 	setMode("celebrate")
 	rig.sparkle:Emit(amount(14))
 	AudioController.play(if info.quick then "catch.quick" else "catch.success")

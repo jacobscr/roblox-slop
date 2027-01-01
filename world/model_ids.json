@@ -5292,11 +5292,11 @@
   "double": false,
   "material": "SmoothPlastic",
   "pivot": [
-   5.0485,
-   1.209,
-   1.455
+   5.076,
+   1.2325,
+   1.318
   ],
-  "uri": "rbxassetid://89820382854251&version=1"
+  "uri": "rbxassetid://133039349773348&version=1"
  },
  "slab_tilted": {
   "color": "ffffff",
@@ -5662,6 +5662,39 @@
    -1.05
   ],
   "uri": "rbxassetid://118883721852900&version=1"
+ },
+ "space_planet_arc": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -398.7525,
+   210.672,
+   -173.914
+  ],
+  "uri": "rbxassetid://71635192874535&version=1"
+ },
+ "space_planet_eighth": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -209.872,
+   -210,
+   -125.5115
+  ],
+  "uri": "rbxassetid://131044006573117&version=1"
+ },
+ "space_planet_half": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -12.5365,
+   0,
+   -138.048
+  ],
+  "uri": "rbxassetid://93357267481474&version=1"
  },
  "space_ring_far": {
   "color": "ffffff",
@@ -7087,16 +7120,27 @@
   ],
   "uri": "rbxassetid://102967471936732&version=1"
  },
- "water_falls": {
+ "water_core": {
   "color": "ffffff",
   "double": true,
   "material": "SmoothPlastic",
   "pivot": [
-   -206.6955,
-   -8.78,
-   89.0405
+   -0.0595,
+   9.1455,
+   2.0125
   ],
-  "uri": "rbxassetid://95371997342271&version=1"
+  "uri": "rbxassetid://135127148285853&version=1"
+ },
+ "water_foam": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.081,
+   -0.3005,
+   0.6865
+  ],
+  "uri": "rbxassetid://93524240191867&version=1"
  },
  "water_plant_glow": {
   "color": "b0e5de",
@@ -7130,6 +7174,17 @@
    -22.1225
   ],
   "uri": "rbxassetid://93336395896847&version=1"
+ },
+ "water_veil": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.006,
+   9.074,
+   1.859
+  ],
+  "uri": "rbxassetid://126737753232140&version=1"
  },
  "ways_ne": {
   "color": "ffffff",

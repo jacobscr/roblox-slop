@@ -21,7 +21,6 @@ local Menus = require(script.Parent.Menus)
 local Thumb = require(script.Parent.Thumb)
 
 local C = Kit.C
-local PILL = UDim.new(0.5, 0)
 local ROW_HEIGHT = 40
 local SHEET_WIDTH = 300
 local THUMB = 48
@@ -56,13 +55,13 @@ function TideClock.start()
 	-- Pill --------------------------------------------------------------------------
 	local slot = Kit.box(row, { name = "Tide", size = UDim2.fromOffset(0, ROW_HEIGHT), order = 0 })
 	slot.AutomaticSize = Enum.AutomaticSize.X
-	local pill = Kit.box(slot, { name = "Pill", size = UDim2.fromOffset(0, ROW_HEIGHT), color = Kit.Color.dusk, radius = PILL })
+	local pill = Kit.box(slot, { name = "Pill", size = UDim2.fromOffset(0, ROW_HEIGHT), color = Kit.Color.dusk, radius = Kit.Radius.chip })
 	pill.AutomaticSize = Enum.AutomaticSize.X
 	Kit.glass(pill, 0.15)
-	local border = C.outline(pill, 3)
+	local border = C.outline(pill, 2, Kit.Color.line)
 	C.pad(pill, 0, 14, 0, 12)
 	C.list(pill, Enum.FillDirection.Horizontal, 8)
-	local dot = Kit.box(pill, { name = "Dot", size = UDim2.fromOffset(14, 14), order = 1, color = Kit.Color.calm, radius = PILL })
+	local dot = Kit.box(pill, { name = "Dot", size = UDim2.fromOffset(14, 14), order = 1, color = Kit.Color.calm, radius = Kit.Radius.round })
 	local label = Kit.text(pill, { name = "Value", size = Kit.TextSize.number, order = 2 })
 	local motion = Kit.motionScale(pill)
 	local hit = Instance.new("TextButton")
@@ -85,12 +84,12 @@ function TideClock.start()
 		size = UDim2.fromOffset(SHEET_WIDTH, 0),
 		anchor = Vector2.new(1, 0),
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 18),
+		radius = Kit.Radius.panel,
 	})
 	sheet.AutomaticSize = Enum.AutomaticSize.Y
 	Kit.glass(sheet, 0.08)
 	Kit.fit(sheet)
-	local sheetBorder = C.outline(sheet, 3)
+	local sheetBorder = C.outline(sheet, 2, Kit.Color.line)
 	C.pad(sheet, 12, 16, 14, 16)
 	C.list(sheet, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Left)
 	local function line(name: string, size: number, order: number): TextLabel
@@ -136,7 +135,7 @@ function TideClock.start()
 		end
 		shown = id
 		title.Text = def.name
-		title.TextColor3 = def.color
+		title.TextColor3 = Kit.readable(def.color)
 		sheetBorder.Color = def.color
 		effect.Text = Strings.get(`tide.{id}.start`, { luck = Format.luck(def.luck) })
 		local list = favouritesOf(id)
@@ -176,7 +175,7 @@ function TideClock.start()
 			else Strings.get("space.tide.next", { name = def.name, time = clock })
 		-- The colour alone says "now": before the start only the dot has it.
 		dot.BackgroundColor3 = def.color
-		border.Color = if tide.active then def.color else Kit.Color.ink
+		border.Color = if tide.active then def.color else Kit.Color.line
 		label.TextColor3 = if tide.active then Kit.Color.textHi else Kit.Color.textMid
 		if tide.active ~= last then
 			last = tide.active

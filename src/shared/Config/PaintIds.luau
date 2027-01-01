@@ -89,4 +89,21 @@ PaintIds.icons = {
 	treat = "rbxassetid://119147483960728&version=1",
 } :: { [string]: string }
 
+-- painted planet (world/SpaceGlobe.luau): picture -> image
+PaintIds.planet = {
+	planet_cloud_a = "rbxassetid://85104540027599&version=1",
+	planet_cloud_b = "rbxassetid://110723076852938&version=1",
+	planet_halo = "rbxassetid://130304267570198&version=1",
+	planet_land_0 = "rbxassetid://135307500671224&version=1",
+	planet_land_1 = "rbxassetid://119111071483623&version=1",
+	planet_land_2 = "rbxassetid://113922544325556&version=1",
+	planet_land_3 = "rbxassetid://117745810832591&version=1",
+	planet_land_4 = "rbxassetid://94077654672173&version=1",
+	planet_land_5 = "rbxassetid://134162602473135&version=1",
+	planet_land_6 = "rbxassetid://116169424772492&version=1",
+	planet_land_7 = "rbxassetid://125143865248047&version=1",
+	planet_ring = "rbxassetid://97485866420304&version=1",
+	planet_ring_shadow = "rbxassetid://135060140605104&version=1",
+} :: { [string]: string }
+
 return PaintIds

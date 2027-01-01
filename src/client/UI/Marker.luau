@@ -47,7 +47,7 @@ function Marker.start()
 	local root = Kit.box(gui, { name = "Marker", size = UDim2.fromOffset(SIZE, SIZE), anchor = Vector2.new(0.5, 0.5) })
 	root.Visible = false
 	Kit.fit(root)
-	local disc = Kit.box(root, { name = "Disc", color = Kit.Color.gold, radius = UDim.new(0.5, 0), stroke = 4 })
+	local disc = Kit.box(root, { name = "Disc", color = Kit.Color.gold, radius = Kit.Radius.round, stroke = 2 })
 	local arrow = Instance.new("TextLabel")
 	arrow.Name = "Arrow"
 	arrow.BackgroundTransparency = 1

@@ -3,8 +3,11 @@
 -- taps never reach the world, and every window reports to Menus.
 
 local GuiService = game:GetService("GuiService")
-
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Kit comes first: it puts our colours into the theme before the components of the kit read them.
+local Kit = require(script.Parent.Kit)
+
 local LihFolk = ReplicatedStorage.LihFolk.UI
 local Controller = require(LihFolk.LihFolkUIController)
 local Components = require(LihFolk.LihFolkUIComponents)
@@ -12,7 +15,6 @@ local Theme = require(LihFolk.LihFolkUITheme)
 
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
-local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 
 export type Window = Components.Window
@@ -103,8 +105,13 @@ function Windows.create(props: WindowProps): Window
 		size = props.size,
 		scroll = false,
 		bodyLayout = "none",
+		pattern = false, -- no coloured bands behind the text
 	})
 	local panel = window.panel
+	local border = panel:FindFirstChildOfClass("UIStroke")
+	if border then
+		border.Color = Kit.Color.line
+	end
 	panel.InputSink = Enum.InputSink.All
 	panel.SelectionGroup = true
 	panel.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
@@ -149,8 +156,8 @@ function Windows.headerPill(window: Window, glyph: string, width: number, order:
 		size = UDim2.fromOffset(width, 44),
 		order = order,
 		color = Kit.Color.sunken,
-		radius = UDim.new(0.5, 0),
-		stroke = 2.5,
+		radius = Kit.Radius.chip,
+		stroke = 1.5,
 	})
 	Components.list(pill, Enum.FillDirection.Horizontal, 5)
 	Kit.glyph(pill, "Icon", glyph, 24, 1)

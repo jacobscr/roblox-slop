@@ -19,7 +19,7 @@ from model_preview import WOOD, STOCK, mesh_code
 from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
-REPLACED = 54  # uploaded, but a newer version is in use: count them too
+REPLACED = 56  # uploaded, but a newer version is in use: count them too
 LIMIT = 760  # Jacob, 31.12.2026: "du darfst immer hochladen" (self-made, private, finished); raise it with care
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
@@ -55,7 +55,7 @@ def shape(name: str) -> str:
 
 
 def take(name: str, entry: dict) -> str:
-    fine = "Precise" if name.startswith(("ways_", "cloud_", "far_range", "water_", "space_globe_", "space_moon_", "space_whale_", "space_rock_hole", "space_station")) else "Automatic"
+    fine = "Precise" if name.startswith(("ways_", "cloud_", "far_range", "water_", "space_globe_", "space_planet_", "space_moon_", "space_whale_", "space_rock_hole", "space_station")) else "Automatic"
     return TAKE % (name, entry["uri"], *entry["pivot"], shape(name), fine, entry.get("color", "ffffff"), entry.get("material", "SmoothPlastic"), "true" if entry.get("double") else "false", WOOD)
 
 

@@ -55,11 +55,11 @@ type Slot = {
 }
 
 local function newSlot(parent: Frame): Slot
-	local root = Kit.box(parent, { name = "Toast", size = UDim2.fromOffset(0, 40), color = Kit.Color.dusk, radius = UDim.new(0, 16) })
+	local root = Kit.box(parent, { name = "Toast", size = UDim2.fromOffset(0, 40), color = Kit.Color.dusk, radius = Kit.Radius.panel })
 	root.AutomaticSize = Enum.AutomaticSize.XY
 	root.Visible = false
 	Kit.glass(root, 0.08)
-	local border = C.outline(root, 3)
+	local border = C.outline(root, 2, Kit.Color.line)
 	C.pad(root, 8, 14, 8, 10)
 	C.list(root, Enum.FillDirection.Horizontal, 7)
 	local badge = Kit.badge(root, "Badge", 22, 1)
@@ -216,12 +216,12 @@ local function startBanner()
 		size = UDim2.new(1, 0, 0, 0),
 		order = 2,
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 18),
+		radius = Kit.Radius.panel,
 	})
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Visible = false
 	Kit.glass(root, 0.08)
-	local border = C.outline(root, 3)
+	local border = C.outline(root, 2, Kit.Color.line)
 	local motion = Kit.motionScale(root)
 	C.pad(root, 8, 12)
 	C.list(root, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)

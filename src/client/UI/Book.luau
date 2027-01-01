@@ -171,7 +171,7 @@ local function newReward(parent: Instance, name: string, order: number, height: 
 		box = UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 21),
 		position = UDim2.fromOffset(4, 27),
 	})
-	local bar = C.ProgressBar({ name = "Progress", role = "info", size = UDim2.fromOffset(BAR_WIDTH, 14), parent = root })
+	local bar = Kit.progressBar({ name = "Progress", role = "info", size = UDim2.fromOffset(BAR_WIDTH, 14), parent = root })
 	bar.root.AnchorPoint = Vector2.new(1, 0)
 	local reward: Reward
 	local button = Kit.button({

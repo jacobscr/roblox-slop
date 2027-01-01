@@ -30,11 +30,11 @@ Caves.LIST = {
 	},
 	{
 		id = "RootCellar", model = "cave_root", own = "cave_rootwall", x = 16, z = -66, floor = -26, glow = rgb(214, 178, 122), seed = 15,
-		lamps = { { 28, 1.4, rgb(250, 226, 204) }, { 26, 1.2, rgb(168, 192, 200) }, { 20, 0.9, rgb(236, 204, 168) } },
+		lamps = { { 34, 1.8, rgb(255, 214, 168) }, { 28, 1.3, rgb(150, 186, 200) }, { 24, 1.2, rgb(240, 196, 150) } },
 	},
 	{
 		id = "MoleRun", model = "cave_mole", own = "cave_amber", x = 28, z = 216, floor = -7, glow = rgb(226, 166, 96), seed = 16,
-		lamps = { { 22, 0.7, rgb(246, 206, 156) }, { 18, 0.9, rgb(232, 190, 146) }, { 26, 1.2, rgb(188, 200, 204) } },
+		lamps = { { 26, 1, rgb(250, 212, 166) }, { 24, 1.6, rgb(255, 198, 138) }, { 22, 0.6, rgb(178, 196, 204) } },
 	},
 	{
 		id = "BlueGrotto", model = "cave_blue", own = "cave_arch", x = 244, z = -20, floor = -49, glow = rgb(140, 184, 214), seed = 23,
@@ -88,6 +88,12 @@ function Caves.build(context: Context, parent: Instance)
 		if Place.has(cave.own) then
 			local own = Place.model(context, folder, cave.own, CFrame.new(context.origin + v3(cave.x, cave.floor, cave.z)), { lit = true, tint = { wood = rgb(196, 200, 204) } })
 			CollectionService:AddTag(own.model, "SP_Cave")
+			if own.pieces.resin then -- old resin lets the light through: a lamp low inside it, so it glows from within
+				local resin = own.pieces.resin
+				resin.Material, resin.Transparency, resin.Reflectance = Enum.Material.Glass, 0.12, 0
+				local carrier = Kit.carrier(own.model, "Ember", resin.CFrame * CFrame.new(0, -resin.Size.Y * 0.2, 0))
+				Kit.light(carrier, "Light", 14, 0.9, rgb(255, 158, 66))
+			end
 		end
 		for index, lamp in cave.lamps do
 			local carrier = Kit.carrier(lining.model, "Lamp", lining.anchor("lamp_" .. index))
@@ -117,6 +123,36 @@ function Caves.build(context: Context, parent: Instance)
 			local ground = at and ray(v3(at.X, eye.Y, at.Z), v3(0, -14, 0))
 			if ground and fromWay(ground.X, ground.Z, cave.floor) > 2.5 then
 				put(small[rng:NextInteger(1, #small)], ground.X, ground.Y - 0.2, ground.Z, -out, rng:NextNumber(0.8, 1.15), false)
+			end
+		end
+		-- the middle: two or three islands beside the way, stone and something growing, so the floor is not one bare sheet
+		if cave.id ~= "BlueGrotto" then
+			local dice = Random.new(cave.seed + 100)
+			local islands: { Vector3 } = {}
+			for _ = 1, 60 do
+				if #islands >= 3 then
+					break
+				end
+				local turn, far = dice:NextNumber(0, 6.28), dice:NextNumber(5, 17)
+				local spot = v3(cave.x + math.sin(turn) * far, eye.Y, cave.z + math.cos(turn) * far)
+				local ground = ray(spot, v3(0, -14, 0))
+				local wall = ray(spot, v3(math.sin(turn), 0, math.cos(turn)) * 30)
+				local crowded = false
+				for _, other in islands do
+					crowded = crowded or (other - spot).Magnitude < 11
+				end
+				if ground and wall and (wall - spot).Magnitude > 9 and not crowded and fromWay(spot.X, spot.Z, cave.floor) > 5 then
+					table.insert(islands, spot)
+					local front = v3(math.cos(turn), 0, math.sin(turn))
+					put(if #islands % 2 == 1 then "grotto_stand_a" else "grotto_stand_b", ground.X, ground.Y - 0.5, ground.Z, front, dice:NextNumber(0.5, 0.8), false)
+					for index = 1, 4 do
+						local angle = turn + index * 1.5
+						local side = ray(spot + v3(math.sin(angle), 0, math.cos(angle)) * dice:NextNumber(2, 3.6), v3(0, -14, 0))
+						if side then
+							put(if index == 1 then "boulder_small" else small[dice:NextInteger(1, #small)], side.X, side.Y - 0.25, side.Z, front, if index == 1 then 1.1 else dice:NextNumber(0.7, 1.05), false)
+						end
+					end
+				end
 			end
 		end
 		-- the tunnels: a patch of fungi every 11 studs, left and right in turn

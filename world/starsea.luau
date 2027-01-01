@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Kit = require(script.Parent.Kit)
 local Place = require(script.Parent.Place)
+local SpaceGlobe = require(script.Parent.SpaceGlobe)
 local Shared = ReplicatedStorage.StarPals.Shared
 local Flight = require(Shared.Config.Flight)
 local SpaceZones = require(Shared.Config.SpaceZones)
@@ -150,6 +151,12 @@ end
 local function planets(context: any, parent: Instance)
 	for id, at in SpaceZones.planets do
 		local name = "space_globe_" .. id
+		if id == "pompom" and SpaceGlobe.ready() then
+			local painted = SpaceGlobe.build(parent, name, turned(context.origin + at, V(0, 30, 14)))
+			painted.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+			hard(painted, context.origin + at, SpaceZones.globeRadius * 2)
+			continue
+		end
 		if not Place.has(name) then
 			continue
 		end

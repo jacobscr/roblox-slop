@@ -1,5 +1,5 @@
 --!strict
--- Catch display at the bottom centre: trust ring around a face, one big word, mood, rarity and time left.
+-- Catch display at the bottom centre: trust ring around a footprint, one big word, mood, rarity and time left.
 -- It stays below the alien. Everything is built once; during a catch only properties change.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,8 +18,7 @@ local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 
 local C = Kit.C
-local WHITE = Color3.new(1, 1, 1)
-local PILL = UDim.new(0.5, 0)
+local PILL = Kit.Radius.round
 
 local PANEL = Vector2.new(284, 100)
 local RING = 88 -- outer diameter
@@ -32,7 +31,7 @@ local READY_WIDTH = 270
 local READY_TEXT = 200
 local NUMBERS_HEIGHT = 58 -- units: panel of FlightHud
 
--- Mood = colour + symbol + word + face.
+-- Mood = colour + symbol + word.
 type MoodLook = { color: Color3, symbol: string, word: string }
 local MOODS: { [string]: MoodLook } = {
 	curious = { color = Kit.Color.curious, symbol = "heart", word = "catch.curious" },
@@ -77,7 +76,7 @@ local function newRing(parent: Frame): Ring
 			anchor = Vector2.new(0.5, 0.5),
 			radius = PILL,
 		})
-		local stroke = C.outline(circle, RING_WIDTH, WHITE)
+		local stroke = C.outline(circle, RING_WIDTH, Kit.Color.calm)
 		local gradient = Instance.new("UIGradient")
 		gradient.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0),
@@ -105,16 +104,16 @@ local function newRing(parent: Frame): Ring
 	}
 end
 
--- White dial with two hands, so the time bar is not mistaken for a second trust display.
+-- Pale dial with two hands, so the time bar is not mistaken for a second trust display.
 local function newClock(parent: Frame, position: UDim2)
 	local dial = Kit.box(parent, {
 		name = "Clock",
 		size = UDim2.fromOffset(15, 15),
 		position = position,
 		anchor = Vector2.new(0, 0.5),
-		color = WHITE,
+		color = Kit.Color.textHi,
 		radius = PILL,
-		stroke = 2,
+		stroke = 1.5,
 	})
 	for name, size in { Minute = UDim2.fromOffset(2, 6), Hour = UDim2.fromOffset(5, 2) } :: { [string]: UDim2 } do
 		Kit.box(dial, {
@@ -146,10 +145,10 @@ function CatchHud.start()
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 26),
+		radius = Kit.Radius.panel,
 	})
 	Kit.glass(plate, 0.15)
-	local border = C.outline(plate, 3)
+	local border = C.outline(plate, 2, Kit.Color.line)
 	local motion = Kit.motionScale(plate)
 
 	local ringFrame = Kit.box(plate, {
@@ -198,7 +197,9 @@ function CatchHud.start()
 		position = UDim2.new(1, -10, 0, -15),
 		anchor = Vector2.new(1, 0),
 		color = Kit.Color.ink,
-		radius = PILL,
+		radius = Kit.Radius.chip,
+		stroke = 1.5,
+		strokeColor = Kit.Color.line,
 		z = 4,
 	})
 	backTag.AutomaticSize = Enum.AutomaticSize.X
@@ -214,9 +215,9 @@ function CatchHud.start()
 		position = UDim2.new(0.5, 0, 1, -14),
 		anchor = Vector2.new(0.5, 1),
 		color = Kit.Color.dusk,
-		radius = PILL,
-		stroke = 3,
+		radius = Kit.Radius.chip,
 	})
+	local readyBorder = C.outline(ready, 2)
 	ready.AutomaticSize = Enum.AutomaticSize.XY
 	ready.Visible = false
 	Kit.fit(ready)
@@ -266,8 +267,9 @@ function CatchHud.start()
 		readyIcon.Visible = full
 		readyKey.set(if full then nil else InputController.hintKey("primary"))
 		readyText.Text = Strings.get(view.hint)
-		-- The main thing to do is a bright pill, as on phones; a full bag is only a message.
+		-- The main thing to do is bright, as on phones; a full bag is only a message.
 		ready.BackgroundColor3 = if full then Kit.Color.dusk else Kit.Color.gold
+		readyBorder.Color = Kit.edge(ready.BackgroundColor3)
 		Kit.setOutlined(readyText, full)
 		if full then
 			readyText.TextColor3 = Kit.Color.bad
@@ -279,7 +281,7 @@ function CatchHud.start()
 		local look = MOODS[view.mood]
 		local color = if waiting then Kit.Color.calm else look.color
 		ring.setColor(color)
-		border.Color = if waiting then Kit.Color.ink else color
+		border.Color = if waiting then Kit.Color.line else color
 		face.setMood(if waiting then "unknown" else view.mood)
 
 		hint.Text = Strings.get(view.hint)
@@ -289,17 +291,16 @@ function CatchHud.start()
 		moodRow.Visible = not waiting
 		moodSymbol.set(look.symbol, look.color)
 		moodWord.Text = Strings.get(look.word)
-		moodWord.TextColor3 = look.color:Lerp(WHITE, 0.35)
+		moodWord.TextColor3 = look.color
 
 		local rarity = if waiting then nil else view.rarity
 		chip.root.Visible = rarity ~= nil
 		if rarity then
 			chip.set(rarity)
 			local def = Rarities.byId[rarity]
-			local dark = if def then def.colorDark else Kit.Color.ink
-			face.setColors(if def then def.color else WHITE, dark:Lerp(WHITE, 0.35))
+			face.setColors(if def then def.color else Kit.Color.textHi, Kit.Color.sunken)
 		else
-			face.setColors(Kit.Color.sunken, Kit.Color.sunken)
+			face.setColors(Kit.Color.textMid, Kit.Color.sunken)
 		end
 		local cancelKey = InputController.hintKey("cancel")
 		backKey.set(cancelKey)

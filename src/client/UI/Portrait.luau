@@ -15,6 +15,8 @@ export type Portrait = {
 	frame: ViewportFrame,
 	-- May yield the very first time. keep = copy a stored model, for the many small pictures in lists.
 	show: (caught: Types.CaughtAlien, keep: boolean?) -> (),
+	-- The same for somebody who is no species of the book, such as a resident.
+	showLook: (look: Types.Look) -> (),
 	setDark: (dark: boolean, seconds: number) -> (),
 	clear: () -> (),
 }
@@ -54,7 +56,7 @@ function Portrait.new(parent: Instance, room: number?): Portrait
 	frame.Name = "Portrait"
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.fromScale(1, 1)
-	frame.Ambient = Color3.fromRGB(190, 185, 215)
+	frame.Ambient = Color3.fromRGB(196, 200, 204)
 	frame.LightColor = Color3.fromRGB(255, 248, 235)
 	frame.LightDirection = Vector3.new(0.5, -1, 0.8)
 	frame.Parent = parent
@@ -74,6 +76,27 @@ function Portrait.new(parent: Instance, room: number?): Portrait
 		end
 	end
 
+	local function put(make: () -> AlienModels.Built)
+		clear()
+		local token = request
+		local built = make()
+		if token ~= request then
+			built.model:Destroy() -- another alien was asked for while this one was being built
+			return
+		end
+		model = built.model
+		built.model.Parent = frame
+		-- Every size fills the frame; the card names the size in words.
+		local box = built.model:GetBoundingBox()
+		local reach = math.max(built.size.X, built.size.Y, built.size.Z) / 2
+		local distance = reach * (room or ROOM) / math.tan(math.rad(FIELD_OF_VIEW / 2)) + built.size.Z / 2
+		-- Models look along -Z, so the camera stands there and looks back.
+		camera.CFrame = CFrame.new(box.Position)
+			* CFrame.Angles(0, math.pi + TURN, 0)
+			* CFrame.Angles(TILT, 0, 0)
+			* CFrame.new(0, 0, distance)
+	end
+
 	return {
 		frame = frame,
 		clear = clear,
@@ -86,28 +109,19 @@ function Portrait.new(parent: Instance, room: number?): Portrait
 			end
 		end,
 		show = function(caught: Types.CaughtAlien, keep: boolean?)
-			clear()
-			local token = request
 			local alien = Aliens.byId[caught.a]
 			if alien == nil then
+				clear()
 				return
 			end
-			local built = if keep then copyStored(alien, caught) else build(alien, caught)
-			if token ~= request then
-				built.model:Destroy() -- another alien was asked for while this one was being built
-				return
-			end
-			model = built.model
-			built.model.Parent = frame
-			-- Every size fills the frame; the card names the size in words.
-			local box = built.model:GetBoundingBox()
-			local reach = math.max(built.size.X, built.size.Y, built.size.Z) / 2
-			local distance = reach * (room or ROOM) / math.tan(math.rad(FIELD_OF_VIEW / 2)) + built.size.Z / 2
-			-- Models look along -Z, so the camera stands there and looks back.
-			camera.CFrame = CFrame.new(box.Position)
-				* CFrame.Angles(0, math.pi + TURN, 0)
-				* CFrame.Angles(TILT, 0, 0)
-				* CFrame.new(0, 0, distance)
+			put(function(): AlienModels.Built
+				return if keep then copyStored(alien, caught) else build(alien, caught)
+			end)
+		end,
+		showLook = function(look: Types.Look)
+			put(function(): AlienModels.Built
+				return AlienModels.build(look, {})
+			end)
 		end,
 	}
 end

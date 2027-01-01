@@ -17,7 +17,6 @@ local Kit = require(script.Parent.Kit)
 local Pip = require(script.Parent.Pip)
 local Windows = require(script.Parent.Windows)
 
-local C = Kit.C
 local NAME = "Tasks"
 local ROW_HEIGHT, SMALL_ROW = 72, 51 -- four rows fit on a phone without scrolling
 local CLAIM_WIDTH = 132
@@ -109,7 +108,7 @@ end
 -- Building --------------------------------------------------------------------
 
 local function newRow(parent: Instance, name: string, order: number, onClaim: () -> ()): (Frame, TextLabel, any, TextLabel, any)
-	local card = C.Card({ name = name, size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
+	local card = Kit.card({ name = name, size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
 	local title = Kit.text(content, {
 		name = "Title",
@@ -118,7 +117,7 @@ local function newRow(parent: Instance, name: string, order: number, onClaim: ()
 		box = UDim2.new(1, -(CLAIM_WIDTH + 190), 0, 27),
 		position = UDim2.fromOffset(72, 7),
 	})
-	local bar = C.ProgressBar({
+	local bar = Kit.progressBar({
 		name = "Progress",
 		role = "info",
 		size = UDim2.new(1, -(CLAIM_WIDTH + 96), 0, 26),
@@ -149,8 +148,8 @@ local function newRow(parent: Instance, name: string, order: number, onClaim: ()
 		position = UDim2.new(0, 10, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
 		color = Kit.Color.sunken,
-		radius = UDim.new(0, 14),
-		stroke = 2,
+		radius = Kit.Radius.card,
+		stroke = 1.5,
 	})
 	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph("star"), 38)
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)

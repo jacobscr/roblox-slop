@@ -50,7 +50,7 @@ local spotId: string? = nil
 
 -- Narrow enough for two columns on a phone: name and rarity on the left, chance or reason on the right.
 local function newRow(parent: Instance, order: number): Row
-	local card = C.Card({ name = "Row", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
+	local card = Kit.card({ name = "Row", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
 	local thumb = Thumb.new(content, 46)
 	thumb.root.AnchorPoint = Vector2.new(0, 0.5)

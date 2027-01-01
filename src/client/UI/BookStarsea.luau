@@ -17,9 +17,8 @@ local AlienPane = require(script.Parent.AlienPane)
 local Kit = require(script.Parent.Kit)
 
 local ROW_HEIGHT, ROW_HEIGHT_SMALL = 34, 28
-local PILL = UDim.new(0.5, 0)
 local MEDALS = { "bronze", "silver", "gold" }
-local MEDAL_COLORS = { Color3.fromRGB(222, 160, 112), Color3.fromRGB(214, 222, 236), Color3.fromRGB(255, 214, 90) }
+local MEDAL_COLORS = { Kit.Color.medalBronze, Kit.Color.medalSilver, Kit.Color.medalGold }
 
 type Row = { root: Frame, dot: Frame, name: TextLabel, value: TextLabel }
 
@@ -35,7 +34,7 @@ function BookStarsea.tideLine(alienId: string): AlienPane.Line?
 	local isNow = State.isInSpace() and SpaceController.getTide().active == id
 	return {
 		text = Strings.get(if isNow then "space.book.tideNow" else "space.book.tide", { tide = tide.name }),
-		color = if isNow then Kit.Color.good else tide.color,
+		color = if isNow then Kit.Color.good else Kit.readable(tide.color),
 	}
 end
 
@@ -47,8 +46,8 @@ local function newRow(parent: Instance, order: number): Row
 		position = UDim2.new(0, 8, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
 		color = Kit.Color.sunken,
-		radius = PILL,
-		stroke = 2,
+		radius = Kit.Radius.round,
+		stroke = 1.5,
 	})
 	return {
 		root = root,

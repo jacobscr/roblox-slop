@@ -502,7 +502,25 @@ function Site.growth(context: any): { [string]: number }
 			table.insert(low, fall)
 		end
 	end
+	-- two gaps at cave mouths, where the floor of the cave and the ground outside do not meet: a ramp of earth
+	for _, ramp in {
+		{ v3(205, -29.8, -161), v3(204, -25.8, -172.5), 9 }, { v3(-58, -4.1, -205), v3(-60, -0.1, -217), 8 },
+	} do
+		local from, to = context.origin + (ramp[1] :: Vector3), context.origin + (ramp[2] :: Vector3)
+		local along = CFrame.lookAt((from + to) / 2, to)
+		workspace.Terrain:FillBlock(along * CFrame.new(0, -2, 0), v3(ramp[3] :: number, 4, (to - from).Magnitude), Enum.Material.Ground)
+	end
+	-- the basin above the grotto: its water stood open beside the fall, a rim of rock keeps it in
+	for index, x in { 179, 183, 187, 191, 218.5, 222, 226, 230 } do
+		local size = 3.6 + (index * 7 % 4) * 0.35
+		workspace.Terrain:FillBall(context.origin + v3(x, 58.4 + (index * 5 % 3) * 0.5, -209.5 - (index % 2)), size, Enum.Material.Rock)
+	end
 	counts.steps = Growth.steps(site, folder, low)
+	for _, part in folder:GetDescendants() do -- the stones of the rapids lay in the way behind the cave
+		if part:IsA("BasePart") and string.find(part.Name, "boulder") and ((part.Position - context.origin - v3(-10.6, 0, -211)) * v3(1, 0, 1)).Magnitude < 4.6 then
+			part:Destroy()
+		end
+	end
 	counts.shore = Growth.shore(site, folder)
 	local busy: { { at: Vector3, radius: number, strict: boolean? } } = {}
 	local function hands(at: Vector3, radius: number, strict: boolean?) -- strict: not even a thin face of rock
@@ -523,11 +541,22 @@ function Site.growth(context: any): { [string]: number }
 	end
 	for _, toy in Plan.LAUNCHES do
 		hands(toy.from, 8)
-		hands(toy.to, 8)
+		hands(toy.to, 8, true)
+		-- the whole flight: up to `arc` above the higher end and down again (ToyController throwTo)
+		local peak = math.max(toy.from.Y, toy.to.Y) + toy.arc
+		local up, down = math.sqrt(2 * (peak - toy.from.Y)), math.sqrt(2 * (peak - toy.to.Y))
+		for step = 0, 1, 0.05 do
+			local t = step * (up + down)
+			local flat = toy.from:Lerp(toy.to, step)
+			hands(v3(flat.X, toy.from.Y + up * t - t * t / 2, flat.Z), 6, true)
+		end
 	end
 	for _, lift in Plan.LIFTS do
 		for y = 0, 80, 8 do
 			hands(lift.from + v3(0, y, 0), 7)
+		end
+		for step = 0, 1, 0.25 do -- over the edge and onto the landing place
+			hands(v3(lift.from.X, lift.to.Y + 5, lift.from.Z):Lerp(lift.to + v3(0, 3, 0), step), 7, true)
 		end
 	end
 	for _, deck in Plan.DECKS do
@@ -679,6 +708,8 @@ local function grotto(context: any, habitat: Instance, spot: Field.Spot)
 				part.Transparency, part.DoubleSided, part.CastShadow = 0.3, true, false
 			elseif piece == "leaves" then
 				part.DoubleSided = true
+			elseif piece == "glow" and name == "grotto_skylight" then -- daylight in a shaft, not a screen
+				part.Color, part.Transparency = Color3.fromRGB(150, 176, 178), 0.55
 			end
 		end
 		if name == "grotto_skylight" then

@@ -23,7 +23,6 @@ local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 
 local C = Kit.C
-local PILL = UDim.new(0.5, 0)
 local KEYS = { keyboard = Enum.KeyCode.E, gamepad = Enum.KeyCode.ButtonR3 }
 local NUMBERS_HEIGHT = 58 -- panel of FlightHud below
 local PILL_HEIGHT = 46 -- of CatchHud
@@ -31,9 +30,9 @@ local TICK = 0.1
 local RESULT_TIME = 5
 local MEDALS = { "bronze", "silver", "gold" }
 local MEDAL_COLORS: { [string]: Color3 } = {
-	gold = Color3.fromRGB(255, 214, 90),
-	silver = Color3.fromRGB(214, 222, 236),
-	bronze = Color3.fromRGB(222, 160, 112),
+	gold = Kit.Color.medalGold,
+	silver = Kit.Color.medalSilver,
+	bronze = Kit.Color.medalBronze,
 }
 
 local SpaceHud = {}
@@ -88,11 +87,11 @@ function SpaceHud.start()
 	InputController.kindChanged:Connect(place)
 
 	-- Race -------------------------------------------------------------------------------
-	local panel = Kit.box(stack, { name = "Race", size = UDim2.fromOffset(0, 40), order = 1, color = Kit.Color.dusk, radius = PILL })
+	local panel = Kit.box(stack, { name = "Race", size = UDim2.fromOffset(0, 40), order = 1, color = Kit.Color.dusk, radius = Kit.Radius.chip })
 	panel.AutomaticSize = Enum.AutomaticSize.X
 	panel.Visible = false
 	Kit.glass(panel, 0.15)
-	local border = C.outline(panel, 3)
+	local border = C.outline(panel, 2, Kit.Color.line)
 	C.pad(panel, 0, 18, 0, 18)
 	C.list(panel, Enum.FillDirection.Horizontal, 14)
 	local rings = Kit.text(panel, { name = "Rings", size = Kit.TextSize.body, order = 1 })
@@ -115,7 +114,7 @@ function SpaceHud.start()
 	})
 	button.hit.Selectable = false
 	button.root.Visible = false
-	local hint = Kit.box(stack, { name = "Hint", size = UDim2.fromOffset(0, 42), order = 2, color = Kit.Color.dusk, radius = PILL })
+	local hint = Kit.box(stack, { name = "Hint", size = UDim2.fromOffset(0, 42), order = 2, color = Kit.Color.dusk, radius = Kit.Radius.chip })
 	hint.AutomaticSize = Enum.AutomaticSize.X
 	hint.Visible = false
 	Kit.glass(hint, 0.15)
@@ -131,8 +130,8 @@ function SpaceHud.start()
 	C.list(chips, Enum.FillDirection.Horizontal, 8)
 	local shoal, shoalText = Kit.tag(chips, "Shoal", Kit.Color.variant, 0)
 	local shoalBorder = shoal:FindFirstChildOfClass("UIStroke")
-	local song, songText = Kit.tag(chips, "Luma", Color3.fromRGB(130, 190, 220), 1)
-	local dust, dustText = Kit.tag(chips, "Dust", Color3.fromRGB(255, 190, 120), 2)
+	local song, songText = Kit.tag(chips, "Luma", Kit.Color.shy, 1)
+	local dust, dustText = Kit.tag(chips, "Dust", Kit.Color.warning, 2)
 
 	-- Key ----------------------------------------------------------------------------------------
 	local context = Instance.new("InputContext")
@@ -172,7 +171,7 @@ function SpaceHud.start()
 			medal.Text = if name then Strings.get("space.race.limit", { medal = Strings.get("space.medal." .. name), time = SpaceRules.clock(limit) }) else ""
 			medal.Visible = name ~= nil
 			medal.TextColor3 = if name then MEDAL_COLORS[name] else Kit.Color.textMid
-			border.Color = Kit.Color.ink
+			border.Color = Kit.Color.line
 		elseif result and os.clock() < resultUntil then
 			local name = MEDALS[result.medal]
 			rings.Text = if name then Strings.get("space.race.medal", { medal = Strings.get("space.medal." .. name) }) else result.name
@@ -182,7 +181,7 @@ function SpaceHud.start()
 				else Strings.get("space.race.best", { time = SpaceRules.clock(result.best) })
 			medal.Visible = result.amount > 0 or result.best > 0
 			medal.TextColor3 = Kit.Color.textHi
-			border.Color = if name then MEDAL_COLORS[name] else Kit.Color.ink
+			border.Color = if name then MEDAL_COLORS[name] else Kit.Color.line
 		else
 			result = nil
 			panel.Visible = false

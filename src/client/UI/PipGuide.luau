@@ -81,8 +81,8 @@ local function startBubble()
 		size = UDim2.new(1, 0, 0, 62),
 		order = 1,
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 20),
-		stroke = 3,
+		radius = Kit.Radius.panel,
+		stroke = 2,
 	})
 	root.Visible = false
 	Kit.glass(root, 0.08)

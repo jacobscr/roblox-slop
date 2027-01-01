@@ -1,6 +1,7 @@
 --!strict
 -- A little painted landscape for each planet, made of plain shapes: for the star map and the flight curtain.
--- Planets are never shown as balls, always as a place somebody could stand in.
+-- Planets are never shown as balls, always as a place somebody could stand in. The colours follow the places themselves
+-- (docs/STIL.md): green highland with amber rock, salmon desert, dark slate with cyan crystals, blue-white lake.
 
 local Kit = require(script.Parent.Kit)
 
@@ -12,36 +13,36 @@ type Hill = { x: number, y: number, size: number, color: Color3 }
 
 local HILLS: { [string]: { Hill } } = {
 	pompom = {
-		{ x = 0.16, y = 0.52, size = 0.6, color = rgb(214, 150, 214) },
-		{ x = 0.84, y = 0.47, size = 0.62, color = rgb(232, 160, 200) },
-		{ x = 0.45, y = 0.64, size = 1.3, color = rgb(84, 200, 186) },
-		{ x = 1, y = 0.72, size = 0.8, color = rgb(60, 176, 170) },
-		{ x = 0, y = 0.78, size = 0.7, color = rgb(48, 158, 158) },
+		{ x = 0.16, y = 0.52, size = 0.6, color = rgb(150, 124, 92) },
+		{ x = 0.84, y = 0.47, size = 0.62, color = rgb(168, 136, 96) },
+		{ x = 0.45, y = 0.64, size = 1.3, color = rgb(96, 128, 78) },
+		{ x = 1, y = 0.72, size = 0.8, color = rgb(70, 108, 80) },
+		{ x = 0, y = 0.78, size = 0.7, color = rgb(52, 90, 78) },
 	},
 	glimmer = {
-		{ x = 0.2, y = 0.58, size = 0.7, color = rgb(72, 52, 132) },
-		{ x = 0.8, y = 0.53, size = 0.7, color = rgb(84, 62, 150) },
-		{ x = 0.5, y = 0.68, size = 1.5, color = rgb(62, 48, 120) },
-		{ x = 1, y = 0.78, size = 0.8, color = rgb(48, 38, 98) },
-		{ x = 0, y = 0.82, size = 0.7, color = rgb(40, 32, 84) },
+		{ x = 0.2, y = 0.58, size = 0.7, color = rgb(50, 62, 76) },
+		{ x = 0.8, y = 0.53, size = 0.7, color = rgb(58, 72, 86) },
+		{ x = 0.5, y = 0.68, size = 1.5, color = rgb(42, 52, 64) },
+		{ x = 1, y = 0.78, size = 0.8, color = rgb(34, 42, 52) },
+		{ x = 0, y = 0.82, size = 0.7, color = rgb(27, 34, 43) },
 	},
 }
 -- The three nearest hills, from far to near.
 local GROUND: { [string]: { Color3 } } = {
-	pompom_dunes = { rgb(250, 178, 190), rgb(240, 150, 172), rgb(226, 128, 158) },
-	glimmer_lake = { rgb(150, 206, 240), rgb(112, 170, 224), rgb(86, 138, 204) },
+	pompom_dunes = { rgb(206, 150, 112), rgb(188, 126, 92), rgb(164, 102, 76) },
+	glimmer_lake = { rgb(178, 204, 218), rgb(130, 166, 190), rgb(94, 130, 160) },
 }
 local SKIES: { [string]: ColorSequence } = {
 	pompom = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, rgb(120, 130, 220)),
-		ColorSequenceKeypoint.new(0.4, rgb(240, 150, 200)),
-		ColorSequenceKeypoint.new(0.75, rgb(255, 206, 170)),
-		ColorSequenceKeypoint.new(1, rgb(255, 230, 190)),
+		ColorSequenceKeypoint.new(0, rgb(56, 92, 124)),
+		ColorSequenceKeypoint.new(0.4, rgb(112, 150, 166)),
+		ColorSequenceKeypoint.new(0.75, rgb(206, 188, 150)),
+		ColorSequenceKeypoint.new(1, rgb(232, 206, 160)),
 	}),
 	glimmer = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, rgb(26, 20, 66)),
-		ColorSequenceKeypoint.new(0.5, rgb(64, 46, 132)),
-		ColorSequenceKeypoint.new(1, rgb(70, 150, 170)),
+		ColorSequenceKeypoint.new(0, rgb(12, 18, 28)),
+		ColorSequenceKeypoint.new(0.5, rgb(26, 42, 58)),
+		ColorSequenceKeypoint.new(1, rgb(56, 98, 112)),
 	}),
 }
 
@@ -64,17 +65,8 @@ end
 local function pompom(root: Instance)
 	for _, cloud in { { 0.13, 0.36 }, { 0.87, 0.27 } } do
 		for index, puff in { { -0.05, 0.02, 0.12 }, { 0, -0.02, 0.17 }, { 0.055, 0.02, 0.13 } } do
-			circle(root, "Cloud" .. index, cloud[1] + puff[1], cloud[2] + puff[2], puff[3], rgb(255, 244, 248), 0.15)
+			circle(root, "Cloud" .. index, cloud[1] + puff[1], cloud[2] + puff[2], puff[3], Kit.Color.textHi, 0.35)
 		end
-	end
-	for _, bubble in { { 0.33, 0.45, 0.08 }, { 0.7, 0.42, 0.11 }, { 0.93, 0.44, 0.06 }, { 0.05, 0.2, 0.06 } } do
-		local ball = circle(root, "Bubble", bubble[1], bubble[2], bubble[3], rgb(200, 245, 255), 0.65)
-		local ring = Instance.new("UIStroke")
-		ring.Color = rgb(255, 255, 255)
-		ring.Transparency = 0.35
-		ring.Thickness = 2
-		ring.Parent = ball
-		circle(ball, "Shine", 0.32, 0.3, 0.24, rgb(255, 255, 255), 0.1)
 	end
 end
 
@@ -103,7 +95,7 @@ local function glimmer(root: Instance)
 		ribbon.Rotation = band[3]
 		local gradient = Instance.new("UIGradient")
 		gradient.Rotation = 90
-		gradient.Color = ColorSequence.new(rgb(110, 255, 190), rgb(170, 130, 255))
+		gradient.Color = ColorSequence.new(rgb(104, 196, 160), rgb(86, 150, 190))
 		gradient.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
 			NumberSequenceKeypoint.new(0.45, 0.55),
@@ -141,14 +133,14 @@ local function crystals(root: Instance)
 		local split = Instance.new("UIGradient")
 		split.Rotation = -45 -- upright on the screen, light left and dark right like the column below
 		split.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, rgb(206, 182, 255)),
-			ColorSequenceKeypoint.new(0.499, rgb(206, 182, 255)),
-			ColorSequenceKeypoint.new(0.5, rgb(142, 112, 228)),
-			ColorSequenceKeypoint.new(1, rgb(142, 112, 228)),
+			ColorSequenceKeypoint.new(0, rgb(146, 212, 222)),
+			ColorSequenceKeypoint.new(0.499, rgb(146, 212, 222)),
+			ColorSequenceKeypoint.new(0.5, rgb(70, 136, 158)),
+			ColorSequenceKeypoint.new(1, rgb(70, 136, 158)),
 		})
 		split.Parent = tip
-		side("Light", 0, rgb(206, 182, 255))
-		side("Dark", 0.5, rgb(142, 112, 228))
+		side("Light", 0, rgb(146, 212, 222))
+		side("Dark", 0.5, rgb(70, 136, 158))
 	end
 end
 

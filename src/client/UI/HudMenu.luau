@@ -21,9 +21,9 @@ local CatchView = require(script.Parent.CatchView)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 local SettingsMenu = require(script.Parent.SettingsMenu)
+local SignRoom = require(script.Parent.SignRoom)
 local Tasks = require(script.Parent.Tasks)
 
-local C = Kit.C
 local SMALL_SIZE, LARGE_SIZE = 51, 62
 local SMALL_WIDTH = 56 -- phones: the word stands inside the button
 local LARGE_LABEL = 20
@@ -102,6 +102,7 @@ function HudMenu.start()
 	local gui = Kit.screen("Menu", Kit.Order.hud)
 	local root = Kit.box(gui, { name = "Menu" })
 	Kit.fit(root)
+	SignRoom.reserve(root)
 	local grid = Kit.box(root, { name = "Buttons" })
 	buttons = grid
 	local layout = Instance.new("UIGridLayout")

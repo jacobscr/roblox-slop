@@ -42,8 +42,8 @@ local function newRow(parent: Instance, prompt: ProximityPrompt): Row
 		size = UDim2.fromOffset(0, ROW_HEIGHT),
 		order = if prompt.KeyboardKeyCode == Enum.KeyCode.E then 1 else 2,
 		color = Kit.Color.dusk,
-		radius = UDim.new(0.5, 0),
-		stroke = 3,
+		radius = Kit.Radius.chip,
+		stroke = 2,
 	})
 	root.AutomaticSize = Enum.AutomaticSize.X
 	Kit.glass(root, 0.08)

@@ -17,10 +17,10 @@ local CatchView = require(script.Parent.CatchView)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 local Odds = require(script.Parent.Odds)
+local SignRoom = require(script.Parent.SignRoom)
 local TreatMenu = require(script.Parent.TreatMenu)
 
 local C = Kit.C
-local PILL = UDim.new(0.5, 0)
 
 local ROW_HEIGHT = 40
 local BUTTON_HEIGHT = 48
@@ -40,11 +40,11 @@ local function newPill(parent: Frame, name: string, glyph: string, order: number
 		name = "Pill",
 		size = UDim2.fromOffset(0, ROW_HEIGHT),
 		color = Kit.Color.dusk,
-		radius = PILL,
+		radius = Kit.Radius.chip,
 	})
 	root.AutomaticSize = Enum.AutomaticSize.X
 	Kit.glass(root, 0.15)
-	local border = C.outline(root, 3)
+	local border = C.outline(root, 2, Kit.Color.line)
 	C.pad(root, 0, 14, 0, 8)
 	C.list(root, Enum.FillDirection.Horizontal, 5)
 	Kit.glyph(root, "Icon", glyph, 26, 1)
@@ -145,6 +145,10 @@ function Hud.start()
 	treatKey.root.AnchorPoint = Vector2.new(0, 1)
 	treatKey.root.ZIndex = 12
 
+	for _, frame in { values, buttons, Kit.topStack() } do
+		SignRoom.reserve(frame)
+	end
+
 	-- Stardust counts up -----------------------------------------------------------
 	local shown = Instance.new("NumberValue")
 	local countTween: Tween? = nil
@@ -177,7 +181,7 @@ function Hud.start()
 		-- The row is short on phones, and the word says it all.
 		pack.label.Text = if not full then text elseif Kit.isSmall() then Strings.get("hud.packFull") else `{text} {Strings.get("hud.packFull")}`
 		pack.label.TextColor3 = if full then Kit.Color.bad else Kit.Color.textHi
-		pack.border.Color = if full then Kit.Color.bad else Kit.Color.ink
+		pack.border.Color = if full then Kit.Color.bad else Kit.Color.line
 		if full and not wasFull then
 			Kit.bump(pack.motion, 1.2)
 		end
@@ -199,7 +203,7 @@ function Hud.start()
 		else
 			sky.label.Text = Strings.get(if State.isNight() then "hud.dayIn" else "hud.nightIn", { time = time })
 		end
-		sky.border.Color = if weatherId then Conditions.weather.byId[weatherId].color else Kit.Color.ink
+		sky.border.Color = if weatherId then Conditions.weather.byId[weatherId].color else Kit.Color.line
 		local step = State.getTutorialStep()
 		local learning = step > 0 and step < 6
 		-- No day and no night in space: TideClock stands here instead.

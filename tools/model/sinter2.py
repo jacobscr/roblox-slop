@@ -27,6 +27,7 @@ CREAM, BONE, OCHRE, RUST, BROWN = rgb(204, 195, 175), rgb(172, 161, 139), rgb(15
 ALGAE, SLATE = rgb(88, 88, 56), rgb(108, 102, 92)
 DEEP, MIDDLE, SHALLOW = rgb(16, 52, 60), rgb(44, 88, 92), rgb(126, 128, 104)
 POND = 91.4 - s.ORIGIN[1]
+SUNK = 0.14  # the water of a pool stands that much below its `lip`: the stone closes the basin all the way round
 PARTY = (222.0, -252.0)  # a scene of the villagers, 5.4 studs round this point stay free
 
 # x, z, half length, half width, direction of the length (degrees, 0 = x), lip, depth, slope of the flank outside, share of iron
@@ -327,14 +328,16 @@ def over(tree, x, y, top=9.0):
 
 
 def pool_sheet(tree, i):
+    """Still water that ends inside the stone: nowhere further out than the crest of the lip, and below it."""
     px, pz, a, b, _, top, deep, _, iron = POOLS[i]
+    top -= SUNK
     cell, half = 0.16, a + 1.4
     axis = np.arange(-half, half, cell)
     gx, gy = np.meshgrid(-px + axis, pz + axis, indexing="ij")
     gap = beside(i, gx, gy)
-    buried = np.min([beside(j, gx, gy) for j in range(len(POOLS)) if POOLS[j][5] > top] or [gx * 0 + 9], 0) < -0.25  # below a higher pool
+    buried = np.min([beside(j, gx, gy) for j in range(len(POOLS)) if POOLS[j][5] > top + SUNK] or [gx * 0 + 9], 0) < -0.25  # below a higher pool
     rock = np.array([[9.0 if near > 0.5 or under_ else over(tree, x, y, top + 0.6) for x, y, near, under_ in zip(*row)] for row in zip(gx, gy, gap, buried)])
-    f = np.maximum(rock - top - 0.05, (gap - 0.12) * 1.5)
+    f = np.maximum(rock - top - 0.03, (gap + 0.1) * 1.5)  # the crest lies at -0.08
     f[0], f[-1], f[:, 0], f[:, -1] = 1, 1, 1, 1
     start = np.unravel_index(np.argmin(gap + (rock > top - 0.2) * 9), gap.shape)
     ring = ring_of(f, gx[0, 0], gy[0, 0], cell, (gx[start], gy[start]))
@@ -359,8 +362,8 @@ def pool_sheet(tree, i):
         c = mix(SHALLOW, MIDDLE, min(t * 2.6, 1)) if t < 0.385 else mix(MIDDLE, DEEP, (t - 0.385) / 0.615)
         out.append(V((q.x, q.y, top)))
         colors.append(mix(c, rust, iron * (0.5 if d < 0.1 else 0.28)))
-    leak = [(round(-x, 1), round(y, 1)) for x, y in ring if over(tree, x, y, top + 0.8) < top - 0.06 and float(runs(i, np.array([x]), np.array([y]))[0]) < 0.02
-            and all(p[5] <= top or float(beside(j, np.array([x]), np.array([y]))[0]) > 0.3 for j, p in enumerate(POOLS))]
+    leak = [(round(-x, 1), round(y, 1)) for x, y in ring if over(tree, x, y, top + 0.8) < top - 0.06
+            and all(p[5] <= top + SUNK or float(beside(j, np.array([x]), np.array([y]))[0]) > 0.3 for j, p in enumerate(POOLS))]
     print("LEVEL pool", i + 1, "points", n, "area", round(float((f < 0).sum() * cell * cell), 1), "border where no lip holds it", len(leak), leak[:6])
     return make(out, faces, MIDDLE, colors, face_out=UP)
 
@@ -462,69 +465,104 @@ def lips(i):
     return make([verts[v] for v in used], [tuple(new[v] for v in f) for f in faces], BONE, [colors[v] for v in used], face_out=UP)
 
 
-def film(tree, number):
-    """A skin of water that runs over the lip, falls from its edge and streaks down the wall."""
+def rivulets(tree, number):
+    """What runs over at one place: a few thin threads of water that lie on the stone, each on its own way down."""
     i, _, wide, to = SPILLS[number]
-    rng, lip = random.Random(number * 7 + 1), LIPS[i]
+    rng, lip, parts = random.Random(number * 7 + 1), LIPS[i], []
     line, out, n = lip["line"], lip["out"], len(lip["line"])
-    top, floor, iron = POOLS[i][5], POOLS[to][5] if isinstance(to, int) else POND, POOLS[i][8]
+    floor, iron = (POOLS[to][5] - SUNK if isinstance(to, int) else POND), POOLS[i][8]
     along = turn_of(number, line[:, 0], line[:, 1])
-    first = int(np.argmin(np.abs(along) + 9 * lip["hide"]))
-    run = [first]
-    for way in (1, -1):
-        j = first
-        while abs(along[(j + way) % n]) < wide * 0.5 + 0.35 and not lip["hide"][(j + way) % n] and len(run) < 12:
-            j = (j + way) % n
-            run = run + [j] if way == 1 else [j] + run
-    if len(run) < 3:
-        print("WARN run-over", number, "has no room", len(run))
+    spots = [j for j in range(n) if abs(along[j]) < wide * 0.5 + 0.2 and not lip["hide"][j]]
+    spots.sort(key=lambda j: lip["crest"][j])  # water finds the lowest places
+    chosen = []
+    for j in spots:
+        if all(abs(along[j] - along[q]) > (0.5 if wide > 1.5 else 0.4) * rng.uniform(0.9, 1.6) for q in chosen) and len(chosen) < (3 if wide > 1.8 else 2):
+            chosen.append(j)
+    if not chosen:
+        print("WARN run-over", number, "has no room")
+    for order, j in enumerate(chosen):
+        broad = (0.32, 0.18, 0.12)[order] * rng.uniform(0.85, 1.15)
+        part = thread(tree, V((*line[j], 0)), V((*out[j], 0)), POOLS[i][5], floor, broad, rng, iron, dry=order == 2 or (order == 1 and number % 3 == 0))
+        if part:
+            parts.append(part)
+    return parts
+
+
+def thread(tree, at_, away, top, floor, broad, rng, iron, dry):
+    side, seed = V((-away.y, away.x, 0)), rng.uniform(0, 9)
+
+    def wander(z):
+        down = max(top - z, 0)
+        return 0.13 * (math.sin(down * 1.7 + seed) - math.sin(seed)) * min(down * 1.2, 1)
+
+    def surface(shift):
+        """Outline of the stone from the water over the lip and down the wall: (studs outwards, height)."""
+        line = []
+        for w in np.arange(-0.62, 0.9, 0.05):
+            p = at_ + away * float(w) + side * shift
+            hit = tree.ray_cast(V((p.x, p.y, top + 0.6)), -UP, 30)[0]
+            if not hit or hit.z < top - 0.42 and w > -0.1:
+                break
+            if w < 0 and hit.z < top - SUNK:
+                line = []  # still in the pool: it starts where the stone comes out of the water
+            line.append((float(w), max(hit.z, top - SUNK - 0.08)))
+        if not line:
+            return line
+        w, z = line[-1]
+        while z > floor:
+            z -= 0.07
+            p = at_ + side * (shift + wander(z)) + UP * z
+            reach_ = w + 1.0
+            hit = tree.ray_cast(p + away * reach_, -away, reach_ + 1.2)[0]
+            new = (hit - p).dot(away) if hit else w - 1
+            if new > w + 0.35:
+                break  # a stone stands in front
+            w = new if new > w else max(new, w - 0.045)  # under an overhang it lets go and comes back to the wall lower down
+            line.append((w, z))
+        return line
+
+    half = broad / 2
+    edges = [surface(s_) for s_ in (-half, 0.0, half)]
+    m = min(len(e) for e in edges)
+    if m < 14:
         return None
-    m = len(run)
-    grid = []
-    for j in run:
-        x, y, ox, oy, c, th = *line[j], *out[j], lip["crest"][j], lip["thick"][j]
-        skin = [lip["rows"][r][j] + V((ox, oy, 0)) * w + UP * h for r, w, h in ((1, 0, 0.05), (2, 0.05, 0.05), (3, 0.06, 0.02), (5, 0.06, 0))]
-        skin[0].z = max(skin[0].z, top - 0.01)
-        col = [V((x - ox * 0.6, y - oy * 0.6, top - 0.03))] + skin
-        high = col[-1].z - floor
-        for share in (0.22, 0.5, 0.78, 1.0):  # below the edge it clings to the wall again
-            z = max(col[4].z - high * share, floor - 0.03)
-            reach_ = 1.1 + 0.5 * (top - z)
-            hit = tree.ray_cast(V((x + ox * reach_, y + oy * reach_, z)), V((-ox, -oy, 0)), reach_ + 0.5)[0]
-            w = (V((hit.x - x, hit.y - y, 0)).dot(V((ox, oy, 0))) if hit else 0.1) + 0.06
-            w = min(max(w, 0.1), 0.5 + 0.37 * (top - z))
-            col.append(V((x + ox * w, y + oy * w, z)))
-        grid.append(col)
-    for r in range(5, 9):  # calmer across, never inside the rock
-        old = [col[r].copy() for col in grid]
-        for q in range(1, m - 1):
-            way = V((*out[run[q]], 0))
-            calm_ = old[q - 1].lerp(old[q + 1], 0.5).lerp(old[q], 0.5)
-            if (calm_ - old[q]).dot(way) > 0:
-                grid[q][r] = calm_
-    verts, colors, faces = [], [], []
-    for q in range(m - 1):  # strand beside strand: most reach the basin below, some run dry on the wall
-        outer = q in (0, m - 2)
-        ends = 8 if (q + number) % 5 not in (1, 3) and not (outer and m > 4) else 6 + (q + number) % 2
-        slim = (0.9, 0.45, 1.0, 0.5, 0.8)[(q + number) % 5]
-        streak, lean, base = (0.15, 0.7, 0.35, 0.9, 0.25)[(q * 2 + number) % 5], rng.uniform(0.3, 0.7), len(verts)
-        for r in range(ends + 1):
-            a, b = grid[q][r], grid[q + 1][r]
-            much = 1 if r < 4 else 1 + (slim - 1) * (r - 3) / (ends - 3)
-            much = 0.12 if r == ends and ends < 8 else much
-            for side, v in ((0, a.lerp(b, lean * (1 - much))), (1, a.lerp(b, lean + (1 - lean) * much))):
-                if (q == 0 and side == 0 or q == m - 2 and side == 1) and 0 < r < 4:
-                    v = v - UP * 0.1
-                verts.append(v)
-                fall = min(max(top - v.z, 0) * 1.3, 1)
-                c = mix(mix(MIDDLE, SHALLOW, 0.4), mix(mix(MIDDLE, BROWN, 0.35), mix(OCHRE, ALGAE, 0.5), 0.45 + 0.3 * iron), fall)
-                c = mix(c, mix(rgb(150, 158, 148), BONE, 0.3), streak * fall * (0.75 if side else 0.45))
-                if r == 8:
-                    c = mix(c, rgb(184, 190, 180), 0.4)
-                colors.append(c)
-        faces += [(base + 2 * r, base + 2 * r + 1, base + 2 * r + 3, base + 2 * r + 2) for r in range(ends)]
-    j = run[m // 2]
-    return make(verts, faces, MIDDLE, colors, face_out=V((out[j, 0], out[j, 1], 0.6)))
+    middle = [(w, z) for w, z in edges[1][:m]]
+    last = m - 1
+    if dry:  # seeps away on the wall
+        last = max(int(m * rng.uniform(0.5, 0.75)), 14)
+        last = min(last, m - 1)
+    keep_ = [q for q in range(last + 1) if (middle[q][0], middle[q][1]) in set(thin_out(middle[:last + 1], 0.045))]
+    q = 1
+    while q < len(keep_):  # no piece longer than half a stud, it would not follow the stone
+        if keep_[q] - keep_[q - 1] > 8:
+            keep_.insert(q, (keep_[q] + keep_[q - 1]) // 2)
+        else:
+            q += 1
+    verts, colors = [], []
+    for row, q in enumerate(keep_):
+        share = q / last
+        swell = (1 + 0.3 * math.sin(q * 0.17 + seed)) * (0.35 if q == 0 else 1)
+        if dry:
+            swell *= max(1 - share ** 2, 0.04)
+        for e, s_ in ((0, -1), (1, 0), (2, 1)):
+            w, z = edges[e][q] if abs(edges[e][q][0] - middle[q][0]) < 0.2 else middle[q]
+            lift = (0.055 if e == 1 else 0.012)
+            steep = min(max((top - middle[q][1]) * 4 - 0.4, 0), 1)
+            p = at_ + side * (s_ * half * swell + (wander(z) if q > 0 else 0)) + away * (w + lift * steep) + UP * (z + lift * (1 - steep))
+            verts.append(p)
+            fall = min(max(top - z, 0) * 0.9, 1)
+            c = mix(mix(MIDDLE, SHALLOW, 0.25), mix(MIDDLE, rgb(150, 162, 156), 0.55), fall)
+            c = mix(c, rgb(196, 204, 196), (0.5 if e == 1 else 0.08) * (0.4 + 0.6 * abs(math.sin(q * 0.33 + seed))) * min(fall * 3, 1))
+            if e != 1:
+                c = mix(c, mix(ALGAE, RUST, iron), 0.3)
+            if not dry and share > 0.97:
+                c = mix(c, rgb(206, 212, 204), 0.5)  # touches the water below
+            colors.append(c)
+    faces = []
+    for r in range(len(keep_) - 1):
+        for e in (0, 1):
+            faces.append((3 * r + e, 3 * r + e + 1, 3 * r + e + 4, 3 * r + e + 3))
+    return make(verts, faces, MIDDLE, colors, face_out=(away + UP * 0.6))
 
 
 # ---------------------------------------------------------------- small things
@@ -717,7 +755,7 @@ def sinter_terrace(cell=0.15):
     rolled = [lips(i) for i in range(len(POOLS))] + [fissure(rock)] + [spout(i) for i in range(len(CONES))]
     print("TOTAL rock", len(ob.data.polygons), "lips", sum(2 * len(r.data.polygons) for r in rolled))
     tree = joined_tree([ob] + rolled)
-    sheets = [pool_sheet(tree, i) for i in range(len(POOLS))] + [w for w in (film(rock, j) for j in range(len(SPILLS))) if w]
+    sheets = [pool_sheet(tree, i) for i in range(len(POOLS))] + [w for j in range(len(SPILLS)) for w in rivulets(tree, j)]
     for w in sheets:
         w.data.polygons.foreach_set("use_smooth", [True] * len(w.data.polygons))
     drips, loose, dry = noses(tree), splinters(tree), plates(rock)
@@ -843,7 +881,7 @@ def sinter_terrace_far():
     for i, pool in enumerate(POOLS):
         line, out = contour(i, 1.6)
         keep = [j for j in range(len(line)) if all(p[5] <= pool[5] or float(beside(q, line[j:j + 1, 0], line[j:j + 1, 1])[0]) > -0.3 for q, p in enumerate(POOLS))]
-        ring = [V((*(line[j] - out[j] * 0.45), pool[5] + 0.2)) for j in keep]
+        ring = [V((*(line[j] - out[j] * 0.45), pool[5] + 0.2)) for j in keep]  # above the far stone, which is cut off at +0.12
         parts.append(make(ring, [tuple(range(len(ring)))], MIDDLE, [mix(mix(MIDDLE, DEEP, 0.25), SHALLOW, 0.12 + pool[8] * 0.15)] * len(ring), face_out=UP))
     rows = []
     for j, (x, z) in enumerate(RIDGE):

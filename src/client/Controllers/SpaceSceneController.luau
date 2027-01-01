@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local PaintIds = require(Shared.Config.PaintIds)
 local SpaceZones = require(Shared.Config.SpaceZones)
 local SpaceRules = require(Shared.Logic.SpaceRules)
 
@@ -468,9 +469,45 @@ end
 
 local places: { [string]: CFrame } = {} -- standing things that only turn
 
+-- The bright rim of air around Pompom: a picture that always faces the camera, just behind the edge of the ball as it is
+-- seen from here. Its bright side looks to the star (same direction as in the painted sky and on the painted planet).
+local STAR = Vector3.new(-0.678, 0.678, 0.284)
+local RIM_NEAR = 484 -- closer than this the edge of the ball is no longer a circle on the screen
+local rim: Part? = nil
+local function drawRim()
+	local middle, radius = SpaceZones.planets.pompom + SpaceZones.center, SpaceZones.globeRadius
+	local eye = (workspace.CurrentCamera :: Camera).CFrame.Position
+	local away = (eye - middle).Magnitude
+	if away < RIM_NEAR then
+		if rim then
+			rim.Parent = nil
+		end
+		return
+	end
+	local part = rim
+	if part == nil then
+		part = Instance.new("Part")
+		part.Name, part.Transparency, part.Anchored = "PlanetRim", 1, true
+		part.CanCollide, part.CanTouch, part.CanQuery, part.CastShadow = false, false, false, false
+		local gui = Instance.new("SurfaceGui")
+		gui.Face, gui.LightInfluence, gui.MaxDistance = Enum.NormalId.Front, 0, 0
+		gui.SizingMode, gui.CanvasSize = Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(512, 512)
+		local picture = Instance.new("ImageLabel")
+		picture.BackgroundTransparency, picture.Size, picture.Image = 1, UDim2.fromScale(1, 1), PaintIds.planet.planet_halo
+		picture.Parent = gui
+		gui.Parent = part
+		rim = part
+	end
+	local wide = 2 * (away - radius) * math.tan(math.asin(radius / away)) / 0.84 -- the ball fills 84 % of the picture
+	part.Size = Vector3.new(wide, wide, 0.1)
+	part.CFrame = CFrame.lookAt(middle + (eye - middle).Unit * (radius + 1), eye, STAR)
+	part.Parent = workspace
+end
+
 local count = 0
 local function animate(_deltaTime: number)
 	count += 1
+	drawRim()
 	local hull = FlightController.getHull()
 	if hull == nil then
 		return
@@ -512,6 +549,10 @@ local function scan()
 		if frameEvent then
 			frameEvent:Disconnect()
 			frameEvent = nil
+			if rim then
+				rim:Destroy()
+				rim = nil
+			end
 			table.clear(places)
 			clear()
 		end

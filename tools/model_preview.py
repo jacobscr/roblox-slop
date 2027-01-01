@@ -46,6 +46,8 @@ local function uv(p, axis, grain)
 	if not uvs[key] then uvs[key] = mesh:AddUV(Vector2.new(a / tile, b / tile)) end
 	return uvs[key]
 end
+local own = {} -- a mesh with a painted picture brings its own coordinates: `uv`, and `t` = three of them per face
+for i, p in data.uv or {} do own[i] = mesh:AddUV(Vector2.new(p[1], p[2])) end
 local bad = 0
 for i, f in data.f do
 	local a, b, d = f[1] + 1, f[2] + 1, f[3] + 1
@@ -55,7 +57,8 @@ for i, f in data.f do
 		local pa, pb, pd = data.v[a], data.v[b], data.v[d]
 		local away = Vector3.new(pb[1] - pa[1], pb[2] - pa[2], pb[3] - pa[3]):Cross(Vector3.new(pd[1] - pa[1], pd[2] - pa[2], pd[3] - pa[3])):Abs()
 		local axis = if away.Y >= away.X and away.Y >= away.Z then "Y" elseif away.X >= away.Z then "X" else "Z"
-		mesh:SetFaceUVs(face, { uv(pa, axis, f[7]), uv(pb, axis, f[7]), uv(pd, axis, f[7]) })
+		local t = data.t and data.t[i]
+		mesh:SetFaceUVs(face, if t then { own[t[1] + 1], own[t[2] + 1], own[t[3] + 1] } else { uv(pa, axis, f[7]), uv(pb, axis, f[7]), uv(pd, axis, f[7]) })
 		mesh:SetFaceNormals(face, { n[f[4] + 1], n[f[5] + 1], n[f[6] + 1] })
 	else bad += 1 end
 end

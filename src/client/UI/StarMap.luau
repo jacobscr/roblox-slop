@@ -52,7 +52,7 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 		size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 		order = order,
 		color = Kit.Color.ink,
-		radius = UDim.new(0, 16),
+		radius = Kit.Radius.card,
 	})
 	Kit.glass(root, 0.22)
 	Kit.text(root, {
@@ -97,10 +97,11 @@ local function newPlanet(parent: Instance, planet: Types.PlanetDef, order: numbe
 		size = UDim2.new(0.5, -GAP / 2, 1, 0),
 		position = if order == 1 then UDim2.new() else UDim2.fromScale(1, 0),
 		anchor = Vector2.new(order - 1, 0),
-		radius = UDim.new(0, 20),
-		stroke = 4,
+		radius = Kit.Radius.panel,
+		stroke = 2,
+		strokeColor = Kit.Color.line,
 	})
-	PlanetArt.new(root, planet.id, UDim.new(0, 20))
+	PlanetArt.new(root, planet.id, Kit.Radius.panel)
 	local content = Kit.box(root, { name = "Content", z = 2 })
 	C.pad(content, 8, 10, 10, 10)
 	local name = Kit.text(content, { name = "Name", text = planet.name, size = 30, align = Enum.TextXAlignment.Left, position = UDim2.fromOffset(4, 0) })

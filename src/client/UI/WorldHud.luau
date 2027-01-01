@@ -41,11 +41,11 @@ local function startBanner()
 		size = UDim2.new(1, 0, 0, BANNER_HEIGHT),
 		order = 2,
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 18),
+		radius = Kit.Radius.panel,
 	})
 	root.Visible = false
 	Kit.glass(root, 0.1)
-	local border = C.outline(root, 3)
+	local border = C.outline(root, 2, Kit.Color.line)
 	local motion = Kit.motionScale(root)
 	local mark = Kit.rarityMark(root, 42)
 	mark.root.AnchorPoint = Vector2.new(0, 0.5)
@@ -97,7 +97,7 @@ local function startBanner()
 			local rarity = Rarities.byId[sighting.rarity]
 			mark.set(rarity.id)
 			border.Color = rarity.color
-			title.TextColor3 = rarity.color:Lerp(Color3.new(1, 1, 1), 0.35)
+			title.TextColor3 = Kit.readable(rarity.color)
 			title.Text = if sighting.revealed or State.isKnown(sighting.alien)
 				then Strings.get("sighting.named", { name = Aliens.byId[sighting.alien].name })
 				else Strings.get(if Kit.isSmall() then "sighting.short" else "sighting.title", { rarity = rarity.name })
@@ -169,7 +169,7 @@ local function startTracker()
 			size = UDim2.fromOffset(0, 32),
 			order = index,
 			color = Kit.Color.dusk,
-			radius = UDim.new(0.5, 0),
+			radius = Kit.Radius.chip,
 		})
 		row.AutomaticSize = Enum.AutomaticSize.X
 		Kit.glass(row, 0.25)

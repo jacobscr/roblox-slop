@@ -25,7 +25,7 @@ def film(folder: Path, name: str, done: threading.Event) -> None:
                 if part.get("type") == "image":
                     (folder / f"{name}_{number:03d}_{time.time() - began:05.1f}s.jpg").write_bytes(base64.b64decode(part["data"]))
             number += 1
-            done.wait(1.2)
+            done.wait(0.2 if name == "beam" else 1.2)
     except (Exception, SystemExit) as problem:
         print("film stopped:", str(problem)[:200])
     finally:

@@ -233,6 +233,17 @@ function Growth.faces(site: Site, parent: Instance, again: Again?): number
 						end
 					end
 				end
+				if again and not through then -- the second round looks closer: every two studs, also in front of the face
+					for along = -face[2] * 0.75, face[2] * 0.75, 2 do
+						for far = -6, 10, 2 do
+							local at = front + across * along + into * far
+							local level = site.height(at.X, at.Z)
+							if (site.trod(at.X, at.Z)) < 2 and level > foot - 2 and level < foot + tall + 2 then
+								through = true
+							end
+						end
+					end
+				end
 				if through then
 					continue
 				end
@@ -247,6 +258,18 @@ function Growth.faces(site: Site, parent: Instance, again: Again?): number
 				end
 				if not clear then
 					continue
+				end
+				if again then -- now that its size is known: nothing that flies, rides or lands may meet any part of it
+					for _, one in again.busy do
+						local flat = (one.at - front) * v3(1, 0, 1)
+						if math.abs(flat:Dot(across)) < face[2] * wide / 2 + 3 and math.abs(flat:Dot(into) - 3) < one.radius * 0.5 + 5 and one.at.Y > foot - 2 and one.at.Y < foot + face[3] * up + 3 then
+							clear = false
+							break
+						end
+					end
+					if not clear then
+						continue
+					end
 				end
 				table.insert(taken, v3(front.X, foot, front.Z))
 				-- where the wall really is, low and high

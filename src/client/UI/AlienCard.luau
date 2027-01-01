@@ -13,7 +13,7 @@ local Kit = require(script.Parent.Kit)
 local Thumb = require(script.Parent.Thumb)
 
 local C = Kit.C
-local RADIUS = UDim.new(0, 14)
+local RADIUS = Kit.Radius.card
 local PICTURE = 72
 local MARK = 26
 local STARS = 3
@@ -44,9 +44,9 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	button.AutoButtonColor = false
 	button.BorderSizePixel = 0
 	button.Size = UDim2.fromOffset(AlienCard.SIZE.X, AlienCard.SIZE.Y)
-	button.BackgroundColor3 = Kit.Theme.Palette.duskRaised
+	button.BackgroundColor3 = Kit.Color.raised
 	C.corner(button, RADIUS)
-	local border = C.outline(button, 3)
+	local border = C.outline(button, 2)
 	Kit.focusRing(button, RADIUS)
 
 	local thumb = Thumb.new(button, PICTURE)
@@ -77,8 +77,8 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		position = UDim2.new(0.5, -PICTURE / 2 - 6, 0, 7 + PICTURE),
 		anchor = Vector2.new(0, 1),
 		color = Kit.Color.shiny,
-		radius = UDim.new(0.5, 0),
-		stroke = 2.5,
+		radius = Kit.Radius.round,
+		stroke = 1.5,
 		z = 3,
 	})
 	local spark = Kit.glyph(shiny, "Icon", Kit.iconGlyph("stardust"), 22)
@@ -114,9 +114,9 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	local selected = false
 	local color = Kit.Color.ink
 	local function paint()
-		button.BackgroundColor3 = if selected then Kit.Theme.Palette.duskRaisedHi else Kit.Theme.Palette.duskRaised
-		border.Color = if selected then Color3.new(1, 1, 1) else color
-		border.Thickness = if selected then 5.5 else 3
+		button.BackgroundColor3 = if selected then Kit.Theme.Palette.duskRaisedHi else Kit.Color.raised
+		border.Color = if selected then Kit.Color.textHi else color
+		border.Thickness = if selected then 3.5 else 2
 	end
 
 	button.Activated:Connect(function()
@@ -136,7 +136,7 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		show = function(look: Look)
 			local def = Rarities.byId[look.alien.rarity]
 			selected = look.selected
-			color = if look.known then def.color:Lerp(Kit.Color.ink, 0.25) else Kit.Theme.Palette.line
+			color = if look.known then def.color:Lerp(Kit.Color.ink, 0.25) else Kit.Color.line
 			thumb.show(look.alien, look.known, look.shiny, look.variant, true)
 			rarity.set(look.alien.rarity)
 			label.Text = look.text

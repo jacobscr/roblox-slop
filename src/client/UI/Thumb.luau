@@ -1,5 +1,5 @@
 --!strict
--- Small picture of a species for lists: the real alien as a still, or a dark face with "?" while it is unknown.
+-- Small picture of a species for lists: the real alien as a still, or a plain disc with "?" while it is unknown.
 -- A thumb only rebuilds when it has to show something else; Portrait keeps the finished models for the next one.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,7 +13,7 @@ local Portrait = require(script.Parent.Portrait)
 
 export type Thumb = {
 	root: Frame,
-	-- shape = an unknown species shows as its own dark shape instead of the "?" face.
+	-- shape = an unknown species shows as its own dark shape instead of the "?".
 	show: (alien: Types.AlienDef, known: boolean, shiny: boolean?, variant: boolean?, shape: boolean?) -> (),
 }
 
@@ -27,7 +27,7 @@ function Thumb.new(parent: Instance, size: number, order: number?): Thumb
 		size = UDim2.fromOffset(size, size),
 		order = order,
 		color = Kit.Color.sunken,
-		radius = UDim.new(0.26, 0),
+		radius = Kit.Radius.card,
 	})
 	local picture = Kit.box(root, {
 		name = "Picture",
@@ -40,8 +40,8 @@ function Thumb.new(parent: Instance, size: number, order: number?): Thumb
 	local shown = ""
 
 	local function buildFace()
-		local mark = Face.new(root, size * 0.84) -- a new face shows "?"
-		mark.setColors(Kit.Theme.Palette.line, Kit.Theme.Palette.line) -- light enough for the dark plate
+		local mark = Face.new(root, size * 0.84) -- a new one shows "?"
+		mark.setColors(Kit.Color.textHi, Kit.Color.line) -- light enough for the dark plate
 		mark.root.AnchorPoint = Vector2.new(0.5, 0.5)
 		mark.root.Position = UDim2.fromScale(0.5, 0.5)
 		face = mark
@@ -56,7 +56,7 @@ function Thumb.new(parent: Instance, size: number, order: number?): Thumb
 				return
 			end
 			shown = key
-			root.BackgroundColor3 = if known or not shape then Kit.Color.sunken else Kit.Theme.Palette.line
+			root.BackgroundColor3 = if known or not shape then Kit.Color.sunken else Kit.Color.line
 			portrait.setDark(not known, 0)
 			if picturesIt then
 				local caught: Types.CaughtAlien = { u = "", a = alien.id, z = "normal", sh = shiny, wv = variant, t = 0 }

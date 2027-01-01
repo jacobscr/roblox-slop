@@ -51,7 +51,8 @@ local function show(message: Message)
 		saidAt[message.zone] = os.clock()
 	end
 	lastAt = os.clock()
-	FlightHud.showBanner(message.title, message.line, message.color)
+	-- Some places are as dark as the space behind the title.
+	FlightHud.showBanner(message.title, message.line, Kit.readable(message.color))
 end
 
 local function zoneMessage(id: string): Message?

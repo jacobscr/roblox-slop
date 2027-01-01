@@ -15,7 +15,7 @@ PARTS = {  # modules a site needs besides Kit
         "Field", "MeadowPlaces", "MeadowWilds", "MeadowToys", "MeadowCaves", "MeadowVillage", "MeadowLife", "MeadowTown", "MeadowStir",
     ),
     "landform_lab": ("Big", "Landforms", "Lively", "Rocks", "Cascade", "Flora", "Models"),
-    "starsea": ("Look", "Models", "ModelFacts", "Place"),
+    "starsea": ("Look", "Models", "ModelFacts", "Place", "SpaceGlobe"),
     "stilprobe": ("Landforms", "Models", "Rig", "SpeciesRigs"),
 }
 

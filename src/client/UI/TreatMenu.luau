@@ -77,7 +77,7 @@ local function draw()
 			elseif count == 0 then Strings.get("treats.getMore")
 			else row.treat.blurb
 		row.note.TextColor3 = if inUse then Kit.Color.good else Kit.Color.textMid
-		row.border.Color = if inUse then Kit.Color.good else Kit.Color.ink
+		row.border.Color = if inUse then Kit.Color.good else Kit.Color.line
 		local usable = inUse or count > 0
 		row.button.setText(Strings.get(if inUse then "treats.stop" else "kiosk.use"))
 		row.button.setRole(if not usable or waiting then "locked" elseif inUse then "neutral" else "go")
@@ -106,10 +106,10 @@ local function buildRow(parent: Frame, treat: Types.TreatDef, order: number): Ro
 		name = treat.id,
 		size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 		order = order,
-		color = Kit.Theme.Palette.duskRaised,
-		radius = UDim.new(0, 14),
+		color = Kit.Color.raised,
+		radius = Kit.Radius.card,
 	})
-	local border = C.outline(root, 2.5)
+	local border = C.outline(root, 1.5, Kit.Color.line)
 	local icon = Kit.glyph(root, "Icon", Kit.iconGlyph(treat.id), 34)
 	icon.AnchorPoint = Vector2.new(0, 0.5)
 	icon.Position = UDim2.new(0, 8, 0.5, 0)
@@ -258,8 +258,8 @@ function TreatMenu.start()
 	local plate = Kit.box(holder, {
 		name = "Panel",
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 20),
-		stroke = 4,
+		radius = Kit.Radius.panel,
+		stroke = 2,
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 	})

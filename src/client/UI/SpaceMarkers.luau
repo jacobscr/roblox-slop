@@ -2,6 +2,7 @@
 -- Signs for what is going on in the Starsea: shoals, comet, Luma, station, races, photo spots, wormholes, and zones the
 -- next rocket opens. FlightHud has the signs for gates and pads. At most MAX at once, the important ones first.
 -- A shoal shows its species; an unknown one only as a dark shape. A sign outside of the view sits at the screen edge.
+-- SignRoom decides which signs have words; the others are small dots.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -23,10 +24,10 @@ local Thumb = require(script.Parent.Thumb)
 local MAX, MAX_SMALL = 4, 3
 local SIDE = 150 -- at the sides: the menu buttons stand there
 local TOP, BOTTOM = 112, 112 -- units kept free for the HUD and the numbers of the ship
-local APART = 62 -- units between two signs at the edge
-local PICTURE = 46
-local PILL = UDim.new(0.5, 0)
+local PICTURE, DOT, DOT_PLAIN = 46, 16, 8 -- units; the last one is a dot without words
+local PILL = Kit.Radius.round
 local MIDDLE = Vector2.new(0.5, 0.5)
+local OWNER = "space"
 local HERE = 40 -- studs; so close a sign only stands in the way
 -- What the sign says besides its own name.
 local LABELS: { [string]: string } = {
@@ -55,18 +56,18 @@ local SpaceMarkers = {}
 local started = false
 
 local function newSign(parent: Instance): Sign
-	local root = Kit.box(parent, { name = "Mark", size = UDim2.fromOffset(0, 40), anchor = MIDDLE })
+	local root = Kit.box(parent, { name = "Mark", size = UDim2.new(), anchor = Vector2.new(0.5, 0) })
 	root.AutomaticSize = Enum.AutomaticSize.XY
 	root.Visible = false
 	Kit.fit(root)
-	Kit.C.list(root, Enum.FillDirection.Vertical, 1)
+	Kit.C.list(root, Enum.FillDirection.Vertical, 1, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
 	local picture = Kit.box(root, {
 		name = "Picture",
 		size = UDim2.fromOffset(PICTURE, PICTURE),
 		order = 1,
 		color = Kit.Color.sunken,
 		radius = PILL,
-		stroke = 3,
+		stroke = 2,
 	})
 	local thumb = Thumb.new(picture, PICTURE - 8)
 	thumb.root.AnchorPoint = MIDDLE
@@ -74,11 +75,11 @@ local function newSign(parent: Instance): Sign
 	thumb.root.BackgroundTransparency = 1
 	local dot = Kit.box(root, {
 		name = "Dot",
-		size = UDim2.fromOffset(16, 16),
+		size = UDim2.fromOffset(DOT, DOT),
 		order = 1,
 		color = Kit.Color.calm,
 		radius = PILL,
-		stroke = 3,
+		stroke = 2,
 		strokeColor = Kit.Color.ink,
 	})
 	return {
@@ -93,12 +94,10 @@ local function newSign(parent: Instance): Sign
 	}
 end
 
-local function textOf(mark: SpaceController.Mark): string
+local function nameOf(mark: SpaceController.Mark): string
 	local alien = if mark.alien then Aliens.byId[mark.alien] else nil
 	if alien then
 		return if State.isKnown(alien.id) then alien.name else Strings.get("space.mark.shoal")
-	elseif mark.locked then
-		return `{Kit.iconGlyph("lock")} {mark.name or Strings.get(LABELS.zone)}`
 	end
 	return mark.name or Strings.get(LABELS[mark.kind] or mark.kind)
 end
@@ -112,16 +111,14 @@ local function dress(sign: Sign, mark: SpaceController.Mark)
 		return
 	end
 	sign.shown = key
-	sign.picture.Visible = alien ~= nil
-	sign.dot.Visible = alien == nil
 	if alien then
 		sign.thumb.show(alien, known, false, false, true)
 	end
 	if sign.ring then
-		sign.ring.Color = mark.color
+		sign.ring.Color = Kit.readable(mark.color)
 	end
-	sign.dot.BackgroundColor3 = if mark.locked then Kit.Color.calm else mark.color
-	sign.name.Text = textOf(mark)
+	sign.dot.BackgroundColor3 = if mark.locked then Kit.Color.calm else Kit.readable(mark.color)
+	sign.name.Text = if mark.locked then `{Kit.iconGlyph("lock")} {nameOf(mark)}` else nameOf(mark)
 end
 
 function SpaceMarkers.start()
@@ -162,6 +159,7 @@ function SpaceMarkers.start()
 		end
 	end
 
+	local standing: { [string]: boolean } = {} -- marks that have a sign in this frame
 	local function draw()
 		local camera = Workspace.CurrentCamera
 		local hull = FlightController.getHull()
@@ -170,51 +168,45 @@ function SpaceMarkers.start()
 		end
 		local view = camera.ViewportSize
 		local scale = Kit.getScale()
-		local side, top, bottom = SIDE * scale, TOP * scale, BOTTOM * scale
-		local middle = Vector2.new(view.X / 2, (top + view.Y - bottom) / 2)
-		local half = Vector2.new(math.max(1, view.X / 2 - side), math.max(1, (view.Y - top - bottom) / 2))
-		local taken: { Vector2 } = {}
+		local low = Vector2.new(SIDE, TOP) * scale
+		local high = view - Vector2.new(SIDE, BOTTOM) * scale
+		table.clear(standing)
 		for index, sign in signs do
 			local mark = list[index]
 			if mark == nil then
 				sign.root.Visible = false
-				SignRoom.leave(`mark{index}`)
 				continue
 			end
 			dress(sign, mark)
-			local at = camera:WorldToViewportPoint(mark.position)
-			local point = Vector2.new(at.X, at.Y)
-			local off = point - middle
-			local isOut = at.Z <= 0 or math.abs(off.X) > half.X or math.abs(off.Y) > half.Y
-			if isOut then
-				-- To the border, in the direction in which the player has to turn.
-				local way = camera.CFrame:PointToObjectSpace(mark.position)
-				local flat = Vector2.new(way.X, -way.Y)
-				flat = if flat.Magnitude < 1e-3 then Vector2.new(0, 1) else flat.Unit
-				local reach = math.min(half.X / math.max(1e-3, math.abs(flat.X)), half.Y / math.max(1e-3, math.abs(flat.Y)))
-				point = middle + flat * reach
-				-- The more important sign keeps its place, the next one moves along the border.
-				local isSide = math.abs(math.abs(point.X - middle.X) - half.X) < 1
-				for _, other in taken do
-					if (other - point).Magnitude < APART * scale then
-						point = if isSide
-							then Vector2.new(point.X, other.Y + (if other.Y > middle.Y then -APART else APART) * scale)
-							else Vector2.new(other.X + (if other.X > middle.X then -APART else APART) * scale * 1.6, point.Y)
-					end
-				end
-				table.insert(taken, point)
+			local id = `{mark.kind}:{mark.id}`
+			standing[id] = true
+			local x, y = SignRoom.spot(camera, mark.position, low, high, gui.AbsolutePosition, scale)
+			local distance = (mark.position - hull.Position).Magnitude
+			local far = Strings.get("flight.distance", { distance = math.floor(distance / 10 + 0.5) * 10 })
+			local look = SignRoom.take(OWNER, id, {
+				x = x,
+				y = y,
+				distance = distance,
+				pinned = mark.rank == 0, -- the next ring of a race, a buyer for a full bag
+				name = nameOf(mark),
+				far = far,
+			}, view, scale)
+			sign.root.Visible = not look.hidden
+			sign.name.Visible, sign.distance.Visible = look.words, look.words
+			-- Only a sign with words is worth a picture.
+			local isPicture = look.words and mark.alien ~= nil
+			sign.picture.Visible, sign.dot.Visible = isPicture, not isPicture
+			local size = if isPicture then PICTURE elseif look.words then DOT else DOT_PLAIN
+			if not isPicture then
+				sign.dot.Size = UDim2.fromOffset(size, size)
 			end
-			sign.root.Position = UDim2.fromOffset(point.X, point.Y)
-			sign.root.Visible = true
-			local hasRoom = SignRoom.take(`mark{index}`, point.X, point.Y, 10 + index, scale)
-			sign.name.Visible = not isOut and hasRoom
-			sign.distance.Visible = hasRoom
-			local distance = math.floor((mark.position - hull.Position).Magnitude / 10 + 0.5) * 10
-			local text = Strings.get("flight.distance", { distance = distance })
-			if sign.distance.Text ~= text then
-				sign.distance.Text = text
+			sign.root.Position = UDim2.fromOffset(x, y - size / 2 * scale) -- the dot lies on the target, the words below
+			far ..= look.more
+			if sign.distance.Text ~= far then
+				sign.distance.Text = far
 			end
 		end
+		SignRoom.leave(OWNER, standing)
 	end
 
 	local frame: RBXScriptConnection? = nil
@@ -230,9 +222,7 @@ function SpaceMarkers.start()
 		elseif not wanted and frame then
 			frame:Disconnect()
 			frame = nil
-			for index in signs do
-				SignRoom.leave(`mark{index}`)
-			end
+			SignRoom.leave(OWNER)
 		end
 	end
 	SpaceController.marksChanged:Connect(function()

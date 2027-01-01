@@ -23,14 +23,6 @@ local POLL_SECONDS = 0.25
 local TAB_WIDTH = 116
 local BALANCE_WIDTH = 136
 local CLUSTER_GAP = 14
--- The closed tab: a dark part of the orange header, but still a raised button with bright text.
-local CLOSED_TAB = {
-	top = Color3.fromHex("#B9480A"),
-	bottom = Color3.fromHex("#A03D07"),
-	shade = Color3.fromHex("#6E2904"),
-	text = Color3.new(1, 1, 1),
-	textStroke = Kit.Color.ink,
-}
 
 export type Tab = "sell" | "upgrade"
 
@@ -61,11 +53,7 @@ local function showTab(tab: Tab)
 		page.root.Visible = id == tab
 	end
 	for id, button in tabButtons do
-		if id == tab then
-			button.setRole("done") -- pale: this is where you are
-		else
-			button.setSwatch(CLOSED_TAB)
-		end
+		button.setRole(if id == tab then "done" else "neutral") -- pale: this is where you are
 	end
 	draw()
 end
@@ -98,8 +86,8 @@ local function buildHeader(created: Windows.Window)
 		size = UDim2.fromOffset(BALANCE_WIDTH, 44),
 		order = -3,
 		color = Kit.Color.sunken,
-		radius = UDim.new(0.5, 0),
-		stroke = 2.5,
+		radius = Kit.Radius.chip,
+		stroke = 1.5,
 	})
 	local spacing = cluster:FindFirstChildOfClass("UIListLayout")
 	if spacing then

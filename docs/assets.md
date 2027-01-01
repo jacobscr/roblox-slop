@@ -78,7 +78,25 @@ Gemalt mit `tools/paint/icons.py`, privat hochgeladen mit `python tools/upload_p
 Entscheidungskarte vom 31.12.2026, 21:01 („Ja, bis zu 100 Bilder“: Himmel der drei anderen Orte, Menüsymbole, Bodenbilder). Im Spiel über
 `Config/PaintIds.icons`, gezeigt von `UI/Kit`.
 
-**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **64 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
+**Zähler:** erste Freigabe 19 von 21, zweite Freigabe **77 von 100** (seit 31.12.2026, 23:51 gilt zusätzlich „du darfst immer hochladen“).
+
+Gemalter Planet (1.1.2027, `tools/model/planet_paint.py`, hochgeladen mit `tools/planet.py`):
+
+| Bild | ID |
+|---|---|
+| planet_cloud_a | 85104540027599 |
+| planet_cloud_b | 110723076852938 |
+| planet_halo | 130304267570198 |
+| planet_land_0 | 135307500671224 |
+| planet_land_1 | 119111071483623 |
+| planet_land_2 | 113922544325556 |
+| planet_land_3 | 117745810832591 |
+| planet_land_4 | 94077654672173 |
+| planet_land_5 | 134162602473135 |
+| planet_land_6 | 116169424772492 |
+| planet_land_7 | 125143865248047 |
+| planet_ring | 97485866420304 |
+| planet_ring_shadow | 135060140605104 |
 
 | Zweck | ID |
 |---|---|
@@ -154,7 +172,7 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- modelle -->
-**Zähler: 717** (663 in Gebrauch, 54 ersetzt)
+**Zähler: 724** (668 in Gebrauch, 56 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -639,7 +657,7 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | sinter_patch_b_sinter | 98957741453815 |
 | sinter_terrace_far | 83532584344485 |
 | sinter_terrace_sinter | 137026706670159 |
-| sinter_terrace_water | 89820382854251 |
+| sinter_terrace_water | 133039349773348 |
 | slab_tilted | 106855551038921 |
 | solar_panel_metal | 88481585357120 |
 | solmellow_glow_skin | 82097395423398 |
@@ -673,6 +691,9 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | space_moon_quarry_metal | 133559061386814 |
 | space_photo_glow | 86253012828291 |
 | space_photo_metal | 118883721852900 |
+| space_planet_arc | 71635192874535 |
+| space_planet_eighth | 131044006573117 |
+| space_planet_half | 93357267481474 |
 | space_ring_far | 110664541641531 |
 | space_ring_glow | 136158767074915 |
 | space_ring_glow_far | 136158767074915 |
@@ -802,10 +823,12 @@ In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erl
 | tree_rust_young_wood | 86032733575229 |
 | tuftle_skin | 84266972441296 |
 | wadlo_skin | 102967471936732 |
-| water_falls | 95371997342271 |
+| water_core | 135127148285853 |
+| water_foam | 93524240191867 |
 | water_plant_glow | 90242167533975 |
 | water_plant_leaves | 80801951565988 |
 | water_steps | 93336395896847 |
+| water_veil | 126737753232140 |
 | ways_ne | 121309306187262 |
 | ways_nw | 76648276150856 |
 | ways_se | 136199970690304 |

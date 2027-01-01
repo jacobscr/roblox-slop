@@ -1,5 +1,5 @@
 --!strict
--- What a resident says when the player talks to them: a card at the bottom with their face, one sentence, the
+-- What a resident says when the player talks to them: a card at the bottom with their picture, one sentence, the
 -- reward and two buttons at most. ResidentController decides what there is to say.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,14 +15,14 @@ local InputController = require(script.Parent.Parent.Controllers.InputController
 local ResidentController = require(script.Parent.Parent.Controllers.ResidentController)
 local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local State = require(script.Parent.Parent.State)
-local Face = require(script.Parent.Face)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 local Pip = require(script.Parent.Pip)
+local Portrait = require(script.Parent.Portrait)
 
 local C = Kit.C
 local ID = "resident"
-local FACE = 92
+local PICTURE = 92
 local WIDTH, HEIGHT = 580, 214
 local TEXT_HEIGHT, LONG_TEXT = 52, 88 -- two lines above a reward, four without one
 local CLOSE_WIDTH = 170
@@ -33,7 +33,7 @@ type View = {
 	gui: ScreenGui,
 	root: Frame,
 	motion: UIScale,
-	face: Face.Face,
+	portrait: Portrait.Portrait,
 	pip: Pip.Pip,
 	name: TextLabel,
 	text: TextLabel,
@@ -46,6 +46,7 @@ type View = {
 local Dialogue = {}
 
 local view: View? = nil
+local pictured = "" -- resident in the picture
 local current: Info? = nil
 local stopLeaving = function() end
 
@@ -80,27 +81,27 @@ local function build(): View
 	gui.Enabled = false
 	local slot = Kit.box(gui, { name = "Slot", anchor = Vector2.new(0.5, 1) })
 	Kit.fit(slot)
-	local root = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = UDim.new(0, 24), stroke = 4 })
+	local root = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = Kit.Radius.panel, stroke = 2 })
 	-- Swallows clicks beside the buttons, so they do not go to the world.
 	root.Active = true
 
 	local plate = Kit.box(root, {
 		name = "Plate",
-		size = UDim2.fromOffset(FACE + 16, FACE + 16),
+		size = UDim2.fromOffset(PICTURE + 16, PICTURE + 16),
 		position = UDim2.fromOffset(16, 18),
 		color = Kit.Color.sunken,
-		radius = UDim.new(0, 24),
-		stroke = 2.5,
+		radius = Kit.Radius.card,
+		stroke = 1.5,
 	})
-	local face = Face.new(plate, FACE)
-	local pip = Pip.new(plate, FACE)
-	for _, portrait in { face.root, pip.root } do
-		portrait.AnchorPoint = Vector2.new(0.5, 0.5)
-		portrait.Position = UDim2.fromScale(0.5, 0.5)
+	local portrait = Portrait.new(plate)
+	portrait.frame.Size = UDim2.fromOffset(PICTURE, PICTURE)
+	local pip = Pip.new(plate, PICTURE)
+	for _, picture in { portrait.frame, pip.root } :: { GuiObject } do
+		picture.AnchorPoint = Vector2.new(0.5, 0.5)
+		picture.Position = UDim2.fromScale(0.5, 0.5)
 	end
-	face.setMood("happy")
 
-	local left = FACE + 16 + 16 + 16
+	local left = PICTURE + 16 + 16 + 16
 	local name = Kit.text(root, {
 		name = "Name",
 		size = 24,
@@ -118,7 +119,7 @@ local function build(): View
 	})
 	text.TextWrapped = true
 	text.TextYAlignment = Enum.TextYAlignment.Top
-	local bar = C.ProgressBar({ name = "Progress", role = "info", size = UDim2.new(1, -(CLOSE_WIDTH + 54), 0, 28), parent = root })
+	local bar = Kit.progressBar({ name = "Progress", role = "info", size = UDim2.new(1, -(CLOSE_WIDTH + 54), 0, 28), parent = root })
 	bar.root.Position = UDim2.new(0, 20, 1, -54) -- beside the only button of a running quest
 
 	local row = Kit.box(root, { name = "Reward", size = UDim2.new(1, -(left + 16), 0, 34), position = UDim2.fromOffset(left, 98) })
@@ -130,8 +131,8 @@ local function build(): View
 			size = UDim2.fromOffset(0, 32),
 			order = index,
 			color = Kit.Color.sunken,
-			radius = UDim.new(0.5, 0),
-			stroke = 2,
+			radius = Kit.Radius.chip,
+			stroke = 1.5,
 		})
 		chip.AutomaticSize = Enum.AutomaticSize.X
 		C.pad(chip, 0, 12, 0, 6)
@@ -196,7 +197,7 @@ local function build(): View
 		gui = gui,
 		root = root,
 		motion = Kit.motionScale(root),
-		face = face,
+		portrait = portrait,
 		pip = pip,
 		name = name,
 		text = text,
@@ -215,10 +216,11 @@ local function show(info: Info)
 
 	local def = Residents.byId[info.id]
 	local look = if def then def.alien else nil
-	v.face.root.Visible = look ~= nil
+	v.portrait.frame.Visible = look ~= nil
 	v.pip.root.Visible = look == nil
-	if look then
-		v.face.setColors(look.primary, look.accent)
+	if look and pictured ~= info.id then
+		pictured = info.id
+		task.spawn(v.portrait.showLook, look) -- may wait for the model the first time
 	end
 	local robot = if def then def.robot else nil
 	if robot then

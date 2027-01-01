@@ -22,7 +22,7 @@ local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 local SignRoom = require(script.Parent.SignRoom)
 
-local PILL = UDim.new(0.5, 0)
+local PILL = Kit.Radius.round
 local MIDDLE = Vector2.new(0.5, 0.5)
 
 -- Units from the lower corner of the button thumb, to the middle of each button.
@@ -39,17 +39,18 @@ local SIGNS = 6 -- signs at the same time
 local SIGN_EDGE = 54 -- pixels from the border of the screen
 local SIGN_SIDE = 150 -- times the scale; at the sides: the menu buttons stand there
 local SIGN_SIDE_TOUCH = 245 -- also clear of the four big buttons of the thumb
-local SIGN_APART = Vector2.new(104, 34) -- between two signs at the border
+local SIGN_FOOT = 62 -- units below a dot for its words
+local DOT, DOT_PLAIN = 14, 8 -- units, with and without words
 local PAD_NEAR = 500 -- studs; from space the pads of the station only count close by
 local TEXT_STEP = 0.1 -- seconds between two updates of the numbers
 local BANNER_TIME = 2.6
-local GATE_COLOR = Color3.fromRGB(150, 220, 255)
-local PAD_COLOR = Color3.fromRGB(150, 240, 180)
-local AIM_COLOR = Color3.fromRGB(236, 226, 206)
+local GATE_COLOR = Kit.Color.gate
+local PAD_COLOR = Kit.Color.good
+local AIM_COLOR = Kit.Color.textHi
 local NUMBERS = Vector2.new(190, 128) -- units round the numbers in the middle below: half width, height
-local FILL = Color3.fromRGB(255, 190, 120)
+local FILL = Kit.Color.gold
 
-type Sign = { root: Frame, dot: Frame, name: TextLabel, distance: TextLabel, stroke: UIStroke? }
+type Sign = { root: Frame, dot: Frame, name: TextLabel, distance: TextLabel, label: string }
 type HoldButton = { root: GuiObject, release: () -> () }
 
 local FlightHud = {}
@@ -121,23 +122,23 @@ local function holdButton(parent: Instance, name: string, text: string, size: nu
 end
 
 local function newSign(parent: Instance): Sign
-	local root = Kit.box(parent, { name = "Sign", size = UDim2.fromOffset(0, 40), anchor = MIDDLE })
-	root.AutomaticSize = Enum.AutomaticSize.X
+	local root = Kit.box(parent, { name = "Sign", size = UDim2.new(), anchor = Vector2.new(0.5, 0) })
+	root.AutomaticSize = Enum.AutomaticSize.XY
 	root.Visible = false
 	Kit.fit(root)
-	Kit.C.list(root, Enum.FillDirection.Vertical, 1)
+	Kit.C.list(root, Enum.FillDirection.Vertical, 1, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
 	local dot = Kit.box(root, {
 		name = "Dot",
-		size = UDim2.fromOffset(14, 14),
+		size = UDim2.fromOffset(DOT, DOT),
 		order = 1,
 		color = GATE_COLOR,
 		radius = PILL,
-		stroke = 3,
+		stroke = 2,
 		strokeColor = Kit.Color.ink,
 	})
 	local name = Kit.text(root, { name = "Name", size = Kit.TextSize.small, order = 2 })
 	local distance = Kit.text(root, { name = "Distance", size = Kit.TextSize.small, order = 3, color = Kit.Color.textMid })
-	return { root = root, dot = dot, name = name, distance = distance, stroke = dot:FindFirstChildOfClass("UIStroke") }
+	return { root = root, dot = dot, name = name, distance = distance, label = "" }
 end
 
 function FlightHud.start()
@@ -157,7 +158,7 @@ function FlightHud.start()
 		size = UDim2.fromOffset(282, 58),
 		anchor = Vector2.new(0.5, 1),
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 18),
+		radius = Kit.Radius.panel,
 	})
 	Kit.glass(panel, 0.25)
 	Kit.fit(panel)
@@ -205,7 +206,7 @@ function FlightHud.start()
 		anchor = MIDDLE,
 		color = Kit.Color.dusk,
 		radius = PILL,
-		stroke = 3,
+		stroke = 2,
 		strokeColor = Kit.Color.textHi,
 	})
 	ring.BackgroundTransparency = 0.6
@@ -393,63 +394,48 @@ function FlightHud.start()
 		signs[index] = newSign(signGui)
 	end
 
-	local atBorder: { Vector2 } = {} -- places taken in this frame
-	local function drawSign(item: Sign, index: number, mark: FlightController.Mark, from: Vector3, isTarget: boolean)
+	local function drawSign(item: Sign, mark: FlightController.Mark, from: Vector3, isTarget: boolean)
 		local camera = Workspace.CurrentCamera
 		if camera == nil then
 			item.root.Visible = false
 			return
 		end
 		local view = camera.ViewportSize
-		local side = (if InputController.kind() == "touch" then SIGN_SIDE_TOUCH else SIGN_SIDE) * Kit.getScale()
-		local at = camera:WorldToViewportPoint(mark.position)
-		local x, y = at.X, at.Y
-		local isOut = at.Z <= 0 or x < side or y < SIGN_EDGE or x > view.X - side or y > view.Y - SIGN_EDGE
-		if isOut then
-			-- To the border, in the direction in which the player has to turn.
-			local way = camera.CFrame:PointToObjectSpace(mark.position)
-			local flat = Vector2.new(way.X, -way.Y)
-			flat = if flat.Magnitude < 1e-3 then Vector2.new(0, 1) else flat.Unit
-			local half = view / 2 - Vector2.new(side, SIGN_EDGE)
-			local stretch = math.min(half.X / math.max(1e-3, math.abs(flat.X)), half.Y / math.max(1e-3, math.abs(flat.Y)))
-			x, y = view.X / 2 + flat.X * stretch, view.Y / 2 + flat.Y * stretch
-			-- the sign that came first keeps its place, the next one moves towards the middle
-			for _, other in atBorder do
-				if math.abs(other.X - x) < SIGN_APART.X and math.abs(other.Y - y) < SIGN_APART.Y then
-					if math.abs(math.abs(x - view.X / 2) - half.X) < 1 then
-						y = other.Y + (if other.Y > view.Y / 2 then -SIGN_APART.Y else SIGN_APART.Y)
-					else
-						x = other.X + (if other.X > view.X / 2 then -SIGN_APART.X else SIGN_APART.X)
-					end
-				end
-			end
-			table.insert(atBorder, Vector2.new(x, y))
+		local scale = Kit.getScale()
+		local side = (if InputController.kind() == "touch" then SIGN_SIDE_TOUCH else SIGN_SIDE) * scale
+		local low = Vector2.new(side, SIGN_EDGE)
+		local high = Vector2.new(view.X - side, view.Y - math.max(SIGN_EDGE, SIGN_FOOT * scale))
+		local x, y = SignRoom.spot(camera, mark.position, low, high, signGui.AbsolutePosition, scale)
+		if math.abs(x - view.X / 2) < NUMBERS.X * scale then -- never over speed and height
+			y = math.min(y, view.Y - NUMBERS.Y * scale)
 		end
-		local numbers = Kit.getScale()
-		if math.abs(x - view.X / 2) < NUMBERS.X * numbers then -- never over speed and height
-			y = math.min(y, view.Y - NUMBERS.Y * numbers)
-		end
-		item.root.Position = UDim2.fromOffset(x, y)
-		item.root.Visible = true
-		local color = if mark.locked or mark.taken
+		local site = Sites.byId[mark.siteId]
+		local name = if mark.kind == "gate" and site then site.name else Strings.get("flight.pad")
+		local distance = (mark.position - from).Magnitude
+		local far = Strings.get("flight.distance", { distance = math.floor(distance / 10 + 0.5) * 10 })
+		local look = SignRoom.take(
+			"flight",
+			`{mark.kind}:{mark.id}`,
+			{ x = x, y = y, distance = distance, pinned = isTarget, name = name, far = far },
+			view,
+			scale
+		)
+		item.root.Visible = not look.hidden
+		item.name.Visible, item.distance.Visible = look.words, look.words
+		local size = if look.words then DOT else DOT_PLAIN
+		item.dot.Size = UDim2.fromOffset(size, size)
+		item.root.Position = UDim2.fromOffset(x, y - size / 2 * scale) -- the dot lies on the target, the words below
+		item.dot.BackgroundColor3 = if mark.locked or mark.taken
 			then Kit.Color.calm
 			elseif isTarget then Kit.Color.gold
 			elseif mark.kind == "pad" then PAD_COLOR
 			else GATE_COLOR
-		item.dot.BackgroundColor3 = color
-		local hasRoom = SignRoom.take(`flight{index}`, x, y, index, Kit.getScale())
-		item.name.Visible = hasRoom and (not isOut or mark.kind == "gate")
-		item.distance.Visible = hasRoom
-		local site = Sites.byId[mark.siteId]
-		local label = if mark.kind == "gate" and site then site.name else Strings.get("flight.pad")
-		if mark.locked then
-			label = Kit.iconGlyph("lock") .. " " .. label
-		end
-		if item.name.Text ~= label then
+		local label = if mark.locked then Kit.iconGlyph("lock") .. " " .. name else name
+		if item.label ~= label then -- Kit changes the text itself, so the label remembers what was asked for
+			item.label = label
 			item.name.Text = label
 		end
-		local distance = math.floor((mark.position - from).Magnitude / 10 + 0.5) * 10
-		local far = Strings.get("flight.distance", { distance = distance })
+		far ..= look.more
 		if item.distance.Text ~= far then
 			item.distance.Text = far
 		end
@@ -461,6 +447,7 @@ function FlightHud.start()
 			+ (if mark.taken then 300 else 0)
 	end
 
+	local standing: { [string]: boolean } = {} -- marks that have a sign in this frame
 	local function drawSigns(hull: BasePart)
 		local from = hull.Position
 		local target = FlightController.getLandingPad()
@@ -483,16 +470,17 @@ function FlightHud.start()
 				end
 			end
 		end
-		table.clear(atBorder)
+		table.clear(standing)
 		for index, item in signs do
 			local mark = list[index]
 			if mark then
-				drawSign(item, index, mark, from, mark == target)
+				standing[`{mark.kind}:{mark.id}`] = true
+				drawSign(item, mark, from, mark == target)
 			else
 				item.root.Visible = false
-				SignRoom.leave(`flight{index}`)
 			end
 		end
+		SignRoom.leave("flight", standing)
 	end
 
 	-- Every frame while flying ----------------------------------------------------------------
@@ -580,9 +568,7 @@ function FlightHud.start()
 		boost.release()
 		brake.release()
 		gui.Enabled, padGui.Enabled, signGui.Enabled = false, false, false
-		for index in signs do
-			SignRoom.leave(`flight{index}`)
-		end
+		SignRoom.leave("flight")
 		sign.Visible = false
 	end
 

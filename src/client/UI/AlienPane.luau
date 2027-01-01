@@ -37,12 +37,12 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 	local root = Kit.box(parent, {
 		name = "Pane",
 		size = UDim2.fromScale(1, 1),
-		color = Kit.Theme.Palette.duskRaised,
-		radius = UDim.new(0, 18),
-		stroke = 3,
+		color = Kit.Color.raised,
+		radius = Kit.Radius.panel,
+		stroke = 1.5,
 	})
 	local content = Kit.box(root, { name = "Content" })
-	local plate = Kit.box(content, { name = "Plate", color = Kit.Color.sunken, radius = UDim.new(0, 16) })
+	local plate = Kit.box(content, { name = "Plate", color = Kit.Color.sunken, radius = Kit.Radius.card })
 	local portrait = Portrait.new(plate)
 	portrait.frame.Size = UDim2.fromScale(0.94, 0.94)
 	portrait.frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -133,7 +133,7 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 			button.root.Visible = withButton
 			if info.key ~= shown then
 				shown = info.key
-				plate.BackgroundColor3 = if info.known then Kit.Color.sunken else Kit.Theme.Palette.line
+				plate.BackgroundColor3 = if info.known then Kit.Color.sunken else Kit.Color.line
 				portrait.setDark(not info.known, 0)
 				task.spawn(portrait.show, info.caught, true)
 			end

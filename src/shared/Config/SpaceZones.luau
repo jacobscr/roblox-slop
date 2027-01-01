@@ -352,7 +352,7 @@ local tideList: { Tide } = {
 		luck = 0.15,
 		speedMult = 1,
 		shoalRadiusMult = 1.5,
-		color = rgb(255, 150, 214),
+		color = rgb(236, 132, 112),
 		blurb = "Shoals grow bigger.",
 	},
 	{

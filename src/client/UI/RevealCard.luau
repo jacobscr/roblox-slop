@@ -100,10 +100,10 @@ local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 20),
+		radius = Kit.Radius.panel,
 	})
 	Kit.glass(plate, 0.12)
-	local border = C.outline(plate, 3)
+	local border = C.outline(plate, 2)
 	local motion = Kit.motionScale(plate)
 	local thumb = Thumb.new(plate, 34)
 	thumb.root.Position = UDim2.fromOffset(10, 5)
@@ -209,9 +209,9 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		color = Kit.Color.dusk,
-		radius = UDim.new(0, 24),
+		radius = Kit.Radius.panel,
 	})
-	local border = C.outline(plate, 5)
+	local border = C.outline(plate, 3)
 	local motion = Kit.motionScale(plate)
 
 	local picture = Kit.box(plate, {
@@ -220,8 +220,8 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		position = UDim2.new(0, 18, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
 		color = WHITE,
-		radius = UDim.new(0, 18),
-		stroke = 3,
+		radius = Kit.Radius.card,
+		stroke = 1.5,
 	})
 	local pictureColor = Instance.new("UIGradient")
 	pictureColor.Rotation = 90
@@ -236,8 +236,8 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		position = UDim2.fromOffset(12, 10),
 		anchor = Vector2.new(0.25, 0.25),
 		color = Kit.Theme.Roles.danger.bottom,
-		radius = UDim.new(0.5, 0),
-		stroke = 3,
+		radius = Kit.Radius.chip,
+		stroke = 1.5,
 		z = 5,
 	})
 	stamp.Rotation = -8
@@ -375,14 +375,12 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		chip.setBig(rare)
 		drawTags(tags, info, alien, 4)
 		border.Color = rarity.color
-		-- A dark stage for the rays; without them the bright one shows the rarity better.
+		-- A dark stage in the colour of the rarity.
 		if rarity.id == "mythic" then
 			-- Its dark colour is almost black and would swallow the alien.
 			pictureColor.Color = ColorSequence.new(rarity.color:Lerp(Kit.Color.ink, 0.45), Kit.Color.ink)
-		elseif rare then
-			pictureColor.Color = ColorSequence.new(rarity.colorDark, Kit.Color.ink)
 		else
-			pictureColor.Color = ColorSequence.new(rarity.color, rarity.colorDark)
+			pictureColor.Color = ColorSequence.new(rarity.colorDark, Kit.Color.ink)
 		end
 		showBurst(if rare then rarity else nil)
 		name.Text = Strings.get("book.unknown")

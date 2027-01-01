@@ -2,6 +2,8 @@
 -- Factory for the small reusable effect instances. Everything lives in one local folder in Workspace,
 -- never collides, never casts shadows and never answers raycasts.
 
+local PaintIds = require(game:GetService("ReplicatedStorage").StarPals.Shared.Config.PaintIds)
+
 local Fx = {}
 
 local folder: Folder? = nil
@@ -112,6 +114,27 @@ function Fx.beam(from: Attachment, to: Attachment): Beam
 	})
 	beam.Enabled = false
 	return beam
+end
+
+-- A stream of light: a thin bright core, and around it a wide band whose streaks run towards the target.
+function Fx.stream(from: Attachment, to: Attachment): (Beam, Beam)
+	local core, band = Fx.beam(from, to), Fx.beam(from, to)
+	core.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(0.75, 0.3),
+		NumberSequenceKeypoint.new(1, 1), -- ends softly in the animal instead of being cut off
+	})
+	band.Segments = 10
+	band.Texture = PaintIds.textures.SP_WaterStreaks
+	band.TextureMode, band.TextureLength, band.TextureSpeed = Enum.TextureMode.Wrap, 7, 2.4
+	band.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.7),
+		NumberSequenceKeypoint.new(0.2, 0.25),
+		NumberSequenceKeypoint.new(0.85, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	band.Parent = core
+	return core, band
 end
 
 -- Point on a curve from a to b that rises `lift` studs above the straight line. t 0..1.

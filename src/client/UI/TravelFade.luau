@@ -78,8 +78,8 @@ function TravelFade.start()
 		puffs[index] = Kit.box(ground, {
 			name = "Puff",
 			anchor = Vector2.new(0.5, 0.5),
-			color = Color3.fromRGB(255, 246, 252),
-			radius = UDim.new(0.5, 0),
+			color = Kit.Color.textHi,
+			radius = Kit.Radius.round,
 		})
 	end
 	local function smoke()
