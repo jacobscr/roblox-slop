@@ -29,7 +29,7 @@ Neu zeichnen: `node tools/concept/sheet.mjs beamer.mjs beamer_5` (oder `all`, `c
 | Rucksack 3 | Rover Pack | **Porthole Pack** | großes Bullauge (Merkmal) |
 | Rucksack 4 | Orbit Pack | **Carousel Pack** | Riesenrad aus sechs Glasgondeln (Merkmal) |
 | Rucksack 5 | Galaxy Pack | **Biosphere Pack** | drei Glastürme (Merkmal) |
-| Rakete 0 | Little Hopper | **Hopper** | offenes Gitterheck, Kugeltanks |
+| Rakete 0 | Little Hopper | **Hopper** | offenes Gitterheck, Kugeltanks; Startschiff (Jacob, 01.01.2027: „das passt“) |
 | Rakete 1 | Dune Skipper | **Scout** | das jetzige Schiff, unverändert |
 | Rakete 2 | Star Jumper | **Ranger** | zwei große Zusatzraketen (Merkmal) |
 | Rakete 3 | Aurora Express | **Ring Cruiser** | drehendes Wohnrad am Heck (Merkmal) |
