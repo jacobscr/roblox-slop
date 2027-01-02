@@ -85,6 +85,11 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
   Fäden und Zapfen wachsen aus dem Fleisch einer Kappe, nicht durch sie hindurch: an dünnen Stellen zählt die Dicke dort. Dreibeine stehen auf der Ebene durch ihre drei Füße, gehende Roboter suchen den Boden unter jedem Fuß.
 - Landefelder und andere Plattformen liegen ganz frei auf ebenem oder gestütztem Grund. Kein Teil verschwindet im Hang, die Rakete steht ganz auf dem Feld.
 
+**Seilrutschen und andere Fahrten (Jacob, 02.01.2027, 02:37: „bei der seilbahn kann man am anfang runterfallen und das ende ist schlecht weil es endet im zaun“)**
+- **Start:** Plattform mindestens 8 × 8 mit Geländer an allen Seiten außer Zugang und Abfahrt. Wer sie betritt, kann an keiner Seite herunterfallen.
+- **Ende:** Die letzten 20 Studs bremst die Fahrt ab. Man steht danach mit beiden Füßen auf freiem Boden, 10 Studs Platz in Fahrtrichtung, kein Zaun, Puffer oder Pfosten im Weg, und der nächste Weg liegt vor einem.
+- **Prüfung:** jede Fahrt zehnmal, gehend, rennend, springend und von jeder Seite betreten, und die ganze Strecke mit einem Kasten in Spielergröße gegen alles Feste messen.
+
 **Schilder (Jacob, 01.01.2027, 12:27: „Die Schrift soll nicht durchgehen und […] jede Schrift an 'nem Schild einfach zentriert sein, damit sie nicht so schief und komisch aussieht.“)**
 - Schrift und Symbol stehen nur auf der Vorderseite. Von hinten sieht man ein glattes Brett. Nichts scheint durch (kein `AlwaysOnTop`, keine zweite Schriftfläche im Brett).
 - Symbol und Text sind eine Gruppe, waagrecht und senkrecht mittig auf der freien Brettfläche, mit gleichem Rand links und rechts. Die Pfeilspitze zählt nicht zur Fläche.
