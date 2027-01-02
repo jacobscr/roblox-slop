@@ -1,6 +1,6 @@
 # Klang: Rezept
 
-Alles Hörbare kommt von hier. Code: `Config/Sounds` (Aufnahmen), `Config/Soundscape` (was wo klingt), `Logic/FlightAudio`, `Logic/Soundscape`, `Logic/Playlist`, dazu drei Controller. Einbau und Tests: `docs/integration/klang.md`.
+Alles Hörbare kommt von hier. Code: `Config/Sounds` (Aufnahmen), `Config/Soundscape` (was wo klingt), `Logic/FlightAudio`, `Logic/Soundscape`, `Logic/Playlist`, `Logic/HazardAudio` (Gefahren), dazu vier Controller. Einbau und Tests: `docs/integration/klang.md`.
 
 ## Grundsätze
 - **Nie ganz still.** Jeder Ort hat ein leises Bett, darüber nahe Quellen, selten ein einzelner Ruf.
@@ -24,7 +24,8 @@ Solange der Ort noch nicht nach Plan steht: `isReady = false`, dann klingen nur 
 | `lune run tools/sound_places.luau meadow list` | was an jedem Halt spielt und wie laut |
 | `lune run tools/sound_places.luau meadow \| python3 tools/sound_preview.py X.mp3` | Hörprobe und Pegel je Sekunde: ruhiger Ort −38 bis −32 dB, Fall und Sturm −27 bis −22, unter −45 ist ein Loch |
 | `lune run tools/sound_flight.luau 0 \| …` | dasselbe für einen Flug |
-| `lune run tools/test_flight_sound_lune.luau`, `test_soundscape_lune.luau` | die echten Controller: keine Lücke, Neustart nach Abbruch, nichts sammelt sich an |
+| `lune run tools/sound_hazards.luau sandstorm \| …` | Sturm, auch `static_storm`, `blizzard`, `water`, `hull` |
+| `lune run tools/test_flight_sound_lune.luau`, `test_soundscape_lune.luau`, `test_hazard_sound_lune.luau` | die echten Controller: keine Lücke, Neustart nach Abbruch, nichts sammelt sich an |
 
 ## Gelernt
 - Ein einzelner Startton ist kein Flugton. Alles, was länger als ein paar Sekunden dauert, ist eine Schleife, die sich selbst wieder startet (`Util/SoundLoop`).

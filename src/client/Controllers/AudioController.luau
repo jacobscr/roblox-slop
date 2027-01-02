@@ -85,6 +85,10 @@ local CUES: { [string]: Cue } = {
 	["world.quest"] = cue(0.8, 0.02),
 	["world.questDone"] = cue(0.8, 0),
 	["world.item"] = cue(0.6, 0.04),
+	["hazard.horn"] = cue(3, 0.01), -- somebody in the settlement blows it
+	["hazard.beat"] = cue(2.5, 0.03, 2),
+	["hazard.bubbles"] = cue(0.45, 0.2, 2),
+	["hazard.creak"] = cue(1.4, 0.2, 3),
 }
 
 -- >>> FILL IN LATER: listen in the Creator Store first, then write cue = "rbxassetid://<number>". <<<
@@ -149,6 +153,10 @@ local ASSET_IDS: { [string]: string } = {
 	["world.quest"] = "rbxassetid://15675037413",
 	["world.questDone"] = "rbxassetid://15675043410",
 	["world.item"] = "rbxassetid://9112752910",
+	["hazard.horn"] = "rbxassetid://9120287709",
+	["hazard.beat"] = "rbxassetid://9113042060",
+	["hazard.bubbles"] = "rbxassetid://9113603642",
+	["hazard.creak"] = "rbxassetid://9116877916",
 }
 
 for name, id in ASSET_IDS do
