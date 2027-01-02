@@ -6,7 +6,7 @@
 
 local Kit = require(script.Parent.Kit)
 
-export type Mood = "happy" | "curious" | "warning" | "shy" | "unknown"
+export type Mood = "happy" | "curious" | "warning" | "shy" | "peek" | "unknown"
 export type Face = {
 	root: Frame,
 	setMood: (mood: Mood) -> (),
@@ -20,6 +20,7 @@ local RIMS: { [string]: Color3 } = {
 	curious = Kit.Color.curious,
 	warning = Kit.Color.warning,
 	shy = Kit.Color.shy,
+	peek = Kit.Color.shy, -- looks out without meaning it
 	unknown = Kit.Color.line,
 }
 -- One broad pad and three long toes: x, y, width and height as shares of the disc, and the turn in degrees.

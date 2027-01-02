@@ -64,7 +64,7 @@ local actions = {
 			task.wait(0.1)
 		end
 		Input.pressPrimary(true)
-		task.wait(0.05)
+		task.wait(0.5) -- held until the aim is gold: a short click throws nothing
 		Input.pressPrimary(false)
 		return Catch.getPhase()
 	end,

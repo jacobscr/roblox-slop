@@ -77,7 +77,10 @@ def main() -> None:
                 if hands:
                     hands.start()
                 extra = (PLAY / "space_lib.luau").read_text(encoding="utf-8") if name.startswith("space_") else ""
-                print(studio.run(head + extra + (PLAY / f"{name}.luau").read_text(encoding="utf-8"), "Client", 290))
+                body = (PLAY / f"{name}.luau").read_text(encoding="utf-8")
+                if not body.rstrip().splitlines()[-1].startswith("return"):
+                    body += '\nreturn table.concat(lines, "\\n")'
+                print(studio.run(head + extra + body, "Client", 290), flush=True)
             except (Exception, SystemExit) as problem:
                 print("BROKE", name, str(problem)[:900])
             finally:

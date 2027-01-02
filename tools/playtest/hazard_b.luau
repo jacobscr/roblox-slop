@@ -1,4 +1,4 @@
--- Storm, shelter and suit on Pink Dunes. Run with: python tools/server_plan.py hazard_b
+-- Storm, shelter and suit on Pink Dunes. While the place is only its landing plate, put a floor there first. Run with: python tools/server_plan.py hazard_b
 local Hazards = require(Shared.Config.Hazards)
 local A = Hazards.attributes
 local storm = Hazards.storms.bySite.pompom_dunes
@@ -9,6 +9,7 @@ local function exposure() return me:GetAttribute(A.exposure) or 0 end
 
 debug("reset") debug("set", "tutorial", 6) debug("gear", "rocket", 1)
 debug("set", "site", "pompom_dunes")
+debug("place", Vector3.new(3000, 6, 78)) -- far away: the place has to stream in first
 local spawnPart = workspace.World:WaitForChild("pompom_dunes", 10):WaitForChild("Spawn", 10)
 debug("place", spawnPart.Position + Vector3.new(0, 4, 0))
 task.wait(Hazards.graceAfterSpawn + 1)
