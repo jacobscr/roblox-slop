@@ -72,11 +72,17 @@ def face(z, x0, x1, want=None) -> float:
     return float(xs[int(np.argmax(rise))])
 
 
+def even(x, z, r=6) -> bool:
+    """Flat patches only where the land is flat or an even slope, else their corners stand out."""
+    ring = [ground(x + r * np.cos(a), z + r * np.sin(a)) for a in np.linspace(0, 6.283, 9)[:-1]]
+    return max(abs((ring[i] + ring[i + 4]) / 2 - ground(x, z)) for i in range(4)) < 0.4
+
+
 def taken(x, z, r) -> bool:
     return any(np.hypot(x - a, z - b) < r + c for a, b, c in KEEP)
 
 
-KEEP = [(-18, 36, 12), (-4, 46, 5), (12, 45, 12), (-44, 8, 6), (10, -14, 9), (20, -9, 8), (64, 25, 6), (60, 14, 5)]  # the last two: free view to the soft sand
+KEEP = [(-18, 36, 12), (-4, 46, 5), (12, 45, 12), (-44, 8, 6), (10, -14, 9), (20, -9, 8), (64, 25, 6), (60, 14, 5), (76, 47, 6)]  # the last two: free view to the soft sand
 
 
 def spread(names, count, box, apart, test, scale=(0.85, 1.15), turn=25, lie=False, sink=0.0) -> None:
@@ -116,8 +122,6 @@ def plan() -> None:
     for x, z, scale, yaw in ((84, 42, 1.0, 0), (95, 50, 0.82, 70), (88, 61, 1.12, -40), (100, 37, 0.7, 150)):
         put("wind_rock", x, z, yaw, scale, foot=5)
     put("sand_tower", 106, 54, 0, 1.0, foot=4)
-    for x, z in ((79, 50), (91, 43), (97, 60)):
-        put("basalt_scree", x, z, RNG.uniform(0, 360), 0.55, lie=True, sink=0.9)
     # West wall of basalt, seen behind the village
     for z, yaw in ((6, -84), (30, -95), (54, -88)):
         xs = np.arange(-90, -66, 1.0)
@@ -144,8 +148,8 @@ def plan() -> None:
     spread(["dry_grass_low"], 42, (-30, -34, 104, 64), 6, lambda x, z: dry(x, z) and slope(x, z) < 0.6 and soft(x, z) < 0.1)
     spread(["creeper_root_a", "creeper_root_b"], 6, (-28, -32, 66, 50), 18, lambda x, z: sand(x, z) and 0.12 < slope(x, z) < 0.45, lie=True, sink=0.15, turn=40)
     # What the wind writes
-    spread(["sand_ripples"], 22, (-44, -34, 60, 74), 9, lambda x, z: sand(x, z) and slope(x, z) < 0.45 and soft(x, z) < 0.1, lie=True, turn=12, scale=(0.9, 1.25))
-    spread(["sand_ripples_soft"], 12, (32, -32, 66, 16), 6.5, lambda x, z: soft(x, z) > 0.9, lie=True, turn=20, scale=(0.7, 0.95))
+    spread(["sand_ripples"], 22, (-44, -34, 60, 74), 9, lambda x, z: sand(x, z) and slope(x, z) < 0.45 and soft(x, z) < 0.1 and even(x, z), lie=True, turn=12, scale=(0.9, 1.25))
+    spread(["sand_ripples_soft"], 16, (-76, -32, 66, 60), 9, lambda x, z: min(soft(x + a, z + b) for a in (-7, 0, 7) for b in (-6, 0, 6)) > 0.8 and even(x, z, 5), lie=True, turn=20, scale=(0.7, 0.95))
     # People
     put("clay_house", -18, 36, 0, 1.0, foot=6)
     put("dune_well", -4, 46, 150, 1.0, foot=3)
@@ -177,6 +181,7 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 		part.Material = if source.Material == M.Rock then (if string.find(name, "^basalt") then M.Slate else M.Sandstone) else source.Material
 		if string.find(name, "^wind_r") then part.Material = M.Sandstone end
 		if string.find(name, "^sand_ripples") then part.CastShadow = false part.CanCollide = false end
+		if row.n == "sand_ripples_soft" then part.Color = Color3.fromRGB(190, 203, 255) end -- painted for the first colour of the soft sand
 		count += 1
 	end
 	if not found then missing[row.n] = true end
@@ -201,9 +206,10 @@ local function add(class, values) local i = Instance.new(class) for k, v in valu
 L.GeographicLatitude = 30 L.ShadowSoftness = 0.25 L.EnvironmentDiffuseScale = 0.55 L.EnvironmentSpecularScale = 0.35 L.ExposureCompensation = 0
 local one = ({
 	day = { 15.1, 3.1, rgb(92, 84, 84), rgb(150, 140, 138), rgb(50, 26, 6), 0.27, 0.1, rgb(226, 206, 190), rgb(170, 150, 142), 170, rgb(255, 250, 244) },
-	gold = { 17.35, 2.5, rgb(78, 66, 76), rgb(128, 112, 124), rgb(84, 34, 0), 0.31, 0.14, rgb(236, 186, 150), rgb(178, 130, 118), 130, rgb(255, 242, 226) },
-	night = { 21.5, 1.5, rgb(44, 48, 78), rgb(74, 82, 124), rgb(0, 6, 22), 0.3, 0.16, rgb(66, 76, 124), rgb(40, 44, 84), 120, rgb(236, 240, 255) },
+	gold = { 16.75, 2.9, rgb(98, 80, 82), rgb(150, 124, 128), rgb(96, 38, 0), 0.29, 0.16, rgb(246, 196, 150), rgb(190, 132, 112), 130, rgb(255, 238, 216) },
+	night = { 21.7, 2.6, rgb(96, 100, 146), rgb(134, 140, 190), rgb(20, 40, 80), 0.3, 0.2, rgb(70, 78, 128), rgb(52, 54, 100), 120, rgb(232, 238, 255) },
 })[mood]
+L.ExposureCompensation = if mood == "night" then 0.75 else 0
 L.ClockTime, L.Brightness, L.Ambient, L.OutdoorAmbient, L.ColorShift_Top = one[1], one[2], one[3], one[4], one[5]
 local air = add("Atmosphere", { Density = one[6], Offset = one[7], Color = one[8], Decay = one[9], Haze = 0, Glare = 0 })
 pcall(function() air.StartDistance = one[10] end)
@@ -230,7 +236,7 @@ CAMERAS = {  # eye: x, z, studs over the ground; look at: x, y, z
     "1_arrival": ((-2, 68, 6), (26, 22, -40)),
     "2_oasis": ((14, 38, 5), (22, 5, 4)),
     "3_wind_rocks": ((70, 50, 5), (92, 24, 50)),
-    "4_soft_sand": ((66, 28, 6), (50, 6, -10)),
+    "4_soft_sand": ((-24, 60, 6), (-58, 1, 30)),
     "5_back_to_ring": ((62, 60, 9), (26, 34, -50)),
     "over": ((45, 130, 90), (35, 0, -10)),
 }
