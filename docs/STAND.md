@@ -6,7 +6,7 @@ Zuletzt aktualisiert: 02.01.2027, 02:45, vom Kopf. Höchstens 60 Zeilen halten. 
 - **Version 381** (02.01.2027, 01:44): Bubble Meadow abgeschlossen. Spieltest 83 von 83, Einheitstests 338.773 ohne Fehler. Rückweg: 374, 362. Zähler: 1041 Modelle, 115 Bilder, alles privat.
 
 ## Läuft
-- **Pink Dunes:** Plan `docs/welt/pompom_dunes_fassung4.md`, zuerst die Stilprobe um (55, 10). Im Place steht dort noch die alte Fassung.
+- **Pink Dunes:** Plan `docs/welt/pompom_dunes_fassung4.md`, 420 × 420 Studs, vier Viertel, zuerst die Stilprobe um (45, 5). Im Place steht dort noch die alte Fassung.
 - **Eigene Threads:** Fangsystem, Flugton und Klang, Vorschaubilder der Sternkarte. Einbau in Studio nur durch den PC.
 
 ## Danach

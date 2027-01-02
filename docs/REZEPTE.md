@@ -22,7 +22,7 @@ Reihenfolge: **Plan in Zahlen → Relief ohne Studio prüfen → Gelände → Wa
 | Fluss | `Highland.river` | waagrechte Strecken mit Schwellen statt schräger Wasserfläche, dunkler Uferrand (`highland.py shores`) |
 | Wasserfall | `tools/falls.py` | Stränge folgen dem gemessenen Fels von Sims zu Sims |
 | Wandkanten | Modelle aus `geology.py`, Geröllfuß | Terrain gibt die Masse, Modelle geben die Kante |
-| Höhlen | `caves.py`, `caves3.py`, `cave_walls.py` | jede Höhle mit eigenem Modell, hinter der Verkleidung 5 Studs Luft |
+| Höhlen | `caves.py`, `caves3.py`, `cave_walls.py` | jede Höhle mit eigenem Modell, hinter der Verkleidung 5 Studs Luft, **an jeder Öffnung ein dicker Felsrahmen bis ins Gelände** (`STIL.md`, Höhleneingänge) |
 | Ferne | `backdrop.py`, `horizon.py`, `far_stone.py` | drei Schichten und Wolkenmeer, Dichtegitter mit harten Kanten |
 | Bewuchs | `world/Growth.luau`, danach `world/Tidy.luau` | Gruppen mit Grund, 1 groß, 3 mittel, 7 klein, daneben eine Lücke; Ruheliste `quiet` für Wege und Eingänge |
 | Bauten setzen | `world/Place.luau`, Listen über `tools/places.py` | Modelle stoßen nie selbst, nur ihre unsichtbaren Kästen aus `world/anchors/` |
