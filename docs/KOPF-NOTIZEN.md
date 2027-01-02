@@ -73,3 +73,4 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - Jacob nach dem Spielen von Version 381: Umgebung „sieht richtig gut aus“, für die nächsten Planeten alles Gelernte umsetzen. Der Stopp nach Bubble Meadow ist damit aufgehoben.
 - Gültiger Plan: `docs/welt/pompom_dunes_fassung4.md`. Zuerst Stilprobe um (55, 10).
 - Drei eigene Threads arbeiten parallel: Fangsystem, Flugton und Klang, Vorschaubilder der Sternkarte. Sie schreiben Code und Dateien auf ihren Branches, der Kopf mergt, nur der PC schreibt in Studio.
+- 02:34, Jacob: alles Gute dokumentieren, Opus wo nötig, Sonnet für Einfaches. Umgesetzt: `docs/REZEPTE.md`, kurzer `STAND.md`, Archiv, neue Leseregel in `CLAUDE.md`.
