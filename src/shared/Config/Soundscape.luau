@@ -169,7 +169,7 @@ local meadow: Scene = {
 
 -- Pink Dunes ---------------------------------------------------------------------
 -- docs/welt/pompom_dunes_fassung4.md, coordinates from world/Dunes3Plan. The wind comes from the west and is everywhere; quiet is what
--- lies behind rock. isReady = true when the new relief stands (the numbers may still move by some studs).
+-- lies behind rock. Storms: Logic/HazardAudio. isReady = true when the new relief stands (the numbers may still move by some studs).
 
 local stoneOrgan = v3(-150, 80, -158)
 
@@ -181,8 +181,6 @@ local dunes: Scene = {
 	beds = {
 		{ sound = "air.desert", volume = 0.42 },
 		{ sound = "air.strong", volume = 0.2, above = 70 }, -- on the crest
-		{ sound = "air.strong", volume = 0.6, weather = "sandstorm" },
-		{ sound = "sand.slide", volume = 0.3, weather = "sandstorm" },
 		{ sound = "life.crickets", volume = 0.045, when = "night", below = 50 },
 		{ sound = "air.rain", volume = 0.1, weather = "bubble_rain" },
 		{ sound = "water.bubbles", volume = 0.16, weather = "bubble_rain" },

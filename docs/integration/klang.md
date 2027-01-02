@@ -22,7 +22,7 @@
 **Einbau:** mergen, `python tools/sync.py`. Kein Server, kein Remote, kein Upload, keine Änderung an der Welt.
 
 **Später für die Pink Dunes:** Zonen und Quellen stehen in `Config/Soundscape` (`dunes`) nach `Dunes3Plan` und Fassung 4. Nach der Reliefprüfung die Zahlen nachziehen, dann `isReady = false` löschen.
-Vorher klingen dort nur Wind und Rufe. Surfen: `SoundscapeController.setMotion("sand", 0..1)` mit dem Tempo aufrufen, am Ende 0. Sandsturm: Wetter mit der Kennung `sandstorm`.
+Vorher klingen dort nur Wind und Rufe. Surfen: `SoundscapeController.setMotion("sand", 0..1)` mit dem Tempo aufrufen, am Ende 0. Der Sandsturm gehört zu Teil 3.
 
 **Test im Spiel** (Messwert: `require(...SoundscapeController).getLevels()` gibt Ort und Lautstärken)
 1. Dorf bei Tag, dann Nacht: Vögel gehen, Grillen kommen.
@@ -36,3 +36,22 @@ Vorher klingen dort nur Wind und Rufe. Surfen: `SoundscapeController.setMotion("
 
 **Schon geprüft (ohne Studio):** Specs, `test_soundscape_lune.luau` (18 Punkte: kein Loch auf einem Weg über die ganze Wiese, nichts sammelt sich an).
 **Nicht geprüft:** alles in Studio, Hall und Richtung, Leistung auf dem Handy, und ob es gut klingt. Glimmer hat nur das Bett, Zonen folgen mit dem Umbau.
+
+## Teil 3: Gefahren
+**Braucht** `claude/project-thread-8wsieh` (ab 45b8b2e, hier schon eingemergt), weil es auf `HazardController.changed` hört. Neu: `HazardSoundController`, `Logic/HazardAudio`, Cues `hazard.*`.
+
+| Gefahr | Klang |
+|---|---|
+| Sturm | 30 s vorher ein Horn, 10 s vorher noch eins, dazwischen kommt ein dumpfes Rauschen näher. Sandsturm, Static Storm und Blizzard klingen verschieden. Unter einem Dach dumpf und halb so laut |
+| Unter Wasser | dumpfes Gluckern, Luftblasen immer öfter, ab halber Luft ein Herzschlag, der schneller wird (Handy und Gamepad ruckeln mit) |
+| Hitze, Kälte, schlechte Luft | derselbe Herzschlag ab halber Anzeige |
+| Lava | Zischen, solange man brennt. Die Glut selbst klingt über `Config/Soundscape` |
+| Schiff überlastet | Ächzen ab 5 %, Alarm ab 35 %, beides schneller bis zum Ende |
+
+**Test im Spiel**
+1. `debug("storm", 5)` in den Dünen: Horn, Anschwellen, Sturm, unter ein Dach und wieder hinaus. Umgebung wird leiser und kommt danach zurück.
+2. 20 s tauchen, auftauchen: Herzschlag wird schneller und hört auf. In Lava treten.
+3. Ohne Heat Shield zu den Dünen: Ächzen, dann Alarm. Nach der Umkehr wieder still.
+4. Sterben und neu starten: danach läuft nichts weiter.
+
+**Schon geprüft (ohne Studio):** Specs und `test_hazard_sound_lune.luau`. **Nicht geprüft:** alles in Studio, Vibration, Klang nach Gehör.

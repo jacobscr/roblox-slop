@@ -64,6 +64,12 @@ return Freeze.deep({
 		["sand.hum"] = loop(9119807833, -22, 34, 0.5, 4, 0.7), -- a dune that sings
 		["sand.slide"] = loop(9118770941, -26.4, 6.2, 1, 1.5), -- the even part only
 		["leaf.walk"] = loop(9114519062, -41.3, 16.5, 1.5, 2),
+		["storm.static"] = loop(9125566580, -17, 43, 0.5, 3, 0.9),
+		["storm.keen"] = loop(9119807233, -20.7, 48.5, 0.5, 5, 0.6),
+		["water.under"] = loop(9112889917, -43.7, 57, 2, 4),
+		["fire.sear"] = loop(9114542867, -23.4, 37, 2, 2, 0.8),
+		["hull.stress"] = loop(9126281769, -25.1, 17, 1.5, 2.5),
+		["hull.alarm"] = loop(9125359781, -28.6, 60, 0.2, 0.3),
 		["space.air"] = loop(9119392620, -30.2, 46, 0.5, 5),
 		["space.low"] = loop(9125970461, -30.3, 70, 0.5, 5),
 		["space.far"] = loop(9113948307, -26.9, 39, 0.5, 5, 0.6),

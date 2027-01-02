@@ -105,8 +105,9 @@ Toasts kommen schon von hier: Fehlercodes, `catch.fled`, `catch.missed`, `catch.
 | CompanionController | – | `getModel(player)` |
 | AudioController | – | `play(cue, { volume?, speed? }?)`, `startLoop`, `setLoopSpeed`, `stopLoop`, `setVolume(0..1)`, `rarityCue(rarity)`, `setMusic(on)`, `hasMusic()`, `musicBus()`, `haptic("tick"/"warning"/"success")` |
 | FlightSoundController | – | spielt den Flugton von selbst; `getLevels()` gibt je Schicht die Lautstärke für Tests. Dauertöne laufen über `AudioController.bus(name)` und `Util/SoundLoop` |
-| SoundscapeController | – | spielt den Ort von selbst (`Config/Soundscape`); `setMotion(name, 0..1)` für eigene Bewegung wie Surfen; `getLevels()` → Ort, Lautstärken |
+| SoundscapeController | – | spielt den Ort von selbst (`Config/Soundscape`); `setMotion(name, 0..1)` für eigene Bewegung wie Surfen; `setHush(0..1)` macht den Ort leiser; `getLevels()` → Ort, Lautstärken |
 | MusicController | – | spielt selten Musik (`Config/Sounds.music`); `getState()` |
+| HazardSoundController | – | hört auf `HazardController.changed`, spielt Sturm, Luftnot, Lava, Hülle; `getLevels()` |
 | AlienPresenter | – | nur `start()` |
 | RemoteCatchController | – | nur `start()`, wartet auf Server-Attribute (Abschnitt 7) |
 

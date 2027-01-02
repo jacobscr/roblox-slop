@@ -54,6 +54,7 @@ local ORDER = {
 	"TrafficController", -- asks ToyController, CatchController and TravelController
 	"ReactiveController", -- listens to LightingController
 	"HazardController", -- asks LightingController for the light of a storm
+	"HazardSoundController", -- listens to HazardController
 }
 
 local function load(module: Instance?, name: string): any
