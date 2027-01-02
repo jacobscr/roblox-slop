@@ -28,7 +28,7 @@ Reihenfolge: **Plan in Zahlen → Relief ohne Studio prüfen → Gelände → Wa
 | Bewuchs | `world/Growth.luau`, danach `world/Tidy.luau` | Gruppen mit Grund, 1 groß, 3 mittel, 7 klein, daneben eine Lücke; Ruheliste `quiet` für Wege und Eingänge |
 | Bauten setzen | `world/Place.luau`, Listen über `tools/places.py` | Modelle stoßen nie selbst, nur ihre unsichtbaren Kästen aus `world/anchors/` |
 | Ganzer neuer Ort | `tools/dunes4/relief.py`, `voxels.py`, `sample.py` | Landform als eine Python-Datei, Karte und Zahlen in Sekunden ohne Studio, Gelände in 4 Sekunden geschrieben, Modelle holen ihre Höhe aus demselben Relief |
-| Fanggründe | `tools/grounds.py`, `cover.py` | Flächen wachsen aus dem Gelände, Aussehen und Regel aus derselben Datei |
+| Fanggründe | `tools/grounds.py`, `cover.py`, `tools/dunes4/grounds.py` | Flächen wachsen aus dem Gelände, Aussehen und Regel aus derselben Datei. Besondere Plätze zuerst sperren, dann Flächen wachsen lassen |
 | Lebendigkeit | `world/Lively.luau`, `tools/liveliness.py` | Bewegung nur im Client, je Punkt gemessen |
 
 **Was das Bild trägt:** eine Entstehungsgeschichte für den Fels, Dunst erst ab Entfernung (`haze` und `glare` bleiben 0), flache Sonne, ein Riese hinter jeder Biegung, drei Ebenen übereinander, viel Natur und wenige Gegenstände.

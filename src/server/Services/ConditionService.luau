@@ -18,7 +18,7 @@ local ProfileOps = require(script.Parent.ProfileOps)
 -- Studio only: seconds added to the clock, to test night and weather without waiting.
 local DEBUG_OFFSET = "SP_DebugTimeOffset"
 
-export type SiteConditions = { night: boolean, weather: string? }
+export type SiteConditions = { night: boolean, golden: boolean, weather: string? }
 
 local ConditionService = {}
 
@@ -89,7 +89,8 @@ function ConditionService.getContext(target: Player | string): SiteConditions
 	end
 	local site = if siteId then Sites.byId[siteId] else nil
 	local active = if site then state.weather[site.planet] else nil
-	return { night = state.night, weather = if active then active.id else nil }
+	local golden = not state.night and state.phaseLeft <= Conditions.goldSeconds
+	return { night = state.night, golden = golden, weather = if active then active.id else nil }
 end
 
 function ConditionService.start()

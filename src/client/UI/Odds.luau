@@ -80,6 +80,8 @@ local function hintFor(alien: Types.AlienDef, inGround: boolean): string
 	end
 	if alien.night and not State.isNight() then
 		return Strings.get("book.hint.night")
+	elseif alien.golden and not State.isGolden() then
+		return Strings.get("book.hint.golden")
 	elseif alien.weatherOnly then
 		local site = Sites.byId[alien.site]
 		local weather = site and Conditions.weather.byId[site.weather]

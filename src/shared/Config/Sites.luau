@@ -49,7 +49,7 @@ local list: { Types.SiteDef } = {
 		origin = Vector3.new(3000, 0, 0),
 		lighting = "pompom_dunes",
 		weather = "bubble_rain",
-		spots = { "dunes_oasis", "dunes_rocks" },
+		spots = { "dunes_oasis", "dunes_bowl", "dunes_thorn", "dunes_geode", "dunes_engine", "dunes_ember" },
 	},
 	{
 		id = "glimmer_hollow",
@@ -88,8 +88,9 @@ local function poolOf(spotId: string): { string }
 end
 
 -- Bubble Meadow: every species has a home, there its share of the tier's base weight is highest
--- (docs/welt/pompom_meadow_gross.md, chapter 4). The other sites split each tier evenly.
-local MEADOW_WEIGHTS: { [string]: { [string]: number } } = {
+-- (docs/welt/pompom_meadow_gross.md, chapter 4). Pink Dunes: docs/welt/pompom_dunes_fassung4.md, section 5. The other sites
+-- split each tier evenly.
+local SPOT_WEIGHTS: { [string]: { [string]: number } } = {
 	meadow_flowers = {
 		tuftle = 0.25,
 		blibbo = 0.75,
@@ -141,6 +142,12 @@ local MEADOW_WEIGHTS: { [string]: { [string]: number } } = {
 		pearlo = 1.25,
 		solmellow = 1,
 	},
+	dunes_oasis = { sandoo = 0.5, breezlo = 0.5, palmoo = 1, fennip = 1, mirajoo = 1 },
+	dunes_bowl = { sandoo = 0.75, pebbo = 0.25, palmoo = 0.5, fennip = 0.5, melodune = 1.25, mirajoo = 1 },
+	dunes_thorn = { breezlo = 0.5, pebbo = 0.5, palmoo = 0.75, fennip = 0.75, duskaboo = 1.25, mirajoo = 1 },
+	dunes_geode = { pebbo = 1, boldozy = 1, melodune = 0.75, duskaboo = 0.5, mirajoo = 1.5 },
+	dunes_engine = { breezlo = 1, boldozy = 0.75, kitelo = 1, duskaboo = 1, mirajoo = 1.5 },
+	dunes_ember = { pebbo = 1, boldozy = 1, kitelo = 1, razkorn = 1 },
 }
 
 local spotList: { Types.SpotDef } = {
@@ -151,21 +158,25 @@ local spotList: { Types.SpotDef } = {
 	{ id = "meadow_crown", site = "pompom_meadow", name = "Crown Nest", pool = poolOf("meadow_crown"), hidden = true },
 	{ id = "meadow_grotto", site = "pompom_meadow", name = "Waterfall Grotto", pool = poolOf("meadow_grotto"), hidden = true },
 	{ id = "dunes_oasis", site = "pompom_dunes", name = "Oasis", pool = poolOf("dunes_oasis") },
-	{ id = "dunes_rocks", site = "pompom_dunes", name = "Wind Rocks", pool = poolOf("dunes_rocks") },
+	{ id = "dunes_bowl", site = "pompom_dunes", name = "Singing Bowl", pool = poolOf("dunes_bowl") },
+	{ id = "dunes_thorn", site = "pompom_dunes", name = "Thorn Ring", pool = poolOf("dunes_thorn") },
+	{ id = "dunes_geode", site = "pompom_dunes", name = "Hidden Geode", pool = poolOf("dunes_geode"), hidden = true },
+	{ id = "dunes_engine", site = "pompom_dunes", name = "Engine Room", pool = poolOf("dunes_engine"), hidden = true },
+	{ id = "dunes_ember", site = "pompom_dunes", name = "Ember Cleft", pool = poolOf("dunes_ember"), hidden = true },
 	{ id = "hollow_garden", site = "glimmer_hollow", name = "Crystal Garden", pool = poolOf("hollow_garden") },
 	{ id = "hollow_cave", site = "glimmer_hollow", name = "Glow Cave", pool = poolOf("hollow_cave") },
 	{ id = "lake_holes", site = "glimmer_lake", name = "Ice Holes", pool = poolOf("lake_holes") },
 	{ id = "lake_ridge", site = "glimmer_lake", name = "Aurora Ridge", pool = poolOf("lake_ridge") },
 }
 for _, def in spotList do
-	def.weights = MEADOW_WEIGHTS[def.id]
+	def.weights = SPOT_WEIGHTS[def.id]
 end
 
 -- Start values follow the vault recipes quoted in docs/recherche/geraet-inventar.md 4f.
 -- Night is shown through colour, not darkness.
 local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
 
-local DUNES_WATER: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.55, transparency = 0.92, waveSize = 0.16, waveSpeed = 9 }
+local DUNES_WATER: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.55, transparency = 0.6, waveSize = 0.16, waveSpeed = 9 }
 local DUNES_WATER_NIGHT: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.35, transparency = 0.25, waveSize = 0.16, waveSpeed = 9 }
 
 local lighting: { [string]: Types.SiteLighting } = {
@@ -252,16 +263,18 @@ local lighting: { [string]: Types.SiteLighting } = {
 		},
 		night = {
 			clockTime = 21.7, latitude = 30,
-			ambient = rgb(74, 78, 118),
-			outdoorAmbient = rgb(112, 118, 166),
-			brightness = 5.2,
-			exposure = 1.05,
-			atmosphere = { density = 0.3, offset = 0.35, color = rgb(58, 68, 120), decay = rgb(40, 44, 92), glare = 0, haze = 0 },
+			paintedClockTime = 14.6,
+			ambient = rgb(66, 70, 108),
+			outdoorAmbient = rgb(94, 102, 148),
+			brightness = 0.9,
+			exposure = 0,
+			atmosphere = { density = 0.3, offset = 0.1, color = rgb(72, 96, 144), decay = rgb(104, 136, 186), glare = 0, haze = 0 },
 			startDistance = 120,
 			bloom = { intensity = 0.25, size = 18, threshold = 1.8 },
 			colorCorrection = { brightness = 0, contrast = 0.14, saturation = 0.06, tint = rgb(226, 234, 255) },
-			colorShiftTop = rgb(10, 34, 84),
+			colorShiftTop = rgb(130, 170, 255),
 			stars = 4000, aurora = 0, sun = 14, moon = 9,
+			sky = "pompom_meadow_night",
 			water = DUNES_WATER_NIGHT,
 		},
 	},

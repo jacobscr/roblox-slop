@@ -119,6 +119,10 @@ end
 
 -- Space has only one painted sky: it counts for the night as well.
 local function paintedSky(lighting: string, moodName: string): PaintIds.Faces?
+	local preset = (Sites.lighting[lighting] :: any)[moodName] :: Types.LightingPreset?
+	if preset and preset.sky then
+		return PaintIds.skies[preset.sky]
+	end
 	local only = if PaintIds.skies[`{lighting}_night`] then nil else PaintIds.skies[`{lighting}_day`]
 	return PaintIds.skies[`{lighting}_{moodName}`] or only
 end

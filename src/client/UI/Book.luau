@@ -241,6 +241,9 @@ local function conditionLines(alien: Types.AlienDef, lines: { AlienPane.Line })
 	if alien.night then
 		table.insert(lines, { glyph = Kit.iconGlyph("night"), text = Strings.get("book.hint.night") })
 	end
+	if alien.golden then
+		table.insert(lines, { glyph = Kit.iconGlyph("day"), text = Strings.get("book.hint.golden") })
+	end
 	local weather = weatherOf(alien)
 	local tideLine = BookStarsea.tideLine(alien.id)
 	if alien.weatherOnly and weather then

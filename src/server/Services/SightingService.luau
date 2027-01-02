@@ -256,7 +256,7 @@ local function begin(siteId: string, wanted: Types.AlienDef?): boolean
 	end
 	local conditions = ConditionService.getContext(siteId)
 	local alien = wanted
-		or Sighting.pick(rng, siteId, { luck = 0, night = conditions.night, weather = conditions.weather })
+		or Sighting.pick(rng, siteId, { luck = 0, night = conditions.night, golden = conditions.golden, weather = conditions.weather })
 	if alien == nil then
 		warnOnce("alien " .. siteId, siteId .. " has no alien for a sighting right now")
 		return false

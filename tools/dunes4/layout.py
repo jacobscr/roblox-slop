@@ -212,6 +212,9 @@ def canyon() -> None:
     for a, h, name, s in ((20, 0, "dn_quartz_a", 1.0), (75, 0, "dn_quartz_a", 0.8), (130, 0, "dn_quartz_b", 1.2), (165, 0, "dn_quartz_a", 1.15), (215, 0, "dn_quartz_b", 1.0), (290, 0, "dn_quartz_a", 0.9), (325, 0, "dn_quartz_b", 1.3)):
         t = np.radians(a)
         put(name, 99 + 12.5 * np.cos(t), -105 + 10.5 * np.sin(t), float(np.degrees(np.arctan2(np.cos(t), np.sin(t)))), s, y=-3.9 + h, inside=True)
+    for a, name, s in ((48, "basalt_wall", 0.5), (102, "basalt_broken", 0.9), (148, "basalt_wall", 0.55), (192, "basalt_broken", 1.0), (252, "basalt_wall", 0.5), (308, "basalt_broken", 0.9)):  # dark columns between them, backs in the wall
+        t = np.radians(a)
+        put(name, 99 + 14.2 * np.cos(t), -105 + 12.2 * np.sin(t), float(np.degrees(np.arctan2(np.cos(t), np.sin(t)))), s, y=-4.4)
     # Walls: big pieces where the land steps up, never where a way or the bridge meets the rim
     for z, side, name, scale in ((-34, -1, "sand_wall", 0.9), (-18, 1, "sand_wall", 1.0), (-82, 1, "sand_wall", 1.0), (-4, -1, "sand_wall_low", 1.1), (12, 1, "sand_niche", 1.0), (66, 1, "sand_wall_low", 1.1),
                                  (70, -1, "sand_wall_low", 1.0), (-122, 1, "sand_wall", 0.9), (-132, -1, "sand_niche", 1.0), (88, 1, "sand_wall_low", 1.0)):
@@ -371,10 +374,10 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 		if row.n == "sand_ripples_soft" then part.Color = Color3.fromRGB(190, 203, 255) end -- painted for the first colour of the soft sand
 		if piece == "_glow" and string.find(row.n, "^dn_ember") then
 			part.Material = M.Neon
-		elseif piece == "_glow" and row.inside then -- a cave knows no day
-			part.Material, part.Color = M.Neon, Color3.fromRGB(86, 201, 189)
+		elseif piece == "_glow" and row.inside then -- in the cave the painted tips shine softly in the light of their own lamp, no neon
+			part.Transparency = 1
 			local lamp = Instance.new("PointLight")
-			lamp.Name, lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = "Light", Color3.fromRGB(150, 226, 214), 15, 0.32, false
+			lamp.Name, lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = "Light", Color3.fromRGB(150, 226, 214), 15, 0.5, false
 			lamp.Parent = part
 		elseif piece == "_glow" and row.lit then -- lamps that burn day and night, and the light in the room
 			part.Material, part.Color = M.Neon, Color3.fromRGB(255, 174, 94)

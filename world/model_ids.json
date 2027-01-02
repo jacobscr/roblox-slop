@@ -524,6 +524,18 @@
   ],
   "uri": "rbxassetid://102636127714825&version=1"
  },
+ "boldozy_skin": {
+  "color": "63463a",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0241,
+   -1.1467,
+   0.2057
+  ],
+  "texture": "rbxassetid://112564837327544&version=1",
+  "uri": "rbxassetid://118805544460304&version=1"
+ },
  "bot_carrier_glow_head": {
   "color": "bff9f1",
   "double": false,
@@ -1040,6 +1052,18 @@
    -0.135
   ],
   "uri": "rbxassetid://102281367882317&version=1"
+ },
+ "breezlo_skin": {
+  "color": "855e4c",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0049,
+   -0.9,
+   -0.0951
+  ],
+  "texture": "rbxassetid://75848553566480&version=1",
+  "uri": "rbxassetid://108934079346741&version=1"
  },
  "bridge_long_metal": {
   "color": "ffffff",
@@ -2953,7 +2977,7 @@
    -3.9775,
    -0.12
   ],
-  "uri": "rbxassetid://90638977286400&version=1"
+  "uri": "rbxassetid://81687052913820&version=1"
  },
  "dn_quartz_a_glow": {
   "color": "abe2dd",
@@ -2986,7 +3010,7 @@
    -1.735,
    0.097
   ],
-  "uri": "rbxassetid://138292280904913&version=1"
+  "uri": "rbxassetid://105860164029620&version=1"
  },
  "dn_quartz_b_glow": {
   "color": "abe1dc",
@@ -3428,6 +3452,29 @@
   ],
   "uri": "rbxassetid://122854001846068&version=1"
  },
+ "duskaboo_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.0059,
+   -1.3289,
+   0.0806
+  ],
+  "uri": "rbxassetid://132504458441450&version=1"
+ },
+ "duskaboo_skin": {
+  "color": "432d41",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.3001,
+   0.1854
+  ],
+  "texture": "rbxassetid://87201424267632&version=1",
+  "uri": "rbxassetid://127145289953318&version=1"
+ },
  "dust_filter_metal": {
   "color": "ffffff",
   "double": false,
@@ -3724,6 +3771,18 @@
    -0.02
   ],
   "uri": "rbxassetid://98776496577509&version=1"
+ },
+ "fennip_skin": {
+  "color": "9a785a",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.2113,
+   -1.1,
+   -0.4634
+  ],
+  "texture": "rbxassetid://79925972571029&version=1",
+  "uri": "rbxassetid://83521813020195&version=1"
  },
  "fern_leaves": {
   "color": "ffffff",
@@ -5253,6 +5312,18 @@
   ],
   "uri": "rbxassetid://136294061717920&version=1"
  },
+ "kitelo_skin": {
+  "color": "81503f",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.715,
+   0.118
+  ],
+  "texture": "rbxassetid://83873335751303&version=1",
+  "uri": "rbxassetid://101750436268174&version=1"
+ },
  "lake_platform_glow": {
   "color": "ffe1be",
   "double": false,
@@ -6101,6 +6172,52 @@
   ],
   "uri": "rbxassetid://140547834442567&version=1"
  },
+ "melodune_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.0029,
+   -1.5718,
+   -0.1022
+  ],
+  "uri": "rbxassetid://85243638600334&version=1"
+ },
+ "melodune_skin": {
+  "color": "8a685c",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.0009,
+   -1.299,
+   -0.0535
+  ],
+  "texture": "rbxassetid://72062264052907&version=1",
+  "uri": "rbxassetid://132662560016330&version=1"
+ },
+ "mirajoo_glow_skin": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.3949,
+   -3.17,
+   0.2858
+  ],
+  "uri": "rbxassetid://115958347008135&version=1"
+ },
+ "mirajoo_skin": {
+  "color": "92846e",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.401,
+   -1.7499,
+   -0.048
+  ],
+  "texture": "rbxassetid://90770512476185&version=1",
+  "uri": "rbxassetid://131449831903049&version=1"
+ },
  "moon_cake": {
   "color": "a08b74",
   "double": false,
@@ -6813,6 +6930,18 @@
   ],
   "uri": "rbxassetid://85112151881275&version=1"
  },
+ "palmoo_skin": {
+  "color": "856544",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.206,
+   -1.15,
+   0.0822
+  ],
+  "texture": "rbxassetid://134387737727466&version=1",
+  "uri": "rbxassetid://121655383111392&version=1"
+ },
  "pearlo_glow_skin": {
   "color": "ffffff",
   "double": false,
@@ -6835,6 +6964,18 @@
   ],
   "texture": "rbxassetid://134206163501623&version=1",
   "uri": "rbxassetid://117931600294554&version=1"
+ },
+ "pebbo_skin": {
+  "color": "87705b",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.85,
+   0.1168
+  ],
+  "texture": "rbxassetid://111206813605700&version=1",
+  "uri": "rbxassetid://83392170186711&version=1"
  },
  "pinwheel_tower_fabric": {
   "color": "ffffff",
@@ -8024,6 +8165,18 @@
    0.7455
   ],
   "uri": "rbxassetid://128470899586589&version=1"
+ },
+ "sandoo_skin": {
+  "color": "946548",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.0367,
+   -0.9,
+   0.0477
+  ],
+  "texture": "rbxassetid://78075623992020&version=1",
+  "uri": "rbxassetid://109925014916933&version=1"
  },
  "scanner_0": {
   "color": "726659",

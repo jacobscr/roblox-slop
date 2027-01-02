@@ -57,6 +57,9 @@ function Luck.isAvailable(alien: Types.AlienDef, ctx: Types.CatchContext): boole
 	if alien.night and not ctx.night then
 		return false
 	end
+	if alien.golden and not ctx.golden then
+		return false
+	end
 	if alien.weatherOnly then
 		local site = Sites.byId[alien.site]
 		if site == nil or ctx.weather ~= site.weather then

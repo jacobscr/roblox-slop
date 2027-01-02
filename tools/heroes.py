@@ -17,7 +17,7 @@ from PIL import Image
 from beasts import CHUNK
 from sync import ROOT, Studio
 from upload_models import IDS
-from upload_paints import SKY_PART, SKY_PARTS, SKY_ROWS, SKY_START, sky_calls
+from upload_paints import SKY_PART, SKY_PARTS, SKY_ROWS, SKY_START, picture_calls
 
 MAKE = """
 local data = game:GetService("HttpService"):JSONDecode(%s)
@@ -121,7 +121,7 @@ def upload(studio: Studio, folder: Path, name: str) -> None:
             uri = json.loads(kept.read_text())["uri"]
         else:
             image = Image.open(folder / f"{name}.png").convert("RGB")
-            for call in sky_calls(image.tobytes(), image.size[0], f"{name} paint"):
+            for call in picture_calls(image.tobytes(), *image.size, f"{name} paint"):
                 answer = studio.run(call)
             studio.run('local p = game.ServerStorage:FindFirstChild("PaintRun") if p then p:Destroy() end return 1')
             print(name, "texture", answer[:300], flush=True)

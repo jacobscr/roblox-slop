@@ -1,0 +1,921 @@
+{
+ "name": "palmoo",
+ "height": 2.3,
+ "size": [
+  2.83,
+  2.3,
+  3.38
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "joint": [
+    0.0,
+    1.1027,
+    0.2508
+   ],
+   "purpose": "heavy trunk with the hump, rocks when it walks"
+  },
+  {
+   "name": "neck",
+   "parent": "body",
+   "joint": [
+    -0.0401,
+    1.1228,
+    -0.622
+   ],
+   "purpose": "lifts and swings the head"
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "joint": [
+    -0.7224,
+    1.1027,
+    -1.0836
+   ],
+   "purpose": "nods, turns"
+  },
+  {
+   "name": "lip1",
+   "parent": "head",
+   "joint": [
+    -1.1003,
+    0.841,
+    -1.613
+   ],
+   "purpose": "upper lip like a trunk, feels on its own"
+  },
+  {
+   "name": "lip2",
+   "parent": "lip1",
+   "joint": [
+    -1.1336,
+    0.6367,
+    -1.6554
+   ],
+   "purpose": "tip of the lip, grips"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head",
+   "joint": [
+    -1.1391,
+    1.0991,
+    -1.2593
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head",
+   "joint": [
+    -0.8266,
+    1.0991,
+    -1.3856
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "ear_l",
+   "parent": "head",
+   "joint": [
+    -1.048,
+    1.2334,
+    -1.1356
+   ],
+   "purpose": "long ear"
+  },
+  {
+   "name": "ear_r",
+   "parent": "head",
+   "joint": [
+    -0.8062,
+    1.2334,
+    -1.2333
+   ],
+   "purpose": "long ear"
+  },
+  {
+   "name": "tail1",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.1629,
+    1.1638
+   ],
+   "purpose": "thin tail"
+  },
+  {
+   "name": "tail2",
+   "parent": "tail1",
+   "joint": [
+    0.473,
+    1.0763,
+    1.4297
+   ],
+   "purpose": "tail with its tassel"
+  },
+  {
+   "name": "frond1",
+   "parent": "body",
+   "joint": [
+    0.1581,
+    1.4639,
+    -0.2508
+   ],
+   "purpose": "frond 1 of 6, counted from its right"
+  },
+  {
+   "name": "tip1",
+   "parent": "frond1",
+   "joint": [
+    0.7114,
+    1.7505,
+    -0.3239
+   ],
+   "purpose": "outer half of the frond, sways later"
+  },
+  {
+   "name": "frond2",
+   "parent": "body",
+   "joint": [
+    0.123,
+    1.4639,
+    -0.1003
+   ],
+   "purpose": "frond 2 of 6, counted from its right"
+  },
+  {
+   "name": "tip2",
+   "parent": "frond2",
+   "joint": [
+    0.6222,
+    2.0278,
+    0.0691
+   ],
+   "purpose": "outer half of the frond, sways later"
+  },
+  {
+   "name": "frond3",
+   "parent": "body",
+   "joint": [
+    0.0549,
+    1.4639,
+    -0.311
+   ],
+   "purpose": "frond 3 of 6, counted from its right"
+  },
+  {
+   "name": "tip3",
+   "parent": "frond3",
+   "joint": [
+    0.2778,
+    2.173,
+    -0.4974
+   ],
+   "purpose": "outer half of the frond, sways later"
+  },
+  {
+   "name": "frond4",
+   "parent": "body",
+   "joint": [
+    -0.0361,
+    1.4639,
+    -0.0903
+   ],
+   "purpose": "frond 4 of 6, counted from its right"
+  },
+  {
+   "name": "tip4",
+   "parent": "frond4",
+   "joint": [
+    -0.1878,
+    2.2126,
+    0.1025
+   ],
+   "purpose": "outer half of the frond, sways later"
+  },
+  {
+   "name": "frond5",
+   "parent": "body",
+   "joint": [
+    -0.1135,
+    1.4639,
+    -0.2809
+   ],
+   "purpose": "frond 5 of 6, counted from its right"
+  },
+  {
+   "name": "tip5",
+   "parent": "frond5",
+   "joint": [
+    -0.5744,
+    2.0597,
+    -0.4165
+   ],
+   "purpose": "outer half of the frond, sways later"
+  },
+  {
+   "name": "frond6",
+   "parent": "body",
+   "joint": [
+    -0.157,
+    1.4639,
+    -0.1405
+   ],
+   "purpose": "frond 6 of 6, counted from its right"
+  },
+  {
+   "name": "tip6",
+   "parent": "frond6",
+   "joint": [
+    -0.6846,
+    1.7565,
+    -0.0563
+   ],
+   "purpose": "outer half of the frond, sways later"
+  },
+  {
+   "name": "thigh_fore_l",
+   "parent": "body",
+   "joint": [
+    -0.3612,
+    1.0425,
+    -0.3411
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin_fore_l",
+   "parent": "thigh_fore_l",
+   "joint": [
+    -0.5518,
+    0.5609,
+    -0.4113
+   ],
+   "purpose": "thick knee"
+  },
+  {
+   "name": "foot_fore_l",
+   "parent": "shin_fore_l",
+   "joint": [
+    -0.5719,
+    0.1596,
+    -0.311
+   ],
+   "purpose": "keeps the broad sole flat"
+  },
+  {
+   "name": "thigh_hind_l",
+   "parent": "body",
+   "joint": [
+    -0.3612,
+    1.0425,
+    0.7826
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin_hind_l",
+   "parent": "thigh_hind_l",
+   "joint": [
+    -0.5518,
+    0.5609,
+    0.6913
+   ],
+   "purpose": "thick knee"
+  },
+  {
+   "name": "foot_hind_l",
+   "parent": "shin_hind_l",
+   "joint": [
+    -0.5719,
+    0.1596,
+    0.8127
+   ],
+   "purpose": "keeps the broad sole flat"
+  },
+  {
+   "name": "thigh_fore_r",
+   "parent": "body",
+   "joint": [
+    0.3612,
+    1.0425,
+    -0.3411
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin_fore_r",
+   "parent": "thigh_fore_r",
+   "joint": [
+    0.5518,
+    0.5609,
+    -0.4113
+   ],
+   "purpose": "thick knee"
+  },
+  {
+   "name": "foot_fore_r",
+   "parent": "shin_fore_r",
+   "joint": [
+    0.5719,
+    0.1596,
+    -0.311
+   ],
+   "purpose": "keeps the broad sole flat"
+  },
+  {
+   "name": "thigh_hind_r",
+   "parent": "body",
+   "joint": [
+    0.3612,
+    1.0425,
+    0.7826
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin_hind_r",
+   "parent": "thigh_hind_r",
+   "joint": [
+    0.5518,
+    0.5609,
+    0.6913
+   ],
+   "purpose": "thick knee"
+  },
+  {
+   "name": "foot_hind_r",
+   "parent": "shin_hind_r",
+   "joint": [
+    0.5719,
+    0.1596,
+    0.8127
+   ],
+   "purpose": "keeps the broad sole flat"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "head": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "tail1": [
+    0.0,
+    3.0,
+    0.0
+   ]
+  },
+  "curious": {
+   "body": [
+    7.0,
+    0.0,
+    0.0
+   ],
+   "thigh_fore_l": [
+    -12.3,
+    2.4,
+    9.6
+   ],
+   "shin_fore_l": [
+    8.4,
+    -6.5,
+    -18.0
+   ],
+   "foot_fore_l": [
+    -4.4,
+    2.0,
+    9.0
+   ],
+   "thigh_hind_l": [
+    -0.3,
+    -1.3,
+    7.7
+   ],
+   "shin_hind_l": [
+    -22.1,
+    -0.5,
+    -15.0
+   ],
+   "foot_hind_l": [
+    14.4,
+    6.6,
+    7.0
+   ],
+   "thigh_fore_r": [
+    23.0,
+    8.2,
+    -8.9
+   ],
+   "shin_fore_r": [
+    -49.5,
+    -3.8,
+    7.3
+   ],
+   "foot_fore_r": [
+    3.1,
+    -8.8,
+    -7.3
+   ],
+   "thigh_hind_r": [
+    -0.3,
+    1.3,
+    -7.7
+   ],
+   "shin_hind_r": [
+    -22.1,
+    0.5,
+    15.0
+   ],
+   "foot_hind_r": [
+    14.4,
+    -6.6,
+    -7.0
+   ],
+   "neck": [
+    20.0,
+    -22.0,
+    0.0
+   ],
+   "head": [
+    -2.0,
+    -8.0,
+    -12.0
+   ],
+   "lip1": [
+    34.0,
+    0.0,
+    0.0
+   ],
+   "lip2": [
+    44.0,
+    0.0,
+    0.0
+   ],
+   "ear_l": [
+    -6.9,
+    -16.6,
+    -23.0
+   ],
+   "ear_r": [
+    -6.9,
+    16.6,
+    23.0
+   ],
+   "frond1": [
+    0.0,
+    0.0,
+    8.0
+   ],
+   "frond2": [
+    0.0,
+    0.0,
+    6.0
+   ],
+   "frond3": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "frond5": [
+    -10.8,
+    -5.2,
+    25.5
+   ],
+   "tip5": [
+    0.0,
+    0.0,
+    22.0
+   ],
+   "frond6": [
+    0.0,
+    0.0,
+    14.0
+   ],
+   "tail1": [
+    -22.0,
+    0.0,
+    0.0
+   ],
+   "lid_l": [
+    2.2,
+    -0.2,
+    -11.8
+   ],
+   "lid_r": [
+    9.8,
+    0.6,
+    6.9
+   ]
+  },
+  "shy": {
+   "body": [
+    -9.0,
+    0.0,
+    0.0
+   ],
+   "thigh_fore_l": [
+    51.1,
+    -19.0,
+    3.1
+   ],
+   "shin_fore_l": [
+    -92.8,
+    -2.9,
+    12.0
+   ],
+   "foot_fore_l": [
+    52.2,
+    8.5,
+    0.7
+   ],
+   "thigh_hind_l": [
+    38.6,
+    -13.9,
+    4.7
+   ],
+   "shin_hind_l": [
+    -64.2,
+    2.1,
+    3.4
+   ],
+   "foot_hind_l": [
+    35.1,
+    10.7,
+    1.2
+   ],
+   "thigh_fore_r": [
+    51.1,
+    19.0,
+    -3.1
+   ],
+   "shin_fore_r": [
+    -92.8,
+    2.9,
+    -12.0
+   ],
+   "foot_fore_r": [
+    52.2,
+    -8.5,
+    -0.7
+   ],
+   "thigh_hind_r": [
+    38.6,
+    13.9,
+    -4.7
+   ],
+   "shin_hind_r": [
+    -64.2,
+    -2.1,
+    -3.4
+   ],
+   "foot_hind_r": [
+    35.1,
+    -10.7,
+    -1.2
+   ],
+   "neck": [
+    -5.7,
+    -45.9,
+    -4.1
+   ],
+   "head": [
+    -4.0,
+    4.0,
+    0.3
+   ],
+   "lip1": [
+    26.0,
+    0.0,
+    0.0
+   ],
+   "lip2": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "ear_l": [
+    0.0,
+    0.0,
+    38.0
+   ],
+   "ear_r": [
+    0.0,
+    0.0,
+    -38.0
+   ],
+   "frond1": [
+    4.0,
+    41.9,
+    -25.9
+   ],
+   "tip1": [
+    -3.1,
+    0.6,
+    -23.8
+   ],
+   "frond2": [
+    59.3,
+    75.1,
+    -85.7
+   ],
+   "tip2": [
+    7.5,
+    -1.5,
+    -22.7
+   ],
+   "frond3": [
+    -33.6,
+    44.4,
+    -8.7
+   ],
+   "tip3": [
+    -15.1,
+    2.4,
+    -18.2
+   ],
+   "frond4": [
+    130.1,
+    -42.8,
+    171.1
+   ],
+   "tip4": [
+    18.7,
+    2.4,
+    14.6
+   ],
+   "frond5": [
+    -8.8,
+    -51.7,
+    26.8
+   ],
+   "tip5": [
+    -6.6,
+    -1.3,
+    23.0
+   ],
+   "frond6": [
+    17.4,
+    -56.1,
+    37.6
+   ],
+   "tip6": [
+    3.7,
+    0.8,
+    23.7
+   ],
+   "tail1": [
+    0.0,
+    -44.0,
+    -20.0
+   ],
+   "tail2": [
+    0.0,
+    0.0,
+    -24.0
+   ],
+   "lid_l": [
+    19.0,
+    -3.3,
+    30.2
+   ],
+   "lid_r": [
+    -4.9,
+    9.8,
+    -33.0
+   ]
+  },
+  "step": {
+   "body": [
+    0.0,
+    0.0,
+    -4.0
+   ],
+   "thigh_fore_l": [
+    32.5,
+    -10.9,
+    9.7
+   ],
+   "shin_fore_l": [
+    -38.1,
+    2.6,
+    -8.4
+   ],
+   "foot_fore_l": [
+    -9.0,
+    9.8,
+    13.2
+   ],
+   "thigh_hind_l": [
+    27.0,
+    -9.6,
+    9.4
+   ],
+   "shin_hind_l": [
+    -29.5,
+    1.0,
+    -10.0
+   ],
+   "foot_hind_l": [
+    -12.4,
+    9.4,
+    12.8
+   ],
+   "thigh_fore_r": [
+    -10.5,
+    -2.8,
+    -5.6
+   ],
+   "shin_fore_r": [
+    -7.3,
+    2.8,
+    17.2
+   ],
+   "foot_fore_r": [
+    17.1,
+    -4.1,
+    -6.5
+   ],
+   "thigh_hind_r": [
+    -11.0,
+    -2.7,
+    -5.6
+   ],
+   "shin_hind_r": [
+    -6.6,
+    3.7,
+    16.7
+   ],
+   "foot_hind_r": [
+    16.6,
+    -4.7,
+    -5.9
+   ],
+   "neck": [
+    -6.0,
+    -12.0,
+    0.0
+   ],
+   "head": [
+    6.0,
+    0.0,
+    0.0
+   ],
+   "lip1": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "frond1": [
+    10.0,
+    0.0,
+    5.0
+   ],
+   "frond2": [
+    10.0,
+    0.0,
+    5.0
+   ],
+   "frond3": [
+    10.0,
+    0.0,
+    5.0
+   ],
+   "frond4": [
+    10.0,
+    0.0,
+    5.0
+   ],
+   "frond5": [
+    10.0,
+    0.0,
+    5.0
+   ],
+   "frond6": [
+    10.0,
+    0.0,
+    5.0
+   ],
+   "tip1": [
+    12.0,
+    0.0,
+    0.0
+   ],
+   "tip2": [
+    12.0,
+    0.0,
+    0.0
+   ],
+   "tip3": [
+    12.0,
+    0.0,
+    0.0
+   ],
+   "tip4": [
+    12.0,
+    0.0,
+    0.0
+   ],
+   "tip5": [
+    12.0,
+    0.0,
+    0.0
+   ],
+   "tip6": [
+    12.0,
+    0.0,
+    0.0
+   ],
+   "tail1": [
+    0.0,
+    16.0,
+    0.0
+   ],
+   "ear_l": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "ear_r": [
+    0.0,
+    0.0,
+    10.0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   0.0,
+   0
+  ],
+  "curious": [
+   0,
+   0.0,
+   0
+  ],
+  "shy": [
+   0,
+   -0.002,
+   0
+  ],
+  "step": [
+   0,
+   -0.0,
+   0
+  ]
+ },
+ "blink": {
+  "lid_l": [
+   -10.5,
+   -12.9,
+   101.9
+  ],
+  "lid_r": [
+   -77.5,
+   35.9,
+   -44.0
+  ]
+ },
+ "triangles": 4984,
+ "moves": {
+  "curious": {
+   "body": [
+    -0.0,
+    0.01992,
+    -0.01992
+   ]
+  },
+  "shy": {
+   "body": [
+    -0.0,
+    -0.33864,
+    0.05976
+   ],
+   "neck": [
+    -0.0,
+    -0.01992,
+    0.33864
+   ],
+   "head": [
+    0.05976,
+    0.01992,
+    0.15936
+   ]
+  },
+  "step": {
+   "body": [
+    0.02988,
+    0.0,
+    -0.049800000000000004
+   ]
+  }
+ }
+}

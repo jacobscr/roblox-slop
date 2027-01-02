@@ -18,6 +18,14 @@ local habitats: { Types.HabitatDef } = {
 	{ id = "meadow_brook", key = "brook", site = "pompom_meadow", name = "Brook and Falls", cover = "water", color = rgb(104, 160, 176) },
 	{ id = "meadow_scree", key = "scree", site = "pompom_meadow", name = "High Scree", cover = "stone", color = rgb(150, 140, 126) },
 	{ id = "meadow_cave", key = "cave", site = "pompom_meadow", name = "Caves", cover = "spores", color = rgb(84, 176, 166) },
+	{ id = "dunes_sand", key = "sand", site = "pompom_dunes", name = "Soft Sand", cover = "sand", color = rgb(196, 138, 104) },
+	{ id = "dunes_grass", key = "grass", site = "pompom_dunes", name = "Dry Grass", cover = "grass", color = rgb(196, 172, 104) },
+	{ id = "dunes_sentinel", key = "sentinel", site = "pompom_dunes", name = "Sentinel Woods", cover = "leaves", color = rgb(112, 140, 104) },
+	{ id = "dunes_scree", key = "scree", site = "pompom_dunes", name = "Hoodoo Scree", cover = "stone", color = rgb(86, 80, 84) },
+	{ id = "dunes_canyon", key = "canyon", site = "pompom_dunes", name = "Canyon Floor", cover = "leaves", color = rgb(104, 140, 92) },
+	{ id = "dunes_oasis_water", key = "oasis", site = "pompom_dunes", name = "Oasis Water", cover = "water", color = rgb(70, 134, 138) },
+	{ id = "dunes_salt", key = "salt", site = "pompom_dunes", name = "Salt Lake", cover = "water", color = rgb(170, 200, 204) },
+	{ id = "dunes_cave", key = "cave", site = "pompom_dunes", name = "Caves", cover = "spores", color = rgb(112, 196, 190) },
 }
 
 local byId: { [string]: Types.HabitatDef } = {}

@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Aliens = require(Shared.Config.Aliens)
+local Conditions = require(Shared.Config.Conditions)
 local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
 local Index = require(Shared.Logic.Index)
@@ -60,6 +61,7 @@ local buddyNear = false
 
 local cachedStats: Types.GearStats? = nil
 local cachedOdds: Types.OddsTable? = nil
+local cachedGolden = false
 
 local function invalidateOdds()
 	cachedOdds = nil
@@ -285,7 +287,8 @@ function State.getOdds(forSpot: string?): Types.OddsTable?
 		return nil
 	end
 	local isCurrent = id == spotId
-	if isCurrent and cachedOdds then
+	local golden = State.isGolden()
+	if isCurrent and cachedOdds and golden == cachedGolden then
 		return cachedOdds
 	end
 	local spot = Sites.spots.byId[id]
@@ -295,6 +298,7 @@ function State.getOdds(forSpot: string?): Types.OddsTable?
 	local odds = Luck.odds(id, {
 		luck = State.getLuck(spot.site, id),
 		night = State.isNight(),
+		golden = golden,
 		weather = State.getWeather(spot.site),
 		trace = isTrace(id),
 	})
@@ -302,7 +306,7 @@ function State.getOdds(forSpot: string?): Types.OddsTable?
 		odds = if rule.odds then rule.odds(id, odds) or odds else odds
 	end
 	if isCurrent then
-		cachedOdds = odds
+		cachedOdds, cachedGolden = odds, golden
 	end
 	return odds
 end
@@ -339,6 +343,11 @@ end
 
 function State.isNight(): boolean
 	return conditions ~= nil and conditions.night
+end
+
+-- The low sun before the night.
+function State.isGolden(): boolean
+	return conditions ~= nil and not conditions.night and State.getPhaseLeft() <= Conditions.goldSeconds
 end
 
 -- Seconds until day and night swap, counted down locally.

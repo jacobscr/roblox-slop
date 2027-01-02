@@ -116,6 +116,9 @@ def stock(studio: Studio) -> None:
     for path in sorted((ROOT / "world" / "rigs").glob("*.json")):
         rig = json.loads(path.read_text())
         name, bones = rig["name"], rig["bones"]
+        if f"{name}_skin" not in ids:
+            print("not uploaded yet:", name)
+            continue
         if isinstance(bones, dict):
             order = list(bones)
             bones = [{"name": b, "parent": order.index(r["parent"]) + 1 if r["parent"] else 0, "joint": r["joint"]} for b, r in bones.items()]

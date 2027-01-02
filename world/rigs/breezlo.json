@@ -1,0 +1,644 @@
+{
+ "name": "breezlo",
+ "height": 1.8,
+ "size": [
+  1.76,
+  1.8,
+  1.69
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.5804,
+    0.0
+   ],
+   "purpose": "hollow seed, hangs on the stalk"
+  },
+  {
+   "name": "stalk",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.9824,
+    0.0904
+   ],
+   "purpose": "swings; the body swings later than the umbrella"
+  },
+  {
+   "name": "quill1",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 1 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill2",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 2 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill3",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 3 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill4",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 4 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill5",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 5 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill6",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 6 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill7",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 7 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill8",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 8 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill9",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 9 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill10",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 10 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill11",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 11 of 12, counted from the front to its left"
+  },
+  {
+   "name": "quill12",
+   "parent": "stalk",
+   "joint": [
+    0.0,
+    1.294,
+    0.1005
+   ],
+   "purpose": "quill 12 of 12, counted from the front to its left"
+  },
+  {
+   "name": "lid_l",
+   "parent": "body",
+   "joint": [
+    -0.2231,
+    0.6709,
+    -0.1306
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "lid_r",
+   "parent": "body",
+   "joint": [
+    0.2231,
+    0.6709,
+    -0.1306
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "leg_front_l",
+   "parent": "body",
+   "joint": [
+    -0.1306,
+    0.4699,
+    -0.1005
+   ],
+   "purpose": "hooked leg"
+  },
+  {
+   "name": "hook_front_l",
+   "parent": "leg_front_l",
+   "joint": [
+    -0.3573,
+    0.4181,
+    -0.2132
+   ],
+   "purpose": "knee and hook, grips first"
+  },
+  {
+   "name": "leg_hind_l",
+   "parent": "body",
+   "joint": [
+    -0.1306,
+    0.4699,
+    0.1306
+   ],
+   "purpose": "hooked leg"
+  },
+  {
+   "name": "hook_hind_l",
+   "parent": "leg_hind_l",
+   "joint": [
+    -0.3458,
+    0.4181,
+    0.2443
+   ],
+   "purpose": "knee and hook, grips first"
+  },
+  {
+   "name": "leg_front_r",
+   "parent": "body",
+   "joint": [
+    0.1306,
+    0.4699,
+    -0.1005
+   ],
+   "purpose": "hooked leg"
+  },
+  {
+   "name": "hook_front_r",
+   "parent": "leg_front_r",
+   "joint": [
+    0.3573,
+    0.4181,
+    -0.2132
+   ],
+   "purpose": "knee and hook, grips first"
+  },
+  {
+   "name": "leg_hind_r",
+   "parent": "body",
+   "joint": [
+    0.1306,
+    0.4699,
+    0.1306
+   ],
+   "purpose": "hooked leg"
+  },
+  {
+   "name": "hook_hind_r",
+   "parent": "leg_hind_r",
+   "joint": [
+    0.3458,
+    0.4181,
+    0.2443
+   ],
+   "purpose": "knee and hook, grips first"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "body": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "stalk": [
+    0.0,
+    0.0,
+    -2.0
+   ]
+  },
+  "curious": {
+   "body": [
+    4.4,
+    10.8,
+    9.1
+   ],
+   "stalk": [
+    15.5,
+    -4.1,
+    -14.4
+   ],
+   "quill1": [
+    -3.4,
+    0.0,
+    1.0
+   ],
+   "quill2": [
+    -4.6,
+    -0.2,
+    4.8
+   ],
+   "quill3": [
+    -3.1,
+    -0.3,
+    11.5
+   ],
+   "quill4": [
+    4.0,
+    0.5,
+    14.4
+   ],
+   "quill5": [
+    10.5,
+    1.0,
+    10.6
+   ],
+   "quill6": [
+    14.6,
+    0.4,
+    3.5
+   ],
+   "quill7": [
+    14.5,
+    -0.5,
+    -3.9
+   ],
+   "quill8": [
+    10.3,
+    -1.0,
+    -10.8
+   ],
+   "quill9": [
+    4.2,
+    -0.5,
+    -14.4
+   ],
+   "quill10": [
+    -2.8,
+    0.3,
+    -11.8
+   ],
+   "quill11": [
+    -4.6,
+    0.2,
+    -4.8
+   ],
+   "quill12": [
+    -3.3,
+    0.0,
+    -0.9
+   ],
+   "leg_front_l": [
+    0.0,
+    -25.0,
+    -52.0
+   ],
+   "hook_front_l": [
+    12.7,
+    -12.8,
+    -44.6
+   ],
+   "leg_front_r": [
+    0.0,
+    0.0,
+    6.0
+   ],
+   "leg_hind_l": [
+    0.0,
+    0.0,
+    -10.0
+   ],
+   "leg_hind_r": [
+    0.0,
+    0.0,
+    10.0
+   ],
+   "lid_l": [
+    6.0,
+    -0.4,
+    -8.0
+   ],
+   "lid_r": [
+    6.0,
+    0.4,
+    8.0
+   ]
+  },
+  "shy": {
+   "body": [
+    -14.0,
+    -12.0,
+    0.0
+   ],
+   "stalk": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "quill1": [
+    -60.6,
+    -9.0,
+    15.3
+   ],
+   "quill2": [
+    -49.7,
+    -26.0,
+    53.0
+   ],
+   "quill3": [
+    -14.8,
+    -10.9,
+    72.7
+   ],
+   "quill4": [
+    16.1,
+    13.3,
+    78.9
+   ],
+   "quill5": [
+    47.5,
+    22.3,
+    48.2
+   ],
+   "quill6": [
+    79.9,
+    11.7,
+    13.9
+   ],
+   "quill7": [
+    72.5,
+    -11.1,
+    -15.1
+   ],
+   "quill8": [
+    49.7,
+    -26.0,
+    -53.0
+   ],
+   "quill9": [
+    16.3,
+    -11.9,
+    -72.0
+   ],
+   "quill10": [
+    -13.7,
+    11.5,
+    -80.0
+   ],
+   "quill11": [
+    -46.6,
+    22.3,
+    -49.1
+   ],
+   "quill12": [
+    -67.6,
+    10.2,
+    -15.1
+   ],
+   "leg_front_l": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "leg_hind_l": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "leg_front_r": [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   "leg_hind_r": [
+    0.0,
+    0.0,
+    -12.0
+   ],
+   "hook_front_l": [
+    0.0,
+    0.0,
+    14.0
+   ],
+   "hook_hind_l": [
+    0.0,
+    0.0,
+    14.0
+   ],
+   "hook_front_r": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "hook_hind_r": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "lid_l": [
+    4.2,
+    -3.1,
+    32.1
+   ],
+   "lid_r": [
+    4.2,
+    3.1,
+    -32.1
+   ]
+  },
+  "step": {
+   "body": [
+    -16.0,
+    0.0,
+    0.0
+   ],
+   "stalk": [
+    6.0,
+    0.0,
+    5.0
+   ],
+   "quill1": [
+    19.4,
+    -1.0,
+    -5.8
+   ],
+   "quill2": [
+    14.9,
+    -2.1,
+    -15.6
+   ],
+   "quill3": [
+    6.1,
+    -1.3,
+    -23.6
+   ],
+   "quill4": [
+    -7.2,
+    1.7,
+    -26.5
+   ],
+   "quill5": [
+    -20.8,
+    3.9,
+    -21.0
+   ],
+   "quill6": [
+    -30.8,
+    2.0,
+    -7.2
+   ],
+   "quill7": [
+    -30.6,
+    -2.2,
+    8.0
+   ],
+   "quill8": [
+    -20.3,
+    -3.9,
+    21.3
+   ],
+   "quill9": [
+    -7.6,
+    -1.8,
+    26.5
+   ],
+   "quill10": [
+    5.6,
+    1.2,
+    23.9
+   ],
+   "quill11": [
+    15.0,
+    2.1,
+    15.6
+   ],
+   "quill12": [
+    19.4,
+    0.9,
+    5.4
+   ],
+   "leg_front_l": [
+    -24.0,
+    0.0,
+    14.0
+   ],
+   "leg_hind_l": [
+    -24.0,
+    0.0,
+    14.0
+   ],
+   "leg_front_r": [
+    -24.0,
+    0.0,
+    -14.0
+   ],
+   "leg_hind_r": [
+    -24.0,
+    0.0,
+    -14.0
+   ],
+   "hook_front_l": [
+    -18.0,
+    0.0,
+    0.0
+   ],
+   "hook_hind_l": [
+    -30.0,
+    0.0,
+    0.0
+   ],
+   "hook_front_r": [
+    -18.0,
+    0.0,
+    0.0
+   ],
+   "hook_hind_r": [
+    -30.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   0.459,
+   0
+  ],
+  "curious": [
+   0,
+   0.49,
+   0
+  ],
+  "shy": [
+   0,
+   0.517,
+   0
+  ],
+  "step": [
+   0,
+   0.453,
+   0
+  ]
+ },
+ "blink": {
+  "lid_l": [
+   -46.8,
+   -37.8,
+   76.6
+  ],
+  "lid_r": [
+   -46.8,
+   37.8,
+   -76.6
+  ]
+ },
+ "triangles": 4882,
+ "moves": {}
+}

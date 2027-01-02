@@ -36,6 +36,10 @@ local LOOKS: { [string]: { Bits } } = {
 		{ image = "SP_Dust", size = 3.4, lifetime = 1.8, speed = 2.5, gravity = -0.6, fade = 0.35, glow = 0, burst = 3, rate = 1.6, color = Color3.fromRGB(190, 178, 160) },
 		{ image = "SP_Scrap", size = 0.45, lifetime = 1, speed = 12, gravity = 26, fade = 0, glow = 0, burst = 5, color = Color3.fromRGB(96, 92, 92) },
 	},
+	sand = {
+		{ image = "SP_Dust", size = 4.2, lifetime = 1.7, speed = 2.2, gravity = -0.4, fade = 0.3, glow = 0, burst = 4, rate = 2, color = Color3.fromRGB(214, 164, 128) },
+		{ size = 0.28, lifetime = 0.9, speed = 11, gravity = 24, fade = 0, glow = 0, burst = 16, rate = 3, color = Color3.fromRGB(226, 176, 138) },
+	},
 	spores = { { size = 0.55, lifetime = 2.4, speed = 5, gravity = -1.5, fade = 0.1, glow = 0.7, burst = 12, rate = 6 } },
 }
 

@@ -341,6 +341,7 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 	local ctx: Types.CatchContext = {
 		luck = luck,
 		night = conditions.night,
+		golden = conditions.golden,
 		weather = conditions.weather,
 		trace = place ~= nil and place.trace ~= nil,
 	}

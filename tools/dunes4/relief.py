@@ -7,6 +7,7 @@ every dune climbs slowly from the west and drops steeply to the east, soft sand 
 Columns are 4 studs wide; arrays are [x, z]. `build()` gives everything voxels.py and the checks need.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -156,7 +157,7 @@ def brook(BROOK=BROOK, first=OASIS, count=7):
     return d, bed, level
 
 
-def build() -> dict:
+def build(natural=False) -> dict:
     rock = np.zeros((N, N))  # 1 = sandstone, 2 = basalt below the surface
     # 1. The sand sea: long rows across the wind, never two alike.
     h = 4 + 0.035 * np.maximum(-X - 60, 0) + 5 * noise(95, 1)
@@ -295,6 +296,16 @@ def build() -> dict:
     for _ in range(3):  # no crumbs, no holes: a fishing ground is one big patch
         near = sum(np.roll(np.roll(soft, a, 0), b, 1).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1))
         soft = (near >= 5) & (rock == 0) & (way > 1.5) & (slope < 0.62) & (h > water + 1)
+    drawn = Path(__file__).resolve().parents[2] / "world" / "dunes_grounds.json"
+    if not natural and drawn.exists():  # what one sees and where one may catch is the same line (tools/dunes4/grounds.py)
+        soft = np.zeros((N, N), bool)
+        for one in json.loads(drawn.read_text()):
+            if one["habitat"] == "sand":
+                inside, p = np.zeros((N, N), bool), one["outline"]
+                for (x1, z1), (x2, z2) in zip(p, p[1:] + p[:1]):
+                    if z1 != z2:
+                        inside ^= ((z1 > Z) != (z2 > Z)) & (X < (x2 - x1) * (Z - z1) / (z2 - z1) + x1)
+                soft |= inside & (rock == 0)
     return dict(h=h, rock=rock, soft=soft, slope=slope, way=way, edge=edge, water=water, stream=stream, lava=lava, rim=float(rim), pool=pool, flat=flat, span=span, thick=thick, beck=beck)
 
 

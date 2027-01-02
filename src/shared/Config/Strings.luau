@@ -196,6 +196,7 @@ local texts: { [string]: string } = {
 	["book.reward.shortLuck"] = "{amount} Stardust, {luck} luck",
 	["book.hint.spot"] = "Lives at: {spot}",
 	["book.hint.night"] = "Only at night",
+	["book.hint.golden"] = "Only in golden light",
 	["book.hint.weather"] = "Only during {weather}",
 	["book.caught"] = "Caught: {count}",
 	["book.best"] = "Biggest: {size}",

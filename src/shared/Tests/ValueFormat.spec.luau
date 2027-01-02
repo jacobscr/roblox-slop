@@ -57,18 +57,18 @@ return function(t: any)
 
 	-- Alien book.
 	local book: { [string]: Types.IndexEntry } = {}
-	local found, total = Index.spotProgress(book, "dunes_rocks")
-	t.ok(found == 0 and total == 6, "mythic does not count for the spot")
+	local found, total = Index.spotProgress(book, "dunes_ember")
+	t.ok(found == 0 and total == 3, "mythic does not count for the spot")
 	found, total = Index.siteProgress(book, "pompom_dunes")
 	t.ok(found == 0 and total == 10, "shared species count once")
-	for _, alienId in Sites.spots.byId.dunes_rocks.pool do
+	for _, alienId in Sites.spots.byId.dunes_ember.pool do
 		if alienId ~= "razkorn" then
 			book[alienId] = { n = 1, best = "normal" }
 		end
 	end
-	t.ok(Index.isComplete(book, "spot:dunes_rocks"), "spot complete without the mythic")
+	t.ok(Index.isComplete(book, "spot:dunes_ember"), "spot complete without the mythic")
 	t.ok(not Index.isComplete(book, "site:pompom_dunes"), "site not complete yet")
 	t.ok(not Index.isComplete(book, "spot:nowhere"), "unknown key is never complete")
 	t.ok(not Index.isComplete(book, "junk"), "junk key is never complete")
-	t.eq(Index.completedSites({ ["site:pompom_dunes"] = true, ["spot:dunes_rocks"] = true }), 1, "completed sites")
+	t.eq(Index.completedSites({ ["site:pompom_dunes"] = true, ["spot:dunes_ember"] = true }), 1, "completed sites")
 end

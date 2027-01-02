@@ -1,0 +1,706 @@
+{
+ "name": "pebbo",
+ "height": 1.7,
+ "size": [
+  2.2,
+  1.7,
+  2.3
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "joint": [
+    0.0,
+    0.5827,
+    0.0537
+   ],
+   "purpose": "soft body under the plates, all weight hangs here"
+  },
+  {
+   "name": "plate1",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.6826,
+    -0.5408
+   ],
+   "purpose": "back plate 1 of 5, from the front"
+  },
+  {
+   "name": "plate2",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.9823,
+    -0.3136
+   ],
+   "purpose": "back plate 2 of 5, from the front"
+  },
+  {
+   "name": "plate3",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.1032,
+    0.0545
+   ],
+   "purpose": "back plate 3 of 5, from the front"
+  },
+  {
+   "name": "plate4",
+   "parent": "body",
+   "joint": [
+    0.0,
+    1.001,
+    0.4288
+   ],
+   "purpose": "back plate 4 of 5, from the front"
+  },
+  {
+   "name": "plate5",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.7131,
+    0.6725
+   ],
+   "purpose": "back plate 5 of 5, from the front"
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "joint": [
+    0.0,
+    0.4395,
+    -0.6621
+   ],
+   "purpose": "hangs low, goes in when shy"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head",
+   "joint": [
+    -0.1655,
+    0.3091,
+    -1.0756
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head",
+   "joint": [
+    0.1655,
+    0.3091,
+    -1.0756
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "feeler_l",
+   "parent": "head",
+   "joint": [
+    -0.1163,
+    0.386,
+    -1.0255
+   ],
+   "purpose": "string of gravel, feels its way"
+  },
+  {
+   "name": "tip_l",
+   "parent": "feeler_l",
+   "joint": [
+    -0.5189,
+    0.7238,
+    -1.2145
+   ],
+   "purpose": "outer half of the feeler"
+  },
+  {
+   "name": "feeler_r",
+   "parent": "head",
+   "joint": [
+    0.1163,
+    0.386,
+    -1.0255
+   ],
+   "purpose": "string of gravel, feels its way"
+  },
+  {
+   "name": "tip_r",
+   "parent": "feeler_r",
+   "joint": [
+    0.5189,
+    0.7238,
+    -1.2145
+   ],
+   "purpose": "outer half of the feeler"
+  },
+  {
+   "name": "thigh1_l",
+   "parent": "body",
+   "joint": [
+    -0.3937,
+    0.5469,
+    -0.4652
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin1_l",
+   "parent": "thigh1_l",
+   "joint": [
+    -0.6621,
+    0.529,
+    -0.5654
+   ],
+   "purpose": "leg, lower half with claws"
+  },
+  {
+   "name": "thigh2_l",
+   "parent": "body",
+   "joint": [
+    -0.3937,
+    0.5469,
+    0.0537
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin2_l",
+   "parent": "thigh2_l",
+   "joint": [
+    -0.6621,
+    0.529,
+    0.0412
+   ],
+   "purpose": "leg, lower half with claws"
+  },
+  {
+   "name": "thigh3_l",
+   "parent": "body",
+   "joint": [
+    -0.3937,
+    0.5469,
+    0.5547
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin3_l",
+   "parent": "thigh3_l",
+   "joint": [
+    -0.6621,
+    0.529,
+    0.6549
+   ],
+   "purpose": "leg, lower half with claws"
+  },
+  {
+   "name": "thigh1_r",
+   "parent": "body",
+   "joint": [
+    0.3937,
+    0.5469,
+    -0.4652
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin1_r",
+   "parent": "thigh1_r",
+   "joint": [
+    0.6621,
+    0.529,
+    -0.5654
+   ],
+   "purpose": "leg, lower half with claws"
+  },
+  {
+   "name": "thigh2_r",
+   "parent": "body",
+   "joint": [
+    0.3937,
+    0.5469,
+    0.0537
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin2_r",
+   "parent": "thigh2_r",
+   "joint": [
+    0.6621,
+    0.529,
+    0.0412
+   ],
+   "purpose": "leg, lower half with claws"
+  },
+  {
+   "name": "thigh3_r",
+   "parent": "body",
+   "joint": [
+    0.3937,
+    0.5469,
+    0.5547
+   ],
+   "purpose": "leg, upper half"
+  },
+  {
+   "name": "shin3_r",
+   "parent": "thigh3_r",
+   "joint": [
+    0.6621,
+    0.529,
+    0.6549
+   ],
+   "purpose": "leg, lower half with claws"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "head": [
+    -2.0,
+    0.0,
+    0.0
+   ]
+  },
+  "curious": {
+   "body": [
+    17.0,
+    0.0,
+    0.0
+   ],
+   "thigh1_l": [
+    -5.0,
+    -5.9,
+    16.2
+   ],
+   "shin1_l": [
+    10.6,
+    3.5,
+    -30.6
+   ],
+   "thigh2_l": [
+    -1.4,
+    1.2,
+    23.0
+   ],
+   "shin2_l": [
+    -11.8,
+    8.0,
+    -25.5
+   ],
+   "thigh3_l": [
+    -5.0,
+    -16.0,
+    -12.3
+   ],
+   "shin3_l": [
+    -20.0,
+    0.2,
+    19.0
+   ],
+   "thigh1_r": [
+    -20.1,
+    2.8,
+    -52.3
+   ],
+   "shin1_r": [
+    21.3,
+    -1.1,
+    59.1
+   ],
+   "thigh2_r": [
+    -1.4,
+    -1.2,
+    -23.0
+   ],
+   "shin2_r": [
+    -11.8,
+    -8.0,
+    25.5
+   ],
+   "thigh3_r": [
+    -5.0,
+    16.0,
+    12.3
+   ],
+   "shin3_r": [
+    -20.0,
+    -0.2,
+    -19.0
+   ],
+   "plate1": [
+    24.0,
+    0.0,
+    0.0
+   ],
+   "plate2": [
+    7.0,
+    0.0,
+    0.0
+   ],
+   "plate5": [
+    -6.0,
+    0.0,
+    0.0
+   ],
+   "head": [
+    17.7,
+    7.8,
+    -12.1
+   ],
+   "feeler_l": [
+    -5.8,
+    -12.8,
+    -24.6
+   ],
+   "feeler_r": [
+    -3.6,
+    19.7,
+    10.6
+   ],
+   "tip_l": [
+    0.0,
+    0.0,
+    -26.0
+   ],
+   "tip_r": [
+    0.0,
+    0.0,
+    18.0
+   ],
+   "lid_l": [
+    5.4,
+    -0.3,
+    -5.9
+   ],
+   "lid_r": [
+    5.4,
+    0.3,
+    5.9
+   ]
+  },
+  "shy": {
+   "thigh1_l": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "shin1_l": [
+    0.0,
+    0.0,
+    55.0
+   ],
+   "thigh2_l": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "shin2_l": [
+    0.0,
+    0.0,
+    55.0
+   ],
+   "thigh3_l": [
+    0.0,
+    0.0,
+    40.0
+   ],
+   "shin3_l": [
+    0.0,
+    0.0,
+    55.0
+   ],
+   "thigh1_r": [
+    0.0,
+    0.0,
+    -40.0
+   ],
+   "shin1_r": [
+    0.0,
+    0.0,
+    -55.0
+   ],
+   "thigh2_r": [
+    0.0,
+    0.0,
+    -40.0
+   ],
+   "shin2_r": [
+    0.0,
+    0.0,
+    -55.0
+   ],
+   "thigh3_r": [
+    0.0,
+    0.0,
+    -40.0
+   ],
+   "shin3_r": [
+    0.0,
+    0.0,
+    -55.0
+   ],
+   "plate1": [
+    -20.0,
+    0.0,
+    0.0
+   ],
+   "plate2": [
+    -7.0,
+    0.0,
+    0.0
+   ],
+   "plate3": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "plate4": [
+    7.0,
+    0.0,
+    0.0
+   ],
+   "plate5": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "head": [
+    -20.0,
+    0.0,
+    0.0
+   ],
+   "feeler_l": [
+    0.0,
+    70.0,
+    40.0
+   ],
+   "feeler_r": [
+    0.0,
+    -70.0,
+    -40.0
+   ],
+   "tip_l": [
+    0.0,
+    60.0,
+    0.0
+   ],
+   "tip_r": [
+    0.0,
+    -60.0,
+    0.0
+   ],
+   "lid_l": [
+    -9.1,
+    -13.4,
+    40.6
+   ],
+   "lid_r": [
+    -9.1,
+    13.4,
+    -40.6
+   ]
+  },
+  "step": {
+   "body": [
+    -2.0,
+    0.1,
+    -4.0
+   ],
+   "thigh1_l": [
+    0.5,
+    -3.0,
+    -0.7
+   ],
+   "shin1_l": [
+    16.6,
+    -2.1,
+    -2.3
+   ],
+   "thigh2_l": [
+    -2.1,
+    6.6,
+    15.9
+   ],
+   "shin2_l": [
+    -6.6,
+    3.4,
+    -12.6
+   ],
+   "thigh3_l": [
+    -1.4,
+    -21.9,
+    -5.3
+   ],
+   "shin3_l": [
+    5.6,
+    -0.2,
+    7.5
+   ],
+   "thigh1_r": [
+    4.3,
+    -15.2,
+    10.9
+   ],
+   "shin1_r": [
+    -7.1,
+    2.0,
+    -9.6
+   ],
+   "thigh2_r": [
+    0.0,
+    7.8,
+    21.6
+   ],
+   "shin2_r": [
+    11.6,
+    1.8,
+    -7.8
+   ],
+   "thigh3_r": [
+    2.2,
+    2.9,
+    -5.0
+   ],
+   "shin3_r": [
+    -16.6,
+    -3.3,
+    8.1
+   ],
+   "plate2": [
+    -3.0,
+    0.0,
+    0.0
+   ],
+   "plate4": [
+    4.0,
+    0.0,
+    0.0
+   ],
+   "head": [
+    0.0,
+    -12.0,
+    0.0
+   ],
+   "feeler_l": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "feeler_r": [
+    1.1,
+    -16.0,
+    4.2
+   ],
+   "tip_l": [
+    0.0,
+    0.0,
+    -10.0
+   ],
+   "tip_r": [
+    0.0,
+    0.0,
+    8.0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   0.0,
+   0
+  ],
+  "curious": [
+   0,
+   0.022,
+   0
+  ],
+  "shy": [
+   0,
+   0.018,
+   0
+  ],
+  "step": [
+   0,
+   0.032,
+   0
+  ]
+ },
+ "blink": {
+  "lid_l": [
+   -59.0,
+   -43.2,
+   69.9
+  ],
+  "lid_r": [
+   -59.0,
+   43.2,
+   -69.9
+  ]
+ },
+ "triangles": 4988,
+ "moves": {
+  "curious": {
+   "body": [
+    -0.0,
+    0.08823,
+    0.044115
+   ],
+   "plate1": [
+    -0.0,
+    0.044115,
+    -0.017646
+   ]
+  },
+  "step": {
+   "body": [
+    -0.0,
+    0.026469,
+    -0.035292
+   ]
+  },
+  "shy": {
+   "body": [
+    -0.0,
+    -0.52938,
+    -0.0
+   ],
+   "head": [
+    -0.0,
+    0.229398,
+    0.485265
+   ],
+   "plate1": [
+    -0.0,
+    0.08207078965764356,
+    0.08823
+   ],
+   "plate2": [
+    -0.0,
+    -0.12515268700554466,
+    0.044115
+   ],
+   "plate3": [
+    -0.0,
+    -0.15014603747059224,
+    -0.0
+   ],
+   "plate4": [
+    -0.0,
+    -0.14305646288552443,
+    -0.044115
+   ],
+   "plate5": [
+    -0.0,
+    0.04864111801312717,
+    -0.08823
+   ]
+  }
+ }
+}

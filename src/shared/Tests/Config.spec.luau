@@ -123,7 +123,7 @@ return function(t: any)
 	end
 
 	-- Pool rule elsewhere: 2 common, then one each; legendary at both spots of a site.
-	local mythicSpots = { dunes_rocks = "razkorn", lake_ridge = "glaskrag" } :: { [string]: string }
+	local mythicSpots = { dunes_ember = "razkorn", lake_ridge = "glaskrag" } :: { [string]: string }
 	for _, spot in Sites.spots.list do
 		if spot.weights then
 			continue
@@ -140,6 +140,8 @@ return function(t: any)
 		t.eq(counts.mythic, if mythicSpots[spot.id] then 1 else 0, spot.id .. " mythic")
 	end
 	t.eq(Aliens.byId.razkorn.night, true, "razkorn only at night")
+	t.ok(#Aliens.byId.razkorn.spots == 1 and Aliens.byId.razkorn.habitats == nil, "razkorn only in the cleft")
+	t.eq(Aliens.byId.mirajoo.golden, true, "mirajoo only in golden light")
 	t.eq(Aliens.byId.glaskrag.weatherOnly, true, "glaskrag only during aurora")
 
 	-- Sites.
@@ -150,14 +152,14 @@ return function(t: any)
 		t.eq(Conditions.weather.byId[site.weather].planet, site.planet, site.id .. " weather planet")
 		t.ok(contains(Sites.planets.byId[site.planet].sites, site.id), site.id .. " is on its planet")
 		t.ok(Economy.indexRewards.sites[site.id] ~= nil, site.id .. " reward")
-		t.ok(#site.spots == 2 or site == meadow, site.id .. " has two spots")
+		t.eq(#site.spots, if site.habitats then 6 else 2, site.id .. " spots")
 		local species, legendaries, nightEpics = 0, 0, 0
 		for _, alien in Aliens.list do
 			if alien.site == site.id and alien.rarity ~= "mythic" then
 				species += 1
 				if alien.rarity == "legendary" then
 					legendaries += 1
-					t.eq(#alien.spots, #site.spots, alien.id .. " lives at all spots")
+					t.eq(#alien.spots, if alien.id == "mirajoo" then 5 else #site.spots, alien.id .. " lives at all spots") -- not in the cleft
 				elseif alien.rarity == "epic" and alien.night then
 					nightEpics += 1
 				end

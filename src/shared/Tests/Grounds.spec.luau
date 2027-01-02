@@ -34,13 +34,14 @@ local function trace(id: string, ground: string, x: number, z: number): Types.Tr
 end
 
 local function habitats(t: any)
-	t.eq(#Grounds.habitats.list, 8, "eight habitats in the meadow")
+	t.eq(#Grounds.habitats.list, 16, "eight habitats in the meadow, eight in the dunes")
 	t.eq(#(Sites.byId[MEADOW].habitats :: { string }), 8, "the site knows them")
-	t.eq(Sites.byId.pompom_dunes.habitats, nil, "no grounds in the dunes yet")
+	t.eq(#(Sites.byId.pompom_dunes.habitats :: { string }), 8, "the dunes know theirs")
+	t.eq(Sites.byId.glimmer_hollow.habitats, nil, "no grounds in the hollow yet")
 	local homes: { [string]: number } = {}
 	for index, def in Grounds.habitats.list do
 		local spot = Sites.spots.byId[def.id]
-		t.eq((Sites.byId[MEADOW].habitats :: { string })[index], def.id, def.id .. " order")
+		t.eq((Sites.byId[def.site].habitats :: { string })[(index - 1) % 8 + 1], def.id, def.id .. " order")
 		t.ok(spot ~= nil and spot.kind == "ground" and spot.site == def.site and spot.name == def.name, def.id .. " is a spot with an area")
 		t.eq(Sites.habitats.byId[def.id], spot, def.id .. " same entry")
 		t.ok(table.find(Sites.byId[MEADOW].spots, def.id) == nil, def.id .. " is no single place")
@@ -55,8 +56,12 @@ local function habitats(t: any)
 		end
 	end
 	for _, alien in Aliens.list do
-		if alien.site ~= MEADOW then
+		if Sites.byId[alien.site] == nil or Sites.byId[alien.site].habitats == nil then
 			t.eq(alien.habitats, nil, alien.id .. " has no habitat yet")
+			continue
+		end
+		if alien.rarity == "mythic" then
+			t.eq(alien.habitats, nil, alien.id .. ": mythics stay at their own place")
 			continue
 		end
 		local count = 0
@@ -65,13 +70,12 @@ local function habitats(t: any)
 			count += 1
 		end
 		t.ok((homes[alien.id] or 0) == 1, alien.id .. " has one home")
-		if alien.rarity == "rare" or alien.rarity == "legendary" then
+		if (alien.rarity == "rare" and alien.site == MEADOW) or alien.rarity == "legendary" then
 			t.eq(count, 1, alien.id .. " lives in one habitat only")
 		end
 		if alien.rarity == "legendary" then
-			t.ok(alien.onlyAt == "trace" or alien.night or alien.weatherOnly, alien.id .. " needs a condition")
+			t.ok(alien.onlyAt == "trace" or alien.night or alien.weatherOnly or alien.golden, alien.id .. " needs a condition")
 		end
-		t.ok(alien.rarity ~= "mythic", alien.id .. ": mythics stay at their own place")
 	end
 end
 

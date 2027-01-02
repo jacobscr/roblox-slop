@@ -21,6 +21,7 @@ type Style = {
 	loose: boolean?, -- stones: also on rock and slopes, small plants between them
 	front: boolean?, -- has a burrow: at the border it opens outwards
 	gap: number?, -- own value for GAP
+	dry: boolean?, -- desert plants: on sand and rock too
 	under: boolean?, -- under a roof: what grows above on the hill does not matter
 }
 
@@ -52,6 +53,18 @@ Cover.KINDS = {
 	leaf_drift_far = { sizes = { 0.7, 1.15, 1.5 }, lean = 1, sway = 0 },
 	cave_sprout_a = { sizes = { 0.7, 1, 1.15 }, lean = 0.4, sway = 0 },
 	cave_sprout_b = { sizes = { 0.7, 1, 1.15 }, lean = 0.4, sway = 0 },
+	dune_grass_a = { sizes = { 0.75, 1, 1.15 }, lean = 0.6, sway = rad(6) },
+	dune_grass_b = { sizes = { 0.75, 1, 1.15 }, lean = 0.6, sway = rad(7) },
+	dune_grass_edge = { sizes = { 1, 1.25, 1.4 }, lean = 0.6, sway = rad(5) },
+	dune_grass_far = { sizes = { 0.65, 0.85, 1.1 }, lean = 0.6, sway = 0 },
+	fog_grass = { sizes = { 0.75, 1, 1.15 }, lean = 0.6, sway = rad(5) },
+	fog_disc = { sizes = { 0.55, 0.75, 0.9 }, lean = 0.5, sway = 0 },
+	fog_spear = { sizes = { 0.6, 0.8, 1 }, lean = 0.6, sway = rad(4) },
+	canyon_fern = { sizes = { 0.7, 1, 1.15 }, lean = 0.7, sway = rad(3) },
+	canyon_fern_far = { sizes = { 0.7, 1.05, 1.3 }, lean = 0.7, sway = 0 },
+	basalt_bed_a = { sizes = { 0.6, 0.95, 1.15 }, lean = 1, sway = 0, solid = true },
+	basalt_bed_b = { sizes = { 0.6, 0.95, 1.15 }, lean = 1, sway = 0, solid = true },
+	basalt_bed_far = { sizes = { 0.6, 1, 1.35 }, lean = 1, sway = 0 },
 	cave_sprout_far = { sizes = { 0.7, 1, 1.3 }, lean = 0.4, sway = 0 },
 } :: { [string]: GroundCover.Kind }
 
@@ -64,6 +77,11 @@ Cover.STYLES = {
 	heath = { near = { "heath_bloom_a", 0.5, "heath_bloom_b", 0.5 }, far = "heath_bloom_far", pitch = 4.1 },
 	leaf = { near = { "leaf_drift", 0.86, "leaf_drift_b", 0.14 }, far = "leaf_drift_far", pitch = 4.8, front = true },
 	fungus = { near = { "cave_sprout_b", 0.75, "cave_sprout_a", 0.25 }, far = "cave_sprout_far", pitch = 5.4, loose = true, gap = 0.2, under = true },
+	-- Pink Dunes; soft sand has no entry either, the sand itself hides them
+	dune_grass = { near = { "dune_grass_a", 0.45, "dune_grass_b", 0.55 }, edge = "dune_grass_edge", far = "dune_grass_far", pitch = 4.3, dry = true },
+	fog_wood = { near = { "fog_grass", 0.55, "fog_spear", 0.33, "fog_disc", 0.12 }, far = "fog_spear", pitch = 4.8, dry = true },
+	canyon = { near = { "canyon_fern", 0.5, "canyon_fern", 0.5 }, far = "canyon_fern_far", pitch = 4.6, dry = true, gap = 0.3 },
+	basalt = { near = { "basalt_bed_a", 0.5, "basalt_bed_b", 0.5 }, far = "basalt_bed_far", pitch = 5.8, loose = true, dry = true, front = true },
 } :: { [string]: Style }
 
 local SHIFT = 0.36 -- how far a clump stands off its grid point, in pitches
@@ -194,6 +212,9 @@ function Cover.stands(cover: string, ground: GroundCover.Ground, normalY: number
 	local style = Cover.STYLES[cover]
 	if ground == "water" then
 		return style.wet ~= nil and deep <= style.wet
+	end
+	if style.dry then
+		return ground ~= "steep" and normalY > 0.64
 	end
 	if style.loose then
 		return ground ~= "none" and normalY > 0.64 -- up to 50 degrees

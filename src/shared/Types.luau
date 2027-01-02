@@ -34,6 +34,7 @@ export type AlienDef = {
 	valueFactor: number,
 	night: boolean?,
 	weatherOnly: boolean?,
+	golden: boolean?, -- only in the low sun before the night (Conditions.goldSeconds)
 	blurb: string,
 	look: Look,
 }
@@ -54,7 +55,7 @@ export type HabitatDef = {
 	key: string, -- HabitatId in the world; short, unique on its site
 	site: string,
 	name: string,
-	cover: "grass" | "leaves" | "water" | "stone" | "spores", -- what moves there: looks of the traces and of the throw
+	cover: "grass" | "leaves" | "water" | "stone" | "spores" | "sand", -- what moves there: looks of the traces and of the throw
 	color: Color3,
 }
 
@@ -199,6 +200,7 @@ export type LightingPreset = {
 	paintedClockTime: number?, -- replaces clockTime under a painted sky; Roblox darkens the skybox at night
 	startDistance: number?, -- studs from which the atmosphere begins
 	sun: number?, moon: number?, -- angular sizes
+	sky: string?, -- painted sky of another place (PaintIds.skies), for places on the same planet
 	water: WaterLook?, -- without it the water of the place as saved
 }
 export type WaterLook = { color: Color3, reflectance: number, transparency: number, waveSize: number, waveSpeed: number }
@@ -280,6 +282,7 @@ export type GiftDef = { stardust: number, treat: string?, count: number }
 export type CatchContext = {
 	luck: number, -- final luck from Luck.total (weather bonus already inside)
 	night: boolean,
+	golden: boolean?, -- low sun, the last minutes of the day
 	weather: string?, -- id of the weather active on this planet, or nil
 	trace: boolean?, -- the lure lands where the cover moves
 }

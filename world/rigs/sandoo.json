@@ -1,0 +1,354 @@
+{
+ "name": "sandoo",
+ "height": 1.8,
+ "size": [
+  1.49,
+  1.8,
+  1.22
+ ],
+ "axes": "Roblox: up +Y, front -Z, ground Y = 0; _l is the animal's own left (-X)",
+ "angles": "bone.Transform = CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz)); +x nose up / foot forward, +y turn to its left, +z right side up; bones not named stay at 0. root_offset = studs added to the root bone; moves (if any) = studs in the bone's own frame: CFrame.new(move) * CFrame.Angles(...)",
+ "bones": [
+  {
+   "name": "sand",
+   "parent": null,
+   "joint": [
+    0.1388,
+    0.0073,
+    0.0595
+   ],
+   "purpose": "ring of pushed up sand, stays on the ground"
+  },
+  {
+   "name": "tube1",
+   "parent": "sand",
+   "joint": [
+    0.0478,
+    0.0485,
+    0.111
+   ],
+   "purpose": "lowest link of the tube, sinks into the ground and grows out of it"
+  },
+  {
+   "name": "tube2",
+   "parent": "tube1",
+   "joint": [
+    -0.222,
+    0.5406,
+    0.2818
+   ],
+   "purpose": "second link, a wave runs up from here"
+  },
+  {
+   "name": "tube3",
+   "parent": "tube2",
+   "joint": [
+    -0.218,
+    0.9331,
+    0.3339
+   ],
+   "purpose": "third link, carries the flaps"
+  },
+  {
+   "name": "neck",
+   "parent": "tube3",
+   "joint": [
+    -0.0166,
+    1.24,
+    0.2121
+   ],
+   "purpose": "slim neck"
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "joint": [
+    0.1157,
+    1.4427,
+    0.0119
+   ],
+   "purpose": "turns, nods, pushes the shovel into the sand"
+  },
+  {
+   "name": "lid_l",
+   "parent": "head",
+   "joint": [
+    0.067,
+    1.7106,
+    -0.4198
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "lid_r",
+   "parent": "head",
+   "joint": [
+    0.4889,
+    1.7106,
+    -0.0902
+   ],
+   "purpose": "blink"
+  },
+  {
+   "name": "flap_l",
+   "parent": "tube3",
+   "joint": [
+    -0.2773,
+    0.9921,
+    0.2932
+   ],
+   "purpose": "red neck flap: spreads and folds"
+  },
+  {
+   "name": "fin_l",
+   "parent": "tube2",
+   "joint": [
+    -0.4194,
+    0.5709,
+    0.2614
+   ],
+   "purpose": "digging fin"
+  },
+  {
+   "name": "flap_r",
+   "parent": "tube3",
+   "joint": [
+    -0.0989,
+    0.9921,
+    0.2932
+   ],
+   "purpose": "red neck flap: spreads and folds"
+  },
+  {
+   "name": "fin_r",
+   "parent": "tube2",
+   "joint": [
+    -0.0427,
+    0.5709,
+    0.2614
+   ],
+   "purpose": "digging fin"
+  }
+ ],
+ "poses": {
+  "rest": {
+   "head": [
+    0.0,
+    0.0,
+    -3.0
+   ]
+  },
+  "curious": {
+   "tube1": [
+    0.0,
+    0.0,
+    -9.0
+   ],
+   "tube2": [
+    -9.9,
+    1.4,
+    -7.9
+   ],
+   "tube3": [
+    -8.0,
+    0.0,
+    8.0
+   ],
+   "neck": [
+    -2.0,
+    0.0,
+    -2.0
+   ],
+   "head": [
+    5.5,
+    44.7,
+    8.1
+   ],
+   "flap_l": [
+    3.9,
+    -13.4,
+    16.5
+   ],
+   "flap_r": [
+    2.0,
+    13.9,
+    -8.2
+   ],
+   "fin_l": [
+    0.0,
+    0.0,
+    -34.0
+   ],
+   "fin_r": [
+    0.0,
+    0.0,
+    34.0
+   ],
+   "lid_l": [
+    9.9,
+    -0.1,
+    -1.5
+   ],
+   "lid_r": [
+    0.9,
+    0.1,
+    10.0
+   ]
+  },
+  "shy": {
+   "head": [
+    4.2,
+    -16.0,
+    1.1
+   ],
+   "flap_l": [
+    0.0,
+    0.0,
+    95.0
+   ],
+   "flap_r": [
+    0.0,
+    0.0,
+    -95.0
+   ],
+   "fin_l": [
+    0.0,
+    0.0,
+    50.0
+   ],
+   "fin_r": [
+    0.0,
+    0.0,
+    -50.0
+   ],
+   "lid_l": [
+    -19.3,
+    -14.7,
+    23.5
+   ],
+   "lid_r": [
+    21.3,
+    5.2,
+    -28.8
+   ]
+  },
+  "step": {
+   "tube1": [
+    0.0,
+    0.0,
+    -14.0
+   ],
+   "tube2": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "tube3": [
+    -5.8,
+    -1.7,
+    15.9
+   ],
+   "neck": [
+    0.0,
+    0.0,
+    24.0
+   ],
+   "head": [
+    0.0,
+    20.0,
+    -8.0
+   ],
+   "flap_l": [
+    0.0,
+    30.0,
+    0.0
+   ],
+   "flap_r": [
+    0.0,
+    -30.0,
+    0.0
+   ],
+   "fin_l": [
+    0.0,
+    0.0,
+    -40.0
+   ],
+   "fin_r": [
+    0.0,
+    0.0,
+    -30.0
+   ]
+  }
+ },
+ "root_offset": {
+  "rest": [
+   0,
+   0.0,
+   0
+  ],
+  "curious": [
+   0,
+   0.0,
+   0
+  ],
+  "shy": [
+   0,
+   0.0,
+   0
+  ],
+  "step": [
+   0,
+   0.0,
+   0
+  ]
+ },
+ "blink": {
+  "lid_l": [
+   -98.5,
+   -10.3,
+   8.9
+  ],
+  "lid_r": [
+   -5.1,
+   6.0,
+   -99.5
+  ]
+ },
+ "triangles": 4994,
+ "moves": {
+  "curious": {
+   "tube1": [
+    0,
+    0.04,
+    0
+   ],
+   "tube2": [
+    0,
+    0.09,
+    0
+   ],
+   "tube3": [
+    0,
+    0.1,
+    0
+   ],
+   "neck": [
+    0,
+    0.1,
+    0
+   ]
+  },
+  "shy": {
+   "tube1": [
+    0,
+    -1.24,
+    0
+   ],
+   "head": [
+    0,
+    -0.05,
+    0
+   ]
+  }
+ }
+}

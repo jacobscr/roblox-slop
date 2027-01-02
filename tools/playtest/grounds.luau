@@ -5,7 +5,13 @@ local Grounds = require(Shared.Config.Grounds)
 local GroundMap = require(Shared.Logic.GroundMap)
 local GroundScan = require(Shared.GroundScan)
 local Sites = require(Shared.Config.Sites)
+-- Pink Dunes: the same rounds with "dunes_" in front, as in grounds:dunes_begin1
 local SITE = "pompom_meadow"
+for index, name in ROUNDS do
+	if string.sub(name, 1, 6) == "dunes_" then SITE, ROUNDS[index] = "pompom_dunes", string.sub(name, 7) end
+end
+local DUNES = SITE == "pompom_dunes"
+local OX = if DUNES then 3000 else 0
 local dev = RS:WaitForChild("DevClient", 10)
 local function client(path, name, ...) return dev:Invoke("call", path, name, ...) end
 local list, mistakes = GroundScan.site(workspace.World[SITE], SITE)
@@ -69,7 +75,7 @@ local function bare(away)
 	for radius = 0, 300, 20 do
 		for degrees = 0, 330, 30 do
 			local x, z = math.cos(math.rad(degrees)) * radius, math.sin(math.rad(degrees)) * radius
-			local at = floor(x, z, -60, 150)
+			local at = floor(x + OX, z, -60, 150)
 			if at then
 				local _, distance = GroundMap.nearest(list, at)
 				local free = distance > away
@@ -87,6 +93,12 @@ debug("reset")
 debug("set", "tutorial", 6)
 experienced()
 debug("gear", "pack", 5)
+if DUNES then
+	debug("gear", "rocket", 1)
+	debug("set", "site", SITE)
+	debug("place", Vector3.new(3006, 8, 62))
+	task.wait(4)
+end
 check("G0 grounds read", #list >= 20 and #mistakes == 0, { count = #list, mistakes = table.concat(mistakes, "; ") })
 check("G0 server knows the same", #debug("grounds") == #list, { server = #debug("grounds"), client = #list })
 
@@ -153,9 +165,15 @@ for _, group in ROUNDS do
 			check("G4 button shows the way", client("Controllers/GroundController", "getSeek") ~= nil and client("Controllers/SpotController", "getCurrent") == nil)
 			check("G4 button does nothing", dev:Invoke("lure") == "Idle")
 		end
-		fresh("meadow_flowers")
-		experienced()
-		check("G4 old spots stay", play("meadow_flowers").ok)
+		for _, spot in if DUNES then Sites.byId[SITE].spots else { "meadow_flowers" } do
+			fresh(spot)
+			experienced()
+			local zone
+			for _, one in debug("tagged", "CatchSpot", "SpotId") do if one.value == spot then zone = one end end
+			if DUNES then debug("set", "site", SITE) me:RequestStreamAroundAsync(zone.position, 5) debug("place", zone.position + Vector3.new(0, 4, 0)) task.wait(0.8) end
+			local result = play(spot)
+			check(`G4 old spots stay {spot}`, result.ok, { error = result.error, alien = result.caught and result.caught.a })
+		end
 	elseif group == "traces" then
 		local traces = client("Controllers/GroundController", "getTraces")
 		check("G5 number", #traces >= Grounds.trace.min and #traces <= Grounds.trace.max, { count = #traces })

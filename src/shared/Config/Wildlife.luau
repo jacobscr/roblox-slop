@@ -118,7 +118,7 @@ local function species(siteId: string, spotId: string?, listed: string?, night: 
 	local result: { string } = {}
 	local wanted = if listed then parse(listed) else nil
 	for _, alien in Aliens.list do
-		if alien.site ~= siteId or alien.weatherOnly or (alien.night and not night) then
+		if alien.site ~= siteId or alien.weatherOnly or alien.golden or (alien.night and not night) then
 			continue
 		end
 		if wanted then

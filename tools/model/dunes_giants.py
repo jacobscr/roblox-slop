@@ -198,6 +198,9 @@ ROSY = (rgb(136, 98, 90), rgb(174, 140, 128), rgb(204, 190, 180), rgb(224, 232, 
 TURQUOISE = (rgb(30, 130, 132), rgb(72, 196, 184))
 
 
+LIT = [ROSY[0], mix(ROSY[len(ROSY) // 2], rgb(120, 176, 170), 0.35), rgb(122, 196, 188), rgb(150, 226, 214)]  # a crystal that turns turquoise towards its tip
+
+
 def needle(b, foot, way, long, r, seed, tones=ROSY, broken=False, worn=0.05, taper=0.86, deep=1.0, cap=None, steep=38, under=False):
     """Six-sided quartz: uneven prism, three large and three small faces at the tip, a light worn edge. `cap`: only the tip, a little proud.
     `broken`: snapped across. `under`: its lower end is closed (a piece that lies free)."""
@@ -274,8 +277,8 @@ def quartz(name, seed, needles, stones, lit):
         crust(stone, stones)
         rock = stone.object()
     for i, (foot, lx, ly, long, r) in enumerate(needles):
-        needle(clear, foot, (lx, ly, 1), long, r, seed + i, broken=i == len(needles) - 1, worn=0.07)
-        if i in lit:
+        needle(clear, foot, (lx, ly, 1), long, r, seed + i, LIT if i in lit else ROSY, broken=i == len(needles) - 1, worn=0.07)
+        if i in lit:  # only outside at night; in the cave the colour of the body is enough, a neon tip is a flat bright patch
             needle(glow, foot, (lx, ly, 1), long, r, seed + i, TURQUOISE, worn=0, cap=lit[i])
     light = {**LIGHT, "shade_color": (0.5, 0.38, 0.44), "shade": 0.5}
     return {"rock": (g.dress(rock, 32, **{**light, "reach": 2}), "Rock"), "": (g.dress(solid(clear, "Quartz"), 14, **{**light, "reach": 3}), "SmoothPlastic"), "glow": (solid(glow, "Glow"), "Neon")}

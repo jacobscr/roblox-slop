@@ -120,6 +120,16 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Vorschaubild Crystal Hollow (02.01.2027), Zähler Bilder: 118 | 105819080391692 |
 | Vorschaubild Frost Lake (02.01.2027), Zähler Bilder: 119 | 109653247638757 |
 | Vorschaubild Bubble Meadow (02.01.2027), Zähler Bilder: 120 | 111754750783536 |
+| Sandoo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_sandoo.py`), Zähler Bilder: 121 | 78075623992020 |
+| Pebbo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_pebbo.py`), Zähler Bilder: 122 | 111206813605700 |
+| Breezlo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_breezlo.py`), Zähler Bilder: 123 | 75848553566480 |
+| Palmoo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_palmoo.py`), Zähler Bilder: 124 | 134387737727466 |
+| Fennip, gemalte Textur 1024 (02.01.2027, `tools/model/hero_fennip.py`), Zähler Bilder: 125 | 79925972571029 |
+| Boldozy, gemalte Textur 1024 (02.01.2027, `tools/model/hero_boldozy.py`), Zähler Bilder: 126 | 112564837327544 |
+| Kitelo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_kitelo.py`), Zähler Bilder: 127 | 83873335751303 |
+| Melodune, gemalte Textur 1024 (02.01.2027, `tools/model/hero_melodune.py`), Zähler Bilder: 128 | 72062264052907 |
+| Duskaboo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_duskaboo.py`), Zähler Bilder: 129 | 87201424267632 |
+| Mirajoo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_mirajoo.py`), Zähler Bilder: 130 | 90770512476185 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -257,7 +267,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1186** (1012 in Gebrauch, 174 ersetzt)
+**Zähler: 1201** (1025 in Gebrauch, 176 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -308,6 +318,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | boat_repair_metal | 89119580398199 |
 | boat_repair_wood | 72741650897427 |
 | boat_wood | 102636127714825 |
+| boldozy_skin | 118805544460304 |
 | bot_carrier_glow_head | 128176069527024 |
 | bot_carrier_metal | 92874297357683 |
 | bot_carrier_metal_head | 129671932169058 |
@@ -355,6 +366,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | bot_warden_paint | 129995641800210 |
 | boulder_medium | 85084587739347 |
 | boulder_small | 102281367882317 |
+| breezlo_skin | 108934079346741 |
 | bridge_long_metal | 111416099990100 |
 | bridge_long_pylon_fabric | 114789467428443 |
 | bridge_long_pylon_far | 86207470871748 |
@@ -528,10 +540,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | dn_pad_glow | 105102841461241 |
 | dn_pad_metal | 104419622351650 |
 | dn_pad_rock | 104622887090645 |
-| dn_quartz_a | 90638977286400 |
+| dn_quartz_a | 81687052913820 |
 | dn_quartz_a_glow | 107799253893961 |
 | dn_quartz_a_rock | 110948359163951 |
-| dn_quartz_b | 138292280904913 |
+| dn_quartz_b | 105860164029620 |
 | dn_quartz_b_glow | 134004521772232 |
 | dn_quartz_b_rock | 125437081217862 |
 | dn_rock_house_fabric | 74695876379462 |
@@ -572,6 +584,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | dune_well_metal | 72412850716179 |
 | dune_well_rock | 97453890255140 |
 | dune_well_wood | 122854001846068 |
+| duskaboo_glow_skin | 132504458441450 |
+| duskaboo_skin | 127145289953318 |
 | dust_filter_metal | 128165902425478 |
 | dust_filter_rock | 120854744637781 |
 | elder_tree_fabric | 87974934153709 |
@@ -599,6 +613,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | far_needles | 109755375736546 |
 | far_range_a | 113822909513803 |
 | far_range_b | 98776496577509 |
+| fennip_skin | 83521813020195 |
 | fern_leaves | 115648637083205 |
 | fern_thicket_a_leaves | 98317177584923 |
 | fern_thicket_b_leaves | 80898711073580 |
@@ -738,6 +753,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | kiosk_timber | 109052440107271 |
 | kite_winch_fabric | 98076834567857 |
 | kite_winch_metal | 136294061717920 |
+| kitelo_skin | 101750436268174 |
 | lake_platform_glow | 122745354652403 |
 | lake_platform_metal | 75153875878021 |
 | lake_platform_wood | 72823837883943 |
@@ -815,6 +831,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | mast_fabric | 75752904345362 |
 | mast_glow | 78154341543690 |
 | mast_metal | 140547834442567 |
+| melodune_glow_skin | 85243638600334 |
+| melodune_skin | 132662560016330 |
+| mirajoo_glow_skin | 115958347008135 |
+| mirajoo_skin | 131449831903049 |
 | moon_cake | 77522533084982 |
 | moon_cake_glow | 125998461307760 |
 | mycel_cluster_a_cap | 111326495322467 |
@@ -879,8 +899,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | paint_place_fabric | 101152003631040 |
 | paint_place_metal | 82274313627611 |
 | paint_place_wood | 85112151881275 |
+| palmoo_skin | 121655383111392 |
 | pearlo_glow_skin | 107537396152774 |
 | pearlo_skin | 117931600294554 |
+| pebbo_skin | 83392170186711 |
 | pinwheel_tower_fabric | 92782013297847 |
 | pinwheel_tower_far | 99643336700238 |
 | pinwheel_tower_glow | 101246329703697 |
@@ -989,6 +1011,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | sand_tower | 101836304108626 |
 | sand_wall | 102004591990870 |
 | sand_wall_low | 128470899586589 |
+| sandoo_skin | 109925014916933 |
 | scanner_0 | 134251652964159 |
 | scanner_0_glow | 125912041800120 |
 | scanner_1 | 116641495436421 |
@@ -1281,6 +1304,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | zip_step_metal | 139427879897533 |
 | zip_tank_metal | 72292037571551 |
 <!-- /modelle -->
+
+(ersetzt am 02.01.2027) dn_quartz_a 90638977286400, dn_quartz_b 138292280904913: grelle Spitzen, neue Fassung mit weichem Verlauf.
 
 Geprüft nach dem Hochladen: tree_highland_wood (erste Fassung, ID 120813100932242, am 01.01.2027 ersetzt, weil die Maserung neue Koordinaten brauchte) und hopper_skin
 (21 Knochen, 4.674 Dreiecke): Größe, Dreiecke, Eckfarben, Drehpunkt und Knochen gleich wie das Original.

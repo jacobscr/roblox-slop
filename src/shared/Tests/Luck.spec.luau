@@ -16,6 +16,7 @@ local function contexts(siteId: string, luck: number): { Types.CatchContext }
 		{ luck = luck, night = true, weather = nil },
 		{ luck = luck, night = false, weather = weather },
 		{ luck = luck, night = true, weather = weather },
+		{ luck = luck, night = false, golden = true, weather = nil },
 	}
 end
 
@@ -77,8 +78,8 @@ return function(t: any)
 	t.near(noMythic.tiers.common, 60 / 99.9, 1e-9, "mythic share redistributed")
 	t.eq(noMythic.aliens.glaskrag, 0, "unavailable alien is listed with 0")
 	t.eq(Luck.odds("lake_ridge", { luck = 0, night = true, weather = "bubble_rain" }).tiers.mythic, 0, "wrong weather does not count")
-	t.ok(Luck.odds("dunes_rocks", { luck = 0, night = true, weather = nil }).tiers.mythic > 0, "dunes mythic at night")
-	t.eq(Luck.odds("dunes_rocks", { luck = 0, night = false, weather = "bubble_rain" }).tiers.mythic, 0, "no dunes mythic by day")
+	t.ok(Luck.odds("dunes_ember", { luck = 0, night = true, weather = nil }).tiers.mythic > 0, "dunes mythic at night")
+	t.eq(Luck.odds("dunes_ember", { luck = 0, night = false, weather = "bubble_rain" }).tiers.mythic, 0, "no dunes mythic by day")
 
 	-- Every alien can be caught at each of its spots, and nowhere else.
 	for _, alien in Aliens.list do
