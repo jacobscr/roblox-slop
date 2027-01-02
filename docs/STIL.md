@@ -98,6 +98,10 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
 - Besonders prüfen: Höhlen, Schächte, hinter Wasserfällen, neben Luftliften, an Kanten von Wandmodellen. Von oben, von innen und mit der Kamera dicht an der Wand.
 - Prüfung: Wo eine Figur stehen kann, muss sie auch wieder herauskommen. Taschen ohne Ausgang und Spalten breiter als 1 Stud und tiefer als 3 sind Fehler.
 
+**Roboter und Bewohner stehen richtig (Jacob, 02.01.2027, 02:42: „er ist komisch am hang“)**
+- Wer an einem festen Platz arbeitet, steht auf ebenem Boden: höchstens 0,3 Studs Unterschied unter der ganzen Standfläche, 3 Studs Abstand zu jeder Kante. Davor 6 Studs freier Platz, damit man ihn gut erreicht und ansprechen kann.
+- Ketten, Räder und Füße berühren den Boden auf ganzer Länge. Wer über einen Hang fährt, neigt sich mit dem Boden, statt waagerecht in der Luft zu hängen.
+
 **Seilrutschen und andere Fahrten (Jacob, 02.01.2027, 02:37: „bei der seilbahn kann man am anfang runterfallen und das ende ist schlecht weil es endet im zaun“)**
 - **Start:** Plattform mindestens 8 × 8 mit Geländer an allen Seiten außer Zugang und Abfahrt. Wer sie betritt, kann an keiner Seite herunterfallen.
 - **Ende:** Die letzten 20 Studs bremst die Fahrt ab. Man steht danach mit beiden Füßen auf freiem Boden, 10 Studs Platz in Fahrtrichtung, kein Zaun, Puffer oder Pfosten im Weg, und der nächste Weg liegt vor einem.
