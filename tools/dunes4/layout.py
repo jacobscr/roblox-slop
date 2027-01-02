@@ -134,7 +134,7 @@ def lamps(*places) -> None:
 # ---------------------------------------------------------------------------------------------------- the quarters
 @group("village")
 def village() -> None:
-    KEEP.extend([(-18, 36, 12), (-4, 46, 5), (12, 45, 12), (-44, 8, 6), (10, -14, 9), (20, -9, 8), (64, 25, 6), (60, 14, 5), (76, 47, 6), (-16, 64, 14), (6, 62, 7), (30, -68, 30)])
+    KEEP.extend([(-18, 36, 12), (-4, 46, 5), (12, 45, 12), (-44, 8, 6), (10, -14, 9), (20, -9, 8), (64, 25, 6), (60, 14, 5), (76, 47, 6), (6, 62, 7), (30, -68, 30)])
     for part in ("low", "mid", "high"):
         put(f"wind_ring_{part}", 30, -68, y=12.6)
     for x, z, yaw in ((6, -56, 40), (54, -60, 200), (44, -46.5, 130)):
@@ -154,7 +154,7 @@ def village() -> None:
     put("sand_tower", 106, 54, 0, 1.0, sink=3, keep=6)
     # West wall of basalt, seen behind the village: one colonnade at the foot of the flows
     spots = []
-    for z in (-10, 11, 32, 53):
+    for z in (-3, 15, 34, 54):
         x = next(float(v) for v in np.arange(-56, -100, -0.5) if read(BASALT, v, z) > 0.5 and ground(v, z) > ground(v + 9, z) + 4)
         spots.append((x, z))
     for i, (x, z) in enumerate(spots):
@@ -177,15 +177,16 @@ def village() -> None:
     spread(["dry_grass_b", "spear_grass"], 9, (-20, -32, 6, -4), 5, lambda x, z: sand(x, z) and soft(x, z) < 0.1)
     # People: everything in the lee of the basalt, doors to the east
     put("clay_house", -18, 36, 0, 1.0, foot=6)
-    put("clay_house", -46, 62, -70, 0.94, foot=6, keep=12)
+    put("clay_house", -40, 62, -70, 0.94, foot=6, keep=11)
     put("dune_well", -4, 46, 150, 1.0, foot=3)
     put("sail_roof", 12, 45, 6, 0.9, y=ground(12, 45))
     put("trader_place", 12, 44, 190, 1.0, foot=2)
     put("dust_filter", -44, 8, 0, 1.15, foot=2)
-    put("dn_pad", -16, 88, 0, 1.0, foot=6, keep=26)
-    put("dn_kite_post", -56, 38, -90, 1.0, foot=4, keep=9)
+    put("dn_pad", -12, 94, 0, 1.0, y=-1, keep=27)
+    put("dn_kite_post", -61, 42, 20, 1.0, foot=6, keep=10)
+    KEEP.append((-55, 58, 7))  # its stair
     put("dn_lantern", -5.5, 30, 0, 1.0, foot=1, keep=2)
-    lamps((-26, 68), (26, 52), (-33, -4), (-40, 80))
+    lamps((-20, 72), (26, 52), (-33, -4), (-42, 82))
 
 
 def rim(z, side, rise=0.45) -> tuple:
@@ -204,9 +205,9 @@ def rim(z, side, rise=0.45) -> tuple:
 @group("canyon")
 def canyon() -> None:
     put("dn_bridge", 117.5, -62, 90, 1.0, y=26, keep=12)
-    put("dn_cave_mouth_a", 129.5, -101, -90, 1.0, y=-3.6, keep=12)
+    put("dn_cave_mouth_a", 126.5, -101, -90, 1.0, y=-3.6, keep=12)
     put("dn_rose_spires", 126, -188, 0, 1.0, foot=10, sink=1, keep=22)
-    put("dn_rock_house", 96, -172, 180, 1.0, y=ground(96, -160) + 0.2, keep=12)
+    put("dn_rock_house", 97, -169, 180, 1.0, y=31, keep=14)
     # Geode: crystals out of its walls
     for a, h, name, s in ((20, 0, "dn_quartz_a", 1.0), (75, 0, "dn_quartz_a", 0.8), (130, 0, "dn_quartz_b", 1.2), (165, 0, "dn_quartz_a", 1.15), (215, 0, "dn_quartz_b", 1.0), (290, 0, "dn_quartz_a", 0.9), (325, 0, "dn_quartz_b", 1.3)):
         t = np.radians(a)
@@ -215,11 +216,22 @@ def canyon() -> None:
     for z, side, name, scale in ((-34, -1, "sand_wall", 0.9), (-18, 1, "sand_wall", 1.0), (-82, 1, "sand_wall", 1.0), (-4, -1, "sand_wall_low", 1.1), (12, 1, "sand_niche", 1.0), (66, 1, "sand_wall_low", 1.1),
                                  (70, -1, "sand_wall_low", 1.0), (-122, 1, "sand_wall", 0.9), (-132, -1, "sand_niche", 1.0), (88, 1, "sand_wall_low", 1.0)):
         x, yaw = rim(z, side)
-        put(name, x + side * (5 if side < 0 else 2), z, yaw + RNG.uniform(-5, 5), scale, y=low(x - side * 3, z, 2) - 0.3, keep=8)
-    put("dn_longneck", 126, 104, 0, 1.0, foot=6, sink=1, keep=18)
-    put("dn_gauge", *at_canyon(-34, 6.5), 90, 1.0, foot=1, keep=3)
-    put("dn_grinder", *at_canyon(56, -14), -90, 0.9, foot=3, keep=6)
-    put("dn_dig", 150, 104, 30, 1.0, foot=6, keep=13)
+        x += side * (5 if side < 0 else 2)
+        while min(read(R["way"], x, z + e) for e in (-5, 0, 5)) < 6.5:  # the pieces are 8 to 10 deep: never into the walk
+            x += side
+        put(name, x, z, yaw + RNG.uniform(-5, 5), scale, y=min(low(x - side * 3, z, 2), low(x - side * 8, z, 1) + 3) - 0.3, keep=8)
+    # The Amber Falls: brows of rock over the crack where the spring comes out, green beside it (water: water.luau)
+    put("sand_wall_low", 117, -170.5, 182, 0.95, y=35.5, keep=6)
+    put("sand_wall_low", 108.5, -166, 172, 0.8, y=25, keep=5)
+    put("basalt_broken", 125, -158, 210, 0.7, foot=2, sink=0.5, keep=4)
+    put("dn_hanging", 111.5, -165.8, 180, 1.0, y=34)
+    put("dn_hanging", 123, -165, 188, 0.9, y=33)
+    put("dn_longneck", 120, 102, 0, 1.0, y=-25.2, keep=22)
+    x, z = at_canyon(-34, 5.5)
+    put("dn_gauge", x, z, 90, 1.0, y=read(WATER, x - 4, z) - 1, keep=3)
+    x, z = at_canyon(56, 5)
+    put("dn_grinder", x, z, -19, 1.0, y=read(WATER, x - 5, z) + 0.4, keep=6)
+    put("dn_dig", 152, 102, 90, 1.0, y=-25, keep=11)
     # Shade and water: the only green far from the oasis
     wet = lambda x, z: 0.3 < over(x, z) < 5 and read(R["beck"], x, z) < 16 and ground(x, z) < 2 and slope(x, z) < 0.8
     spread(["dn_canyon_fern"], 46, (88, -145, 160, 112), 4, wet, way=1)
@@ -235,7 +247,7 @@ def canyon() -> None:
         put("dn_ember_heads", x + RNG.uniform(-2, 2), z, RNG.uniform(0, 360), 1.0, y=R["rim"] - 15.3, inside=True)
     for x, z, yaw, name, scale in ((164, -28, 20, "basalt_columns", 1.0), (200, -10, 200, "basalt_columns", 0.9), (165, 22, 70, "basalt_broken", 1.1), (198, 28, 100, "basalt_slab", 1.0), (172, 44, 0, "basalt_scree", 1.0), (196, -34, 90, "basalt_broken", 1.0)):
         put(name, x, z, yaw, scale, foot=3, keep=6)
-    lamps((80, -70), (154, -58), (134, -88), (100, -146))
+    lamps((80, -70), (154, -58), (128, -76), (104, -142))
     # Scree heaps under the stone bridge and at the falls
     spread(["spear_grass"], 16, (72, -130, 208, 66), 7, lambda x, z: dry(x, z) and ground(x, z) > 9 and slope(x, z) < 0.6)
 
@@ -249,10 +261,14 @@ def at_canyon(z, off) -> tuple:
 def dune() -> None:
     put("dn_organ", -88, -164, 90, 1.0, foot=5, sink=2, keep=14)
     put("dn_cave_mouth_b", -45.5, -128.5, -90, 1.0, y=14.5, keep=12)
-    put("dn_board_shack", -150, -78, -60, 1.0, foot=6, keep=10)
-    put("dn_board", -143, -70, 20, 1.0, lie=True)
-    put("dn_wind_mast", -112, -148, 0, 1.0, foot=2, keep=5)
-    put("dn_kite_post", -116, -122, 150, 1.0, foot=4, keep=9)
+    put("dn_board_shack", -156, -79, 0, 1.0, y=51.3, keep=11)
+    put("dn_board", -147, -66, 20, 1.0, lie=True)
+    put("dn_wind_mast", -112, -153, 0, 1.0, y=85.5, keep=10)
+    put("dn_kite_post", -108, -106, -159.5, 1.0, y=80.4, keep=10)
+    KEEP.append((-113, -120, 8))  # its stair
+    for a in (20, 110, 200, 300):  # the rim of the chimney
+        t = np.radians(a)
+        put("basalt_broken" if a % 200 else "basalt_slab", -86 + 11.5 * np.cos(t), -140 + 11.5 * np.sin(t), a, 0.8, foot=3, sink=0.6, keep=5)
     put("sail_roof", 8, -112, 90, 0.9, foot=3, keep=13)  # rest at the Singing Bowl, roof against the storm
     lamps((-30, -122), (-66, -6), (-134, -66), (-4, -40))
     # Foot of the basalt outcrop
@@ -264,12 +280,12 @@ def dune() -> None:
 
 @group("flats")
 def flats() -> None:
-    put("dn_hull", 146, 162, 0, 1.0, y=-24.5, keep=36)
-    put("dn_salt_pier", 40, 134, 180, 1.0, y=relief.LAKE, keep=12)
-    put("dn_salt_pans", 2, 166, 20, 1.0, foot=6, keep=13)
-    put("dn_crane", 112, 160, -30, 1.0, foot=4, keep=9)
-    put("dn_sail_car", 30, 162, -90, 1.0, foot=3, keep=8)
-    lamps((10, 140), (108, 136), (70, 136))
+    put("dn_hull", 146, 162, 0, 1.0, y=-24.5, keep=36, lit=True)
+    put("dn_salt_pier", 40, 133.5, 0, 1.0, y=relief.LAKE - 0.4, keep=18)
+    put("dn_salt_pans", 8, 166, 0, 1.0, y=-24.7, keep=13)
+    put("dn_crane", 108, 174, -70, 1.0, y=-24.5, keep=9)
+    put("dn_sail_car", 32, 162, -60, 1.0, y=-24.8, keep=7)
+    lamps((0, 140), (106, 142), (70, 138), (126, 130))
     edge = lambda x, z: -3.5 < ground(x, z) - relief.LAKE < 1.6 and read(R["flat"], x, z) < 0.5
     spread(["dn_salt_crust"], 40, (-50, 96, 200, 206), 11, edge, turn=180, scale=(0.7, 1.15), way=5)
     spread(["dn_salt_ridge"], 16, (-50, 96, 200, 206), 22, edge, turn=180, scale=(0.7, 1.1), way=6)
@@ -332,7 +348,7 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 	end
 	at *= CFrame.Angles(0, math.rad(row.yaw), 0)
 	local pieces = {}
-	for _, piece in { "", "_rock", "_wood", "_leaves", "_metal", "_fabric", "_glow", "_low", "_mid", "_high", "_sail", "_rotor" } do
+	for _, piece in { "", "_rock", "_wood", "_leaves", "_metal", "_fabric", "_glow", "_low", "_mid", "_high", "_sail", "_rotor", "_low_metal", "_high_metal" } do
 		if Models.has(row.n .. piece) then table.insert(pieces, piece) end
 	end
 	if #pieces == 0 then missing[row.n] = true continue end
@@ -358,8 +374,22 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 		elseif piece == "_glow" and row.inside then -- a cave knows no day
 			part.Material, part.Color = M.Neon, Color3.fromRGB(86, 201, 189)
 			local lamp = Instance.new("PointLight")
-			lamp.Name, lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = "Light", Color3.fromRGB(140, 226, 214), 18, 1.3, false
+			lamp.Name, lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = "Light", Color3.fromRGB(150, 226, 214), 15, 0.32, false
 			lamp.Parent = part
+		elseif piece == "_glow" and row.lit then -- lamps that burn day and night, and the light in the room
+			part.Material, part.Color = M.Neon, Color3.fromRGB(255, 174, 94)
+			for _, name in { "lamp_room", "boiler" } do
+				local spot = about.anchors[name]
+				if spot then
+					local carrier = Instance.new("Attachment")
+					carrier.Name = name
+					carrier.Parent = part
+					carrier.WorldPosition = at * (Vector3.new(spot.at[1], spot.at[2], spot.at[3]) * row.s)
+					local lamp = Instance.new("PointLight")
+					lamp.Name, lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = "Light", Color3.fromRGB(255, 188, 110), 26, 1.4, false
+					lamp.Parent = carrier
+				end
+			end
 		elseif piece == "_glow" then -- glass by day, light by night (AmbientController)
 			part.Material = M.SmoothPlastic
 			part:SetAttribute("NightColor", if string.find(row.n, "quartz") then Color3.fromRGB(86, 201, 189) else Color3.fromRGB(255, 174, 94))

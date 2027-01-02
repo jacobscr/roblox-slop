@@ -166,6 +166,7 @@ end
 local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
 
 local DUNES_WATER: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.55, transparency = 0.92, waveSize = 0.16, waveSpeed = 9 }
+local DUNES_WATER_NIGHT: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.35, transparency = 0.25, waveSize = 0.16, waveSpeed = 9 }
 
 local lighting: { [string]: Types.SiteLighting } = {
 	-- Version B of docs/STIL.md; the day is the same light as Look.light.day in world/Look.luau. haze and glare stay 0,
@@ -261,7 +262,7 @@ local lighting: { [string]: Types.SiteLighting } = {
 			colorCorrection = { brightness = 0, contrast = 0.14, saturation = 0.06, tint = rgb(226, 234, 255) },
 			colorShiftTop = rgb(10, 34, 84),
 			stars = 4000, aurora = 0, sun = 14, moon = 9,
-			water = DUNES_WATER,
+			water = DUNES_WATER_NIGHT,
 		},
 	},
 	-- "Crystal cave"; Glimmer never gets real daylight, its day is only a brighter violet

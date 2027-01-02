@@ -14,7 +14,7 @@ from server_plan import CLEAN, HELPERS, PROFILE  # noqa: E402
 from shots import EVENT_LIB  # noqa: E402
 from sync import Studio, push  # noqa: E402
 
-PHASE = {"day": 300, "gold": 545, "night": 720}
+PHASE = {"day": 170, "gold": 545, "night": 720}
 
 
 def main() -> None:

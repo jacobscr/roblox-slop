@@ -82,13 +82,13 @@ WAYS = {  # name: width, points x, z, y. The height of a way is exactly the heig
     "ring": (10, [(-34, 26, 1), (-30, 2, 3), (-14, -18, 8), (4, -33, 13), (28, -37, 14), (52, -36, 14), (66, -14, 12), (72, 12, 9), (70, 36, 5), (64, 54, 2), (36, 62, 1)]),
     "dune": (8, [(-30, 2, 3), (-62, -12, 9), (-96, -30, 22), (-128, -56, 40), (-146, -92, 58), (-132, -126, 74), (-104, -136, 88)]),
     "west": (10, [(-30, 74, 0), (-62, 82, 1), (-92, 92, 5), (-122, 84, 11), (-146, 70, 15)]),
-    "south": (10, [(-30, 74, 0), (-22, 102, -6), (-6, 128, -17), (14, 148, -23)]),
-    "salt": (7, [(14, 148, -23), (40, 153, -25), (70, 142, -25), (98, 139, -25), (116, 146, -24.5)]),  # a causeway of salt to the Fallen Hull
+    "south": (10, [(-30, 74, 0), (-48, 100, -6), (-36, 128, -15), (-10, 142, -21), (14, 148, -23)]),
+    "salt": (7, [(14, 148, -23), (40, 153, -25), (70, 142, -25), (98, 139, -25), (110, 148, -24.5), (113, 162, -24.5)]),  # a causeway of salt to the Fallen Hull
     "thorn": (8, [(-146, 70, 15), (-166, 82, 14), (-176, 100, 12)]),
     "bowl": (8, [(4, -33, 13), (0, -62, 12), (-6, -92, 9), (-20, -118, 10), (-40, -128, 15)]),
     "ember": (8, [(151, -62, 26), (164, -56, 27), (176, -46, 27), (181, -36, 27)]),
     "bridge": (8, [(80, -66, 23), (88, -62, 26)]),
-    "span": (9, [(72, 12, 9), (90, 20, 13), (106, 28, 16), (158, 46, 16), (168, 64, 11), (171, 94, -4), (162, 122, -20), (150, 138, -24.5)]),  # over the Ochre Span, a natural bridge, and down to the hull
+    "span": (9, [(72, 12, 9), (90, 20, 13), (106, 28, 16), (158, 46, 15.5), (168, 64, 7.5), (171, 94, -7), (164, 112, -16), (142, 121, -23.5), (120, 136, -24.5)]),  # over the Ochre Span, a natural bridge, and down to the hull
     "mesa": (8, [(66, -14, 12), (78, -40, 17), (82, -76, 25), (88, -112, 32), (96, -150, 35)]),
 }
 WAYS = {name: (width, curve(points)) for name, (width, points) in WAYS.items()}
@@ -221,7 +221,9 @@ def build() -> dict:
     h = np.maximum(h, np.where(d < 45, hill, -99))
     h = np.where(rock == 0, h * (1 - hollow) + (7 + 0.02 * (X - 54)) * hollow, h)
     # 8. Village, landing field, stand of the Wind Ring
-    for x, z, rx, rz, edge, top in ((-34, 48, 34, 24, 16, 0), (-20, 92, 18, 16, 14, -3), (30, -68, 27, 21, 14, 14), (138, 158, 34, 24, 10, -24.5), (-176, 104, 14, 14, 10, 12), (-150, 48, 14, 12, 10, 15), (122, -186, 24, 14, 8, 50)):
+    for x, z, rx, rz, edge, top in ((-34, 48, 34, 24, 16, 0), (-12, 94, 26, 25, 18, -1), (30, -68, 27, 21, 14, 14), (148, 162, 36, 30, 10, -24.5), (-176, 104, 14, 14, 10, 12), (-150, 48, 14, 12, 10, 15), (122, -186, 24, 14, 8, 50),
+                                  (127, 102, 29, 13, 8, -25), (8, 166, 15, 12, 8, -24.7), (32, 162, 9, 8, 8, -24.8), (40, 134, 7, 20, 6, -29), (108, 174, 9, 9, 8, -24.5), (97, -161, 13, 7, 4, 31),
+                                  (-155, -79, 9, 8, 8, 51.3), (-112, -152, 9, 9, 8, 85.5), (-109, -110, 10, 16, 8, 80.5)):  # what people have built stands level
         out = (np.hypot((X - x) / rx, (Z - z) / rz) - 1) * min(rx, rz)
         h = h + (top - h) * (1 - smooth(0, edge, out))
     # 9. Loose sand finds its own slope, then the ways are laid on it
@@ -243,6 +245,10 @@ def build() -> dict:
     beck, bed2, level2 = brook([(x, z, y - 2.5) for x, z, y in CANYON], 1.0, 9)
     narrow = (beck < 5.5) & (flat > 0.1) & (Z > -150)
     h = np.where(narrow, np.minimum(h, bed2 + 0.8 + 2.6 * smooth(1.5, 5.5, beck)), h)
+    # the basin of the Amber Falls at the head of the canyon; it runs over into the stream
+    basin = np.hypot((X - 115) / 11, (Z + 156.5) / 7) - 1 + 0.12 * noise(6, 91)
+    h = np.where((basin < 0.5) & (h < 3.2), np.maximum(h, 2.2), h)
+    h = np.where((basin < 0) & (h < 12), np.minimum(h, 1.9 - 4.5 * smooth(0, -0.5, basin)), h)
     # 10. The Ember Cleft
     d, _, run, _ = line(CLEFT)
     half = 8 + 2 * np.sin(run / 7)
@@ -283,6 +289,7 @@ def build() -> dict:
     water = np.where(pool < 0.6, OASIS, water)
     water = np.where(cut & (stream < 11), level, water)
     water = np.where(narrow & (h < level2), level2, water)
+    water = np.where((basin < 0.12) & (h < 1.6), 1.3, water)
     soft = (rock == 0) & (slope < 0.42) & (way > 3) & (edge < -14) & (h > water + 1.5) & ((wide - h > 0.45) | (shade > 3.4))
     soft |= (np.hypot((X - 50) / 16, (Z + 7) / 23) + 0.25 * noise(9, 75) < 1) & (way > 1.5)
     for _ in range(3):  # no crumbs, no holes: a fishing ground is one big patch
@@ -311,7 +318,7 @@ def picture(r: dict, path: Path, zoom=6) -> None:
     paint[r["edge"] > 0] = (235, 238, 242)
     image = Image.fromarray(np.clip(paint, 0, 255).astype(np.uint8).transpose(1, 0, 2)).resize((N * zoom, N * zoom), Image.BICUBIC)
     draw, at = ImageDraw.Draw(image), lambda x, z: ((x + HALF) / VOXEL * zoom, (z + HALF) / VOXEL * zoom)
-    for x, z, name in ((-34, 48, "Village"), (14, 16, "Oasis"), (30, -68, "Wind Ring"), (-92, -130, "Great Dune"), (-4, -130, "Singing Bowl"), (128, -172, "Rose Spires"), (135, 150, "Fallen Hull"), (-155, 60, "Old Sentinel"), (180, 5, "Ember Cleft"), (-50, -129, "Hum Hall"), (100, -105, "Geode"), (-176, 104, "Thorn Ring"), (-20, 92, "Pad"), (88, 12, "Hoodoos")):
+    for x, z, name in ((-34, 48, "Village"), (14, 16, "Oasis"), (30, -68, "Wind Ring"), (-92, -130, "Great Dune"), (-4, -130, "Singing Bowl"), (128, -172, "Rose Spires"), (135, 150, "Fallen Hull"), (-155, 60, "Old Sentinel"), (180, 5, "Ember Cleft"), (-50, -129, "Hum Hall"), (100, -105, "Geode"), (-176, 104, "Thorn Ring"), (-12, 94, "Pad"), (88, 12, "Hoodoos")):
         px, pz = at(x, z)
         y = h[int((x + HALF) // VOXEL), int((z + HALF) // VOXEL)]
         draw.text((px - 20, pz), f"{name} {y:.0f}", fill=(20, 10, 30))
