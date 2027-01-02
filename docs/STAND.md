@@ -19,7 +19,7 @@ Zuletzt aktualisiert: 02.01.2027, 16:40, vom PC. Höchstens 60 Zeilen halten. Ä
 - **Eigene Threads:** Langzeitmotivation (`docs/WEITERSPIELEN.md`).
 
 ## Danach
-Crystal Hollow, Frost Lake, Tiere im All. Vorlagen für alle 62 Arten: `docs/konzept-art/`.
+**Crystal Hollow** als Nächstes, Plan `docs/welt/glimmer_hollow_fassung4.md`. Dann Frost Lake, Tiere im All. Vorlagen für alle 62 Arten: `docs/konzept-art/`.
 
 ## Offen auf Bubble Meadow (nur notiert)
 - Landefeld wirkt von fern flach, Katapult kommt oft vor, Schmetterlinge und Blasen sehr schlicht, große Blätter von nah kantig, Felswände groß und leer.

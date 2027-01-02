@@ -1,4 +1,5 @@
 # Crystal Hollow, Fassung 3 (`glimmer_hollow`)
+**Ersetzt durch `glimmer_hollow_fassung4.md` (02.01.2027). Nur noch Ideensammlung.**
 
 Bauplan vom 31.12.2026 für einen Ort von rund 600 × 600 Studs, von Anfang an nach `KONZEPT.md`, Abschnitt 12 („Gelände Fassung 3“ und „Lebendigkeits-Regel“). Weltursprung (0, 0, 3000), Raketenstufe 2.
 **Noch nichts davon ist gebaut.** Höhen, Steigungen, Wege, Sicht und Laufzeiten rechnet `tools/hollow3_check.py` aus `world/Hollow3Plan.luau`. In Roblox hat das noch niemand gesehen. Dreiecke sind Schätzungen, Belohnungen Startwerte.
