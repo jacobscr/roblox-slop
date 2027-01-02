@@ -60,3 +60,4 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - Noch offen für Bubble Meadow: Fundstücke aus der Bildprüfung (Schiff im Landefeld bei Stufe 0, breite Raketen nahe an Bäumen, Schulterkamera mit Rucksack, Hinweis am Rand des Fanggrunds), schwache Technikteile,
   Tests (zwei Spieler, Bahn, Leistung, Handy, Gamepad), Kritikerrunde, letzter Spieltest, speichern, melden.
 - Der Test zum Fangen im All ist nicht mehr dabei. Jacob kennt Version 362 mit Bildern.
+- 01:29, Jacob wörtlich: „jetzt fertig machen und nur noch deine ausstehenden aufgaben beenden. sieht schon echt super aus“. Nichts Neues mehr, nur echte Fehler beheben, Ideen nur notieren.
