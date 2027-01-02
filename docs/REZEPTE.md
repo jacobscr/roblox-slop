@@ -78,6 +78,8 @@ Zeichnet Studio kein 3D mehr: Place schließen und öffnen. Nie große Ordner l�
 ## 6a. Alles, was man benutzt
 Mit einer echten Figur vom Zugang bis zum Ende fahren, gehend, rennend und springend, nicht nur die Startfläche auslösen. Dabei aus der Spielerkamera ansehen: Sieht man, wo es losgeht? Steht man am Ende frei?
 
+**Menüs und Anzeigen:** nur aus `UI/Kit`, erst ohne Studio ansehen (`tools/ui/preview.luau`, `tools/ui/shot.js`, Sekunden statt Spieltest), dann einmal in Studio. Einzelheiten: `docs/client-api.md`, Abschnitt 10.
+
 ## 7. Grenzen, die gehalten haben
 600.000 Dreiecke je Blick auf Stufe 3, 60 Bilder je Sekunde am PC, 7 bis 14 echte Lampen gleichzeitig, Fernfassung für alles über 25 Studs, kleine Dinge in der Ferne aus.
 Wegbreite, Abstände und Regeln zum Setzen: `docs/STIL.md`, Abschnitt Platzierung.

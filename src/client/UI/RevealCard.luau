@@ -23,6 +23,7 @@ local CatchView = require(script.Parent.CatchView)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
 local Portrait = require(script.Parent.Portrait)
+local SignView = require(script.Parent.SignView)
 local Thumb = require(script.Parent.Thumb)
 
 local C = Kit.C
@@ -240,6 +241,13 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	local stampMotion = Kit.motionScale(stamp)
 	Kit.setOutlined(Kit.text(stamp, { name = "Word", text = Strings.get("common.new"), size = 20, box = UDim2.fromScale(1, 1) }), false)
 
+	-- A new species teaches its light sign.
+	local sign = SignView.new(picture, 52)
+	sign.root.AnchorPoint = Vector2.new(1, 1)
+	sign.root.Position = UDim2.new(1, -8, 1, -8)
+	sign.root.ZIndex = 5
+	local signMotion = Kit.motionScale(sign.root)
+
 	local column = Kit.box(plate, {
 		name = "Info",
 		size = UDim2.new(1, -(PICTURE + 52), 1, -28),
@@ -322,6 +330,9 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		name.Text = alien.name
 		details.Visible = true
 		stamp.Visible = info.isNew
+		sign.root.Visible = info.isNew
+		sign.show(alien.id, true)
+		Kit.bump(signMotion, 1.8)
 		portrait.setDark(false, 0.12)
 		Kit.bump(subjectMotion, 1.3)
 		Kit.bump(motion, 1.06)
@@ -367,6 +378,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		skipWord.Text = Strings.get(if key then "reveal.keepKey" else "reveal.keep")
 		details.Visible = false
 		stamp.Visible = false
+		sign.root.Visible = false
 
 		portrait.setDark(true, 0)
 		task.spawn(portrait.show, info.caught, nil)

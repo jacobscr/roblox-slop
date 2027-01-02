@@ -154,7 +154,7 @@ local DefaultProfile = {
 	version = 1, stardust = 12480, gear = { beamer = 2, scanner = 1, pack = 1, suit = 1, rocket = 1 }, treats = { speedy_snack = 3, star_candy = 1, moon_cake = 0 }, backpack = backpack, companion = backpack[2].u,
 	index = index, claimed = {}, stats = { catches = 143, flees = 20, playtime = 4000, sold = 80 }, tutorial = 99, site = Sites.startSite,
 	settings = { music = true, sounds = true }, fleeStreak = 0, gift = { nextAt = 4200, day = 0, count = 2 }, quests = { day = 99999, list = quests },
-	stamps = {}, residents = {}, capsules = { day = 0, sites = {} }, landed = { [Sites.startSite] = true }, space = { photos = {}, holes = {}, races = {} },
+	stamps = {}, stones = {}, residents = {}, capsules = { day = 0, sites = {} }, landed = { [Sites.startSite] = true }, space = { photos = {}, holes = {}, races = {} },
 }
 local planets, nextWeather = {}, {}
 for _, site in Sites.list do planets[site.planet] = { id = "bubble_rain", left = 70 } nextWeather[site.planet] = 300 end

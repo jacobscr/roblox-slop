@@ -162,13 +162,16 @@ Nach den eingestellten Mengen leben höchstens rund 45 Partikel gleichzeitig (ge
 `shy`, `shyWait`, `line`, `lineSpecial`, `lineFull`, `new`, `legendary`, `mythic`, `sell`, `upgrade`, `odds`, `treats`, `toasts`, `catchToasts`,
 `announce`, `travel`, `travelGlimmer`, `book`, `pack`, `map`, `tasks`, `settings`, `party`, `off`. Damit arbeitet `tools/shots.py`.
 
-## 10. Symbole und Menüfenster (Etappe 3a)
+## 10. Symbole und Menüfenster („Klare Sicht“)
 
-- **Symbole** stehen in `UI/Kit` (`GLYPHS`), die gemalten Bilder in `Config/PaintIds.icons`. `Kit.glyph` zeigt das Bild, wo ein Symbol allein steht.
-  `Kit.text` und `Kit.button` tauschen das erste Symbol einer **einzeiligen** Zeile gegen sein Bild (`Kit.price(300)` → Stern und 300). In Texten, die
-  umbrechen, keine Symbole benutzen. `Kit.picture` ist für große Bilder, weil Textgrößen bei 100 enden.
-- **Neues Symbol:** Funktion in `tools/paint/icons.py`, Name in `GLYPHS`, dann `python tools/upload_paints.py icons ORDNER` (dauerhaft, nur mit Jacobs Ja).
-- **Fenster:** `Book`, `Backpack`, `StarMap`, `Tasks`, `SettingsMenu`, jeweils `open()` und `toggle()`; `HudMenu` zeichnet die vier Knöpfe und die Geschenk-Uhr.
-- **`Celebrate.show({ glyph, title, text?, items? })`:** kurze Feier ohne Eingabe, `items` sind bis zu zwei Belohnungen mit Symbol.
-- **`VirtualGrid`** hält für lange Listen nur die sichtbaren Karten.
-- Prüfen: `python tools/shots.py ORDNER iphone_14 menu`, `python tools/menu_input.py`.
+- **Aussehen** steht allein in `UI/Kit` (Farben, Schrift, Symbole, Knöpfe) und `UI/Parts` (Listen, Ränder, Strahlen). Kein LihFolk-UI mehr. Regeln: `docs/STIL.md`, Abschnitt Klare Sicht.
+- **Symbole:** weiße Linien, alle in einem Bild (`tools/ui/icons.js` → `lines.png` und `Config/LineIcons`), Id in `PaintIds.lines.ui`, Farbe kommt vom Text. Bis zum Hochladen
+  springen die gemalten Bilder ein. `Kit.glyph` für ein Symbol allein, `Kit.text` und `Kit.button` tauschen das erste Symbol einer **einzeiligen** Zeile. `Kit.picture` für große.
+- **Neues Symbol:** Zeichnung am ENDE der Liste in `tools/ui/icons.js`, Name in `GLYPHS`, dann `python tools/upload_paints.py lines tools/ui/lines.png` (ersetzt die Id).
+- **Knöpfe:** `Kit.button` mit Rolle `go, premium, neutral, danger, tab, here, done, locked`. Immer nur eine helle Fläche je Seite. Zeilen: `Kit.card`, Linien: `Kit.hairline`.
+- **Fenster:** `Windows.create({ name, title, size })` → `header, corner, body, defaultSelection`. `Book`, `Backpack`, `StarMap`, `Tasks`, `SettingsMenu`, jeweils `open()` und `toggle()`.
+- **`Celebrate.show({ glyph, title, text?, items? })`:** kurze Feier ohne Eingabe. **`VirtualGrid`** hält für lange Listen nur die sichtbaren Karten.
+- **Schrift in der Welt:** `Util/WorldText` (Sprechblase, Zeichen über dem Kopf), Schilder nur über `world/Kit.sign`, Symbol dort mit Namen (`icon = "rocket"`).
+- **Ansehen ohne Studio:** `lune run tools/ui/preview.luau ORDNER pc|phone|pad hud book ...`, dann `node tools/ui/shot.js ORDNER`. Namen wie in `App.luau`. In den Ordner gehören
+  `fonts.css` (Josefin Sans, Source Sans 3, `--ic` mit `lines.png` als data-URI), `back.jpg` und je Art `<id>.png`; ohne sie läuft es mit Ersatz. Findet Fehler und schiefe Anordnung, ersetzt keinen Spieltest.
+- Prüfen in Studio: `python tools/shots.py ORDNER iphone_14 menu`, `python tools/menu_input.py`.

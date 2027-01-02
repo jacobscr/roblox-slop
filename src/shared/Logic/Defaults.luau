@@ -27,6 +27,7 @@ function Defaults.profile(): Types.Profile
 		gift = { nextAt = Economy.gift.interval, day = 0, count = 0 },
 		quests = { day = 0, list = {} },
 		stamps = {},
+		stones = {},
 		residents = {},
 		capsules = { day = 0, sites = {} },
 		landed = { [Sites.startSite] = true },

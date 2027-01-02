@@ -9,6 +9,7 @@ local Types = require(Shared.Types)
 
 local Kit = require(script.Parent.Kit)
 local Portrait = require(script.Parent.Portrait)
+local SignView = require(script.Parent.SignView)
 
 local C = Kit.C
 local BUTTON_HEIGHT = 52
@@ -26,6 +27,7 @@ export type Content = {
 	blurb: string?, -- computers only
 	tags: { { text: string, color: Color3, loud: boolean? } },
 	lines: { Line },
+	sign: boolean?, -- show the light sign: lit when known
 }
 export type Options = { wide: boolean, button: boolean }
 export type Pane = {
@@ -45,6 +47,11 @@ function AlienPane.new(parent: Instance, options: Options, onButton: () -> ()): 
 	question.AnchorPoint = Vector2.new(0.5, 0.5)
 	question.Position = UDim2.fromScale(0.5, 0.5)
 	question.TextColor3 = Kit.Color.textLow
+
+	local sign = SignView.new(stage, 40)
+	sign.root.AnchorPoint = Vector2.new(1, 1)
+	sign.root.Position = UDim2.new(1, -6, 1, -6)
+	sign.root.ZIndex = 5
 
 	local words = Kit.box(content, { name = "Words" })
 	C.list(words, Enum.FillDirection.Vertical, 10, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top)
@@ -137,6 +144,8 @@ function AlienPane.new(parent: Instance, options: Options, onButton: () -> ()): 
 				end
 			end
 			name.Text = info.name
+			sign.root.Visible = info.sign == true
+			sign.show(info.caught.a, info.known)
 			blurb.Text = info.blurb or ""
 			blurb.Visible = info.blurb ~= nil and not Kit.isSmall()
 			for _, item in tagFrames do

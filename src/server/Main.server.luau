@@ -29,6 +29,7 @@ local SERVICES = {
 	"SightingService", -- MeteorService asks it who is on a site
 	"MeteorService",
 	"HiddenSpotService",
+	"SignStoneService", -- rule for CatchService
 	"FlightService", -- after TravelService and CatchService, it hooks into both
 	"SpaceService", -- after FlightService, ShardService and HiddenSpotService
 	"HazardService", -- asks ConditionService, TravelService and FlightMode

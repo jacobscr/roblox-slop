@@ -8,9 +8,9 @@ Zuletzt aktualisiert: 02.01.2027, 02:58, vom Kopf. Höchstens 60 Zeilen halten. 
 ## Läuft
 - **Pink Dunes:** Plan `docs/welt/pompom_dunes_fassung4.md`, 420 × 420 Studs, vier Viertel, zuerst die Stilprobe um (45, 5). Im Place steht dort noch die alte Fassung.
 - **Reparaturrunde Bubble Meadow** am PC (Jacobs Funde 02:37 bis 02:48): Seilrutschen, Steg, Wasserrutsche, Loch am Fall, Roboter am Hang, Container, Höhleneingänge. Regeln: `docs/STIL.md`, Platzierung.
-- **Zusammengeführt, in Studio noch ungetestet** (Einbau am PC in dieser Reihenfolge, je eine eigene Version): Klang mit Musik (`docs/integration/klang.md`), Fangsystem 2 (`docs/FANGSYSTEM.md`), Sternkarte mit Gefahren und Schiffsregel (`docs/stil/vorschaubilder.md`, `docs/integration/gefahren.md`).
-- **Modelle fehlen noch:** Schutzanzug (drei Stufen), sichtbare Schiffsteile Heat Shield, Hull Plating, Engine Heater.
-- **Eigene Threads:** Langzeitmotivation, Menü-Look.
+- **Zusammengeführt, in Studio noch ungetestet** (Einbau am PC gebündelt in einer Version, neuester Stand des Kopfes): Klang mit Musik (`docs/integration/klang.md`), Fangsystem 2 (`docs/FANGSYSTEM.md`), Lichtzeichen (`docs/integration/lichtzeichen.md`), Sternkarte mit Gefahren und Schiffsregel (`docs/stil/vorschaubilder.md`, `docs/integration/gefahren.md`).
+- **Modelle fehlen noch:** Schutzanzug (drei Stufen), sichtbare Schiffsteile Heat Shield, Hull Plating, Engine Heater.  Zeichenstein.
+- **Eigene Threads:** Langzeitmotivation, Menü-Look „Klare Sicht“ samt Schildern in der Welt (bis dahin keine neuen Schilder gestalten).
 
 ## Danach
 Crystal Hollow, Frost Lake, Tiere im All. Vorlagen für alle 62 Arten: `docs/konzept-art/`.

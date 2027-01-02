@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
 local Conditions = require(Shared.Config.Conditions)
 local Economy = require(Shared.Config.Economy)
+local LightSigns = require(Shared.Config.LightSigns)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local SpaceZones = require(Shared.Config.SpaceZones)
@@ -268,16 +269,19 @@ local function factsOf(alien: Types.AlienDef, spotId: string, entry: Types.Index
 	end
 	table.insert(lines, now)
 	conditionLines(alien, lines)
-	table.insert(lines, {
-		caption = Strings.get("book.count"),
-		text = `{Format.commas(entry.n)}   {Strings.get("book.best", { size = Economy.sizes.byId[entry.best].name })}`,
-	})
 	if not small then
+		table.insert(lines, {
+			caption = Strings.get("book.count"),
+			text = `{Format.commas(entry.n)}   {Strings.get("book.best", { size = Economy.sizes.byId[entry.best].name })}`,
+		})
 		table.insert(lines, { caption = Strings.get("book.tip"), text = Strings.get(Tempers.of(alien.id).hintKey) })
 	end
-	local _, big, special = Index.stars(entry)
+	local notes = Index.notes(entry)
 	local weather = weatherOf(alien)
 	local function goal(key: string, done: boolean, values: { [string]: string | number }?)
+		if small and done then
+			return -- a phone only has room for what is still open
+		end
 		table.insert(lines, {
 			glyph = Kit.iconGlyph(if done then "check" else "away"),
 			text = Strings.get(key, values),
@@ -285,9 +289,12 @@ local function factsOf(alien: Types.AlienDef, spotId: string, entry: Types.Index
 			dim = not done,
 		})
 	end
+	local moment = Strings.get("moment." .. LightSigns.moments[alien.id], { weather = if weather then weather.name else "" })
 	goal("book.star.found", true)
-	goal("book.star.big", big)
-	goal("book.star.special", special, { variant = if weather then weather.variantName else "" })
+	goal("book.star.big", notes.big)
+	goal("book.star.special", notes.special, { variant = if weather then weather.variantName else "" })
+	goal("book.star.moment", notes.moment, { moment = moment })
+	goal("book.star.clean", notes.clean)
 	return lines
 end
 
@@ -319,6 +326,7 @@ local function drawPane()
 		blurb = if known then alien.blurb else nil,
 		tags = if Kit.isSmall() then {} else tags,
 		lines = factsOf(alien, chosen.spot, entry),
+		sign = true,
 	})
 end
 
@@ -604,7 +612,7 @@ end
 
 function Book.start()
 	State.changed:Connect(function(key: string)
-		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "odds" or key == "conditions" or key == "space") then
+		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "stones" or key == "odds" or key == "conditions" or key == "space") then
 			draw()
 		end
 	end)

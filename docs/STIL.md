@@ -50,6 +50,15 @@ Teile, Namen oder Figuren.
 - **Wo es gilt:** Raketen und Schiffe zuerst, dann Raumstation, Landeplattformen, Bahn, Roboter, Maschinen, Shop, Signalturm, Werkzeuge des Spielers (Beamer, Scanner, Rucksack).
 - **Wo es nicht gilt:** Natur, Gelände, Pflanzen, Tiere und die Holzbauten der Bewohner. Der Reiz entsteht aus dem Gegensatz von Technik und wildem Planeten.
 
+## Klare Sicht: Menüs, Anzeigen, Schilder (Jacob, 02.01.2027, 01:57)
+
+- **Keine Kästen.** Helle Schrift und feine Linien direkt über der Welt. Fenster legen einen dunklen Schleier über das ganze Bild, Anzeigen nur einen weichen Schatten am Rand.
+- **Schrift:** Josefin Sans für Namen und Titel, Source Sans für alles andere. Symbole sind weiße Linien, keine Emojis.
+- **Eine warme Farbe** für das, was man tun kann oder erreicht hat. Je Seite höchstens ein heller Hauptknopf.
+- **Nie zeigen, wie selten etwas ist**, weder als Wort noch als Punkte oder Farbe. Unbekannte Arten sind ein Fragezeichen, kein Schatten.
+- **Die Taste steht immer dabei:** heller Kreis mit der gefüllten linken Maustaste, am Controller sein Knopf, am Handy der runde Knopf selbst.
+- **Schilder:** gleiche Schrift und gleiche Linien-Symbole, in die Farbe des Schilds gesetzt, nichts leuchtet. Zeichen über Stellen sind ein Lichtpunkt und der Name ohne Platte.
+
 ## Ausschlussgründe (ein Treffer und das Bild fällt durch)
 1. Sieht aus wie Süßigkeitenland oder Babyspielzeug.
 2. Sichtbare Kugeln, Zylinder oder Klötze als Baum, Pilz, Fels, Wolke oder Haus.
