@@ -25,6 +25,7 @@ export type View = {
 	health: number, -- 0..1
 	strain: number?, -- of the ship, 0 = fine, 1 = gives in; nil = it is made for this place, or nobody flies
 	storm: Hazards.StormState?, -- of this site, also when it is calm
+	aboard: boolean, -- in the own ship no storm hurts, so nobody is warned of one
 }
 
 local ATTRIBUTES = Hazards.attributes
@@ -67,6 +68,7 @@ function HazardController.getView(): View
 		health = if humanoid and humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 1,
 		strain = if type(strain) == "number" then strain else nil,
 		storm = if State.isReady() and not State.isInSpace() then Hazards.stormAt(State.getSite(), serverNow()) else nil,
+		aboard = localPlayer:GetAttribute("FlightMode") ~= nil,
 	}
 end
 
@@ -145,6 +147,10 @@ end
 -- Loop -------------------------------------------------------------------------------
 
 local function announce(view: View)
+	if view.aboard then
+		lastPhase = "" -- who steps out while it is coming is told then
+		return
+	end
 	local storm = view.storm
 	local phase = if storm then `{storm.def.id}:{storm.phase}` else ""
 	if phase == lastPhase then

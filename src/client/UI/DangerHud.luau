@@ -90,6 +90,8 @@ local function lookOf(view: HazardController.View): Look?
 			left = 1 - view.strain,
 			edge = view.strain,
 		}
+	elseif view.aboard then
+		return nil
 	elseif danger == "lava" then
 		return { title = Strings.get("hazard.lava"), hint = Strings.get("hazard.lava.hint"), color = LAVA, edge = 1 }
 	elseif view.air < 1 then

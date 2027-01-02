@@ -2,11 +2,13 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
-import { fileURLToPath } from 'node:url'
+import os from 'node:os'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { prepare, draw } from './draw.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(HERE, '../../docs/konzept-art')
-export const FILES = ['beamer.mjs', 'scanner.mjs', 'pack.mjs', 'rocket.mjs', 'treats.mjs']
+export const FILES = ['beamer.mjs', 'scanner.mjs', 'pack.mjs', 'rocket.mjs', 'treats.mjs', 'suit.mjs', 'extras.mjs']
 const W = 2400, H = 1500, FONT = "font-family=\"Inter, 'Segoe UI', Arial, sans-serif\""
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const text = (x, y, s, size, o = {}) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w ?? 400}" fill="${o.c ?? '#23282f'}" text-anchor="${o.a ?? 'start'}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`
@@ -16,7 +18,7 @@ const DEFS = `<defs><filter id="halo" x="-60%" y="-60%" width="220%" height="220
 <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#b9c2c9" stroke-width="1"/></pattern></defs>`
 const field = (x, y, w, h, fill, body, grid) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" rx="14" fill="${fill}"/>${grid ? `<rect width="${w}" height="${h}" rx="14" fill="url(#grid)"/>` : ''}${body}</svg>`
 
-export const TITLE = { beamer: 'Beamer', scanner: 'Scanner', pack: 'Rucksack', rocket: 'Rakete', treat: 'Leckerli' }
+export const TITLE = { beamer: 'Beamer', scanner: 'Scanner', pack: 'Rucksack', rocket: 'Rakete', treat: 'Leckerli', suit: 'Schutzanzug', stone: 'Ort', shippart: 'Schiffsteil' }
 
 export function sheet(d) {
   const t0 = Date.now(), model = prepare(d.parts(), ['glow', 'flame'])
@@ -31,7 +33,7 @@ export function sheet(d) {
   const front = a.scale === s ? a : draw(model, { yaw: 0 }, RW, RH, pal, { scale: s }), flank = b.scale === s ? b : draw(model, side, RW, RH, pal, { scale: s })
   const stud = (sc, w, h) => `<g stroke="#23282f" stroke-width="3"><path d="M${w - 30 - sc * (d.bar ?? 1)} ${h - 26}h${sc * (d.bar ?? 1)}m0 -7v14m${-sc * (d.bar ?? 1)} 0v-14"/></g>` + text(w - 30 - (sc * (d.bar ?? 1)) / 2, h - 40, `${d.bar ?? 1} ${(d.bar ?? 1) === 1 ? 'Stud' : 'Studs'}`, 18, { a: 'middle', w: 600 })
   let four = ''
-  if (d.line === 'rocket') { // ships are long: four flat views instead of two tall ones
+  if (d.line === 'rocket' || d.line === 'shippart') { // ships are long: four flat views instead of two tall ones
     const vs = [['VORN', { yaw: 0 }], ['SEITE', side], ['HINTEN', { yaw: 180 }], ['OBEN', { yaw: -90, pitch: 89.9 }]], h = (RH - 16) / 2, rs = vs.map(([, v]) => draw(model, v, RW, h, pal, { pad: 26 })), sc = Math.min(...rs.map((r) => r.scale))
     four = vs.map(([name, v], i) => field(RX + (i % 2) * (RW + 24), HY + (i >> 1) * (h + 16), RW, h, '#eef1f3', draw(model, v, RW, h, pal, { scale: sc, ink: 0.8 }).svg + text(16, 32, name, 18, { w: 700, ls: 1 }) + (i === 0 ? stud(sc, RW, h) : ''), true)).join('')
   }
@@ -106,7 +108,18 @@ export function collection(lines) {
 }
 
 export async function shoot(jobs, scale = 1) { // [[svg, png, w, h], ...]
-  const { chromium } = createRequire(import.meta.url)("playwright")
+  let chromium = null
+  try { chromium = createRequire(import.meta.url)('playwright').chromium } catch { /* then the browser of the system draws */ }
+  if (chromium === null) {
+    const edge = [process.env.BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/chromium'].find((p) => p && fs.existsSync(p))
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sheet-'))
+    jobs.forEach(([svg, png, w, h], i) => {
+      const page = path.join(dir, `${i}.html`)
+      fs.writeFileSync(page, `<meta charset="utf-8"><style>body{margin:0;overflow:hidden}svg{display:block}</style>${svg}`)
+      execFileSync(edge, ['--headless', '--disable-gpu', '--hide-scrollbars', `--user-data-dir=${path.join(dir, 'profile')}`, `--force-device-scale-factor=${scale}`, `--window-size=${w},${h}`, `--screenshot=${path.resolve(png)}`, pathToFileURL(page).href], { stdio: 'ignore' })
+    })
+    return
+  }
   const br = await chromium.launch(), page = await br.newPage({ deviceScaleFactor: scale })
   for (const [svg, png, w, h] of jobs) { await page.setViewportSize({ width: w, height: h }); await page.setContent(`<style>body{margin:0}svg{display:block}</style>${svg}`); await page.screenshot({ path: png }) }
   await br.close()
@@ -115,17 +128,17 @@ export async function shoot(jobs, scale = 1) { // [[svg, png, w, h], ...]
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), files = args[0] === 'all' ? FILES : [args[0]], want = args.slice(1)
   if (args[0] === 'collection') {
-    const m = await Promise.all(FILES.map((f) => import(path.join(HERE, f)))), names = ['Beamer', 'Scanner', 'Rucksack', 'Rakete', 'Leckerli'], r = collection(m.map((x, i) => [names[i], x.default, x.row ?? {}]))
+    const m = await Promise.all(FILES.map((f) => import(pathToFileURL(path.join(HERE, f)).href))), names = ['Beamer', 'Scanner', 'Rucksack', 'Rakete', 'Leckerli'], r = collection(m.map((x, i) => [names[i], x.default, x.row ?? {}]))
     fs.writeFileSync(path.join(OUT, 'alle_werkzeuge.svg'), r.svg); await shoot([[r.svg, path.join(OUT, 'alle_werkzeuge.png'), r.w, r.h]]); process.exit(0)
   }
   const jobs = [], rows = []; fs.mkdirSync(OUT, { recursive: true })
-  for (const f of files) for (const d of (await import(path.join(HERE, f))).default) {
+  for (const f of files) for (const d of (await import(pathToFileURL(path.join(HERE, f)).href)).default) {
     if (want.length && !want.includes(d.id)) continue
     const { svg } = sheet(d); fs.writeFileSync(path.join(OUT, d.id + '.svg'), svg); jobs.push([svg, path.join(OUT, d.id + '.png'), W, H])
   }
-  for (const f of files) if (!want.length || want.includes('row')) { const mod = await import(path.join(HERE, f)), r = series(mod.default, mod.row), id = mod.default[0].line; fs.writeFileSync(path.join(OUT, `reihe_${id}.svg`), r.svg); rows.push([r.svg, path.join(OUT, `reihe_${id}.png`), r.w, r.h]) }
+  for (const f of files) if (!want.length || want.includes('row')) { const mod = await import(pathToFileURL(path.join(HERE, f)).href), r = series(mod.default, mod.row), id = mod.default[0].line; fs.writeFileSync(path.join(OUT, `reihe_${id}.svg`), r.svg); rows.push([r.svg, path.join(OUT, `reihe_${id}.png`), r.w, r.h]) }
   await shoot([...jobs, ...rows])
   // small overview for the eye check
   const one = jobs.map(([svg], i) => `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" width="1000" height="625">`).join('')
-  if (jobs.length) await shoot([[`<div style="display:flex;flex-wrap:wrap;width:2000px">${one}</div>`, '/tmp/contact.png', 2000, 625 * Math.ceil(jobs.length / 2)]])
+  if (jobs.length) await shoot([[`<div style="display:flex;flex-wrap:wrap;width:2000px">${one}</div>`, path.join(os.tmpdir(), 'contact.png'), 2000, 625 * Math.ceil(jobs.length / 2)]])
 }
