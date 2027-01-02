@@ -1,11 +1,10 @@
 --!strict
--- Small card of one alien for the book and the backpack: picture, rarity symbol, one line of text, marks.
+-- Small card of one alien for the book and the backpack: picture, one line of text, marks.
 -- The selected card is raised with a bright border. Everything else about the alien stands in AlienPane.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
-local Rarities = require(Shared.Config.Rarities)
 local Types = require(Shared.Types)
 
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
@@ -15,7 +14,6 @@ local Thumb = require(script.Parent.Thumb)
 local C = Kit.C
 local RADIUS = Kit.Radius.card
 local PICTURE = 72
-local MARK = 26
 local STARS = 3
 
 local AlienCard = {}
@@ -52,10 +50,6 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	local thumb = Thumb.new(button, PICTURE)
 	thumb.root.AnchorPoint = Vector2.new(0.5, 0)
 	thumb.root.Position = UDim2.new(0.5, 0, 0, 7)
-
-	local rarity = Kit.rarityMark(button, MARK)
-	rarity.root.Position = UDim2.fromOffset(5, 5)
-	rarity.root.ZIndex = 3
 
 	local corner = Kit.text(button, {
 		name = "Corner",
@@ -134,11 +128,9 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 			paint()
 		end,
 		show = function(look: Look)
-			local def = Rarities.byId[look.alien.rarity]
 			selected = look.selected
-			color = if look.known then def.color:Lerp(Kit.Color.ink, 0.25) else Kit.Color.line
+			color = if look.known then Kit.Color.ink else Kit.Color.line
 			thumb.show(look.alien, look.known, look.shiny, look.variant, true)
-			rarity.set(look.alien.rarity)
 			label.Text = look.text
 			label.TextColor3 = if look.known then Kit.Color.textHi else Kit.Color.textMid
 			corner.Text = look.corner or ""

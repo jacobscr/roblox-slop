@@ -13,7 +13,6 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local PaintIds = require(Shared.Config.PaintIds)
-local Rarities = require(Shared.Config.Rarities)
 local Format = require(Shared.Logic.Format)
 
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
@@ -240,15 +239,6 @@ end)
 
 -- Empty on purpose: the kiosk puts Pip's portrait there.
 Icons.Fallbacks.kiosk = { glyph = "", shape = "none", color = Color3.new(1, 1, 1) }
-
--- "dot" is missing on purpose: the character is tiny, so the chip draws a disc.
-local RARITY_GLYPHS: { [string]: string } = {
-	leaf = "🌿",
-	drop = "💧",
-	gem = "💎",
-	star = "⭐",
-	skull = "💀",
-}
 
 -- Scale --------------------------------------------------------------------
 
@@ -882,96 +872,6 @@ function Kit.scroller(parent: Instance, name: string): ScrollingFrame
 end
 
 -- Rarity -------------------------------------------------------------------
-
-export type RarityChip = { root: Frame, set: (rarityId: string) -> (), setBig: (big: boolean) -> () }
-
--- Colour, symbol and word together, always.
-function Kit.rarityChip(parent: Instance, order: number?, textSize: number?): RarityChip
-	local wordSize = textSize or Kit.TextSize.small
-	local root = Kit.box(parent, {
-		name = "Rarity",
-		size = UDim2.fromOffset(0, 26),
-		order = order,
-		color = Kit.Color.ink,
-		radius = Theme.Radius.pill,
-	})
-	root.AutomaticSize = Enum.AutomaticSize.X
-	local border = Components.outline(root, 1.5)
-	Components.pad(root, 0, 10, 0, 6)
-	Components.list(root, Enum.FillDirection.Horizontal, 4)
-	local symbol = Kit.glyph(root, "Symbol", "", 20, 1)
-	local dot = Kit.box(symbol, {
-		name = "Dot",
-		size = UDim2.fromScale(0.5, 0.5),
-		position = UDim2.fromScale(0.5, 0.5),
-		anchor = Vector2.new(0.5, 0.5),
-		color = Kit.Color.textHi,
-		radius = Kit.Radius.round,
-	})
-	local word = Kit.text(root, { name = "Word", size = wordSize, order = 2 })
-	return {
-		root = root,
-		set = function(rarityId: string)
-			local rarity = Rarities.byId[rarityId]
-			if rarity == nil then
-				return
-			end
-			root.BackgroundColor3 = rarity.colorDark:Lerp(Theme.Palette.ink, 0.55)
-			border.Color = rarity.color
-			local glyph = RARITY_GLYPHS[rarity.symbol]
-			symbol.Text = glyph or ""
-			dot.Visible = glyph == nil
-			dot.BackgroundColor3 = rarity.color
-			word.Text = rarity.name
-			word.TextColor3 = rarity.color:Lerp(Color3.new(1, 1, 1), 0.3)
-		end,
-		setBig = function(big: boolean)
-			local icon = if big then 30 else 20
-			root.Size = UDim2.fromOffset(0, if big then 38 else 26)
-			symbol.Size = UDim2.fromOffset(icon, icon)
-			symbol.TextSize = icon * 0.85
-			word.TextSize = if big then Kit.TextSize.title else wordSize
-		end,
-	}
-end
-
--- Only the symbol of a rarity on a disc in its colour, for small cards. The word stands beside the big picture.
-export type RarityMark = { root: Frame, set: (rarityId: string) -> () }
-
-function Kit.rarityMark(parent: Instance, size: number): RarityMark
-	local root = Kit.box(parent, {
-		name = "RarityMark",
-		size = UDim2.fromOffset(size, size),
-		color = Kit.Color.ink,
-		radius = Kit.Radius.round,
-	})
-	local border = Components.outline(root, 1.5)
-	local symbol = Kit.glyph(root, "Symbol", "", size * 0.78)
-	symbol.AnchorPoint = Vector2.new(0.5, 0.5)
-	symbol.Position = UDim2.fromScale(0.5, 0.5)
-	local dot = Kit.box(root, {
-		name = "Dot",
-		size = UDim2.fromScale(0.45, 0.45),
-		position = UDim2.fromScale(0.5, 0.5),
-		anchor = Vector2.new(0.5, 0.5),
-		color = Kit.Color.textHi,
-		radius = Kit.Radius.round,
-	})
-	return {
-		root = root,
-		set = function(rarityId: string)
-			local rarity = Rarities.byId[rarityId]
-			if rarity then
-				local glyph = RARITY_GLYPHS[rarity.symbol]
-				root.BackgroundColor3 = rarity.colorDark:Lerp(Theme.Palette.ink, 0.55)
-				border.Color = rarity.color
-				symbol.Text = glyph or ""
-				dot.Visible = glyph == nil
-				dot.BackgroundColor3 = rarity.color
-			end
-		end,
-	}
-end
 
 -- Bright ring around the selected thing for gamepads, for buttons that do not come from the kit.
 function Kit.focusRing(button: GuiButton, radius: UDim)

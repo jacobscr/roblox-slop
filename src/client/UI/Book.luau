@@ -1,7 +1,8 @@
 --!strict
 -- The alien book: one tab per landing site, the species of both catch spots as cards, the chosen one large beside
--- them, and the rewards for complete spots and sites. Chances come from State.getOdds, the table of the server's roll.
--- Unknown species show only their shape and rarity.
+-- them, and the rewards for complete spots and sites. Who is out right now comes from State.getOdds, the table of the
+-- server's roll. Nobody is told how rare an alien is (Jacob, 2027-01-02).
+-- Unknown species show only their shape.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -230,17 +231,15 @@ local function drawReward(reward: Reward, key: string, name: string, found: numb
 	end
 end
 
-local function chanceLine(alien: Types.AlienDef, spotId: string): AlienPane.Line
+local function outLine(alien: Types.AlienDef, spotId: string): AlienPane.Line
 	local odds = State.getOdds(spotId)
-	local chance = if odds then odds.aliens[alien.id] or 0 else 0
-	if chance > 0 then
-		return {
-			glyph = Kit.iconGlyph("chances"),
-			text = Strings.get("book.chance", { chance = Format.percent(chance), one = Format.oneIn(chance) }),
-			color = Kit.Color.textHi,
-		}
-	end
-	return { glyph = Kit.iconGlyph("chances"), text = Strings.get("odds.none"), dim = true }
+	local out = odds ~= nil and (odds.aliens[alien.id] or 0) > 0
+	return {
+		glyph = Kit.iconGlyph("map"),
+		text = Strings.get(if out then "odds.here" else "odds.none"),
+		color = if out then Kit.Color.textHi else nil,
+		dim = not out,
+	}
 end
 
 local function conditionLines(alien: Types.AlienDef, lines: { AlienPane.Line })
@@ -271,7 +270,7 @@ local function drawPane()
 	local lines: { AlienPane.Line } = {}
 	local tags: { { text: string, color: Color3, loud: boolean? } } = {}
 	local weather = weatherOf(alien)
-	table.insert(lines, chanceLine(alien, chosen.spot))
+	table.insert(lines, outLine(alien, chosen.spot))
 	conditionLines(alien, lines)
 	if entry then
 		local _, big, special = Index.stars(entry)
@@ -303,16 +302,12 @@ local function drawPane()
 		end
 	else
 		table.insert(lines, { glyph = Kit.iconGlyph("map"), text = Strings.get("book.hint.spot", { spot = Sites.spots.byId[chosen.spot].name }) })
-		if alien.rarity == "mythic" then
-			table.insert(lines, { text = Strings.get("book.mythicBonus") })
-		end
 	end
 	view.show({
 		key = `{alien.id}:{known}`,
 		caught = { u = "", a = alien.id, z = "normal", t = 0 },
 		known = known,
 		name = if known then alien.name else Strings.get("book.unknown"),
-		rarity = alien.rarity,
 		tags = tags,
 		lines = lines,
 	})

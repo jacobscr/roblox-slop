@@ -1,14 +1,12 @@
 --!strict
--- Chances at one catch spot, read from State.getOdds: the same table the server draws from.
--- Species the player never caught stay a dark shape with "???".
+-- Who lives at one catch spot, and who is out right now (State.getOdds, the table the server draws from). Species the
+-- player never caught are a "?". No numbers and no rarities: Jacob wants only the animals here (2027-01-02).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
 local Conditions = require(Shared.Config.Conditions)
-local Gear = require(Shared.Config.Gear)
-local Grounds = require(Shared.Config.Grounds)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
@@ -35,10 +33,7 @@ type Row = {
 	root: Frame,
 	thumb: Thumb.Thumb,
 	name: TextLabel,
-	chip: Kit.RarityChip,
 	note: TextLabel,
-	percent: TextLabel,
-	oneIn: TextLabel,
 }
 
 local window: Windows.Window? = nil
@@ -50,7 +45,7 @@ local tags: { [string]: { root: Frame, label: TextLabel } } = {}
 local rows: { Row } = {}
 local spotId: string? = nil
 
--- Narrow enough for two columns on a phone: name and rarity on the left, chance or reason on the right.
+-- Narrow enough for two columns on a phone: name on the left, here or why not on the right.
 local function newRow(parent: Instance, order: number): Row
 	local card = Kit.card({ name = "Row", size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
@@ -61,11 +56,10 @@ local function newRow(parent: Instance, order: number): Row
 		name = "Name",
 		size = 21,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -176, 0, 25),
-		position = UDim2.fromOffset(62, 3),
+		box = UDim2.new(1, -210, 0, 44),
+		position = UDim2.new(0, 62, 0.5, 0),
+		anchor = Vector2.new(0, 0.5),
 	})
-	local chip = Kit.rarityChip(content, nil, Kit.TextSize.body)
-	chip.root.Position = UDim2.fromOffset(62, 29)
 	local note = Kit.text(content, {
 		name = "Note",
 		size = 16,
@@ -76,25 +70,7 @@ local function newRow(parent: Instance, order: number): Row
 		position = UDim2.new(1, -10, 0.5, 0),
 		anchor = Vector2.new(1, 0.5),
 	})
-	local percent = Kit.text(content, {
-		name = "Percent",
-		size = 24,
-		align = Enum.TextXAlignment.Right,
-		box = UDim2.fromOffset(110, 28),
-		position = UDim2.new(1, -10, 0, 3),
-		anchor = Vector2.new(1, 0),
-	})
-	local oneIn = Kit.text(content, {
-		name = "OneIn",
-		size = 17,
-		calm = true,
-		color = Kit.Color.textMid,
-		align = Enum.TextXAlignment.Right,
-		box = UDim2.fromOffset(110, 20),
-		position = UDim2.new(1, -10, 0, 32),
-		anchor = Vector2.new(1, 0),
-	})
-	return { root = card.root, thumb = thumb, name = name, chip = chip, note = note, percent = percent, oneIn = oneIn }
+	return { root = card.root, thumb = thumb, name = name, note = note }
 end
 
 -- Why an alien cannot come right now.
@@ -114,25 +90,13 @@ local function hintFor(alien: Types.AlienDef, inGround: boolean): string
 	return Strings.get("odds.none")
 end
 
--- In the large grounds the scanner has to be good enough for numbers; who lives there is always shown.
-local function needsScanner(): string?
-	local level = State.getGear().scanner
-	if level >= Grounds.scanner.percent then
-		return nil
-	end
-	return Gear.byId.scanner.tiers[Grounds.scanner.percent + 1].name
-end
-
 local function drawRow(row: Row, alien: Types.AlienDef, chance: number, inGround: boolean)
 	local known = State.isKnown(alien.id)
 	local here = chance > 0
 	row.thumb.show(alien, known)
 	row.name.Text = if known then alien.name else Strings.get("book.unknown")
-	row.chip.set(alien.rarity)
-	local scanner = if inGround then needsScanner() else nil
-	row.note.Text = if not here then hintFor(alien, inGround) elseif scanner then Strings.get("odds.scanner", { scanner = scanner }) else ""
-	row.percent.Text = if here and scanner == nil then Format.percent(chance) else ""
-	row.oneIn.Text = if here and scanner == nil then Format.oneIn(chance) else ""
+	row.note.Text = if here then Strings.get("odds.here") else hintFor(alien, inGround)
+	row.note.TextColor3 = if here then Kit.Color.good else Kit.Color.textMid
 	row.root.Visible = true
 end
 
@@ -234,14 +198,6 @@ local function build(): Windows.Window
 	end)
 	cells = rowsFrame
 
-	Kit.text(list, {
-		name = "Rounded",
-		text = Strings.get("odds.rounded"),
-		size = 17,
-		calm = true,
-		color = Kit.Color.textMid,
-		order = 1000,
-	})
 	scroll = list
 	window = created
 	return created

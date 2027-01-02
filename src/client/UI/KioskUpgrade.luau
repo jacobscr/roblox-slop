@@ -4,7 +4,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local Aliens = require(Shared.Config.Aliens)
 local Gear = require(Shared.Config.Gear)
+local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
 local Treats = require(Shared.Config.Treats)
@@ -19,6 +21,7 @@ local Kit = require(script.Parent.Kit)
 
 local C = Kit.C
 local GEAR_HEIGHT = 84
+local LAMP_NAMES = 3
 local LAMP_HEIGHT = 104 -- one line more: what the lamp can do
 local TREAT_HEIGHT = 76
 local PRICE_WIDTH = 150
@@ -70,13 +73,35 @@ local STATS: { [string]: { Stat } } = {
 	},
 }
 
--- What a better lamp is for: which aliens it suits, and what it can do that the old one could not.
-local function lampText(level: number, nextTier: Types.GearTier): string
-	local now, after = Stats.madeFor(level), Stats.madeFor(nextTier.tier)
-	local class = if now.id == after.id
-		then Strings.get("stat.better", { rarity = now.name })
-		else Strings.get("stat.madeFor.next", { now = now.name, next = after.name })
-	return if nextTier.perk then `{class}\n{Strings.get("perk." .. nextTier.perk)}` else class
+-- The aliens that a lamp level is made for, by name: first those of this place, else of any other. Names only of species
+-- from the own book, the others are counted as "???". nil = no alien needs exactly this lamp.
+local function lampAliens(level: number): string?
+	local here: { Types.AlienDef }, elsewhere: { Types.AlienDef } = {}, {}
+	for _, alien in Aliens.list do
+		if Rarities.byId[alien.rarity].catch.need == level then
+			table.insert(if alien.site == State.getSite() then here else elsewhere, alien)
+		end
+	end
+	local names: { string } = {}
+	local hidden = false
+	for _, alien in if #here > 0 then here else elsewhere do
+		if not State.isKnown(alien.id) then
+			hidden = true
+		elseif #names < LAMP_NAMES then
+			table.insert(names, alien.name)
+		end
+	end
+	if hidden then
+		table.insert(names, Strings.get("book.unknown"))
+	end
+	return if #names > 0 then table.concat(names, ", ") else nil
+end
+
+-- What a better lamp is for: whom it suits, and what it can do that the old one could not.
+local function lampText(nextTier: Types.GearTier): string
+	local aliens = lampAliens(nextTier.tier)
+	local suits = if aliens then Strings.get("stat.suits", { aliens = aliens }) else Strings.get("stat.suits.all")
+	return if nextTier.perk then `{suits}\n{Strings.get("perk." .. nextTier.perk)}` else suits
 end
 
 -- One line: the numbers now and after buying.
@@ -275,7 +300,7 @@ local function drawGear(row: GearRow)
 	end
 	local stats = statText(row.line, now, nextTier)
 	if row.line.id == "beamer" then
-		stats = if nextTier then lampText(level, nextTier) else `{Strings.get("stat.madeFor", { rarity = Stats.madeFor(level).name })}\n{stats}`
+		stats = if nextTier then lampText(nextTier) else `{Strings.get("stat.suits.max")}\n{stats}`
 	end
 	row.stats.Text = if nextTier then `{Strings.get("kiosk.next", { name = nextTier.name })}\n{stats}` else stats
 	if nextTier == nil then

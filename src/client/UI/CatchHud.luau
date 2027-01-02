@@ -1,5 +1,5 @@
 --!strict
--- Catch display at the bottom centre: trust ring around a footprint, one big word, mood, rarity and time left.
+-- Catch display at the bottom centre: trust ring around a footprint, one big word, mood, name and time left.
 -- It stays below the alien. Everything is built once; during a catch only properties change.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -208,10 +208,10 @@ function CatchHud.start()
 	})
 	local fill = Kit.box(bar, { name = "Fill", color = Kit.Color.calm, radius = PILL })
 
-	-- Tags on the upper edge: rarity on the left, key for "Back" on the right.
-	local chip = Kit.rarityChip(plate)
-	chip.root.Position = UDim2.fromOffset(TEXT_X, -14)
-	chip.root.ZIndex = 4
+	-- Tags on the upper edge: who it is on the left, key for "Back" on the right.
+	local who, whoName = Kit.tag(plate, "Who", Kit.Color.calm, 0)
+	who.Position = UDim2.fromOffset(TEXT_X, -14)
+	who.ZIndex = 4
 	local backTag = Kit.box(plate, {
 		name = "BackHint",
 		size = UDim2.fromOffset(0, 28),
@@ -360,9 +360,9 @@ function CatchHud.start()
 		end
 
 		local rarity = if waiting then nil else view.rarity
-		chip.root.Visible = rarity ~= nil
+		who.Visible = rarity ~= nil
 		if rarity then
-			chip.set(rarity)
+			whoName.Text = view.name or Strings.get("book.unknown") -- only a species from the own book has a name
 			local def = Rarities.byId[rarity]
 			face.setColors(if def then def.color else Kit.Color.textHi, Kit.Color.sunken)
 		else

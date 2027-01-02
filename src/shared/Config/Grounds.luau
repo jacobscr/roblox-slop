@@ -63,8 +63,8 @@ return Freeze.deep({
 		tries = 12,
 	},
 
-	-- What the scanner shows in a ground, by its tier: who lives here is free, chances and the way to a trace are not.
-	scanner = { percent = 1, trace = 2 },
+	-- What the scanner shows in a ground, by its tier: who lives here is free, who is out right now and the way to a trace are not.
+	scanner = { awake = 1, trace = 2 },
 
 	-- What tools/check_grounds.luau and Logic/GroundCheck want to see on a site (docs/KONZEPT.md, section 14).
 	plan = {

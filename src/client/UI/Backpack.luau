@@ -1,5 +1,5 @@
 --!strict
--- The backpack: every caught alien as a card, sorted by value, rarity or age, and the choice who walks along.
+-- The backpack: every caught alien as a card, sorted by value or age, and the choice who walks along.
 -- Selling stays at the kiosk, so nobody sells a treasure by accident out in the world.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,7 +8,6 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
 local Conditions = require(Shared.Config.Conditions)
 local Economy = require(Shared.Config.Economy)
-local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
 local Format = require(Shared.Logic.Format)
@@ -31,8 +30,8 @@ local GAP = 8
 -- Short words for the corner of a card; "Normal" says nothing.
 local SIZE_COLOR = { tiny = Kit.Color.textMid, big = Kit.Color.textHi, giant = Kit.Color.warning } :: { [string]: Color3 }
 
-type SortId = "value" | "rarity" | "new"
-local SORTS: { SortId } = { "value", "rarity", "new" }
+type SortId = "value" | "new"
+local SORTS: { SortId } = { "value", "new" }
 
 local Backpack = {}
 
@@ -45,11 +44,6 @@ local sorting: SortId = "value"
 local chosen: string? = nil -- u of the picked alien
 local waitingFor = 0 -- os.clock() until which the companion button waits for the server
 
-local function orderOf(caught: Types.CaughtAlien): number
-	local alien = Aliens.byId[caught.a]
-	return if alien then Rarities.byId[alien.rarity].order else 0
-end
-
 local function sorted(profile: Types.Profile): { Types.CaughtAlien }
 	local list: { Types.CaughtAlien } = {}
 	for _, caught in profile.backpack do
@@ -60,8 +54,6 @@ local function sorted(profile: Types.Profile): { Types.CaughtAlien }
 	table.sort(list, function(a: Types.CaughtAlien, b: Types.CaughtAlien): boolean
 		if sorting == "new" and a.t ~= b.t then
 			return a.t > b.t
-		elseif sorting == "rarity" and orderOf(a) ~= orderOf(b) then
-			return orderOf(a) > orderOf(b)
 		end
 		local first, second = Value.of(a), Value.of(b)
 		return if first == second then a.u < b.u else first > second
@@ -120,7 +112,6 @@ local function drawPane()
 		caught = caught,
 		known = true,
 		name = alien.name,
-		rarity = alien.rarity,
 		tags = tags,
 		lines = lines,
 	})

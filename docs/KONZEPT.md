@@ -14,20 +14,19 @@ wie möglich. Zwei Planeten und das ganze System in der ersten Fassung.
 
 ## 2. Kernschleife (Ziel: 10 bis 15 Sekunden je Fang)
 1. **Zum nächsten Fanggrund gehen.** Hohes Gras, Schilf, Farn, Geröll: viele große Flächen, überall in der Nähe (Abschnitt 14). Der Lebensraum bestimmt, was kommt.
-2. **Locken.** Ein Tipp auf den großen Knopf. Ein Leckerli fliegt hin. Warten 2 bis 6 s (erster Fang 1 s).
+2. **Locken.** Halten und loslassen wirft ein Leckerli (am Handy ein Tipp auf den Knopf). Das Alien raschelt sich heran, Tippen im richtigen Moment bringt es schneller. Ganz neu: `docs/FANGSYSTEM.md`.
 3. **Strahl halten.** Das Alien schaut hervor. Halten, solange es neugierig ist. Loslassen, wenn es schüchtern wird.
    Der Vertrauensring füllt sich von 25 % auf 100 %. Kein Zielen, ein Daumen genügt.
-4. **Enthüllung.** Karte mit Art, Seltenheit, Größe, Variante, Wert. Bei neuer Art „NEW“.
+4. **Enthüllung.** Karte mit Art, Heimat, Größe, Variante, Wert. Bei neuer Art „NEW“.
 5. **Rucksack voll?** Am Kiosk neben dem Landeplatz verkaufen (Sternenstaub) oder behalten.
 6. **Aufrüsten und weiterfliegen.** Bessere Werkzeuge, neue Landeplätze, neuer Planet.
 
-Genaue Zahlen des Minispiels: `docs/recherche/fisch-und-fangmechanik.md`, Abschnitt „Sanfter Strahl“ (Tabellen
-Phasen, Regeln je Stufe, Werkzeugwerte). Diese Tabellen gelten als Startwerte.
+Regeln und Zahlen des Fangens: `docs/FANGSYSTEM.md` (gilt vor allem anderen in diesem Dokument).
 
 Benutzerfreundlichkeit, fest eingeplant:
 - Werkzeug ist immer ausgerüstet. Kein Inventar-Gefummel vor dem Fangen.
-- Bis „Selten“ kann man nichts falsch machen (Dauerhalten reicht). Erst ab „Episch“ muss man loslassen.
-- Flucht kostet nichts außer Zeit: Leckerli kommt zurück.
+- Häufige Aliens sind leicht (Dauerhalten reicht). Die anderen können davonlaufen und brauchen Können und die passende Lampe.
+- Flucht kostet nichts außer Zeit: Leckerli kommt zurück, und das Tier versteckt sich noch 10 Minuten am selben Platz.
 - **Schnellfang** ab 5 Fängen derselben gewöhnlichen oder ungewöhnlichen Art: ein Tipp, 0,8 s.
 - **Auto-Fang** gratis ab 25 Fängen insgesamt, bis „Selten“, etwa 70 % Tempo. Ruft den Spieler bei Episch oder neuer Art.
 - Option „Antippen statt Halten“. Zustände immer über Gesicht, Symbol, Ton und Farbe zugleich.
@@ -87,7 +86,7 @@ Gewicht × (1 + L), „Ungewöhnlich“ × (1 + L/2), danach wird auf 100 % norm
 Quellen: Scanner (bis +150 %), Leckerli (bis +50 %), Wetter-Event (+35 %), Kumpel-Bonus (+10 %, wenn ein anderer Spieler
 in 40 Studs Nähe ist), Buch-Bonus (+5 % je vollständigem Landeplatz).
 
-Die aktuellen Chancen stehen immer im Alien-Buch und auf dem Schild jeder Fangstelle, in Prozent und als „1 in X“.
+**Seltenheiten und Chancen stehen nirgends im Spiel (Jacob, 02.01.2027).** Gezeigt wird nur, welche Aliens an einem Platz leben, unbekannte als „?“.
 Der Server würfelt, nie der Client. Legendäre und mythische Fänge werden allen auf dem Server angesagt.
 
 ## 6. Werkzeuge und Upgrades (nur mit Sternenstaub, nie mit Robux)
@@ -139,8 +138,8 @@ kein Glück gegen Robux. Quoten zeigen wir trotzdem überall.
 **Aussehen: es gilt `docs/STIL.md` (Fassung 2 vom 31.12.2026). Ältere Angaben zu Bonbonfarben und durchgehend niedlichen Formen in diesem Dokument sind überholt.**
 
 Texte im Spiel auf Englisch (Roblox übersetzt automatisch), alle Texte liegen in einer Datei. UI im LihFolk-Stil:
-dunkles Violett, dicke Konturen, Bonbonfarben, runde Schrift. Seltenheit immer als Farbe + Symbol + Wort.
-Seltenheitsfarben: Common grau-weiß, Uncommon grün, Rare blau, Epic violett, Legendary gold, Mythic rot-schwarz.
+dunkles Violett, dicke Konturen, Bonbonfarben, runde Schrift. Seltenheit nie als Wort, Symbol oder Zahl,
+nur als Farbe des Leuchtens: Common grau-weiß, Uncommon grün, Rare blau, Epic violett, Legendary gold, Mythic rot-schwarz.
 
 ## 12. Offene Welt (Fassung 2, nach Jacobs Rückmeldung vom 31.12.2026, 21:02)
 **[Jacob]** „Die Bilder sind noch viel zu wenig. Es muss mehr passieren in der Open World, und die Größe, die man bereisen kann,
@@ -308,7 +307,7 @@ Wasser zählt nicht in die 35 bis 45 % der Landfläche. Fanggründe dürfen inei
 
 ### Scanner bekommt eine Aufgabe
 - Beim Betreten eines Fanggrunds kurz der Name des Lebensraums am Rand. Der Scanner zeigt, was hier lebt: bekannte Arten als Bild, unbekannte als „???“.
-- Höhere Scanner-Stufen zeigen die Chancen in Prozent und die Richtung zur nächsten Spur.
+- Höhere Scanner-Stufen zeigen, wer gerade da ist, und die Richtung zur nächsten Spur.
 - Im Buch je Lebensraum eine Seite. Ein vollständiger Lebensraum gibt einen Stempel.
 
 ### Weltraum

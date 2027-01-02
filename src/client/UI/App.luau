@@ -150,7 +150,7 @@ local PREVIEWS: { [string]: () -> () } = {
 	line = function()
 		reveal("uncommon", false, false)
 	end,
-	-- The widest line: longest rarity word, Shiny and a weather variant.
+	-- The widest line: home, Shiny and a weather variant.
 	lineSpecial = function()
 		reveal("uncommon", false, true)
 	end,

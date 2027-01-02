@@ -50,7 +50,7 @@ Signale: `signal:Connect(fn)` liefert eine Verbindung mit `:Disconnect()`.
 
 | Aktion | Maus/Tastatur | Gamepad | Touch |
 |---|---|---|---|
-| primary | Linksklick, Leertaste | R2 | UI: `pressPrimary(true/false)` |
+| primary | Linksklick, Leertaste (nur im Fang) | R2 | UI: `pressPrimary(true/false)` |
 | cancel | Q | B | UI: `pressCancel()` |
 | interact | E | X | UI: `pressInteract()` |
 
@@ -59,9 +59,10 @@ Signale: `signal:Connect(fn)` liefert eine Verbindung mit `:Disconnect()`.
 - `isPrimaryDown()` ist der Zustand **nach** „Antippen statt Halten“.
 - `setMenuOpen(id, open)`: Pflicht für jedes offene Menü (auch Kiosk, Sternkarte, große Enthüllungskarte). Solange pausiert die Spieleingabe.
 - `isMenuOpen()`: Ist irgendein Menü offen? Der Auto-Fang wartet so lange.
+- `throwWay()`: `"now"` (Knopf), `"draw"` (Maus, R2: halten und loslassen), `"never"` (Leertaste). `dropped`: Menü oder anderes Fenster beendet den Druck.
 - Intern für den CatchController: `setArmed`, `setCatchActive`, `setHoldPhase`, `setTapToggle`.
 - `interact` und ProximityPrompts nutzen dieselben Tasten. Für Kiosk, Rakete, Buch und Quoten bitte `ProximityPrompt.Triggered` nehmen.
-- Eingaben werden nur während eines Fangs geschluckt. An der Fangstelle ohne laufenden Fang lockt die Leertaste **und** springt.
+- Eingaben werden nur während eines Fangs geschluckt. Ohne laufenden Fang springt die Leertaste nur.
 
 **Studio-Einstellung nötig:** `Workspace.PlayerScriptsUseInputActionSystem = Enabled`. Sonst springt die Figur auch während des Fangs mit der Leertaste.
 
@@ -71,9 +72,12 @@ Phasen: `Idle → Throwing → Luring → Greeting → Beaming → Result | Fled
 
 | Signal | Inhalt |
 |---|---|
-| `phaseChanged(phase, info)` | `info = { catchId, spotId?, rarity?, seconds?, quick, auto, call, reason? }` |
+| `phaseChanged(phase, info)` | `info = { catchId, spotId?, rarity?, seconds?, quick, auto, call, again, temper?, gap, nerves, reason? }` |
+| `drawn(event)` | Zielen vor dem Wurf: `"start"`, `"ready"`, `"throw"`, `"drop"`, `"short"` |
+| `lured(event, stepsLeft, steps)` | `"rustle"`, `"quiet"`, `"hit"`, `"miss"` |
+| `beamed(event, scaresLeft)` | `"clean"`, `"scare"`, `"shutter"` |
 | `progressChanged(progress, mood, warning, secondsLeft)` | jedes Bild in `Beaming`; `progress` 0..1, `mood` `"curious"`/`"shy"` |
-| `moodChanged(name)` | `"curious"`, `"warning"`, `"shy"`, nur bei Wechsel |
+| `moodChanged(name)` | `"curious"`, `"warning"`, `"shy"`, `"peek"` (schaut heraus, ist aber noch schüchtern), nur bei Wechsel |
 | `holdingChanged(on)` | Strahl an/aus, im selben Moment wie die Eingabe |
 | `result(info)` | `{ catchId, spotId, caught, value, isNew, isRecord, perfect, bonus, quick, auto }` |
 
@@ -82,7 +86,8 @@ Phasen: `Idle → Throwing → Luring → Greeting → Beaming → Result | Fled
 - `call = true`: Der Auto-Fang ruft den Spieler (episch und höher oder neue Art) und wartet 15 s.
 - `reason` bei `Fled`: `fled`, `missed`, `error`. Bei `Idle`: `done`, `cancel`, `far`, `respawn`, `travel` oder ein Fehlercode.
 - Funktionen: `lure()`, `cancel(reason?)`, `getPhase()`, `getInfo()`, `getProgress()`, `isHolding()`, `isAutoRunning()`.
-- Drücken in `Result` (frühestens 0,35 s nach `result`) überspringt und lockt sofort das nächste Alien.
+- Drücken in `Result` (frühestens 0,35 s nach `result`) schließt die Karte. Nur wer weiter hält, zielt schon den nächsten Wurf.
+- `isHiding()`: Sitzt das entlaufene Tier noch da, wohin der nächste Wurf geht? `isDrawing()` → zielt, bereit.
 - Wer schon seit dem Locken drückt, startet den Strahl nach 0,35 s automatisch.
 - „Zurück“ pausiert den Auto-Fang, bis der Spieler selbst lockt, die Fangstelle neu betritt oder die Einstellung ändert.
 - Abbrechen sendet `Catch.Finish(token, {})`. Der Server wertet das als „missed“, das Leckerli kommt zurück.

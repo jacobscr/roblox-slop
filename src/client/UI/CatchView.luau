@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
+local Aliens = require(Shared.Config.Aliens)
 local Tempers = require(Shared.Config.Tempers)
 
 local State = require(script.Parent.Parent.State)
@@ -23,7 +24,8 @@ export type View = {
 	mood: Mood,
 	hint: string, -- Strings key of the big word
 	act: boolean, -- true = the player should do something now
-	rarity: string?,
+	rarity: string?, -- for colours only, never as a word
+	name: string?, -- who it is, for a species the player has caught before
 	seconds: number?, -- length of the stage; set only when it has just begun
 	quick: boolean,
 	canCancel: boolean,
@@ -123,6 +125,7 @@ end
 
 local function build(seconds: number?, holding: boolean): View
 	local hint, act = hintFor(holding)
+	local alien = if info.shape then Aliens.byId[info.shape] else nil
 	local temper = if info.temper then Tempers.byId[info.temper] else nil
 	return {
 		stage = stage,
@@ -130,6 +133,7 @@ local function build(seconds: number?, holding: boolean): View
 		hint = hint,
 		act = act,
 		rarity = info.rarity,
+		name = if alien and State.isKnown(alien.id) then alien.name else nil,
 		seconds = seconds,
 		quick = info.quick,
 		canCancel = CatchView.isCatching(stage),

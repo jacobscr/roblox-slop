@@ -80,7 +80,7 @@ QUICK_AFTER, QUICK_TIME = 5, 0.8
 
 # ==== PLAYER MODEL (assumptions) =============================================
 REACTION = (0.25, 0.60)      # seconds to follow a mood change
-THROW, RESULT, RESULT_NEW, RESULT_QUICK = 0.6, 1.2, 3.0, 0.6
+THROW, RESULT, RESULT_NEW, RESULT_QUICK = 0.95, 1.2, 3.0, 0.6
 FIRST_WALK = (25, 45)        # join, look around, walk 30 studs, first throw
 LEARN_CATCHES, LEARN_EXTRA = 4, 14.0   # extra seconds per catch while learning
 IDLE = 2.0                   # mean pause between two catches

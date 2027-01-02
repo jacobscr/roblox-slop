@@ -88,17 +88,6 @@ function Stats.lampGap(lamp: number, rarityId: string): number
 	return math.max(0, Rarities.byId[rarityId].catch.need - lamp)
 end
 
--- The best rarity a lamp level is made for.
-function Stats.madeFor(lamp: number): Types.RarityDef
-	local best = Rarities.list[1]
-	for _, rarity in Rarities.list do
-		if rarity.catch.need <= lamp then
-			best = rarity
-		end
-	end
-	return best
-end
-
 -- Pity against frustration: after two aliens fled in a row the next one forgives a little more.
 function Stats.withFleeStreak(stats: Types.GearStats, fleeStreak: number): Types.GearStats
 	if fleeStreak < Economy.catch.fleeStreakForHelp then
