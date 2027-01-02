@@ -197,3 +197,8 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Türkises Gelände:** `ReadVoxels`/`WriteVoxels` kennt unsere eigenen Bodenarten nicht und macht daraus nacktes Gras. Gelände nur mit `ReadVoxelChannels`/`WriteVoxelChannels` ändern (Bodenarten: `world/Look.luau`).
 - **Ein Steg stand unter Wasser,** weil seine Höhe aus dem Plan kam und niemand den Wasserspiegel maß. Jede begehbare Fläche am Wasser gegen den Wasserspiegel messen, nicht gegen den Grund.
 - **Neue, breitere Modelle am alten Platz** (Katapulte) hingen über die Inselkante. Nach jedem Tausch den Rand des neuen Modells rundum gegen den Boden messen.
+
+## Nach Jacobs Runde auf Version 381 (02.01.2027)
+- **Vier Funde in zehn Minuten, die keine Prüfung gemeldet hat:** Seilrutsche ohne Geländer, Ende im Rahmen, Katapult im Steg, Rutsche hinter Zaun und Fels und nicht benutzbar. Ursachen: `overlaps()` nahm Katapulte am Steg aus,
+  niemand maß freie Zugänge, und der Test löste Fahrten aus, statt hinzulaufen. Jetzt: `placement.py fit` vor dem Setzen, „door blocked“ in `check`, echte Läufe.
+- **Grün heißt nur: Das Gemessene stimmt.** Nach jeder Etappe zehn Minuten wie ein Spieler alles benutzen, was man sieht.

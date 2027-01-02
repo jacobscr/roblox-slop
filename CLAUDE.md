@@ -2,9 +2,15 @@
 
 Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein Fisch-artiges Sammelspiel im Weltraum.
 
-## Zuerst lesen
-1. `docs/STAND.md` – was fertig ist, was als Nächstes kommt, was offen ist. Nach jeder Etappe aktualisieren.
-2. `docs/KONZEPT.md` – das Spiel. `docs/STIL.md` – das Aussehen. 3. `docs/TECHNIK.md` – Aufbau und Verträge. 4. `docs/recherche/` – Hintergründe.
+## Zuerst lesen, mehr nicht
+1. `docs/STAND.md` – was fertig ist und was läuft. Nach jeder Etappe aktualisieren, höchstens 60 Zeilen.
+2. `docs/REZEPTE.md` – wie wir bauen, was gut geworden ist, welches Werkzeug wofür. **Gilt für jede Arbeit an Welt, Modellen und Studio.**
+3. Nur das Thema, das du anfasst: Spiel `docs/KONZEPT.md`, Aussehen `docs/STIL.md`, Code und Verträge `docs/TECHNIK.md` und `docs/integration/`, Fangtiere und Ausrüstung `docs/stil/heldenstuecke.md`, Orte `docs/welt/`.
+   Erst mit `grep -n '^#'` die Abschnitte ansehen, dann nur den passenden lesen. `docs/recherche/`, `docs/archiv/` und `docs/WORKFLOW-LEHREN.md` nur durchsuchen.
+
+## Modelle und Tokens (Jacob, 02.01.2027, 02:34: „ab jetzt mit opus arbeiten wo du es brauchst. bei einfachen tasks sonnet“)
+- **Opus**, wo es nötig ist: Gelände, Modellieren, Spielsysteme, Fehlersuche, Kritik, Planung. **Sonnet** für einfache Aufgaben: Skripte laufen lassen, hochladen, Bildbögen, Listen, kleine klare Änderungen. Kein Fable.
+- Was gut geworden ist, wird dokumentiert („alle dinge die du gut gemacht hast sollen dokumentiert werden damit es auch tokensparender wird“): eine Zeile in `docs/REZEPTE.md`, alten Satz ersetzen statt anhängen.
 
 ## Feste Regeln
 - Mit Jacob Deutsch, kurz und einfach. Im Spiel und im Code Englisch.

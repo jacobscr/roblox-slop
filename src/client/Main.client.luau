@@ -29,6 +29,7 @@ local ORDER = {
 	"EntryFxController",
 	"FlightController", -- listens to CatchController
 	"FlightCameraController", -- listens to FlightController
+	"FlightSoundController", -- listens to FlightController
 	"RemoteRocketController",
 	"HeldGearController", -- asks CatchController and State
 	"BackpackController",
