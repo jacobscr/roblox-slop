@@ -22,6 +22,7 @@ local Signal = require(Shared.Signal)
 local Flight = require(Shared.Config.Flight)
 local Sites = require(Shared.Config.Sites)
 local FlightSim = require(Shared.Logic.FlightSim)
+local SiteAccess = require(Shared.Logic.SiteAccess)
 
 local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State) :: any -- setInSpace comes from docs/integration/flight.md
@@ -207,7 +208,7 @@ local function gateMarks(tier: number): { Mark }
 				id = siteId,
 				siteId = siteId,
 				position = place.Position,
-				locked = tier < math.max(Sites.byId[siteId].rocketTier, numberOf(instance, "MinRocket", 0)),
+				locked = not SiteAccess.isOpen(siteId) or tier < math.max(Sites.byId[siteId].rocketTier, numberOf(instance, "MinRocket", 0)),
 				taken = false,
 			})
 		end
@@ -568,7 +569,7 @@ local function poll(current: FlightData)
 			elseif distance <= radius and gateArmed[mark.siteId] ~= false and os.clock() >= (gateBlockedUntil[mark.siteId] or 0) then
 				if mark.locked then
 					gateBlockedUntil[mark.siteId] = os.clock() + Flight.entry.retry
-					hint("flight.needRocket", { name = Sites.byId[mark.siteId].name })
+					hint(if SiteAccess.isOpen(mark.siteId) then "flight.needRocket" else "flight.notOpen", { name = Sites.byId[mark.siteId].name })
 				else
 					task.spawn(goToSite, current, mark.siteId, false)
 					return
@@ -1182,6 +1183,9 @@ function FlightController.autopilot(siteId: string): (boolean, string?)
 	elseif current.siteId == siteId then
 		State.showError("here")
 		return false, "here"
+	elseif not SiteAccess.isOpen(siteId) then
+		State.showError("closed")
+		return false, "closed"
 	end
 	goToSite(current, siteId, true)
 	return isAlive(current) and current.siteId == siteId, nil

@@ -123,6 +123,7 @@ local texts: { [string]: string } = {
 	["stat.lure"] = "Lure speed",
 	["stat.space"] = "Space",
 	["stat.place"] = "New place: {name}",
+	["stat.placeSoon"] = "New place: {name} (opens soon)",
 
 	-- Alien book
 	["book.title"] = "Alien Book",
@@ -171,6 +172,7 @@ local texts: { [string]: string } = {
 	["map.here"] = "You are here",
 	["map.hereShort"] = "Here",
 	["map.found"] = "{found} / {total} pals found",
+	["map.soon"] = "Opens soon",
 	["map.buyRocket"] = "Get the {name} at the kiosk",
 	["map.weatherNow"] = "{name} now! {time}",
 	["map.weatherNext"] = "{name} in {time}",
@@ -323,6 +325,7 @@ local texts: { [string]: string } = {
 	["flight.distance"] = "{distance} m",
 	["flight.first"] = "First landing!",
 	["flight.zoneLocked"] = "Your rocket needs an upgrade to catch here.",
+	["flight.notOpen"] = "{name} opens soon!",
 	["flight.needRocket"] = "You need a better rocket for {name}!",
 	["flight.noCatch"] = "No aliens right here. Fly a little farther!",
 	["flight.waitClouds"] = "Waiting for the clouds to part...",

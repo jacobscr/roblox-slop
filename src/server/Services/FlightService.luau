@@ -23,6 +23,7 @@ local Gear = require(Shared.Config.Gear)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
 local FlightSim = require(Shared.Logic.FlightSim)
+local SiteAccess = require(Shared.Logic.SiteAccess)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local CatchService = require(script.Parent.CatchService)
 local GearService = require(script.Parent.GearService)
@@ -765,7 +766,7 @@ local function enter(player: Player, siteId: unknown): any
 		return fail("flying")
 	end
 	local gate = findGate(siteId)
-	if gate == nil or WorldMap.siteFolder(siteId) == nil then
+	if gate == nil or WorldMap.siteFolder(siteId) == nil or not SiteAccess.isOpen(siteId) then
 		return fail("closed")
 	elseif not mayUse(profile, siteId) or pilot.tier < gate.minRocket then
 		return fail("locked")
@@ -828,6 +829,8 @@ local function autopilot(player: Player, siteId: unknown): any
 		return fail("invalid")
 	elseif pilot.mode == "landed" then
 		return fail("flying")
+	elseif not SiteAccess.isOpen(siteId) then
+		return fail("closed")
 	elseif not mayUse(profile, siteId) then
 		return fail("locked")
 	elseif not ((profile :: any).landed or {})[siteId] then
@@ -935,7 +938,7 @@ local function watch(pilot: Pilot, deltaTime: number)
 		for _, instance in CollectionService:GetTagged(Flight.tags.gate) do
 			local place = placeOf(instance)
 			local siteId = instance:GetAttribute("SiteId")
-			if place and type(siteId) == "string" and Sites.byId[siteId] and pilot.tier >= Sites.byId[siteId].rocketTier then
+			if place and type(siteId) == "string" and SiteAccess.isOpen(siteId) and pilot.tier >= Sites.byId[siteId].rocketTier then
 				local distance = (place.Position - position).Magnitude
 				if distance < nearest and (distance <= Flight.space.preloadIn or siteId == focus) then
 					wanted, nearest = siteId, distance

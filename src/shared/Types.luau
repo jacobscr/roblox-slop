@@ -86,6 +86,7 @@ export type SiteDef = {
 	planet: string,
 	name: string,
 	rocketTier: number,
+	open: boolean?, -- false = on the star map, but nobody can go there yet (Logic/SiteAccess)
 	origin: Vector3,
 	lighting: string, -- key into Sites.lighting
 	weather: string, -- key into Conditions.weather.byId
