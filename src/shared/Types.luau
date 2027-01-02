@@ -86,6 +86,7 @@ export type SiteDef = {
 	planet: string,
 	name: string,
 	rocketTier: number,
+	ship: { danger: string, part: string }?, -- what waits there and what the ship needs against it, as shown (Logic/ShipFit)
 	open: boolean?, -- false = on the star map, but nobody can go there yet (Logic/SiteAccess)
 	origin: Vector3,
 	lighting: string, -- key into Sites.lighting

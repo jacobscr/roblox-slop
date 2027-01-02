@@ -47,6 +47,7 @@ Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ga
 | Häuser und Arbeitsplätze | `quarter_village.py`, `stage6_*.py` (Auftrag: `AUFTRAG6.md`) |
 | Roboter | `robots.py` |
 | Tiere und Ausrüstung | `hero.py`, `hero_drawn.py`, `hero_flock.py`, `hero_pack*.py`, `hero_scanner*.py`, `hero_beamer.py` |
+| Landschaftsbild eines Orts ohne Studio | `postcards.py`, `postcard_kit.py` (`docs/stil/vorschaubilder.md`) |
 | Fernfassung, weniger Dreiecke | `far_build.py`, `leaner.py` |
 
 - **Technik** wirkt durch sichtbare Teile: Rippen, Nieten, Fugen, Streben, Tanks, Leitern. Weiß und Grau, Orange sparsam, Ruß und Kratzer.

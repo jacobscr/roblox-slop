@@ -1,17 +1,17 @@
 --!strict
 -- The star map at the rocket: a card per planet, in it one picture per landing site. Words and button stand in a column on
--- the left, the words on a shade, so that the landscape stays free. A locked site says which rocket it needs and what that costs at the
--- kiosk, an unlocked one has the start button, one that is not built yet says "Opens soon" (Config/Sites `open`).
+-- the left, the words on a shade, so that the landscape stays free. No prices here: a place says what waits there and whether the ship
+-- stands up to it (Logic/ShipFit). One that is not built yet says "Opens soon" (Config/Sites `open`).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Conditions = require(Shared.Config.Conditions)
-local Gear = require(Shared.Config.Gear)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
 local Format = require(Shared.Logic.Format)
 local Index = require(Shared.Logic.Index)
+local ShipFit = require(Shared.Logic.ShipFit)
 local SiteAccess = require(Shared.Logic.SiteAccess)
 local Types = require(Shared.Types)
 
@@ -31,7 +31,7 @@ local BUTTON_WIDTH = 118
 
 local StarMap = {}
 
-type SiteRow = { site: Types.SiteDef, root: Frame, note: TextLabel, button: any, check: TextLabel }
+type SiteRow = { site: Types.SiteDef, root: Frame, note: TextLabel, danger: TextLabel, fit: TextLabel, button: any, check: TextLabel }
 type PlanetCard = { planet: Types.PlanetDef, weather: Types.WeatherDef, name: TextLabel, tag: Frame, tagText: TextLabel }
 
 local window: Windows.Window? = nil
@@ -64,9 +64,9 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 	local fall = Instance.new("UIGradient")
 	fall.Rotation = 35 -- darkest in the corner with the words
 	fall.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.12),
-		NumberSequenceKeypoint.new(0.3, 0.38),
-		NumberSequenceKeypoint.new(0.58, 1),
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(0.34, 0.32),
+		NumberSequenceKeypoint.new(0.62, 1),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	fall.Parent = shade
@@ -79,15 +79,23 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 		box = UDim2.new(0, COLUMN, 0, 30),
 		position = UDim2.fromOffset(12, 8),
 	})
-	local note = Kit.text(content, {
-		name = "Note",
-		size = 17,
-		calm = true,
-		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(0, COLUMN, 0, 40),
-		position = UDim2.fromOffset(12, 40),
-	})
-	note.TextYAlignment = Enum.TextYAlignment.Top
+	local function line(name: string, y: number): TextLabel
+		local label = Kit.text(content, {
+			name = name,
+			size = 17,
+			calm = true,
+			align = Enum.TextXAlignment.Left,
+			box = UDim2.fromOffset(COLUMN, 20),
+			position = UDim2.fromOffset(12, y),
+		})
+		local edge = Instance.new("UIStroke") -- it stands in front of a picture
+		edge.Color = Kit.Color.ink
+		edge.Thickness = 1
+		edge.Transparency = 0.35
+		edge.Parent = label
+		return label
+	end
+	local note, danger, fit = line("Note", 38), line("Danger", 64), line("Fit", 84)
 	local button = Kit.button({
 		name = "Fly",
 		text = "",
@@ -101,14 +109,16 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 	})
 	Kit.onLayout(function() -- on a phone there is no room below the words
 		local side = if Kit.isSmall() then 1 else 0
-		note.Size = UDim2.fromOffset(if side == 1 then COLUMN - 26 else COLUMN, 40) -- ends before the button
+		for _, label in { danger, fit } do -- they end before the button
+			label.Size = UDim2.fromOffset(if side == 1 then COLUMN - 26 else COLUMN, 20)
+		end
 		button.root.AnchorPoint = Vector2.new(side, 1)
 		button.root.Position = UDim2.new(side, if side == 1 then -10 else 12, 1, -12)
 	end)
 	local check = Kit.glyph(content, "Check", Kit.iconGlyph("check"), 40)
 	check.AnchorPoint = Vector2.new(1, 0)
 	check.Position = UDim2.new(1, -12, 0, 10)
-	return { site = site, root = root, note = note, button = button, check = check }
+	return { site = site, root = root, note = note, danger = danger, fit = fit, button = button, check = check }
 end
 
 local function newPlanet(parent: Instance, planet: Types.PlanetDef, order: number)
@@ -166,7 +176,6 @@ local function draw()
 	if window == nil or profile == nil then
 		return
 	end
-	local rocket = State.getStats().rocketTier
 	if money then
 		money.Text = Format.commas(State.getStardust())
 	end
@@ -175,7 +184,8 @@ local function draw()
 		local site = row.site
 		local here = State.getSite() == site.id
 		local ready = SiteAccess.isOpen(site.id)
-		local open = ready and rocket >= site.rocketTier
+		local fit = ShipFit.check(profile.gear, site.id)
+		local open = ready and fit.mayFly
 		local found, total = Index.siteProgress(profile.index, site.id)
 		if here then
 			row.note.Text = Strings.get("map.here")
@@ -183,23 +193,27 @@ local function draw()
 		elseif not ready then
 			row.note.Text = `{Kit.iconGlyph("lock")} {Strings.get("map.soon")}`
 			row.note.TextColor3 = Kit.Color.textHi
-		elseif open then
+		else
 			row.note.Text = Strings.get("map.found", { found = found, total = total })
 			row.note.TextColor3 = Kit.Color.textHi
-		else
-			local tier = Gear.byId.rocket.tiers[site.rocketTier + 1]
-			local afford = site.rocketTier == rocket + 1 and State.getStardust() >= tier.price
-			row.note.Text = Strings.get("map.buyRocket", { name = tier.name })
-			row.note.TextColor3 = if afford then Kit.Color.gold else Kit.Color.textHi
 		end
-		-- Where the player already is, and where nobody can go yet, there is nothing to press.
-		row.button.root.Visible = ready and not here
+		-- What waits there, and whether the ship stands up to it.
+		local part = fit.part
+		row.danger.Visible = fit.danger ~= nil and not here
+		row.fit.Visible = part ~= nil and not here
+		row.danger.Text = fit.danger or ""
+		if fit.ready then
+			row.fit.Text = Strings.get("map.shipReady")
+			row.fit.TextColor3 = Kit.Color.good
+		elseif part then
+			row.fit.Text = Strings.get(if fit.mayFly then "map.shipRisky" else "map.shipNeeds", { part = part })
+			row.fit.TextColor3 = Kit.Color.warning
+		end
+		-- Where the player already is, and where no flight is possible, there is nothing to press.
+		row.button.root.Visible = open and not here
 		row.check.Visible = here
-		row.button.setIcon(if open then "rocket" else "lock")
-		row.button.setText(if open
-			then Strings.get("map.fly")
-			else Kit.price(Gear.byId.rocket.tiers[site.rocketTier + 1].price))
-		row.button.setRole(if open then "go" else "locked")
+		row.button.setText(Strings.get("map.fly"))
+		row.button.setRole("go")
 		row.button.setEnabled(open and not here)
 		if open and not here then
 			focus = focus or row.button.hit
