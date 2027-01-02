@@ -443,11 +443,11 @@ Plan.CATCH_SPOTS = {
 
 Plan.BOTS = { -- beside the way, looking at it
 	{ id = "PipBot_Bloom", x = -84, y = 6.5, z = 189.5, yaw = 0 },
-	{ id = "PipBot_Spore", x = -153, y = 9.2, z = -44, yaw = -90 },
+	{ id = "PipBot_Spore", x = -151, y = 9.2, z = -46, yaw = -90 },
 	{ id = "PipBot_Splash", x = 109, y = 14.5, z = -156, yaw = 180 },
 	{ id = "PipBot_Spring", x = 226, y = 96, z = -274, yaw = 0 },
 } :: { Place }
-Plan.SELL_POINTS = { v3(36, 0, 50), v3(-84, 6.5, 189.5), v3(-150, 9.2, -44), v3(109, 14.5, -156.8), v3(226, 96, -274) } -- kiosk first
+Plan.SELL_POINTS = { v3(36, 0, 50), v3(-84, 6.5, 189.5), v3(-148, 9.2, -46), v3(109, 14.5, -156.8), v3(226, 96, -274) } -- kiosk first
 
 -- Toys: the types of MeadowPlan plus `on`, what start and end stand on (default ground).
 export type On = { from: string?, to: string? }
@@ -500,8 +500,8 @@ Plan.SLIDES = {
 
 export type ZipLine = { id: string, start: Vector3, points: { Vector3 }, on: string }
 Plan.ZIPS = {
-	{ id = "ZB-01", start = v3(34, 113.7, -61.3), on = "tree", points = { v3(34, 122.7, -61.3), v3(125.5, 77, 20), v3(217, 44, 101.1) } },
-	{ id = "ZB-02", start = v3(-222, 96, -41), on = "ground", points = { v3(-222, 105, -41), v3(-189.5, 65, -102), v3(-157, 29.4, -163) } },
+	{ id = "ZB-01", start = v3(34, 113.7, -61.3), on = "tree", points = { v3(34, 122.7, -61.3), v3(123.5, 77, 18), v3(213, 44, 97.5) } },
+	{ id = "ZB-02", start = v3(-222, 96, -41), on = "ground", points = { v3(-222, 105, -41), v3(-190.5, 65, -100), v3(-159, 29.1, -159) } },
 	{ id = "ZB-03", start = v3(128.5, 90.2, -272), on = "ground", points = { v3(128.5, 99.2, -272), v3(78, 71, -271.5), v3(28, 47.9, -271) } },
 } :: { ZipLine }
 Plan.ZIP_START, Plan.ZIP = Plan.ZIPS[1].start, Plan.ZIPS[1].points -- the names MeadowOutskirts uses

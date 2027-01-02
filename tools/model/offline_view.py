@@ -23,7 +23,7 @@ for n, colour in enumerate(d["colours"]):
     scene.collection.objects.link(bpy.data.objects.new("m", mesh))
 scene.render.engine = "BLENDER_WORKBENCH"
 look = scene.display.shading
-look.light, look.color_type, look.show_shadows, look.show_cavity, look.show_backface_culling = "STUDIO", "MATERIAL", True, True, False
+look.light, look.color_type, look.show_shadows, look.show_cavity, look.show_backface_culling = "STUDIO", "MATERIAL", not d["caves"], True, bool(d["caves"])
 scene.world = bpy.data.worlds.new("w")
 look.background_type, look.background_color = "VIEWPORT", (.55, .65, .75)
 scene.render.resolution_x, scene.render.resolution_y = 1000, 620

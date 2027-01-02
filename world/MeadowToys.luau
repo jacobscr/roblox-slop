@@ -34,8 +34,8 @@ Toys.SLIDES = {
 -- from = ground under the start deck, to = ground under the gate at the end. Found with tools/zip_search.py: a box as big as a
 -- rider runs free along the whole rope, and behind the gate lies even ground that leads on to a way.
 Toys.ZIPS = {
-	{ id = "ZB-01", from = v3(34, 113.7, -61.3), to = v3(217, 35, 101.1) }, -- docks outside of the nest, in a gap of its rim
-	{ id = "ZB-02", from = v3(-222, 96, -41), to = v3(-157, 20.4, -163) },
+	{ id = "ZB-01", from = v3(34, 113.7, -61.3), to = v3(213, 35, 97.5) }, -- docks outside of the nest, in a gap of its rim
+	{ id = "ZB-02", from = v3(-222, 96, -41), to = v3(-159, 20.1, -159) },
 	{ id = "ZB-03", from = v3(128.5, 90.2, -272), to = v3(28, 38.9, -271) },
 }
 Toys.SKIP = { ["LP-01"] = true }

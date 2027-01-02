@@ -19,7 +19,7 @@ from model_preview import WOOD, STOCK, mesh_code
 from sync import ROOT, Studio
 
 IDS = ROOT / "world" / "model_ids.json"
-REPLACED = 173  # uploaded, but a newer version is in use: count them too
+REPLACED = 174  # uploaded, but a newer version is in use: count them too
 LIMIT = 1300  # since 01.01.2027, above 1000 only hero pieces and replacements
 SEND = """
 local part = game.ServerStorage.StarPalsModels:FindFirstChild("%s")

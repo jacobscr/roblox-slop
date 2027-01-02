@@ -68,7 +68,7 @@ return {
 		{ model = "mycel_shelf_rock", x = -80, y = 43.3, z = -270, yaw = -111 },
 		{ model = "mycel_shelf_rock", x = -205, y = 39.8, z = -234, yaw = 0 },
 		{ model = "root_gate", x = -183, y = 37.9, z = -249, yaw = 85 },
-		{ model = "observer_hide", x = -23.4, y = 42.4, z = -262, yaw = 180 },
+		{ model = "observer_hide", x = -23.4, y = 42.4, z = -263, yaw = 180 },
 		{ model = "trap_line", x = -206, y = 39.4, z = -240, yaw = 30 },
 		{ model = "trap_line", x = -240, z = -213, yaw = 100 },
 		{ model = "fallen_trunk_bridge", x = -225, y = 22.8, z = -174, yaw = -75 },

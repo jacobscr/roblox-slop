@@ -1525,6 +1525,17 @@
   ],
   "uri": "rbxassetid://128698142817983&version=1"
  },
+ "cave_blue_frames_stone": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -1.67,
+   -17.4055,
+   -10.061
+  ],
+  "uri": "rbxassetid://73594997809609&version=1"
+ },
  "cave_blue_glow": {
   "color": "bed4e9",
   "double": false,
@@ -1569,6 +1580,17 @@
   ],
   "uri": "rbxassetid://78360418211756&version=1"
  },
+ "cave_falls_frames_stone": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   0.3595,
+   -13.583,
+   6.751
+  ],
+  "uri": "rbxassetid://109315476210078&version=1"
+ },
  "cave_fungus_flesh": {
   "color": "ffffff",
   "double": false,
@@ -1601,6 +1623,17 @@
    0.1625
   ],
   "uri": "rbxassetid://84547027556410&version=1"
+ },
+ "cave_glow_frames_stone": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -7.1685,
+   -14.2275,
+   -4.427
+  ],
+  "uri": "rbxassetid://81619989382047&version=1"
  },
  "cave_glow_glow": {
   "color": "bddbd7",
@@ -1701,6 +1734,17 @@
   ],
   "uri": "rbxassetid://89571867203992&version=1"
  },
+ "cave_mole_frames_stone": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -1.489,
+   -8.2065,
+   2.0055
+  ],
+  "uri": "rbxassetid://120510636731458&version=1"
+ },
  "cave_mole_metal": {
   "color": "ffffff",
   "double": false,
@@ -1744,6 +1788,17 @@
    -0.2215
   ],
   "uri": "rbxassetid://71721049532121&version=1"
+ },
+ "cave_root_frames_stone": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -1.0515,
+   -7.5795,
+   -1.634
+  ],
+  "uri": "rbxassetid://105459953705192&version=1"
  },
  "cave_root_glow": {
   "color": "ffe1be",
@@ -1810,6 +1865,17 @@
    0.061
   ],
   "uri": "rbxassetid://134161095615253&version=1"
+ },
+ "cave_spore_frames_stone": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   1.7595,
+   -13.573,
+   -5.7625
+  ],
+  "uri": "rbxassetid://121062283376455&version=1"
  },
  "cave_spore_glass": {
   "color": "ffffff",

@@ -252,7 +252,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1053** (880 in Gebrauch, 173 ersetzt)
+**Zähler: 1060** (886 in Gebrauch, 174 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -394,13 +394,16 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | cave_arch_stone | 93757581892003 |
 | cave_blue_flesh | 122020123935377 |
 | cave_blue_floor | 128698142817983 |
+| cave_blue_frames_stone | 73594997809609 |
 | cave_blue_glow | 129345531534701 |
 | cave_blue_leaves | 128977324965004 |
 | cave_blue_stone | 85505451793693 |
 | cave_columns_sinter | 78360418211756 |
+| cave_falls_frames_stone | 109315476210078 |
 | cave_fungus_flesh | 96470447697068 |
 | cave_glow_flesh | 107794795680762 |
 | cave_glow_floor | 84547027556410 |
+| cave_glow_frames_stone | 81619989382047 |
 | cave_glow_glow | 106260364992703 |
 | cave_glow_leaves | 90416992414138 |
 | cave_glow_sinter | 139807963114171 |
@@ -410,16 +413,19 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | cave_kit_metal | 84186314082210 |
 | cave_kit_wood | 133999837658426 |
 | cave_mole_floor | 89571867203992 |
+| cave_mole_frames_stone | 120510636731458 |
 | cave_mole_metal | 89000433847541 |
 | cave_mole_stone | 120122718667055 |
 | cave_mole_wood | 134951890497943 |
 | cave_root_floor | 71721049532121 |
+| cave_root_frames_stone | 105459953705192 |
 | cave_root_glow | 106084824640417 |
 | cave_root_metal | 78164117287471 |
 | cave_root_sinter | 132777143168957 |
 | cave_root_stone | 88765890142025 |
 | cave_rootwall_wood | 101933564970531 |
 | cave_spore_floor | 134161095615253 |
+| cave_spore_frames_stone | 121062283376455 |
 | cave_spore_glass | 109007797268661 |
 | cave_spore_glow | 87919151832578 |
 | cave_spore_leaves | 98985787644679 |

@@ -228,14 +228,14 @@ local METEORS = {
 type Home = { id: string, x: number, y: number, z: number, yaw: number, under: boolean? } -- under: something is over them
 local RESIDENTS: { Home } = {
 	{ id = "dot", x = 47.3, y = 6.1, z = 108, yaw = 0 }, -- keeper of the eastern stall with the wooden counter
-	{ id = "sprinkles", x = 28.2, y = 2.7, z = 66.8, yaw = 180 }, -- in front of trial_beds, the spray over the sprouts
+	{ id = "sprinkles", x = 28.2, y = 2.7, z = 67.4, yaw = 180 }, -- in front of trial_beds, the spray over the sprouts
 	{ id = "captain_gill", x = 227, y = -25, z = 14, yaw = 60 }, -- shore of the lake
-	{ id = "snorri", x = -23.5, y = 42, z = -256.2, yaw = 160 }, -- beside the hide on the forest road, where his freight went missing
-	{ id = "professor_cap", x = -240, y = 96, z = -30, yaw = 120 }, -- hilltop, beside the spyglass
-	{ id = "echo", x = 190, y = -25.2, z = -204, yaw = -120, under = true }, -- catch spot in the grotto
+	{ id = "snorri", x = -14, y = 42, z = -268, yaw = 180 }, -- level ground beside the open side of the hide, facing whoever comes up from the forest road, where his freight went missing
+	{ id = "professor_cap", x = -237, y = 96, z = -23, yaw = 140 }, -- hilltop, beside the spyglass
+	{ id = "echo", x = 190, y = -25.2, z = -203, yaw = -120, under = true }, -- catch spot in the grotto
 }
 
-local PILLOWS = { { x = -106, z = -249 }, { x = -87, z = -213 }, { x = 40, z = -280 } }
+local PILLOWS = { { x = -106, z = -249 }, { x = -87, z = -213 }, { x = 53, z = -276 } }
 
 -- Stretches of a path that make you faster, as corner points of the path.
 local SPEED = {
