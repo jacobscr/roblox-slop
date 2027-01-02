@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Aliens = require(Shared.Config.Aliens)
+local LightSigns = require(Shared.Config.LightSigns)
 local Economy = require(Shared.Config.Economy)
 local Rarities = require(Shared.Config.Rarities)
 local WorldEvents = require(Shared.Config.WorldEvents)
@@ -49,6 +50,7 @@ type OpenCatch = {
 	size: Types.SizeId,
 	shiny: boolean,
 	variant: boolean,
+	atMoment: boolean, -- the favourite moment of the species, as it was at the throw
 	night: boolean,
 	quick: boolean,
 	treat: string?, -- used up at Begin, given back unless the catch succeeds
@@ -399,6 +401,7 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 		shiny = shiny,
 		variant = variant,
 		night = conditions.night,
+		atMoment = LightSigns.isMoment(alienId, ctx),
 		quick = quick,
 		treat = treat,
 	}
@@ -428,15 +431,17 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 end
 
 -- Marks the species in the alien book. Returns isNew, isRecord.
-local function record(profile: Types.Profile, caught: Types.CaughtAlien): (boolean, boolean)
+local function record(profile: Types.Profile, caught: Types.CaughtAlien, atMoment: boolean, perfect: boolean): (boolean, boolean)
 	local entry = profile.index[caught.a]
 	if entry == nil then
-		profile.index[caught.a] = { n = 1, best = caught.z, sh = caught.sh, wv = caught.wv }
+		profile.index[caught.a] = { n = 1, best = caught.z, sh = caught.sh, wv = caught.wv, mo = atMoment or nil, pf = perfect or nil }
 		return true, false
 	end
 	entry.n += 1
 	entry.sh = entry.sh or caught.sh
 	entry.wv = entry.wv or caught.wv
+	entry.mo = entry.mo or atMoment or nil
+	entry.pf = entry.pf or perfect or nil
 	if Economy.sizes.byId[caught.z].order > Economy.sizes.byId[entry.best].order then
 		entry.best = caught.z
 		return false, true
@@ -461,7 +466,7 @@ local function succeed(player: Player, current: OpenCatch, perfect: boolean, qui
 		t = os.time(),
 	}
 	InventoryService.add(player, profile, caught)
-	local isNew, isRecord = record(profile, caught)
+	local isNew, isRecord = record(profile, caught, current.atMoment, perfect)
 	ProfileOps.changed(player, "index")
 	profile.stats.catches += 1
 	ProfileOps.changed(player, "stats")

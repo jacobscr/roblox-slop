@@ -433,6 +433,49 @@ players = {}
 pass(2)
 eq(#GroundService.getTraces("pompom_meadow"), 0, "nothing moves on an empty site")
 
+-- Sign stones: read on the spot by who knows the species, then the called one comes until it is caught.
+local stone = Instance.new("Part")
+stone.Name, stone.Position = "Stone", V(0, 5, 90)
+stone:SetAttribute("StoneId", "meadow_3")
+stone.Parent = site
+local plainTagged = modules.services.CollectionService.GetTagged
+modules.services.CollectionService.GetTagged = function(self, tag)
+	return if tag == "SignStone" then { stone } else plainTagged(self, tag)
+end
+players = { player }
+local SignStoneService = import(server.Children.Services.Children.SignStoneService)
+SignStoneService.init()
+SignStoneService.start()
+CatchService.setTraces(function() return {} end)
+local profile = profiles[player]
+profile.index.glubbin, profile.index.noctulip, profile.index.pearlo = nil, nil, nil
+stand(V(0, 5, 80))
+pass(1)
+eq(profile.stones.meadow_3, nil, "nobody reads signs they do not know")
+for _, alienId in { "glubbin", "noctulip", "pearlo" } do
+	profile.index[alienId] = { n = 1, best = "normal" }
+end
+stand(V(0, 5, 0))
+pass(1)
+eq(profile.stones.meadow_3, nil, "not from afar")
+stand(V(0, 5, 80))
+pass(1)
+eq(profile.stones.meadow_3, 1, "read")
+local told = false
+for _, item in sent do
+	told = told or item.name == "Stone.Read"
+end
+ok(told, "the client is told")
+stand(V(0, 5, 60))
+for _ = 1, 2 do
+	reply = begin("ground", { 1, 0 })
+	eq(reply.spot, "meadow_scree", "in the scree")
+	eq(reply.shape, "solmellow", "the called one comes, also after it was lost")
+	stop(reply)
+end
+CatchService.caught:Fire(player, { caught = { a = "solmellow" } })
+eq(profile.stones.meadow_3, 2, "the call is answered")
+
 print(`SUMMARY {passed} ok, {failed} failed`)
 print(if failed == 0 then "PASS" else "FAIL")
 process.exit(if failed == 0 then 0 else 1)

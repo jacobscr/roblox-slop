@@ -14,7 +14,7 @@ local Thumb = require(script.Parent.Thumb)
 local C = Kit.C
 local RADIUS = Kit.Radius.card
 local PICTURE = 72
-local STARS = 3
+local STARS = 5
 
 local AlienCard = {}
 
@@ -28,7 +28,7 @@ export type Look = {
 	text: string,
 	corner: string?, -- top right, for example "×12" or "Big"
 	cornerColor: Color3?,
-	stars: number?, -- 0 to 3; nil hides the row
+	stars: number?, -- 0 to 5; nil hides the row
 	price: string?, -- shown in place of the stars
 	follows: boolean?, -- walks with the player
 	selected: boolean,
@@ -92,10 +92,10 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		size = UDim2.new(1, 0, 0, 18),
 		position = UDim2.new(0, 0, 1, -21),
 	})
-	C.list(starRow, Enum.FillDirection.Horizontal, 2)
+	C.list(starRow, Enum.FillDirection.Horizontal, 1)
 	local stars: { TextLabel } = {}
 	for index = 1, STARS do
-		stars[index] = Kit.glyph(starRow, "Star" .. index, Kit.iconGlyph("star"), 18, index)
+		stars[index] = Kit.glyph(starRow, "Star" .. index, Kit.iconGlyph("star"), 16, index)
 	end
 
 	local price = Kit.text(button, {

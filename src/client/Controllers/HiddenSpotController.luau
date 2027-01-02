@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Sites = require(Shared.Config.Sites)
 local WorldEvents = require(Shared.Config.WorldEvents)
+local Signs = require(Shared.Logic.Signs)
 
 local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
@@ -50,9 +51,15 @@ function HiddenSpotController.isDiscovered(spotId: string): boolean
 	return stamps ~= nil and stamps[spotId] == true
 end
 
+-- A sign stone may have told of it before it was visited.
+local function isTold(spotId: string): boolean
+	local profile = State.getProfile()
+	return profile ~= nil and Signs.isTold(profile.stones, spotId)
+end
+
 -- May signs, maps and the guide show this spot?
 function HiddenSpotController.shouldMark(spotId: string): boolean
-	return not HiddenSpotController.isHidden(spotId) or HiddenSpotController.isDiscovered(spotId)
+	return not HiddenSpotController.isHidden(spotId) or HiddenSpotController.isDiscovered(spotId) or isTold(spotId)
 end
 
 -- Marks in the world -----------------------------------------------------------

@@ -98,7 +98,8 @@ export type SiteDef = {
 export type CaughtAlien = { u: string, a: string, z: SizeId, sh: boolean?, wv: boolean?, t: number }
 
 export type GearLevels = { beamer: number, scanner: number, pack: number, suit: number?, rocket: number } -- suit came later: nil = 0
-export type IndexEntry = { n: number, best: SizeId, sh: boolean?, wv: boolean? }
+export type IndexEntry = { n: number, best: SizeId, sh: boolean?, wv: boolean?, mo: boolean?, pf: boolean? }
+-- mo = caught at its favourite moment (Config/LightSigns), pf = caught without a mistake
 
 -- One of today's tasks; goal and reward come from Economy.quests.byId[id].
 export type QuestProgress = { id: string, progress: number, claimed: boolean }
@@ -138,6 +139,7 @@ export type Profile = {
 	},
 	quests: { day: number, list: { QuestProgress } }, -- day = UTC day number the list belongs to
 	stamps: { [string]: boolean }, -- hidden catch spots this player has found, by spot id
+	stones: { [string]: number }, -- sign stones: 1 = read, 2 = its call was answered (Logic/Signs)
 	residents: { [string]: ResidentState }, -- by resident id; missing = never accepted
 	capsules: { day: number, sites: { [string]: number } }, -- golden capsules found on that UTC day, as bits
 	landed: { [string]: boolean }, -- sites where the player has landed by rocket or star map

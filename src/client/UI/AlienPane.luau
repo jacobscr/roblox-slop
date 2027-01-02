@@ -8,10 +8,12 @@ local Types = require(Shared.Types)
 
 local Kit = require(script.Parent.Kit)
 local Portrait = require(script.Parent.Portrait)
+local SignView = require(script.Parent.SignView)
 
 local C = Kit.C
 local BUTTON_HEIGHT = 52
 local LINE_HEIGHT = 22
+local SIGN = 34
 
 local AlienPane = {}
 
@@ -23,6 +25,7 @@ export type Content = {
 	name: string,
 	tags: { { text: string, color: Color3, loud: boolean? } },
 	lines: { Line },
+	sign: boolean?, -- show the light sign: lit when known
 }
 export type Pane = {
 	root: Frame,
@@ -46,6 +49,11 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 	portrait.frame.Size = UDim2.fromScale(0.94, 0.94)
 	portrait.frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	portrait.frame.Position = UDim2.fromScale(0.5, 0.5)
+
+	local sign = SignView.new(plate, SIGN)
+	sign.root.AnchorPoint = Vector2.new(1, 1)
+	sign.root.Position = UDim2.new(1, -4, 1, -4)
+	sign.root.ZIndex = 5
 
 	local head = Kit.box(content, { name = "Head" })
 	local headList = C.list(head, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top)
@@ -136,6 +144,8 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 				task.spawn(portrait.show, info.caught, true)
 			end
 			name.Text = info.name
+			sign.root.Visible = info.sign == true
+			sign.show(info.caught.a, info.known)
 			for _, item in tagFrames do
 				item:Destroy()
 			end
