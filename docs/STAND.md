@@ -1,8 +1,8 @@
 # Stand
 
-Zuletzt aktualisiert: @@TIME@@, von Jacobs PC.
+Zuletzt aktualisiert: 02.01.2027, 01:44, von Jacobs PC.
 
-## Abschluss Bubble Meadow, @@TIME@@
+## Abschluss Bubble Meadow, 02.01.2027, 01:44
 - **Gestoppt auf Jacobs Wunsch** (23:42: „okay dann stop wenn du fertig mit bubble meadow bist“, 01:29: „jetzt fertig machen und nur noch deine ausstehenden aufgaben beenden“).
   Nicht angefangen: Pink Dunes, Crystal Hollow, Frost Lake, weitere Tiere, Menüs, Musik, Fangen im Weltraum testen. Erst weiter, wenn Jacob es sagt.
 - **Neu seit 362:** acht Technikteile (Weltraumtor, Fotorahmen, Goldkapsel, Katapult, Luftlift, Landefeld, Seeplattform, Bahnwagen), Lampe 4, Scanner 3 und Rucksack 5 kleiner,
@@ -32,8 +32,8 @@ Zuletzt aktualisiert: @@TIME@@, von Jacobs PC.
 - **Aufzuräumen (nicht von mir gelöscht):** `C:\shots` mit 8 Probebildern eines Helfers, das Löschen war gesperrt.
 
 ## Letzte Speicherung
-- **Version @@V@@** (@@TIME@@, aktuell): Abschluss Bubble Meadow. Zähler: 1041 Modelle, 115 Bilder. Rückweg: 374, 362.
-  Direkt davor: Spieltest @@B@@ von 83, Einheitstests 338.773 ohne Fehler, sieben Katapulte einzeln getroffen, Weg zum Aussichtssteg gelaufen.
+- **Version 381** (02.01.2027, 01:44, aktuell): Abschluss Bubble Meadow. Zähler: 1041 Modelle, 115 Bilder. Rückweg: 374, 362.
+  Direkt davor: Spieltest 83 von 83, Einheitstests 338.773 ohne Fehler, sieben Katapulte einzeln getroffen, Weg zum Aussichtssteg gelaufen.
   Am selben Abend, vor den letzten Platzierungskorrekturen: zwei Spieler 20 von 20, Bahn 6 von 6 (ganze Runde, 7 Halte), Flug ohne Fehler, Menüs 17 von 17, zehn Menübilder auf nachgestelltem iPhone 14,
   Gamepad-Aktionen alle, Leistung am PC 60 Bilder/s mit höchstens 475.000 Dreiecken auf Stufe 3 (1,05 Mio. auf Stufe 21).
 - **Version 374** (02.01.2027, 01:20): vor der Kritikerrunde. Spieltest 83 von 83.
