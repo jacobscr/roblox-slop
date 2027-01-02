@@ -7,10 +7,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Hazards = require(Shared.Config.Hazards)
+local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
 local Format = require(Shared.Logic.Format)
 
 local HazardController = require(script.Parent.Parent.Controllers.HazardController)
+local State = require(script.Parent.Parent.State)
 local Kit = require(script.Parent.Kit)
 
 local C = Kit.C
@@ -18,6 +20,7 @@ local BAR_HEIGHT = 12
 local SMOOTH = 0.25 -- a little longer than one step of the server
 local WATER = Color3.fromRGB(122, 200, 236)
 local LAVA = Color3.fromRGB(255, 122, 62)
+local HULL = Color3.fromRGB(255, 150, 70)
 local EDGE = 0.22 -- share of the screen
 local EDGE_MAX = 0.6 -- of the colour at the rim
 
@@ -78,7 +81,16 @@ end
 
 local function lookOf(view: HazardController.View): Look?
 	local danger, storm = view.danger, view.storm
-	if danger == "lava" then
+	local site = Sites.byId[State.getSite()]
+	if view.strain and site and site.ship then
+		return {
+			title = site.ship.danger,
+			hint = Strings.get(if view.strain > 0 then "flight.strain.hint" else "flight.strain.above", { part = site.ship.part }),
+			color = HULL,
+			left = 1 - view.strain,
+			edge = view.strain,
+		}
+	elseif danger == "lava" then
 		return { title = Strings.get("hazard.lava"), hint = Strings.get("hazard.lava.hint"), color = LAVA, edge = 1 }
 	elseif view.air < 1 then
 		return {

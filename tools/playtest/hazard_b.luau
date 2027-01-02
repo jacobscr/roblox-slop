@@ -55,7 +55,7 @@ check("H14 back at the landing of the same site", alive() and (me.Character:GetP
 heard:Disconnect()
 
 -- The suit
-debug("set", "stardust", 600)
+debug("set", "stardust", require(Shared.Config.Gear).byId.suit.tiers[2].price)
 debug("kiosk")
 task.wait(0.6)
 local bought = call("Gear.Buy", "suit")

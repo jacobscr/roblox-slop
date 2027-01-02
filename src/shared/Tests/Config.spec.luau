@@ -17,6 +17,7 @@ local ERROR_CODES = {
 	"noGround",
 	"busy",
 	"locked",
+	"ship",
 	"poor",
 	"maxed",
 	"none",

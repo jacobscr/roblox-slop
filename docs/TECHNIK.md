@@ -235,10 +235,10 @@ Jede Antwort ist `{ ok = true, ... }` oder `{ ok = false, error = code }`; Text 
 | `Catch.Quick(token)` | wie Finish-Erfolg, `perfect = false, bonus = 0` | `expired`, `locked`, `early` (+ `wait`) |
 | `Inv.Sell(uList)` | `sold` (Anzahl), `amount, stardust` | `none` |
 | `Inv.SellAll()` | wie `Inv.Sell`, ohne den Begleiter | `none` |
-| `Gear.Buy(line)` | `line, level, stardust, site: string?` (nur Rakete: neu freigeschalteter Ort) | `maxed`, `poor` |
+| `Gear.Buy(line)` | `line, level, stardust, site: string?` (nur Rakete: der Ort, dem sie neu standhält) | `maxed`, `poor` |
 | `Treat.Buy(id, n)` | `id, count` (neuer Vorrat), `stardust` | `poor` |
 | `Treat.Use(id?)` | `id: string?` | `none` |
-| `Travel.Go(siteId)` | `site`, erst nach der Landung (bis rund 7 s) | `locked`, `here`, `flying`, `closed` (Ort fehlt im Workspace) |
+| `Travel.Go(siteId)` | `site`, erst nach der Landung (bis rund 7 s) | `ship` (hält dort nicht stand), `here`, `flying`, `closed` (Ort fehlt im Workspace) |
 | `Index.Claim(key)` | `key, amount, luck, stardust` | `locked` (nicht vollständig), `claimed` |
 | `Quest.Claim(id)` | `id, amount, stardust` | `none` (heute nicht dabei), `locked`, `claimed` |
 | `Gift.Claim()` | `amount, treat: string?, count, left, stardust` | `locked` (+ `left` in Sekunden) |
@@ -281,7 +281,7 @@ ProfileOps      get(player) ; waitFor(player, timeout) ; changed(player, key) ; 
 WorldMap        siteFolder(siteId) ; spawnPart(siteId) ; zone(spotId) ; root(player) ; isAtSpot(player, spotId): boolean
 ConditionService getState(): ConditionsState ; getContext(player | siteId): { night, weather? }
                 Signale nightChanged(night), weatherStarted(weatherId, planetId), weatherEnded(weatherId, planetId)
-TravelService   isFlying(player) ; isUnlocked(profile, siteId) ; Signale departing(player, siteId), arrived(player, siteId)
+TravelService   isFlying(player) ; isShipReady(profile, siteId) ; Signale departing(player, siteId), arrived(player, siteId)
 InventoryService capacity(profile) ; isFull(profile) ; find(profile, u) ; add(player, profile, caught) ; Signale sold(player, count, amount), companionLost(player)
 GearService     Signale bought(player, line, level), siteUnlocked(player, siteId)
 CatchService    isBusy(player) ; Signale begun(player, spotId), caught(player, CaughtInfo), lost(player, "fled"|"missed"|"expired"|"cancelled")
@@ -375,3 +375,10 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
 - `Hazards.stormAt(siteId, now)` ist eine reine Funktion der Serveruhr. `ConditionService.now()` liefert diese Uhr samt Testversatz.
 - Neue Ausrüstungslinie `suit` (`gear.suit` darf fehlen, dann 0), Attribut `SuitLevel`, Wert `GearStats.shield`.
 - Tags für die Welt: `HazardLava`, `HazardClimate`, `HazardShelter`. Test ohne Studio: `tools/test_hazard_service_lune.luau`.
+
+### 17.1 Schiff und Ort (02.01.2027, ohne Studio geprüft)
+- Eine Stelle entscheidet: `Logic/ShipFit`. `check(gear, siteId)` für Karte und Kiosk, `missing(rocket, siteId)` und `strain(...)` für den Flug. Ob ein Ort gebaut ist, sagt davon getrennt `Logic/SiteAccess`.
+- `Flight.Enter` prüft keine Raketenstufe mehr, das Attribut `MinRocket` am Tor ist ohne Wirkung (an `SpaceZone` und `SpaceSpot` gilt es weiter). `Travel.Go` und `Flight.Autopilot` antworten `ship`, wenn das Schiff nicht passt.
+- `FlightService` führt je Flug `base`: der Ort, an dem das Schiff zuletzt stand oder dem es standhält. Jeder Ausweg (`Flight.Home`, Rettung, Tod, Verlassen des Spiels) führt dorthin, auch im Speicherstand.
+- Spieler-Attribut `ShipStrain` (0 bis 1, in Zwanzigsteln, nur unvorbereitet über einem Ort). Bei 1 schickt der Server `Flight.State` mit `reason = "strained"`, der Client ruft `Flight.Home`; kommt 4 s nichts, rettet der Server.
+- Test ohne Studio: `tools/test_ship_service_lune.luau` (echter `FlightService` und `TravelService`).

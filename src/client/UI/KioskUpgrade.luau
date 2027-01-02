@@ -82,7 +82,9 @@ local function statText(line: Types.GearLine, now: Types.GearTier?, nextTier: Ty
 		if site == nil then
 			return line.blurb
 		end
-		return Strings.get(if SiteAccess.isOpen(site.id) then "stat.place" else "stat.placeSoon", { name = site.name })
+		-- Money buys a better ship, never a place: the text names the part it brings along.
+		local part = if site.ship then site.ship.part else line.blurb
+		return Strings.get(if SiteAccess.isOpen(site.id) then "stat.ship" else "stat.shipSoon", { part = part, name = site.name })
 	end
 	local parts: { string } = {}
 	for _, stat in STATS[line.id] do

@@ -41,7 +41,7 @@ Kein Planet wird als Kugel gezeigt. Jeder Landeplatz ist ein abgegrenztes Stück
 begehbar) mit natürlichen Rändern (Klippen, Felsen, Wasser, Kristallwände), eigenem Himmel und eigenem Licht.
 Am Horizont sieht man Kulisse, die man nicht betreten kann, damit es nach „großer Planet“ aussieht.
 
-| Planet | Landeplatz (Site-ID) | Stimmung | Fangstellen (Spot-ID) | Rakete |
+| Planet | Landeplatz (Site-ID) | Stimmung | Fangstellen (Spot-ID) | Rakete, die standhält |
 |---|---|---|---|---|
 | **Pompom** (Bonbonwelt, freundlich) | Bubble Meadow (`pompom_meadow`) | türkises Gras, warmes Abendlicht, Seifenblasen | Flower Patch (`meadow_flowers`), Bubble Pond (`meadow_pond`) | Start |
 | | Pink Dunes (`pompom_dunes`) | rosa Sand, Oase, runde Felsen | Oasis (`dunes_oasis`), Wind Rocks (`dunes_rocks`) | Stufe 1 |
@@ -53,8 +53,8 @@ eine Landmarke (mind. 1,5-mal so hoch wie der Rest), zwei Fangstellen mit eigene
 Neue Spieler starten direkt auf Bubble Meadow, 30 Studs vor der ersten Fangstelle. Eine Raumstation gibt es in v1
 bewusst nicht (kürzere Wege, weniger Ladezeit). Sie ist als späterer Treffpunkt vorgesehen.
 
-Flug: Sternkarte öffnen, Planet wählen, Landeplatz wählen, 2 bis 3 s Startsequenz, Landung. Gesperrte Ziele zeigen
-Preis und die nötige Raketenstufe.
+Flug: Sternkarte öffnen, Planet wählen, Landeplatz wählen, 2 bis 3 s Startsequenz, Landung. Kein Ort hat einen Preis:
+Die Karte zeigt, was dort wartet und welches Schiffsteil fehlt (Abschnitt 15, Schiff).
 
 ## 4. Aliens
 42 Arten in v1. Je Landeplatz 10 (3 gewöhnlich, 2 ungewöhnlich, 2 selten, 2 episch, 1 legendär), dazu je Planet 1 mythisch.
@@ -96,7 +96,8 @@ Der Server würfelt, nie der Client. Legendäre und mythische Fänge werden alle
 | **Beamer** | Strahlkraft (füllt schneller) und Sanftheit (verzeiht mehr) | 0 bis 5 |
 | **Scanner** | Glück und Locktempo | 0 bis 5 |
 | **Pack** (Rucksack) | Plätze: 15, 25, 40, 60, 90, 150 | 0 bis 5 |
-| **Rocket** | schaltet Landeplätze frei | 0 bis 3 |
+| **Rocket** | fliegt weiter und hält mehr aus: Scout mit Heat Shield, Ranger mit Hull Plating, Ring Cruiser mit Engine Heater | 0 bis 3 |
+| **Suit** (Schutzanzug) | mehr Zeit in Sturm, Hitze, Kälte und schlechter Luft | 0 bis 3 |
 
 Leckerlis (Verbrauch, je Fang eines): Star Candy (+20 % Glück), Speedy Snack (Locken halb so lang), Moon Cake (+50 % Glück).
 Ohne Leckerli fängt man ganz normal, sie sind nur ein Bonus.
@@ -244,7 +245,7 @@ und dann im weltraum auch sachen zu machen“. Entscheidungen des Kopfes (Einzel
 - **Was es im All sonst zu tun gibt:** Raumstation als Hafen mit Verkauf und Bewohnern, Splitterfelder zum Durchfliegen, treibende Kapseln, Ringrennen,
   Kometen-Ereignisse, ein riesiger friedlicher Sternwal, neben dem man herfliegt, Wurmloch-Abkürzungen. Kein Kampf, kein Absturz, kein Treibstoff-Frust.
 - **Raketen** bestimmen Tempo, Schub und Reichweite. Jeder hat von Anfang an eine kleine Rakete. Bessere Raketen öffnen fernere Zonen und Landeplätze
-  (weiche Grenze mit freundlichem Hinweis, keine Wand). Preise der Landeplätze bleiben.
+  (weiche Grenze mit freundlichem Hinweis, keine Wand). Landeplätze haben keinen Preis und kein Schloss, siehe Abschnitt 15.
 - **Technik:** Weltraum-Region hoch über den Landeplätzen im selben Place (Mitte etwa (1500, 7000, 1500), Radius etwa 4.500). Die Rakete gehört im Netz dem Piloten
   (flüssige Steuerung), der Server prüft Tempo, Lage, Zone und Raketenstufe. Übergänge fordert der Client an, der Server entscheidet. Verträge über Tags:
   `SpaceZone` (Attribute `ZoneId`, `Radius`, `MinRocket`), `LandingGate` (Attribute `SiteId`, `MinRocket`), `LandingPad` (Attribute `SiteId`, `PadId`), `SpaceSpot`.
@@ -330,3 +331,11 @@ besondere Plätze, Spuren sind dort treibende Glimmerschwärme.
 Man kann sterben: ertrinken (überall), in Lava (überall) und durch Wetter, aber **nie auf Bubble Meadow** und mit jedem Ort stärker. Wetter macht Ziele schwerer erreichbar: Stürme auf Zeit,
 dauernd heiße, kalte oder giftige Ecken für immer. Dagegen helfen Dächer, der richtige Zeitpunkt und der Schutzanzug vom Kiosk. Der Tod kostet nur den Weg, nie Tiere oder Sternenstaub.
 Jede Gefahr kündigt sich an und ist vorher zu sehen. Regeln, Zahlen und Bauanleitung: `docs/integration/gefahren.md`.
+
+### Schiff (Jacob, 02.01.2027, 02:46)
+Jacob: „Ich möchte auch nicht, dass so die weiteren Planeten blockiert sind durch irgendwas, einen Preis … das Raumschiff muss dann abgegradet werden, damit es den Gegebenheiten am Planet standhält“.
+- **Kein Ort ist gesperrt.** Geld kauft nur Ausrüstung, dazu zählt das Schiff. Jede Rakete bringt ein Teil mit und behält die der kleineren: Scout Heat Shield (Pink Dunes), Ranger Hull Plating (Crystal Hollow), Ring Cruiser Engine Heater (Frost Lake).
+- **Unvorbereitet:** Durch das Tor darf jeder. Unter den Wolken leidet die Hülle. Fehlt ein Teil, hält sie 20 s, ein gerader Sturzflug von Hand reicht knapp. Fehlen zwei, hält sie 6 s, das schafft niemand.
+  Gibt sie nach, steht das Schiff wieder dort, wo es herkam. Verloren geht nur der Weg. Wer landet, ist da: Der Ort zählt, und man wacht dort wieder auf.
+- **Bequem nur mit dem richtigen Schiff:** Sternkarte, Autopilot und Auto-Land gibt es unvorbereitet nicht. Crystal Hollow und Frost Lake liegen zusätzlich außerhalb der Reichweite von Hopper und Scout.
+- **Zusammen mit dem Anzug:** Das Schiff bringt dich hin, der Anzug lässt dich dort weit kommen. Anlagen, die ein Ort verlangt, stehen in `Config/Sites` (`ship`, `rocketTier`), die Zeiten in `Config/Flight` (`strain`).

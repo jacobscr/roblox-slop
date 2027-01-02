@@ -4,7 +4,7 @@ experienced()
 local function at()
 	return me.Character:GetPivot().Position
 end
-check("5.1", call("Travel.Go", "pompom_dunes").error == "locked" and at().X < 1000)
+check("5.1", call("Travel.Go", "pompom_dunes").error == "ship" and at().X < 1000)
 debug("gear", "rocket", 1)
 local soon = {}
 for _, site in require(Shared.Config.Sites).list do

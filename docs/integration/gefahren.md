@@ -19,11 +19,11 @@ Anlass, Jacob wörtlich (02.01.2027, 02:37): „man soll auch sterben können du
 | Stufe | Name | Preis | Zeit | übersteht ganz |
 |---|---|---|---|---|
 | 0 | Day Clothes | 0 | ×1 | keinen Sturm im Freien |
-| 1 | Dust Coat | 600 | ×1,7 | Sandsturm |
-| 2 | Storm Suit | 4.000 | ×2,7 | Static Storm |
-| 3 | Polar Suit | 18.000 | ×4,2 | Blizzard |
+| 1 | Dust Coat | 900 | ×1,7 | Sandsturm |
+| 2 | Storm Suit | 7.000 | ×2,7 | Static Storm |
+| 3 | Polar Suit | 33.000 | ×4,2 | Blizzard |
 
-Alle Zahlen stehen in `Config/Hazards` und `Config/Gear`, die Rechnung in `Logic/HazardRules`. Preise sind Startwerte und noch nicht in `tools/pacing_sim.py`.
+Alle Zahlen stehen in `Config/Hazards` und `Config/Gear`, die Rechnung in `Logic/HazardRules`. Preise nach der Rechnung des Fangsystem-Threads: knapp über dem Schiff für denselben Ort, damit man zuerst ankommt (`tools/pacing_sim.py`).
 
 ## 2. Was der Weltbau setzt
 | Tag auf einem Part | Attribute | Wirkung |
@@ -58,10 +58,15 @@ Neu: `Config/Hazards`, `Logic/HazardRules`, `Tests/HazardRules.spec`, `Services/
 Geändert, jeweils wenige Zeilen: `Types`, `Defaults`, `Stats`, `Config/Gear`, `Config/Strings` (Block `hazard.*`, `stat.shield`), `GearService` (`SuitLevel`), `ConditionService.now()`, `DebugService` (`storm`, `hazard`), `LightingController.setStorm`, `State`, `Kit` (Symbol), `App`, beide `Main`, `KioskUpgrade` (Block `suit` in `STATS`), `probe.server.luau`.
 Kein neues Remote: Der Server schreibt Spieler-Attribute `HazardAir`, `HazardExposure`, `HazardDanger`, `HazardDiedOf`. Der Sturm folgt der gemeinsamen Uhr (`Hazards.stormAt`), der Client rechnet ihn selbst aus.
 
+**Schiffsregel** (Jacob, 02:46, Regel in `docs/KONZEPT.md` 15, Technik in `docs/TECHNIK.md` 17.1). Neu: `Tests/ShipFit.spec`, `tools/test_ship_service_lune.luau`, `tools/playtest/space_s.luau`.
+Geändert: `Logic/ShipFit`, `Config/Flight` (`strain`), `FlightService`, `TravelService`, `FlightController`, `TravelController`, `HazardController`, `DangerHud`, `FlightHud`, `KioskUpgrade` (Zeile der Rakete), `Config/Gear`, `Strings`, `part4`, `flight_x`.
+Enthält den Stand der Sternkarte (`claude/project-thread-4bn678`, 421ad22).
+
 ## 4. Einbau
 1. Branch mergen. Mit dem Fangsystem-Thread kann nur `KioskUpgrade`, `Strings`, `Types`, `Stats` und `Gear` zusammenstoßen: beide Blöcke behalten.
 2. `sync.py`, dann `sync.py --test` (`HazardRules.spec`: 1.721 Prüfungen).
 3. `server_plan.py hazard_a` (Wasser, Lava, Bubble Meadow) und `server_plan.py hazard_b` (Sturm, Dach, Anzug, geht mit der alten Fassung der Dünen).
+   Dazu `flight_test.py ORDNER space_s flight_x` (Schiff ohne Heat Shield, dann mit).
 4. Danach einmal die üblichen Teile, vor allem Fangen im See (`grounds`) und der Kiosk auf dem Handy: dort ist eine Zeile mehr.
 5. Ansehen: `SP_DebugTimeOffset` oder `debug("storm", 5)` startet den Sturm. Sandsturm bei Tag und Nacht, unter einem Dach, Warnung auf dem Handy, Bildrate im Sturm (260 bis 300 Körner je Sekunde).
 
@@ -70,7 +75,11 @@ Kein neues Remote: Der Server schreibt Spieler-Attribute `HazardAir`, `HazardExp
 - Ob `ReadVoxelChannels` im Spiel auf dem Server `LiquidOccupancy` liefert (nur in gefluteten Höhlen gebraucht).
 - Ob Dichte, Farbe und Körner gut aussehen. Werte: `air`, `wind`, `grain` je Sturm.
 
+- **Sturzflug von Hand:** Ohne Heat Shield durch das Tor von Pink Dunes, Nase steil nach unten, Boost, am Feld landen. Gerechnet bleiben von 20 s rund 3 bis 8 s übrig. Zu leicht oder zu schwer: `strain.hold[1]` in `Config/Flight`.
+
 ## 6. Offen
+- **Schiffsteile sieht man noch nicht.** Heat Shield, Hull Plating und Engine Heater gehören an die Modelle von Scout, Ranger und Ring Cruiser (Baukasten-Stil, sichtbar angesteckt).
+- **Klang der Hülle** (Knarren, Alarm) fehlt: Attribut `ShipStrain`, 0 bis 1.
 - **Anzug sieht man noch nicht.** Die Regel „Heldenstücke“ gilt: erst Steckbrief und Zeichnung, dann Modell. `SuitLevel` liegt schon bereit.
 - **Klang** fehlt: Sturm als Schleife je Ort, dumpf unter einem Dach, Warnton, Luftblasen, Zischen der Lava. Gehört dem Klang-Thread, Zustand über `HazardController.changed`.
 - Sternkarte könnte „Sandstorms“ am Ort zeigen: Name über `Hazards.storms.bySite[siteId]`.

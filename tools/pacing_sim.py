@@ -70,6 +70,7 @@ PRICES = {
     "scanner": [250, 1200, 7500, 45000, 160000],
     "pack": [100, 800, 4500, 38000, 80000],
     "rocket": [750, 6500, 32000],
+    "suit": [900, 7000, 33000],
 }
 TREATS = {"speedy_snack": (10, 0, 0.5), "star_candy": (10, 0.2, 1), "moon_cake": (25, 0.5, 1)}
 
@@ -167,7 +168,7 @@ def expected_value(site, luck, night=False):
 
 def play(rng, beams, max_hours=40, world="none"):
     t, dust, value_in_pack, in_pack = 0.0, 0.0, 0.0, 0
-    level = {"beamer": 0, "scanner": 0, "pack": 0, "rocket": 0}
+    level = {"beamer": 0, "scanner": 0, "pack": 0, "rocket": 0, "suit": 0}
     site = spot = 0
     counts, claimed, done_sites = {}, set(), 0
     marks, bought_at_catch = {}, None

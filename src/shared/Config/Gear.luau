@@ -64,15 +64,15 @@ local list: { Types.GearLine } = {
 		-- n-th site after the first one; HazardRules.spec checks that.
 		tiers = {
 			{ tier = 0, name = "Day Clothes", price = 0, color = rgb(200, 206, 216), shield = 1 },
-			{ tier = 1, name = "Dust Coat", price = 600, color = rgb(150, 240, 160), shield = 1.7 },
-			{ tier = 2, name = "Storm Suit", price = 4000, color = rgb(120, 220, 255), shield = 2.7 },
-			{ tier = 3, name = "Polar Suit", price = 18000, color = rgb(255, 205, 80), shield = 4.2 },
+			{ tier = 1, name = "Dust Coat", price = 900, color = rgb(150, 240, 160), shield = 1.7 },
+			{ tier = 2, name = "Storm Suit", price = 7000, color = rgb(120, 220, 255), shield = 2.7 },
+			{ tier = 3, name = "Polar Suit", price = 33000, color = rgb(255, 205, 80), shield = 4.2 },
 		},
 	},
 	{
 		id = "rocket",
 		name = "Rocket",
-		blurb = "Flies you to new places.",
+		blurb = "Flies farther and withstands more.",
 		maxTier = 3,
 		tiers = {
 			{ tier = 0, name = "Hopper", price = 0, color = rgb(230, 234, 242), site = "pompom_meadow" },

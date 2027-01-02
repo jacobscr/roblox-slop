@@ -22,6 +22,7 @@ local Signal = require(Shared.Signal)
 local Flight = require(Shared.Config.Flight)
 local Sites = require(Shared.Config.Sites)
 local FlightSim = require(Shared.Logic.FlightSim)
+local ShipFit = require(Shared.Logic.ShipFit)
 local SiteAccess = require(Shared.Logic.SiteAccess)
 
 local Net = require(script.Parent.Parent.Net) :: any
@@ -48,7 +49,7 @@ export type FlightState =
 	| "Landed"
 export type Held = "boost" | "brake" | "go"
 export type Button = "catch" | "land" | "autoLand" | "home" | "space"
-export type Mark = { kind: "gate" | "pad", id: string, siteId: string, position: Vector3, locked: boolean, taken: boolean }
+export type Mark = { kind: "gate" | "pad", id: string, siteId: string, position: Vector3, locked: boolean, risky: boolean, taken: boolean }
 
 type FlightData = {
 	model: Model,
@@ -80,6 +81,7 @@ type FlightData = {
 
 local POLL = 0.25
 local TOAST_PAUSE = 5
+local RISK_RANGE = 350 -- studs in front of a gate the ship is not made for: last chance to turn
 local BUMP_PAUSE = 0.35
 local ASCENT_LIMIT = 7
 
@@ -180,6 +182,7 @@ local function padMarks(siteId: string): { Mark }
 					siteId = siteId,
 					position = surface.Position,
 					locked = false,
+					risky = false,
 					taken = isTaken(surface.Position),
 				})
 			end
@@ -208,7 +211,8 @@ local function gateMarks(tier: number): { Mark }
 				id = siteId,
 				siteId = siteId,
 				position = place.Position,
-				locked = not SiteAccess.isOpen(siteId) or tier < math.max(Sites.byId[siteId].rocketTier, numberOf(instance, "MinRocket", 0)),
+				locked = not SiteAccess.isOpen(siteId),
+				risky = ShipFit.missing(tier, siteId) > 0, -- open, but the ship is not made for it
 				taken = false,
 			})
 		end
@@ -569,10 +573,15 @@ local function poll(current: FlightData)
 			elseif distance <= radius and gateArmed[mark.siteId] ~= false and os.clock() >= (gateBlockedUntil[mark.siteId] or 0) then
 				if mark.locked then
 					gateBlockedUntil[mark.siteId] = os.clock() + Flight.entry.retry
-					hint(if SiteAccess.isOpen(mark.siteId) then "flight.needRocket" else "flight.notOpen", { name = Sites.byId[mark.siteId].name })
+					hint("flight.notOpen", { name = Sites.byId[mark.siteId].name })
 				else
 					task.spawn(goToSite, current, mark.siteId, false)
 					return
+				end
+			elseif distance <= RISK_RANGE and mark.risky and not mark.locked then
+				local site = Sites.byId[mark.siteId]
+				if site.ship then
+					hint("flight.risky", { name = site.name, part = site.ship.part })
 				end
 			end
 		end
@@ -1152,7 +1161,9 @@ function FlightController.press(button: Button)
 			startLanding(current, pad)
 		end
 	elseif button == "autoLand" then
-		if state == "SiteFlight" or state == "Ascent" then
+		if current.siteId and ShipFit.missing(current.tier, current.siteId) > 0 then
+			hint("flight.noAutoLand") -- the way down is the whole trick
+		elseif state == "SiteFlight" or state == "Ascent" then
 			current.climbOut = false
 			current.autoLand = false
 			current.landTries = 0
@@ -1186,6 +1197,9 @@ function FlightController.autopilot(siteId: string): (boolean, string?)
 	elseif not SiteAccess.isOpen(siteId) then
 		State.showError("closed")
 		return false, "closed"
+	elseif ShipFit.missing(current.tier, siteId) > 0 then
+		State.showError("ship")
+		return false, "ship"
 	end
 	goToSite(current, siteId, true)
 	return isAlive(current) and current.siteId == siteId, nil
@@ -1305,6 +1319,15 @@ local function onServerState(info: any)
 		if state ~= "Boarding" then
 			release()
 		end
+		if type(info.site) == "string" and current.siteId and info.site ~= current.siteId then
+			State.setSite(info.site) -- back from a place the ship did not withstand
+		end
+	elseif info.reason == "strained" then
+		local site = if current.siteId then Sites.byId[current.siteId] else nil
+		if site and site.ship then
+			State.showToast("error", "flight.strained", { part = site.ship.part })
+		end
+		goHome(current)
 	elseif info.reason == "corrected" or info.reason == "warped" then
 		if state == "Catching" then
 			CatchController.cancel("travel")

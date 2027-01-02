@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
+local Flight = require(Shared.Config.Flight)
 local Hazards = require(Shared.Config.Hazards)
 
 local State = require(script.Parent.Parent.State)
@@ -22,6 +23,7 @@ export type View = {
 	air: number, -- 1 = full
 	exposure: number, -- 0 = none
 	health: number, -- 0..1
+	strain: number?, -- of the ship, 0 = fine, 1 = gives in; nil = it is made for this place, or nobody flies
 	storm: Hazards.StormState?, -- of this site, also when it is calm
 }
 
@@ -57,11 +59,13 @@ function HazardController.getView(): View
 	local character = localPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local danger = localPlayer:GetAttribute(ATTRIBUTES.danger)
+	local strain = localPlayer:GetAttribute(Flight.strain.attribute)
 	return {
 		danger = if type(danger) == "string" then danger else nil,
 		air = number(ATTRIBUTES.air, 1),
 		exposure = number(ATTRIBUTES.exposure, 0),
 		health = if humanoid and humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 1,
+		strain = if type(strain) == "number" then strain else nil,
 		storm = if State.isReady() and not State.isInSpace() then Hazards.stormAt(State.getSite(), serverNow()) else nil,
 	}
 end
@@ -165,6 +169,7 @@ local function step()
 		or view.air < 1
 		or view.exposure > 0
 		or view.health < 1
+		or view.strain ~= nil
 		or (view.storm ~= nil and view.storm.phase ~= "calm")
 	if busy or wasBusy then -- once more at the end, so that the display goes away
 		HazardController.changed:Fire(view)
