@@ -257,7 +257,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1060** (886 in Gebrauch, 174 ersetzt)
+**Zähler: 1144** (970 in Gebrauch, 174 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -269,6 +269,11 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | arrival_board_glow | 107051959698588 |
 | arrival_board_metal | 130140693282387 |
 | arrival_board_wood | 84038181458502 |
+| basalt_broken | 134108586291721 |
+| basalt_columns | 122892157350621 |
+| basalt_scree | 116885872312685 |
+| basalt_slab | 94927395733790 |
+| basalt_wall | 109269628059144 |
 | beamer_0 | 114715892160831 |
 | beamer_0_glow | 86445321494555 |
 | beamer_1 | 88213075195963 |
@@ -440,6 +445,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | cave_sprout_b_glow | 118841298652376 |
 | cave_sprout_b_leaves | 93076976109513 |
 | cave_sprout_far_leaves | 130063767267467 |
+| clay_house_fabric | 115190616197300 |
+| clay_house_glow | 125177556002809 |
+| clay_house_rock | 103916368186865 |
+| clay_house_wood | 114459196468910 |
 | cliff_back | 138897429266635 |
 | cliff_back_far_rock | 116883540690026 |
 | cliff_narrow | 98561544102066 |
@@ -462,18 +471,67 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | crate_frame_fabric | 121708610353347 |
 | crate_frame_metal | 112681271252849 |
 | crate_frame_wood | 96703335359345 |
+| creeper_root_a_leaves | 121859443674477 |
+| creeper_root_a_wood | 76747276195963 |
+| creeper_root_b_leaves | 117837485993484 |
+| creeper_root_b_wood | 101162934680789 |
 | crown_nest_far | 128627394264548 |
 | crown_nest_lining | 77186230577798 |
 | crown_nest_shell | 140207891801386 |
 | crown_nest_timber | 91004215524284 |
+| dn_ball_plant | 123279647157174 |
+| dn_ball_plant_leaves | 94142276265810 |
+| dn_canyon_fern_leaves | 119115714834309 |
+| dn_cave_mouth_a | 92674741205427 |
+| dn_cave_mouth_b | 109259479877958 |
+| dn_disc_plant | 129117647002927 |
+| dn_disc_plant_leaves | 107542697323979 |
+| dn_ember_heads_glow | 110010747824081 |
+| dn_ember_heads_rock | 120638437761221 |
+| dn_far_arch | 94934152248205 |
+| dn_far_mesa | 129416077989194 |
+| dn_far_needles | 120111521757235 |
+| dn_far_range_a | 137307033064567 |
+| dn_far_range_b | 99310158923862 |
+| dn_hanging_leaves | 135073343352038 |
+| dn_longneck | 109106483294316 |
+| dn_longneck_rock | 80849986095705 |
+| dn_organ_high | 75685426205229 |
+| dn_organ_low | 84455725760565 |
+| dn_quartz_a | 90638977286400 |
+| dn_quartz_a_glow | 107799253893961 |
+| dn_quartz_a_rock | 110948359163951 |
+| dn_quartz_b | 138292280904913 |
+| dn_quartz_b_glow | 134004521772232 |
+| dn_quartz_b_rock | 125437081217862 |
+| dn_rose_spires | 138045659627441 |
+| dn_rose_spires_rock | 70518041907665 |
+| dn_salt_crust | 82399065727850 |
+| dn_salt_ridge | 133292137937449 |
+| dn_sentinel_a | 98560215043396 |
+| dn_sentinel_a_leaves | 94596067732856 |
+| dn_sentinel_b | 137069325032498 |
+| dn_sentinel_b_leaves | 93435415707880 |
+| dn_sentinel_old | 71940510910168 |
+| dn_sentinel_old_leaves | 135612511826285 |
+| dn_sentinel_old_wood | 120063073677500 |
 | dock_gear_fabric | 94743762192512 |
 | dock_gear_metal | 136674059142582 |
 | dock_gear_wood | 94360844158303 |
 | driftwood_a_wood | 95555001433659 |
 | driftwood_b_fabric | 101165008516696 |
 | driftwood_b_wood | 84093292588730 |
+| dry_grass_a_leaves | 88453416419352 |
+| dry_grass_b_leaves | 91845885661976 |
+| dry_grass_low_leaves | 133933211328018 |
 | drystone_wall_leaves | 123885869613288 |
 | drystone_wall_stone | 128482668191609 |
+| dune_well_fabric | 87742611016262 |
+| dune_well_metal | 72412850716179 |
+| dune_well_rock | 97453890255140 |
+| dune_well_wood | 122854001846068 |
+| dust_filter_metal | 128165902425478 |
+| dust_filter_rock | 120854744637781 |
 | elder_tree_fabric | 87974934153709 |
 | elder_tree_far | 77522301145505 |
 | elder_tree_glow | 125755795070017 |
@@ -489,6 +547,11 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | fallen_trunk_bridge_leaves | 81216984553155 |
 | fallen_trunk_bridge_timber | 98597341720041 |
 | fallen_trunk_bridge_wood | 88050357441058 |
+| fan_palm_leaves | 100234572901089 |
+| fan_palm_old_leaves | 119719480930764 |
+| fan_palm_old_wood | 74836521941696 |
+| fan_palm_wood | 120764142303837 |
+| fan_palm_young_leaves | 126253446018113 |
 | far_arch | 111757704452636 |
 | far_mesa | 96253328500170 |
 | far_needles | 109755375736546 |
@@ -751,6 +814,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | net_rack_wood | 110122727872275 |
 | noctulip_glow_skin | 88016611921024 |
 | noctulip_skin | 107708045069874 |
+| oasis_reed_leaves | 114380836412222 |
 | observer_hide_fabric | 103438304332207 |
 | observer_hide_glow | 89417097718787 |
 | observer_hide_leaves | 113207647686616 |
@@ -870,8 +934,19 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | rope_workshop_metal | 113934045190294 |
 | rope_workshop_wood | 136904672579319 |
 | rubble_cluster | 80047049046467 |
+| sail_roof_fabric | 81368595936195 |
+| sail_roof_rock | 118993068145175 |
+| sail_roof_wood | 126454119474140 |
 | sample_rack_glow | 108415163525244 |
 | sample_rack_metal | 71435096068980 |
+| sand_arch | 78791680752991 |
+| sand_drift_rock | 102735576348518 |
+| sand_niche | 110990722781174 |
+| sand_ripples_rock | 135883776026665 |
+| sand_ripples_soft_rock | 83585678276938 |
+| sand_tower | 101836304108626 |
+| sand_wall | 102004591990870 |
+| sand_wall_low | 128470899586589 |
 | scanner_0 | 134251652964159 |
 | scanner_0_glow | 125912041800120 |
 | scanner_1 | 116641495436421 |
@@ -1008,6 +1083,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | space_wreck_b_fabric | 101081758966026 |
 | space_wreck_b_far | 88926406639365 |
 | space_wreck_b_metal | 123992905830514 |
+| spear_grass_leaves | 82676351387458 |
 | speedy_snack | 80582801243371 |
 | spore_collector_fabric | 111683700515620 |
 | spore_collector_glass | 81070071578177 |
@@ -1066,6 +1142,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | track_cart_glow | 124968102283067 |
 | track_cart_leaves | 123263028244640 |
 | track_cart_metal | 134293852162131 |
+| trader_place_fabric | 99997463251930 |
+| trader_place_metal | 133731624346498 |
+| trader_place_rock | 99944410901999 |
+| trader_place_wood | 119969699294779 |
 | tram_car_fabric | 99230220120544 |
 | tram_car_glow | 109428540315260 |
 | tram_car_metal | 77739284328371 |
@@ -1130,6 +1210,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | wind_gauge_fabric | 110337038620774 |
 | wind_gauge_glow | 83340550139097 |
 | wind_gauge_metal | 116855884305588 |
+| wind_ring_high | 95465833185673 |
+| wind_ring_low | 129641751362760 |
+| wind_ring_mid | 127995032931888 |
+| wind_rock | 79590526005176 |
 | workbench_fabric | 134864415382748 |
 | workbench_glow | 138060501502465 |
 | workbench_metal | 121742249466720 |

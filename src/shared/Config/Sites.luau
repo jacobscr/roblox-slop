@@ -165,6 +165,8 @@ end
 -- Night is shown through colour, not darkness.
 local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
 
+local DUNES_WATER: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.55, transparency = 0.92, waveSize = 0.16, waveSpeed = 9 }
+
 local lighting: { [string]: Types.SiteLighting } = {
 	-- Version B of docs/STIL.md; the day is the same light as Look.light.day in world/Look.luau. haze and glare stay 0,
 	-- any haze draws a grey bar over the sky images.
@@ -217,30 +219,49 @@ local lighting: { [string]: Types.SiteLighting } = {
 		},
 	},
 	-- "Bright cartoon", warm peach
+	-- Style sample of 02.01.2027: low sun, haze only in the golden light (it has to colour the sky there).
 	pompom_dunes = {
 		day = {
-			clockTime = 15.5,
-			ambient = rgb(128, 108, 112),
-			outdoorAmbient = rgb(172, 146, 146),
-			brightness = 2.6,
+			clockTime = 15.1, latitude = 30,
+			ambient = rgb(92, 84, 84),
+			outdoorAmbient = rgb(150, 140, 138),
+			brightness = 3.1,
 			exposure = 0,
-			atmosphere = { density = 0.28, offset = 0.15, color = rgb(255, 214, 196), decay = rgb(255, 176, 160), glare = 0.4, haze = 1 },
-			bloom = { intensity = 0.5, size = 24, threshold = 1.2 },
-			colorCorrection = { brightness = 0.02, contrast = 0.05, saturation = 0.12, tint = rgb(255, 240, 230) },
-			stars = 300,
-			aurora = 0,
+			atmosphere = { density = 0.27, offset = 0.1, color = rgb(226, 206, 190), decay = rgb(170, 150, 142), glare = 0, haze = 0 },
+			startDistance = 170,
+			bloom = { intensity = 0.25, size = 18, threshold = 1.8 },
+			colorCorrection = { brightness = 0, contrast = 0.08, saturation = 0.06, tint = rgb(255, 250, 244) },
+			colorShiftTop = rgb(50, 26, 6),
+			stars = 0, aurora = 0, sun = 14, moon = 0,
+			water = DUNES_WATER,
+		},
+		gold = {
+			clockTime = 16.9, latitude = 30,
+			ambient = rgb(104, 78, 76),
+			outdoorAmbient = rgb(158, 120, 116),
+			brightness = 3.1,
+			exposure = 0,
+			atmosphere = { density = 0.36, offset = 0.5, color = rgb(255, 190, 132), decay = rgb(232, 128, 92), glare = 0.3, haze = 1.6 },
+			startDistance = 60,
+			bloom = { intensity = 0.25, size = 18, threshold = 1.8 },
+			colorCorrection = { brightness = 0, contrast = 0.08, saturation = 0.06, tint = rgb(255, 230, 200) },
+			colorShiftTop = rgb(110, 44, 0),
+			stars = 0, aurora = 0, sun = 14, moon = 0,
+			water = DUNES_WATER,
 		},
 		night = {
-			clockTime = 21.5,
-			ambient = rgb(78, 68, 112),
-			outdoorAmbient = rgb(108, 92, 142),
-			brightness = 0.8,
-			exposure = 0.15,
-			atmosphere = { density = 0.32, offset = 0.1, color = rgb(98, 72, 130), decay = rgb(80, 50, 100), glare = 0, haze = 0.7 },
-			bloom = { intensity = 0.8, size = 24, threshold = 0.95 },
-			colorCorrection = { brightness = 0.03, contrast = 0.05, saturation = 0.1, tint = rgb(244, 232, 255) },
-			stars = 3000,
-			aurora = 0,
+			clockTime = 21.7, latitude = 30,
+			ambient = rgb(74, 78, 118),
+			outdoorAmbient = rgb(112, 118, 166),
+			brightness = 5.2,
+			exposure = 1.05,
+			atmosphere = { density = 0.3, offset = 0.35, color = rgb(58, 68, 120), decay = rgb(40, 44, 92), glare = 0, haze = 0 },
+			startDistance = 120,
+			bloom = { intensity = 0.25, size = 18, threshold = 1.8 },
+			colorCorrection = { brightness = 0, contrast = 0.14, saturation = 0.06, tint = rgb(226, 234, 255) },
+			colorShiftTop = rgb(10, 34, 84),
+			stars = 4000, aurora = 0, sun = 14, moon = 9,
+			water = DUNES_WATER,
 		},
 	},
 	-- "Crystal cave"; Glimmer never gets real daylight, its day is only a brighter violet

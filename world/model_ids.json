@@ -87,6 +87,61 @@
   ],
   "uri": "rbxassetid://84038181458502&version=1"
  },
+ "basalt_broken": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.2275,
+   -1.428,
+   0.432
+  ],
+  "uri": "rbxassetid://134108586291721&version=1"
+ },
+ "basalt_columns": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -2.291,
+   -7.433,
+   0.1235
+  ],
+  "uri": "rbxassetid://122892157350621&version=1"
+ },
+ "basalt_scree": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0,
+   -0.7905,
+   0.356
+  ],
+  "uri": "rbxassetid://116885872312685&version=1"
+ },
+ "basalt_slab": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -1.0805,
+   -1.9465,
+   0.389
+  ],
+  "uri": "rbxassetid://94927395733790&version=1"
+ },
+ "basalt_wall": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.5875,
+   -11.1235,
+   1.303
+  ],
+  "uri": "rbxassetid://109269628059144&version=1"
+ },
  "beamer_0": {
   "color": "715d4b",
   "double": false,
@@ -1976,6 +2031,50 @@
   ],
   "uri": "rbxassetid://130063767267467&version=1"
  },
+ "clay_house_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   -5.344,
+   -3.624,
+   3.206
+  ],
+  "uri": "rbxassetid://115190616197300&version=1"
+ },
+ "clay_house_glow": {
+  "color": "ffe1be",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -8.6,
+   -4.31,
+   -1.8
+  ],
+  "uri": "rbxassetid://125177556002809&version=1"
+ },
+ "clay_house_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sand",
+  "pivot": [
+   -0.4855,
+   -5.866,
+   0.4775
+  ],
+  "uri": "rbxassetid://103916368186865&version=1"
+ },
+ "clay_house_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   -1.4065,
+   -5.758,
+   0.69
+  ],
+  "uri": "rbxassetid://114459196468910&version=1"
+ },
  "cliff_back": {
   "color": "ffffff",
   "double": false,
@@ -2218,6 +2317,50 @@
   ],
   "uri": "rbxassetid://96703335359345&version=1"
  },
+ "creeper_root_a_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.4725,
+   -0.8655,
+   -0.0315
+  ],
+  "uri": "rbxassetid://121859443674477&version=1"
+ },
+ "creeper_root_a_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   0.1705,
+   -0.0575,
+   -0.1115
+  ],
+  "uri": "rbxassetid://76747276195963&version=1"
+ },
+ "creeper_root_b_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.273,
+   -1.1115,
+   0.1015
+  ],
+  "uri": "rbxassetid://117837485993484&version=1"
+ },
+ "creeper_root_b_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   0.1285,
+   -0.301,
+   -0.043
+  ],
+  "uri": "rbxassetid://101162934680789&version=1"
+ },
  "crown_nest_far": {
   "color": "ffffff",
   "double": false,
@@ -2261,6 +2404,402 @@
    -0.1905
   ],
   "uri": "rbxassetid://91004215524284&version=1"
+ },
+ "dn_ball_plant": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -1.377,
+   -3.5055,
+   0.3435
+  ],
+  "uri": "rbxassetid://123279647157174&version=1"
+ },
+ "dn_ball_plant_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -1.357,
+   -4.63,
+   0.3715
+  ],
+  "uri": "rbxassetid://94142276265810&version=1"
+ },
+ "dn_canyon_fern_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.6915,
+   -1.427,
+   0.0435
+  ],
+  "uri": "rbxassetid://119115714834309&version=1"
+ },
+ "dn_cave_mouth_a": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.077,
+   -8.489,
+   0.727
+  ],
+  "uri": "rbxassetid://92674741205427&version=1"
+ },
+ "dn_cave_mouth_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.3715,
+   -8.642,
+   0.5255
+  ],
+  "uri": "rbxassetid://109259479877958&version=1"
+ },
+ "dn_disc_plant": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.0045,
+   -2.138,
+   0.584
+  ],
+  "uri": "rbxassetid://129117647002927&version=1"
+ },
+ "dn_disc_plant_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.0355,
+   -2.7475,
+   0.604
+  ],
+  "uri": "rbxassetid://107542697323979&version=1"
+ },
+ "dn_ember_heads_glow": {
+  "color": "f3b79a",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.0245,
+   -0.981,
+   -0.2795
+  ],
+  "uri": "rbxassetid://110010747824081&version=1"
+ },
+ "dn_ember_heads_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.009,
+   -6.755,
+   -0.345
+  ],
+  "uri": "rbxassetid://120638437761221&version=1"
+ },
+ "dn_far_arch": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   3.475,
+   -77.145,
+   -2.81
+  ],
+  "uri": "rbxassetid://94934152248205&version=1"
+ },
+ "dn_far_mesa": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.575,
+   -90.535,
+   7.195
+  ],
+  "uri": "rbxassetid://129416077989194&version=1"
+ },
+ "dn_far_needles": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -24.055,
+   -88.795,
+   -4.33
+  ],
+  "uri": "rbxassetid://120111521757235&version=1"
+ },
+ "dn_far_range_a": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -2.6,
+   -90.995,
+   -0.16
+  ],
+  "uri": "rbxassetid://137307033064567&version=1"
+ },
+ "dn_far_range_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -13.59,
+   -77.775,
+   -0.02
+  ],
+  "uri": "rbxassetid://99310158923862&version=1"
+ },
+ "dn_hanging_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.1075,
+   4.46,
+   0.8665
+  ],
+  "uri": "rbxassetid://135073343352038&version=1"
+ },
+ "dn_longneck": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sandstone",
+  "pivot": [
+   1.91,
+   -38.02,
+   1.849
+  ],
+  "uri": "rbxassetid://109106483294316&version=1"
+ },
+ "dn_longneck_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -3.2545,
+   -16.3755,
+   1.1935
+  ],
+  "uri": "rbxassetid://80849986095705&version=1"
+ },
+ "dn_organ_high": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.668,
+   -49.2435,
+   1.0565
+  ],
+  "uri": "rbxassetid://75685426205229&version=1"
+ },
+ "dn_organ_low": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -1.015,
+   -17.153,
+   1.0295
+  ],
+  "uri": "rbxassetid://84455725760565&version=1"
+ },
+ "dn_quartz_a": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.1105,
+   -3.9775,
+   -0.12
+  ],
+  "uri": "rbxassetid://90638977286400&version=1"
+ },
+ "dn_quartz_a_glow": {
+  "color": "abe2dd",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.9765,
+   -6.4655,
+   -1.295
+  ],
+  "uri": "rbxassetid://107799253893961&version=1"
+ },
+ "dn_quartz_a_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.2825,
+   0.03,
+   0.0355
+  ],
+  "uri": "rbxassetid://110948359163951&version=1"
+ },
+ "dn_quartz_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.177,
+   -1.735,
+   0.097
+  ],
+  "uri": "rbxassetid://138292280904913&version=1"
+ },
+ "dn_quartz_b_glow": {
+  "color": "abe1dc",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.186,
+   -2.344,
+   -0.9365
+  ],
+  "uri": "rbxassetid://134004521772232&version=1"
+ },
+ "dn_quartz_b_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.0145,
+   0.1585,
+   -0.117
+  ],
+  "uri": "rbxassetid://125437081217862&version=1"
+ },
+ "dn_rose_spires": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.906,
+   -34.1895,
+   -0.866
+  ],
+  "uri": "rbxassetid://138045659627441&version=1"
+ },
+ "dn_rose_spires_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.289,
+   -3.6715,
+   0.3845
+  ],
+  "uri": "rbxassetid://70518041907665&version=1"
+ },
+ "dn_salt_crust": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.0575,
+   0.228,
+   -0.319
+  ],
+  "uri": "rbxassetid://82399065727850&version=1"
+ },
+ "dn_salt_ridge": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.1385,
+   -0.2715,
+   0.1315
+  ],
+  "uri": "rbxassetid://133292137937449&version=1"
+ },
+ "dn_sentinel_a": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   2.666,
+   -22.4795,
+   0.1395
+  ],
+  "uri": "rbxassetid://98560215043396&version=1"
+ },
+ "dn_sentinel_a_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   2.745,
+   -25.3505,
+   0.039
+  ],
+  "uri": "rbxassetid://94596067732856&version=1"
+ },
+ "dn_sentinel_b": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -3.784,
+   -14.5235,
+   2.109
+  ],
+  "uri": "rbxassetid://137069325032498&version=1"
+ },
+ "dn_sentinel_b_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.1715,
+   -17.294,
+   0.0295
+  ],
+  "uri": "rbxassetid://93435415707880&version=1"
+ },
+ "dn_sentinel_old": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   1.384,
+   -50.4555,
+   0.037
+  ],
+  "uri": "rbxassetid://71940510910168&version=1"
+ },
+ "dn_sentinel_old_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   1.469,
+   -55.369,
+   0.067
+  ],
+  "uri": "rbxassetid://135612511826285&version=1"
+ },
+ "dn_sentinel_old_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   0.2435,
+   -11.736,
+   0.365
+  ],
+  "uri": "rbxassetid://120063073677500&version=1"
  },
  "dock_gear_fabric": {
   "color": "ffffff",
@@ -2328,6 +2867,39 @@
   ],
   "uri": "rbxassetid://84093292588730&version=1"
  },
+ "dry_grass_a_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.314,
+   -2.315,
+   0.122
+  ],
+  "uri": "rbxassetid://88453416419352&version=1"
+ },
+ "dry_grass_b_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.6805,
+   -2.0895,
+   0.2435
+  ],
+  "uri": "rbxassetid://91845885661976&version=1"
+ },
+ "dry_grass_low_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.303,
+   -0.4925,
+   0.047
+  ],
+  "uri": "rbxassetid://133933211328018&version=1"
+ },
  "drystone_wall_leaves": {
   "color": "ffffff",
   "double": true,
@@ -2349,6 +2921,72 @@
    0.956
   ],
   "uri": "rbxassetid://128482668191609&version=1"
+ },
+ "dune_well_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   -2.8675,
+   -2.9915,
+   0.4835
+  ],
+  "uri": "rbxassetid://87742611016262&version=1"
+ },
+ "dune_well_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   -0.101,
+   -2.795,
+   -0.3
+  ],
+  "uri": "rbxassetid://72412850716179&version=1"
+ },
+ "dune_well_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sandstone",
+  "pivot": [
+   -0.032,
+   -0.453,
+   0.406
+  ],
+  "uri": "rbxassetid://97453890255140&version=1"
+ },
+ "dune_well_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   -1.2845,
+   -1.2465,
+   0.3405
+  ],
+  "uri": "rbxassetid://122854001846068&version=1"
+ },
+ "dust_filter_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.05,
+   -4.9465,
+   0.3345
+  ],
+  "uri": "rbxassetid://128165902425478&version=1"
+ },
+ "dust_filter_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sand",
+  "pivot": [
+   -1.5885,
+   -0.725,
+   -0.093
+  ],
+  "uri": "rbxassetid://120854744637781&version=1"
  },
  "elder_tree_fabric": {
   "color": "ffffff",
@@ -2514,6 +3152,61 @@
    -0.094
   ],
   "uri": "rbxassetid://88050357441058&version=1"
+ },
+ "fan_palm_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -1.801,
+   -10.595,
+   -0.041
+  ],
+  "uri": "rbxassetid://100234572901089&version=1"
+ },
+ "fan_palm_old_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -3.133,
+   -18.284,
+   0.253
+  ],
+  "uri": "rbxassetid://119719480930764&version=1"
+ },
+ "fan_palm_old_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   1.013,
+   -9.537,
+   0.531
+  ],
+  "uri": "rbxassetid://74836521941696&version=1"
+ },
+ "fan_palm_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   -0.115,
+   -5.607,
+   -0.0365
+  ],
+  "uri": "rbxassetid://120764142303837&version=1"
+ },
+ "fan_palm_young_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.597,
+   -2.451,
+   -0.2175
+  ],
+  "uri": "rbxassetid://126253446018113&version=1"
  },
  "far_arch": {
   "color": "ffffff",
@@ -5399,6 +6092,17 @@
   "texture": "rbxassetid://127960750226844&version=1",
   "uri": "rbxassetid://107708045069874&version=1"
  },
+ "oasis_reed_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -1.1145,
+   -3.403,
+   0.1135
+  ],
+  "uri": "rbxassetid://114380836412222&version=1"
+ },
  "observer_hide_fabric": {
   "color": "ffffff",
   "double": true,
@@ -6716,6 +7420,39 @@
   ],
   "uri": "rbxassetid://80047049046467&version=1"
  },
+ "sail_roof_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   0.211,
+   -5.552,
+   0
+  ],
+  "uri": "rbxassetid://81368595936195&version=1"
+ },
+ "sail_roof_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Slate",
+  "pivot": [
+   -0.014,
+   -0.135,
+   -0.2065
+  ],
+  "uri": "rbxassetid://118993068145175&version=1"
+ },
+ "sail_roof_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   0.2,
+   -5.0495,
+   0.003
+  ],
+  "uri": "rbxassetid://126454119474140&version=1"
+ },
  "sample_rack_glow": {
   "color": "b7f8ef",
   "double": false,
@@ -6737,6 +7474,94 @@
    0
   ],
   "uri": "rbxassetid://71435096068980&version=1"
+ },
+ "sand_arch": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   1.437,
+   -11.327,
+   0.559
+  ],
+  "uri": "rbxassetid://78791680752991&version=1"
+ },
+ "sand_drift_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sand",
+  "pivot": [
+   0,
+   -0.4565,
+   0.465
+  ],
+  "uri": "rbxassetid://102735576348518&version=1"
+ },
+ "sand_niche": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.118,
+   -8.696,
+   1.1925
+  ],
+  "uri": "rbxassetid://110990722781174&version=1"
+ },
+ "sand_ripples_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sand",
+  "pivot": [
+   0.1705,
+   -0.0205,
+   0
+  ],
+  "uri": "rbxassetid://135883776026665&version=1"
+ },
+ "sand_ripples_soft_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sand",
+  "pivot": [
+   0.038,
+   0.0455,
+   0
+  ],
+  "uri": "rbxassetid://83585678276938&version=1"
+ },
+ "sand_tower": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -1.3885,
+   -16.2725,
+   0.952
+  ],
+  "uri": "rbxassetid://101836304108626&version=1"
+ },
+ "sand_wall": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.113,
+   -12.6915,
+   1.204
+  ],
+  "uri": "rbxassetid://102004591990870&version=1"
+ },
+ "sand_wall_low": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.513,
+   -5.453,
+   0.7455
+  ],
+  "uri": "rbxassetid://128470899586589&version=1"
  },
  "scanner_0": {
   "color": "726659",
@@ -8248,6 +9073,17 @@
   ],
   "uri": "rbxassetid://123992905830514&version=1"
  },
+ "spear_grass_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.3385,
+   -2.993,
+   0.143
+  ],
+  "uri": "rbxassetid://82676351387458&version=1"
+ },
  "speedy_snack": {
   "color": "af9479",
   "double": false,
@@ -8887,6 +9723,50 @@
    0.495
   ],
   "uri": "rbxassetid://134293852162131&version=1"
+ },
+ "trader_place_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   0.0135,
+   -1.503,
+   0.0465
+  ],
+  "uri": "rbxassetid://99997463251930&version=1"
+ },
+ "trader_place_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.7925,
+   -1.614,
+   1.0915
+  ],
+  "uri": "rbxassetid://133731624346498&version=1"
+ },
+ "trader_place_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Sandstone",
+  "pivot": [
+   2.202,
+   -1.25,
+   -0.6815
+  ],
+  "uri": "rbxassetid://99944410901999&version=1"
+ },
+ "trader_place_wood": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Wood",
+  "pivot": [
+   -0.3975,
+   -1.568,
+   0.381
+  ],
+  "uri": "rbxassetid://119969699294779&version=1"
  },
  "tram_car_fabric": {
   "color": "ffffff",
@@ -9593,6 +10473,50 @@
    0.8025
   ],
   "uri": "rbxassetid://116855884305588&version=1"
+ },
+ "wind_ring_high": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   1.731,
+   -79.258,
+   -1.7195
+  ],
+  "uri": "rbxassetid://95465833185673&version=1"
+ },
+ "wind_ring_low": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   0.843,
+   -14.3295,
+   1.1735
+  ],
+  "uri": "rbxassetid://129641751362760&version=1"
+ },
+ "wind_ring_mid": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   1.9365,
+   -46.064,
+   -0.5905
+  ],
+  "uri": "rbxassetid://127995032931888&version=1"
+ },
+ "wind_rock": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Rock",
+  "pivot": [
+   -0.7975,
+   -11.47,
+   -0.2595
+  ],
+  "uri": "rbxassetid://79590526005176&version=1"
  },
  "workbench_fabric": {
   "color": "ffffff",

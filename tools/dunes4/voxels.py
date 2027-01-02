@@ -33,6 +33,7 @@ SLOTS = {  # name: slot, material, colour. 53 and up belong to Pink Dunes
     "green": (61, "Grass", (104, 112, 62)),
     "bed": (62, "Mud", (112, 84, 68)),
     "salt": (63, "Salt", (232, 214, 204)),
+    "lava": (39, "CrackedLava", (255, 110, 40)),  # deadly by itself (HazardService): only in the Ember Cleft
 }
 ID = {name: one[0] for name, one in SLOTS.items()}
 
@@ -58,7 +59,7 @@ def volume(r: dict):
     cover = put((over <= 0.3) & (water > relief.LAKE + 0.5), "bed")
     cover = put((over < 1.2 + wild) & (water == relief.LAKE) & (slope < 0.6), "salt")
     cover = put((way < 0.1 + wild * 0.9) & (over > 0), "way")
-    cover = put(r["lava"][..., None], "basalt")
+    cover = put(r["lava"][..., None], "lava")
 
     # banded rock: hard beds stand out, soft ones fall back
     cliff = smooth(0.8, 1.5, slope) * smooth(-1.5, 2.5, way) * (rock > 0)
@@ -82,8 +83,11 @@ def volume(r: dict):
     fill = np.minimum(fill, np.clip(0.5 - wall / VOXEL, 0, 1))
 
     span = r["span"][..., None]
-    arch = np.clip(0.5 - ((y - span) + 2) / VOXEL, 0, 1) * np.clip(0.5 + ((y - span) + 2 + 4.5) / VOXEL, 0, 1)
+    arch = np.clip(0.5 - ((y - span) + 2) / VOXEL, 0, 1) * np.clip(0.5 + ((y - span) + 2 + r["thick"][..., None]) / VOXEL, 0, 1)
     fill = np.maximum(fill, arch)
+
+    hollow, bottom = air()
+    fill = np.minimum(fill, np.clip(0.5 + hollow / VOXEL, 0, 1))  # caves
 
     stripe = (y + tilt + 2.5 * noise(70, 96)[..., None]) / 7.5
     kind = np.take(np.array([ID[n] for n in ("rose", "rust", "rose", "cream", "rose", "rust", "cream", "rose", "rust")]), np.floor(stripe).astype(int) % 9)
@@ -92,8 +96,31 @@ def volume(r: dict):
     name = np.where(deep, kind, np.broadcast_to(cover, kind.shape))
 
     name = np.where((arch > 0) & (y > h + 1), np.where(y > span - 4, ID["way"], ID["rose"]), name)
-    wet = np.where((y - 2 < water) & (y > h - 6) & (edge < 0) & (h < water + 1), np.clip((water - (y - 2)) / VOXEL, 0, 1), 0)
+    name = np.where((hollow < 9) & (y < h - 4), np.where(name == ID["soft"], ID["basalt"], np.where(np.isin(name, [ID["sand"], ID["way"]]), ID["basalt"], name)), name)
+    name = np.where((hollow < 5) & (y < bottom) & (y > bottom - 9), ID["sand"], name)
+    wet = np.where((y - 2 < water) & (y > h - 6) & (edge < 0) & (h < water + 1) & (hollow > 3), np.clip((water - (y - 2)) / VOXEL, 0, 1), 0)
     return name.astype(np.uint8), np.round(fill * 255).astype(np.uint8), np.round(wet * 255).astype(np.uint8)
+
+
+def air():
+    """Studs to the wall of the nearest cave (negative = inside), already grown by the two studs Studio draws more; and its floor."""
+    from relief import CAVES
+
+    x, z, y = X[..., None], Z[..., None], Y[None, None, :]
+    best, bottom = np.full((N, N, J), 99.0), np.full((N, N, J), -999.0)
+    rough = 1.6 * np.stack([noise(9, 300 + j // 2) for j in range(J)], -1)
+    for cave in CAVES.values():
+        d = np.full((N, N, J), 99.0)
+        for cx, cy, cz, rx, ry, rz in cave["balls"]:
+            d = np.minimum(d, (np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2) - 1) * min(rx, ry, rz))
+        for (ax, ay, az), (bx, by, bz), r in cave["pipes"]:
+            long = np.array([bx - ax, by - ay, bz - az], float)
+            t = np.clip(((x - ax) * long[0] + (y - ay) * long[1] + (z - az) * long[2]) / (long @ long), 0, 1)
+            d = np.minimum(d, np.sqrt((x - ax - long[0] * t) ** 2 + (y - ay - long[1] * t) ** 2 + (z - az - long[2] * t) ** 2) - r)
+        d = np.maximum(d - 2 + rough, cave["floor"] - 2 - y)  # flat floor
+        bottom = np.where(d < best, cave["floor"] - 2, bottom)
+        best = np.minimum(best, d)
+    return best, bottom
 
 
 WRITE = """local lo, size = Vector3.new(%d,%d,%d), Vector3.new(%d,%d,%d)

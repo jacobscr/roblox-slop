@@ -41,6 +41,7 @@ local atmosphere: Atmosphere
 local bloom: BloomEffect
 local colorCorrection: ColorCorrectionEffect
 local sky: Sky
+local savedWater: Types.WaterLook -- of the place itself
 local clock: NumberValue -- runs past 24 while blending over midnight
 
 local storm: Hazards.StormDef? = nil -- set by HazardController
@@ -81,6 +82,15 @@ local function createChildren()
 	colorCorrection.Parent = Lighting
 	sky.Parent = Lighting
 
+	local terrain = workspace.Terrain
+	savedWater = {
+		color = terrain.WaterColor,
+		reflectance = terrain.WaterReflectance,
+		transparency = terrain.WaterTransparency,
+		waveSize = terrain.WaterWaveSize,
+		waveSpeed = terrain.WaterWaveSpeed,
+	}
+
 	clock = Instance.new("NumberValue")
 	clock.Value = Lighting.ClockTime
 	clock.Changed:Connect(function(value: number)
@@ -114,11 +124,12 @@ local function paintedSky(lighting: string, moodName: string): PaintIds.Faces?
 end
 
 -- Falls back from event to day, and from a site without a painted sky to the default one.
-local function setSky(lighting: string, moodName: string, stars: number)
+local function setSky(lighting: string, moodName: string, preset: Types.LightingPreset)
 	local painted = paintedSky(lighting, moodName) or (if moodName == "event" then paintedSky(lighting, "day") else nil)
-	sky.StarCount = if painted then 0 else math.floor(stars) -- the painted skies bring their own stars
+	sky.StarCount = if painted then 0 else math.floor(preset.stars) -- the painted skies bring their own stars
 	local hasDay = PaintIds.skies[`{lighting}_night`] ~= nil -- space has its star in the picture
-	sky.SunAngularSize = if painted and (moodName ~= "day" or not hasDay) then 0 else 9
+	sky.SunAngularSize = if painted and (moodName ~= "day" or not hasDay) then 0 else preset.sun or 9
+	sky.MoonAngularSize = if painted then 0 else preset.moon or 0
 	local rays = Lighting:FindFirstChildOfClass("SunRaysEffect") -- comes with the place, works even without a visible sun
 	if rays then
 		rays.Enabled = sky.SunAngularSize > 0
@@ -134,6 +145,7 @@ local function setSky(lighting: string, moodName: string, stars: number)
 end
 
 local refresh: () -> ()
+local goldTicket = 0
 local loadedFor: { [string]: boolean } = {}
 
 -- The other moods of a site load in the background, so the sky does not flash when the evening comes.
@@ -155,7 +167,7 @@ local function preload(lighting: string)
 	end
 end
 
-local function show(siteId: string, night: boolean, weatherId: string?, seconds: number)
+local function show(siteId: string, night: boolean, golden: boolean, weatherId: string?, seconds: number)
 	local site = Sites.byId[siteId]
 	local set = site and Sites.lighting[site.lighting]
 	if site == nil or set == nil then
@@ -170,7 +182,9 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		and (not night or eventPreset.clockTime == set.night.clockTime)
 	local preset: Types.LightingPreset = if useEvent
 		then eventPreset :: Types.LightingPreset
-		else (if night then set.night else set.day)
+		elseif night then set.night
+		elseif golden and set.gold then set.gold
+		else set.day
 
 	local tint = preset.colorCorrection.tint
 	local saturation = preset.colorCorrection.saturation
@@ -239,6 +253,16 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		TintColor = tint,
 	}, seconds)
 
+	atmosphere.StartDistance = preset.startDistance or 0
+	local water = preset.water or savedWater
+	apply(workspace.Terrain, {
+		WaterColor = water.color,
+		WaterReflectance = water.reflectance,
+		WaterTransparency = water.transparency,
+		WaterWaveSize = water.waveSize,
+		WaterWaveSpeed = water.waveSpeed,
+	}, seconds)
+
 	local moodName = if useEvent then "event" elseif night then "night" else "day"
 	-- The short way around the clock: 21:00 -> 00:00 runs forward over midnight.
 	local from = clock.Value % 24
@@ -250,12 +274,12 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 	apply(clock, { Value = from + delta }, seconds)
 
 	if seconds <= 0 then
-		setSky(site.lighting, moodName, preset.stars)
+		setSky(site.lighting, moodName, preset)
 	else
 		-- A skybox cannot blend; swap it in the middle, when the colours are between both states.
 		task.delay(seconds / 2, function()
 			if id == blendId then
-				setSky(site.lighting, moodName, preset.stars)
+				setSky(site.lighting, moodName, preset)
 			end
 		end)
 	end
@@ -307,7 +331,19 @@ function refresh()
 	local siteId = State.getSite()
 	local night = State.isNight()
 	local weather = State.getWeather(siteId)
-	local key = `{siteId}|{night}|{weather or ""}|{if storm then storm.id else ""}`
+	local lights = Sites.lighting[(Sites.byId[siteId] or Sites.list[1]).lighting]
+	local left = State.getPhaseLeft()
+	local golden = not night and lights ~= nil and lights.gold ~= nil and State.getConditions() ~= nil and left <= Conditions.goldSeconds
+	if lights and lights.gold and not night and not golden and left > 0 then -- nothing else would tell us when the sun goes down
+		goldTicket += 1
+		local ticket = goldTicket
+		task.delay(left - Conditions.goldSeconds + 0.5, function()
+			if ticket == goldTicket then
+				refresh()
+			end
+		end)
+	end
+	local key = `{siteId}|{night}|{golden}|{weather or ""}|{if storm then storm.id else ""}`
 	local wasSettled = settled
 	settled = settled or (State.isReady() and State.getConditions() ~= nil)
 	if key == shownKey then
@@ -317,7 +353,7 @@ function refresh()
 	local blend = sameSite and wasSettled -- no blending while the first data comes in
 	shownKey = key
 	shownSite = siteId
-	show(siteId, night, weather, if blend then BLEND_TIME else 0)
+	show(siteId, night, golden, weather, if blend then BLEND_TIME else 0)
 	if not sameSite then
 		refreshBackdrops()
 	end

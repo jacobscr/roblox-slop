@@ -52,10 +52,15 @@ return name .. " " .. tostring(part.Size)
 """
 
 
+DUNES = set("basalt_broken basalt_columns basalt_scree basalt_slab basalt_wall sand_arch sand_niche sand_tower sand_wall sand_wall_low wind_ring_high wind_ring_low wind_ring_mid wind_rock "
+            "clay_house creeper_root_a creeper_root_b dune_well dust_filter fan_palm fan_palm_old fan_palm_young sail_roof sand_drift trader_place".split())  # later models of the place start with dn_
 
 
 def shape(name: str) -> str:
-    """Only rocks are solid themselves, everything else has its own boxes."""
+    """Only rocks are solid themselves, everything else has its own boxes. Pink Dunes: what is hard is solid itself, leaves, cloth and ripples never."""
+    if name.startswith("dn_") or name in DUNES or name.rsplit("_", 1)[0] in DUNES:
+        soft = name.endswith(("_leaves", "_fabric", "_glow", "_far")) or name.startswith("sand_ripples")
+        return "Box" if soft else "Hull" if name.startswith("sand_drift") else "PreciseConvexDecomposition"
     if name.startswith(("cliff", "outcrop", "slab", "rock_", "waterfall_lip")):
         return "PreciseConvexDecomposition"
     return "Hull" if name.startswith(("boulder", "rubble", "scree", "plunge", "stepping", "river_bank")) else "Box"

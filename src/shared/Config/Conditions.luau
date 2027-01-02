@@ -42,6 +42,7 @@ end
 return Freeze.deep({
 	dayLength = 600,
 	nightLength = 300,
+	goldSeconds = 120, -- low sun before the night, on sites that have a preset for it
 	cycleLength = 900,
 	weatherInterval = 600, -- start to start, planets take turns
 	weatherDuration = 180,

@@ -44,5 +44,5 @@ model:SetAttribute("SiteId", "pompom_dunes")
 game:GetService("CollectionService"):AddTag(model, "LandingPad")
 model.Parent = world
 local out = {}
-for _, c in world:GetChildren() do table.insert(out, c.Name .. " " .. tostring(c:GetPivot().Position)) end
+for _, c in world:GetChildren() do table.insert(out, c.Name .. " " .. (if c:IsA("PVInstance") then tostring(c:GetPivot().Position) else "")) end
 return table.concat(out, "\n")

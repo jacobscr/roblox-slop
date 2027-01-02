@@ -197,8 +197,13 @@ export type LightingPreset = {
 	colorShiftBottom: Color3?,
 	latitude: number?, -- turns the sun around the site
 	paintedClockTime: number?, -- replaces clockTime under a painted sky; Roblox darkens the skybox at night
+	startDistance: number?, -- studs from which the atmosphere begins
+	sun: number?, moon: number?, -- angular sizes
+	water: WaterLook?, -- without it the water of the place as saved
 }
-export type SiteLighting = { day: LightingPreset, night: LightingPreset, event: LightingPreset? }
+export type WaterLook = { color: Color3, reflectance: number, transparency: number, waveSize: number, waveSpeed: number }
+-- gold: the last Conditions.goldSeconds of the day
+export type SiteLighting = { day: LightingPreset, night: LightingPreset, event: LightingPreset?, gold: LightingPreset? }
 
 export type GearLineId = "beamer" | "scanner" | "pack" | "suit" | "rocket"
 
