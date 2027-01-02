@@ -68,3 +68,8 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - Dann: Sternkarte bietet Pink Dunes im alten Stand an, Fangen im All ungetestet.
 - Bilder `abschluss-dorfbruecke`, `-landefeld`, `-wasserfaelle` stammen von kurz vor den letzten Korrekturen, nur `-aussicht` zeigt den Endstand.
 - Am Aussichtssteg sind die Bodenarten auf etwa 30 mal 36 Studs neu gesetzt (nach Bauplan, angesehen), nicht punktgenau wie vorher. Alter Boden: Version 374.
+
+## 02.01.2027, 02:32: Weiter mit Pink Dunes
+- Jacob nach dem Spielen von Version 381: Umgebung „sieht richtig gut aus“, für die nächsten Planeten alles Gelernte umsetzen. Der Stopp nach Bubble Meadow ist damit aufgehoben.
+- Gültiger Plan: `docs/welt/pompom_dunes_fassung4.md`. Zuerst Stilprobe um (55, 10).
+- Drei eigene Threads arbeiten parallel: Fangsystem, Flugton und Klang, Vorschaubilder der Sternkarte. Sie schreiben Code und Dateien auf ihren Branches, der Kopf mergt, nur der PC schreibt in Studio.
