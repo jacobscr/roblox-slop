@@ -99,7 +99,7 @@ local function layItem(item: Item, small: boolean)
 	item.glyph.TextSize = if small then 21 else 24
 	item.glyph.AnchorPoint = if small then Vector2.new(0.5, 0) else Vector2.new(0, 0.5)
 	item.glyph.Position = if small then UDim2.new(0.5, 0, 0, 3) else UDim2.new(0, KEY_WIDTH, 0.5, 0)
-	item.label.TextSize = if small then Kit.TextSize.small else 20
+	item.label.TextSize = if small then Kit.TextSize.small else 22
 	item.label.AnchorPoint = if small then Vector2.new(0.5, 1) else Vector2.new(0, 0.5)
 	item.label.Position = if small then UDim2.new(0.5, 0, 1, -3) else UDim2.new(0, KEY_WIDTH + 40, 0.5, 0)
 end

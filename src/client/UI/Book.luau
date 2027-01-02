@@ -408,7 +408,7 @@ local function drawPlaces(profile: Types.Profile)
 			elseif secret then Strings.get("hidden.unknown")
 			else Sites.spots.byId[id].name
 		entry.label.TextColor3 = if id == ground then Kit.Color.gold else Kit.Color.textMid
-		entry.label.TextSize = if Kit.isSmall() then 17 else 19
+		entry.label.TextSize = if Kit.isSmall() then 17 else 22
 		entry.count.Text = if id == SPACE or secret then "" else `{found} / {total}`
 		entry.dot.Visible = id ~= SPACE and isWaiting(profile, "spot:" .. id)
 	end

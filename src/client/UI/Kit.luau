@@ -260,6 +260,11 @@ local function refreshScale()
 	end
 end
 
+-- Side notes are three units larger on computers and TVs, where the screen is further away. Kit.text does it by itself.
+function Kit.small(size: number): number
+	return if size < 20 and not Kit.isSmall() then size + 3 else size
+end
+
 function Kit.getScale(): number
 	return scale
 end
@@ -540,7 +545,7 @@ function Kit.text(parent: Instance, props: TextProps): TextLabel
 	label.Name = props.name
 	label.BackgroundTransparency = 1
 	label.FontFace = if props.title then Kit.Font.title elseif props.calm then Kit.Font.body else Kit.Font.strong
-	label.TextSize = props.size
+	label.TextSize = Kit.small(props.size)
 	label.TextColor3 = props.color or Kit.Color.textHi
 	label.TextXAlignment = props.align or Enum.TextXAlignment.Center
 	label.Text = props.text or ""

@@ -16,7 +16,7 @@ local PICTURE = 72
 
 local AlienCard = {}
 
-AlienCard.SIZE = Vector2.new(104, 122) -- units
+AlienCard.SIZE = Vector2.new(104, 130) -- units
 
 export type Look = {
 	alien: Types.AlienDef,

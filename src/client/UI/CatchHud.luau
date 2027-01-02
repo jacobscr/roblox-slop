@@ -345,7 +345,7 @@ function CatchHud.start()
 
 		hint.Text = Strings.get(view.hint)
 		-- A long sentence gets a smaller size and the room of the mood row.
-		hint.TextSize = if waiting and not view.act then Kit.TextSize.body else (if #hint.Text > 8 then 22 else Kit.TextSize.hint)
+		hint.TextSize = if waiting and not view.act then Kit.small(Kit.TextSize.body) else (if #hint.Text > 8 then 22 else Kit.TextSize.hint)
 		hint.TextColor3 = if view.act then Kit.Color.gold else Kit.Color.textHi
 		drawMoodRow(view, look)
 		if waiting then
