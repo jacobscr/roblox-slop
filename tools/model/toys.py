@@ -269,7 +269,8 @@ def flume_start():
     parts += rolled_mat((3.75, 7.9, top + 0.36), 84, mix(C["canvas"], C["teal"], 0.45), rng) + rolled_mat((3.1, 7.7, top + 0.34), 96, mix(C["rust"], C["canvas"], 0.5), rng) + rolled_mat((3.45, 7.8, top + 0.92), 88, C["canvas"], rng)
     ANCHORS["flume_start"] = {
         "anchors": {"trough": anchor((0, 0, 0), (0, -1, 0)), "stand": anchor((0, 7, top), (0, -1, 0)), "lamp": anchor((4.3, 3.1, 6.1)), "sign": anchor((0, 3.3, z_bar + 1.5), (0, 1, 0)), "approach": anchor((0, 10.5, 0), (0, 1, 0))},
-        "colliders": [collider((0, 7.15, top - 0.5), (8.7, 5.3, 1.0), walk=True), slope((0, 11.0, -0.1), (0, 9.6, top), 5, 0.3), slope((0, 4.5, 0.3), (0, 1.6, 0.2), 6.6, 0.8), slope((0, 1.6, 0.2), (0, -0.2, -0.08), 6.4, 0.8)]
+        # the entry step is level: every slope of a slide starts the ride, and this one threw people out backwards
+        "colliders": [collider((0, 7.15, top - 0.5), (8.7, 5.3, 1.0), walk=True), collider((0, 10.24, 0.1), (5, 1.52, 0.3), walk=True), slope((0, 4.5, 0.3), (0, 1.6, 0.2), 6.6, 0.8), slope((0, 1.6, 0.2), (0, -0.2, -0.08), 6.4, 0.8)]
         + [collider((s * 3.8, 1.7, 0.9), (0.9, 4.6, 2.2)) for s in (-1, 1)] + [collider((s * 4.75, 3.7, 3.6), (0.8, 0.8, 7.8)) for s in (-1, 1)] + [collider((-4.5, 6.7, top + 1.7), (0.4, 5.0, 3.4))],
         "note": "Origin = first point of the slide (floor). The podium lies behind it (+Z) 0.5 above the origin and needs ground at 0 to -2."}
     return shaded(parts, reach=2.0, shade=0.52, smooth=36)

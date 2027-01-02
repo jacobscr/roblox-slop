@@ -202,3 +202,7 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Vier Funde in zehn Minuten, die keine Prüfung gemeldet hat:** Seilrutsche ohne Geländer, Ende im Rahmen, Katapult im Steg, Rutsche hinter Zaun und Fels und nicht benutzbar. Ursachen: `overlaps()` nahm Katapulte am Steg aus,
   niemand maß freie Zugänge, und der Test löste Fahrten aus, statt hinzulaufen. Jetzt: `placement.py fit` vor dem Setzen, „door blocked“ in `check`, echte Läufe.
 - **Grün heißt nur: Das Gemessene stimmt.** Nach jeder Etappe zehn Minuten wie ein Spieler alles benutzen, was man sieht.
+- **Schräge Stufe vor der Rutsche warf jeden zurück:** Jede Schräge einer Rutsche löst die Fahrt aus, auch die Trittstufe am Einstieg. Stufen an Rutschen immer waagrecht, und im Test vom Weg aus hinlaufen, nicht auf das Podest setzen.
+- **Handarbeit am Gelände gehört in `world/patches/meadow_terrain.json`:** `tools/terrain_patch.py save NAME` direkt nach der Änderung. `highland.py build` schreibt sie am Ende selbst zurück.
+- **Gelände schreiben:** nur die drei Kanäle zurückgeben (nicht `Size`), sichtbare Fläche liegt 2 Studs über der geschriebenen Füllung, Strahlen treffen das neue Gelände erst im nächsten Aufruf.
+- **Im Bearbeiten-Modus zeigt Studio Höhleneingänge manchmal als geschlossene Wand** (grobe Fernfassung). Eingänge nur im laufenden Spiel beurteilen. Bilder für den Kopf erst nach der letzten Änderung machen, sonst zeigen sie behobene Fehler.

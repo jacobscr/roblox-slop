@@ -77,7 +77,10 @@ function Caves.frames(context: Context, folder: Instance, cave: Cave)
 	for _, mouth in cave.mouths do
 		table.insert(lights, { "lamp_" .. mouth, 18, 0.9, rgb(236, 214, 190) })
 	end
-	local frames = Place.model(context, folder, name, CFrame.new(context.origin + v3(cave.x, cave.floor, cave.z)), { lit = true, lights = lights })
+	local frames = Place.model(context, folder, name, CFrame.new(context.origin + v3(cave.x, cave.floor, cave.z)), {
+		lit = true, lights = lights,
+		tint = if cave.id == "BlueGrotto" then { stone = rgb(104, 112, 126) } else nil, -- seen between the dark rocks under the lighthouse
+	})
 	if cave.id ~= "BlueGrotto" then -- its frames also close the rocks under the lighthouse, seen from above
 		CollectionService:AddTag(frames.model, "SP_Cave")
 	end

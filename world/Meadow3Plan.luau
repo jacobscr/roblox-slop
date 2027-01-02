@@ -472,7 +472,7 @@ Plan.LAUNCHES = {
 export type Lift = { id: string, from: Vector3, to: Vector3, deck: boolean, secret: string?, on: On? }
 Plan.LIFTS = {
 	{ id = "BL-01", from = v3(190, -28.5, -150), to = v3(186, 13.1, -168), deck = true },
-	{ id = "BL-02", from = v3(223, -24, -200), to = v3(231, 16, -200), deck = false, on = { from = "cave" } },
+	{ id = "BL-02", from = v3(223, -24, -200), to = v3(231, 13, -200), deck = false, on = { from = "cave" } },
 	{ id = "BL-03", from = v3(34, 0.8, -92), to = v3(20, 104, -76), deck = true, secret = "meadow_crown", on = { to = "tree" } },
 	{ id = "BL-04", from = v3(-70, 3, -256), to = v3(-64, 44, -262), deck = false, on = { from = "cave" } },
 	{ id = "BL-06", from = v3(224, 96, -244), to = v3(208, 121, -211), deck = false, on = { to = "solid" } },

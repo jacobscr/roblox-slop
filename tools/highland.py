@@ -19,6 +19,7 @@ from PIL import Image
 
 import build_world
 import stil
+import terrain_patch
 from edit_shots import capture
 from model_preview import STOCK, mesh_code
 from sync import Studio
@@ -94,6 +95,11 @@ def main() -> None:
     if sys.argv[1] == "build":
         sys.argv = ["build_world.py", "pompom_meadow", "full"]
         build_world.main()
+        studio = Studio()
+        try:
+            terrain_patch.apply(studio)  # ground shaped after the build: ramps, pads, filled holes
+        finally:
+            studio.close()
         return
     studio = Studio()
     try:

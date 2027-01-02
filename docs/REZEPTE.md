@@ -32,7 +32,7 @@ Reihenfolge: **Plan in Zahlen → Relief ohne Studio prüfen → Gelände → Wa
 
 **Was das Bild trägt:** eine Entstehungsgeschichte für den Fels, Dunst erst ab Entfernung (`haze` und `glare` bleiben 0), flache Sonne, ein Riese hinter jeder Biegung, drei Ebenen übereinander, viel Natur und wenige Gegenstände.
 **Immer wieder falsch gewesen:** Steg unter dem Wasserspiegel, breites Modell über der Kante, Gras durch Platten, Seil endet in der Luft, Bewuchs auf der Strecke. **Vor** dem Setzen `placement.py fit` (Überschneidung, Abstand, Weg, freier Zugang), danach einmal `check`.
-Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ganzen Ort ab, danach Bewuchs, Ufer und Code neu. Handarbeit am Gelände immer auch ins Skript schreiben.
+Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ganzen Ort ab, danach Bewuchs, Ufer und Code neu. Handarbeit am Gelände sofort mit `tools/terrain_patch.py save NAME` sichern.
 
 ## 3. Modelle in Blender
 - Befehl: `blender -b --factory-startup --python tools/model/DATEI.py -- ORDNER namen`. 1 Einheit = 1 Stud, vorn ist −Y, Ursprung Boden Mitte, ein Mesh = ein Material, höchstens 20.000 Dreiecke, besser unter 10.000.
