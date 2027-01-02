@@ -191,3 +191,6 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Flügel und Rad ragten durch Felsen,** weil nur die Kiste des Rumpfs fest war. Was über den Rumpf hinausragt, bekommt eigene unsichtbare Stoßteile (`BUMPERS` in `tools/rocket_stock.py`), dann gegen Felsen, Bäume und Weltrand fliegen.
 - **Falsches Schiff auf dem Foto:** Auf dem Platz stand noch das gelandete Schiff des vorigen Testlaufs. Nach einem Kauf räumt der Server das alte Schiff jetzt weg. Für Blattfotos immer mit frischem Spielstand beginnen.
 - **Ob etwas die Sicht stört, nur mit der echten Spielkamera beurteilen** (`catch_shots.py … --beamer 5 --full`), nicht mit einer Testkamera direkt an der Schulter.
+- **41 von 48 Rundgangsbildern waren leer,** weil Studio mitten im Lauf aufhörte, 3D zu zeichnen. `tour.py` bricht jetzt beim ersten leeren Bild ab, und Kritiker bekommen Bilder aus dem laufenden Spiel (`--play`).
+- **Gamepad-Knöpfe lassen sich in Studio nicht drücken.** `pad_keys.py` löst die Aktionen aus, an denen der Knopf hängt. Hardware, Sticks und Hinweise auf dem Bildschirm bleiben ungeprüft.
+- **Nach jedem Menütest die Konsole lesen.** Das Alien-Buch warf einen Fehler (geheime Orte haben keine Karten), obwohl alle 17 Prüfungen grün waren.
