@@ -37,7 +37,7 @@ local function newSkip(parent: Frame): TextButton
 	skip.Position = UDim2.new(1, -6, 0.5, 0)
 	skip.Size = UDim2.fromOffset(60, 48)
 	skip.FontFace = Kit.Font.strong
-	skip.TextSize = Kit.TextSize.body
+	skip.TextSize = Kit.small(Kit.TextSize.body)
 	skip.Parent = parent
 
 	local askedAt: number? = nil

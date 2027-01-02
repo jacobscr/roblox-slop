@@ -249,7 +249,7 @@ local function build()
 	})
 	window = created
 	footer = Windows.headerPill(created, Kit.iconGlyph("clock"), -3)
-	footer.TextSize = 19
+	footer.TextSize = Kit.small(19)
 	footer.TextColor3 = Kit.Color.textMid
 	local list = Kit.scroller(created.body, "List")
 	local root, title, bar, reward, button = newRow(list, "Gift", 0, claimGift)

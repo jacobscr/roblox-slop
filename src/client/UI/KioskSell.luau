@@ -205,9 +205,9 @@ local function newRow(parent: Instance, order: number): Row
 	C.list(line, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
 	local shiny, shinyText = Kit.tag(line, "Shiny", Kit.Color.shiny, 2, true)
 	shinyText.Text = Strings.get("reveal.shiny")
-	shinyText.TextSize = Kit.TextSize.body
+	shinyText.TextSize = Kit.small(Kit.TextSize.body)
 	local variant, variantText = Kit.tag(line, "Variant", Kit.Color.variant, 3)
-	variantText.TextSize = Kit.TextSize.body
+	variantText.TextSize = Kit.small(Kit.TextSize.body)
 	local note = Kit.text(line, { name = "Note", size = 17, calm = true, color = Kit.Color.textMid, order = 4 })
 
 	local row: Row

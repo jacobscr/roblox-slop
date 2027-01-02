@@ -141,7 +141,7 @@ local function newPlanet(parent: Instance, planet: Types.PlanetDef, order: numbe
 	local tag, tagText = Kit.tag(root, "Weather", weather.color, 1)
 	tag.AnchorPoint = Vector2.new(1, 0)
 	tag.Position = UDim2.new(1, 0, 0, 5)
-	tagText.TextSize = Kit.TextSize.body
+	tagText.TextSize = Kit.small(Kit.TextSize.body)
 	local list = Kit.box(root, { name = "Sites" })
 	for index, siteId in planet.sites do
 		table.insert(rows, newSiteRow(list, Sites.byId[siteId], index))

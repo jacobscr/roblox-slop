@@ -178,7 +178,7 @@ local function build(): Windows.Window
 	total = Kit.text(luckRow, { name = "Total", size = 22, order = 0 })
 	for index, id in SOURCES do
 		local root, label = Kit.tag(luckRow, id, Kit.Color.good, index)
-		label.TextSize = Kit.TextSize.body
+		label.TextSize = Kit.small(Kit.TextSize.body)
 		tags[id] = { root = root, label = label }
 	end
 	head = luckRow

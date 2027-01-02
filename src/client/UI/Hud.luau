@@ -76,7 +76,7 @@ end
 -- Line under Pip while another player stands close: both have more luck.
 local function startBuddy()
 	local tag, label = Kit.tag(Kit.topStack(), "Buddy", Kit.Color.good, 3)
-	label.TextSize = Kit.TextSize.body
+	label.TextSize = Kit.small(Kit.TextSize.body)
 	label.Text = `{Kit.iconGlyph("buddy")} {Strings.get("hud.buddy", { luck = Format.luck(Economy.luck.buddy) })}`
 	local function draw()
 		tag.Visible = State.isBuddyNear() and State.getSpot() ~= nil
