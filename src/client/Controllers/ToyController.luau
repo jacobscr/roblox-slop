@@ -56,7 +56,11 @@ local LAUNCH_MAX_DISTANCE = 220
 local LAUNCH_OFF_COURSE = 14 -- studs; something is in the way
 
 local ZIP_ACCEL = 20
-local ZIP_REACH = 4 -- studs from a point of the rope at which the next one is the goal
+local ZIP_HOLD = 0.25 -- seconds to bring the rider under the rope before it goes
+local ZIP_SAFE = 2 -- seconds in which whoever loses the rope comes back to the deck
+local ZIP_BRAKE, ZIP_END = 20, 7 -- studs before the end in which the ride slows down to this speed
+local ZIP_BEHIND, ZIP_STUCK = 7, 0.6 -- studs behind the trolley, and seconds of it: something holds the rider
+local ZIP_BAR_BACK = 2.5 -- seconds after which the bar of the deck closes again
 local GLIDE_LIFT = 26 -- the first puff upwards
 local GLIDE_SPEED, GLIDE_SINK = 24, 5
 local GLIDE_TURN = 2.4 -- how quickly the flight follows the stick
@@ -93,7 +97,12 @@ type Ride = {
 	velocity: Vector3, -- launch: at the start; slide: now
 	lost: number,
 	exiting: boolean?, -- lift: on the way out at the top
-	stops: { Vector3 }?, -- zip: points of the rope that are still ahead
+	path: { Vector3 }?, -- zip: where the root hangs, from the deck to the ground at the end
+	along: number?, -- zip: studs from the start; nil = not under the rope yet
+	length: number?,
+	rolled: number?, -- zip: seconds since it left
+	free: boolean?, -- zip: jump was let go since the start, a new press counts
+	stopZip: (() -> ())?, -- zip: puts trolley and bar back
 }
 
 local localPlayer = Players.LocalPlayer :: Player
@@ -286,7 +295,11 @@ local function endRide(push: Vector3?)
 	if push and body.root.Parent then
 		body.root.AssemblyLinearVelocity = push
 	end
-	if (current.kind == "lift" or current.kind == "zip") and bubble then
+	if current.stopZip then
+		current.stopZip()
+		AudioController.play("world.pop")
+	end
+	if current.kind == "lift" and bubble then
 		bubble.Parent = nil
 		puffAt(body.root.Position, 14)
 		AudioController.play("world.pop")
@@ -514,16 +527,82 @@ local function startLaunch(toy: Toy, body: Body)
 	AudioController.play("world.launch")
 end
 
-local function showBubble(position: Vector3)
-	local shell = bubble or Fx.ball("LiftBubble", 7.4, BUBBLE, Enum.Material.Glass)
-	shell.Transparency = 0.6
-	shell.Size = Vector3.one * 7.4
-	shell.Position = position
-	shell.Parent = Fx.folder()
-	bubble = shell
+-- Place and direction on a line of points, `along` studs from its start.
+local function onPath(path: { Vector3 }, along: number): (Vector3, Vector3)
+	for index = 1, #path - 1 do
+		local a, b = path[index], path[index + 1]
+		local long = (b - a).Magnitude
+		if along <= long or index == #path - 1 then
+			local way = if long > 0.01 then (b - a) / long else Vector3.zero
+			return a + way * math.min(along, long), way
+		end
+		along -= long
+	end
+	return path[1], Vector3.zero
 end
 
--- Attachments "Stop_01", "Stop_02", ... below the toy are the way of the hanging player.
+-- The trolley with the harness runs along with the rider, the bar of the deck swings up. Only for this player.
+local function zipParts(toy: Toy): (((Vector3, Vector3) -> ())?, () -> ())
+	local harness = toy.instance:FindFirstChild("zip_harness")
+	local bar, wall = toy.instance:FindFirstChild("zip_bar"), toy.instance:FindFirstChild("GateWall")
+	local twin: Model? = nil
+	local hidden: { BasePart } = {}
+	if harness and harness:IsA("Model") then
+		twin = harness:Clone()
+		for _, part in harness:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.LocalTransparencyModifier = 1
+				table.insert(hidden, part)
+			end
+		end
+		for _, part in (twin :: Model):GetDescendants() do
+			if part:IsA("BasePart") then
+				part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+				part.LocalTransparencyModifier = 0
+			end
+		end
+		(twin :: Model).Parent = Fx.folder()
+	end
+	local closed = if bar and bar:IsA("Model") then bar:GetPivot() else nil
+	if wall and wall:IsA("BasePart") then
+		wall.CanCollide = false
+	end
+	if closed then
+		(bar :: Model):PivotTo(closed * CFrame.Angles(0, 0, math.rad(-82)))
+	end
+	local began = clock
+	local function put()
+		if twin then
+			twin:Destroy()
+		end
+		for _, part in hidden do
+			part.LocalTransparencyModifier = 0
+		end
+		task.delay(math.max(ZIP_BAR_BACK - (clock - began), 0), function()
+			if ride and ride.toy == toy then
+				return -- the next ride has opened it again and closes it itself
+			end
+			if closed and bar and bar.Parent then
+				(bar :: Model):PivotTo(closed)
+			end
+			if wall and wall:IsA("BasePart") then
+				wall.CanCollide = true
+			end
+		end)
+	end
+	if twin == nil then
+		return nil, put
+	end
+	return function(rope: Vector3, way: Vector3)
+		local flat = Vector3.new(way.X, 0, way.Z)
+		if flat.Magnitude > 0.05 then
+			(twin :: Model):PivotTo(CFrame.lookAlong(rope, flat))
+		end
+	end, put
+end
+local zipTrolley: ((Vector3, Vector3) -> ())? = nil
+
+-- Attachments "Stop_00", "Stop_01", ... below the toy: where the root of the rider hangs, the last one on the ground.
 local function startZip(toy: Toy, body: Body)
 	toy.coolUntil = clock + RIDE_COOLDOWN
 	local found: { Attachment } = {}
@@ -535,41 +614,107 @@ local function startZip(toy: Toy, body: Body)
 	table.sort(found, function(a: Attachment, b: Attachment): boolean
 		return a.Name < b.Name
 	end)
-	local stops: { Vector3 } = {}
+	local path: { Vector3 } = {}
 	local length = 0
-	local last = body.root.Position
-	for _, stop in found do
-		length += (stop.WorldPosition - last).Magnitude
-		last = stop.WorldPosition
-		table.insert(stops, last)
+	for index, stop in found do
+		table.insert(path, stop.WorldPosition)
+		if index > 1 then
+			length += (path[index] - path[index - 1]).Magnitude
+		end
 	end
-	if #stops == 0 then
+	if #path < 2 then
 		return
 	end
-	local new = beginRide("zip", toy, body, length / 12 + 4)
-	new.stops = stops
+	local new = beginRide("zip", toy, body, length / 12 + 6)
+	new.path, new.length = path, length
 	new.goal = 8 -- speed, grows on the way
+	local turner = Instance.new("AlignOrientation")
+	turner.Name = "StarPalsTurn"
+	turner.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	turner.Attachment0 = body.attachment
+	turner.MaxTorque, turner.Responsiveness = math.huge, 24
+	local _, way = onPath(path, 1)
+	turner.CFrame = CFrame.lookAlong(Vector3.zero, Vector3.new(way.X, 0, way.Z))
+	turner.Parent = body.root
+	new.turner = turner
+	zipTrolley, new.stopZip = zipParts(toy)
 	body.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
-	showBubble(body.root.Position)
 	AudioController.play("world.lift")
 end
 
+-- Lost the rope right after the start: nobody falls off the deck, they stand on it again.
+local function backToDeck(current: Ride)
+	local root, toy = current.body.root, current.toy
+	endRide(Vector3.zero)
+	toy.coolUntil = clock + 2.5
+	root.CFrame = CFrame.new(toy.surface.Position + Vector3.new(0, 3.3, 0)) * root.CFrame.Rotation
+	root.AssemblyLinearVelocity = Vector3.zero
+end
+
 local function updateZip(current: Ride, deltaTime: number): Vector3?
-	local position = current.body.root.Position
-	local stops = current.stops :: { Vector3 }
-	while #stops > 0 and (stops[1] - position).Magnitude < ZIP_REACH do
-		table.remove(stops, 1)
+	local root, humanoid = current.body.root, current.body.humanoid
+	local path, length = current.path :: { Vector3 }, current.length :: number
+	local position = root.Position
+	if not humanoid.Jump then
+		current.free = true
 	end
+	local along = current.along
+	if along == nil then
+		local off = path[1] - position
+		if current.age < ZIP_HOLD and off.Magnitude > 0.4 then
+			local push = off / math.max(ZIP_HOLD - current.age, 1 / 30)
+			current.mover.VectorVelocity = if push.Magnitude > 60 then push.Unit * 60 else push
+			return nil
+		end
+		if off.Magnitude > 1.2 then -- a rail or another player was in the way
+			root.CFrame = CFrame.new(path[1]) * root.CFrame.Rotation
+			position = path[1]
+		end
+		along = 0
+		current.along, current.rolled = 0, 0
+	end
+	current.rolled = (current.rolled :: number) + deltaTime
+	local rolled, done = current.rolled :: number, along :: number
+	local place, way = onPath(path, done)
 	local now = current.velocity
-	if #stops == 0 or current.age > JUMP_GRACE and current.body.humanoid.Jump then
-		return Vector3.new(now.X * 0.3, 16, now.Z * 0.3)
+	if current.free and humanoid.Jump then
+		if rolled > ZIP_SAFE then
+			return Vector3.new(now.X * 0.6, 20, now.Z * 0.6)
+		end
+		current.free = false
 	end
-	current.goal = math.min(numberOf(current.toy, "MaxSpeed", 12, 60, 34), current.goal + ZIP_ACCEL * deltaTime)
-	local wanted = (stops[1] - position).Unit * current.goal
-	current.velocity = now:Lerp(wanted, 1 - math.exp(-8 * deltaTime))
-	current.mover.VectorVelocity = current.velocity
-	if bubble then
-		bubble.Position = position
+	if (place - position).Magnitude > ZIP_BEHIND then
+		current.lost += deltaTime
+		if current.lost > ZIP_STUCK then
+			if rolled < ZIP_SAFE + ZIP_STUCK then
+				backToDeck(current)
+				return nil
+			end
+			return Vector3.zero
+		end
+	else
+		current.lost = 0
+		local top = numberOf(current.toy, "MaxSpeed", 12, 60, 34)
+		local left = math.max(length - done, 0)
+		local slow = (top * top - ZIP_END * ZIP_END) / (2 * ZIP_BRAKE)
+		current.goal = math.min(top, current.goal + ZIP_ACCEL * deltaTime, math.sqrt(ZIP_END * ZIP_END + 2 * slow * left))
+		done = math.min(done + current.goal * deltaTime, length)
+		current.along = done
+		place, way = onPath(path, done)
+	end
+	local flat = Vector3.new(way.X, 0, way.Z)
+	if done >= length - 0.05 then
+		humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+		return if flat.Magnitude > 0.01 then flat.Unit * 5 else Vector3.zero
+	end
+	current.velocity = way * current.goal
+	local pull = (place - position) * 8
+	current.mover.VectorVelocity = current.velocity + (if pull.Magnitude > 30 then pull.Unit * 30 else pull)
+	if current.turner and flat.Magnitude > 0.05 then
+		current.turner.CFrame = CFrame.lookAlong(Vector3.zero, flat)
+	end
+	if zipTrolley then
+		zipTrolley(position + Vector3.new(0, 4, 0), way)
 	end
 	return nil
 end
