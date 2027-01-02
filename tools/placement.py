@@ -93,6 +93,7 @@ for _, part in site:GetDescendants() do
 	local pivot = part:GetPivot().Position
 	local mesh = if kind == "mesh" then part:GetAttribute("Mesh") or part.Name else part.Name
 	lines[#lines + 1] = table.concat({ kind, mesh, path, string.format("%%.3f,%%.3f,%%.3f", part.Size.X, part.Size.Y, part.Size.Z), numbers(part.CFrame), string.format("%%.2f,%%.2f,%%.2f", pivot.X, pivot.Y, pivot.Z), if kind == "mesh" then part.MeshId else "" }, ";")
+	if kind == "mesh" and part.CanCollide then lines[#lines + 1] = table.concat({ "box", "Mesh", path, string.format("%%.3f,%%.3f,%%.3f", part.Size.X, part.Size.Y, part.Size.Z), numbers(part.CFrame), string.format("%%.2f,%%.2f,%%.2f", pivot.X, pivot.Y, pivot.Z), if kind == "mesh" then part.MeshId else "" }, ";") end
 end
 return leave("u", table.concat(lines, "\\n"))
 """ % SITE
@@ -505,7 +506,7 @@ def check(units, boxes, ground, only=None):
             q = centre + [0, 1.0, 0]
             if ground.wet(q[None])[0]:
                 bad("in water", 1, "its foot stands in water")
-    found += overlaps(units, only) + corridors(units, lines, only) + entrances(units, only)
+    found += overlaps(units, only) + corridors(units, lines, only) + entrances(units, only) + hollow(units, boxes, only)
     if not only:
         found += zones(units, ground) + reasons(units, way_points, way_half, lines)
     return found
@@ -822,8 +823,13 @@ def flats(x0, z0, radius, r, more=3.0) -> None:
 
 # Ways in and out: anchors of world/anchors/*.json at which one steps up to a thing or leaves it. Nothing may stand there, no fence, no plant.
 DOORS = ("approach", "exit", "land", "stand")
+# Small or soft things one may walk through. Everything else of a player's size needs boxes of its own (`colliders` in world/anchors).
+THIN = re.compile(r"^(bush_|fern|flower_|reeds|glow_|grass_|ground_|water|cloud|far_|ring_|shore|space_|weather_kite|zip_harness|cave|grotto_|mycel_cluster|laundry|trap_line|lily|sinter_patch|ways)|(_sock|_wheel|_rotor|_hand|_lens|_pulse|_head)$")
 ANCHORS = {name: one.get("anchors", {}) for file in sorted((ROOT / "world" / "anchors").glob("*.json"))
            for name, one in json.loads(file.read_text(encoding="utf-8")).items() if isinstance(one, dict)}
+
+SOLID = {name: len(one.get("colliders", [])) for file in sorted((ROOT / "world" / "anchors").glob("*.json"))
+         for name, one in json.loads(file.read_text(encoding="utf-8")).items() if isinstance(one, dict)}
 
 
 def door_space(unit, beyond=6.0, half=2.5, high=7.0, step=0.5):
@@ -844,6 +850,23 @@ def door_space(unit, beyond=6.0, half=2.5, high=7.0, step=0.5):
         local = a.ravel()[:, None] * ahead + s.ravel()[:, None] * side + np.array([0, 1, 0]) * (at[1] + y.ravel())[:, None]
         out[name] = local @ unit.turn.T + unit.pivot
     return out
+
+
+def hollow(units, boxes, only=None):
+    """Large things without anything solid in them: one walks straight through. Counts the real boxes and solid meshes in the place, not the plan."""
+    found, near = [], defaultdict(list)
+    for _, path, size, at, turn in boxes:
+        reach = np.abs(turn) @ size / 2
+        near[int(at[0] // 24), int(at[2] // 24)].append((at - reach, at + reach))
+    for unit in units:
+        tall, wide = unit.high[1] - unit.low[1], min(unit.high[0] - unit.low[0], unit.high[2] - unit.low[2])
+        if THIN.search(unit.name) or tall < 3 or wide < 2 or only and only not in unit.name:
+            continue
+        i, k = int(unit.pivot[0] // 24), int(unit.pivot[2] // 24)
+        low, high = unit.low + [0, 0.5, 0], unit.high
+        if not any((a < high).all() and (b > low).all() for x in range(i - 2, i + 3) for z in range(k - 2, k + 3) for a, b in near.get((x, z), ())):
+            found.append(("no collision", unit, tall, f"{wide:.0f} wide and {tall:.0f} tall, nothing solid in it", tuple(round(float(c), 1) for c in unit.pivot)))
+    return found
 
 
 def entrances(units, only=None):
@@ -953,6 +976,10 @@ def fits(unit, taken, ground=None, lines=None):
     words = [f"{what} {name} at {at} ({n} cells)" for what, name, at, n in taken.hits(unit)]
     if lines is not None and not about(unit.name).get("way"):
         words += ["on a way: " + w for _, _, _, w, _ in corridors([unit], lines)]
+    if not THIN.search(unit.name) and not NATURE.search(unit.name) and (unit.high - unit.low).min() > 2 and unit.name in ANCHORS and not SOLID.get(unit.name):
+        words.append("has no colliders in world/anchors, one would walk through it")
+    elif unit.name not in ANCHORS and about(unit.name).get("house"):
+        words.append("is not in world/anchors, so it has neither colliders nor doors")
     if ground is not None:
         foot = unit.points[unit.points[:, 1] < unit.low[1] + 1.2]
         h = ground.top(foot[:, 0], foot[:, 2])
