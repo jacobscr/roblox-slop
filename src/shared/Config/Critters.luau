@@ -4,7 +4,7 @@
 
 local Freeze = require(script.Parent.Parent.Freeze)
 
-export type Kind = "butterfly" | "bubbles" | "firefly" | "fish" | "puff" | "hopper"
+export type Kind = "butterfly" | "bubbles" | "firefly" | "fish" | "puff" | "hopper" | "dragonfly" | "bat"
 export type When = "day" | "night" | "always"
 export type KindDef = {
 	range: number, -- studs from the edge of a zone at which it wakes up
@@ -12,7 +12,7 @@ export type KindDef = {
 	when: When,
 	colors: { Color3 },
 }
-export type Zone = { kind: Kind, site: string, district: string, at: Vector3, radius: number, count: number }
+export type Zone = { kind: Kind, site: string, district: string, at: Vector3, radius: number, count: number, colors: { Color3 }? }
 -- Flocks fly straight over the site on a timetable: one passage per slot, at the same moment for everybody.
 export type Flock = {
 	slot: number, seconds: number, speed: number, birds: number, birdsLow: number,
@@ -33,10 +33,12 @@ local kinds: { [string]: KindDef } = {
 	fish = { range = 110, parts = 2, when = "always", colors = { rgb(255, 150, 120), rgb(255, 206, 226), rgb(110, 160, 245) } },
 	puff = { range = 60, parts = 1, when = "always", colors = { rgb(255, 240, 246), rgb(255, 214, 230) } },
 	hopper = { range = 75, parts = 2, when = "day", colors = { rgb(255, 226, 240), rgb(172, 124, 132), rgb(190, 150, 255) } },
+	dragonfly = { range = 65, parts = 2, when = "day", colors = { rgb(52, 138, 140), rgb(196, 96, 52), rgb(74, 92, 150) } },
+	bat = { range = 120, parts = 2, when = "night", colors = { rgb(58, 46, 60), rgb(74, 56, 62) } },
 }
 
 -- How crowded each district is; multiplies the counts below.
-local density: { [string]: number } = { village = 1, fields = 1, lake = 1, forest = 1, hill = 1, falls = 1 }
+local density: { [string]: number } = { village = 1, fields = 1, lake = 1, forest = 1, hill = 1, falls = 1, dunes = 1 }
 
 local zones: { Zone } = {}
 -- The swarms of the world (SwarmZone, ScenicController) already bring these; twice the same would only cost time.
@@ -142,6 +144,35 @@ zone("falls", "firefly", 108, 14.8, -172, 34, 10)
 zone("falls", "firefly", 192, 91.7, -244, 50, 14)
 zone("falls", "firefly", 205, -25, -212, 14, 7)
 
+-- Pink Dunes: quiet by day, more at dusk. Beetles hop on the sand at the foot of the dunes, dragonflies stand over the water of
+-- the oasis and the falls, bats leave the caves at night. Heights: the ground is looked up, dragonflies and bats need it too.
+local BEETLES = { rgb(88, 52, 44), rgb(150, 82, 46), rgb(54, 50, 66) }
+local function dune(kind: Kind, x: number, y: number, z: number, radius: number, count: number, colors: { Color3 }?)
+	table.insert(zones, { kind = kind, site = "pompom_dunes", district = "dunes", at = v3(x, y, z), radius = radius, count = count, colors = colors })
+end
+dune("hopper", -56, 8, -18, 14, 5, BEETLES) -- where the long run ends
+dune("hopper", -6, 9, -78, 14, 5, BEETLES)
+dune("hopper", -96, 7, 86, 12, 4, BEETLES)
+dune("hopper", 40, -25, 148, 12, 4, BEETLES)
+dune("hopper", -104, 26, -36, 12, 4, BEETLES)
+dune("dragonfly", 4, -1, 14, 14, 5)
+dune("dragonfly", 22, -1, 30, 10, 3)
+dune("dragonfly", 117, 1, -152, 7, 3)
+dune("firefly", 2, 0, 18, 26, 8)
+dune("firefly", -150, 14, 90, 30, 8)
+dune("bat", -40, 20, -122, 8, 5)
+dune("bat", 128, 0, -101, 6, 4)
+dune("bat", 150, -12, 40, 8, 4)
+
+local duneFlock: Flock = {
+	slot = 55, seconds = 34, speed = 20, birds = 7, birdsLow = 4,
+	low = 128, high = 146, -- over the crest and its kites
+	aims = { v3(0, 0, 40), v3(100, 0, -60), v3(-60, 0, 80), v3(90, 0, 130), v3(-140, 0, 60) },
+	seed = 23,
+	color = rgb(226, 190, 160),
+	tip = rgb(92, 60, 64),
+}
+
 local flock: Flock = {
 	slot = 40, seconds = 34, speed = 22, birds = 9, birdsLow = 5,
 	low = 138, high = 150, -- above the great tree (its crown ends near 130)
@@ -162,5 +193,5 @@ return Freeze.deep({
 	kinds = kinds,
 	density = density,
 	zones = zones,
-	flocks = { pompom_meadow = flock } :: { [string]: Flock },
+	flocks = { pompom_meadow = flock, pompom_dunes = duneFlock } :: { [string]: Flock },
 })

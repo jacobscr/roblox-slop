@@ -288,6 +288,12 @@ Regeln dazu:
 - **`BubbleLift`:** Die Vorderseite zeigt zur Plattform. Oben gibt es einen kleinen Schubs von rund 5 Studs nach vorn. `Height` = Höhe der Plattform.
 - **`LaunchTarget`:** auf dem Boden des Ziels, höchstens 220 Studs entfernt, die Flugbahn frei, dort **kein** weiteres Spielzeug.
 
+Seit Pink Dunes (`tools/dunes4/toys.luau`, geprüft mit `tools/dunes4/rides.py`):
+- **Mitfahrendes Teil:** ein Model `zip_harness` (Seilbahn) oder `ride_board` (`Slide`) im Spielzeug läuft als Kopie mit, das Original ist solange weg und ohne Zusammenstoß.
+- **`ZipLine` mit `Hang` (Vector3)** = Platz des Models vom Root aus gesehen, `Seated = true` = Sitz statt Gurt, Attachment `RideExit` = Ausstieg bei einer Rundfahrt. Alle Teile `GateWall` öffnen sich für den, der fährt.
+- **`BubbleLift` mit `Updraft = true`** = warme Luft statt Blase; den Staub bringt das Model selbst mit, Attachment `LiftExit` = Landeplatz.
+- **Surfbahn** = `Slide` aus dünnen unsichtbaren Platten 0,3 über dem Sand genau in der Falllinie.
+
 | `React`-`Kind` | Bau | Je Ort |
 |---|---|---|
 | `flower` | Model, Pivot unten, Gesicht nach −Z | 40 |

@@ -1,6 +1,6 @@
-"""Every robot of Bubble Meadow in the running game: pictures from three sides where it works, feet on the ground, nothing walked through.
+"""Every robot of Bubble Meadow (or with --site pompom_dunes of that place) in the running game: pictures from three sides where it works, feet on the ground, nothing walked through.
 
-    python tools/robots.py OUT [--night] [--minutes 3] [names ...]
+    python tools/robots.py OUT [--night] [--site pompom_dunes] [--minutes 3] [names ...]
 
 Starts and stops the playtest itself. Writes OUT/robots_0.jpg ... and prints one line per robot; the walkers are measured while they walk."""
 
@@ -52,12 +52,12 @@ for _, model in fx:GetChildren() do
 end
 for _, folder in game.CollectionService:GetTagged("TownRoute") do
 	local id = folder:GetAttribute("Walker")
-	table.insert(list, "Townsfolk_" .. id)
+	if folder:IsDescendantOf(workspace.World[SITE]) then table.insert(list, "Townsfolk_" .. id) end
 end
 for _, marker in game.CollectionService:GetTagged("Resident") do
 	local id = marker:GetAttribute("ResidentId") or marker:GetAttribute("Resident") or marker.Name
 	local at = marker:GetPivot().Position
-	table.insert(list, `Resident_{id};{at.X};{at.Y};{at.Z}`)
+	if marker:IsDescendantOf(workspace.World[SITE]) then table.insert(list, `Resident_{id};{at.X};{at.Y};{at.Z}`) end
 end
 return game.HttpService:JSONEncode(list)
 """
@@ -129,8 +129,9 @@ return game.HttpService:JSONEncode(seen)
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     out, night = Path(sys.argv[1]), "--night" in sys.argv
+    site = sys.argv[sys.argv.index("--site") + 1] if "--site" in sys.argv else "pompom_meadow"
     minutes = float(sys.argv[sys.argv.index("--minutes") + 1]) if "--minutes" in sys.argv else 0
-    only = [a for a in sys.argv[2:] if not a.startswith("--") and not a.replace(".", "").isdigit()]
+    only = [a for a in sys.argv[2:] if not a.startswith("--") and a != site and not a.replace(".", "").isdigit()]
     out.mkdir(parents=True, exist_ok=True)
     studio = Studio()
     rows = []
@@ -140,7 +141,9 @@ def main() -> None:
         studio.call("start_stop_play", {"is_start": True, "studio_id": studio.studio_id})
         time.sleep(12)
         studio.run(f'return game.ReplicatedStorage.DevBridge:InvokeServer("sky", {1500 if night else 300})', "Client")
-        names = json.loads(studio.run(NAMES, "Client"))
+        if site != "pompom_meadow":
+            studio.run(f'local b = game.ReplicatedStorage.DevBridge b:InvokeServer("set", "tutorial", 6) b:InvokeServer("gear", "rocket", 1) b:InvokeServer("set", "site", "{site}") b:InvokeServer("place", Vector3.new(3006, 8, 62)) task.wait(4) return 1', "Client", 30)
+        names = json.loads(studio.run(NAMES.replace("SITE", f'"{site}"'), "Client"))
         print(len(names), "robots")
         for entry in names:
             name, *at = entry.split(";")

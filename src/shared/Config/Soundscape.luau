@@ -168,16 +168,15 @@ local meadow: Scene = {
 }
 
 -- Pink Dunes ---------------------------------------------------------------------
--- docs/welt/pompom_dunes_fassung4.md, coordinates from world/Dunes3Plan. The wind comes from the west and is everywhere; quiet is what
--- lies behind rock. Storms: Logic/HazardAudio. isReady = true when the new relief stands (the numbers may still move by some studs).
+-- docs/welt/pompom_dunes_fassung4.md, coordinates from tools/dunes4/relief.py. The wind comes from the west and is everywhere; quiet is what
+-- lies behind rock. Storms: Logic/HazardAudio.
 
-local stoneOrgan = v3(-150, 80, -158)
+local stoneOrgan = v3(-88, 92, -164)
 
 local dunes: Scene = {
 	origin = v3(3000, 0, 0),
 	reach = 900,
 	top = 260,
-	isReady = false,
 	beds = {
 		{ sound = "air.desert", volume = 0.42 },
 		{ sound = "air.strong", volume = 0.2, above = 70 }, -- on the crest
@@ -191,7 +190,7 @@ local dunes: Scene = {
 	},
 	zones = {
 		{
-			id = "village", feather = 35, keep = 0.45, indoor = 0, spots = { ball(-46, 4, 62, 50) }, -- in the lee of the basalt
+			id = "village", feather = 35, keep = 0.45, indoor = 0, spots = { ball(-24, 2, 52, 42) }, -- in the lee of the basalt
 			beds = {},
 			calls = {
 				{ sound = "call.servo", volume = 0.08, every = every(12, 30), far = every(18, 45), up = 2, speed = every(0.75, 1) },
@@ -199,7 +198,7 @@ local dunes: Scene = {
 			},
 		},
 		{
-			id = "oasis", feather = 26, keep = 0.4, indoor = 0, spots = { ball(-6, -2, 8, 24) },
+			id = "oasis", feather = 26, keep = 0.4, indoor = 0, spots = { ball(6, -1, 16, 24) },
 			beds = {
 				{ sound = "life.birds", volume = 0.17, when = "day" },
 				{ sound = "life.frogs", volume = 0.2, when = "night" },
@@ -209,18 +208,18 @@ local dunes: Scene = {
 			calls = {},
 		},
 		{
-			id = "great_dune", feather = 50, keep = 1, indoor = 0, spots = { ball(-88, 65, -200, 60) },
+			id = "great_dune", feather = 50, keep = 1, indoor = 0, spots = { ball(-92, 75, -130, 50) },
 			beds = { { sound = "sand.hum", volume = 0.07, above = 40 } }, -- barely there; surfing it makes it sing (motions)
 			calls = {},
 		},
 		{
 			id = "canyon", feather = 22, keep = 0.2, indoor = 0.35, -- cool and narrow, the heat stays above
-			spots = { pipe(20, v3(160, -10, -45), v3(170, -15, -25), v3(215, -18, 10), v3(205, -20, 60), v3(160, -22, 95), v3(148, -24, 140)) },
+			spots = { pipe(17, v3(118, 4, -150), v3(144, -4, -104), v3(118, -9, -58), v3(120, -13, -12), v3(144, -16, 30), v3(132, -20, 70), v3(100, -24, 100)) },
 			beds = { { sound = "cave.air", volume = 0.07 }, { sound = "water.drips", volume = 0.07 } },
 			calls = { drips(10, 25), { sound = "call.stones", volume = 0.16, every = every(25, 60), far = every(15, 40), up = 25 } },
 		},
 		{
-			id = "sentinels", feather = 40, keep = 0.35, indoor = 0, spots = { ball(-220, 30, 95, 70), ball(-225, 50, 185, 35) }, -- fog swallows the wind
+			id = "sentinels", feather = 40, keep = 0.35, indoor = 0, spots = { ball(-152, 16, 76, 50), ball(-164, 14, 20, 30), ball(-132, 14, 130, 28) }, -- fog swallows the wind
 			beds = {
 				{ sound = "air.hollow", volume = 0.14 },
 				{ sound = "life.jungle", volume = 0.15, when = "night" },
@@ -228,54 +227,43 @@ local dunes: Scene = {
 			calls = { { sound = "call.wood", volume = 0.14, every = every(18, 45), far = every(20, 50), up = 30, speed = every(0.55, 0.8) } },
 		},
 		{
-			id = "salt_lake", feather = 35, keep = 0.3, indoor = 0, spots = { ball(114, -28, 222, 72) }, -- the quietest place of the map
+			id = "salt_lake", feather = 35, keep = 0.3, indoor = 0, spots = { ball(50, -26, 166, 56), ball(66, -27, 130, 26) }, -- the quietest place of the map
 			beds = { { sound = "water.lap", volume = 0.07 }, { sound = "air.hollow", volume = 0.05 }, { sound = "crystal.tone", volume = 0.035 } },
 			calls = { { sound = "call.glass", volume = 0.05, every = every(15, 45), far = every(20, 60), up = 1, speed = every(0.5, 0.8) } }, -- salt cracks
 		},
 		{
-			id = "fallen_hull", feather = 24, keep = 0.7, indoor = 0, spots = { ball(235, 20, 218, 30) },
+			id = "fallen_hull", feather = 24, keep = 0.7, indoor = 0, spots = { ball(146, 16, 162, 28) },
 			beds = {},
 			calls = { { sound = "call.metal", volume = 0.16, every = every(12, 32), far = every(8, 25), up = 20, speed = every(0.7, 1) } },
 		},
 		{
-			id = "ember_cleft", feather = 20, keep = 0.35, indoor = 0.2, spots = { pipe(16, v3(262, 18, 38), v3(262, 18, 84)) },
+			id = "ember_cleft", feather = 20, keep = 0.35, indoor = 0.2, spots = { pipe(15, v3(183, 14, -22), v3(182, 14, 2), v3(184, 14, 24)) },
 			beds = { { sound = "fire.lava", volume = 0.22 } },
 			calls = { { sound = "call.stones", volume = 0.2, every = every(9, 24), far = every(8, 20), up = 6, speed = every(0.6, 0.9) } },
 		},
-		cave("echo_cave", { pipe(8, v3(124, 18, 31), v3(160, 2, 44), v3(198, -17, 47)), ball(160, 3, 44, 18) },
-			{ { sound = "cave.air", volume = 0.1 }, { sound = "air.hollow", volume = 0.06 } },
-			{ drips(8, 20), { sound = "call.stones", volume = 0.2, every = every(15, 40), far = every(8, 20), up = 8 } }),
 		cave("geode", {
-			ball(185, 41, -172, 21), pipe(7, v3(184, 36, -126), v3(184, 38, -156)), pipe(7, v3(170, 38, -180), v3(140, 38, -190), v3(115, 37, -190)),
+			ball(99, 3, -105, 15), pipe(8, v3(130, 1, -101), v3(108, 1, -104)),
 		}, { { sound = "crystal.ring", volume = 0.15 }, { sound = "crystal.glass", volume = 0.05 }, { sound = "cave.air", volume = 0.07 } }, {
 			{ sound = "call.glass", volume = 0.1, every = every(5, 16), far = every(6, 18), up = 10, speed = every(0.6, 1.1) },
 		}),
-		cave("hum_hall", { pipe(8, v3(-112, 29, -146), v3(-112, 35, -200), v3(-112, 38, -280)), ball(-112, 40, -200, 20) },
+		cave("hum_hall", { pipe(9, v3(-44, 20, -128), v3(-70, 20, -131)), ball(-84, 24, -132, 20), pipe(7, v3(-86, 34, -140), v3(-86, 74, -140)) },
 			{ { sound = "sand.hum", volume = 0.2 }, { sound = "cave.tones", volume = 0.1 }, { sound = "cave.deep", volume = 0.15 } }, {}),
-		cave("root_cellar", {
-			ball(-222, 10, 60, 19), pipe(7, v3(-222, 7, 60), v3(-208, 4, 92), v3(-198, -1, 114)), pipe(7, v3(-222, 7, 60), v3(-206, 11, 14), v3(-198, 13, -18)),
-		}, { { sound = "cave.deep", volume = 0.22 }, { sound = "wood.move", volume = 0.08 } }, { drips(8, 20) }),
-		cave("engine_room", { ball(235, -17, 218, 19), pipe(7, v3(188, -25, 212), v3(212, -22, 216), v3(235, -21, 218)) },
+		cave("engine_room", { ball(140, -17, 162, 16), pipe(6, v3(120, -21, 162), v3(140, -20, 162)) },
 			{ { sound = "tech.hum", volume = 0.16 }, { sound = "cave.air", volume = 0.1 } },
 			{ { sound = "call.metal", volume = 0.2, every = every(8, 22), far = every(8, 18), up = 10, speed = every(0.6, 0.9) } }),
 	},
 	points = {
 		{ id = "dune_organ", sound = "cave.tones", volume = 0.5, near = 22, far = 190, points = { stoneOrgan }, speed = 0.75 },
 		{ id = "dune_organ_low", sound = "sand.hum", volume = 0.35, near = 18, far = 120, points = { stoneOrgan }, speed = 0.75 },
-		{ id = "wind_ring", sound = "air.hollow", volume = 0.35, near = 24, far = 110, points = { v3(40, 60, -66) }, speed = 1.3 },
-		{ id = "falls_high", sound = "water.fall", volume = 0.45, near = 12, far = 100, points = { v3(180, 58, -158), v3(180, 32, -129) } },
-		{ id = "falls_low", sound = "water.roar", volume = 0.6, near = 14, far = 120, points = { v3(180, -4, -104) } },
+		{ id = "wind_ring", sound = "air.hollow", volume = 0.35, near = 24, far = 110, points = { v3(30, 40, -68) }, speed = 1.3 },
+		{ id = "falls_high", sound = "water.fall", volume = 0.45, near = 12, far = 100, points = { v3(117, 30, -165) } },
+		{ id = "falls_low", sound = "water.roar", volume = 0.6, near = 14, far = 120, points = { v3(117, 3, -158) } },
 		{
 			id = "ribbon_stream", sound = "water.stream", volume = 0.4, near = 9, far = 55,
-			points = { v3(180, -6, -82), v3(150, -11, -66), v3(170, -16, -25), v3(215, -20, 10), v3(205, -23, 60), v3(160, -26, 95), v3(148, -29, 140) },
+			points = { v3(118, 0, -146), v3(136, -3, -127), v3(146, -7, -104), v3(134, -10, -81), v3(118, -13, -58), v3(116, -15, -31), v3(122, -17, -7), v3(138, -19, 15), v3(146, -21, 36), v3(139, -23, 59), v3(123, -25, 79), v3(102, -28, 96) },
 		},
-		{ id = "oasis_brook", sound = "water.brook", volume = 0.26, near = 6, far = 40, points = { v3(8, -3, 24), v3(48, -7, 70), v3(64, -13, 110), v3(80, -29, 185) } },
-		{
-			id = "gulch_trickle", sound = "water.brook", volume = 0.2, near = 5, far = 34,
-			points = { v3(-196, -7, 128), v3(-150, -8, 152), v3(-100, -11, 160), v3(-40, -15, 178), v3(20, -21, 192), v3(50, -29, 205) },
-		},
-		{ id = "cloud_falls", sound = "water.roar", volume = 0.5, near = 14, far = 110, points = { v3(111, -42, 300) } },
-		{ id = "ember", sound = "fire.lava", volume = 0.8, near = 10, far = 75, points = { v3(262, 2, 38), v3(262, 2, 84) } },
+		{ id = "oasis_brook", sound = "water.brook", volume = 0.26, near = 6, far = 40, points = { v3(40, -4, 26), v3(54, -8, 42), v3(53, -15, 66), v3(56, -23, 84), v3(60, -28, 104) } },
+		{ id = "ember", sound = "fire.lava", volume = 0.8, near = 9, far = 60, points = { v3(183, 11, -16), v3(184, 11, 16) } },
 	},
 }
 
@@ -379,7 +367,8 @@ return Freeze.deep({
 		leaves = { { sound = "leaf.walk", volume = 0.35 } },
 		spores = { { sound = "leaf.walk", volume = 0.14 } },
 		water = { { sound = "water.wade", volume = 0.35 } },
-		sand = { { sound = "sand.slide", volume = 0.5 }, { sound = "sand.hum", volume = 0.45 } }, -- surfing: the dune starts to sing
+		sand = { { sound = "sand.slide", volume = 0.2 } }, -- walking through soft sand
+		surf = { { sound = "sand.slide", volume = 0.55 }, { sound = "sand.hum", volume = 0.45 } }, -- on a board (ToyController): the dune starts to sing
 	} :: { [string]: { Bed } },
 
 	scenes = {

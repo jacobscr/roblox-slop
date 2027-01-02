@@ -34,7 +34,7 @@ return function(t: any)
 	-- Everybody --------------------------------------------------------------------
 	local used: { [string]: boolean } = {}
 	local pairsSeen: { [string]: string } = {}
-	local perSite: { [string]: number } = { pompom_meadow = #Townsfolk.list + PIP_BOTS }
+	local perSite: { [string]: number } = { pompom_meadow = PIP_BOTS }
 	local function check(def: any, place: string)
 		local look = def.robot
 		t.ok(look ~= nil and def.alien == nil, def.id .. " is a robot")
@@ -52,10 +52,12 @@ return function(t: any)
 		perSite[def.site] = (perSite[def.site] or 0) + 1
 	end
 	for _, def in Townsfolk.list do
-		check(def, "pompom_meadow")
+		check(def, def.site)
+		perSite[def.site] = (perSite[def.site] or 0) + 1
 	end
 	for _, kind in KINDS do
 		t.ok(used[kind] == true, kind .. " has somebody who is one")
 	end
 	t.ok(perSite.pompom_meadow >= 12 and perSite.pompom_meadow <= 16, `12 to 16 robots on Bubble Meadow: {perSite.pompom_meadow}`)
+	t.eq(perSite.pompom_dunes, 8, "eight robots on Pink Dunes, one of each build")
 end

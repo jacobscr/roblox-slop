@@ -1,5 +1,5 @@
 --!strict
--- The robots who walk around Bubble Meadow: their data, and the timetable that puts everybody at the same place.
+-- The robots who walk around Bubble Meadow and Pink Dunes: their data, and the timetable that puts everybody at the same place.
 local Shared = script.Parent.Parent
 local Aliens = require(Shared.Config.Aliens)
 local Conditions = require(Shared.Config.Conditions)
@@ -26,7 +26,7 @@ return function(t: any)
 
 	-- Robots ------------------------------------------------------------------
 	t.ok(table.isfrozen(n) and table.isfrozen(Townsfolk.list[1].lines), "townsfolk are frozen")
-	t.eq(#Townsfolk.list, 5, "five walkers")
+	t.eq(#Townsfolk.list, 13, "five walkers on the meadow, eight in the dunes")
 	local names: { [string]: boolean } = {}
 	for _, alien in Aliens.list do
 		names[alien.name] = true

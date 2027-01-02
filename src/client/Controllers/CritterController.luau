@@ -102,10 +102,12 @@ local SHAPES: { [string]: { { size: Vector3, neon: boolean? } } } = {
 	firefly = { { size = Vector3.one * 0.26, neon = true } },
 	fish = { { size = Vector3.new(0.6, 0.8, 1.7) }, { size = Vector3.new(0.16, 0.8, 0.7) } },
 	puff = { { size = Vector3.one * 0.7 } },
+	dragonfly = { { size = Vector3.new(0.16, 0.16, 1.3) }, { size = Vector3.new(2, 0.05, 0.42) } },
+	bat = { { size = Vector3.new(1.3, 0.12, 0.8) }, { size = Vector3.new(1.3, 0.12, 0.8) } },
 	hopper = { { size = Vector3.new(0.95, 0.85, 1.2) }, { size = Vector3.new(0.5, 0.85, 0.24) } },
 }
 
-local function takeParts(kind: string, seed: number): { Part }
+local function takeParts(kind: string, seed: number, own: { Color3 }?): { Part }
 	local pool = spare[kind]
 	local ready = if pool then table.remove(pool) else nil
 	local parts = ready or {}
@@ -117,10 +119,10 @@ local function takeParts(kind: string, seed: number): { Part }
 		parts[1]:AddTag("SP_Moving") -- counted by tools/liveliness.py
 		parts[1]:SetAttribute("Counts", "fauna")
 	end
-	local colors = Critters.kinds[kind].colors
+	local colors = own or Critters.kinds[kind].colors
 	local color = colors[seed % #colors + 1]
 	for index, part in parts do
-		part.Color = if index == 2 and kind ~= "butterfly" then color:Lerp(Color3.new(1, 1, 1), 0.35) else color
+		part.Color = if index == 2 and kind ~= "butterfly" and kind ~= "bat" then color:Lerp(Color3.new(1, 1, 1), 0.35) else color
 		part.Transparency = if kind == "puff" then 0.15 else 0
 		part.Parent = critterFolder()
 	end
@@ -158,7 +160,7 @@ local function spawnCritter(zoneIndex: number, number: number)
 		kind = zone.kind,
 		zone = zoneIndex,
 		seed = seed,
-		parts = takeParts(zone.kind, seed),
+		parts = takeParts(zone.kind, seed, zone.colors),
 		home = home,
 		flee = Vector3.zero,
 		position = home,
@@ -235,6 +237,38 @@ local function updateButterfly(critter: Critter, now: number, step: number)
 	local flap = if calm then 0.5 else 0.35 + 0.75 * math.sin(clock * 13 + critter.seed)
 	move(critter.parts[1], base * CFrame.Angles(0, 0, flap) * CFrame.new(0.38, 0, 0))
 	move(critter.parts[2], base * CFrame.Angles(0, 0, -flap) * CFrame.new(-0.38, 0, 0))
+end
+
+-- Stands in the air over the reeds, darts to the next place, stands again.
+local function updateDragonfly(critter: Critter, now: number, step: number)
+	flee(critter, 1, step)
+	local beat = now / 2.6 + critter.seed * 0.37
+	local index, part = math.floor(beat), math.clamp((beat % 1 - 0.72) / 0.28, 0, 1)
+	local a, b = Flutter.home(critter.seed + index, 7, 5), Flutter.home(critter.seed + index + 1, 7, 5)
+	local before = critter.position
+	local height = 2.2 + 0.25 * math.sin(now * 2 + critter.seed)
+	critter.position = critter.home + a:Lerp(b, part * part * (3 - 2 * part)) + critter.flee + Vector3.new(0, height, 0)
+	local delta = critter.position - before
+	if delta.X * delta.X + delta.Z * delta.Z > 1e-3 then
+		critter.yaw = math.atan2(-delta.X, -delta.Z)
+	end
+	local base = CFrame.new(critter.position) * CFrame.Angles(0, critter.yaw, 0)
+	move(critter.parts[1], base)
+	move(critter.parts[2], base * CFrame.new(0, 0.12, -0.25) * CFrame.Angles(0, 0, if calm then 0 else 0.3 * math.sin(clock * 34 + critter.seed)))
+end
+
+-- Quick wide loops in front of the caves at dusk and at night.
+local function updateBat(critter: Critter, now: number)
+	local before = critter.position
+	critter.position = critter.home + Flutter.wander(if calm then now else now * 2.2, critter.seed, 12) + Vector3.new(0, 8, 0)
+	local delta = critter.position - before
+	if delta.X * delta.X + delta.Z * delta.Z > 1e-5 then
+		critter.yaw = math.atan2(-delta.X, -delta.Z)
+	end
+	local base = CFrame.new(critter.position) * CFrame.Angles(0, critter.yaw, 0)
+	local flap = if calm then 0.3 else 0.1 + 0.8 * math.sin(clock * 17 + critter.seed)
+	move(critter.parts[1], base * CFrame.Angles(0, 0, flap) * CFrame.new(0.6, 0, 0))
+	move(critter.parts[2], base * CFrame.Angles(0, 0, -flap) * CFrame.new(-0.6, 0, 0))
 end
 
 local function updateFirefly(critter: Critter, now: number)
@@ -509,6 +543,10 @@ local function onFrame(deltaTime: number)
 			updatePuff(critter, now, elapsed)
 		elseif critter.kind == "fish" then
 			updateFish(critter, now, distance)
+		elseif critter.kind == "dragonfly" then
+			updateDragonfly(critter, now, elapsed)
+		elseif critter.kind == "bat" then
+			updateBat(critter, now)
 		else
 			updateHopper(critter)
 		end

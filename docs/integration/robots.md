@@ -50,6 +50,20 @@ Dazu kommt zeitweise ein Besucher: Landefeld, Markt, Kiosk und zurück.
 **Raumstation:** Vector (`captain_wick`, marshal), Ledger (`marsha`, trader), Bolt (`bolt`, mechanic), Parallax (`nana_nebula`, surveyor).
 Sie stehen nur in `Config/SpaceZones`. **Offen:** In `world/starsea.luau` fehlen die Teile mit dem Tag `Resident`, darum sieht man sie nicht. Crystal Hollow, Pink Dunes und Frost Lake haben noch niemanden.
 
+## Pink Dunes: acht Roboter, jede Bauart einmal
+Wege sucht und legt `tools/dunes4/life.py` auf dem echten Boden (Stufen, Wände, Dinge im Weg), am liebsten auf den Wegen. Nach jedem Umbau neu laufen lassen.
+
+| Name (Id) | Bauart | Aufgabe | Weg |
+|---|---|---|---|
+| Margin (`margin`) | trader | führt den Handelsposten | Stand, Brunnen, Blick auf den Landeplatz |
+| Siphon (`siphon`) | gardener | Brunnen und Oase | Brunnen, Westufer |
+| Grommet (`grommet`) | mechanic | Segel, Seile, Staubfilter | unterer Drachenposten, Staubfilter |
+| Gimbal (`gimbal`) | surveyor | misst den Wind | Windmast, Dünenkamm |
+| Payload (`payload`) | carrier | Bretter | Bretterbude, Dünenweg hinunter |
+| Caliper (`caliper`) | warden | Pegel | Canyonboden |
+| Hopper (`hopper`) | courier | Salz | Salzpfannen, Steg |
+| Flange (`flange`) | marshal | Bergung | Kran, Tür des Rumpfs, Salzstraße |
+
 ## Messen
 `tools/liveliness.py`: Ein Punkt ist gut mit 8 bewegten Dingen aus 3 Arten in 70 Studs (Kleintiere, Partikel, Natur, Verkehr, Roboter) und einer Reaktion in 30 Studs.
 Die Art steht am gezählten Teil im Attribut `Counts` (`fauna`, `nature`, `traffic`).

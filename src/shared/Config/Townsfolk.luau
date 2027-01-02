@@ -1,5 +1,5 @@
 --!strict
--- The robots of Bubble Meadow who walk their rounds all day: look, lines, and the timetable maths.
+-- The robots of Bubble Meadow and Pink Dunes who walk their rounds all day: look, lines, and the timetable maths.
 -- They have no quests and nothing they do is worth anything; the residents with quests are in Config/Residents.
 -- Where they are is a pure function of the server clock, so everybody sees the same walker at the same place.
 --
@@ -17,6 +17,7 @@ local Robots = require(script.Parent.Robots)
 export type Act = "wave" | "look" | "chat" | "scan" | "repair" | "load" | "water" | "charge"
 export type WalkerDef = {
 	id: string,
+	site: string,
 	name: string,
 	robot: Robots.Look,
 	sleeper: boolean, -- spends the night at the first "charge" stop of the route
@@ -76,10 +77,11 @@ local ACTS: { [string]: Act } = {
 	wave = "wave", look = "look", chat = "chat", scan = "scan", repair = "repair", load = "load", water = "water", charge = "charge",
 }
 
--- Few, so that there are 12 to 16 robots in the whole meadow. Who works where: docs/integration/robots.md.
+-- Few, so that there are 12 to 16 robots in the whole meadow and eight in the dunes. Who works where: docs/integration/robots.md.
 local list: { WalkerDef } = {
 	{
 		id = "dash", -- the long round through all quarters, against the direction of the tram
+		site = "pompom_meadow",
 		name = "Dash",
 		robot = Robots.look("courier", 2, 0.5),
 		sleeper = false,
@@ -93,6 +95,7 @@ local list: { WalkerDef } = {
 	},
 	{
 		id = "taffy", -- freight of the landing field to the market
+		site = "pompom_meadow",
 		name = "Tare",
 		robot = Robots.look("carrier", 1, 0.45),
 		sleeper = false,
@@ -106,6 +109,7 @@ local list: { WalkerDef } = {
 	},
 	{
 		id = "dusty", -- port workshop, tram stops, wind wheel
+		site = "pompom_meadow",
 		name = "Spanner",
 		robot = Robots.look("mechanic", 1, 0.7),
 		sleeper = true,
@@ -120,6 +124,7 @@ local list: { WalkerDef } = {
 	},
 	{
 		id = "zephy", -- crest of the terraces and its lookouts
+		site = "pompom_meadow",
 		name = "Datum",
 		robot = Robots.look("surveyor", 3, 0.6),
 		sleeper = false,
@@ -133,6 +138,7 @@ local list: { WalkerDef } = {
 	},
 	{
 		id = "wick", -- landing field
+		site = "pompom_meadow",
 		name = "Beacon",
 		robot = Robots.look("marshal", 1, 0.35),
 		sleeper = false,
@@ -142,6 +148,119 @@ local list: { WalkerDef } = {
 			"Please do not stand under a landing rocket.",
 			"Clear skies. I have a lamp for the other kind.",
 			"Some aliens only come out at night. Stay a while.",
+		},
+	},
+	-- Pink Dunes, rounds from tools/dunes4/life.py: one of each build, each at the work of its place.
+	{
+		id = "margin", -- Pink Dunes: from the trading post to the landing pad and back
+		site = "pompom_dunes",
+		name = "Margin",
+		robot = Robots.look("trader", 2, 0.6),
+		sleeper = false,
+		start = 0.1,
+		lines = {
+			"Everything here has sand in it. Sand is free.",
+			"New rocket on the pad. I counted it twice.",
+			"Hot days sell water. Cold nights sell blankets.",
+			"Follow the lamps to the salt. Bring shade.",
+		},
+	},
+	{
+		id = "siphon", -- Pink Dunes: the well and the bank of the oasis
+		site = "pompom_dunes",
+		name = "Siphon",
+		robot = Robots.look("gardener", 3, 0.5),
+		sleeper = false,
+		start = 0.4,
+		lines = {
+			"The well is deep. The bucket is patient.",
+			"The oasis comes up by itself. I only count it.",
+			"Reeds hide more than water. Look closely.",
+			"One cup for the reeds, one for the gears.",
+		},
+	},
+	{
+		id = "grommet", -- Pink Dunes: sails, ropes and the dust filter
+		site = "pompom_dunes",
+		name = "Grommet",
+		robot = Robots.look("mechanic", 2, 0.7),
+		sleeper = false,
+		start = 0.2,
+		lines = {
+			"The Kite Line starts on the crest, not here.",
+			"New rope, old knots. Good knots.",
+			"The dust filter eats more than all of us.",
+			"If a sail tears, I hear it first.",
+		},
+	},
+	{
+		id = "gimbal", -- Pink Dunes: wind mast and crest of the great dune
+		site = "pompom_dunes",
+		name = "Gimbal",
+		robot = Robots.look("surveyor", 1, 0.6),
+		sleeper = false,
+		start = 0.6,
+		lines = {
+			"Wind from the left. Dune goes to the right.",
+			"Do not stay up here in the heat.",
+			"The crest moves a little every night. I measure it.",
+			"The dune hums below us. There is a hall inside.",
+		},
+	},
+	{
+		id = "payload", -- Pink Dunes: boards, from the shack down the dune
+		site = "pompom_dunes",
+		name = "Payload",
+		robot = Robots.look("carrier", 3, 0.55),
+		sleeper = false,
+		start = 0.3,
+		lines = {
+			"Boards lie ready at the top of both runs.",
+			"Sit down, lean forward, trust the sand.",
+			"I carry them up. You ride them down.",
+			"Sanded by hand, and then by the dune.",
+		},
+	},
+	{
+		id = "caliper", -- Pink Dunes: gauge and floor of the canyon
+		site = "pompom_dunes",
+		name = "Caliper",
+		robot = Robots.look("warden", 1, 0.65),
+		sleeper = false,
+		start = 0.7,
+		lines = {
+			"The water carved this. It is still busy.",
+			"Canyon floor is cool. Good place on hot days.",
+			"The warm draft lifts you to the bridge side.",
+			"Fern by fern, I check the walls.",
+		},
+	},
+	{
+		id = "hopper", -- Pink Dunes: salt from the pans to the pier
+		site = "pompom_dunes",
+		name = "Hopper",
+		robot = Robots.look("courier", 3, 0.5),
+		sleeper = false,
+		start = 0.15,
+		lines = {
+			"Salt for the village. Please no licking.",
+			"The sail car comes back by itself. Get in.",
+			"No shade on the flats. The pier has a roof.",
+			"The lake is a mirror. Mind the deep part.",
+		},
+	},
+	{
+		id = "flange", -- Pink Dunes: salvage at the old hull
+		site = "pompom_dunes",
+		name = "Flange",
+		robot = Robots.look("marshal", 2, 0.75),
+		sleeper = false,
+		start = 0.5,
+		lines = {
+			"That hull fell long before my time.",
+			"The engine room is open. It is cooler inside.",
+			"The crane lifts one plate per day.",
+			"We take it apart. Slowly and politely.",
 		},
 	},
 }

@@ -115,13 +115,15 @@ return function(t: any)
 	t.ok(mix("pompom_meadow", 28, 24, 216).indoor < 0.1, "nor above the resin cellar")
 	t.ok(total(mix("pompom_meadow", 0, 600, 0)) < 0.01, "high above it is silent")
 
-	-- Pink Dunes as planned
+	-- Pink Dunes
 	t.ok((mix("pompom_dunes", 0, 20, -100).beds["air.desert"] or 0) > 0.2, "wind over the sand")
-	t.ok((mix("pompom_dunes", 205, -18, 40).beds["air.desert"] or 0) < 0.1, "but not down in the gorge")
-	t.ok(mix("pompom_dunes", 205, -18, 40).indoor > 0.3, "where it echoes a little")
-	t.eq(loudest(mix("pompom_dunes", -140, 60, -150)), "dune_organ", "the organ")
-	t.ok(total(mix("pompom_dunes", 114, -24, 222)) < total(mix("pompom_dunes", 0, 20, -100)), "the salt lake is quieter than the dunes")
-	local closed = Soundscape.mix(Scapes.scenes.pompom_dunes :: any, v3(-140, 60, -150), { night = false })
+	t.ok((mix("pompom_dunes", 142, -16, 26).beds["air.desert"] or 0) < 0.1, "but not down in the gorge")
+	t.ok(mix("pompom_dunes", 142, -16, 26).indoor > 0.3, "where it echoes a little")
+	t.eq(loudest(mix("pompom_dunes", -90, 92, -158)), "dune_organ", "the organ")
+	t.ok(total(mix("pompom_dunes", 44, -24, 166)) < total(mix("pompom_dunes", 0, 20, -100)), "the salt lake is quieter than the dunes")
+	local unbuilt = table.clone(Scapes.scenes.pompom_dunes :: any)
+	unbuilt.isReady = false
+	local closed = Soundscape.mix(unbuilt, v3(-90, 92, -158), { night = false })
 	t.eq(#closed.points, 0, "nothing of the new map before it is built")
 
 	t.ok(total(mix("starsea", 0, 0, 0)) > 0.1, "space is not silent")

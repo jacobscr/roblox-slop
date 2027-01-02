@@ -21,6 +21,7 @@ local Motion = require(script.Parent.Parent.Util.Motion)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
+local SoundscapeController = require(script.Parent.SoundscapeController)
 local CatchController = require(script.Parent.CatchController)
 local HiddenSpotController = require(script.Parent.HiddenSpotController)
 local TravelController = require(script.Parent.TravelController)
@@ -102,7 +103,9 @@ type Ride = {
 	length: number?,
 	rolled: number?, -- zip: seconds since it left
 	free: boolean?, -- zip: jump was let go since the start, a new press counts
-	stopZip: (() -> ())?, -- zip: puts trolley and bar back
+	stopZip: (() -> ())?, -- zip: puts trolley and bar back; slide: the board
+	board: Model?, -- slide: what the rider sits on
+	sits: boolean?, -- zip: on a seat instead of in a harness
 }
 
 local localPlayer = Players.LocalPlayer :: Player
@@ -289,7 +292,7 @@ local function endRide(push: Vector3?)
 		current.turner:Destroy()
 	end
 	local body = current.body
-	if body.humanoid.Parent and current.kind == "slide" then
+	if body.humanoid.Parent and (current.kind == "slide" or current.sits) then
 		body.humanoid.Sit = false
 	end
 	if push and body.root.Parent then
@@ -297,9 +300,14 @@ local function endRide(push: Vector3?)
 	end
 	if current.stopZip then
 		current.stopZip()
+	end
+	if current.board then
+		SoundscapeController.setMotion("surf", 0)
+	end
+	if current.kind == "zip" then
 		AudioController.play("world.pop")
 	end
-	if current.kind == "lift" and bubble then
+	if current.kind == "lift" and bubble and bubble.Parent then
 		bubble.Parent = nil
 		puffAt(body.root.Position, 14)
 		AudioController.play("world.pop")
@@ -343,12 +351,16 @@ local function startLift(toy: Toy, body: Body)
 	new.goal = toy.surface.Position.Y + size.Y / 2 + height
 	new.velocity = Vector3.new(0, speed, 0)
 	body.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
-	local shell = bubble or Fx.ball("LiftBubble", 7.4, BUBBLE, Enum.Material.Glass)
-	shell.Transparency = 0.6
-	shell.Position = body.root.Position
-	shell.Parent = Fx.folder()
-	bubble = shell
-	kick(toy, 5)
+	if toy.instance:GetAttribute("Updraft") == true then -- warm air with dust instead of a bubble
+		puffAt(feetOf(body), 14)
+	else
+		local shell = bubble or Fx.ball("LiftBubble", 7.4, BUBBLE, Enum.Material.Glass)
+		shell.Transparency = 0.6
+		shell.Position = body.root.Position
+		shell.Parent = Fx.folder()
+		bubble = shell
+		kick(toy, 5)
+	end
 	AudioController.play("world.lift")
 end
 
@@ -436,6 +448,43 @@ local function slideBelow(body: Body): (Toy?, RaycastResult?)
 	return nil, hit
 end
 
+-- A copy of a model of the toy runs along with the rider, only for this player; the one in the world is away meanwhile.
+local function borrow(toy: Toy, name: string): (Model?, () -> ())
+	local original = toy.instance:FindFirstChild(name)
+	if original == nil or not original:IsA("Model") then
+		return nil, function() end
+	end
+	local twin = original:Clone()
+	local solid: { BasePart } = {}
+	local hidden: { BasePart } = {}
+	for _, part in original:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.LocalTransparencyModifier = 1
+			table.insert(hidden, part)
+			if part.CanCollide then
+				part.CanCollide = false
+				table.insert(solid, part)
+			end
+		end
+	end
+	for _, part in twin:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+			part.LocalTransparencyModifier = 0
+		end
+	end
+	twin.Parent = Fx.folder()
+	return twin, function()
+		twin:Destroy()
+		for _, part in hidden do
+			part.LocalTransparencyModifier = 0
+		end
+		for _, part in solid do
+			part.CanCollide = true
+		end
+	end
+end
+
 -- Downhill along the surface, or nil where it is too flat.
 local function downhill(normal: Vector3): Vector3?
 	local fall = Vector3.new(normal.X, 0, normal.Z)
@@ -458,6 +507,7 @@ local function startSlide(toy: Toy, body: Body, direction: Vector3)
 	turner.CFrame = body.root.CFrame.Rotation
 	turner.Parent = body.root
 	new.turner = turner
+	new.board, new.stopZip = borrow(toy, "ride_board")
 	body.humanoid.Sit = true
 	AudioController.play("world.slide")
 end
@@ -494,6 +544,11 @@ local function updateSlide(current: Ride, deltaTime: number): Vector3?
 	current.mover.VectorVelocity = current.velocity + steer + press
 	if current.turner then
 		current.turner.CFrame = CFrame.lookAt(Vector3.zero, flat)
+	end
+	if current.board then
+		local result = hit :: RaycastResult
+		SoundscapeController.setMotion("surf", math.clamp(along / top, 0.2, 1))
+		current.board:PivotTo(CFrame.fromMatrix(result.Position, direction:Cross(result.Normal).Unit, result.Normal, -direction))
 	end
 	return nil
 end
@@ -543,41 +598,25 @@ end
 
 -- The trolley with the harness runs along with the rider, the bar of the deck swings up. Only for this player.
 local function zipParts(toy: Toy): (((Vector3, Vector3) -> ())?, () -> ())
-	local harness = toy.instance:FindFirstChild("zip_harness")
-	local bar, wall = toy.instance:FindFirstChild("zip_bar"), toy.instance:FindFirstChild("GateWall")
-	local twin: Model? = nil
-	local hidden: { BasePart } = {}
-	if harness and harness:IsA("Model") then
-		twin = harness:Clone()
-		for _, part in harness:GetDescendants() do
-			if part:IsA("BasePart") then
-				part.LocalTransparencyModifier = 1
-				table.insert(hidden, part)
-			end
+	local bar = toy.instance:FindFirstChild("zip_bar")
+	local walls: { BasePart } = {} -- where a rope leaves, and where one arrives on a deck
+	for _, part in toy.instance:GetChildren() do
+		if part.Name == "GateWall" and part:IsA("BasePart") then
+			table.insert(walls, part)
+			part.CanCollide = false
 		end
-		for _, part in (twin :: Model):GetDescendants() do
-			if part:IsA("BasePart") then
-				part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-				part.LocalTransparencyModifier = 0
-			end
-		end
-		(twin :: Model).Parent = Fx.folder()
 	end
+	local twin, giveBack = borrow(toy, "zip_harness")
+	-- "Hang": where the model is, seen from the root of the rider, looking along the way
+	local hang = toy.instance:GetAttribute("Hang")
+	local offset = CFrame.new(if typeof(hang) == "Vector3" then hang else Vector3.new(0, 4, 0))
 	local closed = if bar and bar:IsA("Model") then bar:GetPivot() else nil
-	if wall and wall:IsA("BasePart") then
-		wall.CanCollide = false
-	end
 	if closed then
 		(bar :: Model):PivotTo(closed * CFrame.Angles(0, 0, math.rad(-82)))
 	end
 	local began = clock
 	local function put()
-		if twin then
-			twin:Destroy()
-		end
-		for _, part in hidden do
-			part.LocalTransparencyModifier = 0
-		end
+		giveBack()
 		task.delay(math.max(ZIP_BAR_BACK - (clock - began), 0), function()
 			if ride and ride.toy == toy then
 				return -- the next ride has opened it again and closes it itself
@@ -585,7 +624,7 @@ local function zipParts(toy: Toy): (((Vector3, Vector3) -> ())?, () -> ())
 			if closed and bar and bar.Parent then
 				(bar :: Model):PivotTo(closed)
 			end
-			if wall and wall:IsA("BasePart") then
+			for _, wall in walls do
 				wall.CanCollide = true
 			end
 		end)
@@ -593,10 +632,10 @@ local function zipParts(toy: Toy): (((Vector3, Vector3) -> ())?, () -> ())
 	if twin == nil then
 		return nil, put
 	end
-	return function(rope: Vector3, way: Vector3)
+	return function(root: Vector3, way: Vector3)
 		local flat = Vector3.new(way.X, 0, way.Z)
 		if flat.Magnitude > 0.05 then
-			(twin :: Model):PivotTo(CFrame.lookAlong(rope, flat))
+			(twin :: Model):PivotTo(CFrame.lookAlong(root, flat) * offset)
 		end
 	end, put
 end
@@ -638,7 +677,12 @@ local function startZip(toy: Toy, body: Body)
 	turner.Parent = body.root
 	new.turner = turner
 	zipTrolley, new.stopZip = zipParts(toy)
-	body.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	if toy.instance:GetAttribute("Seated") == true then
+		new.sits = true
+		body.humanoid.Sit = true
+	else
+		body.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	end
 	AudioController.play("world.lift")
 end
 
@@ -704,6 +748,13 @@ local function updateZip(current: Ride, deltaTime: number): Vector3?
 	end
 	local flat = Vector3.new(way.X, 0, way.Z)
 	if done >= length - 0.05 then
+		local exit = current.toy.instance:FindFirstChild("RideExit", true)
+		if exit and exit:IsA("Attachment") then -- a round tour ends beside the seat, not in it
+			humanoid.Sit = false
+			root.CFrame = CFrame.new(exit.WorldPosition) * root.CFrame.Rotation
+			root.AssemblyLinearVelocity = Vector3.zero
+			return Vector3.zero
+		end
 		humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
 		return if flat.Magnitude > 0.01 then flat.Unit * 5 else Vector3.zero
 	end
@@ -714,7 +765,7 @@ local function updateZip(current: Ride, deltaTime: number): Vector3?
 		current.turner.CFrame = CFrame.lookAlong(Vector3.zero, flat)
 	end
 	if zipTrolley then
-		zipTrolley(position + Vector3.new(0, 4, 0), way)
+		zipTrolley(position, way)
 	end
 	return nil
 end
