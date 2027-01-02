@@ -307,6 +307,12 @@ local list: { Types.RemoteDef } = {
 		args = { { name = "info", type = "table" } }, -- { spot, amount, found, total }
 	},
 	{
+		name = "Stone.Read",
+		kind = "event",
+		direction = "S2C",
+		args = { { name = "info", type = "table" } }, -- { stone }
+	},
+	{
 		name = "Announce.Catch",
 		kind = "event",
 		direction = "S2All",

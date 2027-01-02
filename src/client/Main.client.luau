@@ -40,6 +40,7 @@ local ORDER = {
 	"SightingController", -- listens to CatchController
 	"MeteorController",
 	"HiddenSpotController",
+	"SignStoneController",
 	"TraceController", -- draws what GroundController knows
 	"MoteController", -- the sign of all grounds, asks GroundController and GroundCoverController
 	"ToyController", -- asks CatchController and TravelController

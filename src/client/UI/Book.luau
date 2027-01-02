@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
 local Conditions = require(Shared.Config.Conditions)
 local Economy = require(Shared.Config.Economy)
+local LightSigns = require(Shared.Config.LightSigns)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
@@ -60,11 +61,6 @@ local draw: () -> ()
 local function entryOf(alienId: string): Types.IndexEntry?
 	local profile = State.getProfile()
 	return if profile then profile.index[alienId] else nil
-end
-
-local function starCount(entry: Types.IndexEntry?): number
-	local found, big, special = Index.stars(entry)
-	return (if found then 1 else 0) + (if big then 1 else 0) + (if special then 1 else 0)
 end
 
 local function sortedPool(spotId: string): { Types.AlienDef }
@@ -273,7 +269,7 @@ local function drawPane()
 	table.insert(lines, outLine(alien, chosen.spot))
 	conditionLines(alien, lines)
 	if entry then
-		local _, big, special = Index.stars(entry)
+		local notes = Index.notes(entry)
 		if entry.sh then
 			table.insert(tags, { text = Strings.get("reveal.shiny"), color = Kit.Color.shiny, loud = true })
 		end
@@ -286,16 +282,15 @@ local function drawPane()
 				.. " · "
 				.. Strings.get("book.best", { size = Economy.sizes.byId[entry.best].name }),
 		})
-		-- The three stars of the card, in the same order.
-		local star = Kit.iconGlyph("star")
-		table.insert(lines, { glyph = star, text = Strings.get("book.star.found"), color = Kit.Color.good })
-		table.insert(lines, { glyph = star, text = Strings.get("book.star.big"), dim = not big, color = if big then Kit.Color.good else nil })
-		table.insert(lines, {
-			glyph = star,
-			text = Strings.get("book.star.special", { variant = if weather then weather.variantName else "" }),
-			dim = not special,
-			color = if special then Kit.Color.good else nil,
-		})
+		-- The notes of the card. The first one is the line above.
+		local moment = Strings.get("moment." .. LightSigns.moments[alien.id], { weather = if weather then weather.name else "" })
+		local function note(text: string, done: boolean)
+			table.insert(lines, { glyph = Kit.iconGlyph("star"), text = text, dim = not done, color = if done then Kit.Color.good else nil })
+		end
+		note(Strings.get("book.star.big"), notes.big)
+		note(Strings.get("book.star.special", { variant = if weather then weather.variantName else "" }), notes.special)
+		note(Strings.get("book.star.moment", { moment = moment }), notes.moment)
+		note(Strings.get("book.star.clean"), notes.clean)
 		table.insert(lines, { glyph = Kit.iconGlyph("beamer"), text = Strings.get(Tempers.of(alien.id).hintKey) })
 		if not Kit.isSmall() then
 			table.insert(lines, { glyph = "💬", text = alien.blurb })
@@ -310,6 +305,7 @@ local function drawPane()
 		name = if known then alien.name else Strings.get("book.unknown"),
 		tags = tags,
 		lines = lines,
+		sign = true,
 	})
 end
 
@@ -361,7 +357,7 @@ local function drawSection(section: Section, spotId: string)
 			known = entry ~= nil,
 			text = if entry then alien.name else Strings.get("book.unknown"),
 			corner = if entry then `×{Format.compact(entry.n)}` else nil,
-			stars = starCount(entry),
+			stars = Index.noteCount(entry),
 			selected = pick ~= nil and pick.alien == alien.id and pick.spot == spotId,
 		})
 	end
@@ -528,7 +524,7 @@ end
 
 function Book.start()
 	State.changed:Connect(function(key: string)
-		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "odds" or key == "conditions" or key == "space") then
+		if Windows.isOpen(NAME) and (key == "index" or key == "claimed" or key == "stamps" or key == "stones" or key == "odds" or key == "conditions" or key == "space") then
 			draw()
 		end
 	end)

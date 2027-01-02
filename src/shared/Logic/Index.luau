@@ -65,14 +65,26 @@ function Index.isComplete(index: IndexMap, key: string): boolean
 	return total > 0 and found >= total
 end
 
--- Stars of a species, 0 to 3: found, found Big or Giant, found Shiny or as weather variant.
-function Index.stars(entry: Types.IndexEntry?): (boolean, boolean, boolean)
-	if entry == nil then
-		return false, false, false
+export type Notes = { found: boolean, big: boolean, special: boolean, moment: boolean, clean: boolean }
+
+-- The five notes of a species: found, Big or Giant, Shiny or weather variant, at its favourite moment, without a mistake.
+function Index.notes(entry: Types.IndexEntry?): Notes
+	local size = if entry then Economy.sizes.byId[entry.best] else nil
+	return {
+		found = entry ~= nil,
+		big = size ~= nil and size.order >= Economy.sizes.byId.big.order,
+		special = entry ~= nil and (entry.sh == true or entry.wv == true),
+		moment = entry ~= nil and entry.mo == true,
+		clean = entry ~= nil and entry.pf == true,
+	}
+end
+
+function Index.noteCount(entry: Types.IndexEntry?): number
+	local count = 0
+	for _, done in Index.notes(entry) :: any do
+		count += if done then 1 else 0
 	end
-	local size = Economy.sizes.byId[entry.best]
-	local big = size ~= nil and size.order >= Economy.sizes.byId.big.order
-	return true, big, entry.sh == true or entry.wv == true
+	return count
 end
 
 -- Number of claimed site rewards; each one gives permanent luck.

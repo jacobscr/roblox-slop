@@ -1,6 +1,6 @@
 # Gründe zum Weiterspielen: Lichtzeichen
 
-Stand 02.01.2027. **Vorschlag, von Jacob noch nicht bestätigt. Nichts gebaut.** Fassung für Jacob mit Bild: https://claude.ai/artifact/MsSFuNaUpgnmGuXhU4wqdG
+Stand 02.01.2027. **Jacob hat zugestimmt (Lichtzeichen zuerst).** Schritt 1 und die Regeln der Steine sind programmiert, ohne Studio geprüft: `docs/integration/lichtzeichen.md`. Fassung für Jacob mit Bild: https://claude.ai/artifact/MsSFuNaUpgnmGuXhU4wqdG
 Anlass, Jacob (02.01.2027, 02:48): „überlegt jetzt Sachen, warum man das Spiel weiterspielen sollte. Also Fisch ist wirklich eine große Inspiration … Es soll halt nicht dann 1:1 bemerkbar sein“.
 
 ## Kern
