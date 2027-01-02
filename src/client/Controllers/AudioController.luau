@@ -2,6 +2,7 @@
 -- Named 2D sound cues: AudioController.play("catch.success"). Uses AudioPlayer -> Wire -> AudioFader -> Wire
 -- -> AudioDeviceOutput; the Roblox docs discourage Sound and SoundGroup in favour of these objects.
 -- A cue without an asset id is silent and costs nothing. Also owns the few vibration effects.
+-- Long sounds (engines, places, music) are in Config/Sounds and played with Util/SoundLoop into a bus() of their own.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -55,6 +56,13 @@ local CUES: { [string]: Cue } = {
 
 	["travel.launch"] = cue(0.5, 0),
 	["travel.land"] = cue(0.6, 0),
+	["flight.boost"] = cue(0.5, 0.05),
+	["flight.boostOff"] = cue(1.5, 0.08),
+	["flight.puff"] = cue(3, 0.12, 3), -- steering jets, a very quiet recording
+	["flight.creak"] = cue(4, 0.15, 2), -- the hull under load, a very quiet recording
+	["flight.bump"] = cue(0.9, 0.1),
+	["flight.touch"] = cue(0.3, 0.05),
+	["flight.vent"] = cue(0.6, 0.05),
 	["guide.step"] = cue(1.2, 0.03),
 	["guide.done"] = cue(0.9, 0),
 
@@ -113,6 +121,13 @@ local ASSET_IDS: { [string]: string } = {
 	["rarity.mythic"] = "rbxassetid://12222065",
 	["travel.launch"] = "rbxassetid://12222095",
 	["travel.land"] = "rbxassetid://15674975792",
+	["flight.boost"] = "rbxassetid://9126009951",
+	["flight.boostOff"] = "rbxassetid://9113059284",
+	["flight.puff"] = "rbxassetid://9113059926",
+	["flight.creak"] = "rbxassetid://9119387133",
+	["flight.bump"] = "rbxassetid://9125663538",
+	["flight.touch"] = "rbxassetid://9116887564",
+	["flight.vent"] = "rbxassetid://9116495722",
 	["guide.step"] = "rbxassetid://9116394876",
 	["guide.done"] = "rbxassetid://15675016548",
 	["world.shard"] = "rbxassetid://15675062723",
@@ -163,6 +178,26 @@ local function wire(source: Instance, target: Instance, parent: Instance)
 	connection.SourceInstance = source
 	connection.TargetInstance = target
 	connection.Parent = parent
+end
+
+-- A group of its own for sounds that other controllers mix themselves (FlightSoundController). It ends in the effects fader,
+-- so the switch in the settings mutes it as well. nil before start().
+local buses: { [string]: AudioFader } = {}
+function AudioController.bus(name: string): AudioFader?
+	local existing, output = buses[name], fader
+	if existing or folder == nil or output == nil then
+		return existing
+	end
+	local created = Instance.new("AudioFader")
+	created.Name = name
+	created.Parent = folder
+	wire(created, output, created)
+	buses[name] = created
+	return created
+end
+
+function AudioController.wire(source: Instance, target: Instance)
+	wire(source, target, source)
 end
 
 local function getVoices(name: string, definition: Cue): Voices?
