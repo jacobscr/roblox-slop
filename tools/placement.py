@@ -1,6 +1,7 @@
 """Does everything stand where it belongs? Measures every placed model against the real ground, ways, water and neighbours.
 
   python tools/placement.py stock DIR [DIR ...]   collects the shapes of all models in stock out of their Blender json into CACHE
+    ... --new DIR [DIR]                           models that are not uploaded yet, to try their places with `fit`
   python tools/placement.py export                reads terrain, ways and all placed models of the meadow out of Studio into CACHE
   python tools/placement.py check [--write] [name]   lists what breaks a rule of docs/STIL.md, "Platzierung"; no Studio needed
   python tools/placement.py fit NAME X Z YAW [Y] [--near R]      BEFORE placing: does it fit there? Lists what it would cut into and, with --near, the closest
@@ -155,7 +156,7 @@ def base(mesh: str) -> str:
     return mesh
 
 
-def stock(folders: list) -> None:
+def stock(folders: list, new=()) -> None:
     """The json files of a model folder are `v` corners and `f` faces; the newest file whose middle fits the uploaded mesh counts."""
     path = CACHE / "shapes.pkl"
     shapes = pickle.loads(path.read_bytes()) if path.exists() else {}
@@ -181,6 +182,11 @@ def stock(folders: list) -> None:
                     break
         else:
             missing.append(name)
+    for folder in new:  # not uploaded yet: to try places with `fit` and offline_view
+        for file in Path(folder).glob("*.json"):
+            data = json.loads(file.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and "v" in data:
+                shapes[file.stem] = (np.array(data["v"], np.float32)[:, :3], np.array([f[:3] for f in data["f"]], np.int32))
     path.write_bytes(pickle.dumps(shapes))
     print(len(shapes), "shapes, missing:", missing)
 
@@ -1046,7 +1052,9 @@ def main() -> None:
     if command == "feet":
         return feet_table()
     if command == "stock":
-        return stock(sys.argv[2:])
+        names = sys.argv[2:]
+        cut = names.index("--new") if "--new" in names else len(names)
+        return stock(names[:cut], names[cut + 1:])
     if command == "cull":
         return cull()
     units, boxes = load()

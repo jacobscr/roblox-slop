@@ -331,7 +331,7 @@ def rock_bridge():
     for i, (x, s, dz) in enumerate(((5, -1, 0.6), (12.5, -1, 2.6), (19.5, -1, 0.5), (28.5, -1, 2.8), (34, -1, 0.5), (36.2, -1, 3.0), (43, -1, 0.5), (61.2, -1, 2.6), (66.5, -1, 0.6), (70.5, -1, 3.2), (78, -1, 2.8), (83, -1, 0.5), (15, 1, 0.5), (48, 1, 0.5), (56, 1, 2.6), (71, 1, 0.6), (82, 1, 2.0))):
         p, n = hit(tree, (x, MID(x) + s * 14, TOP(x) - dz), (0, -s, 0), 14)
         if p is not None:
-            fern_at(leaves, p, n, rng.uniform(1.9, 2.9), rng, 4)
+            fern_at([] if (x, s) == (5, -1) else leaves, p, n, rng.uniform(1.9, 2.9), rng, 4)  # the first one grew in the way onto the slide
     for i in range(15):
         x = 6 + i * 5.1 + rng.uniform(-1, 1)
         if GAP_X[0] - 1 < x < GAP_X[1] + 1:
@@ -455,14 +455,16 @@ def bridge_rails(rng, tree, wood, ropes, metal):
             p = rail_line(x, s) + V((0, s * far, 0))
             high = 3.5 + rng.uniform(-0.2, 0.9)
             lean = V((rng.uniform(-0.25, 0.25), s * rng.uniform(0.0, 0.35), 0))
-            wood.append(qt.log([(p.x, p.y, p.z - rooted(tree, p, 0.9), 0.26), (p.x + lean.x * 1.4, p.y + lean.y * 0.3, p.z + high * 0.5, 0.2), (p.x + lean.x, p.y + lean.y, p.z + high, 0.15)], sides=5, steps=1, seed=i + int(x), color=tint(LOG, rng, 0.2)))
+            way_in = s < 0 and i == 0  # the slide SL-02 begins here: no post, no rope, no fern in front of it
+            (wood if not way_in else []).append(qt.log([(p.x, p.y, p.z - rooted(tree, p, 0.9), 0.26), (p.x + lean.x * 1.4, p.y + lean.y * 0.3, p.z + high * 0.5, 0.2), (p.x + lean.x, p.y + lean.y, p.z + high, 0.15)], sides=5, steps=1, seed=i + int(x), color=tint(LOG, rng, 0.2)))
             hold = lambda h, p=p, lean=lean, high=high: V((p.x + lean.x * (1.2 if h < 2.4 else 1), p.y + lean.y * h / high, p.z + h))
             tops.append((hold(3.05), hold(1.6)))
-            ropes.append(band(tops[-1][0], (0, 0, 1), 0.19))
+            (ropes if not way_in else []).append(band(tops[-1][0], (0, 0, 1), 0.19))
         for i, (a, b) in enumerate(zip(tops, tops[1:])):
             long = (b[0] - a[0]).length
-            ropes.append(qt.rope(a[0], b[0], long * rng.uniform(0.045, 0.085), 0.11, 4, 3))
-            ropes.append(qt.rope(a[1], b[1], long * rng.uniform(0.035, 0.07), 0.08, 3, 3))
+            into = [] if s < 0 and i == 0 else ropes
+            into.append(qt.rope(a[0], b[0], long * rng.uniform(0.045, 0.085), 0.11, 4, 3))
+            into.append(qt.rope(a[1], b[1], long * rng.uniform(0.035, 0.07), 0.08, 3, 3))
     # strips of cloth show the edge in fog
     for i, (x, s) in enumerate(((14.6, -1), (38.9, -1), (61.2, -1), (69.4, -1), (54.1, 1), (70.2, 1), (12, 1))):
         p = rail_line(x, s) + V((0, s * 0.25, 2.55))

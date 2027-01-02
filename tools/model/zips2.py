@@ -1,6 +1,6 @@
 """Second version of the rope ways: a start nobody can fall off and an end with free ground (docs/STIL.md, "Seilrutschen und andere Fahrten").
 
-Not run by itself: toys.py takes the functions into its table, `toys.py -- OUT_DIR zip_deck zip_rail zip_rail_open zip_step zip_bar zip_portal`.
+Not run by itself: toys.py takes the functions into its table, `toys.py -- OUT_DIR zip_deck zip_tank zip_rail zip_rail_open zip_step zip_bar zip_portal`.
 Front is -Y = -Z in Roblox: at the start the way of the rope, at the end the side the rider comes from.
 
 Sizes that the world builder and the client rely on: deck 9 x 9 with its floor at FLOOR, rope at HIGH over the ground, rails stand on the
@@ -65,7 +65,7 @@ def sheave_block(p, rng):
 
 
 def zip_deck():
-    """Deck on four legs, a tower of three trusses leans over it, water tank as counterweight at the back."""
+    """Deck on four legs, a tower of two trusses leans over it. One walks in from behind, between the feet of the tower, and out at the front."""
     rng = random.Random(41)
     metal, soft = [], []
     # frame and nine floor plates with joints between them
@@ -82,23 +82,21 @@ def zip_deck():
         y = 0.9 - i * 1.5
         for s in (-1, 1):
             metal.append(box((s * 0.55, y, FLOOR + 0.012), (1.35, 0.4, 0.03), FADED if i < 2 else ORANGE, (0, 0, s * 32), bevel=0))
-    # tower: two legs from the back corners and a strut from the middle of the back edge
+    # tower: two legs from the back corners; between them and the way in stand short rails
     head = V((0, 0.9, HIGH + 1.5))
     for s in (-1, 1):
         metal += truss((s * 4.0, 4.2, FLOOR), head + V((s * 0.45, 0.2, 0)), 0.42, 7, WHITE, rng)
         metal.append(box((s * 4.0, 4.15, FLOOR + 0.12), (1.0, 0.9, 0.26), DARK, bevel=0.04))
-    metal += [rod((0, 4.3, FLOOR + 2.9), head + V((0, 0.5, 0.1)), 0.14, STEEL, 6), box(head + V((0, 0.1, 0)), (1.7, 1.5, 0.9), GREY, bevel=0.12, edge=True)]
+        x0, x1, y = s * 2.75, s * 3.75, HALF - 0.14
+        metal += [rod((x0, y, FLOOR - 0.5), (x0, y, FLOOR + RAIL), 0.12, WHITE, 6), rod((x0, y, FLOOR + RAIL), (s * 3.2, 3.6, FLOOR + RAIL), 0.17, ORANGE, 6), rod((x0, y, FLOOR + RAIL * 0.5), (s * 3.55, 3.85, FLOOR + RAIL * 0.5), 0.085, GREY, 5)]
+    metal += [box(head + V((0, 0.1, 0)), (1.7, 1.5, 0.9), GREY, bevel=0.12, edge=True)]
     metal += [nut(head + V((s * 0.55, -0.66, 0.2 * t)), (0, -1, 0), 0.1, DARK) for s in (-1, 1) for t in (-1, 1)]
     metal += sheave_block((0, 0.9, HIGH - 0.8), rng)
-    # tank lies across the back, a pipe with a valve fills it
-    metal += tank((-2.9, 4.15, FLOOR + 1.35), (2.9, 4.15, FLOOR + 1.35), 0.92, 8)
-    for s in (-1, 1):
-        metal.append(box((s * 1.9, 4.15, FLOOR + 0.3), (0.5, 1.5, 0.6), DARK, bevel=0.05))
-    metal += [pipe((1.1, 3.3, FLOOR + 2.0), (1.1, 3.0, FLOOR + 2.9), 0.13, STEEL)] + flange((1.1, 3.14, FLOOR + 2.45), (0, -0.3, 0.9), 0.13) + wheel((1.1, 2.92, FLOOR + 2.95), (0, -1, 0.3), 0.42) + dial((-1.0, 3.16, FLOOR + 2.0), (0, -1, 0.25), 0.42)
-    # rope runs over the wheel down to its drum on the tank
-    drum = V((0, 3.7, FLOOR + 2.55))
+    # drum of the rope on a beam between the trusses, high enough to walk under
+    drum = V((0, 2.45, FLOOR + 6.9))
+    metal += [rod((-1.55, 2.0, FLOOR + 6.9), (1.55, 2.0, FLOOR + 6.9), 0.13, STEEL, 6), box((-0.95, 2.2, FLOOR + 6.9), (0.14, 0.8, 0.5), DARK, bevel=0.03), box((0.95, 2.2, FLOOR + 6.9), (0.14, 0.8, 0.5), DARK, bevel=0.03)]
     metal.append(turned([(0, -0.75), (0.55, -0.75), (0.32, -0.6), (0.32, 0.6), (0.55, 0.75), (0, 0.75)], drum, (1, 0, 0), GREY, 8, [DARK, ORANGE, C["rope"], C["rope"], ORANGE, DARK]))
-    soft.append(k.tube([(0, 0.3, HIGH, 0.1), (0, 1.1, HIGH - 0.05, 0.1), (0, 1.75, HIGH - 0.9, 0.1), (*(drum + V((0, 0.3, 0.1))), 0.1)], C["rope"], sides=5, steps=3))
+    soft.append(k.tube([(0, 0.3, HIGH, 0.1), (0, 1.1, HIGH - 0.05, 0.1), (0, 1.9, HIGH - 0.45, 0.1), (*(drum + V((0, 0.3, 0.1))), 0.1)], C["rope"], sides=5, steps=3))
     # strip of cloth shows the wind before one jumps
     tip = head + V((-0.5, 0.2, 2.6))
     metal.append(rod(head + V((-0.5, 0.2, 0.3)), tip + UP * 0.45, 0.07, STEEL, 5))
@@ -106,10 +104,21 @@ def zip_deck():
     soft.append(cloth(rows, 0.05, ORANGE, lambda t, q: mix(ORANGE, C["canvas"], 0.1 + 0.5 * t)))
     ANCHORS["zip_deck"] = {
         "anchors": {"rope": anchor((0, 0.3, HIGH), (0, -1, 0)), "pad": anchor((0, -0.4, FLOOR), (0, -1, 0)), "floor": anchor((0, 0, FLOOR), (0, -1, 0)), "lamp": anchor((0, 0.4, HIGH + 0.6))},
-        "colliders": [collider((0, 0, FLOOR - 0.5), (9, 9, 1.0), walk=True), collider((0, 4.1, FLOOR + 1.35), (6.6, 1.9, 2.7)), collider((0, 4.4, FLOOR + WALL / 2), (9, 0.5, WALL))]
-        + [collider((s * 3.9, 4.0, FLOOR + 1.6), (1.1, 1.0, 3.2)) for s in (-1, 1)],
-        "note": "Origin = ground in the middle of the deck, the rope leaves to -Z, 9 over the ground. The back is closed by the tank; the other sides need zip_rail or zip_rail_open."}
+        "colliders": [collider((0, 0, FLOOR - 0.5), (9, 9, 1.0), walk=True)]
+        + [collider((s * 3.6, 4.2, FLOOR + WALL / 2), (1.8, 0.7, WALL)) for s in (-1, 1)],
+        "note": "Origin = ground in the middle of the deck, the rope leaves to -Z, 9 over the ground. The way in is at the back, 5.4 wide: zip_step turned by 180. The sides need zip_rail."}
     return shaded(mat(METAL, metal) + mat(FABRIC, soft), reach=2.2, shade=0.5, ground=0.03, smooth=34)
+
+
+def zip_tank():
+    """Water tank as counterweight; lies along a side with zip_rail, a pipe with a valve fills it."""
+    y = 3.35
+    metal = tank((-2.3, y, FLOOR + 1.2), (2.3, y, FLOOR + 1.2), 0.75, 8)
+    for s in (-1, 1):
+        metal.append(box((s * 1.5, y, FLOOR + 0.3), (0.45, 1.25, 0.6), DARK, bevel=0.05))
+    metal += [pipe((1.0, y - 0.65, FLOOR + 1.7), (1.0, y - 0.9, FLOOR + 2.5), 0.13, STEEL)] + flange((1.0, y - 0.78, FLOOR + 2.1), (0, -0.3, 0.9), 0.13) + wheel((1.0, y - 0.95, FLOOR + 2.55), (0, -1, 0.3), 0.38) + dial((-0.9, y - 0.75, FLOOR + 1.7), (0, -1, 0.25), 0.38)
+    ANCHORS["zip_tank"] = {"anchors": {}, "colliders": [collider((0, y, FLOOR + 1.1), (5.6, 1.6, 2.2))], "note": "Same origin as zip_deck, lies at its back (+Z); turn it by 90 to a side with zip_rail."}
+    return shaded(mat(METAL, metal), reach=1.4, shade=0.45, ground=FLOOR, smooth=34)
 
 
 def _rail(spans):
@@ -207,8 +216,8 @@ def zip_portal():
 
 
 def zip_start():
-    """All parts of a start together, only to look at: way in on the left."""
-    pieces = [zip_deck(), o.put(list(zip_rail_open().values())), o.put(list(zip_rail().values()), yaw=90), o.put(list(zip_rail_open().values()), yaw=-90), o.put(list(zip_step().values()), yaw=-90), o.put(list(zip_bar().values()), at=(-GAP + 0.15, -HALF - 0.1, FLOOR + 2.4))]
+    """All parts of a start together, only to look at: way in from behind."""
+    pieces = [zip_deck(), o.put(list(zip_rail_open().values())), o.put(list(zip_rail().values()), yaw=90), o.put(list(zip_rail().values()), yaw=-90), o.put(list(zip_tank().values()), yaw=90), o.put(list(zip_step().values()), yaw=180), o.put(list(zip_bar().values()), at=(-GAP + 0.15, -HALF - 0.1, FLOOR + 2.4))]
     out = dict(pieces[0])
     ANCHORS["zip_start"] = {"anchors": {}, "colliders": []}
     for more in pieces[1:]:
@@ -218,5 +227,5 @@ def zip_start():
     return out
 
 
-ALL = {"zip_start": (zip_start, ["metal", "fabric"]), "zip_deck": (zip_deck, ["metal", "fabric"]), "zip_rail": (zip_rail, ["metal"]), "zip_rail_open": (zip_rail_open, ["metal"]), "zip_step": (zip_step, ["metal"]),
+ALL = {"zip_start": (zip_start, ["metal", "fabric"]), "zip_deck": (zip_deck, ["metal", "fabric"]), "zip_tank": (zip_tank, ["metal"]), "zip_rail": (zip_rail, ["metal"]), "zip_rail_open": (zip_rail_open, ["metal"]), "zip_step": (zip_step, ["metal"]),
        "zip_bar": (zip_bar, ["metal"]), "zip_portal": (zip_portal, ["metal", "fabric"])}

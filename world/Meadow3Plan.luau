@@ -465,7 +465,7 @@ Plan.LAUNCHES = {
 	{ id = "BM-10", from = v3(186, 15, -180), to = v3(177, 67, -195), arc = 10, size = 7, on = { to = "solid" } },
 	{ id = "PC-01", from = v3(96, 0, 56), to = v3(233, 15, -4), arc = 40, size = 7, on = { to = "part" } },
 	{ id = "LP-01", from = v3(150, -26, -60), to = v3(157, -26, -70), arc = 5, size = 7, on = { from = "water", to = "water" } },
-	{ id = "LP-02", from = v3(157, -26, -70), to = v3(168, -6, -62), arc = 8, size = 7, on = { from = "water", to = "part" } },
+	{ id = "LP-02", from = v3(174, -26, -85), to = v3(168, -6, -62), arc = 8, size = 7, on = { from = "water", to = "part" } },
 	{ id = "LP-03", from = v3(202, -26, 19), to = v3(176, 46, 14), arc = 30, size = 7, on = { from = "water", to = "solid" } },
 } :: { Launch }
 
@@ -486,7 +486,7 @@ Plan.SLIDES = {
 	},
 	{ -- Wet Slide: down the inner wall of the canyon beside the falls
 		id = "SL-02", width = 7, lanes = 1, color = Plan.COLORS.water,
-		points = { v3(168, 63.5, -186), v3(170, 43, -169), v3(180, 22, -152), v3(186, 6, -136), v3(190, -10, -120), v3(192, -24, -104) },
+		points = { v3(166, 63.5, -181.5), v3(169, 48, -168), v3(179, 24, -151), v3(186, 6, -136), v3(190, -10, -120), v3(192, -24, -104) },
 	},
 	{ -- Tulip Slide: from the towers into the maze
 		id = "SL-03", width = 6, lanes = 1, color = Plan.COLORS.lilac,
@@ -500,9 +500,9 @@ Plan.SLIDES = {
 
 export type ZipLine = { id: string, start: Vector3, points: { Vector3 }, on: string }
 Plan.ZIPS = {
-	{ id = "ZB-01", start = v3(26, 104, -62), on = "tree", points = { v3(28, 112, -61), v3(90, 84, -48), v3(160, 52, -30), v3(230, 26, -10) } },
-	{ id = "ZB-02", start = v3(-222, 96, -42), on = "ground", points = { v3(-220, 104, -46), v3(-184, 88, -102), v3(-170, 64, -160), v3(-152, 39, -196) } },
-	{ id = "ZB-03", start = v3(182, 94, -270), on = "ground", points = { v3(178, 103, -267), v3(118, 100, -266), v3(74, 74, -266), v3(30, 49, -266) } },
+	{ id = "ZB-01", start = v3(34, 113.7, -61.3), on = "tree", points = { v3(34, 122.7, -61.3), v3(125.5, 77, 20), v3(217, 44, 101.1) } },
+	{ id = "ZB-02", start = v3(-222, 96, -41), on = "ground", points = { v3(-222, 105, -41), v3(-189.5, 65, -102), v3(-157, 29.4, -163) } },
+	{ id = "ZB-03", start = v3(128.5, 90.2, -272), on = "ground", points = { v3(128.5, 99.2, -272), v3(78, 71, -271.5), v3(28, 47.9, -271) } },
 } :: { ZipLine }
 Plan.ZIP_START, Plan.ZIP = Plan.ZIPS[1].start, Plan.ZIPS[1].points -- the names MeadowOutskirts uses
 

@@ -235,7 +235,7 @@ local RESIDENTS: { Home } = {
 	{ id = "echo", x = 190, y = -25.2, z = -204, yaw = -120, under = true }, -- catch spot in the grotto
 }
 
-local PILLOWS = { { x = -106, z = -249 }, { x = -87, z = -213 }, { x = 37, z = -271 } }
+local PILLOWS = { { x = -106, z = -249 }, { x = -87, z = -213 }, { x = 40, z = -280 } }
 
 -- Stretches of a path that make you faster, as corner points of the path.
 local SPEED = {

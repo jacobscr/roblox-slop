@@ -159,6 +159,11 @@ function Place.model(context: Context, parent: Instance, name: string, at: CFram
 		Kit.light(carrier, "Light", lamp[2], lamp[3], lamp[4] or WARM)
 	end
 	if #farAway > 0 then
+		if FAR == 0 and context.container:FindFirstChild("Far") then -- single models renewed in a finished world: go on counting
+			for _, one in context.container.Far:GetChildren() do
+				FAR = math.max(FAR, tonumber(one:GetAttribute("FarId")) or 0)
+			end
+		end
 		FAR += 1
 		model:SetAttribute("FarId", FAR)
 		CollectionService:AddTag(model, "SP_Near")

@@ -700,7 +700,7 @@ def rope_way(name):
 
 
 BUILD.update({name: (rope_way(name), kinds) for name, (_, kinds) in zips2.ALL.items()})
-MOST = {"flume_straight": 260, "flume_straight_b": 260, "flume_start": 900, "flume_end": 500, "flume_trestle": 250, "zip_mast": 1200, "zip_end": 700, "zip_harness": 350, "steam_launcher": 3000, "air_lift": 3000, "zip_start": 16000, "zip_deck": 7000, "zip_rail": 900, "zip_rail_open": 900, "zip_step": 500, "zip_bar": 400, "zip_portal": 6000}
+MOST = {"flume_straight": 260, "flume_straight_b": 260, "flume_start": 900, "flume_end": 500, "flume_trestle": 250, "zip_mast": 1200, "zip_end": 700, "zip_harness": 350, "steam_launcher": 3000, "air_lift": 3000, "zip_start": 16000, "zip_deck": 7000, "zip_tank": 1800, "zip_rail": 900, "zip_rail_open": 900, "zip_step": 500, "zip_bar": 400, "zip_portal": 6000}
 VIEWS = {
     "flume_straight": {"front": ((9, -13, 7), (0, 0, 0), 32), "under": ((-11, 7, -3.5), (0, 0, 0), 32), "in": ((1.0, 11, 5), (0, -3, 0), 26)},
     "flume_start": {"back": ((8, 21, 7.5), (0, 3.5, 3.4), 30), "front": ((-11, -12, 7), (0, 3, 3.2), 30), "in": ((1.5, 14, 5), (0, 0, 2.5), 24)},

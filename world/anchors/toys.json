@@ -329,5 +329,145 @@
    }
   ],
   "note": "Round grating of radius 3.6 at 0.6, free above it up to radius 3.2 (the hoops at 4.3 high reach to 2.3). Flat stones at front and back are the ways in; the stones have no boxes."
+ },
+ "zip_deck": {
+  "size": [
+   9.0,
+   17.0,
+   9.2
+  ],
+  "triangles": {
+   "fabric": 136,
+   "metal": 2152
+  },
+  "anchors": {
+   "rope": { "at": [  0.0,  9.0,  0.3 ], "yaw": 0.0
+   },
+   "pad": { "at": [  0.0,  0.9,  -0.4 ], "yaw": 0.0
+   },
+   "floor": { "at": [  0.0,  0.9,  0.0 ], "yaw": 0.0
+   },
+   "lamp": { "at": [  0.0,  9.6,  0.4 ]
+   }
+  },
+  "colliders": [
+   { "at": [  0.0,  0.4,  0.0 ], "size": [  9,  1.0,  9 ], "turn": [  0.0,  0.0,  0.0 ], "walk": true
+   },
+   { "at": [  3.6,  4.65,  4.2 ], "size": [  1.8,  7.5,  0.7 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.6,  4.65,  4.2 ], "size": [  1.8,  7.5,  0.7 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Origin = ground in the middle of the deck, the rope leaves to -Z, 9 over the ground. The way in is at the back, 5.4 wide: zip_step turned by 180. The sides need zip_rail."
+ },
+ "zip_rail": {
+  "size": [
+   9.2,
+   4.2,
+   0.5
+  ],
+  "triangles": {
+   "metal": 359
+  },
+  "anchors": {},
+  "colliders": [
+   { "at": [  0.0,  4.65,  -4.3 ], "size": [  9.0,  7.5,  0.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Same origin as zip_deck, closes its front; turn it for the sides. The box is higher than the rail on purpose."
+ },
+ "zip_rail_open": {
+  "size": [
+   9.2,
+   4.2,
+   0.5
+  ],
+  "triangles": {
+   "metal": 364
+  },
+  "anchors": {
+   "gap": { "at": [  0.0,  0.9,  -4.3 ], "yaw": 0.0
+   }
+  },
+  "colliders": [
+   { "at": [  3.6,  4.65,  -4.3 ], "size": [  1.8,  7.5,  0.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -3.6,  4.65,  -4.3 ], "size": [  1.8,  7.5,  0.5 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Like zip_rail with an opening of 5.4 in the middle."
+ },
+ "zip_step": {
+  "size": [
+   5.2,
+   1.4,
+   4.4
+  ],
+  "triangles": {
+   "metal": 136
+  },
+  "anchors": {},
+  "colliders": [
+   { "at": [  0.0,  0.04,  -6.6 ], "size": [  5.0,  0.5,  4.5 ], "turn": [  -16.6,  0.0,  0.0 ], "walk": true
+   }
+  ],
+  "note": "Same origin as zip_deck, in front of it; turn it with zip_rail_open to the side of the way in."
+ },
+ "zip_bar": {
+  "size": [
+   6.3,
+   0.6,
+   0.6
+  ],
+  "triangles": {
+   "metal": 140
+  },
+  "anchors": {},
+  "colliders": [],
+  "note": "Hinge at the post of zip_rail_open, 5.1 long. ToyController swings it up."
+ },
+ "zip_portal": {
+  "size": [
+   17.9,
+   14.4,
+   9.5
+  ],
+  "triangles": {
+   "fabric": 86,
+   "metal": 1997
+  },
+  "anchors": {
+   "rope": { "at": [  0.0,  9.0,  -3.2 ], "yaw": 0.0
+   },
+   "stop": { "at": [  0.0,  0.0,  -4.4 ], "yaw": 180.0
+   },
+   "lamp": { "at": [  0.0,  8.7,  -0.4 ]
+   }
+  },
+  "colliders": [
+   { "at": [  6.3,  4.9,  0.0 ], "size": [  1.5,  10.4,  1.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  -6.3,  4.9,  0.0 ], "size": [  1.5,  10.4,  1.4 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   },
+   { "at": [  0.0,  10.1,  0.0 ], "size": [  12,  1.2,  1.0 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Front (-Z) looks against the arriving rope, which ends 3.2 in front of it, 9 over the ground. 11 wide and 9.5 high are free to walk through; keep 10 studs free behind it."
+ },
+ "zip_tank": {
+  "size": [
+   4.6,
+   3.0,
+   1.9
+  ],
+  "triangles": {
+   "metal": 607
+  },
+  "anchors": {},
+  "colliders": [
+   { "at": [  0.0,  2.0,  3.35 ], "size": [  5.6,  2.2,  1.6 ], "turn": [  0.0,  0.0,  0.0 ], "walk": false
+   }
+  ],
+  "note": "Same origin as zip_deck, lies at its back (+Z); turn it by 90 to a side with zip_rail."
  }
 }

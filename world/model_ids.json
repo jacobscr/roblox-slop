@@ -6373,7 +6373,7 @@
    -7.6285,
    -0.113
   ],
-  "uri": "rbxassetid://124497394670274&version=1"
+  "uri": "rbxassetid://71786911589391&version=1"
  },
  "rock_bridge_far": {
   "color": "ffffff",
@@ -6402,11 +6402,11 @@
   "double": true,
   "material": "SmoothPlastic",
   "pivot": [
-   43.681,
+   44.626,
    10.711,
    0.6765
   ],
-  "uri": "rbxassetid://129827660309622&version=1"
+  "uri": "rbxassetid://135300175569756&version=1"
  },
  "rock_bridge_metal": {
   "color": "ffffff",
@@ -6439,7 +6439,7 @@
    6.2785,
    0.0635
   ],
-  "uri": "rbxassetid://98621593349602&version=1"
+  "uri": "rbxassetid://136471799069557&version=1"
  },
  "rocket_fabric": {
   "color": "ffffff",
@@ -9572,6 +9572,39 @@
   ],
   "uri": "rbxassetid://94011885364694&version=1"
  },
+ "zip_bar_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   2.18,
+   0,
+   0
+  ],
+  "uri": "rbxassetid://130821665297731&version=1"
+ },
+ "zip_deck_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   -0.32,
+   -10.6735,
+   -2.125
+  ],
+  "uri": "rbxassetid://133943765006411&version=1"
+ },
+ "zip_deck_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -5.075,
+   -0.0895
+  ],
+  "uri": "rbxassetid://129400402565749&version=1"
+ },
  "zip_end_fabric": {
   "color": "ffffff",
   "double": true,
@@ -9692,5 +9725,71 @@
    -0.7455
   ],
   "uri": "rbxassetid://139766949957626&version=1"
+ },
+ "zip_portal_fabric": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Fabric",
+  "pivot": [
+   0.0095,
+   -10.8375,
+   0.7265
+  ],
+  "uri": "rbxassetid://137870083785477&version=1"
+ },
+ "zip_portal_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.0295,
+   -5.6,
+   -1.4675
+  ],
+  "uri": "rbxassetid://101480359609410&version=1"
+ },
+ "zip_rail_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.4335,
+   4.426
+  ],
+  "uri": "rbxassetid://140584165110610&version=1"
+ },
+ "zip_rail_open_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.4335,
+   4.426
+  ],
+  "uri": "rbxassetid://121802215098886&version=1"
+ },
+ "zip_step_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0.0135,
+   -0.2205,
+   6.5375
+  ],
+  "uri": "rbxassetid://139427879897533&version=1"
+ },
+ "zip_tank_metal": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Metal",
+  "pivot": [
+   0,
+   -2.387,
+   -3.188
+  ],
+  "uri": "rbxassetid://72292037571551&version=1"
  }
 }

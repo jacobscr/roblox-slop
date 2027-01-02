@@ -478,6 +478,13 @@ local function rooms(): (any, any, any, any)
 			add(clear, point, 7)
 		end
 	end
+	for _, line in Plan.ZIPS do -- deck with its gangway, gate with the ground behind it
+		local first, last = line.points[1], line.points[#line.points]
+		local way = ((last - first) * v3(1, 0, 1)).Unit
+		add(clear, first - way * 3, 10)
+		add(clear, last, 10)
+		add(clear, last + way * 10, 7)
+	end
 	for _, cave in Site.caves do
 		if cave.kind == "tunnel" then
 			add(quiet, cave.points[1], 14)
@@ -571,6 +578,13 @@ function Site.growth(context: any): { [string]: number }
 			local from, to = slide.points[index - 1], slide.points[index]
 			for step = 0, 1, 0.1 do
 				hands(from:Lerp(to, step), 6)
+			end
+		end
+	end
+	for _, line in Plan.ZIPS do -- the rider hangs 4 under the rope
+		for index = 2, #line.points do
+			for step = 0, 1, 0.05 do
+				hands(line.points[index - 1]:Lerp(line.points[index], step) - v3(0, 4, 0), 6)
 			end
 		end
 	end
