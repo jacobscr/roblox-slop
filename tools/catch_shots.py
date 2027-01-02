@@ -1,4 +1,4 @@
-"""catch_shots.py OUT_DIR ground_id [species] [--night] [--beamer N] [--walk]: one real catch in an own playtest, one picture per phase from the camera of the player.
+"""catch_shots.py OUT_DIR ground_id [species] [--night] [--beamer N [--full]] [--walk]: one real catch in an own playtest, one picture per phase from the camera of the player.
 Species: the server is told to hand out this one (DebugService), everything else runs as in the game. Changes nothing in the place."""
 import io
 import json
@@ -56,6 +56,9 @@ def main() -> None:
         studio.run(EVENT_LIB + f'debug("sky", {1500 if "--night" in sys.argv else 300}) call("Controllers/GuideController", "skip") debug("set", "tutorial", 6) return 1', "Client")
         if level:
             studio.run(EVENT_LIB + f'debug("gear", "beamer", {level}) return 1', "Client")
+            if "--full" in sys.argv:  # scanner and backpack of the same tier: how much of the view do they take?
+                studio.run(EVENT_LIB + f'debug("gear", "scanner", {level}) debug("gear", "pack", {level}) return 1', "Client")
+                studio.run(f'local p = game.Players:GetPlayers()[1] for _, n in {{ "ScannerLevel", "PackLevel", "BeamerLevel" }} do p:SetAttribute(n, {level}) end return 1', "Server")
             studio.run(f'game.Players:GetPlayers()[1]:SetAttribute("BeamerLevel", {level}) return 1', "Server")
         if species:
             print(studio.run(EVENT_LIB + f'return tostring(debug("next", "{species}"))', "Client"))

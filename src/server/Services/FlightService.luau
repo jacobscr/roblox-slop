@@ -25,6 +25,7 @@ local Strings = require(Shared.Config.Strings)
 local FlightSim = require(Shared.Logic.FlightSim)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local CatchService = require(script.Parent.CatchService)
+local GearService = require(script.Parent.GearService)
 local ProfileOps = require(script.Parent.ProfileOps)
 local TravelService = require(script.Parent.TravelService)
 local WorldMap = require(script.Parent.WorldMap)
@@ -333,7 +334,7 @@ local function prepare(player: Player, tier: number, at: CFrame): (Model, BasePa
 		if part:IsA("BasePart") then
 			local isHull = part == hull
 			part.Anchored = false
-			part.CanCollide = isHull
+			part.CanCollide = isHull or part.Name == "Bumper" -- wings and wheel that reach over the hull (tools/rocket_stock.py)
 			part.CanTouch = isHull -- for rings and shards of the space design
 			part.Massless = not isHull
 			part.CollisionGroup = Flight.collisionGroup
@@ -1150,6 +1151,12 @@ function FlightService.start()
 	NetPort.on("Flight.Land", land)
 	NetPort.on("Flight.Autopilot", autopilot)
 	NetPort.on("Flight.Home", home)
+	-- A new rocket: the old one does not stay parked, the stand shows the new one at once.
+	GearService.bought:Connect(function(player: Player, lineId: string)
+		if lineId == "rocket" then
+			removeParked(player)
+		end
+	end)
 
 	CollectionService:GetInstanceAddedSignal(Flight.tags.pad):Connect(function(instance: Instance)
 		task.defer(addPrompt, instance) -- attributes may follow the tag

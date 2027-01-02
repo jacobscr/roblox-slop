@@ -1193,7 +1193,14 @@ _register("rope_fence", rope_fence, METAL, FABRIC)
 _register("footbridge", footbridge, METAL, WOOD, FABRIC, STONE)
 _register("signpost", signpost, METAL, STONE)
 _register("rocket", rocket, METAL, FABRIC, GLOW)
-_register("landing_field", landing_field, METAL, STONE, GLOW)
+
+
+def _landing_field():
+    import landing2  # the plates of the village deck on natural stone; `landing_field` above is the first version
+    return landing2.landing_field()
+
+
+_register("landing_field", _landing_field, METAL, STONE, GLOW)
 
 MODELS = {f"{name}_{m}": (lambda f=function, m=m: f()[m]) for name, (function, materials) in BUILD.items() for m in materials}
 

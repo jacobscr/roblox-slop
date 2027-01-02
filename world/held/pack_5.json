@@ -5,7 +5,7 @@
  "triangles": 8568,
  "size": [
   2.072,
-  2.942,
+  2.64,
   2.188
  ],
  "axes": "Roblox: up +Y, front -Z (to the wearer), origin = middle of the back plane of an R15 UpperTorso",
@@ -171,7 +171,7 @@
    "parent": "crane",
    "joint": [
     -0.6,
-    1.37,
+    1.2092,
     0.34
    ],
    "purpose": "boom (rz)",
@@ -186,7 +186,7 @@
    "parent": "arm",
    "joint": [
     -0.865,
-    1.68,
+    1.4448,
     0.34
    ],
    "purpose": "rope and claw, hang from the end of the boom: turn back as far as the boom turned",
@@ -237,7 +237,7 @@
   ],
   "bag_y": [
    -0.985,
-   1.957
+   1.6553
   ],
   "bag_z": [
    0.018,
@@ -245,7 +245,7 @@
   ],
   "below_head_top_2.0": 0.043,
   "above_hips_-1.0": 0.015,
-  "head": 0.1,
+  "head": "lowered 0.3 for hats and hair (02.01.2027)",
   "arm_r15": [
    0.03,
    -60

@@ -323,7 +323,10 @@ local function choose(alienId: string, spotId: string)
 	pick = { alien = alienId, spot = spotId }
 	for index, spot in Sites.pages[site] do
 		for order, alien in sortedPool(spot) do
-			sections[index].cards[order].setSelected(spot == spotId and alien.id == alienId)
+			local card = sections[index].cards[order] -- a hidden place has no cards before it is found
+			if card then
+				card.setSelected(spot == spotId and alien.id == alienId)
+			end
 		end
 	end
 	drawPane()

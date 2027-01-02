@@ -427,11 +427,15 @@ local function collect(position: Vector3, time: number): { [string]: Wanted }
 	for _, photo in SpaceZones.photos.list do
 		if profile and not profile.space.photos[photo.id] and photo.minRocket <= tier and near(photo.position, VIEW.photo) then
 			local zone = SpaceZones.zoneAt(photo.position)
+			local place = facing(photo.position, if zone and zone.id ~= SpaceZones.open.id then zone.center else SpaceZones.planets.pompom)
+			if place.LookVector:Dot(SpaceZones.planets.pompom - photo.position) > 0 then
+				place *= CFrame.Angles(0, math.pi, 0) -- lens and pad are on its back, ships come from Pompom
+			end
 			list["photo:" .. photo.id] = {
 				kind = "PhotoFrame",
 				color = PHOTO,
 				at = photo.position,
-				place = facing(photo.position, if zone and zone.id ~= SpaceZones.open.id then zone.center else SpaceZones.planets.pompom),
+				place = place,
 			}
 		end
 	end

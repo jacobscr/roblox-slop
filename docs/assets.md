@@ -210,6 +210,8 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- ersetzt -->
+Ersetzt: air_lift_fabric 99058679878235, air_lift_glow 123879342091661, air_lift_metal 133859865373734, air_lift_rock 71948218947463, air_lift_timber 137049057424092, golden_capsule_glass 80616237267986, golden_capsule_glow 85999637610740, golden_capsule_metal 108236219106385, lake_platform_glow 130978091459466, lake_platform_metal 125288713645122, lake_platform_wood 132617830711117, landing_field_far 137085075082916, landing_field_glow 73708720951125, landing_field_metal 74839945749337, landing_field_stone 71729115611322, space_gate_far 137404283177634, space_gate_glow 121508797039529, space_gate_metal 114807240742582, space_photo_glow 86253012828291, space_photo_metal 118883721852900, steam_launcher_glow 138187638411215, steam_launcher_metal 134145665200043, steam_launcher_rock 138803014616643, tram_car_fabric 100141743121870, tram_car_glow 75334289594726, tram_car_metal 71681277056551.
+
 Ersetzt: erste Fassung hummbo (hummbo_skin 116710851478018, hummbo_glow_skin 115174796495460).
 
 Ersetzt: erste Fassung blumsy (blumsy_skin 94066473449388).
@@ -237,15 +239,15 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1011** (871 in Gebrauch, 140 ersetzt)
+**Zähler: 1039** (871 in Gebrauch, 168 ersetzt)
 
 | Name | ID |
 |---|---|
-| air_lift_fabric | 99058679878235 |
-| air_lift_glow | 123879342091661 |
-| air_lift_metal | 133859865373734 |
-| air_lift_rock | 71948218947463 |
-| air_lift_timber | 137049057424092 |
+| air_lift_fabric | 133260826322214 |
+| air_lift_glow | 97807247606706 |
+| air_lift_metal | 75759963196892 |
+| air_lift_rock | 114721637337550 |
+| air_lift_timber | 76338872536164 |
 | arrival_board_glow | 107051959698588 |
 | arrival_board_metal | 130140693282387 |
 | arrival_board_wood | 84038181458502 |
@@ -523,9 +525,9 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | glow_reed_leaves | 74881428975998 |
 | glubbin_glow_skin | 122887217774241 |
 | glubbin_skin | 116615232873604 |
-| golden_capsule_glass | 80616237267986 |
-| golden_capsule_glow | 85999637610740 |
-| golden_capsule_metal | 108236219106385 |
+| golden_capsule_glass | 79057057426810 |
+| golden_capsule_glow | 85611537967232 |
+| golden_capsule_metal | 115424315452118 |
 | grass_meadow_leaves | 114239185002780 |
 | grass_sedge_leaves | 82995635268298 |
 | grass_tall_leaves | 118616921626321 |
@@ -607,9 +609,9 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | kiosk_timber | 109052440107271 |
 | kite_winch_fabric | 98076834567857 |
 | kite_winch_metal | 136294061717920 |
-| lake_platform_glow | 130978091459466 |
-| lake_platform_metal | 125288713645122 |
-| lake_platform_wood | 132617830711117 |
+| lake_platform_glow | 122745354652403 |
+| lake_platform_metal | 75153875878021 |
+| lake_platform_wood | 72823837883943 |
 | lamp_hook_glow | 136344960520156 |
 | lamp_hook_stone | 80195171447566 |
 | lamp_hook_wood | 139920114234819 |
@@ -619,10 +621,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | landing_deck_metal | 100771457552834 |
 | landing_deck_pulse | 120932938540854 |
 | landing_deck_stone | 103180694340901 |
-| landing_field_far | 137085075082916 |
-| landing_field_glow | 73708720951125 |
-| landing_field_metal | 74839945749337 |
-| landing_field_stone | 71729115611322 |
+| landing_field_far | 111152283894602 |
+| landing_field_glow | 118197406130228 |
+| landing_field_metal | 100706125391599 |
+| landing_field_stone | 83026350850841 |
 | laundry_line_fabric | 71729443535281 |
 | laundry_line_wood | 89667383925909 |
 | leaf_drift_b_leaves | 72852840349785 |
@@ -742,8 +744,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | pack_3_glow | 117109034245218 |
 | pack_4 | 79179664205534 |
 | pack_4_glow | 102177909708008 |
-| pack_5 | 115113676938688 |
-| pack_5_glow | 122822162274320 |
+| pack_5 | 130670668000206 |
+| pack_5_glow | 73967565415046 |
 | paint_place_fabric | 101152003631040 |
 | paint_place_metal | 82274313627611 |
 | paint_place_wood | 85112151881275 |
@@ -910,10 +912,10 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | space_buoy_glow | 127724151397461 |
 | space_buoy_metal | 110433866338267 |
 | space_comet | 86085029690890 |
-| space_gate_far | 137404283177634 |
-| space_gate_glow | 121508797039529 |
-| space_gate_glow_far | 121508797039529 |
-| space_gate_metal | 114807240742582 |
+| space_gate_far | 116772285772131 |
+| space_gate_glow | 102967178743406 |
+| space_gate_glow_far | 102967178743406 |
+| space_gate_metal | 122462162220114 |
 | space_globe_glimmer_cloud | 134688590017091 |
 | space_globe_glimmer_glow | 119792451396861 |
 | space_globe_glimmer_rock | 103147024559812 |
@@ -934,8 +936,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | space_moon_quarry | 117029652738111 |
 | space_moon_quarry_glow | 120121167835021 |
 | space_moon_quarry_metal | 133559061386814 |
-| space_photo_glow | 86253012828291 |
-| space_photo_metal | 118883721852900 |
+| space_photo_glow | 83868007663727 |
+| space_photo_metal | 76962903429417 |
 | space_planet_arc | 71635192874535 |
 | space_planet_eighth | 131044006573117 |
 | space_planet_half | 93357267481474 |
@@ -1011,9 +1013,9 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | star_candy_glow | 89213824802823 |
 | star_shard_glow | 102568341198248 |
 | star_shard_stone | 130425511604111 |
-| steam_launcher_glow | 138187638411215 |
-| steam_launcher_metal | 134145665200043 |
-| steam_launcher_rock | 138803014616643 |
+| steam_launcher_glow | 94300532182979 |
+| steam_launcher_metal | 81804989270933 |
+| steam_launcher_rock | 77650276982212 |
 | steam_vent_a_sinter | 102856768751744 |
 | steam_vent_a_water | 114384693439729 |
 | steam_vent_b_sinter | 110321833062320 |
@@ -1040,9 +1042,9 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | track_cart_glow | 124968102283067 |
 | track_cart_leaves | 123263028244640 |
 | track_cart_metal | 134293852162131 |
-| tram_car_fabric | 100141743121870 |
-| tram_car_glow | 75334289594726 |
-| tram_car_metal | 71681277056551 |
+| tram_car_fabric | 99230220120544 |
+| tram_car_glow | 109428540315260 |
+| tram_car_metal | 77739284328371 |
 | tram_engine_fabric | 110886628698552 |
 | tram_engine_glow | 113235332505070 |
 | tram_engine_metal | 124076617510745 |

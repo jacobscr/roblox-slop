@@ -17,6 +17,7 @@ import bmesh
 import bpy
 from mathutils import Vector, noise
 
+import capsule2
 import glider as g
 import kit as k
 import outpost as o
@@ -558,10 +559,15 @@ def glow_moss(seed):
     return finish(mat(LEAVES, leaves + sprigs) + mat(GLOW, glow), reach=0.25, shade=0.4, ground=0.0, smooth=70)
 
 
+def _tram_car():
+    import tram_car2  # riveted plates, frame and couplings; `tram_car` above is the first version
+    return tram_car2.tram_car()
+
+
 # model: (function, most triangles)
 BUILD = {
-    "tram_engine": (tram_engine, 1800), "tram_car": (tram_car, 1500), "survey_balloon": (survey_balloon, 1200), "reed_boat": (reed_boat, 900),
-    "track_cart": (track_cart, 1200), "service_bot": (service_bot, 900), "star_shard": (star_shard, 60), "golden_capsule": (golden_capsule, 250),
+    "tram_engine": (tram_engine, 1800), "tram_car": (_tram_car, 3500), "survey_balloon": (survey_balloon, 1200), "reed_boat": (reed_boat, 900),
+    "track_cart": (track_cart, 1200), "service_bot": (service_bot, 900), "star_shard": (star_shard, 60), "golden_capsule": (capsule2.golden_capsule, 3000),
     "glow_moss_a": (lambda: glow_moss(31), 120), "glow_moss_b": (lambda: glow_moss(37), 120), "glow_moss_c": (lambda: glow_moss(44), 120),
 }
 POINTS = {

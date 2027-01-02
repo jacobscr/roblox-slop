@@ -1,5 +1,5 @@
 """New version of an ordinary mesh: python tools/swap_mesh.py FOLDER name...
-Uploads it (permanent, counter goes on) and puts it in place of every copy in the world; place, scale, tags and attributes are kept."""
+Uploads it (permanent, counter goes on) and puts it in place of every copy in the world and in the assets of the clients; place, scale, tags and attributes are kept."""
 import json
 import re
 import subprocess
@@ -14,7 +14,9 @@ LUA = """
 local new = game.ServerStorage.StarPalsModels:FindFirstChild("%s")
 local was, is = Vector3.new(%s), Vector3.new(%s)
 local out = {}
-for _, old in workspace.World:GetDescendants() do
+local all = workspace:GetDescendants()
+for _, item in game.ReplicatedStorage:GetDescendants() do table.insert(all, item) end -- moving things the clients build
+for _, old in all do
 	if old:IsA("MeshPart") and string.find(old.MeshId, "%s", 1, true) then
 		local scale = old.Size / old.MeshSize
 		local part = new:Clone()
