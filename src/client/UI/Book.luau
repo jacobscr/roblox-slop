@@ -12,6 +12,7 @@ local Economy = require(Shared.Config.Economy)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
+local Tempers = require(Shared.Config.Tempers)
 local Format = require(Shared.Logic.Format)
 local Index = require(Shared.Logic.Index)
 local Types = require(Shared.Types)
@@ -296,6 +297,7 @@ local function drawPane()
 			dim = not special,
 			color = if special then Kit.Color.good else nil,
 		})
+		table.insert(lines, { glyph = Kit.iconGlyph("beamer"), text = Strings.get(Tempers.of(alien.id).hintKey) })
 		if not Kit.isSmall() then
 			table.insert(lines, { glyph = "💬", text = alien.blurb })
 		end

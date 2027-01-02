@@ -3,12 +3,17 @@
 
 Run:  python3 tools/pacing_sim.py [--runs 300] [--seed 1]
 
+How often and how fast a player catches comes from tools/catch_balance.json. That file is written by
+`lune run tools/catch_balance.luau write`, which plays the real rules of the game: run it first after a change there.
+
 SOURCE OF TRUTH IS src/shared/Config/*.luau. The block "COPY OF CONFIG" below is a hand-kept
 copy of those numbers. Change Config first, then this block, then run again.
 The PLAYER MODEL block is an assumption, not measured with real people.
 """
 import argparse
 import functools
+import json
+import pathlib
 import random
 import statistics
 
@@ -17,22 +22,15 @@ RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"]
 BASE_WEIGHT = [60, 25, 10, 4, 0.9, 0.1]
 LUCK_SHARE = [0, 0.5, 1, 1, 1, 1]
 BASE_VALUE = [10, 25, 80, 300, 1500, 10000]
-# curiousMin, curiousMax, shyMin, shyMax, fill, drain, patience
-CATCH = [
-    (2.2, 3.2, 0.7, 0.9, 30, 8, 20),
-    (1.9, 2.8, 0.8, 1.0, 26, 12, 20),
-    (1.6, 2.4, 0.9, 1.2, 22, 20, 22),
-    (1.4, 2.0, 1.0, 1.3, 18, 32, 24),
-    (1.2, 1.8, 1.2, 1.35, 15, 22.8, 26),
-    (1.1, 1.6, 1.2, 1.5, 13, 48, 28),
-]
 SIZES = [(0.10, 0.6), (0.70, 1.0), (0.16, 1.6), (0.04, 3.0)]
 SHINY = (1 / 40, 3)
 WEATHER_VARIANT = (1 / 8, 2)
 WEATHER_LUCK, SITE_LUCK, LUCK_CAP = 0.35, 0.05, 3.0
 DAY, NIGHT, WEATHER_INTERVAL, WEATHER_DURATION = 600, 300, 600, 180
-LURE = (2, 6, 1)  # min, max, floor
-PERFECT_BONUS = 0.15
+BALANCE = json.loads((pathlib.Path(__file__).parent / "catch_balance.json").read_text())
+LURE_SPREAD = 0.2  # of one lure around its mean
+SECOND_CHANCE = [0, 0, 1, 1, 2, 2]  # tries that are left after it ran off, per rarity
+PERFECT_BONUS = 0.25
 
 # Per site: value factors of c1 c2 c3 u1 u2 r1 r2 e1 e2 l (m); index of the night-only epic.
 SITES = [
@@ -61,12 +59,10 @@ CAPSULES = [10, 10, 10, 10, 30]                   # per day
 RESIDENTS = [80, 70, 60, 60, 150, 60]           # once per player
 DISCOVERIES = [150, 400, 1000, 2000]              # per hidden spot, two per site
 
-BEAMER = [(1.0, 0.40, 1.0), (1.1, 0.44, 1.18), (1.2, 0.48, 1.36),
-          (1.35, 0.52, 1.67), (1.55, 0.56, 1.82), (1.8, 0.60, 2.21)]  # power, grace, drainMult
-SCANNER = [(0.0, 0.0), (0.15, 0.10), (0.35, 0.20), (0.60, 0.30), (1.0, 0.45), (1.5, 0.60)]  # luck, lureSpeed
+SCANNER = [0.0, 0.15, 0.35, 0.60, 1.0, 1.5]  # luck; its lure speed is in catch_balance.json
 PACK = [15, 25, 40, 60, 90, 150]
 PRICES = {
-    "beamer": [60, 500, 3000, 36000, 110000],
+    "beamer": [60, 400, 3000, 36000, 110000],
     "scanner": [250, 1200, 7500, 45000, 160000],
     "pack": [100, 800, 4500, 38000, 80000],
     "rocket": [750, 6500, 32000],
@@ -92,7 +88,7 @@ BREAK_SHARE = 0.18           # looking around, chatting, changing spots, menus
 SELL_TRIP = (25, 45)         # walk to the kiosk, sell, walk back
 BUY_TIME = 8.0
 TRAVEL, EXPLORE_NEW_SITE = 15.0, 60.0
-PERFECT_SHARE = 0.6
+PLAYERS = {"normal": 0.6, "new": 0.4}  # made-up players of catch_balance.luau, mixed catch by catch
 # Share of the open world a player takes. "casual" picks up what lies on the way, "keen" does everything they can find.
 # The other sites are counted as if they were already as rich as Bubble Meadow.
 WORLD = {
@@ -102,42 +98,19 @@ WORLD = {
     "keen": (0.6, 0.6, 5, 5, 2),
 }
 SESSION = 2700               # one real-life day of play = one set of daily quests
-DT = 1 / 60
 
 
-def beam_sim(rng, tier, beamer, never_release=False):
-    """Mirror of CatchSim: returns (success, seconds)."""
-    cmin, cmax, smin, smax, fill, drain, patience = CATCH[tier]
-    power, grace, drain_mult = BEAMER[beamer]
-    fill, drain = fill * power * DT, drain * drain_mult * DT
-    progress, step, end_step, curious = 25.0, 0, 0, False
-    limit = round(patience / DT)
-    while True:
-        curious = not curious
-        duration = rng.uniform(cmin, cmax) if curious else rng.uniform(smin, smax)
-        reaction = 0 if step == 0 else rng.uniform(*REACTION)
-        begin, end_step = end_step, round((end_step * DT + duration) / DT)
-        shy_held = 0
-        for step in range(begin, end_step):
-            since = (step - begin) * DT
-            if curious:
-                holding = never_release or since >= reaction
-                progress += fill if holding else 0
-            else:
-                # the 0.5 s warning already ran, so only slow reactions hold into the shy phase
-                holding = never_release or since < reaction - 0.5
-                if holding:
-                    shy_held += 1
-                    if shy_held * DT > grace + 1e-6:
-                        progress -= drain
-            if progress >= 100 - 1e-6:
-                return True, (step + 1) * DT
-            if progress <= 0 or step + 1 >= limit:
-                return False, (step + 1) * DT
+def beam(rng, tier, beamer):
+    """One try in the beam: (success, seconds, perfect)."""
+    who = "normal" if rng.random() < PLAYERS["normal"] else "new"
+    cell = BALANCE["beam"][who][RARITIES[tier]][beamer]
+    success = rng.random() < cell["win"]
+    seconds = (cell["time"] if success else cell["lost"]) * rng.uniform(0.8, 1.2)
+    return success, seconds, success and rng.random() < cell["perfect"]
 
 
-def build_beam_table(rng, samples=150):
-    return [[[beam_sim(rng, t, b) for _ in range(samples)] for b in range(6)] for t in range(6)]
+def lure_time(rng, tier, beamer, scanner):
+    return BALANCE["lure"][RARITIES[tier]][beamer][scanner] * rng.uniform(1 - LURE_SPREAD, 1 + LURE_SPREAD)
 
 
 @functools.lru_cache(maxsize=None)
@@ -165,13 +138,14 @@ def expected_value(site, luck, night=False):
                for spot in (0, 1) for s, p in odds(site, spot, night, False, luck)) / 2 * MEAN_MULT
 
 
-def play(rng, beams, max_hours=40, world="none"):
+def play(rng, max_hours=40, world="none"):
     t, dust, value_in_pack, in_pack = 0.0, 0.0, 0.0, 0
     level = {"beamer": 0, "scanner": 0, "pack": 0, "rocket": 0}
     site = spot = 0
     counts, claimed, done_sites = {}, set(), 0
     marks, bought_at_catch = {}, None
     catches = gifts = quest_days = 0
+    hiding, tries_left, tried, lost = None, 0, [0] * 6, [0] * 6
     side_income = 0.0
     shard_share, meteor_share, capsules, resident_minutes, secrets = WORLD[world]
     caught = world_income = seen = 0.0
@@ -188,27 +162,35 @@ def play(rng, beams, max_hours=40, world="none"):
         cycle = int(t // WEATHER_INTERVAL)
         weather = t % WEATHER_INTERVAL < WEATHER_DURATION and cycle > 0 and cycle % 2 == site // 2
         night = t % (DAY + NIGHT) >= DAY
-        scan_luck, lure_speed = SCANNER[level["scanner"]]
+        scan_luck = SCANNER[level["scanner"]]
         luck = min(LUCK_CAP, scan_luck + (WEATHER_LUCK if weather else 0) + SITE_LUCK * done_sites)
         t += THROW
         if catches == 0:
             slot, lure = rng.choice([0, 1]), 1.0
+        elif hiding is not None:  # it ran off and hides in the same ground
+            slot, lure = hiding, lure_time(rng, SLOT_TIER[hiding], level["beamer"], level["scanner"])
         else:
             pick, slot = rng.random(), 0
             for slot, chance in odds(site, spot, night, weather, luck):
                 pick -= chance
                 if pick < 0:
                     break
-            lure = max(LURE[2], rng.uniform(LURE[0], LURE[1]) * (1 - lure_speed))
+            lure = lure_time(rng, SLOT_TIER[slot], level["beamer"], level["scanner"])
         t += lure
         tier, key = SLOT_TIER[slot], (site, slot)
         if tier <= 1 and counts.get(key, 0) >= QUICK_AFTER:
             t += QUICK_TIME + RESULT_QUICK
             success, perfect = True, False
         else:
-            success, seconds = rng.choice(beams[tier][level["beamer"]])
+            success, seconds, perfect = beam(rng, tier, level["beamer"])
             t += rng.uniform(*REACTION) + seconds + (RESULT if key in counts else RESULT_NEW)
-            perfect = success and rng.random() < PERFECT_SHARE
+            tried[tier] += 1
+            lost[tier] += not success
+            if success or hiding is None:
+                hiding, tries_left = None, 0 if success else SECOND_CHANCE[tier]
+            else:
+                tries_left -= 1
+            hiding = slot if tries_left > 0 else None
         if success:
             if catches == 0:
                 marks["first catch"] = t
@@ -308,7 +290,7 @@ def play(rng, beams, max_hours=40, world="none"):
                 break
     book = t if len(counts) >= 42 else None
     return marks, {"catches": catches, "species": len(counts), "book": book, "first buy after catches": bought_at_catch,
-                   "side income": side_income, "hours": t / 3600, "ledger": ledger}
+                   "side income": side_income, "hours": t / 3600, "ledger": ledger, "tried": tried, "lost": lost}
 
 
 TARGETS = [  # name, low, high in seconds (docs/KONZEPT.md section 7)
@@ -328,8 +310,7 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
     rng = random.Random(args.seed)
-    beams = build_beam_table(rng)
-    runs = [play(rng, beams) for _ in range(args.runs)]
+    runs = [play(rng) for _ in range(args.runs)]
 
     print(f"{'milestone':16}{'p10':>9}{'median':>9}{'p90':>9}   target (+-20 %)")
     for name, low, high in TARGETS:
@@ -350,7 +331,7 @@ def main():
 
     print("\nopen world, share of what catching brings in the same time (aim: about 25 % at most, also for keen players)")
     for world in ("casual", "keen"):
-        sample = [play(rng, beams, world=world) for _ in range(max(20, args.runs // 4))]
+        sample = [play(rng, world=world) for _ in range(max(20, args.runs // 4))]
         cells = []
         for minute in (15, 45, 120, 600):
             shares = [r[1]["ledger"][minute][1] / r[1]["ledger"][minute][0] for r in sample if minute in r[1]["ledger"]]
@@ -365,20 +346,15 @@ def main():
     for name, (price, extra, lure_mult) in TREATS.items():
         gains = []
         for level, s in ((0, 0), (1, 1), (2, 2), (4, 3)):
-            luck, speed = SCANNER[level]
-            saved = 4 * (1 - speed) * (1 - lure_mult) / 13  # share of a ~13 s catch cycle
+            luck, lure = SCANNER[level], BALANCE["lure"]["common"][level][level]
+            saved = lure * (1 - lure_mult) / (lure + 9)  # share of a catch cycle
             gains.append(expected_value(s, luck + extra) - expected_value(s, luck) + saved * expected_value(s, luck))
         print(f"  {name:13}{price:4}  " + " ".join(f"{g:.1f}" for g in gains))
 
-    print("\nbeam per beamer 0 to 5: never release wins (seconds) / reacting player (seconds)")
-    for t, name in enumerate(RARITIES):
-        cells = []
-        for b in range(6):
-            held = [beam_sim(rng, t, b, True) for _ in range(400)]
-            good = [beam_sim(rng, t, b) for _ in range(200)]
-            wins = [s for ok, s in held if ok]
-            cells.append(f"{len(wins) / 4:3.0f}% {statistics.mean(wins) if wins else 0:4.1f}/{statistics.mean(s for _, s in good):4.1f}")
-        print(f"  {name:10} " + " | ".join(cells))
+    print("\nran off, share of all tries in the beam up to max gear:")
+    for tier, name in enumerate(RARITIES):
+        tried, lost = (sum(r[1][key][tier] for r in runs) for key in ("tried", "lost"))
+        print(f"  {name:10}{lost / max(1, tried) * 100:4.0f} %   {tried / len(runs):6.1f} tries per player")
 
 
 if __name__ == "__main__":

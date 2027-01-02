@@ -48,8 +48,8 @@ local rgb = Color3.fromRGB
 local BAIT_OPENING = 0.7 -- how far the tall cover bends aside for the bait
 local ANTICIPATION = 0.1 -- of the throw: pull back before letting go
 local THROW_LIFT = 5
-local NOTICE_TIME = 0.45 -- "!" this long before the alien appears
-local RUSTLE_EVERY = 1.1
+local WAY_LENGTH = 13 -- studs from the first rustle to the bait
+local WAY_WIDTH = 2.2 -- it does not come in a straight line
 local REVEAL_TIME = 0.55
 local REVEAL_TIME_QUICK = 0.25
 local REVEAL_STAY = 0.8 -- share of the suspense added to the reveal, so rare aliens can be looked at
@@ -317,10 +317,9 @@ local treatHeight = 0.4 -- middle of the treat above the soil
 local bait: Model? = nil -- the modelled treat; the ball `rig.treat` still leads the way, unseen
 local baitTurn = CFrame.identity
 local baits: { [string]: Model } = {}
-local lureTime = 0
+local shuttered = false -- the lamp has let go by itself: no light until the alien looks again
 local luring = false
-local nextRustle = 0
-local noticed = false
+local lureSide = 1
 local throwTime = Economy.catch.throwTime
 
 local stepsActive = false
@@ -480,7 +479,7 @@ local function placeBeam(rig: Rig)
 end
 
 local function refreshHearts(rig: Rig, mood: string)
-	rig.hearts.Rate = if beamWanted and mood ~= "shy" then amount(HEART_RATE) else 0
+	rig.hearts.Rate = if beamWanted and mood ~= "shy" and mood ~= "peek" then amount(HEART_RATE) else 0
 end
 
 local currentMood = ""
@@ -684,6 +683,16 @@ local function applyMood(mood: string)
 		liveliness = 0
 		shiver = if beamWanted then 1 else 0
 		showEmote(rig, "...", EMOTE_SHY)
+	elseif mood == "peek" then
+		-- Turns round as if it meant it. The symbol and the low pose tell the truth.
+		rise.target = 0.7
+		size.target = 0.9
+		lean.target = -0.08
+		turn.target = 0
+		eyeOpen.target = 0.8
+		liveliness = 0.2
+		shiver = 0
+		showEmote(rig, "...", EMOTE_SHY)
 	end
 	refreshHearts(rig, mood)
 end
@@ -838,22 +847,49 @@ local function updateTreat(rig: Rig)
 	local wiggle = if calm then 0 else math.sin(clock * 6) * 0.05
 	rig.treat.Position = rest + Vector3.new(wiggle, bounce, 0)
 	placeTreat(rig, 1, 0)
+end
 
-	if luring then
-		if not noticed and lureTime <= NOTICE_TIME then
-			noticed = true
-			rig.rustle:Emit(amount(10))
-			rig.emotePart.Position = home.Position + Vector3.new(0, 2.6, 0)
-			showEmote(rig, "!", EMOTE_WARNING)
-			AudioController.play("catch.notice")
-			AudioController.haptic("tick")
-		elseif not noticed and clock >= nextRustle then
-			nextRustle = clock + RUSTLE_EVERY
-			rig.rustle:Emit(amount(3))
-			GroundCoverController.rustle(home.Position, 4, 0.7)
-			AudioController.play("catch.rustle")
-		end
+-- Where it is right now on its way to the bait: behind it in the cover, a little to the left and right.
+local function wayPoint(share: number): Vector3
+	if State.isInSpace() then
+		return home.Position
 	end
+	local place = home * CFrame.new(lureSide * WAY_WIDTH * math.min(1, share * 2), 0, share * WAY_LENGTH) -- +Z = away from the player
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain }
+	local hit = workspace:Raycast(place.Position + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), params)
+	return if hit then hit.Position else place.Position
+end
+
+local function onLured(event: CatchController.LureEvent, left: number, total: number)
+	if not luring then
+		return
+	end
+	local rig = getRig()
+	if event == "quiet" then
+		rig.emote.Enabled = false
+		return
+	elseif event == "miss" then
+		showEmote(rig, "...", EMOTE_SHY)
+		AudioController.play("catch.beamOff")
+		return
+	end
+	lureSide = -lureSide
+	local share = left / math.max(1, total)
+	local place = wayPoint(share)
+	rig.ground.CFrame = CFrame.new(place + Vector3.new(0, 0.5, 0))
+	rig.emotePart.Position = place + Vector3.new(0, 2.6, 0)
+	GroundCoverController.rustle(place, 4, 0.7)
+	if event == "hit" then
+		rig.emote.Enabled = false
+		rig.rustle:Emit(amount(10))
+		AudioController.haptic("tick")
+	else
+		rig.rustle:Emit(amount(5))
+		showEmote(rig, "!", EMOTE_CURIOUS)
+	end
+	AudioController.play(if left <= 1 then "catch.notice" else "catch.rustle", { volume = 1 - share * 0.5 })
 end
 
 local revealColor = WHITE
@@ -911,9 +947,6 @@ local function onRender(deltaTime: number)
 	local rig = getRig()
 	clock += deltaTime
 	modeTime += deltaTime
-	if luring then
-		lureTime -= deltaTime
-	end
 	Spring.step(rise, deltaTime, calm)
 	Spring.step(size, deltaTime, calm)
 	Spring.step(lean, deltaTime, calm)
@@ -994,7 +1027,7 @@ local function onThrowing(info: CatchController.PhaseInfo)
 	dressTreat(rig, if treat then treat.id else nil)
 	treatFrom = rig.treat.Position
 	treatLanded = false
-	noticed = false
+	shuttered = false
 
 	local level = State.getGear().beamer
 	local tier = Stats.tier("beamer", level)
@@ -1020,8 +1053,6 @@ local function onLuring(info: CatchController.PhaseInfo)
 		getRig().ground.CFrame = CFrame.new(anchor.Position + Vector3.new(0, 0.5, 0))
 	end
 	luring = true
-	lureTime = info.seconds or 1
-	nextRustle = clock + RUSTLE_EVERY * 0.5
 end
 
 local function onGreeting(info: CatchController.PhaseInfo)
@@ -1035,6 +1066,7 @@ local function onGreeting(info: CatchController.PhaseInfo)
 	currentMood = ""
 	progress = Economy.catch.startProgress / Economy.catch.target
 	home = facePlayerFrom(home.Position)
+	rig.ground.CFrame = CFrame.new(home.Position + Vector3.new(0, 0.5, 0)) -- the rustling has led it here
 
 	local rarity = info.rarity and Rarities.byId[info.rarity]
 	local color = if rarity then rarity.color else WHITE
@@ -1152,13 +1184,17 @@ local function onMood(mood: string)
 		return
 	end
 	local before = currentMood
+	if shuttered and mood == "curious" then
+		shuttered = false
+		setBeam(CatchController.isHolding())
+	end
 	applyMood(mood)
 	if mood == "warning" then
 		AudioController.play("catch.warning")
 		AudioController.haptic("warning")
 	elseif mood == "shy" then
 		AudioController.play("catch.shy")
-	elseif mood == "curious" and before == "shy" then
+	elseif mood == "curious" and (before == "shy" or before == "peek") then
 		AudioController.play("catch.curious")
 	end
 end
@@ -1167,9 +1203,34 @@ local function onHolding(holding: boolean)
 	if holding and mode ~= "stand" then
 		return
 	end
-	setBeam(holding)
+	setBeam(holding and not shuttered)
 	if mode == "stand" and currentMood ~= "" then
 		applyMood(currentMood) -- the alien answers to the beam in the same moment
+	end
+end
+
+local function onBeamed(event: CatchController.BeamEvent)
+	if mode ~= "stand" then
+		return
+	end
+	local rig = getRig()
+	if event == "scare" then
+		-- Jumps back into the cover with wide eyes.
+		rise.value = math.min(rise.value, 0.25)
+		size.value = 0.75
+		eyeOpen.value = 1.8
+		rig.poof:Emit(amount(6))
+		showEmote(rig, "!!", EMOTE_WARNING)
+		AudioController.play("catch.flee", { volume = 0.5 })
+		AudioController.haptic("warning")
+	elseif event == "clean" then
+		size.value = 1.06
+		rig.sparkle:Emit(amount(5))
+		AudioController.haptic("tick")
+	else
+		shuttered = true
+		setBeam(false)
+		AudioController.haptic("tick")
 	end
 end
 
@@ -1252,6 +1313,8 @@ function AlienPresenter.start()
 	CatchController.phaseChanged:Connect(onPhase)
 	CatchController.moodChanged:Connect(onMood)
 	CatchController.holdingChanged:Connect(onHolding)
+	CatchController.lured:Connect(onLured)
+	CatchController.beamed:Connect(onBeamed)
 	CatchController.result:Connect(onCaught)
 	CatchController.progressChanged:Connect(function(value: number)
 		progress = value

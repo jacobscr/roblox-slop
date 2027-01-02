@@ -19,6 +19,7 @@ local Kit = require(script.Parent.Kit)
 
 local C = Kit.C
 local GEAR_HEIGHT = 84
+local LAMP_HEIGHT = 104 -- one line more: what the lamp can do
 local TREAT_HEIGHT = 76
 local PRICE_WIDTH = 150
 local PACK_OF = 5
@@ -68,6 +69,15 @@ local STATS: { [string]: { Stat } } = {
 		end },
 	},
 }
+
+-- What a better lamp is for: which aliens it suits, and what it can do that the old one could not.
+local function lampText(level: number, nextTier: Types.GearTier): string
+	local now, after = Stats.madeFor(level), Stats.madeFor(nextTier.tier)
+	local class = if now.id == after.id
+		then Strings.get("stat.better", { rarity = now.name })
+		else Strings.get("stat.madeFor.next", { now = now.name, next = after.name })
+	return if nextTier.perk then `{class}\n{Strings.get("perk." .. nextTier.perk)}` else class
+end
 
 -- One line: the numbers now and after buying.
 local function statText(line: Types.GearLine, now: Types.GearTier?, nextTier: Types.GearTier?): string
@@ -147,7 +157,7 @@ local function newCard(parent: Instance, name: string, icon: string, height: num
 end
 
 local function newGearRow(parent: Instance, line: Types.GearLine, order: number): GearRow
-	local content = newCard(parent, line.id, line.id, GEAR_HEIGHT, order)
+	local content = newCard(parent, line.id, line.id, if line.id == "beamer" then LAMP_HEIGHT else GEAR_HEIGHT, order)
 	local head = Kit.box(content, { name = "Head", size = UDim2.new(1, -260, 0, 28), position = UDim2.fromOffset(82, 7) })
 	C.list(head, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
 	local title = Kit.text(head, { name = "Title", size = 22, order = 0 })
@@ -168,7 +178,7 @@ local function newGearRow(parent: Instance, line: Types.GearLine, order: number)
 		calm = true,
 		color = Kit.Color.textMid,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -260, 0, 40),
+		box = UDim2.new(1, -260, 0, if line.id == "beamer" then 62 else 40),
 		position = UDim2.fromOffset(82, 37),
 	})
 	stats.TextYAlignment = Enum.TextYAlignment.Top
@@ -264,6 +274,9 @@ local function drawGear(row: GearRow)
 		pip.ring.Color = if reached then Kit.Color.ink else Kit.Theme.Palette.textLow
 	end
 	local stats = statText(row.line, now, nextTier)
+	if row.line.id == "beamer" then
+		stats = if nextTier then lampText(level, nextTier) else `{Strings.get("stat.madeFor", { rarity = Stats.madeFor(level).name })}\n{stats}`
+	end
 	row.stats.Text = if nextTier then `{Strings.get("kiosk.next", { name = nextTier.name })}\n{stats}` else stats
 	if nextTier == nil then
 		row.button.setIcon("check")

@@ -1,7 +1,8 @@
 --!strict
 -- The catch as the client sees it: Idle -> Throwing -> Luring -> Greeting -> Beaming -> Result or Fled -> Idle.
 -- Runs the minigame with Logic/CatchSim at fixed 1/60 s steps and records the toggle times
--- (docs/TECHNIK.md, section 9). The server decides the outcome. No visuals and no sound in here.
+-- (docs/TECHNIK.md, section 9). The way out of the cover runs with Logic/LureSim: a press at a rustle is a tap.
+-- The server decides the outcome. No visuals and no sound in here. How it all plays: docs/FANGSYSTEM.md.
 --
 -- Every running catch is one table (`current`). Anything that yields compares it afterwards, so a cancelled
 -- catch can never touch a newer one.
@@ -18,6 +19,8 @@ local Grounds = require(Shared.Config.Grounds)
 local Aliens = require(Shared.Config.Aliens)
 local Rarities = require(Shared.Config.Rarities)
 local CatchSim = require(Shared.Logic.CatchSim)
+local LureSim = require(Shared.Logic.LureSim)
+local Stats = require(Shared.Logic.Stats)
 local Value = require(Shared.Logic.Value)
 
 local State = require(script.Parent.Parent.State)
@@ -39,6 +42,10 @@ export type PhaseInfo = {
 	quick: boolean, -- quick catch: no holding needed
 	auto: boolean, -- auto catch holds the beam
 	call: boolean, -- auto catch wants the player to take over
+	again: boolean, -- the alien that ran off here before
+	temper: Types.TemperId?, -- known from Greeting on
+	gap: number, -- lamp levels missing for this alien, known from Greeting on
+	nerves: number, -- scares it takes, 0 = any number
 	reason: string?, -- Fled: "fled" | "missed" | "error". Idle: "done" | "cancel" | "far" | "respawn" | "travel" | error code
 }
 
@@ -67,6 +74,11 @@ type Catch = {
 	token: string?,
 	rarity: Types.RarityId?,
 	shape: string?,
+	again: boolean,
+	lure: Types.LurePlan?,
+	lureState: Types.LureState?,
+	lureFrom: number, -- os.clock() of the first moment of the lure
+	taps: { number },
 	plan: Types.Plan?,
 	sim: Types.SimState?,
 	inputs: { number },
@@ -99,16 +111,27 @@ local CatchController = {}
 CatchController.phaseChanged = Signal.new() :: Signal.Signal<Phase, PhaseInfo>
 -- progress 0..1, mood "curious"|"shy", warning, seconds left in the mood. Every frame while Beaming.
 CatchController.progressChanged = Signal.new() :: Signal.Signal<number, Types.Mood, boolean, number>
--- "curious" | "warning" | "shy", only when it changes.
+-- "curious" | "warning" | "shy" | "peek" (looks out, but is still shy), only when it changes.
 CatchController.moodChanged = Signal.new() :: Signal.Signal<string>
 -- Beam on or off, fired in the same moment as the input.
 CatchController.holdingChanged = Signal.new() :: Signal.Signal<boolean>
+-- While Luring. "rustle": a tap counts now. "quiet": not any more. "hit" and "miss": what a tap did. Steps left, all steps.
+export type LureEvent = "rustle" | "quiet" | "hit" | "miss"
+CatchController.lured = Signal.new() :: Signal.Signal<LureEvent, number, number>
+-- While Beaming. "clean": let go in time. "scare": startled. "shutter": the lamp let go by itself. Scares it still takes.
+export type BeamEvent = "clean" | "scare" | "shutter"
+CatchController.beamed = Signal.new() :: Signal.Signal<BeamEvent, number>
+-- Before a throw with mouse or R2. "start": draws back. "ready": letting go throws now. "throw": let go. "drop": nothing
+-- thrown. "short": let go too early, which was most likely no throw at all.
+export type DrawEvent = "start" | "ready" | "throw" | "drop" | "short"
+CatchController.drawn = Signal.new() :: Signal.Signal<DrawEvent>
 CatchController.result = Signal.new() :: Signal.Signal<CatchInfo>
 
 local started = false
 local phase: Phase = "Idle"
 local current: Catch? = nil
-local lastInfo: PhaseInfo = { catchId = 0, quick = false, auto = false, call = false }
+local lastInfo: PhaseInfo = { catchId = 0, quick = false, auto = false, call = false, again = false, gap = 0, nerves = 0 }
+local hiding: { key: string, tries: number, untilTime: number }? = nil -- what ran off and still sits there
 local nextId = 0
 local progress = 0
 local releasing = 0 -- cancelled catches the server has not closed yet
@@ -119,12 +142,15 @@ local autoPaused = false
 local autoToken = 0 -- invalidates older scheduled auto throws
 local fullToastShown = false
 
+local draw: { from: number, ready: boolean }? = nil -- the arm with the treat is drawn back
+
 local begin: (auto: boolean) -> () -- defined below
 
 -- Phase --------------------------------------------------------------------
 
 local function setPhase(newPhase: Phase, catch: Catch?, seconds: number?, reason: string?)
 	phase = newPhase
+	local plan = if newPhase == "Throwing" or newPhase == "Luring" or catch == nil then nil else catch.plan
 	local info: PhaseInfo = {
 		catchId = if catch then catch.id else lastInfo.catchId,
 		spotId = if catch then catch.spotId else lastInfo.spotId,
@@ -134,6 +160,10 @@ local function setPhase(newPhase: Phase, catch: Catch?, seconds: number?, reason
 		quick = catch ~= nil and catch.quick,
 		auto = catch ~= nil and catch.auto,
 		call = catch ~= nil and catch.call,
+		again = catch ~= nil and catch.again,
+		temper = if plan then plan.temper else nil,
+		gap = if plan then plan.gap else 0,
+		nerves = if plan then plan.nerves else 0,
 		reason = reason,
 	}
 	lastInfo = info
@@ -213,20 +243,49 @@ local function toIdle(catch: Catch, reason: string)
 	end
 end
 
+-- What the server says about the alien that ran off. Every answer to a lost catch replaces what we knew.
+local function noteHiding(reply: Request.Reply)
+	if not reply.ok or reply.fled ~= true then
+		return
+	end
+	local told = reply.hiding
+	hiding = if type(told) == "table" and type(told.key) == "string" and type(told.tries) == "number" and type(told.seconds) == "number"
+		then { key = told.key, tries = told.tries, untilTime = os.clock() + told.seconds }
+		else nil
+end
+
 -- Closes an open catch on the server. Finish without inputs means "it ran off": the treat stays.
 local function release(token: string)
 	releasing += 1
 	task.spawn(function()
-		Request.call("Catch.Finish", token, {})
+		noteHiding(Request.call("Catch.Finish", token, {}))
 		releasing -= 1
 	end)
+end
+
+-- Why it ran off, and what helps: another try while it still hides, or a lamp that suits it.
+local function tellFled(catch: Catch)
+	local plan = catch.plan
+	local rarity = if catch.rarity then Rarities.byId[catch.rarity] else nil
+	local tries = if rarity then Economy.secondChance.tries[rarity.id] else nil
+	local stays = tries ~= nil and not SpotController.isSighting(catch.spotId)
+	if catch.again then
+		local known = hiding
+		stays = known ~= nil and known.tries > 1 -- this flight has not been counted yet
+	end
+	local lamp = if plan and rarity and plan.gap > 0 then Stats.tier("beamer", rarity.catch.need) else nil
+	if lamp then
+		State.showToast("info", if stays then "catch.fled.lampStays" else "catch.fled.lamp", { lamp = lamp.name })
+	else
+		State.showToast("info", if stays then "catch.fled.stays" else "catch.fled")
+	end
 end
 
 local function finishFled(catch: Catch, reason: string, serverDone: boolean)
 	stopFrames()
 	setPhase("Fled", catch, Economy.catch.resultTime, reason)
 	if reason == "fled" then
-		State.showToast("info", "catch.fled")
+		tellFled(catch)
 	elseif reason == "missed" then
 		State.showToast("info", "catch.missed")
 	end
@@ -262,6 +321,9 @@ local function settle(catch: Catch, reply: Request.Reply, perfect: boolean)
 	local suspense = if catch.quick or rarity == nil then 0 else SUSPENSE[rarity.order] or 0
 	if catch.look then
 		GroundController.countCatch()
+	end
+	if catch.again then
+		hiding = nil
 	end
 	catch.settled = true
 	catch.settledAt = os.clock() + suspense -- a press cannot skip the surprise itself
@@ -336,7 +398,7 @@ local function finishBeam(catch: Catch)
 		-- The server replays the inputs and comes to the same end; nobody has to wait for it.
 		releasing += 1
 		task.spawn(function()
-			Request.call("Catch.Finish", token, catch.inputs)
+			noteHiding(Request.call("Catch.Finish", token, catch.inputs, catch.taps))
 			releasing -= 1
 		end)
 		task.spawn(finishFled, catch, "fled", true)
@@ -345,7 +407,7 @@ local function finishBeam(catch: Catch)
 	stopFrames()
 	setPhase("Result", catch, Economy.catch.resultTime, nil)
 	task.spawn(function()
-		settle(catch, sendEnd("Catch.Finish", token, catch.inputs), result.perfect)
+		settle(catch, sendEnd("Catch.Finish", token, catch.inputs, catch.taps), result.perfect)
 	end)
 end
 
@@ -367,12 +429,15 @@ local function onBeamFrame(catch: Catch, deltaTime: number)
 				end
 			end
 		end
-		CatchSim.step(plan, sim, catch.holding)
+		local event = CatchSim.step(plan, sim, catch.holding)
+		if event then
+			CatchController.beamed:Fire(event, math.max(0, plan.nerves - sim.scares))
+		end
 	end
 
 	progress = math.clamp(sim.progress / plan.target, 0, 1)
-	local mood, warning, left = CatchSim.moodAt(plan, sim.time)
-	local moodName = if warning then "warning" else mood
+	local mood, warning, left, peek = CatchSim.moodAt(plan, sim.time)
+	local moodName = if peek then "peek" elseif warning then "warning" else mood
 	if moodName ~= catch.mood then
 		catch.mood = moodName
 		CatchController.moodChanged:Fire(moodName)
@@ -402,7 +467,7 @@ local function finishQuick(catch: Catch)
 	CatchController.holdingChanged:Fire(false)
 	setPhase("Result", catch, Economy.quickCatch.resultTime, nil)
 	task.spawn(function()
-		settle(catch, sendEnd("Catch.Quick", catch.token :: string), false)
+		settle(catch, sendEnd("Catch.Quick", catch.token :: string, catch.taps), false)
 	end)
 end
 
@@ -464,7 +529,7 @@ local function readReply(catch: Catch, reply: Request.Reply): (boolean, string?)
 	if not reply.ok then
 		return false, reply.error
 	end
-	local plan = reply.plan
+	local plan, lure = reply.plan, reply.lure
 	if type(reply.token) ~= "string" then
 		return false, "invalid"
 	end
@@ -472,10 +537,12 @@ local function readReply(catch: Catch, reply: Request.Reply): (boolean, string?)
 	if type(plan) ~= "table" or type(plan.segments) ~= "table" or #plan.segments == 0 then
 		return false, "invalid"
 	end
-	if type(reply.lureTime) ~= "number" or Rarities.byId[reply.rarity] == nil then
+	if type(lure) ~= "table" or type(lure.beats) ~= "table" or #lure.beats == 0 or Rarities.byId[reply.rarity] == nil then
 		return false, "invalid"
 	end
 	catch.plan = plan
+	catch.lure = lure
+	catch.again = reply.again == true
 	catch.rarity = reply.rarity
 	catch.shape = if type(reply.shape) == "string" then reply.shape else nil
 	catch.quick = reply.quick == true
@@ -484,6 +551,45 @@ local function readReply(catch: Catch, reply: Request.Reply): (boolean, string?)
 		GroundController.correct(reply.ground, reply.point, if type(reply.trace) == "string" then reply.trace else nil)
 	end
 	return true, nil
+end
+
+-- Plays the rustles until the alien is there. Answers false when the catch ended meanwhile.
+local function playLure(catch: Catch): boolean
+	local lure = catch.lure :: Types.LurePlan
+	local state = LureSim.newState()
+	catch.lureState = state
+	catch.lureFrom = os.clock()
+	local wasOpen = false
+	while true do
+		local now = os.clock() - catch.lureFrom
+		if LureSim.advance(lure, state, now) > 0 and not state.done then
+			wasOpen = true
+			CatchController.lured:Fire("rustle", LureSim.stepsLeft(lure, state), lure.steps)
+		elseif wasOpen and not LureSim.isOpen(state, now) then
+			wasOpen = false
+			CatchController.lured:Fire("quiet", LureSim.stepsLeft(lure, state), lure.steps)
+		end
+		if current ~= catch then
+			return false
+		elseif state.done then
+			return true
+		end
+		RunService.PreRender:Wait()
+	end
+end
+
+-- A press while it is still in the cover.
+local function tapLure(catch: Catch)
+	local lure, state = catch.lure, catch.lureState
+	if lure == nil or state == nil or #catch.taps >= Economy.lure.maxTaps then
+		return
+	end
+	local now = os.clock() - catch.lureFrom
+	local result = LureSim.tap(lure, state, now)
+	if result then
+		table.insert(catch.taps, now)
+		CatchController.lured:Fire(result, LureSim.stepsLeft(lure, state), lure.steps)
+	end
 end
 
 local function run(catch: Catch)
@@ -526,10 +632,8 @@ local function run(catch: Catch)
 			return
 		end
 	end
-	local lureTime: number = reply.lureTime
-	setPhase("Luring", catch, lureTime, nil)
-	task.wait(lureTime)
-	if current ~= catch then
+	setPhase("Luring", catch, nil, nil)
+	if current ~= catch or not playLure(catch) then
 		return
 	end
 
@@ -562,7 +666,15 @@ local function run(catch: Catch)
 	startFrames()
 end
 
+local function endDraw(event: DrawEvent)
+	if draw then
+		draw = nil
+		CatchController.drawn:Fire(event)
+	end
+end
+
 begin = function(auto: boolean)
+	endDraw("throw")
 	if phase ~= "Idle" or suspended or not State.isReady() then
 		return
 	end
@@ -602,6 +714,11 @@ begin = function(auto: boolean)
 		token = nil,
 		rarity = nil,
 		shape = nil,
+		again = false,
+		lure = nil,
+		lureState = nil,
+		lureFrom = 0,
+		taps = {},
 		plan = nil,
 		sim = nil,
 		inputs = {},
@@ -621,12 +738,51 @@ end
 
 -- Input --------------------------------------------------------------------
 
+-- Hold, then let go: a single click anywhere in the world throws nothing. With "tap instead of hold" the first press
+-- draws back and the second one throws.
+local function startDraw()
+	if draw or suspended or not State.isReady() or SpotController.getCurrent() == nil or State.isBackpackFull() then
+		return
+	end
+	local mine = { from = os.clock(), ready = false }
+	draw = mine
+	CatchController.drawn:Fire("start")
+	task.delay(Economy.catch.drawTime, function()
+		if draw == mine then
+			mine.ready = true
+			CatchController.drawn:Fire("ready")
+		end
+	end)
+	task.delay(Economy.catch.drawMax, function()
+		if draw == mine then
+			endDraw("drop")
+		end
+	end)
+end
+
+-- A press while nothing runs.
+local function pressIdle()
+	local way = InputController.throwWay()
+	if way == "now" then
+		begin(false)
+	elseif way == "draw" then
+		local now = draw
+		if now and now.ready then
+			begin(false) -- the second press of "tap instead of hold"
+		else
+			startDraw()
+		end
+	end
+end
+
 local function onPrimaryDown()
 	local catch = current
 	if phase == "Idle" then
-		begin(false)
+		pressIdle()
 	elseif catch == nil then
 		return
+	elseif phase == "Luring" then
+		tapLure(catch)
 	elseif phase == "Greeting" and not catch.quick then
 		catch.auto = false -- also answers the call of auto catch
 		startBeam(catch)
@@ -634,13 +790,24 @@ local function onPrimaryDown()
 		catch.auto = false
 		setHolding(catch, true)
 	elseif phase == "Result" and catch.settled and os.clock() - catch.settledAt >= SKIP_AFTER then
-		toIdle(catch, "done")
-		begin(false)
+		toIdle(catch, "done") -- the press closes the card; only a longer one goes on with the next throw
+		if phase == "Idle" then
+			pressIdle()
+		end
 	end
 end
 
 local function onPrimaryUp()
 	local catch = current
+	local now = draw
+	if now and not InputController.isTapToggle() then
+		if now.ready then
+			begin(false)
+		else
+			endDraw("short")
+		end
+		return
+	end
 	if catch and phase == "Beaming" and not catch.quick and not catch.auto then
 		setHolding(catch, false)
 	end
@@ -650,6 +817,7 @@ end
 -- reason: "cancel" | "far" | "respawn" | "travel"
 function CatchController.cancel(reason: string?)
 	autoToken += 1
+	endDraw("drop")
 	local catch = current
 	local why = reason or "cancel"
 	if why == "cancel" then
@@ -668,9 +836,27 @@ function CatchController.cancel(reason: string?)
 	toIdle(catch, why)
 end
 
+-- Does the alien that ran off still sit where the next throw goes?
+function CatchController.isHiding(): boolean
+	local known = hiding
+	local spotId = SpotController.getCurrent()
+	if known == nil or spotId == nil then
+		return false
+	elseif os.clock() >= known.untilTime then
+		hiding = nil
+		return false
+	end
+	return known.key == (if SpotController.isGround(spotId) then GroundController.getAimId() else spotId)
+end
+
 -- The same as pressing the lure button; for UI that wants its own button.
 function CatchController.lure()
 	begin(false)
+end
+
+function CatchController.isDrawing(): (boolean, boolean)
+	local now = draw
+	return now ~= nil, now ~= nil and now.ready
 end
 
 function CatchController.getPhase(): Phase
@@ -703,20 +889,26 @@ function CatchController.start()
 
 	InputController.primaryDown:Connect(onPrimaryDown)
 	InputController.primaryUp:Connect(onPrimaryUp)
+	InputController.dropped:Connect(function()
+		endDraw("drop")
+	end)
 	InputController.cancel:Connect(function()
 		CatchController.cancel("cancel")
 	end)
 
 	SpotController.spotEntered:Connect(function(spotId: string)
 		autoPaused = false
-		InputController.setArmed(true, SpotController.isGround(spotId))
+		InputController.setArmed(true)
 		if phase == "Idle" then
 			scheduleAuto(AUTO_REST_MIN)
 		end
 	end)
 	SpotController.spotLeft:Connect(function(spotId: string)
 		local here = SpotController.getCurrent()
-		InputController.setArmed(here ~= nil, SpotController.isGround(here))
+		if here == nil then
+			endDraw("drop")
+		end
+		InputController.setArmed(here ~= nil)
 		local catch = current
 		if catch and catch.spotId == spotId and phase ~= "Result" and phase ~= "Fled" and not suspended then
 			if localPlayer.Character and isAlive() then

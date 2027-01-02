@@ -3,6 +3,7 @@
 
 local Types = require(script.Parent.Parent.Types)
 local Gear = require(script.Parent.Parent.Config.Gear)
+local Rarities = require(script.Parent.Parent.Config.Rarities)
 local Treats = require(script.Parent.Parent.Config.Treats)
 local Economy = require(script.Parent.Parent.Config.Economy)
 
@@ -49,27 +50,53 @@ function Stats.of(gear: Types.GearLevels, activeTreat: string?): Types.GearStats
 	local rocket = ownedTier("rocket", gear.rocket)
 
 	local scannerLuck = scanner.luck or 0
-	local lureSpeed = scanner.lureSpeed or 0
 	local treatLuck = 0
+	local lureSteps = 1
 	if activeTreat then
 		local treat = Treats.byId[activeTreat]
 		if treat then
 			treatLuck = treat.luck
-			lureSpeed = 1 - (1 - lureSpeed) * treat.lureMult
+			lureSteps = treat.lureMult
+		end
+	end
+
+	local perks: { [string]: boolean } = {}
+	for level = 0, beamer.tier do
+		local perk = ownedTier("beamer", level).perk
+		if perk then
+			perks[perk] = true
 		end
 	end
 
 	return {
+		lamp = beamer.tier,
 		power = beamer.power or 1,
-		grace = beamer.grace or 0.4,
-		drainMult = beamer.drainMult or 1,
+		grace = beamer.grace or 0.1,
+		beat = (beamer.beat or 1.5) * (1 - (scanner.lureSpeed or 0)),
+		perks = perks,
 		scannerLuck = scannerLuck,
 		treatLuck = treatLuck,
 		luck = scannerLuck + treatLuck,
-		lureSpeed = lureSpeed,
+		lureSteps = lureSteps,
 		capacity = pack.capacity or 15,
 		rocketTier = rocket.tier,
 	}
+end
+
+-- Lamp levels missing for a rarity; 0 = the lamp suits it.
+function Stats.lampGap(lamp: number, rarityId: string): number
+	return math.max(0, Rarities.byId[rarityId].catch.need - lamp)
+end
+
+-- The best rarity a lamp level is made for.
+function Stats.madeFor(lamp: number): Types.RarityDef
+	local best = Rarities.list[1]
+	for _, rarity in Rarities.list do
+		if rarity.catch.need <= lamp then
+			best = rarity
+		end
+	end
+	return best
 end
 
 -- Pity against frustration: after two aliens fled in a row the next one forgives a little more.

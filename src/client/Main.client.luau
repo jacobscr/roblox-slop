@@ -23,6 +23,7 @@ local ORDER = {
 	"GroundCoverController",
 	"DistanceController", -- asks GroundCoverController for the graphics level
 	"AlienPresenter", -- listens to CatchController
+	"AimPresenter",
 	"CatchController",
 	"RemoteCatchController",
 	"EntryFxController",
