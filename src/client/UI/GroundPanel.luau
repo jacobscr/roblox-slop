@@ -1,7 +1,7 @@
 --!strict
 -- What the scanner says about a large ground. Comes for a few seconds when the player steps into one: its name, who lives
--- here (a picture, or "?" for a species never caught), and with a better scanner the chances and the way to the nearest
--- trace. The whole list stays behind the button "Chances" (UI/Odds).
+-- here (a picture, or "?" for a species never caught), and with a better scanner who is out right now and the way to
+-- the nearest trace. The whole list stays behind the button "Aliens" (UI/Odds).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -31,7 +31,7 @@ local TRACE_NEAR = 120 -- studs; farther away the scanner stays quiet
 
 local GroundPanel = {}
 
-type Cell = { root: Frame, thumb: Thumb.Thumb, percent: TextLabel }
+type Cell = { root: Frame, thumb: Thumb.Thumb, state: TextLabel }
 
 function GroundPanel.start()
 	local root = Kit.box(Kit.topStack(), { name = "Ground", size = UDim2.new(1, 0, 0, 0), order = 4, color = Kit.Color.dusk, radius = Kit.Radius.panel })
@@ -61,7 +61,7 @@ function GroundPanel.start()
 		cells[index] = {
 			root = cell,
 			thumb = Thumb.new(cell, THUMB, 1),
-			percent = Kit.text(cell, { name = "Percent", size = Kit.TextSize.small, order = 2, maxWidth = THUMB + 8 }),
+			state = Kit.text(cell, { name = "State", size = Kit.TextSize.small, order = 2, maxWidth = THUMB + 8 }),
 		}
 	end
 
@@ -83,7 +83,7 @@ function GroundPanel.start()
 		if spot == nil or odds == nil then
 			return
 		end
-		local numbers = State.getGear().scanner >= Grounds.scanner.percent
+		local senses = State.getGear().scanner >= Grounds.scanner.awake
 		for index, cell in cells do
 			local id = spot.pool[index]
 			cell.root.Visible = id ~= nil
@@ -91,8 +91,9 @@ function GroundPanel.start()
 				local alien = Aliens.byId[id] :: Types.AlienDef
 				local chance = odds.aliens[id] or 0
 				cell.thumb.show(alien, State.isKnown(id))
-				cell.percent.Visible = numbers
-				cell.percent.Text = if chance > 0 then Format.percent(chance) else "–" -- not now: night, weather or a trace is missing
+				cell.state.Visible = senses
+				cell.state.Text = Strings.get(if chance > 0 then "ground.out" else "ground.away") -- away: night, weather or a trace is missing
+				cell.state.TextColor3 = if chance > 0 then Kit.Color.good else Kit.Color.textMid
 			end
 		end
 	end

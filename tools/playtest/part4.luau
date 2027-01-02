@@ -4,7 +4,20 @@ experienced()
 local function at()
 	return me.Character:GetPivot().Position
 end
-check("5.1", call("Travel.Go", "pompom_dunes").error == "locked" and at().X < 1000)
+check("5.1", call("Travel.Go", "pompom_dunes").error == "ship" and at().X < 1000)
+debug("gear", "rocket", 1)
+local soon = {}
+for _, site in require(Shared.Config.Sites).list do
+	if site.open == false then
+		table.insert(soon, site.id)
+	end
+end
+debug("allSitesOpen", false)
+debug("gear", "rocket", 3)
+for _, id in soon do
+	check("5.1b closed " .. id, call("Travel.Go", id).error == "closed" and at().X < 1000)
+end
+debug("allSitesOpen", true)
 debug("gear", "rocket", 1)
 debug("set", "treats", { star_candy = 1 })
 call("Treat.Use", "star_candy")

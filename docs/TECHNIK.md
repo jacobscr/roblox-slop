@@ -95,7 +95,7 @@ NetPort.fire(player, name, ...) ; NetPort.fireAll(name, ...)
 | Name | Richtung | Inhalt |
 |---|---|---|
 | `Catch.Begin(spotId)` | C→S, Antwort | `{ ok, token, lureTime, rarity, plan }` oder Fehler (`"full"`,`"far"`,`"busy"`) . `plan` = Stimmungsplan aus Seed |
-| `Catch.Finish(token, inputs)` | C→S, Antwort | `inputs` = Liste der Zeitpunkte, an denen Halten an/aus ging. Server rechnet mit `CatchSim` nach, prüft Mindestdauer und Abstand. Antwort `{ caught: CaughtAlien?, value, isNew, fled }` |
+| `Catch.Finish(token, inputs, taps?)` | C→S, Antwort | `inputs` = Liste der Zeitpunkte, an denen Halten an/aus ging. Server rechnet mit `CatchSim` nach, prüft Mindestdauer und Abstand. Antwort `{ caught: CaughtAlien?, value, isNew, fled }` |
 | `Catch.Quick(spotId)` | C→S, Antwort | Schnellfang, wenn freigeschaltet |
 | `Inv.Sell(uList)` / `Inv.SellAll()` | C→S, Antwort | neuer Kontostand |
 | `Gear.Buy(line)` / `Treat.Buy(id, n)` / `Treat.Use(id?)` | C→S, Antwort | |
@@ -133,7 +133,7 @@ also Client-Eingaben immer prüfen. Chancen, Glück und Anteile sind Brüche (0.
 ```lua
 -- Config (jeweils require(Shared.Config.X))
 Rarities    { list, byId }   RarityDef { id, order 1..6, name, baseWeight, luckShare, baseValue, color, colorDark, symbol,
-                             catch = { curiousMin, curiousMax, shyMin, shyMax, fill, drain, patience } }
+                             catch = { curiousMin, curiousMax, shyMin, shyMax, fill, fade, scare, nerves, warning, need, steps, patience } }
 Aliens      { list, byId }   AlienDef (Abschnitt 4). look.eyes.size = Augendurchmesser / Körperhöhe (0.16 bis 0.32)
 Sites       { list, byId, spots = { list, byId }, planets = { list, byId }, lighting, startSite, startSpot }
                              SiteDef + spots = { spotA, spotB };  SpotDef.pool wird aus AlienDef.spots abgeleitet
@@ -142,14 +142,14 @@ Sites       { list, byId, spots = { list, byId }, planets = { list, byId }, ligh
                                atmosphere { density, offset, color, decay, glare, haze }, bloom { intensity, size, threshold },
                                colorCorrection { brightness, contrast, saturation, tint } }
 Gear        { list, byId }   GearLine { id, name, blurb, maxTier, tiers }.  ACHTUNG: tiers[level + 1], level beginnt bei 0
-                             GearTier { tier, name, price, color, power?, grace?, drainMult?, luck?, lureSpeed?, capacity?, site? }
+                             GearTier { tier, name, price, color, power?, grace?, beat?, perk?, luck?, lureSpeed?, capacity?, site? }
 Treats      { list, byId }   TreatDef { id, name, blurb, price, luck, lureMult, color }: speedy_snack, star_candy, moon_cake
 Conditions  { dayLength, nightLength, cycleLength, weatherInterval, weatherDuration, weather = { list, byId } }
                              Nacht = t % cycleLength >= dayLength.  weatherInterval = Start bis Start, Planeten abwechselnd
                              WeatherDef { id, planet, name, variantName, luck, startKey, endKey, color }: bubble_rain, aurora
 Economy     { currencyName, startStardust, sizes = { list, byId }, shiny, weatherVariant { chance, valueMult },
               luck { cap, buddy, buddyRange, perCompletedSite },
-              catch { startProgress, target, warning, throwTime, lureMin, lureMax, lureFloor, lureFirst, greetTime, resultTime,
+              catch { startProgress, target, drawTime, throwTime, lureFirst, greetTime, resultTime,
                       perfectTolerance, perfectBonus, maxInputs, timeTolerance, fleeStreakForHelp, fleeStreakGrace },
               quickCatch { speciesCatches, rarities, time, resultTime }, autoCatch { totalCatches, rarities, speed, callWait },
               announceRarities, indexRewards { spots[spotId], sites[siteId] }, gift { interval, list },
@@ -166,11 +166,10 @@ Roll.catch(rng, spotId, ctx): (alienId, size, shiny, weatherVariant)
 Roll.withOdds(rng, odds, ctx): (alienId, size, shiny, weatherVariant) ; Roll.alien(rng, odds) ; Roll.size(rng)
 Roll.firstCatch(rng, spotId): (alienId, "normal", false, false)
 Stats.of(gearLevels, activeTreat?): GearStats
-  { power, grace, drainMult, scannerLuck, treatLuck, luck, lureSpeed, capacity, rocketTier }   -- Leckerli schon eingerechnet
+  { lamp, power, grace, beat, perks, scannerLuck, treatLuck, luck, lureSteps, capacity, rocketTier }   -- Leckerli schon eingerechnet
 Stats.level(gear, lineId): number ; Stats.tier(lineId, level): GearTier? ; Stats.nextTier(gear, lineId): GearTier?
 Stats.withFleeStreak(stats, fleeStreak): GearStats               -- vor CatchSim.plan anwenden
-CatchSim.plan(seed, rarityId, stats): Plan
-  { seed, rarity, segments = { { mood = "curious"|"shy", start, stop } }, fill, drain, grace, patience, startProgress, target }
+CatchSim.plan(seed, rarityId, stats, alienId?, size?): Plan   -- Felder: Shared/Types; Anlocken: Logic/LureSim
 CatchSim.evaluate(plan, inputs): CatchResult { valid, success, fled, perfect, finishTime, progress }
 CatchSim.minTime(plan): number ; CatchSim.lureTime(rng, stats, isFirstCatch): number
 CatchSim.newState(plan): SimState ; CatchSim.step(plan, state, holding) ; CatchSim.result(state): CatchResult   -- Client live
@@ -191,7 +190,7 @@ Format.luck(l) "+35%" ; Format.time(s) "01:15"
   Das erste Element ist also normalerweise 0. Der letzte Zustand gilt bis zum Ende weiter.
 - Client: je 1/60 s ein `step`; beim Umschalten `state.time` notieren (nicht die Uhrzeit), nach `state.done` `Catch.Finish` senden.
 - Server: `evaluate(plan, inputs)` mit dem eigenen, gemerkten Plan. Erfolg nur, wenn seit `Catch.Begin` mindestens
-  `lureTime + finishTime - Economy.catch.timeTolerance` vergangen ist. `valid = false` ist ein ungültiger Aufruf. Flucht braucht keine Zeitprüfung.
+  `lureTime + finishTime - Economy.catch.timeTolerance` vergangen ist. `lureTime` rechnet er mit `LureSim.evaluate(lure, taps)` aus den Tipps nach. `valid = false` ist ein ungültiger Aufruf. Flucht braucht keine Zeitprüfung.
 - `perfect`: sofort `Value.perfectBonus` als Stardust gutschreiben, nichts am Alien speichern.
 - Schnellfang: Der Server würfelt die Art schon bei `Catch.Begin`. Vorschlag: Antwort zusätzlich mit `quick: boolean`. Ist es wahr, darf der
   Client den offenen Fang nach `lureTime` + 0,8 s mit `Catch.Quick(spotId)` statt `Catch.Finish` abschließen.
@@ -230,15 +229,15 @@ Jede Antwort ist `{ ok = true, ... }` oder `{ ok = false, error = code }`; Text 
 
 | Remote | Antwort bei Erfolg | Eigene Fehler |
 |---|---|---|
-| `Catch.Begin(spotId)` | `token, lureTime, rarity, plan, quick: boolean, isNew: boolean, treat: string?` | `flying`, `busy` (+ `token` des offenen Fangs), `far`, `full` |
-| `Catch.Finish(token, inputs)` | Erfolg: `caught, value, isNew, isRecord, fled = false, perfect, bonus, stardust`. Flucht: `fled = true, value = 0, isNew = false, treatBack: string?` | `expired`, `early` (+ `wait` in Sekunden, Fang bleibt offen) |
-| `Catch.Quick(token)` | wie Finish-Erfolg, `perfect = false, bonus = 0` | `expired`, `locked`, `early` (+ `wait`) |
+| `Catch.Begin(spotId)` | `token, lure` (Schritte und Raschler), `lureTime` (ohne Tipps), `rarity, plan, quick: boolean, isNew: boolean, again: boolean` (kam nach einer Flucht wieder), `treat: string?` | `flying`, `busy` (+ `token` des offenen Fangs), `far`, `full` |
+| `Catch.Finish(token, inputs, taps?)` | Erfolg: `caught, value, isNew, isRecord, fled = false, perfect, bonus, stardust`. Flucht: `fled = true, value = 0, isNew = false, treatBack: string?`, `hiding = { key, tries, seconds }?` | `expired`, `early` (+ `wait` in Sekunden, Fang bleibt offen) |
+| `Catch.Quick(token, taps?)` | wie Finish-Erfolg, `perfect = false, bonus = 0` | `expired`, `locked`, `early` (+ `wait`) |
 | `Inv.Sell(uList)` | `sold` (Anzahl), `amount, stardust` | `none` |
 | `Inv.SellAll()` | wie `Inv.Sell`, ohne den Begleiter | `none` |
-| `Gear.Buy(line)` | `line, level, stardust, site: string?` (nur Rakete: neu freigeschalteter Ort) | `maxed`, `poor` |
+| `Gear.Buy(line)` | `line, level, stardust, site: string?` (nur Rakete: der Ort, dem sie neu standhält) | `maxed`, `poor` |
 | `Treat.Buy(id, n)` | `id, count` (neuer Vorrat), `stardust` | `poor` |
 | `Treat.Use(id?)` | `id: string?` | `none` |
-| `Travel.Go(siteId)` | `site`, erst nach der Landung (bis rund 7 s) | `locked`, `here`, `flying`, `closed` (Ort fehlt im Workspace) |
+| `Travel.Go(siteId)` | `site`, erst nach der Landung (bis rund 7 s) | `ship` (hält dort nicht stand), `here`, `flying`, `closed` (Ort fehlt im Workspace) |
 | `Index.Claim(key)` | `key, amount, luck, stardust` | `locked` (nicht vollständig), `claimed` |
 | `Quest.Claim(id)` | `id, amount, stardust` | `none` (heute nicht dabei), `locked`, `claimed` |
 | `Gift.Claim()` | `amount, treat: string?, count, left, stardust` | `locked` (+ `left` in Sekunden) |
@@ -281,7 +280,7 @@ ProfileOps      get(player) ; waitFor(player, timeout) ; changed(player, key) ; 
 WorldMap        siteFolder(siteId) ; spawnPart(siteId) ; zone(spotId) ; root(player) ; isAtSpot(player, spotId): boolean
 ConditionService getState(): ConditionsState ; getContext(player | siteId): { night, weather? }
                 Signale nightChanged(night), weatherStarted(weatherId, planetId), weatherEnded(weatherId, planetId)
-TravelService   isFlying(player) ; isUnlocked(profile, siteId) ; Signale departing(player, siteId), arrived(player, siteId)
+TravelService   isFlying(player) ; isShipReady(profile, siteId) ; Signale departing(player, siteId), arrived(player, siteId)
 InventoryService capacity(profile) ; isFull(profile) ; find(profile, u) ; add(player, profile, caught) ; Signale sold(player, count, amount), companionLost(player)
 GearService     Signale bought(player, line, level), siteUnlocked(player, siteId)
 CatchService    isBusy(player) ; Signale begun(player, spotId), caught(player, CaughtInfo), lost(player, "fled"|"missed"|"expired"|"cancelled")
@@ -301,43 +300,8 @@ IndexService    Signal claimed(player, key)          DataService    Signal reque
 - **Ton:** Alle Klang-IDs sind noch leer. Klänge werden in der Feinschliff-Etappe gewählt (nur Roblox-eigene oder lizenzfreie Quellen).
 - Client-Schnittstellen stehen in `docs/client-api.md`, Server in Abschnitt 11, Testplan in `docs/test-plan-server.md`.
 
-## 13. Zahlen des Minispiels (31.12.2026, nachgeschärft)
-Regel: Durchgehendes Halten ist nie die beste Strategie. Bis Selten klappt es immer, ab Episch muss man loslassen.
-Die Werte stehen in `Config/Gear` (Beamer), `Config/Rarities` (Art) und `Config/Economy` (`perfectBonus`) und sind **gemeinsam** ausgerechnet. Nie einen
-allein ändern. Danach `tools/pacing_sim.py` und die Tests laufen lassen (`CatchSim.spec` prüft die ganze Tabelle mit je 300 Plänen).
-
-| Beamer | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|---|
-| `power` (füllt schneller) | 1,0 | 1,1 | 1,2 | 1,35 | 1,55 | 1,8 |
-| `grace` (verzeiht spätes Loslassen, s) | 0,40 | 0,44 | 0,48 | 0,52 | 0,56 | 0,60 |
-| `drainMult` (Verlust danach) | 1,0 | 1,18 | 1,36 | 1,67 | 1,82 | 2,21 |
-
-Ein stärkerer Strahl erschreckt also mehr, wenn man gar nicht loslässt. Wer reagiert, spürt davon nichts, weil `grace` mitwächst. Der Kiosk zeigt
-darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1,35 s (vorher 1,1 bis 1,4), `drain` 22,8 (vorher 40).
-
-**Nie loslassen, Erfolg** (6.000 Pläne je Feld, Python-Nachbau, gerundet):
-
-| Seltenheit | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|---|
-| Gewöhnlich, Ungewöhnlich, Selten | 100 % | 100 % | 100 % | 100 % | 100 % | 100 % |
-| Episch | 64 % | 71 % | 82 % | 90 % | 100 % | 100 % |
-| Legendär | 0 % | 0 % | 0 % | 0 % | 50 % | 92 % |
-| Mythisch | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % |
-
-**Sekunden bis zum Fang, wenn es klappt** (nie loslassen / Reaktion 0,35 s):
-
-| Seltenheit | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|---|
-| Episch | 19,7 / 8,7 | 18,6 / 7,6 | 17,3 / 6,9 | 15,3 / 6,3 | 9,5 / 5,0 | 6,6 / 4,0 |
-| Legendär | – / 12,4 | – / 11,2 | – / 10,0 | – / 8,9 | 20,9 / 7,4 | 17,2 / 6,3 |
-| Mythisch | – / 16,7 | – / 15,0 | – / 13,6 | – / 11,9 | – / 10,1 | – / 8,6 |
-
-- Langsamer Spieler (0,8 s Reaktion): mindestens 98 % in jedem Feld, auch mythisch.
-- **Nicht ganz erreicht:** „Loslassen ist doppelt so schnell“ gilt bei Episch nur bis Beamer 3. Danach ist es rund 1,9- und 1,7-fach, weil dieselben
-  Beamer-Werte bei Episch 100 % und bei Legendär nur 50 und 90 % ergeben sollen.
-- Bis Selten ist Halten etwa gleich schnell wie Loslassen. Dort lohnt Loslassen nur wegen des Perfekt-Bonus (jetzt 15 %).
-- Hilfe nach zwei Fluchten in Folge: `fleeStreakGrace` jetzt +0,1 s statt +0,2 s. Mit 0,2 hätte Durchhalten bei Legendär schon mit Beamer 0 zu 84 %
-  geklappt. Mit 0,1 sind es 4, 9, 23, 44 % bei Beamer 0 bis 3, bei Episch 100 %. Gilt immer nur für den nächsten Fang.
+## 13. Zahlen des Minispiels
+Seit 02.01.2027 neu: Regeln, Zahlen, Ziele und Messung stehen in `docs/FANGSYSTEM.md`. Nie eine Zahl allein ändern.
 
 ## 14. Neue Welt (Stand 01.01.2027)
 - **Modelle:** Blender (`tools/model/*.py`) → `tools/upload_models.py` → `world/model_ids.json` → `ServerStorage.StarPalsModels` → `world/Place.luau`. Ein Modell besteht aus
@@ -369,3 +333,16 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
   `place` (`GroundPlace?`). `begun` liefert `place` als drittes Argument, `CaughtInfo` als Feld.
 - **Dienst `GroundService`:** Spuren und Frischer Grund. **Client:** `GroundController` (Ziel, Pfeil, Glück), `TraceController` (Partikel), `UI/GroundPanel`.
 - **Prüfen:** `tools/check_grounds.luau` (misst, was im Place steht), `tools/playtest/grounds.luau` (Runden über `server_plan.py`), `tools/test_ground_service_lune.luau` (echte Dienste ohne Studio).
+
+## 17. Gefahren (02.01.2027, ohne Studio geprüft, Einbau in `docs/integration/gefahren.md`)
+- `HazardService` misst fünfmal je Sekunde Wasser, Lava, Wetter und Dach um jede Figur, `Logic/HazardRules` rechnet. Schaden macht nur der Server. Anzeige über Spieler-Attribute `Hazard*`, kein Remote.
+- `Hazards.stormAt(siteId, now)` ist eine reine Funktion der Serveruhr. `ConditionService.now()` liefert diese Uhr samt Testversatz.
+- Neue Ausrüstungslinie `suit` (`gear.suit` darf fehlen, dann 0), Attribut `SuitLevel`, Wert `GearStats.shield`.
+- Tags für die Welt: `HazardLava`, `HazardClimate`, `HazardShelter`. Test ohne Studio: `tools/test_hazard_service_lune.luau`.
+
+### 17.1 Schiff und Ort (02.01.2027, ohne Studio geprüft)
+- Eine Stelle entscheidet: `Logic/ShipFit`. `check(gear, siteId)` für Karte und Kiosk, `missing(rocket, siteId)` und `strain(...)` für den Flug. Ob ein Ort gebaut ist, sagt davon getrennt `Logic/SiteAccess`.
+- `Flight.Enter` prüft keine Raketenstufe mehr, das Attribut `MinRocket` am Tor ist ohne Wirkung (an `SpaceZone` und `SpaceSpot` gilt es weiter). `Travel.Go` und `Flight.Autopilot` antworten `ship`, wenn das Schiff nicht passt.
+- `FlightService` führt je Flug `base`: der Ort, an dem das Schiff zuletzt stand oder dem es standhält. Jeder Ausweg (`Flight.Home`, Rettung, Tod, Verlassen des Spiels) führt dorthin, auch im Speicherstand.
+- Spieler-Attribut `ShipStrain` (0 bis 1, in Zwanzigsteln, nur unvorbereitet über einem Ort). Bei 1 schickt der Server `Flight.State` mit `reason = "strained"`, der Client ruft `Flight.Home`; kommt 4 s nichts, rettet der Server.
+- Test ohne Studio: `tools/test_ship_service_lune.luau` (echter `FlightService` und `TravelService`).

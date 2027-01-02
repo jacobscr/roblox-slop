@@ -44,6 +44,8 @@ local list: { Types.SiteDef } = {
 		planet = "pompom",
 		name = "Pink Dunes",
 		rocketTier = 1,
+		ship = { danger = "Scorching heat", part = "Heat Shield" },
+		open = false, -- delete this line as soon as the place is built
 		origin = Vector3.new(3000, 0, 0),
 		lighting = "pompom_dunes",
 		weather = "bubble_rain",
@@ -54,6 +56,8 @@ local list: { Types.SiteDef } = {
 		planet = "glimmer",
 		name = "Crystal Hollow",
 		rocketTier = 2,
+		ship = { danger = "Sharp crystal dust", part = "Hull Plating" },
+		open = false, -- delete this line as soon as the place is built
 		origin = Vector3.new(0, 0, 3000),
 		lighting = "glimmer_hollow",
 		weather = "aurora",
@@ -64,6 +68,8 @@ local list: { Types.SiteDef } = {
 		planet = "glimmer",
 		name = "Frost Lake",
 		rocketTier = 3,
+		ship = { danger = "Deep frost", part = "Engine Heater" },
+		open = false, -- delete this line as soon as the place is built
 		origin = Vector3.new(3000, 0, 3000),
 		lighting = "glimmer_lake",
 		weather = "aurora",

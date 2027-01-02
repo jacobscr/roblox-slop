@@ -28,7 +28,11 @@ check("X3 bad type", call("Flight.Board", 12).error == "invalid")
 check("X4 board", getIn("LandingPad"))
 check("X5 enter from a site", call("Flight.Enter", "pompom_meadow").error == "flying")
 check("X6 exit too low", call("Flight.Exit").error == "far")
-check("X7 locked", call("Flight.Autopilot", "glimmer_lake").error == "locked")
+check("X7 ship not ready", call("Flight.Autopilot", "glimmer_lake").error == "ship")
+debug("allSitesOpen", false)
+local toLake = require(Shared.Config.Sites).byId.glimmer_lake.open
+check("X7b not open yet", toLake ~= false or call("Flight.Autopilot", "glimmer_lake").error == "closed")
+debug("allSitesOpen", true)
 check("X8 catch from the ship", call("Catch.Begin", "meadow_flowers").error == "flying")
 
 -- Teleport: the ship belongs to this client, so it can try.
@@ -50,8 +54,6 @@ while (hull().Position - ring).Magnitude < 400 and os.clock() < away do task.wai
 flight("setTouchSteer", nil)
 local answer = call("Flight.Enter", "pompom_meadow")
 check("X11 far from the gate", answer.error == "far", { error = answer.error, studs = (hull().Position - ring).Magnitude })
--- Needs a second gate with SiteId glimmer_lake next to the first one:
--- check("X12 wrong tier", call("Flight.Enter", "glimmer_lake").error == "locked")
 flight("press", "home")
 check("X13 home", waitState("OnFoot", 40))
 return table.concat(lines, '\n')

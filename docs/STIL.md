@@ -102,6 +102,11 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
 - Wer an einem festen Platz arbeitet, steht auf ebenem Boden: höchstens 0,3 Studs Unterschied unter der ganzen Standfläche, 3 Studs Abstand zu jeder Kante. Davor 6 Studs freier Platz, damit man ihn gut erreicht und ansprechen kann.
 - Ketten, Räder und Füße berühren den Boden auf ganzer Länge. Wer über einen Hang fährt, neigt sich mit dem Boden, statt waagerecht in der Luft zu hängen.
 
+**Höhleneingänge (Jacob, 02.01.2027, 02:48: „die Außenwände [werden] nicht gerendert“)**
+- Eine Höhlenverkleidung ist eine dünne Haut, die nur nach innen gezeichnet wird. Endet sie frei im Gang, steht dort ein gezackter Bogen und man schaut außen an ihm vorbei.
+- Jede Öffnung (Gang, Schacht, Fenster) bekommt einen geschlossenen Felsrahmen mit Dicke: innen, Stirnseite und außen gezeichnet, der Rand ringsum mindestens 2 Studs tief im Gelände. Doppelseitig schalten allein reicht nicht, das gibt Papierwände.
+- Prüfen in beide Richtungen: im Gang alle 4 Studs, Blick hinein und hinaus, Kamera tief, hoch und dicht an beiden Seiten. Kein Strahl trifft zuerst eine Rückseite oder geht zwischen Haut und Gelände hindurch.
+
 **Festes ist fest (Jacob, 02.01.2027, 02:44: „durch das asset clippt man einfach durch“)**
 - Alles ab Spielerhöhe hat eigene Stoßkästen in `world/anchors/` (`colliders`): Wände, Dach, Boden, Stufen als Rampe, Masten. Offene Türen und der Platz unter Vordächern bleiben frei. Dünne Pflanzen und Halme dürfen weich sein.
 - Modelle aus der Stilprobe hatten keine Anker und damit keine Kästen. Ein Modell ohne Eintrag in `world/anchors/` kommt nicht auf die Karte.

@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
+local WorldEvents = require(Shared.Config.WorldEvents)
 
 local State = require(script.Parent.Parent.State)
 local GroundController = require(script.Parent.GroundController)
@@ -201,6 +202,12 @@ end
 -- Is this the id of a habitat and not of a single place?
 function SpotController.isGround(spotId: string?): boolean
 	return spotId ~= nil and Sites.habitats.byId[spotId] ~= nil
+end
+
+-- The one place of a guest: never the same alien twice.
+function SpotController.isSighting(spotId: string): boolean
+	local suffix = WorldEvents.sighting.spotSuffix
+	return string.sub(spotId, -#suffix) == suffix
 end
 
 function SpotController.getSpot(spotId: string): Spot?

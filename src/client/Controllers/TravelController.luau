@@ -9,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
 local Sites = require(Shared.Config.Sites)
+local ShipFit = require(Shared.Logic.ShipFit)
+local SiteAccess = require(Shared.Logic.SiteAccess)
 
 local State = require(script.Parent.Parent.State)
 local Request = require(script.Parent.Parent.Util.Request)
@@ -171,9 +173,13 @@ function TravelController.go(siteId: string): (boolean, string?)
 	if site == nil or siteId == State.getSite() then
 		return false, if site == nil then "invalid" else "here"
 	end
-	if State.getStats().rocketTier < site.rocketTier then
-		State.showError("locked")
-		return false, "locked"
+	if not SiteAccess.isOpen(siteId) then
+		State.showError("closed")
+		return false, "closed"
+	end
+	if ShipFit.missing(State.getStats().rocketTier, siteId) > 0 then
+		State.showError("ship")
+		return false, "ship"
 	end
 
 	travelling = true

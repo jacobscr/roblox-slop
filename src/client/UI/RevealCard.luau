@@ -41,7 +41,7 @@ local STAY_RARE = 5.5
 local STAY_AUTO = 2.3 -- auto catch goes on after 2.5 s
 local LINE_STAY = 2.2
 local LINE = Vector2.new(300, 72)
-local LINE_TAGS = 2 -- beside the rarity
+local LINE_TAGS = 3
 
 local CONFIRM_KEYS: { [string]: Enum.KeyCode } = { keyboard = Enum.KeyCode.Space, gamepad = Enum.KeyCode.ButtonA }
 
@@ -58,6 +58,16 @@ local function newTags(parent: Instance, order: number): Tags
 	recordText.Text = Strings.get("reveal.record")
 	shinyText.Text = Strings.get("reveal.shiny")
 	return { size = size, sizeText = sizeText, shiny = shiny, variant = variant, variantText = variantText, record = record }
+end
+
+-- Where it comes from. How rare it is stands nowhere; only the light around it is different.
+local function newHome(parent: Instance): (alien: Types.AlienDef) -> ()
+	local root, label = Kit.tag(parent, "Home", Kit.Color.calm, 1)
+	return function(alien: Types.AlienDef)
+		local site = Sites.byId[alien.site]
+		root.Visible = site ~= nil
+		label.Text = if site then site.name else ""
+	end
 end
 
 -- Shows at most `limit` of them.
@@ -125,7 +135,7 @@ local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 	local bonus = Kit.text(worth, { name = "Bonus", size = Kit.TextSize.body, color = Kit.Color.good, order = 2 })
 	local tagRow = Kit.box(plate, { name = "Tags", size = UDim2.new(1, -20, 0, 26), position = UDim2.fromOffset(10, 41) })
 	C.list(tagRow, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
-	local chip = Kit.rarityChip(tagRow, 1)
+	local home = newHome(tagRow)
 	local tags = newTags(tagRow, 2)
 
 	local token = 0
@@ -161,7 +171,7 @@ local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 		stopLeaving()
 		thumb.show(alien, true, info.caught.sh, info.caught.wv)
 		name.Text = alien.name
-		chip.set(alien.rarity)
+		home(alien)
 		border.Color = Rarities.byId[alien.rarity].color
 		drawTags(tags, info, alien, LINE_TAGS)
 		value.Text = Kit.price(info.value)
@@ -259,7 +269,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	tagRow.AutomaticSize = Enum.AutomaticSize.Y
 	local tagLayout = C.list(tagRow, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
 	tagLayout.Wraps = true
-	local chip = Kit.rarityChip(tagRow, 1)
+	local home = newHome(tagRow)
 	local tags = newTags(tagRow, 2)
 	local blurb = Kit.text(details, {
 		name = "Blurb",
@@ -371,8 +381,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		popped = false
 		openedAt = os.clock()
 
-		chip.set(alien.rarity)
-		chip.setBig(rare)
+		home(alien)
 		drawTags(tags, info, alien, 4)
 		border.Color = rarity.color
 		-- A dark stage in the colour of the rarity.

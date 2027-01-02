@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage.StarPals.Shared
 local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Conditions = require(Shared.Config.Conditions)
+local Hazards = require(Shared.Config.Hazards)
 local PaintIds = require(Shared.Config.PaintIds)
 local Sites = require(Shared.Config.Sites)
 
@@ -42,6 +43,7 @@ local colorCorrection: ColorCorrectionEffect
 local sky: Sky
 local clock: NumberValue -- runs past 24 while blending over midnight
 
+local storm: Hazards.StormDef? = nil -- set by HazardController
 local shownKey = ""
 local shownSite = ""
 local settled = false
@@ -183,6 +185,19 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 		end
 	end
 
+	-- A storm thickens the air and takes light away, on top of whatever the sky does.
+	local density, decay = preset.atmosphere.density, preset.atmosphere.decay
+	local brightness = preset.brightness
+	if storm then
+		local look = storm.air
+		local dust = if night then storm.color:Lerp(Color3.new(0, 0, 0), 0.55) else storm.color
+		air = air:Lerp(dust, look.blend)
+		decay = decay:Lerp(dust, look.blend)
+		density = math.max(density, look.density)
+		brightness *= look.dim
+		tint = tint:Lerp(storm.color, 0.15)
+	end
+
 	for _, tween in activeTweens do
 		tween:Cancel()
 	end
@@ -193,7 +208,7 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 	apply(Lighting, {
 		Ambient = preset.ambient,
 		OutdoorAmbient = preset.outdoorAmbient,
-		Brightness = preset.brightness,
+		Brightness = brightness,
 		ExposureCompensation = preset.exposure,
 		ColorShift_Top = preset.colorShiftTop or Color3.new(0, 0, 0),
 		ColorShift_Bottom = preset.colorShiftBottom or Color3.new(0, 0, 0),
@@ -205,10 +220,10 @@ local function show(siteId: string, night: boolean, weatherId: string?, seconds:
 	end
 	atmosphere.Parent = if preset.atmosphere.density > 0 then Lighting else nil -- even empty air veils half the sky around the sun
 	apply(atmosphere, {
-		Density = preset.atmosphere.density,
+		Density = density,
 		Offset = preset.atmosphere.offset,
 		Color = air,
-		Decay = preset.atmosphere.decay,
+		Decay = decay,
 		Glare = preset.atmosphere.glare,
 		Haze = preset.atmosphere.haze,
 	}, seconds)
@@ -292,7 +307,7 @@ function refresh()
 	local siteId = State.getSite()
 	local night = State.isNight()
 	local weather = State.getWeather(siteId)
-	local key = `{siteId}|{night}|{weather or ""}`
+	local key = `{siteId}|{night}|{weather or ""}|{if storm then storm.id else ""}`
 	local wasSettled = settled
 	settled = settled or (State.isReady() and State.getConditions() ~= nil)
 	if key == shownKey then
@@ -305,6 +320,17 @@ function refresh()
 	show(siteId, night, weather, if blend then BLEND_TIME else 0)
 	if not sameSite then
 		refreshBackdrops()
+	end
+end
+
+-- nil = no storm. Blends like the weather.
+function LightingController.setStorm(def: Hazards.StormDef?)
+	if storm == def then
+		return
+	end
+	storm = def
+	if started then
+		refresh()
 	end
 end
 

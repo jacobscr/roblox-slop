@@ -14,20 +14,19 @@ wie möglich. Zwei Planeten und das ganze System in der ersten Fassung.
 
 ## 2. Kernschleife (Ziel: 10 bis 15 Sekunden je Fang)
 1. **Zum nächsten Fanggrund gehen.** Hohes Gras, Schilf, Farn, Geröll: viele große Flächen, überall in der Nähe (Abschnitt 14). Der Lebensraum bestimmt, was kommt.
-2. **Locken.** Ein Tipp auf den großen Knopf. Ein Leckerli fliegt hin. Warten 2 bis 6 s (erster Fang 1 s).
+2. **Locken.** Halten und loslassen wirft ein Leckerli (am Handy ein Tipp auf den Knopf). Das Alien raschelt sich heran, Tippen im richtigen Moment bringt es schneller. Ganz neu: `docs/FANGSYSTEM.md`.
 3. **Strahl halten.** Das Alien schaut hervor. Halten, solange es neugierig ist. Loslassen, wenn es schüchtern wird.
    Der Vertrauensring füllt sich von 25 % auf 100 %. Kein Zielen, ein Daumen genügt.
-4. **Enthüllung.** Karte mit Art, Seltenheit, Größe, Variante, Wert. Bei neuer Art „NEW“.
+4. **Enthüllung.** Karte mit Art, Heimat, Größe, Variante, Wert. Bei neuer Art „NEW“.
 5. **Rucksack voll?** Am Kiosk neben dem Landeplatz verkaufen (Sternenstaub) oder behalten.
 6. **Aufrüsten und weiterfliegen.** Bessere Werkzeuge, neue Landeplätze, neuer Planet.
 
-Genaue Zahlen des Minispiels: `docs/recherche/fisch-und-fangmechanik.md`, Abschnitt „Sanfter Strahl“ (Tabellen
-Phasen, Regeln je Stufe, Werkzeugwerte). Diese Tabellen gelten als Startwerte.
+Regeln und Zahlen des Fangens: `docs/FANGSYSTEM.md` (gilt vor allem anderen in diesem Dokument).
 
 Benutzerfreundlichkeit, fest eingeplant:
 - Werkzeug ist immer ausgerüstet. Kein Inventar-Gefummel vor dem Fangen.
-- Bis „Selten“ kann man nichts falsch machen (Dauerhalten reicht). Erst ab „Episch“ muss man loslassen.
-- Flucht kostet nichts außer Zeit: Leckerli kommt zurück.
+- Häufige Aliens sind leicht (Dauerhalten reicht). Die anderen können davonlaufen und brauchen Können und die passende Lampe.
+- Flucht kostet nichts außer Zeit: Leckerli kommt zurück, und das Tier versteckt sich noch 10 Minuten am selben Platz.
 - **Schnellfang** ab 5 Fängen derselben gewöhnlichen oder ungewöhnlichen Art: ein Tipp, 0,8 s.
 - **Auto-Fang** gratis ab 25 Fängen insgesamt, bis „Selten“, etwa 70 % Tempo. Ruft den Spieler bei Episch oder neuer Art.
 - Option „Antippen statt Halten“. Zustände immer über Gesicht, Symbol, Ton und Farbe zugleich.
@@ -41,7 +40,7 @@ Kein Planet wird als Kugel gezeigt. Jeder Landeplatz ist ein abgegrenztes Stück
 begehbar) mit natürlichen Rändern (Klippen, Felsen, Wasser, Kristallwände), eigenem Himmel und eigenem Licht.
 Am Horizont sieht man Kulisse, die man nicht betreten kann, damit es nach „großer Planet“ aussieht.
 
-| Planet | Landeplatz (Site-ID) | Stimmung | Fangstellen (Spot-ID) | Rakete |
+| Planet | Landeplatz (Site-ID) | Stimmung | Fangstellen (Spot-ID) | Rakete, die standhält |
 |---|---|---|---|---|
 | **Pompom** (Bonbonwelt, freundlich) | Bubble Meadow (`pompom_meadow`) | türkises Gras, warmes Abendlicht, Seifenblasen | Flower Patch (`meadow_flowers`), Bubble Pond (`meadow_pond`) | Start |
 | | Pink Dunes (`pompom_dunes`) | rosa Sand, Oase, runde Felsen | Oasis (`dunes_oasis`), Wind Rocks (`dunes_rocks`) | Stufe 1 |
@@ -53,8 +52,8 @@ eine Landmarke (mind. 1,5-mal so hoch wie der Rest), zwei Fangstellen mit eigene
 Neue Spieler starten direkt auf Bubble Meadow, 30 Studs vor der ersten Fangstelle. Eine Raumstation gibt es in v1
 bewusst nicht (kürzere Wege, weniger Ladezeit). Sie ist als späterer Treffpunkt vorgesehen.
 
-Flug: Sternkarte öffnen, Planet wählen, Landeplatz wählen, 2 bis 3 s Startsequenz, Landung. Gesperrte Ziele zeigen
-Preis und die nötige Raketenstufe.
+Flug: Sternkarte öffnen, Planet wählen, Landeplatz wählen, 2 bis 3 s Startsequenz, Landung. Kein Ort hat einen Preis:
+Die Karte zeigt, was dort wartet und welches Schiffsteil fehlt (Abschnitt 15, Schiff).
 
 ## 4. Aliens
 42 Arten in v1. Je Landeplatz 10 (3 gewöhnlich, 2 ungewöhnlich, 2 selten, 2 episch, 1 legendär), dazu je Planet 1 mythisch.
@@ -87,7 +86,7 @@ Gewicht × (1 + L), „Ungewöhnlich“ × (1 + L/2), danach wird auf 100 % norm
 Quellen: Scanner (bis +150 %), Leckerli (bis +50 %), Wetter-Event (+35 %), Kumpel-Bonus (+10 %, wenn ein anderer Spieler
 in 40 Studs Nähe ist), Buch-Bonus (+5 % je vollständigem Landeplatz).
 
-Die aktuellen Chancen stehen immer im Alien-Buch und auf dem Schild jeder Fangstelle, in Prozent und als „1 in X“.
+**Seltenheiten und Chancen stehen nirgends im Spiel (Jacob, 02.01.2027).** Gezeigt wird nur, welche Aliens an einem Platz leben, unbekannte als „?“.
 Der Server würfelt, nie der Client. Legendäre und mythische Fänge werden allen auf dem Server angesagt.
 
 ## 6. Werkzeuge und Upgrades (nur mit Sternenstaub, nie mit Robux)
@@ -96,7 +95,8 @@ Der Server würfelt, nie der Client. Legendäre und mythische Fänge werden alle
 | **Beamer** | Strahlkraft (füllt schneller) und Sanftheit (verzeiht mehr) | 0 bis 5 |
 | **Scanner** | Glück und Locktempo | 0 bis 5 |
 | **Pack** (Rucksack) | Plätze: 15, 25, 40, 60, 90, 150 | 0 bis 5 |
-| **Rocket** | schaltet Landeplätze frei | 0 bis 3 |
+| **Rocket** | fliegt weiter und hält mehr aus: Scout mit Heat Shield, Ranger mit Hull Plating, Ring Cruiser mit Engine Heater | 0 bis 3 |
+| **Suit** (Schutzanzug) | mehr Zeit in Sturm, Hitze, Kälte und schlechter Luft | 0 bis 3 |
 
 Leckerlis (Verbrauch, je Fang eines): Star Candy (+20 % Glück), Speedy Snack (Locken halb so lang), Moon Cake (+50 % Glück).
 Ohne Leckerli fängt man ganz normal, sie sind nur ein Bonus.
@@ -139,8 +139,8 @@ kein Glück gegen Robux. Quoten zeigen wir trotzdem überall.
 **Aussehen: es gilt `docs/STIL.md` (Fassung 2 vom 31.12.2026). Ältere Angaben zu Bonbonfarben und durchgehend niedlichen Formen in diesem Dokument sind überholt.**
 
 Texte im Spiel auf Englisch (Roblox übersetzt automatisch), alle Texte liegen in einer Datei. UI im LihFolk-Stil:
-dunkles Violett, dicke Konturen, Bonbonfarben, runde Schrift. Seltenheit immer als Farbe + Symbol + Wort.
-Seltenheitsfarben: Common grau-weiß, Uncommon grün, Rare blau, Epic violett, Legendary gold, Mythic rot-schwarz.
+dunkles Violett, dicke Konturen, Bonbonfarben, runde Schrift. Seltenheit nie als Wort, Symbol oder Zahl,
+nur als Farbe des Leuchtens: Common grau-weiß, Uncommon grün, Rare blau, Epic violett, Legendary gold, Mythic rot-schwarz.
 
 ## 12. Offene Welt (Fassung 2, nach Jacobs Rückmeldung vom 31.12.2026, 21:02)
 **[Jacob]** „Die Bilder sind noch viel zu wenig. Es muss mehr passieren in der Open World, und die Größe, die man bereisen kann,
@@ -244,7 +244,7 @@ und dann im weltraum auch sachen zu machen“. Entscheidungen des Kopfes (Einzel
 - **Was es im All sonst zu tun gibt:** Raumstation als Hafen mit Verkauf und Bewohnern, Splitterfelder zum Durchfliegen, treibende Kapseln, Ringrennen,
   Kometen-Ereignisse, ein riesiger friedlicher Sternwal, neben dem man herfliegt, Wurmloch-Abkürzungen. Kein Kampf, kein Absturz, kein Treibstoff-Frust.
 - **Raketen** bestimmen Tempo, Schub und Reichweite. Jeder hat von Anfang an eine kleine Rakete. Bessere Raketen öffnen fernere Zonen und Landeplätze
-  (weiche Grenze mit freundlichem Hinweis, keine Wand). Preise der Landeplätze bleiben.
+  (weiche Grenze mit freundlichem Hinweis, keine Wand). Landeplätze haben keinen Preis und kein Schloss, siehe Abschnitt 15.
 - **Technik:** Weltraum-Region hoch über den Landeplätzen im selben Place (Mitte etwa (1500, 7000, 1500), Radius etwa 4.500). Die Rakete gehört im Netz dem Piloten
   (flüssige Steuerung), der Server prüft Tempo, Lage, Zone und Raketenstufe. Übergänge fordert der Client an, der Server entscheidet. Verträge über Tags:
   `SpaceZone` (Attribute `ZoneId`, `Radius`, `MinRocket`), `LandingGate` (Attribute `SiteId`, `MinRocket`), `LandingPad` (Attribute `SiteId`, `PadId`), `SpaceSpot`.
@@ -308,7 +308,7 @@ Wasser zählt nicht in die 35 bis 45 % der Landfläche. Fanggründe dürfen inei
 
 ### Scanner bekommt eine Aufgabe
 - Beim Betreten eines Fanggrunds kurz der Name des Lebensraums am Rand. Der Scanner zeigt, was hier lebt: bekannte Arten als Bild, unbekannte als „???“.
-- Höhere Scanner-Stufen zeigen die Chancen in Prozent und die Richtung zur nächsten Spur.
+- Höhere Scanner-Stufen zeigen, wer gerade da ist, und die Richtung zur nächsten Spur.
 - Im Buch je Lebensraum eine Seite. Ein vollständiger Lebensraum gibt einen Stempel.
 
 ### Weltraum
@@ -325,3 +325,16 @@ besondere Plätze, Spuren sind dort treibende Glimmerschwärme.
 - Spuren vergibt ein Server-Dienst über `CatchService.addRule` (Glück, Wartezeit). Der Client zeigt nur an.
 - Fertig ist es erst, wenn im Playtest in jedem Fanggrund gefangen wurde, jeder Lebensraum seine Liste liefert, außerhalb nichts geht
   und die Verteilung über 10.000 Würfe je Lebensraum stimmt.
+
+## 15. Gefahren (Jacob, 02.01.2027, 02:37)
+Man kann sterben: ertrinken (überall), in Lava (überall) und durch Wetter, aber **nie auf Bubble Meadow** und mit jedem Ort stärker. Wetter macht Ziele schwerer erreichbar: Stürme auf Zeit,
+dauernd heiße, kalte oder giftige Ecken für immer. Dagegen helfen Dächer, der richtige Zeitpunkt und der Schutzanzug vom Kiosk. Der Tod kostet nur den Weg, nie Tiere oder Sternenstaub.
+Jede Gefahr kündigt sich an und ist vorher zu sehen. Regeln, Zahlen und Bauanleitung: `docs/integration/gefahren.md`.
+
+### Schiff (Jacob, 02.01.2027, 02:46)
+Jacob: „Ich möchte auch nicht, dass so die weiteren Planeten blockiert sind durch irgendwas, einen Preis … das Raumschiff muss dann abgegradet werden, damit es den Gegebenheiten am Planet standhält“.
+- **Kein Ort ist gesperrt.** Geld kauft nur Ausrüstung, dazu zählt das Schiff. Jede Rakete bringt ein Teil mit und behält die der kleineren: Scout Heat Shield (Pink Dunes), Ranger Hull Plating (Crystal Hollow), Ring Cruiser Engine Heater (Frost Lake).
+- **Unvorbereitet:** Durch das Tor darf jeder. Unter den Wolken leidet die Hülle. Fehlt ein Teil, hält sie 20 s, ein gerader Sturzflug von Hand reicht knapp. Fehlen zwei, hält sie 6 s, das schafft niemand.
+  Gibt sie nach, steht das Schiff wieder dort, wo es herkam. Verloren geht nur der Weg. Wer landet, ist da: Der Ort zählt, und man wacht dort wieder auf.
+- **Bequem nur mit dem richtigen Schiff:** Sternkarte, Autopilot und Auto-Land gibt es unvorbereitet nicht. Crystal Hollow und Frost Lake liegen zusätzlich außerhalb der Reichweite von Hopper und Scout.
+- **Zusammen mit dem Anzug:** Das Schiff bringt dich hin, der Anzug lässt dich dort weit kommen. Anlagen, die ein Ort verlangt, stehen in `Config/Sites` (`ship`, `rocketTier`), die Zeiten in `Config/Flight` (`strain`).

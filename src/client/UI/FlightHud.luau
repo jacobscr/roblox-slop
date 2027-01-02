@@ -427,10 +427,11 @@ function FlightHud.start()
 		item.root.Position = UDim2.fromOffset(x, y - size / 2 * scale) -- the dot lies on the target, the words below
 		item.dot.BackgroundColor3 = if mark.locked or mark.taken
 			then Kit.Color.calm
+			elseif mark.risky then Kit.Color.warning
 			elseif isTarget then Kit.Color.gold
 			elseif mark.kind == "pad" then PAD_COLOR
 			else GATE_COLOR
-		local label = if mark.locked then Kit.iconGlyph("lock") .. " " .. name else name
+		local label = if mark.locked then Kit.iconGlyph("lock") .. " " .. name elseif mark.risky then "⚠ " .. name else name
 		if item.label ~= label then -- Kit changes the text itself, so the label remembers what was asked for
 			item.label = label
 			item.name.Text = label

@@ -5,6 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.StarPals.Shared
 local Signal = require(Shared.Signal)
+local Aliens = require(Shared.Config.Aliens)
+local Tempers = require(Shared.Config.Tempers)
 
 local State = require(script.Parent.Parent.State)
 local GroundController = require(script.Parent.Parent.Controllers.GroundController)
@@ -14,18 +16,37 @@ local InputController = require(script.Parent.Parent.Controllers.InputController
 
 -- "seek": nothing to throw at from here, but a large ground is near enough to show the way.
 export type Stage = "away" | "seek" | "ready" | "full" | "wait" | "greet" | "beam" | "done"
-export type Mood = "curious" | "warning" | "shy"
+export type Mood = "curious" | "warning" | "shy" | "peek" -- peek: looks out without meaning it, still shy
+-- A short word about what just happened. good = green, otherwise red.
+export type Note = { key: string, good: boolean }
 export type View = {
 	stage: Stage,
 	mood: Mood,
 	hint: string, -- Strings key of the big word
 	act: boolean, -- true = the player should do something now
-	rarity: string?,
+	rarity: string?, -- for colours only, never as a word
+	name: string?, -- who it is, for a species the player has caught before
 	seconds: number?, -- length of the stage; set only when it has just begun
 	quick: boolean,
 	canCancel: boolean,
 	seek: GroundController.Seek?, -- only in the stage "seek"
 	holding: boolean, -- the beam is on, or the finger already waits for it
+	steps: number, -- while waiting: how many steps it still has to come
+	near: number, -- while waiting: 0 far away, 1 here
+	trait: string?, -- Strings key: how it behaves, or that the lamp is too weak for it
+	tough: boolean, -- the lamp is too weak for it
+	calmLeft: number, -- scares it still takes
+	calmMax: number, -- 0 = any number
+	note: Note?,
+}
+
+local NOTE_TIME = 0.9
+local NOTES: { [string]: Note } = {
+	clean = { key = "catch.note.clean", good = true },
+	scare = { key = "catch.note.scare", good = false },
+	shutter = { key = "catch.note.shutter", good = true },
+	hit = { key = "catch.note.hit", good = true },
+	miss = { key = "catch.note.miss", good = false },
 }
 
 local CatchView = {}
@@ -38,17 +59,35 @@ local info: CatchController.PhaseInfo = CatchController.getInfo()
 local auto = false -- the player can take over in the middle of a phase
 local frozen = false -- a preview for screenshots is on screen
 local frozenHolding = false
+local steps, near, open = 0, 0, false
+local calmLeft = 0
+local shut = false -- the lamp has let go by itself
+local note: Note? = nil
+local noteToken = 0
 
 local function hintFor(holding: boolean): (string, boolean)
 	local toggle = InputController.isTapToggle()
 	if stage == "full" then
 		return "pack.full", false
 	elseif stage == "ready" then
-		return "catch.lure", true
+		local drawing, drawn = CatchController.isDrawing()
+		if drawn then
+			return if toggle then "catch.throw.tap" else "catch.throw", true
+		elseif drawing then
+			return "catch.aim", true
+		end
+		local again = CatchController.isHiding()
+		if toggle or InputController.kind() == "touch" then
+			return if again then "catch.lureAgain" else "catch.lure", true
+		end
+		return if again then "catch.holdLureAgain" else "catch.holdLure", true
 	elseif stage == "seek" then
 		return "catch.lure", false
 	elseif stage == "wait" then
-		return "catch.waiting", false
+		if open and not auto then
+			return "catch.now", true
+		end
+		return if info.again then "catch.again" else "catch.waiting", false
 	elseif info.quick then
 		return "catch.quick", false
 	elseif auto and not info.call then
@@ -58,8 +97,8 @@ local function hintFor(holding: boolean): (string, boolean)
 			return "catch.keep", false
 		end
 		return if toggle then "catch.tap" else "catch.hold", true
-	elseif mood == "shy" then
-		if holding then
+	elseif mood == "shy" or mood == "peek" then
+		if holding and not shut then
 			return if toggle then "catch.tapRelease" else "catch.release", true
 		end
 		return "catch.wait", false
@@ -86,17 +125,27 @@ end
 
 local function build(seconds: number?, holding: boolean): View
 	local hint, act = hintFor(holding)
+	local alien = if info.shape then Aliens.byId[info.shape] else nil
+	local temper = if info.temper then Tempers.byId[info.temper] else nil
 	return {
 		stage = stage,
 		mood = mood,
 		hint = hint,
 		act = act,
 		rarity = info.rarity,
+		name = if alien and State.isKnown(alien.id) then alien.name else nil,
 		seconds = seconds,
 		quick = info.quick,
 		canCancel = CatchView.isCatching(stage),
 		seek = if stage == "seek" then GroundController.getSeek() else nil,
 		holding = holding,
+		steps = steps,
+		near = near,
+		trait = if info.gap > 0 then "catch.tough" elseif temper then temper.nameKey else nil,
+		tough = info.gap > 0,
+		calmLeft = calmLeft,
+		calmMax = info.nerves,
+		note = note,
 	}
 end
 
@@ -104,6 +153,18 @@ local function fire(seconds: number?)
 	if not frozen then
 		CatchView.changed:Fire(build(seconds, isHolding()))
 	end
+end
+
+local function say(event: string)
+	note = NOTES[event]
+	noteToken += 1
+	local token = noteToken
+	task.delay(NOTE_TIME, function()
+		if token == noteToken and note then
+			note = nil
+			fire(nil)
+		end
+	end)
 end
 
 local function refreshIdle()
@@ -136,6 +197,12 @@ local function onPhase(phase: CatchController.Phase, new: CatchController.PhaseI
 		stage = "done"
 	end
 	mood = "curious"
+	note = nil
+	shut = false
+	calmLeft = new.nerves
+	if phase == "Throwing" then
+		steps, near, open = 0, 0, false
+	end
 	fire(new.seconds)
 end
 
@@ -154,7 +221,9 @@ function CatchView.preview(previewStage: Stage, previewMood: Mood, holding: bool
 	frozenHolding = holding
 	stage = previewStage
 	mood = previewMood
-	info = { catchId = 0, rarity = "epic", quick = false, auto = false, call = false }
+	info = { catchId = 0, rarity = "epic", quick = false, auto = false, call = false, again = false, temper = "jumpy", gap = 0, nerves = 2 }
+	steps, near, open = 3, 0.55, holding
+	calmLeft = 1
 	auto = false
 	CatchView.changed:Fire(build(if previewStage == "beam" then 24 else nil, holding))
 end
@@ -167,10 +236,33 @@ end
 function CatchView.start()
 	CatchController.phaseChanged:Connect(onPhase)
 	CatchController.moodChanged:Connect(function(name: string)
-		if name == "curious" or name == "warning" or name == "shy" then
+		if name == "curious" or name == "warning" or name == "shy" or name == "peek" then
+			if name == "curious" then
+				shut = false
+			end
 			mood = name :: Mood
 			fire(nil)
 		end
+	end)
+	CatchController.lured:Connect(function(event: CatchController.LureEvent, left: number, total: number)
+		steps = left
+		near = 1 - left / math.max(1, total)
+		open = event == "rustle"
+		if event == "hit" or event == "miss" then
+			say(event)
+		end
+		fire(nil)
+	end)
+	CatchController.drawn:Connect(function()
+		if stage == "ready" then
+			fire(nil)
+		end
+	end)
+	CatchController.beamed:Connect(function(event: CatchController.BeamEvent, left: number)
+		calmLeft = left
+		shut = shut or event == "shutter"
+		say(event)
+		fire(nil)
 	end)
 	CatchController.holdingChanged:Connect(function()
 		if stage == "beam" then

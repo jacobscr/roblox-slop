@@ -39,8 +39,13 @@ local function debugOffset(): number
 	return 0
 end
 
+-- The clock that day, weather and storms follow.
+function ConditionService.now(): number
+	return Workspace:GetServerTimeNow() + debugOffset()
+end
+
 function ConditionService.getState(): Types.ConditionsState
-	local now = Workspace:GetServerTimeNow() + debugOffset()
+	local now = ConditionService.now()
 	local inCycle = now % Conditions.cycleLength
 	local night = inCycle >= Conditions.dayLength
 	local weather: { [string]: { id: string, left: number } } = {}

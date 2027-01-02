@@ -12,7 +12,7 @@ function Defaults.profile(): Types.Profile
 	return {
 		version = 1,
 		stardust = Economy.startStardust,
-		gear = { beamer = 0, scanner = 0, pack = 0, rocket = 0 },
+		gear = { beamer = 0, scanner = 0, pack = 0, suit = 0, rocket = 0 },
 		treats = {},
 		activeTreat = nil,
 		backpack = {},

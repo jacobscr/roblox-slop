@@ -23,6 +23,8 @@ local Gear = require(Shared.Config.Gear)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
 local FlightSim = require(Shared.Logic.FlightSim)
+local ShipFit = require(Shared.Logic.ShipFit)
+local SiteAccess = require(Shared.Logic.SiteAccess)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local CatchService = require(script.Parent.CatchService)
 local GearService = require(script.Parent.GearService)
@@ -32,7 +34,7 @@ local WorldMap = require(script.Parent.WorldMap)
 
 export type Mode = "site" | "space" | "busy" | "landed"
 type Pad = { instance: Instance, siteId: string, padId: string, surface: CFrame }
-type Gate = { siteId: string, position: Vector3, radius: number, minRocket: number }
+type Gate = { siteId: string, position: Vector3, radius: number }
 type Pilot = {
 	player: Player,
 	tier: number,
@@ -42,6 +44,9 @@ type Pilot = {
 	weld: Weld?,
 	mode: Mode,
 	siteId: string?, -- nil in space
+	base: string, -- where the ship belongs: it stood there last, or flew in fit for the place. Every way home leads there
+	strain: number, -- of the hull, see ShipFit.strain
+	gaveIn: number?, -- since when the hull is broken
 	last: CFrame, -- last place we believe
 	credit: number, -- see FlightSim.checkMove
 	graceUntil: number,
@@ -188,7 +193,6 @@ local function findGate(siteId: string): Gate?
 				siteId = siteId,
 				position = place.Position,
 				radius = numberOf(instance, "Radius", Flight.space.gateRadius),
-				minRocket = numberOf(instance, "MinRocket", 0),
 			}
 		end
 	end
@@ -447,8 +451,10 @@ local function setMode(pilot: Pilot, mode: Mode, siteId: string?)
 end
 
 local function tell(player: Player, reason: string, at: CFrame?)
+	local profile = ProfileOps.get(player)
 	NetPort.fire(player, "Flight.State", {
-		reason = reason, -- "corrected" | "warped" | "ended"
+		reason = reason, -- "corrected" | "warped" | "strained" (the client has to bring the ship home) | "ended"
+		site = if profile then profile.site else nil,
 		position = if at then at.Position else nil,
 		look = if at then at.LookVector else nil,
 	})
@@ -498,6 +504,28 @@ local function trust(pilot: Pilot, at: CFrame)
 	pilot.graceUntil = os.clock() + Flight.check.grace
 end
 
+local function setSite(pilot: Pilot, siteId: string)
+	local profile = ProfileOps.get(pilot.player)
+	if profile and profile.site ~= siteId then
+		profile.site = siteId
+		ProfileOps.changed(pilot.player, "site")
+	end
+end
+
+-- Tells the client how the hull is doing, in twentieths. Nothing at all where the ship is made for the place.
+local function showStrain(pilot: Pilot, missing: number)
+	local value = if missing > 0 then math.floor(pilot.strain * 20) / 20 else nil
+	if pilot.player:GetAttribute(Flight.strain.attribute) ~= value then
+		pilot.player:SetAttribute(Flight.strain.attribute, value)
+	end
+end
+
+local function mend(pilot: Pilot)
+	pilot.strain = 0
+	pilot.gaveIn = nil
+	showStrain(pilot, 0)
+end
+
 -- Ends a flight. The character stays where it is unless somebody moves it afterwards.
 local function endFlight(player: Player, reason: string?)
 	local pilot = pilots[player]
@@ -506,6 +534,8 @@ local function endFlight(player: Player, reason: string?)
 	end
 	pilots[player] = nil
 	setFocus(pilot, nil)
+	setSite(pilot, pilot.base) -- a place the ship only tried to reach is not where the player wakes up
+	mend(pilot)
 	standUp(pilot, nil)
 	pilot.model:Destroy()
 	publish(nil, player)
@@ -516,21 +546,23 @@ end
 
 -- The last way out of every problem: on foot at the spawn of the saved site.
 local function rescue(player: Player)
-	if pilots[player] then
+	local pilot = pilots[player]
+	local base = if pilot and pilot.siteId and pilot.siteId ~= pilot.base then pilot.base else nil
+	if base then
+		TravelService.departing:Fire(player, base)
+	end
+	if pilot then
 		endFlight(player, "ended")
 	elseif player.Parent == Players then
 		tell(player, "ended", nil) -- fell off the station on foot: the client has to leave the space look
 	end
 	onStation[player] = nil
-	task.spawn((TravelService :: any).placeAtSpawn, player)
-end
-
-local function setSite(pilot: Pilot, siteId: string)
-	local profile = ProfileOps.get(pilot.player)
-	if profile and profile.site ~= siteId then
-		profile.site = siteId
-		ProfileOps.changed(pilot.player, "site")
-	end
+	task.spawn(function()
+		(TravelService :: any).placeAtSpawn(player)
+		if base and player.Parent == Players then
+			TravelService.arrived:Fire(player, base)
+		end
+	end)
 end
 
 -- Streams the site in behind the clouds. Never waits longer than `streamWait`, whatever the engine does.
@@ -573,12 +605,17 @@ local function transfer(pilot: Pilot, siteId: string?, target: CFrame): any
 	moveHull(pilot.model, pilot.hull, target)
 	trust(pilot, target)
 	pilot.readyAt = os.clock() + Flight.entry.cooldown
+	mend(pilot)
 	if siteId then
 		setSite(pilot, siteId)
+		if ShipFit.missing(pilot.tier, siteId) == 0 then
+			pilot.base = siteId
+		end
 		setMode(pilot, "site", siteId)
 		TravelService.arrived:Fire(player, siteId) -- shards, sightings and showers of the new site
 	else
 		setFocus(pilot, nil)
+		setSite(pilot, pilot.base)
 		setMode(pilot, "space", nil)
 	end
 	entered:Fire(player, siteId or Flight.space.siteId)
@@ -596,7 +633,9 @@ local function setDown(pilot: Pilot, pad: Pad): any
 	local first = false
 	local isStation = pad.siteId == Flight.space.siteId
 	local profile = ProfileOps.get(pilot.player)
+	mend(pilot)
 	if profile and not isStation then
+		pilot.base = pad.siteId
 		setSite(pilot, pad.siteId)
 		local landed: { [string]: boolean }? = (profile :: any).landed
 		if landed == nil then
@@ -625,10 +664,6 @@ local function ready(player: Player): (Pilot?, string)
 		return nil, "rate"
 	end
 	return pilot, ""
-end
-
-local function mayUse(profile: Types.Profile, siteId: string): boolean
-	return TravelService.isUnlocked(profile, siteId)
 end
 
 local function board(player: Player, padId: unknown): any
@@ -693,6 +728,9 @@ local function board(player: Player, padId: unknown): any
 		focusSite = nil,
 		catchFrom = nil,
 		strikes = {},
+		base = if inSpace then profile.site else pad.siteId,
+		strain = 0,
+		gaveIn = nil,
 	}
 	pilots[player] = pilot
 	sitDown(pilot, character, root)
@@ -751,6 +789,7 @@ local function siteEntry(siteId: string, look: Vector3?): CFrame
 	return if flat.Magnitude > 0.05 then CFrame.lookAlong(position, flat.Unit) else CFrame.new(position)
 end
 
+-- Through a gate. Every ship may: what it is not made for it has to survive, see watchHull.
 local function enter(player: Player, siteId: unknown): any
 	local pilot, problem = ready(player)
 	if pilot == nil then
@@ -765,10 +804,8 @@ local function enter(player: Player, siteId: unknown): any
 		return fail("flying")
 	end
 	local gate = findGate(siteId)
-	if gate == nil or WorldMap.siteFolder(siteId) == nil then
+	if gate == nil or WorldMap.siteFolder(siteId) == nil or not SiteAccess.isOpen(siteId) then
 		return fail("closed")
-	elseif not mayUse(profile, siteId) or pilot.tier < gate.minRocket then
-		return fail("locked")
 	elseif not FlightSim.nearGate(pilot.last.Position, gate.position, gate.radius) then
 		return fail("far")
 	end
@@ -798,7 +835,7 @@ local function land(player: Player, padId: unknown): any
 	local pilot = pilots[player]
 	if pilot == nil or type(padId) ~= "string" then
 		return fail("invalid")
-	elseif pilot.mode ~= "site" and pilot.mode ~= "space" then
+	elseif (pilot.mode ~= "site" and pilot.mode ~= "space") or pilot.gaveIn then
 		return fail("busy")
 	end
 	local pad = findPad(pilot.siteId or Flight.space.siteId, padId)
@@ -828,8 +865,10 @@ local function autopilot(player: Player, siteId: unknown): any
 		return fail("invalid")
 	elseif pilot.mode == "landed" then
 		return fail("flying")
-	elseif not mayUse(profile, siteId) then
-		return fail("locked")
+	elseif not SiteAccess.isOpen(siteId) then
+		return fail("closed")
+	elseif not TravelService.isShipReady(profile, siteId) then
+		return fail("ship")
 	elseif not ((profile :: any).landed or {})[siteId] then
 		return fail("unvisited")
 	elseif WorldMap.siteFolder(siteId) == nil then
@@ -840,7 +879,7 @@ local function autopilot(player: Player, siteId: unknown): any
 	return transfer(pilot, siteId, siteEntry(siteId, nil))
 end
 
--- Always works: straight onto a pad of the saved site, or on foot to its spawn when there is no pad.
+-- Always works: straight onto a pad of the site where the ship belongs, or on foot to its spawn when there is no pad.
 local function home(player: Player): any
 	local pilot = pilots[player]
 	if pilot == nil then
@@ -850,8 +889,8 @@ local function home(player: Player): any
 	elseif pilot.mode == "landed" then
 		return fail("here")
 	end
-	local profile = ProfileOps.get(player)
-	local siteId = if profile then profile.site else Sites.startSite
+	local siteId = pilot.base
+	setSite(pilot, siteId)
 	local calledAt = os.clock()
 	setMode(pilot, "busy", pilot.siteId)
 	TravelService.departing:Fire(player, siteId)
@@ -890,6 +929,29 @@ local function correct(pilot: Pilot)
 	end
 end
 
+-- The hull of a ship that is not made for this place. Once it gives in, the client closes the clouds and calls
+-- Flight.Home; when nothing comes, the player is put on foot at home. Nothing is lost but the way.
+local function watchHull(pilot: Pilot, deltaTime: number)
+	local siteId = pilot.siteId
+	if siteId == nil then
+		return
+	end
+	local now = os.clock()
+	if pilot.gaveIn then
+		if now - pilot.gaveIn > Flight.strain.backstop then
+			rescue(pilot.player)
+		end
+		return
+	end
+	local missing = ShipFit.missing(pilot.tier, siteId)
+	pilot.strain = ShipFit.strain(pilot.strain, missing, pilot.last.Position.Y - Sites.byId[siteId].origin.Y, deltaTime)
+	showStrain(pilot, missing)
+	if pilot.strain >= 1 then
+		pilot.gaveIn = now
+		tell(pilot.player, "strained", nil)
+	end
+end
+
 local function watch(pilot: Pilot, deltaTime: number)
 	local player, hull = pilot.player, pilot.hull
 	if not hull:IsDescendantOf(Workspace) then
@@ -901,6 +963,12 @@ local function watch(pilot: Pilot, deltaTime: number)
 	local profile = ProfileOps.get(player)
 	if profile then -- the rocket can be bought at the station, from inside of the old one
 		pilot.tier = math.max(pilot.tier, math.clamp(profile.gear.rocket, 0, #Flight.rockets - 1))
+	end
+	if pilot.mode == "site" then
+		watchHull(pilot, deltaTime)
+		if pilots[player] ~= pilot then
+			return
+		end
 	end
 	local now = os.clock()
 	local at = hull.CFrame
@@ -935,7 +1003,7 @@ local function watch(pilot: Pilot, deltaTime: number)
 		for _, instance in CollectionService:GetTagged(Flight.tags.gate) do
 			local place = placeOf(instance)
 			local siteId = instance:GetAttribute("SiteId")
-			if place and type(siteId) == "string" and Sites.byId[siteId] and pilot.tier >= Sites.byId[siteId].rocketTier then
+			if place and type(siteId) == "string" and SiteAccess.isOpen(siteId) then
 				local distance = (place.Position - position).Magnitude
 				if distance < nearest and (distance <= Flight.space.preloadIn or siteId == focus) then
 					wanted, nearest = siteId, distance
@@ -1132,7 +1200,11 @@ function FlightService.init()
 			ProfileOps.changed(player, "landed")
 		end
 	end)
-	ProfileOps.releasing:Connect(function(player: Player, _profile: Types.Profile)
+	ProfileOps.releasing:Connect(function(player: Player, profile: Types.Profile)
+		local pilot = pilots[player]
+		if pilot then
+			profile.site = pilot.base -- this table is what gets saved
+		end
 		endFlight(player, nil)
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)

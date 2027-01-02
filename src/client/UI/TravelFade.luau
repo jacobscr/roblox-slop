@@ -1,5 +1,5 @@
 --!strict
--- Flight sequence: the painted landscape of the target planet, the own rocket rising in front of it, then a short
+-- Flight sequence: the picture of the place the flight goes to, the own rocket rising in front of it, then a short
 -- fade. Waits with task.wait instead of tween events, so a cancelled tween can never leave the curtain closed,
 -- and travelEnded always opens it.
 
@@ -13,7 +13,7 @@ local State = require(script.Parent.Parent.State)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local TravelController = require(script.Parent.Parent.Controllers.TravelController)
 local Kit = require(script.Parent.Kit)
-local PlanetArt = require(script.Parent.PlanetArt)
+local PlaceArt = require(script.Parent.PlaceArt)
 
 local CLOSE_SECONDS = 0.35
 local COUNT_SECONDS = 1.05 -- the rocket shakes on the ground
@@ -35,12 +35,12 @@ function TravelFade.start()
 	curtain.Active = true
 	curtain.InputSink = Enum.InputSink.All
 
-	-- Built for the first flight: nobody needs these shapes before.
+	-- Built for the first flight.
 	local arts: { [string]: CanvasGroup } = {}
 	local scene = Kit.box(curtain, { name = "Scene" })
 	local function showArt(site: any)
 		if arts[site.id] == nil then
-			arts[site.id] = PlanetArt.new(scene, site.planet, UDim.new(0, 0), site.id)
+			arts[site.id] = PlaceArt.new(scene, site.id)
 		end
 		for id, art in arts do
 			art.Visible = id == site.id

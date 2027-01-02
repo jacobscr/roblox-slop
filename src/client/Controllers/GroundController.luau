@@ -292,6 +292,12 @@ function GroundController.getAnchor(habitat: string): CFrame?
 	return heldAnchor or anchorOf(now)
 end
 
+-- The ground that a throw would reach right now.
+function GroundController.getAimId(): string?
+	local now = current()
+	return if now then now.ground.id else nil
+end
+
 function GroundController.getSeek(): Seek?
 	return seek
 end

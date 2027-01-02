@@ -17,11 +17,13 @@ local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
 local GroundController = require(script.Parent.GroundController)
 local HiddenSpotController = require(script.Parent.HiddenSpotController)
+local InputController = require(script.Parent.InputController)
 local SpotController = require(script.Parent.SpotController)
 
 export type Target = { kind: "spot" | "kiosk", id: string, position: Vector3 }
 
 local STEP_WALK = 1
+local STEP_LURE = 2
 local STEP_HOLD = 3
 local STEP_SELL = 4
 local STEP_BUY = 5
@@ -207,6 +209,8 @@ function GuideController.getTextKey(): string
 		return "guide.more"
 	elseif step == STEP_HOLD and State.getSetting("tapToggle") then
 		return "guide.3.tap"
+	elseif step == STEP_LURE and InputController.kind() ~= "touch" then
+		return if State.getSetting("tapToggle") then "guide.2.tap" else "guide.2.hold"
 	end
 	return "guide." .. step
 end
