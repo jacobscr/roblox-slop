@@ -7,6 +7,8 @@ signed in to Studio. PERMANENT: only run it for images Jacob has approved by him
   python tools/upload_paints.py file SP_WaterStreaks PICTURE.png     one finished picture, up to 256 x 256
   python tools/upload_paints.py grey SP_WoodGrain PICTURE.png        the same, only grey, up to 512 x 512
   python tools/upload_paints.py icons FOLDER                  menu icons painted by tools/paint/icons.py
+  python tools/upload_paints.py places docs/bilder/orte       pictures of the places (<site>.jpg, 1024 x 576) for star map and flight curtain;
+                                                              a place with an id is skipped, name it to replace it: places FOLDER pompom_dunes
   python tools/upload_paints.py sky FOLDER pompom_meadow      18 finished faces <mood>_<Face>.png (tools/paint/sky_meadow.py),
                                                               REPLACES the ids of this site; done ones are noted in FOLDER/uploaded.json
 
@@ -96,8 +98,8 @@ do local v = Instance.new("StringValue") v.Name = "%d" v.Value = "%s" v.Parent =
 UPLOAD_SKY = """
 local AssetService, EncodingService = game:GetService("AssetService"), game:GetService("EncodingService")
 local good, answer = pcall(function()
-	local run, size = game.ServerStorage.PaintRun, %d
-	local pixels, at, sum = buffer.create(size * size * 4), 0, 0
+	local run, extent = game.ServerStorage.PaintRun, Vector2.new(%d, %d)
+	local pixels, at, sum = buffer.create(extent.X * extent.Y * 4), 0, 0
 	for index = 1, %d do
 		local rgb = EncodingService:Base64Decode(buffer.fromstring(run[tostring(index)].Value))
 		for i = 0, buffer.len(rgb) - 1, 3 do
@@ -109,7 +111,6 @@ local good, answer = pcall(function()
 		if index %% 4 == 0 then task.wait() end
 	end
 	assert(at == buffer.len(pixels) and sum == %d, "the picture did not arrive whole")
-	local extent = Vector2.new(size, size)
 	local image = AssetService:CreateEditableImage({ Size = extent })
 	image:WritePixelsBuffer(Vector2.zero, extent, pixels)
 	local content = AssetService:CreatePlatformContentAsync(image, Enum.AssetType.Image, { Name = "StarPals %s", Description = "Self-painted for Star Pals" })
@@ -121,15 +122,15 @@ return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpServic
 """
 
 
-def sky_calls(rgb: bytes, size: int, title: str) -> list:
-    """The Luau calls for one face: clear, strips into ServerStorage.PaintRun, then put together and upload."""
-    step = size * 3 * SKY_ROWS
+def picture_calls(rgb: bytes, width: int, height: int, title: str) -> list:
+    """The Luau calls for one picture up to 1024 x 1024: clear, strips into ServerStorage.PaintRun, then put together and upload."""
+    step = width * 3 * SKY_ROWS
     parts = [SKY_PART % (k + 1, base64.b64encode(rgb[at:at + step]).decode()) for k, at in enumerate(range(0, len(rgb), step))]
     checksum = 0
     for red, green, blue in zip(rgb[::3], rgb[1::3], rgb[2::3]):
         checksum = (checksum * 31 + red + green * 256 + blue * 65536) % 2**32
     strips = ["".join(parts[k:k + SKY_PARTS]) + 'return "strips"' for k in range(0, len(parts), SKY_PARTS)]
-    return [SKY_START, *strips, UPLOAD_SKY % (size, len(parts), checksum, title)]
+    return [SKY_START, *strips, UPLOAD_SKY % (width, height, len(parts), checksum, title)]
 
 
 def upload_sky(folder: Path, site: str) -> None:
@@ -156,7 +157,7 @@ def upload_sky(folder: Path, site: str) -> None:
                 print("unclear:", sky, face, f"- an earlier call gave no answer. Look for it in the creator dashboard, then put its id into {log} or delete the line.")
                 break
             if key not in done:
-                *strips, last = sky_calls(rgb, 1024, f"{sky} {face}")
+                *strips, last = picture_calls(rgb, 1024, 1024, f"{sky} {face}")
                 for code in strips:
                     studio.run(code)
                 done[key] = "?"
@@ -178,13 +179,53 @@ def upload_sky(folder: Path, site: str) -> None:
         studio.close()
 
 
-def known_icons() -> dict:
+def known_in(table: str) -> dict:
+    """name -> id in one flat table of PaintIds."""
     text = IDS.read_text(encoding="utf-8").replace("\r\n", "\n")
-    return dict(re.findall(r'^\t(\w+) = "([^"]+)",$', text.partition("PaintIds.icons")[2], re.M))
+    body = text.partition(f"PaintIds.{table} = ")[2].partition("} ::")[0]
+    return dict(re.findall(r'^\t(\w+) = "([^"]+)",$', body, re.M))
+
+
+def save_in(table: str, ids: dict) -> None:
+    rows = "".join(f'\t{key} = "{uri}",\n' for key, uri in sorted(ids.items()))
+    text = IDS.read_text(encoding="utf-8").replace("\r\n", "\n")
+    text, count = re.subn(rf"PaintIds\.{table} = \{{.*?\}} ::", lambda _: f"PaintIds.{table} = {{\n{rows}}} ::", text, flags=re.S)
+    assert count == 1, table
+    IDS.write_text(text, encoding="utf-8", newline="\n")
+
+
+def upload_places(folder: Path, again: list) -> None:
+    """Never tries twice: after a call without an answer look into the creator dashboard first."""
+    ids = known_in("places")
+    pictures = {}
+    for file in sorted(folder.glob("*.jpg")):
+        picture = Image.open(file).convert("RGB")
+        assert picture.size == (1024, 576), (file.name, picture.size)
+        pictures[file.stem] = picture.tobytes()
+    assert pictures and not set(again) - set(pictures), (list(pictures), again)
+    wanted = [name for name in pictures if (name in again if again else name not in ids)]
+    print("to upload:", wanted or "nothing")
+    if not wanted:
+        return
+    studio = Studio()
+    try:
+        for name in wanted:
+            *strips, last = picture_calls(pictures[name], 1024, 576, f"place {name}")
+            for code in strips:
+                studio.run(code)
+            answer = studio.run(last)
+            print(name, answer[:300], flush=True)
+            if not answer.startswith("OK "):
+                break
+            ids[name] = answer[3:].strip()
+            save_in("places", ids)
+    finally:
+        studio.run('local run = game.ServerStorage:FindFirstChild("PaintRun") if run then run:Destroy() end')
+        studio.close()
 
 
 def upload_icons(folder: Path) -> None:
-    ids = known_icons()
+    ids = known_in("icons")
     studio = Studio()
     try:
         for file in ICONS:
@@ -198,10 +239,7 @@ def upload_icons(folder: Path) -> None:
             if not answer.startswith("OK "):
                 break  # never retry by itself: a second try could leave a second copy
             ids[name] = answer[3:].strip()
-            rows = "".join(f'\t{key} = "{uri}",\n' for key, uri in sorted(ids.items()))
-            text = IDS.read_text(encoding="utf-8").replace("\r\n", "\n")
-            text = re.sub(r"PaintIds\.icons = \{.*?\} ::", lambda _: "PaintIds.icons = {\n" + rows + "} ::", text, flags=re.S)
-            IDS.write_text(text, encoding="utf-8", newline="\n")
+            save_in("icons", ids)
     finally:
         studio.close()
 
@@ -231,6 +269,9 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:2] == ["icons"]:
         upload_icons(Path(sys.argv[2]))
+        return
+    if sys.argv[1:2] == ["places"]:
+        upload_places(Path(sys.argv[2]), sys.argv[3:])
         return
     if sys.argv[1:2] == ["sky"]:
         upload_sky(Path(sys.argv[2]), sys.argv[3])

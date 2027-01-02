@@ -17,6 +17,7 @@ local ERROR_CODES = {
 	"noGround",
 	"busy",
 	"locked",
+	"ship",
 	"poor",
 	"maxed",
 	"none",
@@ -170,6 +171,7 @@ return function(t: any)
 			t.ok(Economy.indexRewards.spots[spotId] ~= nil, spotId .. " reward")
 		end
 	end
+	t.ok(Sites.byId[Sites.startSite].open ~= false, "the start place is open")
 	t.ok(Sites.byId[Sites.startSite] ~= nil and Sites.spots.byId[Sites.startSpot] ~= nil, "start place exists")
 
 	-- Gear: prices rise, stats improve, table index = tier + 1.
@@ -188,8 +190,11 @@ return function(t: any)
 	for level = 1, 5 do
 		local stats = Stats.of({ beamer = level, scanner = level, pack = level, rocket = math.min(level, 3) }, nil)
 		t.ok(stats.power > previous.power and stats.grace > previous.grace, "beamer " .. level)
-		t.ok(stats.drainMult > previous.drainMult, "beamer " .. level .. " startles more, or holding on would win")
-		t.ok(stats.luck > previous.luck and stats.lureSpeed > previous.lureSpeed, "scanner " .. level)
+		t.ok(stats.lamp == level and stats.beat < previous.beat, "aliens come sooner " .. level)
+		local perk = (Stats.tier("beamer", level) :: any).perk
+		t.ok(perk ~= nil and stats.perks[perk] and not previous.perks[perk], "every lamp can do something new " .. level)
+		t.ok(Strings.get("perk." .. perk) ~= "perk." .. perk, "and the kiosk says what " .. level)
+		t.ok(stats.luck > previous.luck, "scanner " .. level)
 		t.ok(stats.capacity > previous.capacity, "pack " .. level)
 		previous = stats
 	end

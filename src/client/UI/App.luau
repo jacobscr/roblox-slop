@@ -20,6 +20,7 @@ local CatchButton = require(script.Parent.CatchButton)
 local CatchHud = require(script.Parent.CatchHud)
 local CatchView = require(script.Parent.CatchView)
 local Celebrate = require(script.Parent.Celebrate)
+local DangerHud = require(script.Parent.DangerHud)
 local Dialogue = require(script.Parent.Dialogue)
 local FlightHud = require(script.Parent.FlightHud)
 local GroundPanel = require(script.Parent.GroundPanel)
@@ -63,6 +64,7 @@ local PARTS: { { name: string, start: () -> () } } = {
 	{ name = "PipGuide", start = PipGuide.start },
 	{ name = "Marker", start = Marker.start },
 	{ name = "WorldHud", start = WorldHud.start },
+	{ name = "DangerHud", start = DangerHud.start },
 	{ name = "GroundPanel", start = GroundPanel.start },
 	{ name = "Dialogue", start = Dialogue.start },
 	{ name = "Kiosk", start = Kiosk.start },
@@ -150,7 +152,7 @@ local PREVIEWS: { [string]: () -> () } = {
 	line = function()
 		reveal("uncommon", false, false)
 	end,
-	-- The widest line: longest rarity word, Shiny and a weather variant.
+	-- The widest line: home, Shiny and a weather variant.
 	lineSpecial = function()
 		reveal("uncommon", false, true)
 	end,

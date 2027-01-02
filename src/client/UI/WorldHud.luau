@@ -24,6 +24,7 @@ local CatchView = require(script.Parent.CatchView)
 local Celebrate = require(script.Parent.Celebrate)
 local Kit = require(script.Parent.Kit)
 local Menus = require(script.Parent.Menus)
+local Thumb = require(script.Parent.Thumb)
 
 local C = Kit.C
 local TUTORIAL_DONE = 6
@@ -52,7 +53,7 @@ local function startBanner()
 	Kit.glass(root, 0.1)
 	local border = C.outline(root, 2, Kit.Color.line)
 	local motion = Kit.motionScale(root)
-	local mark = Kit.rarityMark(root, 42)
+	local mark = Thumb.new(root, 42)
 	mark.root.AnchorPoint = Vector2.new(0, 0.5)
 	mark.root.Position = UDim2.new(0, 9, 0.5, 0)
 	local star = Kit.glyph(root, "Star", Kit.iconGlyph("star"), 42)
@@ -139,12 +140,12 @@ local function startBanner()
 		elseif sighting and not sighting.used then
 			key = "sighting:" .. sighting.alien
 			local rarity = Rarities.byId[sighting.rarity]
-			mark.set(rarity.id)
+			mark.show(Aliens.byId[sighting.alien], sighting.revealed or State.isKnown(sighting.alien))
 			border.Color = rarity.color
 			title.TextColor3 = Kit.readable(rarity.color)
 			title.Text = if sighting.revealed or State.isKnown(sighting.alien)
 				then Strings.get("sighting.named", { name = Aliens.byId[sighting.alien].name })
-				else Strings.get(if Kit.isSmall() then "sighting.short" else "sighting.title", { rarity = rarity.name })
+				else Strings.get(if Kit.isSmall() then "sighting.short" else "sighting.title")
 			place.Text = Strings.get("sighting.place", {
 				district = sighting.district,
 				distance = math.floor(SightingController.getDistance() or 0),

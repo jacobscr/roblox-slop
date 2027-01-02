@@ -134,6 +134,14 @@ return Freeze.deep({
 		retry = 4, -- client: a gate that said no asks again after this
 	},
 
+	-- A ship without the part a place asks for (Logic/ShipFit). Counts below the cloud deck only.
+	strain = {
+		hold = { 20, 6 }, -- seconds until the hull gives in: one part short, two or more short
+		recover = 6, -- seconds above the clouds from nearly broken to fine
+		backstop = 4, -- server: the client has this long to bring the ship home behind its clouds
+		attribute = "ShipStrain", -- of the player; there only while the ship is somewhere it is not made for
+	},
+
 	catching = {
 		maxSpeed = 14, -- slower than this the ship counts as holding still
 		maxSpeedServer = 40, -- the server sees the speed late

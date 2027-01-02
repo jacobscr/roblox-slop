@@ -36,7 +36,7 @@ export type AnnounceInfo = {
 }
 
 local RETRY_SECONDS = 4 -- Data.Request allows 3 calls per 10 s
-local DEFAULT_GEAR: Types.GearLevels = { beamer = 0, scanner = 0, pack = 0, rocket = 0 }
+local DEFAULT_GEAR: Types.GearLevels = { beamer = 0, scanner = 0, pack = 0, suit = 0, rocket = 0 }
 
 -- Keys whose change moves the derived numbers.
 local MOVES_STATS: { [string]: boolean } = { gear = true, activeTreat = true }

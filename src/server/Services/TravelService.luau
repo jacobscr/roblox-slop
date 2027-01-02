@@ -11,6 +11,8 @@ local Signal = require(Shared.Signal)
 local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
 local SpaceZones = require(Shared.Config.SpaceZones)
+local ShipFit = require(Shared.Logic.ShipFit)
+local SiteAccess = require(Shared.Logic.SiteAccess)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
 local WorldMap = require(script.Parent.WorldMap)
@@ -43,9 +45,9 @@ function TravelService.isFlying(player: Player): boolean
 	return flights[player] ~= nil or (mode ~= nil and mode ~= "space")
 end
 
-function TravelService.isUnlocked(profile: Types.Profile, siteId: string): boolean
-	local site = Sites.byId[siteId]
-	return site ~= nil and profile.gear.rocket >= site.rocketTier
+-- May the star map or the autopilot bring this player there? By hand everybody may try, see FlightService.
+function TravelService.isShipReady(profile: Types.Profile, siteId: string): boolean
+	return SiteAccess.isOpen(siteId) and ShipFit.check(profile.gear, siteId).mayFly
 end
 
 local function streamAround(player: Player, position: Vector3)
@@ -134,8 +136,10 @@ local function go(player: Player, siteId: unknown): any
 	if flights[player] or (rocketMode and rocketMode(player)) then
 		return { ok = false, error = "flying" }
 	end
-	if not TravelService.isUnlocked(profile, siteId) then
-		return { ok = false, error = "locked" }
+	if not SiteAccess.isOpen(siteId) then
+		return { ok = false, error = "closed" }
+	elseif not TravelService.isShipReady(profile, siteId) then
+		return { ok = false, error = "ship" }
 	end
 	-- From the station the star map leads home, also to the site that is still saved.
 	if profile.site == siteId and WorldMap.placeOf(player, profile) == siteId then
@@ -194,7 +198,9 @@ end
 
 function TravelService.init()
 	ProfileOps.ready:Connect(function(player: Player, profile: Types.Profile)
-		if not TravelService.isUnlocked(profile, profile.site) then
+		-- Whoever has landed somewhere may wake up there, also with a ship that is not made for the place.
+		local landed = profile.landed and profile.landed[profile.site]
+		if not (TravelService.isShipReady(profile, profile.site) or (landed and SiteAccess.isOpen(profile.site))) then
 			profile.site = Sites.startSite
 			ProfileOps.changed(player, "site")
 		end

@@ -5,10 +5,10 @@ local Types = require(script.Parent.Parent.Types)
 local Freeze = require(script.Parent.Parent.Freeze)
 
 local sizeList: { Types.SizeDef } = {
-	{ id = "tiny", order = 1, name = "Tiny", chance = 0.10, valueMult = 0.6, scale = 0.7 },
-	{ id = "normal", order = 2, name = "Normal", chance = 0.70, valueMult = 1, scale = 1 },
-	{ id = "big", order = 3, name = "Big", chance = 0.16, valueMult = 1.6, scale = 1.35 },
-	{ id = "giant", order = 4, name = "Giant", chance = 0.04, valueMult = 3, scale = 1.8 },
+	{ id = "tiny", order = 1, name = "Tiny", chance = 0.10, valueMult = 0.6, scale = 0.7, weight = 0.9 },
+	{ id = "normal", order = 2, name = "Normal", chance = 0.70, valueMult = 1, scale = 1, weight = 1 },
+	{ id = "big", order = 3, name = "Big", chance = 0.16, valueMult = 1.6, scale = 1.35, weight = 1.1 },
+	{ id = "giant", order = 4, name = "Giant", chance = 0.04, valueMult = 3, scale = 1.8, weight = 1.25 },
 }
 
 local sizeById: { [string]: Types.SizeDef } = {}
@@ -101,23 +101,48 @@ return Freeze.deep({
 	catch = {
 		startProgress = 25,
 		target = 100,
-		warning = 0.5, -- seconds before a shy phase
+		drawTime = 0.3, -- mouse and R2: hold this long before letting go throws, so that a stray click does nothing
+		drawMax = 8, -- after this the arm goes down again
 		throwTime = 0.6,
-		lureMin = 2,
-		lureMax = 6,
-		lureFloor = 1,
-		lureFirst = 1,
+		lureFirst = 1, -- seconds; the first catch of all needs one rustle only
 		greetTime = 5, -- time to press hold before the alien leaves (treat comes back)
 		resultTime = 1.2,
 		perfectTolerance = 0.1, -- held seconds while shy that still count as perfect
-		perfectBonus = 0.15, -- paid instantly in Stardust
+		perfectBonus = 0.25, -- paid instantly in Stardust
 		maxInputs = 200,
 		timeTolerance = 0.25, -- how much earlier than expected a finish may reach the server
+		fadeAfter = 0.5, -- seconds without beam before a curious alien loses interest
+		clean = 3, -- trust points for letting go during the warning
+		cleanHeld = 0.25, -- seconds the beam must have been on before, so that tapping does not count
+		warmStart = 8, -- perk "warm": trust points on top of startProgress
+		armBonus = 0.1, -- perk "arms": faster per lit arm
+		maxArms = 3,
 		fleeStreakForHelp = 2,
-		fleeStreakGrace = 0.1,
+		fleeStreakGrace = 0.08,
 		spotSlack = 6, -- studs outside the ring that still count as "at the spot"
 		spotHeight = 20, -- allowed height difference to the middle of the zone
 		expireMargin = 15, -- extra seconds before the server drops a catch nobody finished
+	},
+
+	-- Coming out of the cover: one step with every rustle, one more for a tap at that moment.
+	lure = {
+		jitter = 0.2, -- a beat is up to this share shorter or longer
+		window = 0.7, -- seconds to tap after a rustle
+		windowShare = 0.75, -- ... but never longer than this share of the beat
+		minBeat = 0.7, -- seconds
+		deaf = 0.25, -- seconds at the start in which a tap means nothing: it still belongs to the throw
+		spareBeats = 6, -- rustles that wrong taps may waste; after that it comes anyway
+		maxTaps = 60,
+	},
+
+	-- For every lamp level below Rarities.catch.need.
+	lampGap = { fill = 0.88, warning = 0.9, steps = 1 },
+
+	-- An alien from this rarity on that ran off hides in the same ground, and the next throw there brings it again.
+	secondChance = {
+		fromOrder = 3, -- rare
+		seconds = 600,
+		tries = { rare = 1, epic = 1, legendary = 2, mythic = 2 },
 	},
 
 	quickCatch = {
@@ -130,7 +155,7 @@ return Freeze.deep({
 	autoCatch = {
 		totalCatches = 25,
 		rarities = { "common", "uncommon", "rare" },
-		speed = 0.7, -- share of the manual pace
+		speed = 0.85, -- share of the manual pace; it never taps while luring, which costs time as well
 		callWait = 15, -- seconds to wait for the player on epic+ or a new species
 	},
 

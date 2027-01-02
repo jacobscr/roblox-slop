@@ -3,9 +3,10 @@
 Stand 02.01.2027. Anlass, Jacob wörtlich (02:32): „für die nächsten planeten setze alles um was du hier von umgebungs und terrain bulding gelernt hast. es sieht richtig gut aus. also die umgebung hat es in sich“.
 **Noch nichts gebaut.** Mengen sind Startwerte. Bei Widerspruch gilt: diese Datei, dann `docs/STIL.md`, dann `docs/stil/welten.md` Abschnitt 3, dann [Fassung 3](pompom_dunes_fassung3.md).
 
-## 0. Größe: etwa halb so viel Fläche wie Bubble Meadow
+## 0. Größe und Dichte: etwa halb so viel Fläche wie Bubble Meadow
 
-Jacob, 02.01.2027, 02:46: „die nächsten planeten müssen gar nicht so groß sein wie der. Also wie du willst“. Entscheidung des Kopfes: **420 × 420 Studs** statt 592 × 600, **vier Viertel** statt sechs, dafür jedes dichter erzählt.
+Jacob, 02.01.2027, 02:46: „die nächsten planeten müssen gar nicht so groß sein wie der. Also wie du willst“. Entscheidung des Kopfes: **420 × 420 Studs** statt 592 × 600, **vier Viertel** statt sechs.
+**Dichte wie Bubble Meadow, nicht dichter** (Jacob, 02.01.2027, 02:48: „Es muss aber nicht unbedingt dichter sein, die Orte. Ich finde die Dichtheit auch ganz gut“). Kleiner heißt weniger Dinge, nicht dieselbe Menge auf weniger Platz.
 Ein Rundgang dauert etwa 50 Sekunden. Die Riesen behalten ihre Größe und stehen näher, dadurch wirkt der Ort höher. Die Formen aus `world/Dunes3Plan.luau` dienen als Vorlage, **Lage und Höhen werden neu gerechnet** (Abschnitt 4), in eine neue Datei `world/Dunes4Plan.luau`.
 Crystal Hollow und Frost Lake werden ebenso klein geplant.
 
@@ -18,7 +19,7 @@ Crystal Hollow und Frost Lake werden ebenso klein geplant.
 | Formen und Ideen aus `world/Dunes3Plan.luau`, Höhenunterschied mindestens 130 | Zucker, Kandis, Kakteen mit Gesicht, Teekanne, Spieldose, alle alten Namen (neue: `welten.md`) |
 | Wege und Steigungen, aber Breite wie auf der Bubble Meadow | alle Szenen und „wilden Aliens“: Fangbare Tiere laufen nicht frei herum |
 | Wasserlauf von der Quelle bis zum Wolkenmeer | vier Landefelder. Es gibt **eins**, `pad_village` |
-| drei Höhlen (Hidden Geode, Hum Hall, Engine Room), zwei Bögen, eine Naturbrücke | Federkakteen, Katapulte, Sandwirbel, Rollkugeln |
+| drei Höhlen (Hidden Geode, Hum Hall, Engine Room), zwei Bögen, eine Naturbrücke. Eingänge nach `STIL.md`, „Höhleneingänge“ | Federkakteen, Katapulte, Sandwirbel, Rollkugeln |
 | fünf besondere Fangplätze als Landmarken | Herzform des Sees, Farben aus `Dunes3Plan.COLORS` |
 | Mirage Isle bei goldenem Licht | Leuchten alle 34 Studs: Lampen nur an Türen, Treppen, Brücken und Halten |
 
@@ -116,6 +117,10 @@ Regeln, Schaden und Ausrüstung macht der Thread zu den Gefahren. Hier steht nur
 
 - **The Ember Cleft:** ein Basaltgang ist aufgerissen, unten steht Glut. Etwa 50 Studs lang, 16 bis 24 breit, Lava 12 Studs unter dem Rand. Hinten liegt ein Absatz. **Nur dort lebt Razkorn**, nachts. 
   Lage und Höhe im Relief prüfen, ohne den Rundweg zu stören.
+- **Technik:** Tags und Werte stehen in `docs/integration/gefahren.md`, Abschnitt 2. Ember Cleft: `HazardLava`, oben bündig mit der Glut, mindestens 3 dick. Mirror Flats: `HazardClimate`, `Kind = heat`, `Seconds = 12`, mit `HazardShelter` unter Rumpf und Steg.
+  Gipfel der Great Dune: `heat`, `Seconds = 8`, nachts frei, die letzte Bretterhütte ist der Unterstand. `CrackedLava` nur in der Spalte, nie als Schmuck.
+- **Ein bis zwei gut sichtbare Dächer je Viertel,** kein Punkt weiter als 300 Studs Weg von einem (bei uns meist unter 80). Wind aus Westen. Reichweite vor dem Setzen mit `HazardRules.reach` nachrechnen.
+- Die Salzebene muss trotz Hitze schon mit Tageskleidung von Schatten zu Schatten begehbar sein.
 - **Man sieht jede Gefahr vorher:** dunkler, warmer Fels und Hitzeflimmern vor der Spalte, eine Sandwand am Horizont vor dem Sturm. Keine Gefahr direkt an einem Hauptweg, am Landefeld oder an einem Startpunkt.
 - **Seltenes liegt hinter Gefahr,** Gewöhnliches nie. Wer alles sammeln will, muss hinaus, wer spielen will, nicht.
 

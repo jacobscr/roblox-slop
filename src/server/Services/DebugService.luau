@@ -7,11 +7,15 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.StarPals.Shared
+local Hazards = require(Shared.Config.Hazards)
 local Defaults = require(Shared.Logic.Defaults)
 local CatchService = require(script.Parent.CatchService)
+local ConditionService = require(script.Parent.ConditionService)
 local GroundService = require(script.Parent.GroundService)
+local HazardService = require(script.Parent.HazardService)
 local MeteorService = require(script.Parent.MeteorService)
 local ProfileOps = require(script.Parent.ProfileOps)
 local ShardService = require(script.Parent.ShardService)
@@ -69,6 +73,20 @@ local actions: { [string]: (Player, any, ...any) -> any } = {
 	-- meteor: a shower at the player's site, first impact after the normal warning
 	meteor = function(_player: Player, profile: any): any
 		return MeteorService.force(profile.site)
+	end,
+	-- storm, seconds?: turns the clock so that the storm of the player's site begins in that many seconds (default 5)
+	storm = function(_player: Player, profile: any, seconds: any): any
+		local storm = Hazards.stormAt(profile.site, ConditionService.now())
+		if storm == nil then
+			return false
+		end
+		local offset = Workspace:GetAttribute("SP_DebugTimeOffset")
+		Workspace:SetAttribute("SP_DebugTimeOffset", (if type(offset) == "number" then offset else 0) + storm.nextIn - (seconds or 5))
+		return true
+	end,
+	-- hazard: the meters of the player
+	hazard = function(player: Player, _profile: any): any
+		return HazardService.getMeters(player)
 	end,
 	-- cluster, count?: star shards in front of the player
 	cluster = function(player: Player, profile: any, count: any): any

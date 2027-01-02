@@ -9,6 +9,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 assert(RunService:IsStudio(), "test helper outside Studio")
 
+workspace:SetAttribute("SP_AllSitesOpen", true) -- places that are not built yet can be tested too (Logic/SiteAccess)
+
 local bridge = Instance.new("RemoteFunction")
 bridge.Name = "DevBridge"
 
@@ -52,6 +54,10 @@ local extra: { [string]: (Player, ...any) -> any } = {
 		end
 		return true
 	end,
+	allSitesOpen = function(_, open)
+		workspace:SetAttribute("SP_AllSitesOpen", open)
+		return true
+	end,
 	offset = function(_, seconds)
 		workspace:SetAttribute("SP_DebugTimeOffset", seconds)
 		return true
@@ -67,6 +73,29 @@ local extra: { [string]: (Player, ...any) -> any } = {
 	end,
 	kill = function(player)
 		player.Character:FindFirstChildOfClass("Humanoid").Health = 0
+		return true
+	end,
+	-- A part for HazardService under, over or around the player; gone again with clearHazards.
+	hazardPart = function(player, tag, offset, size, kind)
+		local part = Instance.new("Part")
+		part.Name = "TestHazard"
+		part.Anchored, part.CanCollide = true, tag == nil
+		part.Transparency = 0.5
+		part.Size = size
+		part.CFrame = CFrame.new(player.Character:GetPivot().Position + offset)
+		part:SetAttribute("Kind", kind)
+		if tag then
+			part:AddTag(tag)
+		end
+		part.Parent = workspace
+		return true
+	end,
+	clearHazards = function()
+		for _, child in workspace:GetChildren() do
+			if child.Name == "TestHazard" then
+				child:Destroy()
+			end
+		end
 		return true
 	end,
 	kickSoon = function(player)

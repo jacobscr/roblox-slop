@@ -22,8 +22,9 @@ Reihenfolge: **Plan in Zahlen → Relief ohne Studio prüfen → Gelände → Wa
 | Fluss | `Highland.river` | waagrechte Strecken mit Schwellen statt schräger Wasserfläche, dunkler Uferrand (`highland.py shores`) |
 | Wasserfall | `tools/falls.py` | Stränge folgen dem gemessenen Fels von Sims zu Sims |
 | Wandkanten | Modelle aus `geology.py`, Geröllfuß | Terrain gibt die Masse, Modelle geben die Kante |
-| Höhlen | `caves.py`, `caves3.py`, `cave_walls.py` | jede Höhle mit eigenem Modell, hinter der Verkleidung 5 Studs Luft |
+| Höhlen | `caves.py`, `caves3.py`, `cave_walls.py` | jede Höhle mit eigenem Modell, hinter der Verkleidung 5 Studs Luft, **an jeder Öffnung ein dicker Felsrahmen bis ins Gelände** (`STIL.md`, Höhleneingänge) |
 | Ferne | `backdrop.py`, `horizon.py`, `far_stone.py` | drei Schichten und Wolkenmeer, Dichtegitter mit harten Kanten |
+| Klang | `Config/Soundscape`, `docs/stil/klang.md` | neuer Ort in etwa 30 Zeilen Daten, Hörprobe ohne Studio |
 | Bewuchs | `world/Growth.luau`, danach `world/Tidy.luau` | Gruppen mit Grund, 1 groß, 3 mittel, 7 klein, daneben eine Lücke; Ruheliste `quiet` für Wege und Eingänge |
 | Bauten setzen | `world/Place.luau`, Listen über `tools/places.py` | Modelle stoßen nie selbst, nur ihre unsichtbaren Kästen aus `world/anchors/` |
 | Fanggründe | `tools/grounds.py`, `cover.py` | Flächen wachsen aus dem Gelände, Aussehen und Regel aus derselben Datei |
@@ -47,6 +48,7 @@ Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ga
 | Häuser und Arbeitsplätze | `quarter_village.py`, `stage6_*.py` (Auftrag: `AUFTRAG6.md`) |
 | Roboter | `robots.py` |
 | Tiere und Ausrüstung | `hero.py`, `hero_drawn.py`, `hero_flock.py`, `hero_pack*.py`, `hero_scanner*.py`, `hero_beamer.py` |
+| Landschaftsbild eines Orts ohne Studio | `postcards.py`, `postcard_kit.py` (`docs/stil/vorschaubilder.md`) |
 | Fernfassung, weniger Dreiecke | `far_build.py`, `leaner.py` |
 
 - **Technik** wirkt durch sichtbare Teile: Rippen, Nieten, Fugen, Streben, Tanks, Leitern. Weiß und Grau, Orange sparsam, Ruß und Kratzer.

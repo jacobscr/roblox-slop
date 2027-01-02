@@ -31,6 +31,7 @@ local SERVICES = {
 	"HiddenSpotService",
 	"FlightService", -- after TravelService and CatchService, it hooks into both
 	"SpaceService", -- after FlightService, ShardService and HiddenSpotService
+	"HazardService", -- asks ConditionService, TravelService and FlightMode
 	"DebugService", -- does nothing outside Studio
 	"DataService",
 }

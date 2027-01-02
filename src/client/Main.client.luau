@@ -23,12 +23,15 @@ local ORDER = {
 	"GroundCoverController",
 	"DistanceController", -- asks GroundCoverController for the graphics level
 	"AlienPresenter", -- listens to CatchController
+	"AimPresenter",
 	"CatchController",
 	"RemoteCatchController",
 	"EntryFxController",
 	"FlightController", -- listens to CatchController
 	"FlightCameraController", -- listens to FlightController
 	"FlightSoundController", -- listens to FlightController
+	"SoundscapeController", -- asks FlightController, CatchController and GroundController
+	"MusicController",
 	"RemoteRocketController",
 	"HeldGearController", -- asks CatchController and State
 	"BackpackController",
@@ -50,6 +53,7 @@ local ORDER = {
 	"CritterController",
 	"TrafficController", -- asks ToyController, CatchController and TravelController
 	"ReactiveController", -- listens to LightingController
+	"HazardController", -- asks LightingController for the light of a storm
 }
 
 local function load(module: Instance?, name: string): any

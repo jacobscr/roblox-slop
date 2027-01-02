@@ -110,4 +110,7 @@ PaintIds.planet = {
 	planet_ring_shadow = "rbxassetid://135060140605104&version=1",
 } :: { [string]: string }
 
+-- pictures of the places for the star map and the flight curtain (docs/bilder/orte): site -> image
+PaintIds.places = {} :: { [string]: string }
+
 return PaintIds

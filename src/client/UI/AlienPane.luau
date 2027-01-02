@@ -21,7 +21,6 @@ export type Content = {
 	caught: Types.CaughtAlien,
 	known: boolean,
 	name: string,
-	rarity: string,
 	tags: { { text: string, color: Color3, loud: boolean? } },
 	lines: { Line },
 }
@@ -51,7 +50,6 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 	local head = Kit.box(content, { name = "Head" })
 	local headList = C.list(head, Enum.FillDirection.Vertical, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top)
 	local name = Kit.text(head, { name = "Name", size = 24, order = 1 })
-	local chip = Kit.rarityChip(head, 2, Kit.TextSize.body)
 	local tags = Kit.box(head, { name = "Tags", size = UDim2.new(1, 0, 0, 0), order = 3 })
 	tags.AutomaticSize = Enum.AutomaticSize.Y
 	local tagList = C.list(tags, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left)
@@ -138,7 +136,6 @@ function AlienPane.new(parent: Instance, withButton: boolean, onButton: () -> ()
 				task.spawn(portrait.show, info.caught, true)
 			end
 			name.Text = info.name
-			chip.set(info.rarity)
 			for _, item in tagFrames do
 				item:Destroy()
 			end
