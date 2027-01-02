@@ -184,6 +184,7 @@ local GLYPHS: { [string]: string } = {
 	beamer = "🔦",
 	scanner = "📡",
 	rocket = "🚀",
+	suit = "🧥",
 	chances = "🎲",
 	treat = "🍬",
 	speedy_snack = "🥨",

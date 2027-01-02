@@ -16,6 +16,8 @@ function Stats.level(gear: Types.GearLevels, lineId: string): number
 		return gear.scanner
 	elseif lineId == "pack" then
 		return gear.pack
+	elseif lineId == "suit" then
+		return gear.suit or 0
 	elseif lineId == "rocket" then
 		return gear.rocket
 	end
@@ -46,6 +48,7 @@ function Stats.of(gear: Types.GearLevels, activeTreat: string?): Types.GearStats
 	local beamer = ownedTier("beamer", gear.beamer)
 	local scanner = ownedTier("scanner", gear.scanner)
 	local pack = ownedTier("pack", gear.pack)
+	local suit = ownedTier("suit", gear.suit or 0)
 	local rocket = ownedTier("rocket", gear.rocket)
 
 	local scannerLuck = scanner.luck or 0
@@ -68,6 +71,7 @@ function Stats.of(gear: Types.GearLevels, activeTreat: string?): Types.GearStats
 		luck = scannerLuck + treatLuck,
 		lureSpeed = lureSpeed,
 		capacity = pack.capacity or 15,
+		shield = suit.shield or 1,
 		rocketTier = rocket.tier,
 	}
 end

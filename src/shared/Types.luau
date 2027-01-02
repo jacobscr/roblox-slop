@@ -95,7 +95,7 @@ export type SiteDef = {
 
 export type CaughtAlien = { u: string, a: string, z: SizeId, sh: boolean?, wv: boolean?, t: number }
 
-export type GearLevels = { beamer: number, scanner: number, pack: number, rocket: number }
+export type GearLevels = { beamer: number, scanner: number, pack: number, suit: number?, rocket: number } -- suit came later: nil = 0
 export type IndexEntry = { n: number, best: SizeId, sh: boolean?, wv: boolean? }
 
 -- One of today's tasks; goal and reward come from Economy.quests.byId[id].
@@ -191,7 +191,7 @@ export type LightingPreset = {
 }
 export type SiteLighting = { day: LightingPreset, night: LightingPreset, event: LightingPreset? }
 
-export type GearLineId = "beamer" | "scanner" | "pack" | "rocket"
+export type GearLineId = "beamer" | "scanner" | "pack" | "suit" | "rocket"
 
 export type GearTier = {
 	tier: number, -- 0-based; stored at array index tier + 1
@@ -204,6 +204,7 @@ export type GearTier = {
 	luck: number?,
 	lureSpeed: number?,
 	capacity: number?,
+	shield: number?, -- suit only: 2 = twice the time in storms, heat and cold
 	site: string?, -- rocket only: the site this tier unlocks
 }
 export type GearLine = { id: GearLineId, name: string, blurb: string, maxTier: number, tiers: { GearTier } }
@@ -273,6 +274,7 @@ export type GearStats = {
 	luck: number, -- scannerLuck + treatLuck
 	lureSpeed: number, -- 0..1, share of the lure time removed
 	capacity: number,
+	shield: number, -- 1 = no protection
 	rocketTier: number,
 }
 

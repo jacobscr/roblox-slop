@@ -21,6 +21,7 @@ local ATTRIBUTES: { [string]: string } = {
 	beamer = "BeamerLevel",
 	scanner = "ScannerLevel",
 	pack = "PackLevel",
+	suit = "SuitLevel",
 	rocket = "RocketLevel",
 }
 

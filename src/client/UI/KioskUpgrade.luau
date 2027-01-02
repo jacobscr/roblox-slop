@@ -1,5 +1,5 @@
 --!strict
--- Upgrade page of the kiosk: the four tool lines with "now -> next" numbers, then the treats.
+-- Upgrade page of the kiosk: the tool lines with "now -> next" numbers, then the treats.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -65,6 +65,11 @@ local STATS: { [string]: { Stat } } = {
 	pack = {
 		{ key = "stat.space", text = function(tier: Types.GearTier): string
 			return tostring(tier.capacity or 0)
+		end },
+	},
+	suit = {
+		{ key = "stat.shield", text = function(tier: Types.GearTier): string
+			return string.format("×%.1f", tier.shield or 1)
 		end },
 	},
 }

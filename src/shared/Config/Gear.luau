@@ -1,5 +1,5 @@
 --!strict
--- Four tool lines. tiers[1] is level 0 (owned from the start), tiers[level + 1] is level `level`.
+-- Five tool lines. tiers[1] is level 0 (owned from the start), tiers[level + 1] is level `level`.
 -- Prices are tuned with tools/pacing_sim.py; change them there and here together.
 
 local Types = require(script.Parent.Parent.Types)
@@ -53,6 +53,20 @@ local list: { Types.GearLine } = {
 			{ tier = 3, name = "Porthole Pack", price = 4500, color = rgb(255, 140, 190), capacity = 60 },
 			{ tier = 4, name = "Carousel Pack", price = 38000, color = rgb(180, 130, 255), capacity = 90 },
 			{ tier = 5, name = "Biosphere Pack", price = 80000, color = rgb(255, 205, 80), capacity = 150 },
+		},
+	},
+	{
+		id = "suit",
+		name = "Suit",
+		blurb = "Keeps you alive longer in storms, heat and cold.",
+		maxTier = 3,
+		-- shield multiplies the time until the weather hurts (Config/Hazards). Level n lasts through a whole storm on the
+		-- n-th site after the first one; HazardRules.spec checks that.
+		tiers = {
+			{ tier = 0, name = "Day Clothes", price = 0, color = rgb(200, 206, 216), shield = 1 },
+			{ tier = 1, name = "Dust Coat", price = 600, color = rgb(150, 240, 160), shield = 1.7 },
+			{ tier = 2, name = "Storm Suit", price = 4000, color = rgb(120, 220, 255), shield = 2.7 },
+			{ tier = 3, name = "Polar Suit", price = 18000, color = rgb(255, 205, 80), shield = 4.2 },
 		},
 	},
 	{

@@ -122,6 +122,7 @@ local texts: { [string]: string } = {
 	["stat.luck"] = "Luck",
 	["stat.lure"] = "Lure speed",
 	["stat.space"] = "Space",
+	["stat.shield"] = "Time in bad weather",
 	["stat.place"] = "New place: {name}",
 
 	-- Alien book
@@ -190,6 +191,24 @@ local texts: { [string]: string } = {
 	["weather.bubble_rain.end"] = "The bubbles are gone. See you soon!",
 	["weather.aurora.start"] = "Aurora over Glimmer! {luck} luck!",
 	["weather.aurora.end"] = "The aurora fades away.",
+
+	-- Dangers (Config/Hazards)
+	["hazard.warning"] = "{name} in {time}",
+	["hazard.warning.hint"] = "Find a roof or a cave!",
+	["hazard.warning.toast"] = "{name} is coming! Find a roof!",
+	["hazard.storm"] = "{name} {time}",
+	["hazard.roof"] = "Get under a roof!",
+	["hazard.leave"] = "Get out of here!",
+	["hazard.hurt"] = "You are losing health!",
+	["hazard.shelter"] = "You are safe here.",
+	["hazard.over"] = "The {name} is over.",
+	["hazard.water"] = "Air",
+	["hazard.water.hint"] = "Swim up!",
+	["hazard.lava"] = "Lava!",
+	["hazard.lava.hint"] = "Get out!",
+	["hazard.died.water"] = "You ran out of air.",
+	["hazard.died.lava"] = "The lava got you.",
+	["hazard.died.weather"] = "{name} got you. A roof or a better Suit helps.",
 	["announce.legendary"] = "{player} found a Legendary {name}!",
 	["announce.mythic"] = "WOW! {player} found the Mythic {name}!",
 
