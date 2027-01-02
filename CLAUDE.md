@@ -5,7 +5,7 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
 ## Zuerst lesen, mehr nicht
 1. `docs/STAND.md` – was fertig ist und was läuft. Nach jeder Etappe aktualisieren, höchstens 60 Zeilen.
 2. `docs/REZEPTE.md` – wie wir bauen, was gut geworden ist, welches Werkzeug wofür. **Gilt für jede Arbeit an Welt, Modellen und Studio.**
-3. Nur das Thema, das du anfasst: Spiel `docs/KONZEPT.md`, Aussehen `docs/STIL.md`, Code und Verträge `docs/TECHNIK.md` und `docs/integration/`, Fangtiere und Ausrüstung `docs/stil/heldenstuecke.md`, Orte `docs/welt/`.
+3. Nur das Thema, das du anfasst: Spiel `docs/KONZEPT.md`, Fangen `docs/FANGSYSTEM.md`, Klang `docs/stil/klang.md`, Aussehen `docs/STIL.md`, Code und Verträge `docs/TECHNIK.md` und `docs/integration/`, Fangtiere und Ausrüstung `docs/stil/heldenstuecke.md`, Orte `docs/welt/`.
    Erst mit `grep -n '^#'` die Abschnitte ansehen, dann nur den passenden lesen. `docs/recherche/`, `docs/archiv/` und `docs/WORKFLOW-LEHREN.md` nur durchsuchen.
 
 ## Modelle und Tokens (Jacob, 02.01.2027, 02:34: „ab jetzt mit opus arbeiten wo du es brauchst. bei einfachen tasks sonnet“)

@@ -3,6 +3,7 @@
 -- Real: these three and the mix. Stand-ins: the audio objects (a play head that moves), FlightController, the frame clock.
 -- Shows that the seams hold, that a player that died starts again and that nothing runs on foot. Not how it sounds.
 local modules = require("./lune_modules")
+local Stubs = require("./audio_stubs")
 local client = modules.node("Client", nil, nil)
 modules.scan("src/client", client)
 
@@ -16,59 +17,8 @@ local function ok(condition, message)
 	end
 end
 
--- Audio objects: just properties, AudioPlayer has a play head.
-local LENGTH = {} -- asset -> seconds of the recording
-for _, sound in modules.import(modules.shared.Children.Config.Children.Sounds).loops do
-	LENGTH[`rbxassetid://{sound.id}`] = sound.to + 0.3
-end
-local players = {}
-modules.globals.Instance = {
-	new = function(class)
-		local object = { ClassName = class, Name = class, Volume = 1, PlaybackSpeed = 1, TimePosition = 0, IsPlaying = false, Starts = 0 }
-		function object.Play(self)
-			self.IsPlaying = true
-			self.Starts += 1
-		end
-		function object.Stop(self)
-			self.IsPlaying = false
-		end
-		if class == "AudioPlayer" then
-			table.insert(players, object)
-		end
-		return object
-	end,
-}
-modules.globals.Enum = setmetatable({}, {
-	__index = function(_, group)
-		return setmetatable({}, { __index = function(_, item) return `{group}.{item}` end })
-	end,
-})
+local heartbeat, signal, players = Stubs.heartbeat, Stubs.signal, Stubs.players
 modules.globals.workspace = {}
-
-local function signal()
-	local list = {}
-	return {
-		Connect = function(_, callback)
-			list[callback] = true
-			return { Disconnect = function() list[callback] = nil end }
-		end,
-		Fire = function(_, ...)
-			for callback in table.clone(list) do
-				callback(...)
-			end
-		end,
-		Count = function()
-			local count = 0
-			for _ in list do
-				count += 1
-			end
-			return count
-		end,
-	}
-end
-local heartbeat = signal()
-modules.services.RunService = { Heartbeat = heartbeat }
-modules.services.SoundService = {}
 
 local flight = { state = "OnFoot", speed = 0, boosting = false, site = "pompom_meadow", covered = false, shake = 0 }
 local hull = { AssemblyAngularVelocity = { Magnitude = 0 } }
@@ -94,27 +44,19 @@ local FlightSoundController = modules.import(controllers.FlightSoundController)
 AudioController.start()
 FlightSoundController.start()
 
+local known = modules.import(modules.shared.Children.Config.Children.Sounds).loops
 local loops = {}
 for _, player in players do
-	if string.match(player.Name, "^flight%.%a+_%d$") and LENGTH[player.Asset] then
+	if known[string.match(player.Name, "^(flight%.%a+)_%d$") or ""] then
 		table.insert(loops, player)
 	end
 end
 ok(#loops == 12, `two players for each of six layers, got {#loops}`)
 
-local now, quietest, body = 0, math.huge, { low = math.huge, high = 0 }
+local quietest, body = math.huge, { low = math.huge, high = 0 }
 local function run(seconds, step, watch)
 	for _ = 1, math.floor(seconds / step) do
-		now += step
-		for _, player in loops do
-			if player.IsPlaying then
-				player.TimePosition += step * player.PlaybackSpeed
-				if player.TimePosition >= LENGTH[player.Asset] then
-					player.IsPlaying = false
-				end
-			end
-		end
-		heartbeat:Fire(step)
+		Stubs.advance(step)
 		local power, core = 0, 0
 		for _, player in loops do
 			if player.IsPlaying then

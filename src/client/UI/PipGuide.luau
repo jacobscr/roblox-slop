@@ -10,6 +10,7 @@ local State = require(script.Parent.Parent.State)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local GuideController = require(script.Parent.Parent.Controllers.GuideController)
+local InputController = require(script.Parent.Parent.Controllers.InputController)
 local CatchView = require(script.Parent.CatchView)
 local Kit = require(script.Parent.Kit)
 local Pip = require(script.Parent.Pip)
@@ -107,7 +108,7 @@ local function startBubble()
 	local function draw()
 		local step = GuideController.getStep()
 		local key = GuideController.getTextKey()
-		if step == STEP_HOLD and CatchController.getPhase() == "Beaming" and mood == "shy" then
+		if step == STEP_HOLD and CatchController.getPhase() == "Beaming" and (mood == "shy" or mood == "peek") then
 			key = "guide.release"
 		end
 		if step <= 0 then
@@ -142,6 +143,7 @@ local function startBubble()
 		end
 	end)
 	GuideController.targetChanged:Connect(draw)
+	InputController.kindChanged:Connect(draw) -- the words name the key or the finger
 	State.changed:Connect(function(key: string)
 		if MOVES_TEXT[key] and GuideController.isRunning() then
 			draw()

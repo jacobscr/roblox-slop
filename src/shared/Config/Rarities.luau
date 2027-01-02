@@ -17,7 +17,7 @@ local list: { Types.RarityDef } = {
 		color = rgb(214, 220, 230),
 		colorDark = rgb(120, 128, 145),
 		symbol = "dot",
-		catch = { curiousMin = 2.2, curiousMax = 3.2, shyMin = 0.7, shyMax = 0.9, fill = 30, drain = 8, patience = 20 },
+		catch = { curiousMin = 2.2, curiousMax = 3.2, shyMin = 0.7, shyMax = 0.9, warning = 0.75, fill = 30, fade = 0, scare = 8, nerves = 0, patience = 20, need = 0, steps = 3 },
 	},
 	{
 		id = "uncommon",
@@ -29,7 +29,7 @@ local list: { Types.RarityDef } = {
 		color = rgb(76, 208, 125),
 		colorDark = rgb(28, 112, 68),
 		symbol = "leaf",
-		catch = { curiousMin = 1.9, curiousMax = 2.8, shyMin = 0.8, shyMax = 1.0, fill = 26, drain = 12, patience = 20 },
+		catch = { curiousMin = 1.9, curiousMax = 2.8, shyMin = 0.8, shyMax = 1.0, warning = 0.62, fill = 24, fade = 2, scare = 16, nerves = 4, patience = 22, need = 0, steps = 4 },
 	},
 	{
 		id = "rare",
@@ -41,7 +41,7 @@ local list: { Types.RarityDef } = {
 		color = rgb(63, 162, 255),
 		colorDark = rgb(22, 78, 160),
 		symbol = "drop",
-		catch = { curiousMin = 1.6, curiousMax = 2.4, shyMin = 0.9, shyMax = 1.2, fill = 22, drain = 20, patience = 22 },
+		catch = { curiousMin = 1.6, curiousMax = 2.4, shyMin = 0.9, shyMax = 1.2, warning = 0.46, fill = 15, fade = 5, scare = 22, nerves = 3, patience = 30, need = 1, steps = 5 },
 	},
 	{
 		id = "epic",
@@ -53,7 +53,7 @@ local list: { Types.RarityDef } = {
 		color = rgb(166, 107, 255),
 		colorDark = rgb(82, 36, 160),
 		symbol = "gem",
-		catch = { curiousMin = 1.4, curiousMax = 2.0, shyMin = 1.0, shyMax = 1.3, fill = 18, drain = 32, patience = 24 },
+		catch = { curiousMin = 1.4, curiousMax = 2.1, shyMin = 0.9, shyMax = 1.3, warning = 0.34, fill = 10.5, fade = 7, scare = 32, nerves = 2, patience = 40, need = 2, steps = 7 },
 	},
 	{
 		id = "legendary",
@@ -65,7 +65,7 @@ local list: { Types.RarityDef } = {
 		color = rgb(255, 184, 46),
 		colorDark = rgb(176, 98, 10),
 		symbol = "star",
-		catch = { curiousMin = 1.2, curiousMax = 1.8, shyMin = 1.2, shyMax = 1.35, fill = 15, drain = 22.8, patience = 26 },
+		catch = { curiousMin = 1.2, curiousMax = 1.9, shyMin = 0.9, shyMax = 1.4, warning = 0.28, fill = 8.5, fade = 8, scare = 26, nerves = 2, patience = 50, need = 3, steps = 9 },
 	},
 	{
 		id = "mythic",
@@ -77,7 +77,7 @@ local list: { Types.RarityDef } = {
 		color = rgb(235, 48, 66),
 		colorDark = rgb(28, 8, 16),
 		symbol = "skull",
-		catch = { curiousMin = 1.1, curiousMax = 1.6, shyMin = 1.2, shyMax = 1.5, fill = 13, drain = 48, patience = 28 },
+		catch = { curiousMin = 1.1, curiousMax = 1.7, shyMin = 0.9, shyMax = 1.5, warning = 0.24, fill = 7, fade = 9, scare = 28, nerves = 2, patience = 60, need = 4, steps = 11 },
 	},
 }
 

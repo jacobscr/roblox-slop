@@ -1,5 +1,5 @@
 --!strict
--- Catch display at the bottom centre: trust ring around a footprint, one big word, mood, rarity and time left.
+-- Catch display at the bottom centre: trust ring around a footprint, one big word, mood, name and time left.
 -- It stays below the alien. Everything is built once; during a catch only properties change.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +24,7 @@ local PANEL = Vector2.new(284, 100)
 local RING = 88 -- outer diameter
 local RING_WIDTH = 10
 local BAR_WIDTH = 142
+local MAX_CALM = 4 -- dots for the scares it still takes
 local LOW_TIME = 0.25 -- the last quarter turns red
 local TEXT_X = 104
 
@@ -37,6 +38,7 @@ local MOODS: { [string]: MoodLook } = {
 	curious = { color = Kit.Color.curious, symbol = "heart", word = "catch.curious" },
 	warning = { color = Kit.Color.warning, symbol = "!", word = "catch.careful" },
 	shy = { color = Kit.Color.shy, symbol = "z", word = "catch.shy" },
+	peek = { color = Kit.Color.shy, symbol = "z", word = "catch.peek" },
 }
 
 local CatchHud = {}
@@ -175,6 +177,25 @@ function CatchHud.start()
 	local moodSymbol = Kit.badge(moodRow, "Symbol", 20, 1)
 	local moodWord = Kit.text(moodRow, { name = "Word", size = Kit.TextSize.body, order = 2 })
 
+	-- One dot per scare that it still takes, at the end of the mood row.
+	local calmRow = Kit.box(plate, {
+		name = "Calm",
+		size = UDim2.fromOffset(MAX_CALM * 14, 20),
+		position = UDim2.fromOffset(TEXT_X + 172, 54),
+		anchor = Vector2.new(1, 0),
+	})
+	C.list(calmRow, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right)
+	local calmDots: { Frame } = {}
+	for index = 1, MAX_CALM do
+		calmDots[index] = Kit.box(calmRow, {
+			name = "Scare" .. index,
+			size = UDim2.fromOffset(10, 10),
+			order = index,
+			radius = PILL,
+			stroke = 1.5,
+		})
+	end
+
 	local timeRow = Kit.box(plate, { name = "Time", size = UDim2.fromOffset(172, 16), position = UDim2.fromOffset(TEXT_X, 78) })
 	newClock(timeRow, UDim2.new(0, 2, 0.5, 0))
 	local bar = Kit.box(timeRow, {
@@ -187,10 +208,10 @@ function CatchHud.start()
 	})
 	local fill = Kit.box(bar, { name = "Fill", color = Kit.Color.calm, radius = PILL })
 
-	-- Tags on the upper edge: rarity on the left, key for "Back" on the right.
-	local chip = Kit.rarityChip(plate)
-	chip.root.Position = UDim2.fromOffset(TEXT_X, -14)
-	chip.root.ZIndex = 4
+	-- Tags on the upper edge: who it is on the left, key for "Back" on the right.
+	local who, whoName = Kit.tag(plate, "Who", Kit.Color.calm, 0)
+	who.Position = UDim2.fromOffset(TEXT_X, -14)
+	who.ZIndex = 4
 	local backTag = Kit.box(plate, {
 		name = "BackHint",
 		size = UDim2.fromOffset(0, 28),
@@ -228,6 +249,7 @@ function CatchHud.start()
 	local readyArrow = Kit.turningArrow(ready, 20, 1)
 	local arrowPlace = readyArrow.Parent :: Frame
 	local readyText = Kit.text(ready, { name = "Word", size = 24, maxWidth = READY_TEXT, order = 3 })
+	local readyMotion = Kit.motionScale(readyText) -- the pill itself already has the scale of the screen
 
 	-- Drawing -------------------------------------------------------------------
 	local shownStage = ""
@@ -290,6 +312,36 @@ function CatchHud.start()
 		end
 	end
 
+	-- One line, one message: what just happened, else how it behaves, else the mood or the steps it still has to come.
+	local function drawMoodRow(view: CatchView.View, look: MoodLook)
+		local waiting, note = view.stage == "wait", view.note
+		local symbol, color, word = look.symbol, look.color, ""
+		if note then
+			color = if note.good then Kit.Color.good else Kit.Color.bad
+			symbol = if note.good then "+" else "!"
+			word = Strings.get(note.key)
+		elseif waiting then
+			symbol, color = tostring(view.steps), Kit.Color.calm
+			word = Strings.get(if view.steps == 1 then "catch.step" else "catch.steps")
+		elseif view.stage == "greet" and view.trait then
+			if view.tough then
+				symbol, color = "!", Kit.Color.warning
+			end
+			word = Strings.get(view.trait)
+		else
+			word = Strings.get(look.word)
+		end
+		moodRow.Visible = not waiting or view.steps > 0 or note ~= nil
+		moodSymbol.set(symbol, color)
+		moodWord.Text = word
+		moodWord.TextColor3 = color
+		calmRow.Visible = view.stage == "beam" and not view.quick
+		for index, dot in calmDots do
+			dot.Visible = index <= view.calmMax
+			dot.BackgroundColor3 = if index <= view.calmLeft then Kit.Color.good else Kit.Color.sunken
+		end
+	end
+
 	local function drawCatch(view: CatchView.View)
 		local waiting = view.stage == "wait"
 		local look = MOODS[view.mood]
@@ -300,17 +352,17 @@ function CatchHud.start()
 
 		hint.Text = Strings.get(view.hint)
 		-- A long sentence gets a smaller size and the room of the mood row.
-		hint.TextSize = if waiting then Kit.TextSize.body else (if #hint.Text > 8 then 22 else Kit.TextSize.hint)
+		hint.TextSize = if waiting and not view.act then Kit.TextSize.body else (if #hint.Text > 8 then 22 else Kit.TextSize.hint)
 		hint.TextColor3 = if view.act then Kit.Color.gold else Kit.Color.textHi
-		moodRow.Visible = not waiting
-		moodSymbol.set(look.symbol, look.color)
-		moodWord.Text = Strings.get(look.word)
-		moodWord.TextColor3 = look.color
+		drawMoodRow(view, look)
+		if waiting then
+			ring.setProgress(view.near)
+		end
 
 		local rarity = if waiting then nil else view.rarity
-		chip.root.Visible = rarity ~= nil
+		who.Visible = rarity ~= nil
 		if rarity then
-			chip.set(rarity)
+			whoName.Text = view.name or Strings.get("book.unknown") -- only a species from the own book has a name
 			local def = Rarities.byId[rarity]
 			face.setColors(if def then def.color else Kit.Color.textHi, Kit.Color.sunken)
 		else
@@ -333,7 +385,7 @@ function CatchHud.start()
 			drawCatch(view)
 			if view.seconds or view.stage ~= shownStage then
 				startBar(if view.stage == "wait" then nil else view.seconds)
-				if view.stage ~= "beam" then
+				if view.stage == "greet" then
 					ring.setProgress(0)
 				end
 			end
@@ -348,6 +400,11 @@ function CatchHud.start()
 	end
 
 	CatchButton.moved:Connect(placeReady)
+	CatchController.drawn:Connect(function(event: CatchController.DrawEvent)
+		if event == "ready" or event == "short" then -- after a stray click the pill says how it really works
+			Kit.bump(readyMotion, if event == "ready" then 1.1 else 1.06)
+		end
+	end)
 	CatchView.changed:Connect(draw)
 	CatchController.progressChanged:Connect(function(progress: number)
 		ring.setProgress(progress)

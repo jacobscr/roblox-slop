@@ -43,7 +43,6 @@ type Row = {
 	root: Frame,
 	thumb: Thumb.Thumb,
 	name: TextLabel,
-	chip: Kit.RarityChip,
 	shiny: Frame,
 	variant: Frame,
 	variantText: TextLabel,
@@ -204,7 +203,6 @@ local function newRow(parent: Instance, order: number): Row
 	})
 	local line = Kit.box(content, { name = "Line", size = UDim2.new(1, -(BUTTON_WIDTH * 2 + 96), 0, 26), position = UDim2.fromOffset(66, 30) })
 	C.list(line, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
-	local chip = Kit.rarityChip(line, 1, Kit.TextSize.body)
 	local shiny, shinyText = Kit.tag(line, "Shiny", Kit.Color.shiny, 2, true)
 	shinyText.Text = Strings.get("reveal.shiny")
 	shinyText.TextSize = Kit.TextSize.body
@@ -233,7 +231,6 @@ local function newRow(parent: Instance, order: number): Row
 		root = card.root,
 		thumb = thumb,
 		name = name,
-		chip = chip,
 		shiny = shiny,
 		variant = variant,
 		variantText = variantText,
@@ -253,13 +250,11 @@ local function drawButton(button: any, key: string, text: string)
 end
 
 local function drawRow(row: Row, group: Group)
-	local rarity = Rarities.byId[group.alien.rarity]
 	local count = #group.list
 	row.group = group
 	row.root.Visible = true
 	row.thumb.show(group.alien, true, group.shiny, group.variant)
 	row.name.Text = if count > 1 then `{group.alien.name} ×{count}` else group.alien.name
-	row.chip.set(group.alien.rarity)
 	row.shiny.Visible = group.shiny
 	row.variant.Visible = group.variant
 	if group.variant then
@@ -276,7 +271,7 @@ local function drawRow(row: Row, group: Group)
 		return
 	end
 	local asking = confirmKey == group.key .. ":one" or confirmKey == group.key .. ":all"
-	row.note.Text = if asking then Strings.get("kiosk.sellRare", { rarity = rarity.name }) else sizeNote(group.list)
+	row.note.Text = if asking then Strings.get("kiosk.sellRare") else sizeNote(group.list)
 	row.note.TextColor3 = if asking then Kit.Color.warning else Kit.Color.textMid
 	-- A single alien keeps its button at the right edge, where the thumb expects it.
 	row.one.root.Position = UDim2.new(1, if count > 1 then -(BUTTON_WIDTH + 20) else -8, 0.5, 0)

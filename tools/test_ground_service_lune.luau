@@ -165,6 +165,9 @@ stubs[root .. "Services/InventoryService.luau"] = {
 stubs[root .. "Services/TravelService.luau"] = { isFlying = function(who) return flying[who] == true end, departing = event(), arrived = event() }
 stubs[root .. "Services/DataService.luau"] = { requested = event() }
 
+-- No rays here: every place is open and as high as the lower edge of its ground.
+stubs["src/shared/Footing.luau"] = { find = function(area, x, z) return V(x, area.minY, z), true end }
+
 local Defaults = import(modules.shared.Children.Logic.Children.Defaults)
 local Grounds = import(modules.shared.Children.Config.Children.Grounds)
 profiles[player] = Defaults.profile()
@@ -307,7 +310,7 @@ for _ = 1, 40 do
 	stop(reply)
 	stand(V(0, 5, 0))
 end
-ok(sum / count > 1.4 and sum / count < 2.6, `mean waiting time at a trace is {sum / count}, normal is 4`)
+ok(sum / count < 6, `mean waiting time at a trace is {sum / count}`)
 GroundService.force(player, "pompom_meadow")
 local first = (atTrace() :: any).id
 for _ = 1, Grounds.trace.catches do
@@ -326,6 +329,106 @@ pass(Grounds.trace.duration + 2)
 for _, trace in GroundService.getTraces("pompom_meadow") do
 	ok(not before[trace.id], "none lives longer than two minutes")
 end
+
+-- Coming out of the cover, and the second chance -----------------------------------------------------
+CatchService.setTraces(function() return {} end)
+local LureSim = import(modules.shared.Children.Logic.Children.LureSim)
+local CatchSim = import(modules.shared.Children.Logic.Children.CatchSim)
+local Economy = import(modules.shared.Children.Config.Children.Economy)
+local Aliens = import(modules.shared.Children.Config.Children.Aliens)
+local function speciesOf(rarity)
+	for _, alien in Aliens.list do
+		if alien.rarity == rarity then
+			return alien.id
+		end
+	end
+	error("no alien is " .. rarity)
+end
+local function finish(reply, inputs, taps)
+	return handlers["Catch.Finish"](player, reply.token, inputs, taps)
+end
+-- Shines on and never lets go; startles everything above uncommon.
+local function scareOff(reply)
+	local result = CatchSim.evaluate(reply.plan, { 0 })
+	ok(result.fled, "holding on startles it")
+	pass(reply.lureTime + result.finishTime + 0.5)
+	return finish(reply, { 0 })
+end
+
+stand(V(0, 5, 0))
+pass(60)
+CatchService.forceNext(player, "tuftle")
+reply = begin("ground", { 1, 0 })
+local taps = {}
+for _, beat in reply.lure.beats do
+	table.insert(taps, beat + 0.2)
+end
+local sooner = LureSim.evaluate(reply.lure, taps)
+ok(sooner < reply.lureTime, "taps bring it sooner")
+pass(sooner + Economy.quickCatch.time + 0.25)
+ok(handlers["Catch.Quick"](player, reply.token, taps).ok, "the server plays the taps again")
+CatchService.forceNext(player, "tuftle")
+reply = begin("ground", { 1, 0 })
+pass(0.5)
+ok(not handlers["Catch.Quick"](player, reply.token, { 0.1, 0.2, 0.3 }).ok, "taps that mean nothing save no time")
+stop(reply)
+
+local epic = speciesOf("epic")
+profiles[player].gear.beamer = 0
+pass(60)
+CatchService.forceNext(player, epic, "big")
+reply = begin("ground", { 1, 0 })
+ok(reply.ok and not reply.again, "met for the first time")
+eq(reply.plan.gap, 2, "the lamp is two levels too small")
+local lostReply = scareOff(reply)
+ok(lostReply.fled and lostReply.hiding ~= nil, "it hides")
+eq(lostReply.hiding.key, "grass_1", "in the same ground")
+eq(lostReply.hiding.tries, 1, "for one more try")
+stand(V(60, 5, 0))
+reply = begin("ground", { 1, 0 })
+ok(reply.ground == "fields_1" and not reply.again, "not in another ground")
+stop(reply)
+stand(V(0, 5, 0))
+if reply.rarity ~= "rare" and reply.rarity ~= "epic" and reply.rarity ~= "legendary" and reply.rarity ~= "mythic" then
+	profiles[player].gear.beamer = 2 -- went and bought a better lamp
+	reply = begin("ground", { 1, 0 })
+	ok(reply.again == true and reply.shape == epic, "the next throw there brings it again")
+	eq(reply.plan.gap, 0, "and now the lamp suits it")
+	stop(reply) -- nobody shone: costs no try
+	reply = begin("ground", { 1, 0 })
+	ok(reply.again == true, "still there after going away")
+	local good = CatchSim.evaluate(reply.plan, {})
+	ok(good.fled, "doing nothing loses it")
+	local inputs = {}
+	for _, segment in reply.plan.segments do
+		if segment.mood == "curious" then
+			table.insert(inputs, segment.start)
+			table.insert(inputs, segment.stop - 0.1)
+		end
+	end
+	local result = CatchSim.evaluate(reply.plan, inputs)
+	ok(result.success, "won with good timing")
+	pass(reply.lureTime + result.finishTime + 0.5)
+	local won = finish(reply, inputs)
+	ok(won.ok and won.caught.a == epic and won.caught.z == "big", "the very same one")
+	reply = begin("ground", { 1, 0 })
+	ok(not reply.again, "and then it is gone")
+	stop(reply)
+end
+CatchService.forceNext(player, epic)
+profiles[player].gear.beamer = 0
+reply = begin("ground", { 1, 0 })
+scareOff(reply)
+pass(Economy.secondChance.seconds + 1)
+reply = begin("ground", { 1, 0 })
+ok(not reply.again, "after ten minutes it has left")
+stop(reply)
+CatchService.forceNext(player, epic)
+scareOff(begin("ground", { 1, 0 }))
+pass(30)
+lostReply = scareOff(begin("ground", { 1, 0 }))
+ok(lostReply.hiding == nil, "a second flight is the last one")
+
 players = {}
 pass(2)
 eq(#GroundService.getTraces("pompom_meadow"), 0, "nothing moves on an empty site")

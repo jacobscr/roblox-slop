@@ -1,5 +1,6 @@
 --!strict
--- Catching. The server draws everything at Begin and replays the player's inputs at Finish.
+-- Catching. The server draws everything at Begin and replays the player's taps and inputs at Finish.
+-- A rare alien that runs off hides in the same place for a while, and the next throw there brings it again.
 -- One open catch per player. Handlers never yield, so two calls cannot interleave.
 
 local HttpService = game:GetService("HttpService")
@@ -12,10 +13,14 @@ local Types = require(Shared.Types)
 local Signal = require(Shared.Signal)
 local Aliens = require(Shared.Config.Aliens)
 local Economy = require(Shared.Config.Economy)
+local Rarities = require(Shared.Config.Rarities)
+local WorldEvents = require(Shared.Config.WorldEvents)
 local Grounds = require(Shared.Config.Grounds)
 local Sites = require(Shared.Config.Sites)
+local Treats = require(Shared.Config.Treats)
 local CatchSim = require(Shared.Logic.CatchSim)
 local Index = require(Shared.Logic.Index)
+local LureSim = require(Shared.Logic.LureSim)
 local Luck = require(Shared.Logic.Luck)
 local Roll = require(Shared.Logic.Roll)
 local Stats = require(Shared.Logic.Stats)
@@ -36,8 +41,9 @@ type OpenCatch = {
 	spot: string, -- in a ground the id of its habitat
 	place: Types.GroundPlace?, -- only in a ground
 	plan: Types.Plan,
+	lure: Types.LurePlan,
 	startedAt: number, -- os.clock
-	lureTime: number,
+	lureTime: number, -- without a single tap
 	expiresAt: number,
 	alien: string,
 	size: Types.SizeId,
@@ -72,6 +78,10 @@ CatchService.lost = lost
 
 local rng = Random.new()
 local open: { [Player]: OpenCatch } = {}
+
+-- The alien that ran off last and still hides. key = ground or single place; one at a time per player.
+type Hiding = { key: string, alien: string, size: Types.SizeId, shiny: boolean, variant: boolean, tries: number, untilTime: number }
+local hidingOf: { [Player]: Hiding } = {}
 -- Dropping a catch early must not reroll faster than playing it: the next lure is stretched
 -- until this time. Otherwise a cheater would skip everything that is not legendary.
 local nextPeekAt: { [Player]: number } = {}
@@ -121,6 +131,56 @@ function CatchService.forceNext(player: Player, alienId: string, size: Types.Siz
 	forced[player] = { alien = alienId, size = size, shiny = shiny, variant = variant }
 end
 
+-- Sightings end by themselves and bring their own alien, so nothing hides there.
+local function hidingKey(spotId: string, place: Types.GroundPlace?): string?
+	if place then
+		return place.ground.id
+	end
+	return if string.sub(spotId, -#WorldEvents.sighting.spotSuffix) == WorldEvents.sighting.spotSuffix then nil else spotId
+end
+
+local function hidingAt(player: Player, spotId: string, place: Types.GroundPlace?): Hiding?
+	local hiding = hidingOf[player]
+	if hiding and os.clock() >= hiding.untilTime then
+		hidingOf[player] = nil
+		return nil
+	end
+	return if hiding and hiding.key == hidingKey(spotId, place) then hiding else nil
+end
+
+-- After a lost catch. Only a real flight costs a try; the time never starts again.
+local function hide(player: Player, lostCatch: OpenCatch, fled: boolean)
+	local rarity = Rarities.byId[lostCatch.plan.rarity]
+	local key = hidingKey(lostCatch.spot, lostCatch.place)
+	local tries = Economy.secondChance.tries[rarity.id]
+	if key == nil or tries == nil then
+		return
+	end
+	local hiding = hidingAt(player, lostCatch.spot, lostCatch.place)
+	if hiding == nil or hiding.alien ~= lostCatch.alien then
+		hidingOf[player] = {
+			key = key,
+			alien = lostCatch.alien,
+			size = lostCatch.size,
+			shiny = lostCatch.shiny,
+			variant = lostCatch.variant,
+			tries = tries,
+			untilTime = os.clock() + Economy.secondChance.seconds,
+		}
+	elseif fled then
+		hiding.tries -= 1
+		if hiding.tries <= 0 then
+			hidingOf[player] = nil
+		end
+	end
+end
+
+-- For the answer to the client: { key, tries, seconds }, or nil when nothing hides.
+local function describeHiding(player: Player): { [string]: any }?
+	local hiding = hidingOf[player]
+	return if hiding then { key = hiding.key, tries = hiding.tries, seconds = math.max(0, hiding.untilTime - os.clock()) } else nil
+end
+
 function CatchService.isBusy(player: Player): boolean
 	return open[player] ~= nil
 end
@@ -149,6 +209,7 @@ local function giveUp(player: Player, reason: string, earlyUntil: number)
 	end
 	open[player] = nil
 	nextPeekAt[player] = earlyUntil
+	hide(player, current, reason == "fled")
 	-- current.profile, not get(): on leaving, the port may already have let go of the player.
 	if current.treat then
 		ProfileOps.addTreat(player, current.profile, current.treat, 1)
@@ -253,9 +314,13 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 
 	-- The first catch is plain and quick, so a treat would be wasted on it.
 	local isFirst = profile.stats.catches == 0
+	local hiding = if isFirst or forced[player] then nil else hidingAt(player, spotId, place)
 	local treat: string? = nil
 	if not isFirst then
 		treat = treatFor(player, profile)
+	end
+	if treat and hiding and Treats.byId[treat].lureMult == 1 then
+		treat = nil -- it brings luck only, and who comes is known already
 	end
 
 	local stats = Stats.withFleeStreak(Stats.of(profile.gear, treat), profile.fleeStreak)
@@ -281,6 +346,8 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 	local alienId: string, size: Types.SizeId, shiny: boolean, variant: boolean
 	if isFirst then
 		alienId, size, shiny, variant = Roll.firstCatch(rng, spotId)
+	elseif hiding then
+		alienId, size, shiny, variant = hiding.alien, hiding.size, hiding.shiny, hiding.variant
 	else
 		local odds = Luck.odds(spotId, ctx)
 		for _, rule in rules do
@@ -300,10 +367,11 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 		shiny, variant = fixed.shiny == true, fixed.variant == true
 	end
 	local alien = Aliens.byId[alienId]
-	local plan = CatchSim.plan(rng:NextInteger(1, MAX_SEED), alien.rarity, stats)
-	-- The stretch against rerolls is added after the rules, so no rule can shorten it.
-	local lureTime = math.max(CatchSim.lureTime(rng, stats, isFirst) * lureMult, Economy.catch.lureFloor)
-		+ math.max(0, (nextPeekAt[player] or 0) - now)
+	local plan = CatchSim.plan(rng:NextInteger(1, MAX_SEED), alien.rarity, stats, alienId, size)
+	-- The stretch against rerolls comes before the first rustle, so neither rules nor taps can shorten it.
+	local stretch = math.max(0, (nextPeekAt[player] or 0) - now)
+	local lure = if isFirst then LureSim.firstPlan(stretch) else LureSim.plan(rng, alien.rarity, stats, lureMult, stretch)
+	local lureTime = LureSim.waitTime(lure)
 
 	local entry = profile.index[alienId]
 	local quick = entry ~= nil
@@ -317,6 +385,7 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 		spot = spotId,
 		place = place,
 		plan = plan,
+		lure = lure,
 		startedAt = now,
 		lureTime = lureTime,
 		-- Auto Catch may wait `callWait` for the player, which is longer than the greeting.
@@ -341,7 +410,8 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 	return {
 		ok = true,
 		token = token,
-		lureTime = lureTime,
+		lureTime = lureTime, -- without a tap; taps shorten it (Logic/LureSim)
+		lure = lure,
 		rarity = alien.rarity,
 		shape = alienId, -- only for the black shape that looks out of the cover; the prize itself is told by Catch.Finish
 		plan = plan,
@@ -353,6 +423,7 @@ local function begin(player: Player, wanted: unknown, look: unknown): any
 		point = if place then place.point else nil,
 		trace = if place then place.trace else nil,
 		fresh = ruleLuck.fresh > 0,
+		again = hiding ~= nil,
 	}
 end
 
@@ -376,6 +447,10 @@ end
 local function succeed(player: Player, current: OpenCatch, perfect: boolean, quick: boolean): any
 	open[player] = nil
 	nextPeekAt[player] = nil
+	local hiding = hidingAt(player, current.spot, current.place)
+	if hiding and hiding.alien == current.alien then
+		hidingOf[player] = nil
+	end
 	local profile = current.profile
 	local caught: Types.CaughtAlien = {
 		u = HttpService:GenerateGUID(false),
@@ -446,16 +521,24 @@ local function claim(player: Player, token: unknown): (OpenCatch?, string)
 	return current, ""
 end
 
+-- Seconds the alien took to come out, for the taps the client reports. nil = the list makes no sense.
+local function lureTimeOf(current: OpenCatch, taps: unknown): number?
+	if taps == nil then
+		return current.lureTime
+	end
+	return if type(taps) == "table" then LureSim.evaluate(current.lure, taps :: any) else nil
+end
+
 -- "early" keeps the catch open; `wait` is the number of seconds until the same call can work.
-local function tooEarly(current: OpenCatch, playTime: number): any
-	local wait = current.startedAt + current.lureTime + playTime - Economy.catch.timeTolerance - os.clock()
+local function tooEarly(current: OpenCatch, lureTime: number, playTime: number): any
+	local wait = current.startedAt + lureTime + playTime - Economy.catch.timeTolerance - os.clock()
 	if wait > 0 then
 		return { ok = false, error = "early", wait = wait }
 	end
 	return nil
 end
 
-local function finish(player: Player, token: unknown, inputs: unknown): any
+local function finish(player: Player, token: unknown, inputs: unknown, taps: unknown): any
 	if type(inputs) ~= "table" then
 		return { ok = false, error = "invalid" }
 	end
@@ -464,11 +547,12 @@ local function finish(player: Player, token: unknown, inputs: unknown): any
 		return { ok = false, error = problem }
 	end
 	local result = CatchSim.evaluate(current.plan, inputs :: any)
-	if not result.valid then
+	local lureTime = lureTimeOf(current, taps)
+	if not result.valid or lureTime == nil then
 		return { ok = false, error = "invalid" }
 	end
 	if result.success then
-		local early = tooEarly(current, result.finishTime)
+		local early = tooEarly(current, lureTime, result.finishTime)
 		if early then
 			return early
 		end
@@ -482,14 +566,14 @@ local function finish(player: Player, token: unknown, inputs: unknown): any
 		profile.fleeStreak += 1
 		ProfileOps.changed(player, "stats")
 		ProfileOps.changed(player, "fleeStreak")
-		giveUp(player, "fled", current.startedAt + current.lureTime + result.finishTime)
+		giveUp(player, "fled", current.startedAt + lureTime + result.finishTime)
 	else
 		cancel(player, "missed")
 	end
-	return { ok = true, fled = true, value = 0, isNew = false, treatBack = current.treat }
+	return { ok = true, fled = true, value = 0, isNew = false, treatBack = current.treat, hiding = describeHiding(player) }
 end
 
-local function quickCatch(player: Player, token: unknown): any
+local function quickCatch(player: Player, token: unknown, taps: unknown): any
 	local current, problem = claim(player, token)
 	if current == nil then
 		return { ok = false, error = problem }
@@ -497,7 +581,11 @@ local function quickCatch(player: Player, token: unknown): any
 	if not current.quick then
 		return { ok = false, error = "locked" }
 	end
-	local early = tooEarly(current, Economy.quickCatch.time)
+	local lureTime = lureTimeOf(current, taps)
+	if lureTime == nil then
+		return { ok = false, error = "invalid" }
+	end
+	local early = tooEarly(current, lureTime, Economy.quickCatch.time)
 	if early then
 		return early
 	end
@@ -516,6 +604,7 @@ function CatchService.init()
 		cancel(player, "cancelled")
 		nextPeekAt[player] = nil
 		forced[player] = nil
+		hidingOf[player] = nil
 	end)
 end
 

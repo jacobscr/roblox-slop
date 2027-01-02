@@ -155,9 +155,14 @@ export type CatchNumbers = {
 	curiousMax: number,
 	shyMin: number,
 	shyMax: number,
-	fill: number, -- trust points per second
-	drain: number, -- trust points per second
+	warning: number, -- seconds between the first sign of fear and the shy phase, with a lamp that is good enough
+	fill: number, -- trust points per second in the beam
+	fade: number, -- trust points per second that are lost while it is curious and nobody shines
+	scare: number, -- trust points lost when it is startled
+	nerves: number, -- it runs off when startled this often; 0 = it never does
 	patience: number, -- seconds
+	need: number, -- lamp level that suits it; every level below makes it harder (Economy.lampGap)
+	steps: number, -- rustles until it comes out of the cover
 }
 
 export type RarityDef = {
@@ -202,7 +207,8 @@ export type GearTier = {
 	color: Color3,
 	power: number?,
 	grace: number?,
-	drainMult: number?,
+	beat: number?, -- beamer: seconds between two rustles while an alien comes closer
+	perk: PerkId?, -- beamer: what it can do; every better one keeps what the smaller ones can
 	luck: number?,
 	lureSpeed: number?,
 	capacity: number?,
@@ -232,7 +238,31 @@ export type WeatherDef = {
 	color: Color3,
 }
 
-export type SizeDef = { id: SizeId, order: number, name: string, chance: number, valueMult: number, scale: number }
+export type SizeDef = {
+	id: SizeId,
+	order: number,
+	name: string,
+	chance: number,
+	valueMult: number,
+	scale: number,
+	weight: number, -- the ring fills this many times slower
+}
+
+export type PerkId = "warm" | "shutter" | "halo" | "arms" | "signal"
+
+-- How a species behaves in the beam (Config/Tempers). All numbers multiply those of its rarity.
+export type TemperId = "calm" | "jumpy" | "dreamy" | "stubborn" | "playful"
+export type TemperDef = {
+	id: TemperId,
+	nameKey: string,
+	hintKey: string,
+	curious: number,
+	shy: number,
+	warning: number,
+	fade: number,
+	hurry: number, -- every curious phase is this much shorter than the one before; 1 = no change
+	peek: number, -- chance that it looks out in the middle of a shy phase without meaning it
+}
 
 export type QuestDef = { id: string, kind: string, goal: number, reward: number, minRocket: number, textKey: string }
 export type GiftDef = { stardust: number, treat: string?, count: number }
@@ -268,28 +298,38 @@ export type OddsTable = {
 }
 
 export type GearStats = {
+	lamp: number, -- level of the beamer
 	power: number,
 	grace: number, -- seconds
-	drainMult: number,
+	beat: number, -- seconds between two rustles, scanner included
+	perks: { [string]: boolean }, -- PerkId -> true
 	scannerLuck: number,
 	treatLuck: number,
 	luck: number, -- scannerLuck + treatLuck
-	lureSpeed: number, -- 0..1, share of the lure time removed
+	lureSteps: number, -- the treat multiplies the steps of a lure by this
 	capacity: number,
 	shield: number, -- 1 = no protection
 	rocketTier: number,
 }
 
 export type Mood = "curious" | "shy"
-export type MoodSegment = { mood: Mood, start: number, stop: number }
+-- warning: seconds before the end of a curious phase. peekFrom, peekTo: only in some shy phases. It looks out there, but is still shy.
+export type MoodSegment = { mood: Mood, start: number, stop: number, warning: number?, peekFrom: number?, peekTo: number? }
 
 export type Plan = {
 	seed: number,
 	rarity: RarityId,
 	segments: { MoodSegment },
-	fill: number, -- per second, beam power included
-	drain: number, -- per second, gentleness included
-	grace: number,
+	temper: TemperId,
+	gap: number, -- lamp levels missing for this alien; 0 = the lamp suits it
+	fill: number, -- per second: lamp, gap and size included
+	fade: number, -- per second
+	scare: number, -- trust points
+	nerves: number, -- startled this often = gone; 0 = never
+	clean: number, -- trust points for letting go during the warning
+	grace: number, -- seconds of holding on that a shy alien forgives
+	shutters: number, -- times the lamp lets go by itself
+	armBonus: number, -- share of `fill` per lit arm; 0 = this lamp has none
 	patience: number,
 	startProgress: number,
 	target: number,
@@ -300,8 +340,15 @@ export type SimState = {
 	time: number, -- seconds since the first hold
 	progress: number,
 	segment: number,
-	shyHeldSteps: number, -- held steps in the current shy segment
+	heldSteps: number, -- held steps in the current segment
+	idleSteps: number, -- steps without beam in the current curious segment
 	shyTotalSteps: number,
+	wasHolding: boolean,
+	settled: boolean, -- curious: let go in time already; shy: startled or shut already
+	scares: number,
+	shutters: number, -- left
+	arms: number, -- lit, 0 to 3
+	cleans: number,
 	done: boolean,
 	success: boolean,
 	fled: boolean,
@@ -314,6 +361,23 @@ export type CatchResult = {
 	perfect: boolean,
 	finishTime: number,
 	progress: number,
+	scares: number,
+}
+
+-- The way out of the cover (Logic/LureSim). Time 0 is when the treat lies there.
+export type LurePlan = {
+	steps: number, -- until it peeks out
+	beats: { number }, -- times of the rustles, rising
+	window: number, -- seconds after a rustle in which a tap counts
+	stride: number, -- steps it takes by itself with every rustle
+}
+export type LureState = {
+	nextBeat: number, -- index
+	position: number, -- steps taken
+	openUntil: number, -- a tap counts until then
+	hushed: boolean, -- a tap at the wrong moment: it skips the next rustle
+	done: boolean,
+	time: number, -- of the arrival, once done
 }
 
 -- S->C payload of World.Conditions

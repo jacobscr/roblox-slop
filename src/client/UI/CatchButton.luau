@@ -248,12 +248,12 @@ function CatchButton.start()
 
 		local key = if view.stage == "done" then "catch.lure" else view.hint
 		look = REST
-		if view.stage == "beam" and view.mood == "shy" and view.act then
+		if view.stage == "beam" and (view.mood == "shy" or view.mood == "peek") and view.act then
 			look = RELEASE
 		elseif view.act or view.holding or view.stage == "done" or (view.stage == "beam" and view.hint ~= "catch.wait") then
 			look = ACT
 		end
-		if view.stage == "wait" or view.stage == "full" then
+		if (view.stage == "wait" and not view.act) or view.stage == "full" then
 			key = "catch.wait"
 		end
 		settle()

@@ -522,7 +522,7 @@ local function onMessage(message: any)
 		AudioController.play(AudioController.rarityCue(message.rarity))
 		AudioController.haptic("tick")
 		if not bannerAttached then
-			State.showToast("info", "sighting.start", { rarity = Rarities.byId[message.rarity].name })
+			State.showToast("info", "sighting.start")
 		end
 	end
 end

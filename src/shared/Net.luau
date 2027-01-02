@@ -29,6 +29,7 @@ local list: { Types.RemoteDef } = {
 		args = {
 			{ name = "token", type = "string", maxLength = MAX_ID_LENGTH },
 			{ name = "inputs", type = "table", items = "number", maxLength = 200 }, -- = Economy.catch.maxInputs
+			{ name = "taps", type = "table", items = "number", maxLength = 60, optional = true }, -- = Economy.lure.maxTaps
 		},
 		rate = { calls = 4, per = 2 },
 	},
@@ -36,7 +37,10 @@ local list: { Types.RemoteDef } = {
 		name = "Catch.Quick", -- finishes the open catch when Catch.Begin answered quick = true
 		kind = "function",
 		direction = "C2S",
-		args = { { name = "token", type = "string", maxLength = MAX_ID_LENGTH } }, -- only if Begin said quick = true
+		args = { -- only if Begin said quick = true
+			{ name = "token", type = "string", maxLength = MAX_ID_LENGTH },
+			{ name = "taps", type = "table", items = "number", maxLength = 60, optional = true },
+		},
 		rate = { calls = 4, per = 2 },
 	},
 	{

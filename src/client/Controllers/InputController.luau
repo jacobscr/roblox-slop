@@ -2,8 +2,8 @@
 -- The one place for player input. Uses the Input Action System (InputContext, InputAction, InputBinding).
 --
 --   primary  : left mouse button, Space, gamepad R2, touch button (UI calls pressPrimary)
---              In the large grounds Space jumps as everywhere else and only joins in once a catch runs: nobody wants to
---              throw a treat with every jump across a meadow.
+--              Nobody wants to throw a treat by accident (Jacob, 2027-01-02): Space only joins in once a catch runs, and
+--              mouse and R2 have to be held for a moment before a throw, see throwWay and CatchController.
 --   cancel   : Q, gamepad B, touch button (UI calls pressCancel)
 --   interact : E, gamepad X (never sunk, ProximityPrompts keep working)
 --
@@ -21,7 +21,7 @@ local Signal = require(Shared.Signal)
 
 export type Kind = "touch" | "keyboard" | "gamepad"
 export type ActionName = "primary" | "cancel" | "interact"
-type Source = "mouse" | "keys" | "ui"
+type Source = "mouse" | "keys" | "space" | "ui"
 
 local CATCH_PRIORITY = 2000 -- above the default player scripts, value from the Roblox docs
 
@@ -33,6 +33,7 @@ InputController.primaryDown = Signal.new() :: Signal.Signal<>
 InputController.primaryUp = Signal.new() :: Signal.Signal<>
 InputController.cancel = Signal.new() :: Signal.Signal<>
 InputController.interact = Signal.new() :: Signal.Signal<>
+InputController.dropped = Signal.new() :: Signal.Signal<> -- just before primaryUp, when a menu or another window ends the press
 InputController.kindChanged = Signal.new() :: Signal.Signal<Kind>
 
 local started = false
@@ -40,13 +41,12 @@ local catchContext: InputContext? = nil
 local worldContext: InputContext? = nil
 
 local armed = false -- the player stands at a catch spot
-local jumpFree = false -- ... which is a large ground, so Space starts nothing
 local catchActive = false
 local holdPhase = false -- "hold" matters now, so tap-to-toggle applies
 local tapToggle = false
 local openMenus: { [string]: boolean } = {}
 
-local pressed: { [Source]: boolean } = { mouse = false, keys = false, ui = false }
+local pressed: { [Source]: boolean } = { mouse = false, keys = false, space = false, ui = false }
 local logicalDown = false
 
 local function isBlocked(): boolean
@@ -54,7 +54,7 @@ local function isBlocked(): boolean
 end
 
 local function physicalDown(): boolean
-	return pressed.mouse or pressed.keys or pressed.ui
+	return pressed.mouse or pressed.keys or pressed.space or pressed.ui
 end
 
 local function refreshContexts()
@@ -65,7 +65,7 @@ local function refreshContexts()
 		-- (endless jumping after "Space to lure"), so wait until nothing is held.
 		if not catchActive then
 			context.Sink = false
-		elseif not (pressed.mouse or pressed.keys or UserInputService:IsKeyDown(Enum.KeyCode.Space)) then
+		elseif not (pressed.mouse or pressed.keys or pressed.space or UserInputService:IsKeyDown(Enum.KeyCode.Space)) then
 			context.Sink = true
 		end
 		context.Enabled = open and (armed or catchActive)
@@ -111,8 +111,12 @@ local function setSource(source: Source, down: boolean)
 end
 
 local function releaseAll()
+	if logicalDown then
+		InputController.dropped:Fire()
+	end
 	pressed.mouse = false
 	pressed.keys = false
+	pressed.space = false
 	pressed.ui = false
 	setLogical(false)
 	refreshContexts()
@@ -184,13 +188,14 @@ function InputController.start()
 
 	for name, key in { PrimaryKeys = Enum.KeyCode.ButtonR2, PrimarySpace = Enum.KeyCode.Space } :: { [string]: Enum.KeyCode } do
 		local keys = newAction(catch, name, { key })
+		local source: Source = if key == Enum.KeyCode.Space then "space" else "keys"
 		keys.Pressed:Connect(function()
-			if UserInputService:GetFocusedTextBox() == nil and (key ~= Enum.KeyCode.Space or catchActive or not jumpFree) then
-				setSource("keys", true)
+			if UserInputService:GetFocusedTextBox() == nil and (source ~= "space" or catchActive) then
+				setSource(source, true)
 			end
 		end)
 		keys.Released:Connect(function()
-			setSource("keys", false)
+			setSource(source, false)
 			refreshContexts() -- a jump that was held while the treat flew is over
 		end)
 	end
@@ -253,6 +258,12 @@ function InputController.isPrimaryDown(): boolean
 	return logicalDown
 end
 
+-- What the press that is down now may do with a treat. The on-screen button says "Lure", so it throws at once.
+-- Mouse and R2 are pressed for many reasons: they draw back first. Space never throws.
+function InputController.throwWay(): "now" | "draw" | "never"
+	return if pressed.ui then "now" elseif pressed.mouse or pressed.keys then "draw" else "never"
+end
+
 -- For the big on-screen button: true on InputBegan, false on InputEnded (also when the finger slides off).
 function InputController.pressPrimary(down: boolean)
 	setSource("ui", down)
@@ -299,9 +310,8 @@ end
 
 -- The next three are for CatchController only.
 
-function InputController.setArmed(value: boolean, isGround: boolean?)
+function InputController.setArmed(value: boolean)
 	armed = value
-	jumpFree = isGround == true
 	refreshContexts()
 end
 
