@@ -47,6 +47,7 @@ local mix: Soundscape.Mix? = nil
 local sceneId: string? = nil
 local sinceLook = math.huge
 local level = 1
+local hush = 1
 local random = Random.new()
 
 -- Instances ------------------------------------------------------------------
@@ -244,7 +245,7 @@ local function onStep(deltaTime: number)
 		end
 	end
 	local wanted = if FlightController.isActive() then Scapes.FLYING elseif CatchController.getPhase() ~= "Idle" then Scapes.CATCHING else 1
-	level += (wanted - level) * glide
+	level += (wanted * hush - level) * glide
 	if output then
 		output.Volume = level
 	end
@@ -262,6 +263,11 @@ function SoundscapeController.setMotion(name: string, strength: number)
 	if (Scapes.motions :: any)[name] then
 		motions[name] = math.clamp(strength, 0, 1)
 	end
+end
+
+-- How much of the place is heard while something else matters more, 0..1 (HazardSoundController: storm, under water).
+function SoundscapeController.setHush(share: number)
+	hush = math.clamp(share, 0, 1)
 end
 
 -- For tests: the scene, and every loop with its volume right now (1 = reference loudness).

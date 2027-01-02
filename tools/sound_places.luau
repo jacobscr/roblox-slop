@@ -35,7 +35,6 @@ local WALKS = {
 		{ "echo cave", 8, "pompom_dunes", v3(130, 18, 32), v3(160, 2, 44) },
 		{ "salt lake", 8, "pompom_dunes", v3(90, -24, 200), v3(114, -24, 222) },
 		{ "ember cleft", 8, "pompom_dunes", v3(240, 30, 60), v3(256, 24, 60) },
-		{ "sandstorm", 9, "pompom_dunes", v3(-40, 20, -110), v3(-60, 24, -120), false, "sandstorm" },
 	},
 	glimmer = {
 		{ "crystal hollow", 12, "glimmer_hollow", v3(0, 10, 0), v3(20, 10, 0) },
