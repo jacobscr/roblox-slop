@@ -9,6 +9,7 @@ local SoundService = game:GetService("SoundService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Rarities = require(Shared.Config.Rarities)
+local Sounds = require(Shared.Config.Sounds)
 
 -- id = "" means "not chosen yet". volume 0..3 (quiet recordings need more than 1), vary = random pitch spread (0.08 = +-8 %).
 type Cue = { id: string, volume: number, vary: number, voices: number }
@@ -158,15 +159,13 @@ for name, id in ASSET_IDS do
 	end
 end
 
-local MUSIC_ID = "" -- "" = no track chosen yet
-local MUSIC_VOLUME = 0.25
-
 type Voices = { players: { AudioPlayer }, next: number }
 
 local AudioController = {}
 
 local random = Random.new()
-local music: AudioPlayer? = nil
+local music: AudioFader? = nil
+local isMusicOn = true
 local folder: Folder? = nil
 local fader: AudioFader? = nil
 local voices: { [string]: Voices } = {}
@@ -317,30 +316,30 @@ function AudioController.setVolume(volume: number)
 end
 
 function AudioController.hasMusic(): boolean
-	return MUSIC_ID ~= ""
+	return #Sounds.music > 0
 end
 
--- Background music on or off (for the settings menu). Without a track this does nothing.
+-- Background music on or off (for the settings menu). What plays when: MusicController.
 function AudioController.setMusic(on: boolean)
-	if MUSIC_ID == "" or folder == nil then
-		return
+	isMusicOn = on
+	if music then
+		music.Volume = if on then 1 else 0
 	end
-	local player = music
-	if player == nil then
-		player = Instance.new("AudioPlayer")
-		player.Name = "Music"
-		player.Asset = MUSIC_ID
-		player.Volume = MUSIC_VOLUME
-		player.Looping = true
-		player.Parent = folder
-		wire(player, folder:FindFirstChildOfClass("AudioDeviceOutput") :: Instance, player)
-		music = player
+end
+
+-- Where MusicController plays, past the effects fader: both switches in the settings are independent. nil before start().
+function AudioController.musicBus(): AudioFader?
+	local container = folder
+	if music or container == nil then
+		return music
 	end
-	if on and not player.IsPlaying then
-		player:Play()
-	elseif not on then
-		player:Stop()
-	end
+	local created = Instance.new("AudioFader")
+	created.Name = "Music"
+	created.Volume = if isMusicOn then 1 else 0
+	created.Parent = container
+	wire(created, container:FindFirstChildOfClass("AudioDeviceOutput") :: Instance, created)
+	music = created
+	return created
 end
 
 -- Cue name for the reveal of a rarity.

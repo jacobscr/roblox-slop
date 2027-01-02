@@ -98,8 +98,10 @@ Toasts kommen schon von hier: Fehlercodes, `catch.fled`, `catch.missed`, `catch.
 | LightingController | `moodChanged({ site, night, weather?, aurora })` | `getMood()`. Einziges Skript, das Lighting ändert |
 | GuideController | `stepChanged(step)`, `targetChanged(target?)` | `getStep()`, `isRunning()`, `getTarget()` → `{ kind = "spot"/"kiosk", id, position }?`, `skip()` |
 | CompanionController | – | `getModel(player)` |
-| AudioController | – | `play(cue, { volume?, speed? }?)`, `startLoop`, `setLoopSpeed`, `stopLoop`, `setVolume(0..1)`, `rarityCue(rarity)`, `setMusic(on)`, `hasMusic()` (falsch, solange `MUSIC_ID` leer ist), `haptic("tick"/"warning"/"success")` |
+| AudioController | – | `play(cue, { volume?, speed? }?)`, `startLoop`, `setLoopSpeed`, `stopLoop`, `setVolume(0..1)`, `rarityCue(rarity)`, `setMusic(on)`, `hasMusic()`, `musicBus()`, `haptic("tick"/"warning"/"success")` |
 | FlightSoundController | – | spielt den Flugton von selbst; `getLevels()` gibt je Schicht die Lautstärke für Tests. Dauertöne laufen über `AudioController.bus(name)` und `Util/SoundLoop` |
+| SoundscapeController | – | spielt den Ort von selbst (`Config/Soundscape`); `setMotion(name, 0..1)` für eigene Bewegung wie Surfen; `getLevels()` → Ort, Lautstärken |
+| MusicController | – | spielt selten Musik (`Config/Sounds.music`); `getState()` |
 | AlienPresenter | – | nur `start()` |
 | RemoteCatchController | – | nur `start()`, wartet auf Server-Attribute (Abschnitt 7) |
 
