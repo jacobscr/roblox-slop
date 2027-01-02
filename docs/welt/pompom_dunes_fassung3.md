@@ -1,5 +1,7 @@
 # Pink Dunes, Fassung 3 (`pompom_dunes`)
 
+> **Ersetzt durch [Fassung 4](pompom_dunes_fassung4.md)** (02.01.2027). Von hier gelten nur noch Lage, Höhen, Formen, Wege, Wasser und Höhlen.
+
 Bauplan vom 31.12.2026 nach `KONZEPT.md`, Abschnitt 12 (Gelände Fassung 3, Lebendigkeits-Regel) und 13 (Landen). Alle Zahlen stehen in `world/Dunes3Plan.luau`.
 **Nichts davon ist gebaut, nichts lief in Studio.** Gerechnet hat `tools/dunes3_check.py`, die Ausgabe steht in Abschnitt 13. Dreiecke, Preise und Tempo der Spielzeuge sind Schätzungen.
 Der kleine Plan [pompom_dunes.md](pompom_dunes.md) bleibt der Kern: Spawn, Landeplatz, Kiosk, Buch, Oase und Wind Rocks liegen an denselben Punkten auf denselben Höhen. Licht, Farben und Material gelten weiter.
