@@ -45,7 +45,6 @@ local list: { Types.SiteDef } = {
 		name = "Pink Dunes",
 		rocketTier = 1,
 		ship = { danger = "Scorching heat", part = "Heat Shield" },
-		open = false, -- delete this line as soon as the place is built
 		origin = Vector3.new(3000, 0, 0),
 		lighting = "pompom_dunes",
 		weather = "bubble_rain",

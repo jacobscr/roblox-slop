@@ -41,3 +41,20 @@ task.wait(3)
 check("S13 no strain", me:GetAttribute(STRAIN) == nil)
 flight("press", "autoLand")
 check("S14 lands", waitState("OnFoot", 45) and debug("get").landed[DUNES] == true and debug("get").site == DUNES)
+
+-- Landed: on the pad, alive, and away again
+task.wait(3)
+local pad
+for _, item in CollectionService:GetTagged("LandingPad") do
+	if item:GetAttribute("PadId") == "pad_village" then pad = item:GetPivot().Position end
+end
+local stood = me.Character:GetPivot().Position
+check("S15 stands beside the ship on Pink Dunes", pad ~= nil and (stood - pad).Magnitude < 45 and math.abs(stood.Y - pad.Y) < 12 and me.Character:FindFirstChildOfClass("Humanoid").Health > 0, { at = tostring(stood), pad = tostring(pad) })
+if pad then
+	debug("place", pad + Vector3.new(8, 5, 0))
+	task.wait(1)
+	flight("board", "pad_village")
+	check("S16 boards on Pink Dunes", waitState("SiteFlight", 10))
+	flight("press", "space")
+	check("S17 back in space", waitState("SpaceFlight", 30))
+end

@@ -80,6 +80,9 @@ Zeichnet Studio kein 3D mehr: Place schließen und öffnen. Nie große Ordner l�
 Mit einer echten Figur vom Zugang bis zum Ende fahren, gehend, rennend und springend, nicht nur die Startfläche auslösen. Dabei aus der Spielerkamera ansehen: Sieht man, wo es losgeht? Steht man am Ende frei?
 
 **Menüs und Anzeigen:** nur aus `UI/Kit`, erst ohne Studio ansehen (`tools/ui/preview.luau`, `tools/ui/shot.js`, Sekunden statt Spieltest), dann einmal in Studio. Einzelheiten: `docs/client-api.md`, Abschnitt 10.
+- **Fahrten an einem neuen Ort** (`tools/dunes4/toys.luau`): Strecke in Studio mit `Blockcast` suchen lassen, Abstand zum Boden ausgeben, dann mit `rides.py` jede Fahrt mit Figur fahren (`--slow` für Bilder). Ein Model läuft mit: Gurt, Brett, Segelwagen.
+- **Roboter** (`tools/dunes4/life.py`): nur die Haltepunkte nennen, den Weg sucht das Skript auf dem echten Boden. Danach `tools/robots.py --site ORT`.
+- **Spieltest für einen neuen Ort, in dieser Reihenfolge:** `walk.py dunes`, `rides.py`, `hazard_dunes`, `perf:dunes`, `flight_test.py … space_s`, `play.py --phone`, `spots_dunes`, `grounds:dunes_…`, Teile 1 bis 8 (Teil 1 zuerst, er braucht ein frisches Profil).
 
 ## 7. Grenzen, die gehalten haben
 600.000 Dreiecke je Blick auf Stufe 3, 60 Bilder je Sekunde am PC, 7 bis 14 echte Lampen gleichzeitig, Fernfassung für alles über 25 Studs, kleine Dinge in der Ferne aus.
