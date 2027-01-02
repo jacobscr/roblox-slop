@@ -1,11 +1,11 @@
 --!strict
--- Permanent HUD, top right: backpack and Stardust, below them the chances of the current spot and the treat.
+-- Permanent HUD, top right: bag and Stardust, below them who lives here and the treat. Icons and words without boxes; a
+-- soft shade at the edges of the screen keeps them readable on a bright sky. Day and night: DayArc.
 -- The lower corners stay empty for the thumbstick and the jump button.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
-local Conditions = require(Shared.Config.Conditions)
 local Economy = require(Shared.Config.Economy)
 local Strings = require(Shared.Config.Strings)
 local Treats = require(Shared.Config.Treats)
@@ -24,32 +24,42 @@ local C = Kit.C
 
 local ROW_HEIGHT = 40
 local BUTTON_HEIGHT = 48
-local BUTTON_WIDTH = 150
+local BUTTON_WIDTH = 118
 local COUNT_TIME = 0.4
 
 local Hud = {}
 
 local row: Frame? = nil
 
-type Pill = { root: Frame, label: TextLabel, border: UIStroke, motion: UIScale }
+-- Dark at the edge, nothing towards the middle.
+local function startEdges(): ScreenGui
+	local gui = Kit.screen("Edge", Kit.Order.edge, Enum.ScreenInsets.None)
+	for _, edge in {
+		{ name = "Top", size = UDim2.fromScale(1, 0.3), turn = 90, dark = 0.42 },
+		{ name = "Left", size = UDim2.fromScale(0.24, 1), turn = 0, dark = 0.56 },
+	} do
+		local strip = Kit.box(gui, { name = edge.name, size = edge.size, color = Kit.Color.veil })
+		local fade = Instance.new("UIGradient")
+		fade.Rotation = edge.turn
+		fade.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, edge.dark),
+			NumberSequenceKeypoint.new(0.45, 1 - (1 - edge.dark) * 0.45),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		fade.Parent = strip
+	end
+	return gui
+end
 
-local function newPill(parent: Frame, name: string, glyph: string, order: number): Pill
-	local slot = Kit.box(parent, { name = name, size = UDim2.fromOffset(0, ROW_HEIGHT), order = order })
-	slot.AutomaticSize = Enum.AutomaticSize.X
-	local root = Kit.box(slot, {
-		name = "Pill",
-		size = UDim2.fromOffset(0, ROW_HEIGHT),
-		color = Kit.Color.dusk,
-		radius = Kit.Radius.chip,
-	})
+type Value = { root: Frame, label: TextLabel, motion: UIScale }
+
+local function newValue(parent: Frame, name: string, icon: string, order: number): Value
+	local root = Kit.box(parent, { name = name, size = UDim2.fromOffset(0, ROW_HEIGHT), order = order })
 	root.AutomaticSize = Enum.AutomaticSize.X
-	Kit.glass(root, 0.15)
-	local border = C.outline(root, 2, Kit.Color.line)
-	C.pad(root, 0, 14, 0, 8)
-	C.list(root, Enum.FillDirection.Horizontal, 5)
-	Kit.glyph(root, "Icon", glyph, 26, 1)
+	C.list(root, Enum.FillDirection.Horizontal, 6)
+	Kit.glyph(root, "Icon", Kit.iconGlyph(icon), 24, 1)
 	local label = Kit.text(root, { name = "Value", size = Kit.TextSize.number, order = 2 })
-	return { root = root, label = label, border = border, motion = Kit.motionScale(root) }
+	return { root = root, label = label, motion = Kit.motionScale(root) }
 end
 
 local function totalTreats(): number
@@ -98,11 +108,11 @@ function Hud.start()
 	end)
 
 	local values = Kit.box(root, { name = "Values", size = UDim2.new(1, 0, 0, ROW_HEIGHT) })
-	C.list(values, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Right)
+	C.list(values, Enum.FillDirection.Horizontal, 18, Enum.HorizontalAlignment.Right)
 	row = values
-	local sky = newPill(values, "Sky", "", 0)
-	local pack = newPill(values, "Backpack", Kit.iconGlyph("pack"), 1)
-	local stardust = newPill(values, "Stardust", Kit.iconGlyph("stardust"), 2)
+	local pack = newValue(values, "Backpack", "pack", 1)
+	local stardust = newValue(values, "Stardust", "stardust", 2)
+	local edges = startEdges()
 
 	local buttons = Kit.box(root, {
 		name = "Buttons",
@@ -110,14 +120,13 @@ function Hud.start()
 		position = UDim2.fromScale(0, 1),
 		anchor = Vector2.new(0, 1),
 	})
-	C.list(buttons, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right)
+	C.list(buttons, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Right)
 	local chances = Kit.button({
 		name = "Chances",
 		text = Strings.get("hud.chances"),
 		icon = "chances",
-		role = "neutral",
+		role = "here",
 		textStyle = "small",
-		depth = 4,
 		size = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT),
 		layoutOrder = 1,
 		parent = buttons,
@@ -132,17 +141,22 @@ function Hud.start()
 		name = "Treat",
 		text = Strings.get("hud.treats"),
 		icon = "treat",
-		role = "neutral",
+		role = "here",
 		textStyle = "small",
-		depth = 4,
 		size = UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT),
 		layoutOrder = 2,
 		parent = buttons,
 		onActivated = TreatMenu.toggle,
 	})
+	for _, button in { chances, treat } do -- plain words here: nothing is chosen
+		local mark = button.root:FindFirstChild("Mark", true)
+		if mark then
+			mark:Destroy()
+		end
+	end
 	local treatKey = Kit.keyCap(treat.root, 20)
-	treatKey.root.Position = UDim2.new(0, 6, 1, -8)
-	treatKey.root.AnchorPoint = Vector2.new(0, 1)
+	treatKey.root.Position = UDim2.fromScale(0, 0.5)
+	treatKey.root.AnchorPoint = Vector2.new(0.5, 0.5)
 	treatKey.root.ZIndex = 12
 
 	for _, frame in { values, buttons, Kit.topStack() } do
@@ -181,33 +195,10 @@ function Hud.start()
 		-- The row is short on phones, and the word says it all.
 		pack.label.Text = if not full then text elseif Kit.isSmall() then Strings.get("hud.packFull") else `{text} {Strings.get("hud.packFull")}`
 		pack.label.TextColor3 = if full then Kit.Color.bad else Kit.Color.textHi
-		pack.border.Color = if full then Kit.Color.bad else Kit.Color.line
 		if full and not wasFull then
 			Kit.bump(pack.motion, 1.2)
 		end
 		wasFull = full
-	end
-
-	-- Day or night and the weather here, each with the time left. Newcomers on phones see it after the tutorial.
-	local skyIcon = sky.root:FindFirstChild("Icon") :: TextLabel
-	local function drawSky()
-		local weatherId, weatherLeft = State.getWeather()
-		local time = Format.time(State.getPhaseLeft())
-		-- One time only, with its picture. A computer has room to say what it means.
-		skyIcon.Text = Kit.iconGlyph(weatherId or (if State.isNight() then "night" else "day"))
-		if weatherId then
-			local left = Format.time(weatherLeft)
-			sky.label.Text = if Kit.isSmall() then left else `{Conditions.weather.byId[weatherId].name} {left}`
-		elseif Kit.isSmall() then
-			sky.label.Text = time
-		else
-			sky.label.Text = Strings.get(if State.isNight() then "hud.dayIn" else "hud.nightIn", { time = time })
-		end
-		sky.border.Color = if weatherId then Conditions.weather.byId[weatherId].color else Kit.Color.line
-		local step = State.getTutorialStep()
-		local learning = step > 0 and step < 6
-		-- No day and no night in space: TideClock stands here instead.
-		sky.root.Visible = State.getConditions() ~= nil and not (learning and Kit.isSmall()) and not State.isInSpace()
 	end
 
 	local function drawTreat()
@@ -221,7 +212,7 @@ function Hud.start()
 		else
 			treat.setIcon("treat")
 			treat.setText(Strings.get("hud.treats"))
-			treat.setRole("neutral")
+			treat.setRole("here")
 		end
 		-- Nothing to choose before the first treat, so the HUD stays small for newcomers.
 		treat.root.Visible = totalTreats() > 0 or active ~= nil
@@ -231,6 +222,7 @@ function Hud.start()
 	local function drawVisible()
 		local covered = Menus.isAnyOpen() and not TreatMenu.isOpen()
 		root.Visible = State.isReady() and not covered
+		edges.Enabled = root.Visible
 		Kit.topStack().Visible = not covered
 	end
 	Menus.changed:Connect(drawVisible)
@@ -238,7 +230,6 @@ function Hud.start()
 
 	local function drawAll()
 		drawVisible()
-		drawSky()
 		drawStardust(false)
 		drawPack()
 		drawTreat()
@@ -252,8 +243,6 @@ function Hud.start()
 			drawStardust(true)
 		elseif key == "backpack" or key == "stats" then
 			drawPack()
-		elseif key == "conditions" or key == "tutorial" or key == "site" then
-			drawSky()
 		elseif key == "treats" or key == "activeTreat" then
 			drawTreat()
 		elseif key == "spot" then
@@ -272,12 +261,6 @@ function Hud.start()
 	InputController.kindChanged:Connect(drawKey)
 	drawKey()
 	startBuddy()
-	task.spawn(function()
-		while true do
-			drawSky()
-			task.wait(1)
-		end
-	end)
 	drawAll()
 end
 

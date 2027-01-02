@@ -1,6 +1,6 @@
 --!strict
--- Small card of one alien for the book and the backpack: picture, one line of text, marks.
--- The selected card is raised with a bright border. Everything else about the alien stands in AlienPane.
+-- One alien in a row or grid of the book and the backpack: picture, name, marks, no box. A warm line above it = chosen.
+-- Everything else about the alien stands in AlienPane.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,10 +11,8 @@ local AudioController = require(script.Parent.Parent.Controllers.AudioController
 local Kit = require(script.Parent.Kit)
 local Thumb = require(script.Parent.Thumb)
 
-local C = Kit.C
 local RADIUS = Kit.Radius.card
 local PICTURE = 72
-local STARS = 3
 
 local AlienCard = {}
 
@@ -28,12 +26,11 @@ export type Look = {
 	text: string,
 	corner: string?, -- top right, for example "×12" or "Big"
 	cornerColor: Color3?,
-	stars: number?, -- 0 to 3; nil hides the row
-	price: string?, -- shown in place of the stars
+	price: string?,
 	follows: boolean?, -- walks with the player
 	selected: boolean,
 }
-export type Card = { button: TextButton, show: (look: Look) -> (), setSelected: (on: boolean) -> () }
+export type Card = { button: TextButton, show: (look: Look) -> (), setSelected: (on: boolean) -> (), setSize: (size: Vector2) -> () }
 
 function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	local button = Instance.new("TextButton")
@@ -42,9 +39,15 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	button.AutoButtonColor = false
 	button.BorderSizePixel = 0
 	button.Size = UDim2.fromOffset(AlienCard.SIZE.X, AlienCard.SIZE.Y)
-	button.BackgroundColor3 = Kit.Color.raised
-	C.corner(button, RADIUS)
-	local border = C.outline(button, 2)
+	button.BackgroundColor3 = Kit.Color.textHi
+	button.BackgroundTransparency = 1
+	local line = Kit.box(button, {
+		name = "Chosen",
+		size = UDim2.new(1, -12, 0, 2),
+		position = UDim2.fromScale(0.5, 0),
+		anchor = Vector2.new(0.5, 0),
+		color = Kit.Color.gold,
+	})
 	Kit.focusRing(button, RADIUS)
 
 	local thumb = Thumb.new(button, PICTURE)
@@ -72,12 +75,12 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		anchor = Vector2.new(0, 1),
 		color = Kit.Color.shiny,
 		radius = Kit.Radius.round,
-		stroke = 1.5,
 		z = 3,
 	})
-	local spark = Kit.glyph(shiny, "Icon", Kit.iconGlyph("stardust"), 22)
+	local spark = Kit.glyph(shiny, "Icon", Kit.iconGlyph("star"), 20)
 	spark.AnchorPoint = Vector2.new(0.5, 0.5)
 	spark.Position = UDim2.fromScale(0.5, 0.5)
+	spark.TextColor3 = Kit.Color.ink
 
 	local label = Kit.text(button, {
 		name = "Text",
@@ -87,17 +90,6 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 		anchor = Vector2.new(0.5, 0),
 	})
 	label.TextWrapped = false
-	local starRow = Kit.box(button, {
-		name = "Stars",
-		size = UDim2.new(1, 0, 0, 18),
-		position = UDim2.new(0, 0, 1, -21),
-	})
-	C.list(starRow, Enum.FillDirection.Horizontal, 2)
-	local stars: { TextLabel } = {}
-	for index = 1, STARS do
-		stars[index] = Kit.glyph(starRow, "Star" .. index, Kit.iconGlyph("star"), 18, index)
-	end
-
 	local price = Kit.text(button, {
 		name = "Price",
 		size = 17,
@@ -106,12 +98,19 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 	})
 
 	local selected = false
-	local color = Kit.Color.ink
+	local over = false
 	local function paint()
-		button.BackgroundColor3 = if selected then Kit.Theme.Palette.duskRaisedHi else Kit.Color.raised
-		border.Color = if selected then Kit.Color.textHi else color
-		border.Thickness = if selected then 3.5 else 2
+		line.Visible = selected
+		button.BackgroundTransparency = if over and not selected then 0.94 else 1
 	end
+	button.MouseEnter:Connect(function()
+		over = true
+		paint()
+	end)
+	button.MouseLeave:Connect(function()
+		over = false
+		paint()
+	end)
 
 	button.Activated:Connect(function()
 		AudioController.play("ui.click")
@@ -123,14 +122,20 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 
 	return {
 		button = button,
+		-- A smaller card gets a smaller picture.
+		setSize = function(size: Vector2)
+			button.Size = UDim2.fromOffset(size.X, size.Y)
+			local picture = math.min(size.X - 16, size.Y - 36)
+			thumb.root.Size = UDim2.fromOffset(picture, picture)
+			label.Position = UDim2.new(0.5, 0, 0, 7 + picture + 2)
+		end,
 		setSelected = function(on: boolean)
 			selected = on
 			paint()
 		end,
 		show = function(look: Look)
 			selected = look.selected
-			color = if look.known then Kit.Color.ink else Kit.Color.line
-			thumb.show(look.alien, look.known, look.shiny, look.variant, true)
+			thumb.show(look.alien, look.known, look.shiny, look.variant)
 			label.Text = look.text
 			label.TextColor3 = if look.known then Kit.Color.textHi else Kit.Color.textMid
 			corner.Text = look.corner or ""
@@ -138,12 +143,6 @@ function AlienCard.new(parent: Instance, onPick: () -> ()): Card
 			follow.root.Visible = look.follows == true
 			shiny.Visible = look.shiny == true
 			price.Text = look.price or ""
-			local count = look.stars
-			starRow.Visible = count ~= nil
-			for index, star in stars do
-				local reached = count ~= nil and index <= count
-				star.TextTransparency = if reached then 0 else 0.7
-			end
 			paint()
 		end,
 	}

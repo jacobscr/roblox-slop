@@ -160,8 +160,6 @@ local function build(): Windows.Window
 	local created = Windows.create({
 		name = NAME,
 		title = Strings.get("odds.title"),
-		theme = "codes",
-		icon = "chances",
 		size = Vector2.new(760, 556),
 		onChanged = function(isOpen: boolean)
 			if not isOpen then

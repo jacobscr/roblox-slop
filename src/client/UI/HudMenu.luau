@@ -1,6 +1,6 @@
 --!strict
--- The four menu buttons and the gift clock. Phones: a small block in the top left corner. Computers: a column on the
--- left edge. Keys 1 to 4 and the D-pad open the same menus.
+-- The four menus and the gift clock: a line icon with its word, no box. Phones: a small block in the top left corner.
+-- Computers: a column on the left edge. Keys 1 to 4 and the D-pad open the same menus. A warm dot = something waits there.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,32 +24,85 @@ local SettingsMenu = require(script.Parent.SettingsMenu)
 local SignRoom = require(script.Parent.SignRoom)
 local Tasks = require(script.Parent.Tasks)
 
-local SMALL_SIZE, LARGE_SIZE = 51, 62
-local SMALL_WIDTH = 56 -- phones: the word stands inside the button
-local LARGE_LABEL = 20
-local GAP = 8
-local SMALL_GAP = 11 -- the outlines take three of it
-local GIFT_HEIGHT = 44
+local SMALL_CELL, LARGE_CELL = Vector2.new(60, 50), Vector2.new(150, 48)
+local GIFT_HEIGHT = 48
+local KEY_WIDTH = 24 -- computers: the key stands before the icon
 
 type Entry = {
 	id: string,
 	icon: string,
-	role: any,
 	toggle: () -> (),
 	marked: (() -> boolean)?,
 	key: Enum.KeyCode,
 	pad: Enum.KeyCode,
 }
 local ENTRIES: { Entry } = {
-	{ id = "book", icon = "book", role = "neutral", toggle = Book.toggle, marked = Book.hasReward, key = Enum.KeyCode.One, pad = Enum.KeyCode.DPadUp },
-	{ id = "pack", icon = "pack", role = "neutral", toggle = Backpack.toggle, key = Enum.KeyCode.Two, pad = Enum.KeyCode.DPadLeft },
-	{ id = "tasks", icon = "tasks", role = "neutral", toggle = Tasks.toggle, marked = Tasks.hasReward, key = Enum.KeyCode.Three, pad = Enum.KeyCode.DPadDown },
-	{ id = "settings", icon = "settings", role = "neutral", toggle = SettingsMenu.toggle, key = Enum.KeyCode.Four, pad = Enum.KeyCode.DPadRight },
+	{ id = "book", icon = "book", toggle = Book.toggle, marked = Book.hasReward, key = Enum.KeyCode.One, pad = Enum.KeyCode.DPadUp },
+	{ id = "pack", icon = "pack", toggle = Backpack.toggle, key = Enum.KeyCode.Two, pad = Enum.KeyCode.DPadLeft },
+	{ id = "tasks", icon = "tasks", toggle = Tasks.toggle, marked = Tasks.hasReward, key = Enum.KeyCode.Three, pad = Enum.KeyCode.DPadDown },
+	{ id = "settings", icon = "settings", toggle = SettingsMenu.toggle, key = Enum.KeyCode.Four, pad = Enum.KeyCode.DPadRight },
 }
 
 local HudMenu = {}
 
-type Item = { entry: Entry, root: Frame, button: any, label: TextLabel, glyph: TextLabel, badge: Frame, key: Kit.KeyCap }
+type Item = { entry: Entry?, root: Frame, label: TextLabel, glyph: TextLabel, dot: Frame, key: TextLabel, pad: Kit.KeyCap }
+
+-- An icon and a word that can be pressed.
+local function newItem(parent: Instance, name: string, icon: string, order: number, onPress: () -> ()): Item
+	local root = Kit.box(parent, { name = name, order = order })
+	local glyph = Kit.glyph(root, "Glyph", Kit.iconGlyph(icon), 26)
+	local label = Kit.text(root, { name = "Label", size = Kit.TextSize.body })
+	local dot = Kit.box(glyph, {
+		name = "Mark",
+		size = UDim2.fromOffset(10, 10),
+		position = UDim2.new(1, 1, 0, 0),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Kit.Color.gold,
+		radius = Kit.Radius.round,
+		z = 3,
+	})
+	dot.Visible = false
+	local key = Kit.text(root, { name = "Key", size = Kit.TextSize.small, color = Kit.Color.textMid, position = UDim2.new(0, 6, 0.5, 0), anchor = Vector2.new(0, 0.5) })
+	local pad = Kit.keyCap(root, 20)
+	pad.root.AnchorPoint = Vector2.new(0, 0.5)
+	pad.root.Position = UDim2.fromScale(0, 0.5)
+	local hit = Instance.new("TextButton")
+	hit.Name = "Button"
+	hit.Text = ""
+	hit.AutoButtonColor = false
+	hit.BackgroundTransparency = 1
+	hit.Size = UDim2.fromScale(1, 1)
+	hit.ZIndex = 5
+	Kit.focusRing(hit, Kit.Radius.card)
+	local function light(on: boolean)
+		glyph.TextColor3 = if on then Kit.Color.gold else Kit.Color.textHi
+		label.TextColor3 = glyph.TextColor3
+	end
+	hit.MouseEnter:Connect(function()
+		light(true)
+	end)
+	hit.MouseLeave:Connect(function()
+		light(false)
+	end)
+	hit.Activated:Connect(function()
+		light(false)
+		AudioController.play("ui.click")
+		onPress()
+	end)
+	hit.Parent = root
+	return { entry = nil :: Entry?, root = root, label = label, glyph = glyph, dot = dot, key = key, pad = pad }
+end
+
+-- Phones: the word below the icon. Computers: in one line.
+local function layItem(item: Item, small: boolean)
+	item.glyph.Size = UDim2.fromOffset(if small then 24 else 28, if small then 24 else 28)
+	item.glyph.TextSize = if small then 21 else 24
+	item.glyph.AnchorPoint = if small then Vector2.new(0.5, 0) else Vector2.new(0, 0.5)
+	item.glyph.Position = if small then UDim2.new(0.5, 0, 0, 3) else UDim2.new(0, KEY_WIDTH, 0.5, 0)
+	item.label.TextSize = if small then Kit.TextSize.small else 20
+	item.label.AnchorPoint = if small then Vector2.new(0.5, 1) else Vector2.new(0, 0.5)
+	item.label.Position = if small then UDim2.new(0.5, 0, 1, -3) else UDim2.new(0, KEY_WIDTH + 40, 0.5, 0)
+end
 
 local function mayOpen(): boolean
 	return State.isReady() and not TravelController.isTravelling() and not CatchView.isCatching(CatchView.get().stage)
@@ -111,103 +164,51 @@ function HudMenu.start()
 
 	local items: { Item } = {}
 	for order, entry in ENTRIES do
-		local slot = Kit.box(grid, { name = entry.id, order = order })
-		local button = Kit.button({
-			name = "Button",
-			text = "",
-			role = entry.role,
-			depth = 4,
-			size = UDim2.fromOffset(SMALL_SIZE, SMALL_SIZE),
-			position = UDim2.fromScale(0.5, 0),
-			anchor = Vector2.new(0.5, 0),
-			parent = slot,
-			onActivated = function()
-				if mayOpen() then
-					entry.toggle()
-				end
-			end,
-		})
-		-- Bigger than the icon a button brings, because here it stands alone.
-		local glyph = Kit.glyph(button.root, "Glyph", Kit.iconGlyph(entry.icon), SMALL_SIZE)
-		glyph.AnchorPoint = Vector2.new(0.5, 0.5)
-		glyph.Position = UDim2.new(0.5, 0, 0.5, -2)
-		glyph.ZIndex = 11
-		local label = Kit.text(slot, {
-			name = "Label",
-			text = Strings.get("menu." .. entry.id),
-			size = 15,
-			box = UDim2.new(1, 20, 0, LARGE_LABEL),
-			position = UDim2.fromScale(0.5, 1),
-			anchor = Vector2.new(0.5, 1),
-		})
-		label.TextWrapped = false
-		label.ZIndex = 12
-		label.TextTruncate = Enum.TextTruncate.None
-		local badge = Kit.badge(slot, "Badge", 20)
-		badge.set("!", Kit.Color.gold)
-		badge.root.AnchorPoint = Vector2.new(1, 0)
-		badge.root.Position = UDim2.new(1, 5, 0, -5)
-		badge.root.ZIndex = 12
-		local key = Kit.keyCap(slot, 20)
-		key.root.AnchorPoint = Vector2.new(0, 0)
-		key.root.Position = UDim2.fromOffset(-6, -5)
-		key.root.ZIndex = 12
-		items[order] = { entry = entry, root = slot, button = button, label = label, glyph = glyph, badge = badge.root, key = key }
-	end
-
-	-- The gift clock doubles as a button to the tasks window, where the gift is claimed.
-	local gift = Kit.button({
-		name = "Gift",
-		text = "",
-		icon = "gift",
-		role = "neutral",
-		textStyle = "small",
-		depth = 4,
-		size = UDim2.fromOffset(SMALL_WIDTH * 2 + GAP, GIFT_HEIGHT),
-		parent = root,
-		onActivated = function()
+		local item = newItem(grid, entry.id, entry.icon, order, function()
 			if mayOpen() then
-				Tasks.toggle()
+				entry.toggle()
 			end
-		end,
-	})
+		end)
+		item.entry = entry
+		items[order] = item
+	end
+	-- The gift clock leads to the tasks, where the gift is claimed.
+	local gift = newItem(root, "Gift", "gift", 0, function()
+		if mayOpen() then
+			Tasks.toggle()
+		end
+	end)
 
 	Kit.onLayout(function()
 		local small = Kit.isSmall()
 		local margin = Kit.hudMargin()
-		local size = if small then SMALL_SIZE else LARGE_SIZE
-		local cell = if small then Vector2.new(SMALL_WIDTH, size) else Vector2.new(size + 26, size + LARGE_LABEL + 2)
-		local gap = if small then SMALL_GAP else 12
-		local side = if small then SMALL_GAP else GAP
+		local cell = if small then SMALL_CELL else LARGE_CELL
 		local columns = if small then 2 else 1
 		local rows = math.ceil(#ENTRIES / columns)
-		local width = columns * cell.X + (columns - 1) * side
-		local height = rows * cell.Y + (rows - 1) * gap
-		layout.CellPadding = UDim2.fromOffset(side, gap)
+		layout.CellPadding = UDim2.fromOffset(2, 2)
 		layout.FillDirectionMaxCells = columns
 		layout.CellSize = UDim2.fromOffset(cell.X, cell.Y)
+		local width, height = columns * cell.X + (columns - 1) * 2, rows * (cell.Y + 2)
 		grid.Size = UDim2.fromOffset(width, height)
-		root.Size = UDim2.fromOffset(width, height + gap + GIFT_HEIGHT)
+		root.Size = UDim2.fromOffset(width, height + GIFT_HEIGHT)
 		root.AnchorPoint = Vector2.new(0, if small then 0 else 0.5)
-		root.Position = if small then UDim2.fromOffset(margin, margin) else UDim2.new(0, margin + 4, 0.46, 0)
+		root.Position = if small then UDim2.fromOffset(margin, margin) else UDim2.new(0, margin, 0.46, 0)
 		for _, item in items do
-			item.button.root.Size = UDim2.fromOffset(if small then SMALL_WIDTH else size, size)
-			item.label.Text = Strings.get((if small then "menu.short." else "menu.") .. item.entry.id)
-			item.label.TextSize = if small then 14 else 15
-			item.label.Position = if small then UDim2.new(0.5, 0, 1, -5) else UDim2.fromScale(0.5, 1)
-			item.label.Size = UDim2.new(1, if small then 0 else 20, 0, if small then 15 else LARGE_LABEL)
-			item.glyph.TextSize = size * (if small then 0.46 else 0.58)
-			item.glyph.Position = UDim2.new(0.5, 0, 0.5, if small then -9 else -2)
+			layItem(item, small)
+			if item.entry then
+				item.label.Text = Strings.get((if small then "menu.short." else "menu.") .. item.entry.id)
+			end
 		end
-		gift.root.Size = UDim2.fromOffset(if small then width else width + 14, GIFT_HEIGHT)
-		gift.root.AnchorPoint = Vector2.new(0.5, 0)
-		gift.root.Position = UDim2.fromOffset(width / 2, height + gap)
+		layItem(gift, small)
+		gift.root.Size = UDim2.fromOffset(cell.X, GIFT_HEIGHT)
+		gift.root.Position = UDim2.fromOffset(0, height)
 	end)
 
 	local function drawKeys()
 		local kind = InputController.kind()
-		for _, item in items do
-			item.key.set(if kind == "gamepad" then item.entry.pad elseif kind == "keyboard" then item.entry.key else nil)
+		for order, item in items do
+			item.key.Text = if kind == "keyboard" then tostring(order) else ""
+			item.pad.set(if kind == "gamepad" and item.entry then item.entry.pad else nil)
 		end
 	end
 	InputController.kindChanged:Connect(drawKeys)
@@ -226,8 +227,8 @@ function HudMenu.start()
 
 	local function drawMarks()
 		for _, item in items do
-			local marked = item.entry.marked
-			item.badge.Visible = marked ~= nil and marked()
+			local marked = item.entry and item.entry.marked
+			item.dot.Visible = marked ~= nil and marked()
 		end
 	end
 	local wasReady: boolean? = nil
@@ -237,9 +238,9 @@ function HudMenu.start()
 		end
 		local left = State.getGiftLeft()
 		local ready = left <= 0
-		gift.setText(if ready then Strings.get("gift.open") else Format.time(left))
+		gift.label.Text = if ready then Strings.get("gift.open") else Format.time(left)
 		if ready ~= wasReady then
-			gift.setRole(if ready then "premium" else "neutral")
+			gift.dot.Visible = ready
 			if ready and wasReady == false then
 				State.showToast("success", "gift.ready")
 				AudioController.haptic("tick")

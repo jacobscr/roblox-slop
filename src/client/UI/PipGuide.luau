@@ -36,7 +36,7 @@ local function newSkip(parent: Frame): TextButton
 	skip.AnchorPoint = Vector2.new(1, 0.5)
 	skip.Position = UDim2.new(1, -6, 0.5, 0)
 	skip.Size = UDim2.fromOffset(60, 48)
-	skip.FontFace = Kit.Theme.Fonts.body
+	skip.FontFace = Kit.Font.strong
 	skip.TextSize = Kit.TextSize.body
 	skip.Parent = parent
 

@@ -162,7 +162,7 @@ Kit.MINT = rgb(122, 226, 196)
 local GOLD, GOLD_NIGHT = Kit.GOLD, Kit.GOLD_NIGHT
 local INK, CREAM, PAPER, WHITE, MINT = Kit.INK, Kit.CREAM, Kit.PAPER, Kit.WHITE, Kit.MINT
 
-local FONT = Font.new("rbxasset://fonts/families/FredokaOne.json")
+local FONT = Font.new("rbxasset://fonts/families/JosefinSans.json", Enum.FontWeight.SemiBold) -- the one of the interface, "Klare Sicht"
 local PIXELS_PER_STUD = 40
 local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- a Roblox cylinder lies on X
 local FRONT = CFrame.Angles(0, math.rad(90), 0)
@@ -587,10 +587,27 @@ end
 -- picture and text as one group in the middle of the free face, the same margin left and right, never cut off.
 -- The light of the place falls on it: at night it is as dark as the board. Returns the gui so that callers can add more.
 export type Writing = {
-	icon: string?, -- picture left of the text
+	icon: string?, -- name of a line icon left of the text (Shared/Config/LineIcons), in the colour of the writing
 	size: number?, -- height of the line in studs; smaller if the text would not fit
 	room: number?, -- share of the face that may be written on, 0.88
 }
+
+-- Puts a line icon of the interface into an image. Before the picture is uploaded it stays empty.
+function Kit.lineIcon(image: ImageLabel, name: string, color: Color3): boolean
+	local config = game:GetService("ReplicatedStorage").StarPals.Shared.Config
+	local sheet = (require :: any)(config.PaintIds).lines.ui
+	local icons = (require :: any)(config.LineIcons)
+	local index = icons.index[name]
+	if sheet == nil or index == nil then
+		return false
+	end
+	image.Image = string.match(sheet, "^rbxassetid://%d+") or ""
+	image.ImageRectOffset = Vector2.new(index % icons.columns, math.floor(index / icons.columns)) * icons.cell
+	image.ImageRectSize = Vector2.one * icons.cell
+	image.ImageColor3 = color
+	return true
+end
+
 function Kit.sign(part: BasePart, guiName: string, labelName: string, text: string, color: Color3, writing: Writing?): SurfaceGui
 	local how: Writing = writing or {}
 	local gui = Instance.new("SurfaceGui")
@@ -627,7 +644,7 @@ function Kit.sign(part: BasePart, guiName: string, labelName: string, text: stri
 		image.Name = "Picture"
 		image.BackgroundTransparency, image.LayoutOrder = 1, 1
 		image.Size = UDim2.fromOffset(height * picture, height * picture)
-		image.Image = how.icon :: string
+		Kit.lineIcon(image, how.icon :: string, color)
 		image.Parent = group
 	end
 	local label = textLabel(labelName, text, color)
@@ -1712,12 +1729,7 @@ local function billboard(parent: Part, name: string, size: UDim2, height: number
 	return gui
 end
 
-local function outlined(label: TextLabel, color: Color3, thickness: number)
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = color
-	stroke.Thickness = thickness
-	stroke.Parent = label
-end
+local WRITING, SHADE = Color3.fromRGB(246, 244, 236), Color3.fromRGB(9, 20, 26) -- light type of the interface
 
 local function beacon(model: Model, ground: CFrame, title: string)
 	local carrier = Kit.carrier(model, "Beacon", ground * CFrame.new(0, LIGHT_HEIGHT, 0))
@@ -1748,30 +1760,28 @@ local function beacon(model: Model, ground: CFrame, title: string)
 	end
 	Kit.light(carrier, "SpotLight", 18, 1, GOLD)
 
-	local symbol = billboard(carrier, "Symbol", UDim2.fromOffset(40, 40), SYMBOL_HEIGHT, 170)
-	local star = textLabel("Star", "★", WHITE)
-	star.BackgroundTransparency = 0
-	star.BackgroundColor3 = GOLD
+	-- A light point in a soft ring, and the name below it without a plate: as quiet as the interface.
+	local symbol = billboard(carrier, "Symbol", UDim2.fromOffset(30, 30), SYMBOL_HEIGHT, 130)
+	local star = Instance.new("Frame")
+	star.Name = "Star"
+	star.AnchorPoint, star.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	star.Size = UDim2.fromOffset(12, 12)
+	star.BorderSizePixel = 0
+	star.BackgroundColor3 = WRITING
 	rounded(star, UDim.new(0.5, 0))
-	outlined(star, INK, 1.5)
+	local ring = Instance.new("UIStroke")
+	ring.Color, ring.Thickness, ring.Transparency = WRITING, 5, 0.65
+	ring.Parent = star
 	star.Parent = symbol
 
-	local tag = billboard(carrier, "NameTag", UDim2.fromOffset(200, 28), SYMBOL_HEIGHT - 6.2, 45)
-	local pill = textLabel("Title", title, WHITE)
-	pill.BackgroundTransparency = 0.1
-	pill.BackgroundColor3 = INK
-	pill.AnchorPoint = Vector2.new(0.5, 0.5)
-	pill.Position = UDim2.fromScale(0.5, 0.5)
-	pill.Size = UDim2.fromScale(0, 1)
-	pill.AutomaticSize = Enum.AutomaticSize.X -- as wide as the name
+	local tag = billboard(carrier, "NameTag", UDim2.fromOffset(240, 30), SYMBOL_HEIGHT - 6.2, 45)
+	local pill = textLabel("Title", title, WRITING)
 	pill.TextScaled = false
 	pill.TextWrapped = false -- TextScaled had turned it on, it cut off the second word
-	pill.TextSize = 18
-	rounded(pill, UDim.new(0.5, 0))
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 12)
-	padding.PaddingRight = UDim.new(0, 12)
-	padding.Parent = pill
+	pill.TextSize = 24
+	local shade = Instance.new("UIStroke")
+	shade.Color, shade.Thickness, shade.Transparency = SHADE, 1.5, 0.45
+	shade.Parent = pill
 	pill.Parent = tag
 end
 

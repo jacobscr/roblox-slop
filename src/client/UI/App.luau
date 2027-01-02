@@ -20,6 +20,7 @@ local CatchButton = require(script.Parent.CatchButton)
 local CatchHud = require(script.Parent.CatchHud)
 local CatchView = require(script.Parent.CatchView)
 local Celebrate = require(script.Parent.Celebrate)
+local DayArc = require(script.Parent.DayArc)
 local DangerHud = require(script.Parent.DangerHud)
 local Dialogue = require(script.Parent.Dialogue)
 local FlightHud = require(script.Parent.FlightHud)
@@ -51,6 +52,7 @@ local PARTS: { { name: string, start: () -> () } } = {
 	{ name = "Loading", start = Loading.start },
 	{ name = "TravelFade", start = TravelFade.start },
 	{ name = "Hud", start = Hud.start },
+	{ name = "DayArc", start = DayArc.start },
 	{ name = "Toasts", start = Toasts.start },
 	{ name = "TreatMenu", start = TreatMenu.start },
 	{ name = "CatchHud", start = CatchHud.start },

@@ -40,9 +40,6 @@ local function apply()
 	AudioController.setVolume(if State.getSetting("sounds") then 1 else 0)
 	AudioController.setMusic(State.getSetting("music"))
 	Motion.setReduced(State.getSetting("calm"))
-	pcall(function()
-		Kit.Theme.setReducedMotion(if State.getSetting("calm") then true else nil)
-	end)
 end
 
 local function draw()
@@ -71,7 +68,7 @@ end
 local function newRow(parent: Instance, def: RowDef, order: number): Row
 	local card = Kit.card({ name = def.id, size = UDim2.new(1, 0, 0, ROW_HEIGHT), layout = "none", padding = 0, layoutOrder = order, parent = parent })
 	local content = card.content
-	local glyph = Kit.glyph(content, "Icon", Kit.iconGlyph(def.glyph), 38)
+	local glyph = Kit.glyph(content, "Icon", Kit.iconGlyph(def.glyph), 30)
 	glyph.AnchorPoint = Vector2.new(0, 0.5)
 	glyph.Position = UDim2.new(0, 14, 0.5, 0)
 	local title = Kit.text(content, {
@@ -125,9 +122,7 @@ local function build()
 	local created = Windows.create({
 		name = NAME,
 		title = Strings.get("settings.title"),
-		theme = "neutral",
-		icon = "settings",
-		size = Vector2.new(720, 450),
+		size = Vector2.new(760, 560),
 		onChanged = function() end,
 	})
 	window = created

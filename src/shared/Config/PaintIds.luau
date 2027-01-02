@@ -52,6 +52,10 @@ PaintIds.skies = {
 	},
 } :: { [string]: Faces }
 
+-- ui = all line icons of the interface in one picture (tools/ui/icons.js, cells in Config/LineIcons)
+PaintIds.lines = {
+} :: { [string]: string }
+
 -- name of an icon in UI/Kit -> image
 PaintIds.icons = {
 	alien = "rbxassetid://112267085971362&version=1",

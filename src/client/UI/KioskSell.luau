@@ -51,7 +51,7 @@ type Row = {
 	all: any,
 	group: Group?,
 }
-type Summary = { root: Frame, title: TextLabel, note: TextLabel, button: any }
+type Summary = { root: Frame, title: TextLabel, note: TextLabel, button: any, precious: number }
 
 local scroll: ScrollingFrame? = nil
 local summary: Summary? = nil
@@ -217,7 +217,6 @@ local function newRow(parent: Instance, order: number): Row
 			text = "",
 			role = "neutral",
 			textStyle = "small",
-			depth = 4,
 			size = UDim2.fromOffset(BUTTON_WIDTH, 52),
 			anchor = Vector2.new(1, 0.5),
 			position = UDim2.new(1, -offset, 0.5, 0),
@@ -295,6 +294,7 @@ local function drawSummary(groups: { Group })
 			end
 		end
 	end
+	view.precious = precious
 	view.root.Visible = count > 0
 	local asking = confirmKey == "everything"
 	view.title.Text = Strings.get("kiosk.inPack", { count = State.getBackpackCount(), max = State.getBackpackCapacity() })
@@ -309,16 +309,17 @@ local function drawSummary(groups: { Group })
 	view.button.setText(if asking then Strings.get("common.sure") else Strings.get("kiosk.sellAll", { amount = Kit.price(total) }))
 	view.button.setRole(if waiting then "locked" elseif asking then "danger" else "go")
 	view.button.setEnabled(not waiting)
-	view.button.setCallback(function()
-		AudioController.play("ui.click")
-		if not waiting and confirmed("everything", precious > 0) then
-			sell(function()
-				return Request.call("Inv.SellAll")
-			end)
-		end
-	end)
 	if empty then
 		empty.Visible = #groups == 0
+	end
+end
+
+local function sellEverything()
+	local view = summary
+	if view and not waiting and confirmed("everything", view.precious > 0) then
+		sell(function()
+			return Request.call("Inv.SellAll")
+		end)
 	end
 end
 
@@ -371,7 +372,7 @@ function KioskSell.build(body: Instance): { root: ScrollingFrame, draw: () -> ()
 			box = UDim2.new(1, -270, 0, 22),
 			position = UDim2.fromOffset(16, 32),
 		}),
-		button = Kit.C.Button({
+		button = Kit.button({
 			name = "SellAll",
 			text = "",
 			role = "go",
@@ -380,10 +381,10 @@ function KioskSell.build(body: Instance): { root: ScrollingFrame, draw: () -> ()
 			anchor = Vector2.new(1, 0.5),
 			position = UDim2.new(1, -10, 0.5, 0),
 			parent = card.content,
+			onActivated = sellEverything,
 		}),
+		precious = 0,
 	}
-	Kit.growCaption(summary.button)
-	Kit.inlineArt(summary.button.label)
 	empty = Kit.text(list, {
 		name = "Empty",
 		text = Strings.get("pack.empty"),

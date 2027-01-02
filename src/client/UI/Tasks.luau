@@ -14,7 +14,6 @@ local State = require(script.Parent.Parent.State)
 local Request = require(script.Parent.Parent.Util.Request)
 local Celebrate = require(script.Parent.Celebrate)
 local Kit = require(script.Parent.Kit)
-local Pip = require(script.Parent.Pip)
 local Windows = require(script.Parent.Windows)
 
 local NAME = "Tasks"
@@ -147,11 +146,8 @@ local function newRow(parent: Instance, name: string, order: number, onClaim: ()
 		size = UDim2.fromOffset(52, 52),
 		position = UDim2.new(0, 10, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
-		color = Kit.Color.sunken,
-		radius = Kit.Radius.card,
-		stroke = 1.5,
 	})
-	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph("star"), 38)
+	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph("star"), 32)
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
 	glyph.Position = UDim2.fromScale(0.5, 0.5)
 	Kit.onLayout(function()
@@ -159,7 +155,7 @@ local function newRow(parent: Instance, name: string, order: number, onClaim: ()
 		card.root.Size = UDim2.new(1, 0, 0, if small then SMALL_ROW else ROW_HEIGHT)
 		title.Position = UDim2.fromOffset(72, if small then 1 else 7)
 		reward.Position = UDim2.new(1, -(CLAIM_WIDTH + 24), 0, if small then 1 else 7)
-		bar.root.Position = UDim2.fromOffset(72, if small then 28 else 38)
+		bar.root.Position = UDim2.fromOffset(72, if small then 24 else 36)
 		bar.root.Size = UDim2.new(1, -(CLAIM_WIDTH + 96), 0, if small then 22 else 26)
 		button.root.Size = UDim2.fromOffset(CLAIM_WIDTH, if small then 46 else 54)
 		plate.Size = if small then UDim2.fromOffset(44, 44) else UDim2.fromOffset(52, 52)
@@ -187,7 +183,6 @@ local function drawRow(row: Row, quest: Types.QuestProgress)
 	-- A finished one steps back behind a green tick, so it never looks like a task that is still going.
 	row.check.Visible = quest.claimed
 	row.button.root.Visible = not quest.claimed
-	row.root.BackgroundTransparency = if quest.claimed then 0.5 else 0
 	row.title.TextTransparency = if quest.claimed then 0.35 else 0
 	row.reward.TextTransparency = if quest.claimed then 0.5 else 0
 	row.button.setText(Strings.get(if quest.claimed then "quest.claimed" elseif done then "book.claim" else "quest.going"))
@@ -249,21 +244,13 @@ local function build()
 	local created = Windows.create({
 		name = NAME,
 		title = Strings.get("quest.title"),
-		theme = "shop",
-		icon = "kiosk",
-		size = Vector2.new(820, 470),
+		size = Vector2.new(900, 560),
 		onChanged = function() end,
 	})
 	window = created
-	footer = Windows.headerPill(created, Kit.iconGlyph("clock"), 236, -3)
+	footer = Windows.headerPill(created, Kit.iconGlyph("clock"), -3)
 	footer.TextSize = 19
-	Windows.shortenTitle(created, 236 + 52 + 20)
-	local icon = created.header:FindFirstChild("Icon_kiosk", true)
-	if icon and icon:IsA("GuiObject") then
-		local pip = Pip.new(icon, 50)
-		pip.root.AnchorPoint = Vector2.new(0.5, 0.5)
-		pip.root.Position = UDim2.fromScale(0.5, 0.5)
-	end
+	footer.TextColor3 = Kit.Color.textMid
 	local list = Kit.scroller(created.body, "List")
 	local root, title, bar, reward, button = newRow(list, "Gift", 0, claimGift)
 	giftNote, giftBar, giftButton = title, bar, button

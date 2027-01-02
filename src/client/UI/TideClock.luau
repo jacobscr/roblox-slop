@@ -55,13 +55,10 @@ function TideClock.start()
 	-- Pill --------------------------------------------------------------------------
 	local slot = Kit.box(row, { name = "Tide", size = UDim2.fromOffset(0, ROW_HEIGHT), order = 0 })
 	slot.AutomaticSize = Enum.AutomaticSize.X
-	local pill = Kit.box(slot, { name = "Pill", size = UDim2.fromOffset(0, ROW_HEIGHT), color = Kit.Color.dusk, radius = Kit.Radius.chip })
+	local pill = Kit.box(slot, { name = "Pill", size = UDim2.fromOffset(0, ROW_HEIGHT) })
 	pill.AutomaticSize = Enum.AutomaticSize.X
-	Kit.glass(pill, 0.15)
-	local border = C.outline(pill, 2, Kit.Color.line)
-	C.pad(pill, 0, 14, 0, 12)
 	C.list(pill, Enum.FillDirection.Horizontal, 8)
-	local dot = Kit.box(pill, { name = "Dot", size = UDim2.fromOffset(14, 14), order = 1, color = Kit.Color.calm, radius = Kit.Radius.round })
+	local dot = Kit.box(pill, { name = "Dot", size = UDim2.fromOffset(10, 10), order = 1, color = Kit.Color.calm, radius = Kit.Radius.round })
 	local label = Kit.text(pill, { name = "Value", size = Kit.TextSize.number, order = 2 })
 	local motion = Kit.motionScale(pill)
 	local hit = Instance.new("TextButton")
@@ -87,7 +84,7 @@ function TideClock.start()
 		radius = Kit.Radius.panel,
 	})
 	sheet.AutomaticSize = Enum.AutomaticSize.Y
-	Kit.glass(sheet, 0.08)
+	sheet.BackgroundTransparency = 0.12
 	Kit.fit(sheet)
 	local sheetBorder = C.outline(sheet, 2, Kit.Color.line)
 	C.pad(sheet, 12, 16, 14, 16)
@@ -146,7 +143,7 @@ function TideClock.start()
 				thumbs[index] = thumb
 			end
 			thumb.root.Visible = true
-			thumb.show(alien, State.isKnown(alien.id), false, false, true)
+			thumb.show(alien, State.isKnown(alien.id))
 		end
 		for index = #list + 1, #thumbs do
 			thumbs[index].root.Visible = false
@@ -175,7 +172,6 @@ function TideClock.start()
 			else Strings.get("space.tide.next", { name = def.name, time = clock })
 		-- The colour alone says "now": before the start only the dot has it.
 		dot.BackgroundColor3 = def.color
-		border.Color = if tide.active then def.color else Kit.Color.line
 		label.TextColor3 = if tide.active then Kit.Color.textHi else Kit.Color.textMid
 		if tide.active ~= last then
 			last = tide.active

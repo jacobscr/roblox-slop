@@ -8,7 +8,6 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Aliens = require(Shared.Config.Aliens)
-local Rarities = require(Shared.Config.Rarities)
 local Strings = require(Shared.Config.Strings)
 local Treats = require(Shared.Config.Treats)
 local Format = require(Shared.Logic.Format)
@@ -33,7 +32,6 @@ local TICK = 0.33
 local HURRY = 20 -- seconds left from which the time turns red
 local MAX_ROWS = 3 -- on phones one
 local TOAST_PAUSE = 2.9 -- messages use the same corner; the list steps aside while one shows
-local METEOR_COLOR = Kit.Color.gold
 local ARROW = 24
 local THERE = 12 -- studs from which an arrow would only spin
 
@@ -51,7 +49,6 @@ local function startBanner()
 	})
 	root.Visible = false
 	Kit.glass(root, 0.1)
-	local border = C.outline(root, 2, Kit.Color.line)
 	local motion = Kit.motionScale(root)
 	local mark = Thumb.new(root, 42)
 	mark.root.AnchorPoint = Vector2.new(0, 0.5)
@@ -139,10 +136,8 @@ local function startBanner()
 			key = ""
 		elseif sighting and not sighting.used then
 			key = "sighting:" .. sighting.alien
-			local rarity = Rarities.byId[sighting.rarity]
 			mark.show(Aliens.byId[sighting.alien], sighting.revealed or State.isKnown(sighting.alien))
-			border.Color = rarity.color
-			title.TextColor3 = Kit.readable(rarity.color)
+			title.TextColor3 = Kit.Color.gold
 			title.Text = if sighting.revealed or State.isKnown(sighting.alien)
 				then Strings.get("sighting.named", { name = Aliens.byId[sighting.alien].name })
 				else Strings.get(if Kit.isSmall() then "sighting.short" else "sighting.title")
@@ -156,7 +151,6 @@ local function startBanner()
 			clock.TextColor3 = if left <= HURRY then Kit.Color.bad else Kit.Color.textHi
 		elseif shower then
 			key = "meteor"
-			border.Color = METEOR_COLOR
 			title.TextColor3 = Kit.Color.gold
 			title.Text = Strings.get(if shower.phase ~= "warning" then "meteor.falling" elseif Kit.isSmall() then "meteor.short" else "meteor.title")
 			local distance = flatTo(shower.position)

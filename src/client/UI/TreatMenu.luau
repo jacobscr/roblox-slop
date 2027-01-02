@@ -31,7 +31,7 @@ local TreatMenu = {}
 TreatMenu.WIDTH = WIDTH -- units; toasts keep to the left of it
 TreatMenu.KEYS = { keyboard = Enum.KeyCode.T, gamepad = Enum.KeyCode.ButtonY } :: { [string]: Enum.KeyCode }
 
-type Row = { treat: Types.TreatDef, root: Frame, border: UIStroke, name: TextLabel, note: TextLabel, button: any }
+type Row = { treat: Types.TreatDef, root: Frame, name: TextLabel, note: TextLabel, button: any }
 
 local gui: ScreenGui? = nil
 local slot: Frame? = nil
@@ -77,7 +77,6 @@ local function draw()
 			elseif count == 0 then Strings.get("treats.getMore")
 			else row.treat.blurb
 		row.note.TextColor3 = if inUse then Kit.Color.good else Kit.Color.textMid
-		row.border.Color = if inUse then Kit.Color.good else Kit.Color.line
 		local usable = inUse or count > 0
 		row.button.setText(Strings.get(if inUse then "treats.stop" else "kiosk.use"))
 		row.button.setRole(if not usable or waiting then "locked" elseif inUse then "neutral" else "go")
@@ -106,10 +105,8 @@ local function buildRow(parent: Frame, treat: Types.TreatDef, order: number): Ro
 		name = treat.id,
 		size = UDim2.new(1, 0, 0, ROW_HEIGHT),
 		order = order,
-		color = Kit.Color.raised,
-		radius = Kit.Radius.card,
 	})
-	local border = C.outline(root, 1.5, Kit.Color.line)
+	Kit.hairline(root, UDim2.fromScale(0, 1))
 	local icon = Kit.glyph(root, "Icon", Kit.iconGlyph(treat.id), 34)
 	icon.AnchorPoint = Vector2.new(0, 0.5)
 	icon.Position = UDim2.new(0, 8, 0.5, 0)
@@ -132,7 +129,6 @@ local function buildRow(parent: Frame, treat: Types.TreatDef, order: number): Ro
 		name = "Use",
 		text = "",
 		size = UDim2.fromOffset(78, 48),
-		depth = 4,
 		textStyle = "small",
 		anchor = Vector2.new(1, 0.5),
 		position = UDim2.new(1, -6, 0.5, 0),
@@ -141,7 +137,7 @@ local function buildRow(parent: Frame, treat: Types.TreatDef, order: number): Ro
 			choose(treat)
 		end,
 	})
-	return { treat = treat, root = root, border = border, name = name, note = note, button = button }
+	return { treat = treat, root = root, name = name, note = note, button = button }
 end
 
 function TreatMenu.close()
@@ -257,12 +253,12 @@ function TreatMenu.start()
 	Kit.onLayout(place)
 	local plate = Kit.box(holder, {
 		name = "Panel",
-		color = Kit.Color.dusk,
+		color = Kit.Color.veil,
 		radius = Kit.Radius.panel,
-		stroke = 2,
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 	})
+	plate.BackgroundTransparency = 0.14
 	plate.InputSink = Enum.InputSink.All
 	plate.Active = true
 	plate.SelectionGroup = true

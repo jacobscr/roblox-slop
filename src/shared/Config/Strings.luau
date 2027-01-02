@@ -37,6 +37,7 @@ local texts: { [string]: string } = {
 
 	-- Catching
 	["catch.lure"] = "Lure",
+	["catch.key.mouse"] = "Left mouse button",
 	["catch.waiting"] = "Shh... something is coming!",
 	["catch.holdLure"] = "Hold to lure",
 	["catch.holdLureAgain"] = "Hold to lure it again",
@@ -170,6 +171,12 @@ local texts: { [string]: string } = {
 	["book.found"] = "{found} / {total} found",
 	["book.unknown"] = "???",
 	["book.found"] = "{found} / {total} found",
+	["book.lives"] = "Lives at",
+	["book.count"] = "Caught",
+	["book.biggest"] = "Biggest",
+	["book.now"] = "Right now",
+	["book.tip"] = "Tip",
+	["book.space"] = "Races and photos",
 	["book.star.found"] = "Catch one",
 	["book.star.big"] = "Catch a Big or Giant one",
 	["book.star.special"] = "Catch a Shiny or {variant} one",

@@ -14,15 +14,11 @@ local State = require(script.Parent.Parent.State)
 local Kit = require(script.Parent.Kit)
 local KioskSell = require(script.Parent.KioskSell)
 local KioskUpgrade = require(script.Parent.KioskUpgrade)
-local Pip = require(script.Parent.Pip)
 local Windows = require(script.Parent.Windows)
 
-local C = Kit.C
 local NAME = "Kiosk"
 local POLL_SECONDS = 0.25
 local TAB_WIDTH = 116
-local BALANCE_WIDTH = 136
-local CLUSTER_GAP = 14
 
 export type Tab = "sell" | "upgrade"
 
@@ -53,7 +49,7 @@ local function showTab(tab: Tab)
 		page.root.Visible = id == tab
 	end
 	for id, button in tabButtons do
-		button.setRole(if id == tab then "done" else "neutral") -- pale: this is where you are
+		button.setRole(if id == tab then "here" else "tab")
 	end
 	draw()
 end
@@ -80,23 +76,7 @@ end
 
 -- Balance and tabs sit in the header, so the list gets the whole height on a phone.
 local function buildHeader(created: Windows.Window)
-	local cluster = created.closeButton.root.Parent :: Instance
-	local purse = Kit.box(cluster, {
-		name = "Balance",
-		size = UDim2.fromOffset(BALANCE_WIDTH, 44),
-		order = -3,
-		color = Kit.Color.sunken,
-		radius = Kit.Radius.chip,
-		stroke = 1.5,
-	})
-	local spacing = cluster:FindFirstChildOfClass("UIListLayout")
-	if spacing then
-		spacing.Padding = UDim.new(0, CLUSTER_GAP) -- a slip beside "Upgrade" must not close the window
-	end
-	C.list(purse, Enum.FillDirection.Horizontal, 5)
-	Kit.glyph(purse, "Icon", Kit.iconGlyph("stardust"), 24, 1)
-	balance = Kit.text(purse, { name = "Value", size = 22, order = 2 })
-
+	balance = Windows.headerPill(created, Kit.iconGlyph("stardust"), -1)
 	local tabs: { { id: Tab, text: string } } = {
 		{ id = "sell", text = Strings.get("kiosk.sell") },
 		{ id = "upgrade", text = Strings.get("kiosk.upgrade") },
@@ -105,28 +85,14 @@ local function buildHeader(created: Windows.Window)
 		tabButtons[tab.id] = Kit.button({
 			name = "Tab_" .. tab.id,
 			text = tab.text,
-			textStyle = "small",
-			depth = 4,
-			size = UDim2.fromOffset(TAB_WIDTH, 52),
-			layoutOrder = index - 3,
-			parent = cluster,
+			role = "tab",
+			size = UDim2.fromOffset(TAB_WIDTH, 48),
+			layoutOrder = index - 4,
+			parent = created.corner,
 			onActivated = function()
 				showTab(tab.id)
 			end,
 		})
-	end
-
-	local icon = created.header:FindFirstChild("Icon_kiosk", true)
-	if icon and icon:IsA("GuiObject") then
-		local pip = Pip.new(icon, 50)
-		pip.root.AnchorPoint = Vector2.new(0.5, 0.5)
-		pip.root.Position = UDim2.fromScale(0.5, 0.5)
-	end
-
-	local title = created.header:FindFirstChild("Title", true)
-	if title and title:IsA("TextLabel") then
-		local taken = BALANCE_WIDTH + TAB_WIDTH * 2 + 52 + CLUSTER_GAP * 4 + 8
-		title.Size = UDim2.new(1, -(title.Position.X.Offset + taken + 8), title.Size.Y.Scale, title.Size.Y.Offset)
 	end
 end
 
@@ -141,9 +107,7 @@ local function build()
 	local created = Windows.create({
 		name = NAME,
 		title = Strings.get("kiosk.title"),
-		theme = "shop",
-		icon = "kiosk",
-		size = Vector2.new(860, 580),
+		size = Vector2.new(980, 660),
 		onChanged = onChanged,
 	})
 	window = created

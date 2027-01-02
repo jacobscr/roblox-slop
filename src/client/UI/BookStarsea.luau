@@ -47,7 +47,6 @@ local function newRow(parent: Instance, order: number): Row
 		anchor = Vector2.new(0, 0.5),
 		color = Kit.Color.sunken,
 		radius = Kit.Radius.round,
-		stroke = 1.5,
 	})
 	return {
 		root = root,
@@ -90,7 +89,8 @@ function BookStarsea.attach(parent: Instance, order: number): (siteId: string) -
 		local label = Kit.text(root, {
 			name = "Heading" .. count,
 			text = Strings.get(key),
-			size = 20,
+			size = 21,
+			title = true,
 			align = Enum.TextXAlignment.Left,
 			box = UDim2.new(1, 0, 0, 34),
 			order = count,

@@ -56,11 +56,9 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 		position = UDim2.fromScale(0, order - 1),
 		anchor = Vector2.new(0, order - 1),
 		radius = Kit.Radius.card,
-		stroke = 2,
-		strokeColor = Kit.Color.line,
 	})
 	PlaceArt.new(root, site.id, Kit.Radius.card)
-	local shade = Kit.box(root, { name = "Shade", color = Kit.Color.ink, radius = Kit.Radius.card, z = 2 })
+	local shade = Kit.box(root, { name = "Shade", color = Kit.Color.veil, radius = Kit.Radius.card, z = 2 })
 	local fall = Instance.new("UIGradient")
 	fall.Rotation = 35 -- darkest in the corner with the words
 	fall.Transparency = NumberSequence.new({
@@ -74,7 +72,8 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 	Kit.text(content, {
 		name = "Name",
 		text = site.name,
-		size = 24,
+		size = 26,
+		title = true,
 		align = Enum.TextXAlignment.Left,
 		box = UDim2.new(0, COLUMN, 0, 30),
 		position = UDim2.fromOffset(12, 8),
@@ -89,7 +88,7 @@ local function newSiteRow(parent: Instance, site: Types.SiteDef, order: number):
 			position = UDim2.fromOffset(12, y),
 		})
 		local edge = Instance.new("UIStroke") -- it stands in front of a picture
-		edge.Color = Kit.Color.ink
+		edge.Color = Kit.Color.veil
 		edge.Thickness = 1
 		edge.Transparency = 0.35
 		edge.Parent = label
@@ -128,7 +127,7 @@ local function newPlanet(parent: Instance, planet: Types.PlanetDef, order: numbe
 		position = if order == 1 then UDim2.new() else UDim2.fromScale(1, 0),
 		anchor = Vector2.new(order - 1, 0),
 	})
-	local name = Kit.text(root, { name = "Name", text = planet.name, size = 30, align = Enum.TextXAlignment.Left, position = UDim2.fromOffset(4, 0) })
+	local name = Kit.text(root, { name = "Name", text = planet.name, size = 32, title = true, align = Enum.TextXAlignment.Left, position = UDim2.fromOffset(4, 0) })
 	local blurb = Kit.text(root, {
 		name = "Blurb",
 		text = planet.blurb,
@@ -228,14 +227,11 @@ local function build()
 	local created = Windows.create({
 		name = NAME,
 		title = Strings.get("map.title"),
-		theme = "settings",
-		icon = "map",
-		size = Vector2.new(980, 600),
+		size = Vector2.new(1240, 690),
 		onChanged = function() end,
 	})
 	window = created
-	money = Windows.headerPill(created, Kit.iconGlyph("stardust"), 140, -3)
-	Windows.shortenTitle(created, 140 + 52 + 20)
+	money = Windows.headerPill(created, Kit.iconGlyph("stardust"), -3)
 	for index, planet in Sites.planets.list do
 		newPlanet(created.body, planet, index)
 	end

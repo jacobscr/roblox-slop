@@ -26,7 +26,7 @@ local C = Kit.C
 local NAME = "Backpack"
 local SORT_HEIGHT = 48
 local SORT_CAPTION = 54
-local GAP = 8
+local GAP = 10
 -- Short words for the corner of a card; "Normal" says nothing.
 local SIZE_COLOR = { tiny = Kit.Color.textMid, big = Kit.Color.textHi, giant = Kit.Color.warning } :: { [string]: Color3 }
 
@@ -101,17 +101,15 @@ local function drawPane()
 			color = Kit.Color.textHi,
 		},
 		if follows
-			then { glyph = "💗", text = Strings.get("kiosk.companion"), color = Kit.Color.good }
+			then { glyph = Kit.iconGlyph("heart"), text = Strings.get("kiosk.companion"), color = Kit.Color.good }
 			else { glyph = Kit.iconGlyph("sell"), text = Strings.get("pack.sellHint") },
 	}
-	if not Kit.isSmall() then
-		table.insert(lines, { glyph = "💬", text = alien.blurb })
-	end
 	view.show({
 		key = `{caught.a}:{caught.z}:{caught.sh}:{caught.wv}`,
 		caught = caught,
 		known = true,
 		name = alien.name,
+		blurb = alien.blurb,
 		tags = tags,
 		lines = lines,
 	})
@@ -144,7 +142,7 @@ local function draw()
 		count.TextColor3 = if full then Kit.Color.bad else Kit.Color.textHi
 	end
 	for id, button in sortButtons do
-		button.setRole(if id == sorting then "done" else "neutral")
+		button.setRole(if id == sorting then "here" else "tab")
 	end
 	local list = sorted(profile)
 	if find(profile, chosen) == nil then
@@ -205,32 +203,28 @@ local function build()
 	local created = Windows.create({
 		name = NAME,
 		title = Strings.get("pack.title"),
-		theme = "daily",
-		icon = "pack",
-		size = Vector2.new(1090, 660),
+		size = Vector2.new(1240, 700),
 		onChanged = function() end,
 	})
 	window = created
-	count = Windows.headerPill(created, Kit.iconGlyph("pack"), 140, -3)
-	Windows.shortenTitle(created, 140 + 52 + 20)
+	count = Windows.headerPill(created, Kit.iconGlyph("pack"), -3)
 
 	local left = Kit.box(created.body, { name = "Left" })
 	local right = Kit.box(created.body, { name = "Right", anchor = Vector2.new(1, 0), position = UDim2.fromScale(1, 0) })
 	Kit.onLayout(function()
-		local wide = if Kit.isSmall() then 262 else 330
+		local wide = if Kit.isSmall() then 262 else 400
 		left.Size = UDim2.new(1, -(wide + GAP), 1, 0)
 		right.Size = UDim2.new(0, wide, 1, 0)
 	end)
 	local row = Kit.box(left, { name = "Sort", size = UDim2.new(1, 0, 0, SORT_HEIGHT + 4) })
-	C.list(row, Enum.FillDirection.Horizontal, 6)
-	Kit.text(row, { name = "Caption", text = Strings.get("pack.sort"), size = 19, order = 0, box = UDim2.new(0, SORT_CAPTION, 1, 0) })
+	C.list(row, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
+	Kit.text(row, { name = "Caption", text = Strings.get("pack.sort"), size = 19, calm = true, color = Kit.Color.textMid, order = 0, box = UDim2.new(0, SORT_CAPTION, 1, 0) })
 	for index, id in SORTS do
 		sortButtons[id] = Kit.button({
 			name = "Sort_" .. id,
 			text = Strings.get("pack.sort." .. id),
 			textStyle = "small",
-			depth = 4,
-			size = UDim2.new(1 / #SORTS, -(6 + math.ceil(SORT_CAPTION / #SORTS)), 0, SORT_HEIGHT),
+			size = UDim2.fromOffset(112, SORT_HEIGHT),
 			layoutOrder = index,
 			parent = row,
 			onActivated = function()
@@ -244,7 +238,7 @@ local function build()
 	end
 	local holder = Kit.box(left, { name = "Holder", size = UDim2.new(1, 0, 1, -(SORT_HEIGHT + 8)), position = UDim2.fromOffset(0, SORT_HEIGHT + 8) })
 	grid = VirtualGrid.new(holder, { name = "Aliens", cell = AlienCard.SIZE, gap = GAP, create = newCell })
-	pane = AlienPane.new(right, true, toggleCompanion)
+	pane = AlienPane.new(right, { wide = false, button = true }, toggleCompanion)
 end
 
 function Backpack.open()

@@ -22,6 +22,7 @@ local State = require(script.Parent.Parent.State)
 local BotModel = require(script.Parent.Parent.Util.BotModel)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local WorldText = require(script.Parent.Parent.Util.WorldText)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local Request = require(script.Parent.Parent.Util.Request)
 local Spring = require(script.Parent.Parent.Util.Spring)
@@ -66,12 +67,10 @@ local SCAN_SECONDS = 0.35
 local ITEM_RETRY = 1.5
 local DEBUG_DAYS = "SP_DebugDayOffset"
 
-local FONT = Font.new("rbxasset://fonts/families/FredokaOne.json")
-local PAPER, INK = rgb(255, 250, 240), rgb(74, 62, 112)
 local MARKS: { [string]: { text: string, color: Color3 } } = {
-	offer = { text = "!", color = rgb(255, 214, 90) },
-	active = { text = "...", color = PAPER },
-	ready = { text = "✓", color = rgb(150, 240, 180) },
+	offer = { text = "!", color = WorldText.GOLD },
+	active = { text = "...", color = WorldText.LIGHT },
+	ready = { text = "✓", color = WorldText.GOOD },
 }
 
 type Rig = {
@@ -154,20 +153,6 @@ end
 
 -- Building ------------------------------------------------------------------------------------
 
-local function rounded(parent: Instance, radius: UDim)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = radius
-	corner.Parent = parent
-end
-
-local function outline(parent: Instance, thickness: number)
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = INK
-	stroke.Thickness = thickness
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Parent = parent
-end
-
 local function newMark(head: Attachment): (BillboardGui, TextLabel)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "QuestMark"
@@ -178,17 +163,8 @@ local function newMark(head: Attachment): (BillboardGui, TextLabel)
 	gui.LightInfluence = 0
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
-	local label = Instance.new("TextLabel")
-	label.Name = "Mark"
-	label.Size = UDim2.new(1, -6, 1, -6)
-	label.Position = UDim2.fromOffset(3, 3)
-	label.FontFace = FONT
-	label.TextSize = 22
-	label.TextColor3 = INK
-	label.BorderSizePixel = 0
+	local label = WorldText.label("Mark", 34)
 	label.Parent = gui
-	rounded(label, UDim.new(0.5, 0))
-	outline(label, 2.5)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 	return gui, label
 end
@@ -257,65 +233,17 @@ local function updateMark(resident: Resident)
 	rig.mark.Enabled = mark ~= nil and not speaking and State.isReady()
 	if mark then
 		rig.markText.Text = mark.text
-		rig.markText.BackgroundColor3 = mark.color
+		rig.markText.TextColor3 = mark.color
 	end
 end
 
 -- Speech bubble --------------------------------------------------------------------------------
 
 local function makeBubble(): BillboardGui
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "ResidentBubble"
-	gui.Size = UDim2.fromOffset(270, 120)
-	gui.SizeOffset = Vector2.new(0, 0.5) -- grows upwards from the head
-	gui.StudsOffsetWorldSpace = V(0, 0.6, 0)
-	gui.LightInfluence = 0
-	gui.ResetOnSpawn = false
-	gui.AlwaysOnTop = true
-	gui.Enabled = false
-	local card = Instance.new("Frame")
-	card.Name = "Card"
-	card.AnchorPoint = Vector2.new(0.5, 1)
-	card.Position = UDim2.new(0.5, 0, 1, -6)
-	card.Size = UDim2.fromOffset(250, 0)
-	card.AutomaticSize = Enum.AutomaticSize.Y
-	card.BackgroundColor3 = PAPER
-	card.BorderSizePixel = 0
-	card.Parent = gui
-	rounded(card, UDim.new(0, 18))
-	outline(card, 3)
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 8), UDim.new(0, 10)
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
-	pad.Parent = card
-	local list = Instance.new("UIListLayout")
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0, 2)
-	list.Parent = card
-	local scale = Instance.new("UIScale")
-	scale.Scale = 0
-	scale.Parent = card
-	local function label(name: string, size: number, color: Color3, order: number): TextLabel
-		local text = Instance.new("TextLabel")
-		text.Name = name
-		text.Size = UDim2.fromScale(1, 0)
-		text.AutomaticSize = Enum.AutomaticSize.Y
-		text.BackgroundTransparency = 1
-		text.FontFace = FONT
-		text.TextSize = size
-		text.TextColor3 = color
-		text.TextWrapped = true
-		text.TextXAlignment = Enum.TextXAlignment.Left
-		text.LayoutOrder = order
-		text.Parent = card
-		return text
-	end
-	bubbleName = label("Name", 16, rgb(176, 96, 160), 1)
-	bubbleText = label("Line", 19, INK, 2)
-	bubbleScale = scale
-	gui.Parent = localPlayer:WaitForChild("PlayerGui")
-	bubbleGui = gui
-	return gui
+	local bubble = WorldText.bubble("ResidentBubble")
+	bubbleGui, bubbleName, bubbleText, bubbleScale = bubble.gui, bubble.name, bubble.text, bubble.scale
+	bubble.gui.Parent = localPlayer:WaitForChild("PlayerGui")
+	return bubble.gui
 end
 
 local function speak(resident: Resident, text: string, seconds: number)

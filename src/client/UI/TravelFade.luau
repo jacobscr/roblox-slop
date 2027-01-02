@@ -31,7 +31,7 @@ TravelFade.back = function() end
 function TravelFade.start()
 	local gui = Kit.screen("Travel", Kit.Order.travel, Enum.ScreenInsets.None)
 	gui.Enabled = false
-	local curtain = Kit.box(gui, { name = "Curtain", color = Kit.Theme.Palette.backdrop })
+	local curtain = Kit.box(gui, { name = "Curtain", color = Kit.Color.veil })
 	curtain.Active = true
 	curtain.InputSink = Enum.InputSink.All
 
@@ -103,7 +103,7 @@ function TravelFade.start()
 		anchor = Vector2.new(0.5, 0),
 	})
 	Kit.fit(words)
-	local target = Kit.text(words, { name = "Target", size = 46, box = UDim2.new(1, 0, 0, 58) })
+	local target = Kit.text(words, { name = "Target", size = 50, title = true, box = UDim2.new(1, 0, 0, 58) })
 	local count = Kit.text(words, { name = "Count", size = 26, box = UDim2.new(1, 0, 0, 34), position = UDim2.fromOffset(0, 60) })
 
 	local flight = 0

@@ -38,18 +38,17 @@ function GroundPanel.start()
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Visible = false
 	Kit.glass(root, 0.1)
-	C.outline(root, 2, Kit.Color.line)
 	C.pad(root, 6, 10, 8, 10)
-	C.list(root, Enum.FillDirection.Vertical, 4, Enum.HorizontalAlignment.Left)
+	C.list(root, Enum.FillDirection.Vertical, 4)
 	local motion = Kit.motionScale(root)
-	local title = Kit.text(root, { name = "Title", size = 20, order = 1, maxWidth = 300 })
+	local title = Kit.text(root, { name = "Title", size = 26, title = true, order = 1, maxWidth = 300 })
 	local kind = Kit.text(root, { name = "Habitat", size = Kit.TextSize.small, color = Kit.Color.textMid, order = 2, maxWidth = 300 })
 	local row = Kit.box(root, { name = "Species", size = UDim2.new(1, 0, 0, 0), order = 3 })
 	row.AutomaticSize = Enum.AutomaticSize.Y
-	C.list(row, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
-	local fresh = Kit.text(root, { name = "Fresh", size = Kit.TextSize.small, color = Kit.Color.good, order = 4, maxWidth = 300 })
+	C.list(row, Enum.FillDirection.Horizontal, 8)
+	local fresh = Kit.text(root, { name = "Fresh", size = Kit.TextSize.small, color = Kit.Color.gold, order = 4, maxWidth = 300 })
 	local traceRow = Kit.box(root, { name = "Trace", size = UDim2.new(1, 0, 0, 20), order = 5 })
-	C.list(traceRow, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left)
+	C.list(traceRow, Enum.FillDirection.Horizontal, 6)
 	local arrow = Kit.turningArrow(traceRow, 16, 1)
 	local traceText = Kit.text(traceRow, { name = "Word", size = Kit.TextSize.small, order = 2, maxWidth = 270 })
 

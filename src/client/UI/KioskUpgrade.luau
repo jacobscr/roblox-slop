@@ -182,11 +182,8 @@ local function newCard(parent: Instance, name: string, icon: string, height: num
 		size = UDim2.fromOffset(56, 56),
 		position = UDim2.new(0, 12, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
-		color = Kit.Color.sunken,
-		radius = Kit.Radius.card,
-		stroke = 1.5,
 	})
-	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph(icon), 42)
+	local glyph = Kit.glyph(plate, "Icon", Kit.iconGlyph(icon), 36)
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
 	glyph.Position = UDim2.fromScale(0.5, 0.5)
 	return card.content
@@ -201,7 +198,7 @@ local function newGearRow(parent: Instance, line: Types.GearLine, order: number)
 	for level = 1, line.maxTier do
 		local dot = Kit.box(head, {
 			name = "Level" .. level,
-			size = UDim2.fromOffset(13, 13),
+			size = UDim2.fromOffset(9, 9),
 			order = level,
 			color = Kit.Color.sunken,
 			radius = Kit.Radius.round,
@@ -276,7 +273,6 @@ local function newTreatRow(parent: Instance, treat: Types.TreatDef, order: numbe
 			text = "",
 			icon = icon,
 			textStyle = "small",
-			depth = 4,
 			size = UDim2.fromOffset(136, 52),
 			anchor = Vector2.new(1, 0.5),
 			position = UDim2.new(1, -offset, 0.5, 0),
@@ -306,8 +302,8 @@ local function drawGear(row: GearRow)
 	for index, pip in row.pips do
 		local reached = index <= level
 		-- Reached = filled, still to come = an empty ring.
-		pip.dot.BackgroundColor3 = if reached then Kit.Color.good else Kit.Color.sunken
-		pip.ring.Color = if reached then Kit.Color.ink else Kit.Theme.Palette.textLow
+		pip.dot.BackgroundColor3 = if reached then Kit.Color.gold else Kit.Color.sunken
+		pip.ring.Color = if reached then Kit.Color.gold else Kit.Color.textLow
 	end
 	local stats = statText(row.line, now, nextTier)
 	if row.line.id == "beamer" then
@@ -350,15 +346,27 @@ end
 
 function KioskUpgrade.build(body: Instance): { root: ScrollingFrame, draw: () -> (), first: () -> GuiObject? }
 	local list = Kit.scroller(body, "Upgrade")
+	local function heading(key: string, order: number): TextLabel
+		return Kit.text(list, {
+			name = "Heading",
+			text = Strings.get(key),
+			size = 21,
+			title = true,
+			color = Kit.Color.textMid,
+			align = Enum.TextXAlignment.Left,
+			box = UDim2.new(1, -24, 0, 34),
+			order = order,
+		})
+	end
 	-- On phones the tab says enough, and the row of the backpack needs the room.
-	local tools = C.SectionHeader(Strings.get("kiosk.tools"), "shop", 0, list)
+	local tools = heading("kiosk.tools", 0)
 	Kit.onLayout(function()
 		tools.Visible = not Kit.isSmall()
 	end)
 	for index, line in Gear.list do
 		table.insert(gearRows, newGearRow(list, line, index))
 	end
-	C.SectionHeader(Strings.get("kiosk.treats"), "shop", 50, list)
+	heading("kiosk.treats", 50)
 	for index, treat in Treats.list do
 		table.insert(treatRows, newTreatRow(list, treat, 50 + index))
 	end

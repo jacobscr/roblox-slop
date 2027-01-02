@@ -20,7 +20,6 @@ local C = Kit.C
 local PILL = Kit.Radius.round -- a thumb button like the jump button beside it
 
 local SIZE = 100
-local LIP = 5
 local BACK_WIDTH = 72
 local BACK_HEIGHT = 48
 local GAP = 12
@@ -29,24 +28,24 @@ local JUMP_GAP = 20
 local JUMP_FALLBACK = Vector2.new(95, 90) -- from the lower right corner, until the real button is found
 local JUMP_FALLBACK_SIZE = 70
 
-type Look = { face: Color3, shade: Color3, symbol: string, outlined: boolean }
+type Look = { face: Color3, clear: number, symbol: string, text: Color3 } -- clear = transparency of the disc
 local ACT: Look = {
-	face = Kit.Color.gold,
-	shade = Kit.Color.goldDark,
-	symbol = "",
-	outlined = false, -- pale text on amber is unreadable, so the text is ink
+	face = Kit.Color.textHi,
+	clear = 0.06,
+	symbol = Kit.iconGlyph("lure"),
+	text = Kit.Color.ink,
 }
 local REST: Look = {
-	face = Kit.Theme.Roles.locked.bottom,
-	shade = Kit.Theme.Roles.locked.shade,
+	face = Kit.Color.veil,
+	clear = 0.5,
 	symbol = "",
-	outlined = true,
+	text = Kit.Color.textHi,
 }
 local RELEASE: Look = {
 	face = Kit.Color.shy,
-	shade = Kit.Theme.Roles.info.bottom,
+	clear = 0,
 	symbol = Kit.iconGlyph("hand"),
-	outlined = false,
+	text = Kit.Color.ink,
 }
 
 local CatchButton = {}
@@ -91,12 +90,11 @@ function CatchButton.start()
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		radius = PILL,
-		color = ACT.shade,
-		stroke = 2,
-		strokeColor = Kit.Color.ink,
+		stroke = 1,
 	})
 	local motion = Kit.motionScale(body)
-	local top = Kit.box(body, { name = "Face", size = UDim2.new(1, 0, 1, -LIP), color = ACT.face, radius = PILL })
+	-- A disc inside a fine ring.
+	local top = Kit.box(body, { name = "Face", size = UDim2.new(1, -10, 1, -10), position = UDim2.fromOffset(5, 5), color = ACT.face, radius = PILL })
 	C.list(top, Enum.FillDirection.Vertical, 0)
 	local symbol = Kit.glyph(top, "Symbol", "", 30, 1)
 	local label = Kit.text(top, { name = "Label", size = 24, order = 2, maxWidth = SIZE - 12 })
@@ -121,7 +119,6 @@ function CatchButton.start()
 		role = "neutral",
 		size = UDim2.fromOffset(BACK_WIDTH, BACK_HEIGHT),
 		anchor = Vector2.new(0.5, 0.5),
-		depth = 4,
 		textStyle = "small",
 		parent = gui,
 		onActivated = InputController.pressCancel,
@@ -136,9 +133,9 @@ function CatchButton.start()
 	local pressed = false
 
 	local function paint()
-		-- Pressed = sunk in and a little darker.
-		top.BackgroundColor3 = if pressed then look.face:Lerp(look.shade, 0.25) else look.face
-		body.BackgroundColor3 = look.shade
+		-- Pressed = a little smaller and warm.
+		top.BackgroundColor3 = if pressed then look.face:Lerp(Kit.Color.gold, 0.5) else look.face
+		top.BackgroundTransparency = look.clear
 	end
 
 	-- Stays down as long as the beam is on, also with "tap instead of hold".
@@ -149,7 +146,6 @@ function CatchButton.start()
 		end
 		pressed = down
 		paint()
-		top.Position = UDim2.fromOffset(0, if pressed then LIP - 1 else 0)
 		if pressed then
 			Kit.move(motion, 0.08, Enum.EasingStyle.Quad, { Scale = 0.94 })
 		else
@@ -258,7 +254,10 @@ function CatchButton.start()
 		end
 		settle()
 		paint()
-		Kit.setOutlined(label, look.outlined)
+		Kit.setOutlined(label, look == REST)
+		label.TextColor3 = look.text
+		symbol.TextColor3 = look.text
+		arrow.TextColor3 = look.text
 		symbol.Text = if view.stage == "full" then Kit.iconGlyph("pack") else look.symbol
 		symbol.Visible = symbol.Text ~= ""
 		label.Text = Strings.get(if view.stage == "full" then "hud.packFull" else key)

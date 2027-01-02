@@ -1,8 +1,8 @@
 --!strict
--- The alien book: one tab per landing site, the species of both catch spots as cards, the chosen one large beside
--- them, and the rewards for complete spots and sites. Who is out right now comes from State.getOdds, the table of the
--- server's roll. Nobody is told how rare an alien is (Jacob, 2027-01-02).
--- Unknown species show only their shape.
+-- The alien book, one open page: on the left the places and, below the open one, its grounds; the chosen alien large in
+-- the middle with its facts beside it; at the bottom everybody who lives on that ground. Who is out right now comes from
+-- State.getOdds, the table of the server's roll. Nobody is told how rare an alien is, and a species never caught is a
+-- question mark (Jacob, 2027-01-02).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,6 +12,7 @@ local Conditions = require(Shared.Config.Conditions)
 local Economy = require(Shared.Config.Economy)
 local Rarities = require(Shared.Config.Rarities)
 local Sites = require(Shared.Config.Sites)
+local SpaceZones = require(Shared.Config.SpaceZones)
 local Strings = require(Shared.Config.Strings)
 local Tempers = require(Shared.Config.Tempers)
 local Format = require(Shared.Logic.Format)
@@ -21,6 +22,7 @@ local Types = require(Shared.Types)
 local State = require(script.Parent.Parent.State)
 local Request = require(script.Parent.Parent.Util.Request)
 local HiddenSpotController = require(script.Parent.Parent.Controllers.HiddenSpotController)
+local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local AlienCard = require(script.Parent.AlienCard)
 local AlienPane = require(script.Parent.AlienPane)
 local BookStarsea = require(script.Parent.BookStarsea)
@@ -30,26 +32,32 @@ local Windows = require(script.Parent.Windows)
 
 local C = Kit.C
 local NAME = "Book"
-local TAB_HEIGHT = 48
-local GAP = 8
-local CLAIM_WIDTH = 126
-local BAR_WIDTH = 220
+local PLACE_HEIGHT, GROUND_HEIGHT = 48, 44
+local STRIP, STRIP_SMALL = 124, 92
+local CARD, CARD_SMALL = Vector2.new(108, 118), Vector2.new(84, 88)
+local REWARD_HEIGHT = 48
+local SPACE = "space" -- the entry with races and photos below the Starsea
 
 local Book = {}
 
-type Reward = { root: Frame, bar: any, title: TextLabel, note: TextLabel, button: any, key: string }
-type Section = { reward: Reward, grid: Frame, cards: { AlienCard.Card } }
 type Pick = { alien: string, spot: string }
+type Entry = { root: TextButton, label: TextLabel, count: TextLabel, dot: Frame }
+type Reward = { root: Frame, text: TextLabel, button: Kit.Button, key: string }
 
 local window: Windows.Window? = nil
 local pane: AlienPane.Pane? = nil
-local list: ScrollingFrame? = nil
+local strip: ScrollingFrame? = nil
 local progress: TextLabel? = nil
-local tabs: { [string]: any } = {}
+local placeList: ScrollingFrame? = nil
+local places: { [string]: Entry } = {} -- site id -> line
+local grounds: { Entry } = {} -- lines below the open place
+local cards: { AlienCard.Card } = {}
+local groundReward: Reward? = nil
 local siteReward: Reward? = nil
+local spacePage: ScrollingFrame? = nil
 local drawStarsea: ((siteId: string) -> ())? = nil
-local sections: { Section } = {}
 local site = Sites.startSite
+local ground = Sites.startSpot -- spot id or SPACE
 local pick: Pick? = nil
 local waiting = false
 
@@ -60,11 +68,6 @@ local draw: () -> ()
 local function entryOf(alienId: string): Types.IndexEntry?
 	local profile = State.getProfile()
 	return if profile then profile.index[alienId] else nil
-end
-
-local function starCount(entry: Types.IndexEntry?): number
-	local found, big, special = Index.stars(entry)
-	return (if found then 1 else 0) + (if big then 1 else 0) + (if special then 1 else 0)
 end
 
 local function sortedPool(spotId: string): { Types.AlienDef }
@@ -143,71 +146,76 @@ end
 
 -- Building -----------------------------------------------------------------------
 
-local function layoutReward(reward: Reward)
-	local flat = Kit.isSmall() and not reward.button.root.Visible
-	reward.root.Size = UDim2.new(1, 0, 0, if flat then 26 else 52)
-	-- Phones have no room for bars; the numbers beside the name say the same.
-	reward.bar.root.Visible = not Kit.isSmall() and not reward.button.root.Visible
-	reward.bar.root.Position = UDim2.new(1, -6, 0, 20)
-	reward.title.Size = if flat then UDim2.new(0.43, 0, 0, 25) else UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 25)
-	reward.note.Size = if flat then UDim2.new(0.57, -8, 0, 25) else UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 21)
-	reward.note.Position = if flat then UDim2.new(0.43, 4, 0, 2) else UDim2.fromOffset(4, 27)
-	reward.note.TextXAlignment = if flat then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
-end
-
-local function newReward(parent: Instance, name: string, order: number, height: number): Reward
-	local root = Kit.box(parent, { name = name, size = UDim2.new(1, 0, 0, height), order = order })
-	local title = Kit.text(root, {
-		name = "Title",
-		size = 20,
+local function newEntry(parent: Instance, name: string, order: number, small: boolean, onPress: () -> ()): Entry
+	local root = Instance.new("TextButton")
+	root.Name = name
+	root.Text = ""
+	root.AutoButtonColor = false
+	root.BackgroundTransparency = 1
+	root.LayoutOrder = order
+	root.Size = UDim2.new(1, 0, 0, if small then GROUND_HEIGHT else PLACE_HEIGHT)
+	Kit.focusRing(root, Kit.Radius.card)
+	local label = Kit.text(root, {
+		name = "Name",
+		size = if small then 19 else 26,
+		title = not small,
 		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 25),
-		position = UDim2.fromOffset(4, 2),
+		box = UDim2.new(1, if small then -62 else -16, 1, 0),
+		position = UDim2.fromOffset(if small then 16 else 4, 0),
 	})
-	local note = Kit.text(root, {
-		name = "Note",
-		size = 18,
+	local count = Kit.text(root, {
+		name = "Count",
+		size = Kit.TextSize.body,
 		calm = true,
 		color = Kit.Color.textMid,
-		align = Enum.TextXAlignment.Left,
-		box = UDim2.new(1, -(CLAIM_WIDTH + 12), 0, 21),
-		position = UDim2.fromOffset(4, 27),
-	})
-	local bar = Kit.progressBar({ name = "Progress", role = "info", size = UDim2.fromOffset(BAR_WIDTH, 14), parent = root })
-	bar.root.AnchorPoint = Vector2.new(1, 0)
-	local reward: Reward
-	local button = Kit.button({
-		name = "Claim",
-		text = "",
-		textStyle = "small",
-		depth = 4,
-		size = UDim2.fromOffset(CLAIM_WIDTH, 48),
+		position = UDim2.new(1, -6, 0.5, 0),
 		anchor = Vector2.new(1, 0.5),
-		position = UDim2.new(1, -2, 0.5, 0),
-		parent = root,
-		onActivated = function()
-			claim(reward.key)
-		end,
 	})
-	reward = { root = root, bar = bar, title = title, note = note, button = button, key = "" }
-	-- Phones: one line, unless there is something to claim. Every line counts there.
-	Kit.onLayout(function()
-		layoutReward(reward)
+	local dot = Kit.box(root, {
+		name = "Mark",
+		size = UDim2.fromOffset(9, 9),
+		position = UDim2.new(0, if small then 2 else -8, 0.5, 0),
+		anchor = Vector2.new(0, 0.5),
+		color = Kit.Color.gold,
+		radius = Kit.Radius.round,
+	})
+	dot.Visible = false
+	root.Activated:Connect(function()
+		AudioController.play("ui.click")
+		onPress()
 	end)
-	return reward
+	root.Parent = parent
+	return { root = root, label = label, count = count, dot = dot }
 end
 
-local function newSection(parent: Instance, order: number): Section
-	local reward = newReward(parent, "Spot", order, 52)
-	local grid = Kit.box(parent, { name = "Cards", size = UDim2.new(1, 0, 0, 0), order = order + 1 })
-	grid.AutomaticSize = Enum.AutomaticSize.Y
-	local layout = Instance.new("UIGridLayout")
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.CellSize = UDim2.fromOffset(AlienCard.SIZE.X, AlienCard.SIZE.Y)
-	layout.CellPadding = UDim2.fromOffset(GAP, GAP)
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Parent = grid
-	return { reward = reward, grid = grid, cards = {} }
+-- "3 / 6 found, reward": one quiet line; the button comes when there is something to take.
+local function newReward(parent: Instance, name: string, side: number): Reward
+	local root = Kit.box(parent, {
+		name = name,
+		size = UDim2.new(0.5, -8, 1, 0),
+		position = UDim2.fromScale(side, 0),
+		anchor = Vector2.new(side, 0),
+	})
+	C.list(root, Enum.FillDirection.Horizontal, 12, if side == 0 then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Right)
+	local reward: Reward
+	reward = {
+		root = root,
+		text = Kit.text(root, { name = "Text", size = Kit.TextSize.body, calm = true, color = Kit.Color.textMid, order = 1 }),
+		button = Kit.button({
+			name = "Claim",
+			text = Strings.get("book.claim"),
+			role = "premium",
+			textStyle = "small",
+			size = UDim2.fromOffset(104, 44),
+			layoutOrder = 2,
+			parent = root,
+			onActivated = function()
+				claim(reward.key)
+			end,
+		}),
+		key = "",
+	}
+	return reward
 end
 
 -- Drawing -------------------------------------------------------------------------
@@ -215,31 +223,14 @@ end
 local function drawReward(reward: Reward, key: string, name: string, found: number, total: number, note: string)
 	local profile = State.getProfile()
 	reward.key = key
-	reward.title.Text = `{name}  {found} / {total}`
-	reward.note.Text = note
-	reward.bar.setValue(if total > 0 then found / total else 0)
 	local claimed = profile ~= nil and profile.claimed[key] == true
 	local ready = not claimed and total > 0 and found >= total
-	reward.note.TextColor3 = if ready then Kit.Color.good else Kit.Color.textMid
-	reward.button.root.Visible = claimed or ready
-	reward.button.setText(Strings.get(if claimed then "book.claimed" else "book.claim"))
-	reward.button.setRole(if claimed then "done" elseif waiting then "locked" else "go")
+	local last = if claimed then Strings.get("book.claimed") else Strings.get("book.reward", { reward = note })
+	reward.text.Text = `{name}  {found} / {total}   {last}`
+	reward.text.TextColor3 = if ready then Kit.Color.gold else Kit.Color.textMid
+	reward.button.root.Visible = ready
+	reward.button.setRole(if waiting then "locked" else "premium")
 	reward.button.setEnabled(ready and not waiting)
-	layoutReward(reward)
-	if reward == siteReward then
-		reward.root.LayoutOrder = if Kit.isSmall() and not reward.button.root.Visible then 100 else 1
-	end
-end
-
-local function outLine(alien: Types.AlienDef, spotId: string): AlienPane.Line
-	local odds = State.getOdds(spotId)
-	local out = odds ~= nil and (odds.aliens[alien.id] or 0) > 0
-	return {
-		glyph = Kit.iconGlyph("map"),
-		text = Strings.get(if out then "odds.here" else "odds.none"),
-		color = if out then Kit.Color.textHi else nil,
-		dim = not out,
-	}
 end
 
 local function conditionLines(alien: Types.AlienDef, lines: { AlienPane.Line })
@@ -258,58 +249,76 @@ local function conditionLines(alien: Types.AlienDef, lines: { AlienPane.Line })
 	end
 end
 
+local function factsOf(alien: Types.AlienDef, spotId: string, entry: Types.IndexEntry?): { AlienPane.Line }
+	local small = Kit.isSmall()
+	local lines: { AlienPane.Line } = {}
+	local odds = State.getOdds(spotId)
+	local out = odds ~= nil and (odds.aliens[alien.id] or 0) > 0
+	local now: AlienPane.Line = {
+		caption = Strings.get("book.now"),
+		text = Strings.get(if out then "odds.here" else "odds.none"),
+		color = if out then Kit.Color.good else nil,
+		dim = not out,
+	}
+	if entry == nil then
+		table.insert(lines, { caption = Strings.get("book.lives"), text = Sites.spots.byId[spotId].name })
+		table.insert(lines, now)
+		conditionLines(alien, lines)
+		return lines
+	end
+	table.insert(lines, now)
+	conditionLines(alien, lines)
+	table.insert(lines, {
+		caption = Strings.get("book.count"),
+		text = `{Format.commas(entry.n)}   {Strings.get("book.best", { size = Economy.sizes.byId[entry.best].name })}`,
+	})
+	if not small then
+		table.insert(lines, { caption = Strings.get("book.tip"), text = Strings.get(Tempers.of(alien.id).hintKey) })
+	end
+	local _, big, special = Index.stars(entry)
+	local weather = weatherOf(alien)
+	local function goal(key: string, done: boolean, values: { [string]: string | number }?)
+		table.insert(lines, {
+			glyph = Kit.iconGlyph(if done then "check" else "away"),
+			text = Strings.get(key, values),
+			color = if done then Kit.Color.gold else nil,
+			dim = not done,
+		})
+	end
+	goal("book.star.found", true)
+	goal("book.star.big", big)
+	goal("book.star.special", special, { variant = if weather then weather.variantName else "" })
+	return lines
+end
+
 local function drawPane()
 	local view = pane
 	local chosen = pick
-	if view == nil or chosen == nil then
+	if view == nil then
+		return
+	elseif chosen == nil then
+		view.setEmpty(Strings.get("hidden.unknown"))
 		return
 	end
 	local alien = Aliens.byId[chosen.alien]
 	local entry = entryOf(alien.id)
 	local known = entry ~= nil
-	local lines: { AlienPane.Line } = {}
 	local tags: { { text: string, color: Color3, loud: boolean? } } = {}
 	local weather = weatherOf(alien)
-	table.insert(lines, outLine(alien, chosen.spot))
-	conditionLines(alien, lines)
-	if entry then
-		local _, big, special = Index.stars(entry)
-		if entry.sh then
-			table.insert(tags, { text = Strings.get("reveal.shiny"), color = Kit.Color.shiny, loud = true })
-		end
-		if entry.wv and weather then
-			table.insert(tags, { text = weather.variantName, color = Kit.Color.variant })
-		end
-		table.insert(lines, {
-			glyph = Kit.iconGlyph("pack"),
-			text = Strings.get("book.caught", { count = Format.commas(entry.n) })
-				.. " · "
-				.. Strings.get("book.best", { size = Economy.sizes.byId[entry.best].name }),
-		})
-		-- The three stars of the card, in the same order.
-		local star = Kit.iconGlyph("star")
-		table.insert(lines, { glyph = star, text = Strings.get("book.star.found"), color = Kit.Color.good })
-		table.insert(lines, { glyph = star, text = Strings.get("book.star.big"), dim = not big, color = if big then Kit.Color.good else nil })
-		table.insert(lines, {
-			glyph = star,
-			text = Strings.get("book.star.special", { variant = if weather then weather.variantName else "" }),
-			dim = not special,
-			color = if special then Kit.Color.good else nil,
-		})
-		table.insert(lines, { glyph = Kit.iconGlyph("beamer"), text = Strings.get(Tempers.of(alien.id).hintKey) })
-		if not Kit.isSmall() then
-			table.insert(lines, { glyph = "💬", text = alien.blurb })
-		end
-	else
-		table.insert(lines, { glyph = Kit.iconGlyph("map"), text = Strings.get("book.hint.spot", { spot = Sites.spots.byId[chosen.spot].name }) })
+	if entry and entry.sh then
+		table.insert(tags, { text = Strings.get("book.shiny"), color = Kit.Color.shiny })
+	end
+	if entry and entry.wv and weather then
+		table.insert(tags, { text = Strings.get("book.variant", { variant = weather.variantName }), color = Kit.Color.variant })
 	end
 	view.show({
 		key = `{alien.id}:{known}`,
 		caught = { u = "", a = alien.id, z = "normal", t = 0 },
 		known = known,
 		name = if known then alien.name else Strings.get("book.unknown"),
-		tags = tags,
-		lines = lines,
+		blurb = if known then alien.blurb else nil,
+		tags = if Kit.isSmall() then {} else tags,
+		lines = factsOf(alien, chosen.spot, entry),
 	})
 end
 
@@ -318,55 +327,85 @@ local function choose(alienId: string, spotId: string)
 		return
 	end
 	pick = { alien = alienId, spot = spotId }
-	for index, spot in Sites.pages[site] do
-		for order, alien in sortedPool(spot) do
-			local card = sections[index].cards[order] -- a hidden place has no cards before it is found
-			if card then
-				card.setSelected(spot == spotId and alien.id == alienId)
-			end
-		end
+	for order, alien in sortedPool(spotId) do
+		cards[order].setSelected(alien.id == alienId)
 	end
 	drawPane()
 end
 
-local function drawSection(section: Section, spotId: string)
-	local profile = State.getProfile()
-	if profile == nil then
-		return
-	end
-	local spot = Sites.spots.byId[spotId]
-	local found, total = Index.spotProgress(profile.index, spotId)
-	local reward = Strings.get("book.reward.short", { amount = Format.commas(Economy.indexRewards.spots[spotId]) })
-	local secret = not HiddenSpotController.shouldMark(spotId)
-	local name = if secret then Strings.get("hidden.unknown") else spot.name
-	drawReward(section.reward, "spot:" .. spotId, name, found, total, Strings.get("book.reward", { reward = reward }))
-	local pool = if secret then {} else sortedPool(spotId)
+local function drawStrip()
+	local pool = if pick then sortedPool(ground) else {}
 	for order, alien in pool do
-		local card = section.cards[order]
+		local card = cards[order]
 		if card == nil then
-			card = AlienCard.new(section.grid, function()
-				local current = Sites.pages[site][table.find(sections, section) :: number]
-				local shown = sortedPool(current)[order]
+			card = AlienCard.new(strip :: ScrollingFrame, function()
+				local shown = if ground == SPACE then nil else sortedPool(ground)[order]
 				if shown then
-					choose(shown.id, current)
+					choose(shown.id, ground)
 				end
 			end)
 			card.button.LayoutOrder = order
-			section.cards[order] = card
+			cards[order] = card
 		end
-		local entry = entryOf(alien.id)
+		local size = if Kit.isSmall() then CARD_SMALL else CARD
+		card.setSize(size)
 		card.button.Visible = true
+		local known = entryOf(alien.id) ~= nil
 		card.show({
 			alien = alien,
-			known = entry ~= nil,
-			text = if entry then alien.name else Strings.get("book.unknown"),
-			corner = if entry then `×{Format.compact(entry.n)}` else nil,
-			stars = starCount(entry),
-			selected = pick ~= nil and pick.alien == alien.id and pick.spot == spotId,
+			known = known,
+			text = if known then alien.name else Strings.get("book.unknown"),
+			selected = pick ~= nil and pick.alien == alien.id,
 		})
 	end
-	for order = #pool + 1, #section.cards do
-		section.cards[order].button.Visible = false
+	for order = #pool + 1, #cards do
+		cards[order].button.Visible = false
+	end
+end
+
+local showGround: (spotId: string) -> ()
+
+local function drawPlaces(profile: Types.Profile)
+	for index, def in Sites.bookList do
+		local entry = places[def.id]
+		local open = def.id == site
+		entry.root.LayoutOrder = index * 100
+		entry.label.TextColor3 = if open then Kit.Color.textHi else Kit.Color.textMid
+		entry.label.TextSize = (if open then 27 else 22) - (if Kit.isSmall() then 6 else 0)
+		entry.dot.Visible = not open and siteHasReward(profile, def.id)
+	end
+	local base = (table.find(Sites.bookList, Sites.byId[site]) or 1) * 100
+	local list: { string } = table.clone(Sites.pages[site])
+	if site == SpaceZones.siteId then
+		table.insert(list, SPACE)
+	end
+	for index, id in list do
+		local entry = grounds[index]
+		if entry == nil then
+			entry = newEntry(placeList :: ScrollingFrame, "Ground" .. index, 0, true, function()
+				local now = if site == SpaceZones.siteId and index > #Sites.pages[site] then SPACE else Sites.pages[site][index]
+				showGround(now)
+			end)
+			grounds[index] = entry
+		end
+		local secret = id ~= SPACE and not HiddenSpotController.shouldMark(id)
+		local found, total = 0, 0
+		if id ~= SPACE then
+			found, total = Index.spotProgress(profile.index, id)
+		end
+		entry.root.Visible = true
+		entry.root.LayoutOrder = base + index
+		entry.label.Text = if id == SPACE
+			then Strings.get("book.space")
+			elseif secret then Strings.get("hidden.unknown")
+			else Sites.spots.byId[id].name
+		entry.label.TextColor3 = if id == ground then Kit.Color.gold else Kit.Color.textMid
+		entry.label.TextSize = if Kit.isSmall() then 17 else 19
+		entry.count.Text = if id == SPACE or secret then "" else `{found} / {total}`
+		entry.dot.Visible = id ~= SPACE and isWaiting(profile, "spot:" .. id)
+	end
+	for index = #list + 1, #grounds do
+		grounds[index].root.Visible = false
 	end
 end
 
@@ -384,36 +423,58 @@ draw = function()
 	if progress then
 		progress.Text = Strings.get("book.found", { found = found, total = #Aliens.list })
 	end
-	for id, tab in tabs do
-		tab.setRole(if id == site then "done" else "neutral")
-		tab.badge.Visible = siteHasReward(profile, id)
+	drawPlaces(profile)
+	local isSpace = ground == SPACE
+	if spacePage and pane then
+		spacePage.Visible = isSpace
+		pane.root.Visible = not isSpace
 	end
-	local def = Sites.byId[site]
-	if siteReward then
+	if groundReward and siteReward then
+		groundReward.root.Visible = not isSpace
+		if not isSpace then
+			local spotFound, spotTotal = Index.spotProgress(profile.index, ground)
+			drawReward(
+				groundReward,
+				"spot:" .. ground,
+				if HiddenSpotController.shouldMark(ground) then Sites.spots.byId[ground].name else Strings.get("hidden.unknown"),
+				spotFound,
+				spotTotal,
+				Strings.get("book.reward.short", { amount = Format.commas(Economy.indexRewards.spots[ground]) })
+			)
+		end
 		local siteFound, siteTotal = Index.siteProgress(profile.index, site)
-		local reward = Strings.get(if Kit.isSmall() then "book.reward.shortLuck" else "book.reward.site", {
-			amount = Format.commas(Economy.indexRewards.sites[site]),
-			luck = Format.luck(Economy.luck.perCompletedSite),
-		})
-		drawReward(siteReward, "site:" .. site, def.name, siteFound, siteTotal, Strings.get("book.reward", { reward = reward }))
-	end
-	for index, section in sections do
-		local spotId = Sites.pages[site][index]
-		section.reward.root.Visible = spotId ~= nil
-		section.grid.Visible = spotId ~= nil and HiddenSpotController.shouldMark(spotId)
-		if spotId then
-			drawSection(section, spotId)
+		drawReward(
+			siteReward,
+			"site:" .. site,
+			Sites.byId[site].name,
+			siteFound,
+			siteTotal,
+			Strings.get("book.reward.shortLuck", {
+				amount = Format.commas(Economy.indexRewards.sites[site]),
+				luck = Format.luck(Economy.luck.perCompletedSite),
+			})
+		)
+		-- A phone has room for one of the two: the ground, unless the place can be claimed.
+		if Kit.isSmall() then
+			local whole = siteReward.button.root.Visible
+			siteReward.root.Visible = whole
+			groundReward.root.Visible = not whole and not isSpace
+			groundReward.root.Size, siteReward.root.Size = UDim2.fromScale(1, 1), UDim2.fromScale(1, 1)
 		end
 	end
-	if drawStarsea then
+	if isSpace and drawStarsea then
 		drawStarsea(site)
 	end
-	drawPane()
+	drawStrip()
+	if not isSpace then
+		drawPane()
+	end
 	-- The focus belongs on the picked card: gaining it picks a card, so any other place would change the choice.
-	for index, spotId in Sites.pages[site] do
-		for order, alien in sortedPool(spotId) do
-			if pick and pick.spot == spotId and pick.alien == alien.id then
-				window.defaultSelection = sections[index].cards[order].button
+	window.defaultSelection = places[site].root
+	if pick then
+		for order, alien in sortedPool(ground) do
+			if pick.alien == alien.id then
+				window.defaultSelection = cards[order].button
 			end
 		end
 	end
@@ -422,88 +483,103 @@ draw = function()
 	end
 end
 
-local function showSite(id: string)
-	site = id
+showGround = function(id: string)
+	ground = id
 	pick = nil
-	-- Start with a species the player knows, so the first look is a friendly face.
-	local first = Sites.pages[id][1]
-	local pool = sortedPool(first)
-	pick = { alien = pool[1].id, spot = first }
-	for _, alien in pool do
-		if State.isKnown(alien.id) then
-			pick = { alien = alien.id, spot = first }
-			break
+	if id ~= SPACE and HiddenSpotController.shouldMark(id) then
+		-- Start with a species the player knows, so the first look is a friendly face.
+		local pool = sortedPool(id)
+		pick = { alien = pool[1].id, spot = id }
+		for _, alien in pool do
+			if State.isKnown(alien.id) then
+				pick = { alien = alien.id, spot = id }
+				break
+			end
 		end
 	end
-	if list then
-		list.CanvasPosition = Vector2.zero
+	if strip then
+		strip.CanvasPosition = Vector2.zero
 	end
 	draw()
 end
 
-local function newTab(parent: Instance, def: Types.SiteDef, order: number)
-	local tab = Kit.button({
-		name = "Tab_" .. def.id,
-		text = def.name,
-		textStyle = "small",
-		depth = 4,
-		size = UDim2.new(1 / #Sites.bookList, -6, 0, TAB_HEIGHT),
-		layoutOrder = order,
-		parent = parent,
-		onActivated = function()
-			showSite(def.id)
-		end,
-	})
-	local badge = Kit.badge(tab.root, "Badge", 22)
-	badge.set("!", Kit.Color.gold)
-	badge.root.AnchorPoint = Vector2.new(1, 0)
-	badge.root.Position = UDim2.new(1, 5, 0, -6)
-	badge.root.ZIndex = 12;
-	(tab :: any).badge = badge.root
-	tabs[def.id] = tab
+local function showSite(id: string, spotId: string?)
+	site = id
+	local pages = Sites.pages[id]
+	showGround(if spotId and table.find(pages, spotId) then spotId else pages[1])
+	if placeList then
+		placeList.CanvasPosition = Vector2.zero
+	end
 end
 
 local function build()
 	local created = Windows.create({
 		name = NAME,
 		title = Strings.get("book.title"),
-		theme = "rebirth",
-		icon = "book",
-		size = Vector2.new(1090, 660),
-		onChanged = function() end,
+		size = Vector2.new(1360, 720),
 	})
 	window = created
-	progress = Windows.headerPill(created, Kit.iconGlyph("alien"), 176, -3)
-	Windows.shortenTitle(created, 176 + 52 + 20)
+	progress = Windows.headerPill(created, Kit.iconGlyph("alien"), -3)
 
-	local left = Kit.box(created.body, { name = "Left" })
-	local right = Kit.box(created.body, { name = "Right", anchor = Vector2.new(1, 0), position = UDim2.fromScale(1, 0) })
+	local upper = Kit.box(created.body, { name = "Upper" })
+	local left = Kit.box(upper, { name = "Left" })
+	local right = Kit.box(upper, { name = "Right", anchor = Vector2.new(1, 0), position = UDim2.fromScale(1, 0) })
+	local list = Kit.scroller(left, "Places")
+	placeList = list
+	local gaps = list:FindFirstChildOfClass("UIListLayout")
 	Kit.onLayout(function()
-		local wide = if Kit.isSmall() then 262 else 330
-		left.Size = UDim2.new(1, -(wide + GAP), 1, 0)
-		right.Size = UDim2.new(0, wide, 1, 0)
-	end)
-	local tabRow = Kit.box(left, { name = "Tabs", size = UDim2.new(1, 0, 0, TAB_HEIGHT + 4) })
-	C.list(tabRow, Enum.FillDirection.Horizontal, 6)
-	for index, def in Sites.bookList do
-		newTab(tabRow, def, index)
-	end
-	local holder = Kit.box(left, { name = "Holder", size = UDim2.new(1, 0, 1, -(TAB_HEIGHT + 8)), position = UDim2.fromOffset(0, TAB_HEIGHT + 8) })
-	local scroller = Kit.scroller(holder, "Species")
-	list = scroller
-	local whole = newReward(scroller, "Site", 1, 52)
-	siteReward = whole
-	-- The biggest reward of the site stands first. Phones show the cards first, unless it can be claimed.
-	Kit.onLayout(function()
-		whole.root.LayoutOrder = if Kit.isSmall() and not whole.button.root.Visible then 100 else 1
-	end)
-	for _, def in Sites.bookList do
-		for index = #sections + 1, #Sites.pages[def.id] do
-			sections[index] = newSection(scroller, index * 10)
+		if gaps then
+			gaps.Padding = UDim.new(0, 0)
 		end
+	end)
+	for index, def in Sites.bookList do
+		local entry = newEntry(list, "Place_" .. def.id, index * 100, false, function()
+			showSite(def.id)
+		end)
+		entry.label.Text = def.name
+		places[def.id] = entry
 	end
-	drawStarsea = BookStarsea.attach(scroller, 200) -- below everything else
-	pane = AlienPane.new(right, false, function() end)
+	pane = AlienPane.new(right, { wide = true, button = false }, function() end)
+	local page = Kit.scroller(right, "Space")
+	page.Visible = false
+	spacePage = page
+	drawStarsea = BookStarsea.attach(page, 1)
+
+	local rewards = Kit.box(created.body, { name = "Rewards", size = UDim2.new(1, 0, 0, REWARD_HEIGHT), anchor = Vector2.new(0, 1) })
+	groundReward = newReward(rewards, "Ground", 0)
+	siteReward = newReward(rewards, "Site", 1)
+	local foot = Kit.box(created.body, { name = "Foot", position = UDim2.fromScale(0, 1), anchor = Vector2.new(0, 1) })
+	Kit.hairline(foot, UDim2.new())
+	local row = Instance.new("ScrollingFrame")
+	row.Name = "Species"
+	row.BackgroundTransparency = 1
+	row.BorderSizePixel = 0
+	row.Size = UDim2.fromScale(1, 1)
+	row.ScrollingDirection = Enum.ScrollingDirection.X
+	row.AutomaticCanvasSize = Enum.AutomaticSize.X
+	row.CanvasSize = UDim2.new()
+	row.ScrollBarThickness = 2
+	row.ScrollBarImageColor3 = Kit.Color.textLow
+	row.Selectable = false
+	C.list(row, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top)
+	row.Parent = foot
+	strip = row
+
+	Kit.onLayout(function()
+		local small = Kit.isSmall()
+		local height = if small then STRIP_SMALL else STRIP
+		local between = if small then 34 else REWARD_HEIGHT
+		foot.Size = UDim2.new(1, 0, 0, height)
+		rewards.Position = UDim2.new(0, 0, 1, -height)
+		rewards.Size = UDim2.new(1, 0, 0, between)
+		upper.Size = UDim2.new(1, 0, 1, -(height + between))
+		local wide = if small then 196 else 300
+		left.Size = UDim2.new(0, wide, 1, 0)
+		right.Size = UDim2.new(1, -(wide + 12), 1, 0)
+		if Windows.isOpen(NAME) then
+			draw()
+		end
+	end)
 end
 
 function Book.open()
@@ -514,7 +590,7 @@ function Book.open()
 	if window == nil then
 		build()
 	end
-	showSite(State.getSite())
+	showSite(State.getSite(), State.getSpot())
 	Windows.open(NAME)
 end
 

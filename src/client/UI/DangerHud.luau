@@ -16,7 +16,7 @@ local State = require(script.Parent.Parent.State)
 local Kit = require(script.Parent.Kit)
 
 local C = Kit.C
-local BAR_HEIGHT = 12
+local BAR_HEIGHT = 4
 local SMOOTH = 0.25 -- a little longer than one step of the server
 local WATER = Color3.fromRGB(122, 200, 236)
 local LAVA = Color3.fromRGB(255, 122, 62)
@@ -152,11 +152,10 @@ function DangerHud.start()
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Visible = false
 	Kit.glass(root, 0.08)
-	local border = C.outline(root, 2, Kit.Color.line)
 	C.pad(root, 7, 12, 9, 12)
-	C.list(root, Enum.FillDirection.Vertical, 4, Enum.HorizontalAlignment.Left)
+	C.list(root, Enum.FillDirection.Vertical, 5)
 	local motion = Kit.motionScale(root)
-	local title = Kit.text(root, { name = "Title", size = 20, order = 1, maxWidth = 300 })
+	local title = Kit.text(root, { name = "Title", size = 22, order = 1, maxWidth = 300 })
 	local hint = Kit.text(root, { name = "Hint", size = Kit.TextSize.body, order = 2, maxWidth = 300 })
 	local leftTrack, leftFill = newBar(root, "Left", 3)
 	local healthTrack, healthFill = newBar(root, "Health", 4)
@@ -177,7 +176,6 @@ function DangerHud.start()
 		title.TextColor3 = Kit.readable(look.color)
 		hint.Text = look.hint
 		hint.Visible = look.hint ~= ""
-		border.Color = look.color
 		leftTrack.Visible = look.left ~= nil
 		if look.left then
 			leftFill.BackgroundColor3 = look.color

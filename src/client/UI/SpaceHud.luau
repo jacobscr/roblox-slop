@@ -25,7 +25,7 @@ local Menus = require(script.Parent.Menus)
 local C = Kit.C
 local KEYS = { keyboard = Enum.KeyCode.E, gamepad = Enum.KeyCode.ButtonR3 }
 local NUMBERS_HEIGHT = 58 -- panel of FlightHud below
-local PILL_HEIGHT = 46 -- of CatchHud
+local PILL_HEIGHT = 108 -- of CatchHud
 local TICK = 0.1
 local RESULT_TIME = 5
 local MEDALS = { "bronze", "silver", "gold" }

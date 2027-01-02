@@ -26,12 +26,11 @@ local Portrait = require(script.Parent.Portrait)
 local Thumb = require(script.Parent.Thumb)
 
 local C = Kit.C
-local WHITE = Color3.new(1, 1, 1)
 local MENU_ID = "reveal"
 
 local BIG_FROM = Rarities.byId.legendary.order
-local CARD = Vector2.new(480, 280)
-local PICTURE = 200
+local CARD = Vector2.new(600, 290)
+local PICTURE = 270
 local HERO_ROOM = 0.92 -- the alien fills the picture
 local SUSPENSE = 0.35 -- seconds of dark shape
 local SUSPENSE_RARE = 0.9
@@ -60,7 +59,7 @@ local function newTags(parent: Instance, order: number): Tags
 	return { size = size, sizeText = sizeText, shiny = shiny, variant = variant, variantText = variantText, record = record }
 end
 
--- Where it comes from. How rare it is stands nowhere; only the light around it is different.
+-- Where it comes from. How rare it is stands nowhere; only the rays behind it are different.
 local function newHome(parent: Instance): (alien: Types.AlienDef) -> ()
 	local root, label = Kit.tag(parent, "Home", Kit.Color.calm, 1)
 	return function(alien: Types.AlienDef)
@@ -113,7 +112,6 @@ local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 		radius = Kit.Radius.panel,
 	})
 	Kit.glass(plate, 0.12)
-	local border = C.outline(plate, 2)
 	local motion = Kit.motionScale(plate)
 	local thumb = Thumb.new(plate, 34)
 	thumb.root.Position = UDim2.fromOffset(10, 5)
@@ -145,7 +143,7 @@ local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 	-- The pill with "Lure" or "Backpack full!" uses the lower edge too, so the line moves above it.
 	local function place()
 		local pill = InputController.kind() ~= "touch" or CatchView.get().stage == "full" or State.isBackpackFull()
-		root.Position = UDim2.new(0, CatchButton.centreFor(LINE.X), 1, if pill then -80 * Kit.getScale() else -16)
+		root.Position = UDim2.new(0, CatchButton.centreFor(LINE.X), 1, if pill then -132 * Kit.getScale() else -16)
 	end
 	place()
 	CatchButton.moved:Connect(place)
@@ -172,7 +170,6 @@ local function buildLine(): (info: CatchController.CatchInfo?) -> ()
 		thumb.show(alien, true, info.caught.sh, info.caught.wv)
 		name.Text = alien.name
 		home(alien)
-		border.Color = Rarities.byId[alien.rarity].color
 		drawTags(tags, info, alien, LINE_TAGS)
 		value.Text = Kit.price(info.value)
 		bonus.Text = `+{Format.compact(info.bonus)}`
@@ -195,7 +192,7 @@ end
 local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	local back = Kit.screen("RevealBack", Kit.Order.reveal, Enum.ScreenInsets.None)
 	back.Enabled = false
-	local dim = Kit.box(back, { name = "Dim", color = Kit.Theme.Palette.backdrop })
+	local dim = Kit.box(back, { name = "Dim", color = Kit.Color.veil })
 	local catcher = Instance.new("TextButton")
 	catcher.Name = "Press"
 	catcher.Text = ""
@@ -218,10 +215,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		name = "Plate",
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
-		color = Kit.Color.dusk,
-		radius = Kit.Radius.panel,
 	})
-	local border = C.outline(plate, 3)
 	local motion = Kit.motionScale(plate)
 
 	local picture = Kit.box(plate, {
@@ -229,13 +223,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		size = UDim2.fromOffset(PICTURE, PICTURE),
 		position = UDim2.new(0, 18, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
-		color = WHITE,
-		radius = Kit.Radius.card,
-		stroke = 1.5,
 	})
-	local pictureColor = Instance.new("UIGradient")
-	pictureColor.Rotation = 90
-	pictureColor.Parent = picture
 	local subject = Kit.box(picture, { name = "Subject", position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5), z = 2 })
 	local subjectMotion = Kit.motionScale(subject)
 	local portrait = Portrait.new(subject, HERO_ROOM)
@@ -245,14 +233,12 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		size = UDim2.fromOffset(78, 34),
 		position = UDim2.fromOffset(12, 10),
 		anchor = Vector2.new(0.25, 0.25),
-		color = Kit.Theme.Roles.danger.bottom,
+		color = Kit.Color.gold,
 		radius = Kit.Radius.chip,
-		stroke = 1.5,
 		z = 5,
 	})
-	stamp.Rotation = -8
 	local stampMotion = Kit.motionScale(stamp)
-	Kit.text(stamp, { name = "Word", text = Strings.get("common.new"), size = 20, box = UDim2.fromScale(1, 1) })
+	Kit.setOutlined(Kit.text(stamp, { name = "Word", text = Strings.get("common.new"), size = 20, box = UDim2.fromScale(1, 1) }), false)
 
 	local column = Kit.box(plate, {
 		name = "Info",
@@ -261,7 +247,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		anchor = Vector2.new(0, 0.5),
 	})
 	C.list(column, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Left)
-	local name = Kit.text(column, { name = "Name", size = 34, align = Enum.TextXAlignment.Left, order = 1 })
+	local name = Kit.text(column, { name = "Name", size = 46, title = true, align = Enum.TextXAlignment.Left, order = 1 })
 	local details = Kit.box(column, { name = "Details", size = UDim2.new(1, 0, 0, 0), order = 2 })
 	details.AutomaticSize = Enum.AutomaticSize.Y
 	C.list(details, Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Left)
@@ -288,28 +274,16 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 	local skipKey = Kit.keyCap(skip, 22, 1)
 	local skipWord = Kit.text(skip, { name = "Word", size = Kit.TextSize.small, calm = true, color = Kit.Color.textMid, order = 2 })
 
-	-- Turning rays behind the alien, one set per rarity from legendary up. They stand still with reduced motion.
-	local bursts: { [string]: any } = {}
-	local function showBurst(rarity: Types.RarityDef?)
-		if rarity and bursts[rarity.id] == nil then
-			bursts[rarity.id] = C.Sunburst({
-				size = UDim2.fromScale(1, 1),
-				color = rarity.color,
-				transparency = 0.15,
-				zIndex = 1,
-				parent = picture,
-			})
-		end
-		for id, burst in bursts do
-			local on = rarity ~= nil and rarity.id == id
-			burst.root.Visible = on
-			if burst.loop and on then
-				burst.loop:Play()
-			elseif burst.loop then
-				burst.loop:Pause()
-			end
-		end
-	end
+	-- Fine rays behind something special. They stand still with reduced motion.
+	local rays = C.rays({
+		size = UDim2.fromScale(1.3, 1.3),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		color = Kit.Color.gold,
+		transparency = 0.35,
+		spin = not Kit.isCalm(),
+		parent = picture,
+	})
 
 	local stopLeaving = function() end
 	local token = 0
@@ -330,7 +304,6 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 			back.Enabled = false
 			gui.Enabled = false
 			portrait.clear()
-			showBurst(nil)
 		end)
 		local dimTween = Kit.fade(dim, 0.13, { BackgroundTransparency = 1 })
 		stopLeaving = function()
@@ -383,15 +356,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 
 		home(alien)
 		drawTags(tags, info, alien, 4)
-		border.Color = rarity.color
-		-- A dark stage in the colour of the rarity.
-		if rarity.id == "mythic" then
-			-- Its dark colour is almost black and would swallow the alien.
-			pictureColor.Color = ColorSequence.new(rarity.color:Lerp(Kit.Color.ink, 0.45), Kit.Color.ink)
-		else
-			pictureColor.Color = ColorSequence.new(rarity.colorDark, Kit.Color.ink)
-		end
-		showBurst(if rare then rarity else nil)
+		rays.root.Visible = rare
 		name.Text = Strings.get("book.unknown")
 		blurb.Text = alien.blurb
 		value.Text = `{Kit.iconGlyph("stardust")} {Strings.get("reveal.value", { amount = Format.compact(info.value) })}`
@@ -408,7 +373,7 @@ local function buildCard(): (info: CatchController.CatchInfo) -> ()
 		subjectMotion.Scale = 0.8
 		Kit.move(subjectMotion, if rare then SUSPENSE_RARE else SUSPENSE, Enum.EasingStyle.Quad, { Scale = 0.95 })
 		dim.BackgroundTransparency = 1
-		Kit.fade(dim, 0.18, { BackgroundTransparency = 0.45 })
+		Kit.fade(dim, 0.18, { BackgroundTransparency = 0.2 })
 		Kit.bump(motion, 0.7)
 		catcher.Visible = true
 		back.Enabled = true

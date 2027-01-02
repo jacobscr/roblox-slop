@@ -98,6 +98,7 @@ function VirtualGrid.new(parent: Instance, props: Props): Grid
 		show(false)
 	end)
 	frame:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(measure)
+	probe:GetPropertyChangedSignal("AbsoluteSize"):Connect(measure)
 	Kit.onLayout(measure)
 
 	return {

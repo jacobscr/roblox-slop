@@ -43,7 +43,6 @@ local Toasts = {}
 
 type Slot = {
 	root: Frame,
-	border: UIStroke,
 	badge: Kit.Badge,
 	label: TextLabel,
 	motion: UIScale,
@@ -59,14 +58,12 @@ local function newSlot(parent: Frame): Slot
 	root.AutomaticSize = Enum.AutomaticSize.XY
 	root.Visible = false
 	Kit.glass(root, 0.08)
-	local border = C.outline(root, 2, Kit.Color.line)
-	C.pad(root, 8, 14, 8, 10)
+	C.pad(root, 6, 30, 6, 24)
 	C.list(root, Enum.FillDirection.Horizontal, 7)
 	local badge = Kit.badge(root, "Badge", 22, 1)
 	local label = Kit.text(root, { name = "Text", size = Kit.TextSize.body, align = Enum.TextXAlignment.Left, maxWidth = 260, order = 2 })
 	return {
 		root = root,
-		border = border,
 		badge = badge,
 		label = label,
 		motion = Kit.motionScale(root),
@@ -172,7 +169,6 @@ local function startToasts()
 			slot.root.LayoutOrder = counter
 		end
 		slot.stopLeaving()
-		slot.border.Color = look.color
 		slot.badge.set(look.symbol, look.color)
 		slot.label.Text = if slot.count > 1 then `{text} ×{slot.count}` else text
 		slot.root.Visible = true
@@ -206,7 +202,7 @@ local function writeChat(info: State.AnnounceInfo)
 		local text = Strings.get("announce." .. rarity.id, { player = info.player, name = alien.name })
 		-- A display name must not bring its own tags.
 		local safe = string.gsub(text, "[<>&]", { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;" })
-		channel:DisplaySystemMessage(`<font color="#{rarity.color:ToHex()}">{safe}</font>`)
+		channel:DisplaySystemMessage(`<font color="#{Kit.Color.gold:ToHex()}">{safe}</font>`)
 	end
 end
 
@@ -221,7 +217,6 @@ local function startBanner()
 	root.AutomaticSize = Enum.AutomaticSize.Y
 	root.Visible = false
 	Kit.glass(root, 0.08)
-	local border = C.outline(root, 2, Kit.Color.line)
 	local motion = Kit.motionScale(root)
 	C.pad(root, 8, 12)
 	C.list(root, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Left)
@@ -240,7 +235,6 @@ local function startBanner()
 			if alien and rarity then
 				thumb.show(alien, true) -- the line names it anyway
 				label.Text = Strings.get("announce." .. rarity.id, { player = info.player, name = alien.name })
-				border.Color = rarity.color
 				root.Visible = true
 				Kit.bump(motion, 0.7)
 				AudioController.play("ui.toast")

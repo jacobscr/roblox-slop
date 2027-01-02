@@ -32,7 +32,7 @@ function Loading.start()
 	Kit.C.list(content, Enum.FillDirection.Vertical, 10)
 	Kit.fit(content)
 	local pip = Pip.new(content, 92, 1)
-	Kit.text(content, { name = "Title", text = Strings.get("game.title"), size = 38, order = 2 })
+	Kit.text(content, { name = "Title", text = Strings.get("game.title"), size = 46, title = true, order = 2 })
 	local status = Kit.text(content, { name = "Status", text = Strings.get("common.loading"), size = 20, calm = true, order = 3 })
 
 	task.delay(SLOW_SECONDS, function()

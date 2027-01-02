@@ -114,7 +114,7 @@ def main() -> None:
         # Studio has no gamepad: simulated pad buttons arrive as a keyboard. The arrow keys move the same focus, so this
         # checks where it goes and that it never leaves the window. Opening by D-pad and closing by B stay unchecked.
         for key, name, first, moves in [
-            ("One", "Book", "Left/Species/Cards/Alien", ["Right", "Down", "Down", "Up", "Up", "Up", "Up", "Right", "Left"]),
+            ("One", "Book", "Foot/Species/Alien", ["Right", "Down", "Down", "Up", "Up", "Up", "Up", "Right", "Left"]),
             ("Two", "Backpack", "Left/Holder/Alien", ["Right", "Down", "Down", "Down", "Right", "Right", "Right", "Right", "Right", "Down"]),
             ("Three", "Tasks", "Task2/Claim", ["Down", "Up", "Up", "Up", "Left", "Right"]),
             ("Four", "Settings", "tapToggle/Hit", ["Down", "Down", "Down", "Down", "Down", "Down", "Up"]),

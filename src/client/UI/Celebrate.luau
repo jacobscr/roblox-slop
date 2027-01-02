@@ -41,8 +41,8 @@ local function build(): View
 		slot.Size = UDim2.new(0, if Kit.isSmall() then 340 else 400, slot.Size.Y.Scale, slot.Size.Y.Offset)
 		slot.Position = UDim2.fromScale(0.5, if Kit.isSmall() then 0.56 else 0.42)
 	end)
-	local card = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = Kit.Radius.panel, stroke = 2, strokeColor = Kit.Color.gold })
-	local rays = C.Sunburst({
+	local card = Kit.box(slot, { name = "Card" })
+	local rays = C.rays({
 		size = UDim2.fromOffset(190, 190),
 		position = UDim2.new(0.5, 0, 0, 62),
 		anchor = Vector2.new(0.5, 0.5),
@@ -51,14 +51,15 @@ local function build(): View
 		spin = false,
 		parent = card,
 	})
-	card.ClipsDescendants = true
 	local glyph = Kit.glyph(card, "Glyph", "", 84)
 	glyph.AnchorPoint = Vector2.new(0.5, 0.5)
 	glyph.Position = UDim2.new(0.5, 0, 0, 62)
 	glyph.ZIndex = 3
+	glyph.TextColor3 = Kit.Color.gold
 	local title = Kit.text(card, {
 		name = "Title",
-		size = 26,
+		size = 32,
+		title = true,
 		box = UDim2.new(1, -24, 0, 34),
 		position = UDim2.new(0.5, 0, 0, 112),
 		anchor = Vector2.new(0.5, 0),
@@ -86,16 +87,13 @@ local function build(): View
 			name = "Item" .. index,
 			size = UDim2.fromOffset(0, 44),
 			order = index,
-			color = Kit.Color.sunken,
-			radius = Kit.Radius.card,
-			stroke = 1.5,
 		})
 		tile.AutomaticSize = Enum.AutomaticSize.X
 		C.pad(tile, 0, 12, 0, 8)
 		C.list(tile, Enum.FillDirection.Horizontal, 5)
 		tiles[index] = {
 			root = tile,
-			glyph = Kit.glyph(tile, "Icon", "", 36, 1),
+			glyph = Kit.glyph(tile, "Icon", "", 26, 1),
 			text = Kit.text(tile, { name = "Word", size = 20, order = 2 }),
 		}
 	end
@@ -103,11 +101,10 @@ local function build(): View
 	for index = 1, CONFETTI do
 		local bit = Kit.box(slot, {
 			name = "Confetti",
-			size = UDim2.fromOffset(12, 12),
+			size = UDim2.fromOffset(6, 6),
 			anchor = Vector2.new(0.5, 0.5),
 			color = COLORS[index % #COLORS + 1],
 			radius = UDim.new(if index % 2 == 0 then 0.5 else 0.25, 0),
-			stroke = 1,
 			z = 0, -- they fly out from behind the card and never cover what it says
 		})
 		table.insert(bits, bit)
@@ -135,7 +132,7 @@ function Celebrate.show(party: Party)
 			tile.text.Text = item.text
 		end
 	end
-	Kit.fade(v.dim, 0.2, { BackgroundTransparency = 0.45 })
+	Kit.fade(v.dim, 0.2, { BackgroundTransparency = 0.25 })
 	v.gui.Enabled = true
 	Kit.bump(v.motion, 0.6)
 	AudioController.play("ui.coins")

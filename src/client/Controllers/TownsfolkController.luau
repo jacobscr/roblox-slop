@@ -16,6 +16,7 @@ local Townsfolk = require(Shared.Config.Townsfolk)
 local BotModel = require(script.Parent.Parent.Util.BotModel)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local WorldText = require(script.Parent.Parent.Util.WorldText)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local Spring = require(script.Parent.Parent.Util.Spring)
 local AudioController = require(script.Parent.AudioController)
@@ -36,8 +37,6 @@ local HEAD_TURN = math.rad(70)
 local TOOL_RANGE = 70 -- farther away nobody sees sparks and water
 local DEBUG_TIME = "SP_DebugTimeOffset" -- same Studio switch as in the ConditionService
 
-local FONT = Font.new("rbxasset://fonts/families/FredokaOne.json")
-local PAPER, INK = rgb(255, 250, 240), rgb(74, 62, 112)
 
 local SIGNS: { [string]: string } = { charge = "Standby", chat = "..." }
 
@@ -122,12 +121,6 @@ end
 
 -- Building ------------------------------------------------------------------------------------
 
-local function rounded(parent: Instance, radius: UDim)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = radius
-	corner.Parent = parent
-end
-
 -- A little text over the head: on standby, chatter.
 local function newSign(head: Attachment): (BillboardGui, TextLabel)
 	local gui = Instance.new("BillboardGui")
@@ -138,17 +131,7 @@ local function newSign(head: Attachment): (BillboardGui, TextLabel)
 	gui.MaxDistance = 60
 	gui.LightInfluence = 0
 	gui.Enabled = false
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.FontFace = FONT
-	label.TextSize = 24
-	label.TextColor3 = PAPER
-	label.Text = ""
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = INK
-	stroke.Thickness = 2.5
-	stroke.Parent = label
+	local label = WorldText.label("Words", 24)
 	label.Parent = gui
 	return gui, label
 end
@@ -171,62 +154,10 @@ end
 -- Speech bubble --------------------------------------------------------------------------------
 
 local function makeBubble(): BillboardGui
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "TownsfolkBubble"
-	gui.Size = UDim2.fromOffset(270, 120)
-	gui.SizeOffset = Vector2.new(0, 0.5) -- grows upwards from the head
-	gui.StudsOffsetWorldSpace = V(0, 0.6, 0)
-	gui.LightInfluence = 0
-	gui.ResetOnSpawn = false
-	gui.AlwaysOnTop = true
-	gui.Enabled = false
-	local card = Instance.new("Frame")
-	card.Name = "Card"
-	card.AnchorPoint = Vector2.new(0.5, 1)
-	card.Position = UDim2.new(0.5, 0, 1, -6)
-	card.Size = UDim2.fromOffset(250, 0)
-	card.AutomaticSize = Enum.AutomaticSize.Y
-	card.BackgroundColor3 = PAPER
-	card.BorderSizePixel = 0
-	card.Parent = gui
-	rounded(card, UDim.new(0, 18))
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = INK
-	stroke.Thickness = 3
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Parent = card
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 8), UDim.new(0, 10)
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
-	pad.Parent = card
-	local list = Instance.new("UIListLayout")
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0, 2)
-	list.Parent = card
-	local scale = Instance.new("UIScale")
-	scale.Scale = 0
-	scale.Parent = card
-	local function label(name: string, size: number, color: Color3, order: number): TextLabel
-		local text = Instance.new("TextLabel")
-		text.Name = name
-		text.Size = UDim2.fromScale(1, 0)
-		text.AutomaticSize = Enum.AutomaticSize.Y
-		text.BackgroundTransparency = 1
-		text.FontFace = FONT
-		text.TextSize = size
-		text.TextColor3 = color
-		text.TextWrapped = true
-		text.TextXAlignment = Enum.TextXAlignment.Left
-		text.LayoutOrder = order
-		text.Parent = card
-		return text
-	end
-	bubbleName = label("Name", 16, rgb(176, 96, 160), 1)
-	bubbleText = label("Line", 19, INK, 2)
-	bubbleScale = scale
-	bubbleGui = gui
-	gui.Parent = localPlayer:WaitForChild("PlayerGui")
-	return gui
+	local bubble = WorldText.bubble("TownsfolkBubble")
+	bubbleGui, bubbleName, bubbleText, bubbleScale = bubble.gui, bubble.name, bubble.text, bubble.scale
+	bubble.gui.Parent = localPlayer:WaitForChild("PlayerGui")
+	return bubble.gui
 end
 
 local function speak(walker: Walker, rig: Rig, text: string)

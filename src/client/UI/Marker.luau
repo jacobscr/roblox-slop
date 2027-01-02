@@ -53,7 +53,7 @@ function Marker.start()
 	arrow.Name = "Arrow"
 	arrow.BackgroundTransparency = 1
 	arrow.Size = UDim2.fromScale(1, 1)
-	arrow.FontFace = Kit.Theme.Fonts.body
+	arrow.FontFace = Kit.Font.strong
 	arrow.Text = "▼"
 	arrow.TextSize = 28
 	arrow.TextColor3 = Kit.Color.ink

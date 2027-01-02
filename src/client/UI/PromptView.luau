@@ -43,15 +43,14 @@ local function newRow(parent: Instance, prompt: ProximityPrompt): Row
 		order = if prompt.KeyboardKeyCode == Enum.KeyCode.E then 1 else 2,
 		color = Kit.Color.dusk,
 		radius = Kit.Radius.chip,
-		stroke = 2,
 	})
 	root.AutomaticSize = Enum.AutomaticSize.X
 	Kit.glass(root, 0.08)
-	C.pad(root, 0, 18, 0, 12)
+	C.pad(root, 0, 34, 0, 28)
 	C.list(root, Enum.FillDirection.Horizontal, 8)
 	local key = Kit.keyCap(root, 30, 1)
 	key.set(keyOf(prompt))
-	Kit.text(root, { name = "Word", text = prompt.ActionText, size = Kit.TextSize.number, color = Kit.Color.gold, order = 2 })
+	Kit.text(root, { name = "Word", text = prompt.ActionText, size = Kit.TextSize.number, order = 2 })
 
 	-- The pill itself is the button. Gamepads use the key that is drawn on it.
 	root.Active = true

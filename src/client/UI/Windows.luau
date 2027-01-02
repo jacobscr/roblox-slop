@@ -1,180 +1,214 @@
 --!strict
--- Thin layer over the LihFolk window and controller: readable size on phones, focus stays inside,
--- taps never reach the world, and every window reports to Menus.
+-- The full-screen pages of the game: a dark veil over the world, the title small at the top left, the way out at the top
+-- right, everything else belongs to the caller. One page at a time. Focus stays inside, taps never reach the world, and
+-- every page reports to Menus.
 
 local GuiService = game:GetService("GuiService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
--- Kit comes first: it puts our colours into the theme before the components of the kit read them.
 local Kit = require(script.Parent.Kit)
-
-local LihFolk = ReplicatedStorage.LihFolk.UI
-local Controller = require(LihFolk.LihFolkUIController)
-local Components = require(LihFolk.LihFolkUIComponents)
-local Theme = require(LihFolk.LihFolkUITheme)
-
 local InputController = require(script.Parent.Parent.Controllers.InputController)
 local AudioController = require(script.Parent.Parent.Controllers.AudioController)
 local Menus = require(script.Parent.Menus)
 
-export type Window = Components.Window
-type Chrome = { header: UDim2, position: UDim2, body: UDim2 } -- header size, body position, body size
-type Entry = { window: Window, size: Vector2, normal: Chrome, onChanged: (isOpen: boolean) -> () }
+local VEIL = 0.1 -- transparency; the world stays as a hint behind the page
+local HEADER, HEADER_SMALL = 64, 44
+local MARGIN, MARGIN_SMALL = 24, 8 -- units at the edges of the safe area
+local FADE = 0.16
 
--- Below this scale 18-unit text would get too small, so the window becomes shorter and scrolls instead.
-local MIN_SCALE = 0.9
-local LARGE_SCALE = 1.3 -- on computers and TVs, so windows are as large as the HUD
-
--- On phones the header and the margins shrink, so the list shows one more row.
-local SMALL: Chrome = {
-	header = UDim2.new(1, -16, 0, 60),
-	position = UDim2.fromOffset(10, 72),
-	body = UDim2.new(1, -20, 1, -80),
+export type Window = {
+	name: string,
+	root: ScreenGui,
+	panel: Frame,
+	header: Frame,
+	corner: Frame, -- row at the top right; lower LayoutOrder = further left, the X has 0
+	body: Frame,
+	closeButton: Kit.Button,
+	defaultSelection: GuiObject?,
+	setTitle: (text: string) -> (),
 }
+export type WindowProps = {
+	name: string,
+	title: string,
+	size: Vector2, -- the most it takes on a big screen; on phones it takes everything
+	onChanged: ((isOpen: boolean) -> ())?,
+}
+type Entry = { window: Window, size: Vector2, motion: UIScale, onChanged: ((isOpen: boolean) -> ())? }
 
 local Windows = {}
 
 local entries: { [string]: Entry } = {}
-local started = false
+local current: string? = nil
+local veil: Frame? = nil
+local veilGui: ScreenGui? = nil
+local veilToken = 0
 
-local function refit()
-	local gui = Controller.getGui()
-	if gui == nil or gui.AbsoluteSize.X <= 0 then
-		return
-	end
-	local margin = Theme.Size.screenMargin * 2
-	local limit = (gui.AbsoluteSize - Vector2.new(margin, margin)) / MIN_SCALE
-	for _, entry in entries do
-		local window = entry.window
-		local frame = if Kit.isSmall() then SMALL else entry.normal
-		window.designSize = Vector2.new(math.min(entry.size.X, limit.X), math.min(entry.size.Y, limit.Y))
-		window.header.Size = frame.header
-		window.body.Position = frame.position
-		window.body.Size = frame.body
-	end
-	Controller.setPlayerScale(if Kit.isSmall() then 1 else LARGE_SCALE) -- also lays out all windows again
+local function lay(entry: Entry)
+	local small = Kit.isSmall()
+	local area = Kit.getArea() / Kit.getScale()
+	local margin = if small then MARGIN_SMALL else MARGIN
+	local room = Vector2.new(area.X - margin * 2, area.Y - margin * (if small then 1 else 2))
+	local header = if small then HEADER_SMALL else HEADER
+	local window = entry.window
+	window.panel.Size = UDim2.fromOffset(
+		if small then room.X else math.min(entry.size.X, room.X),
+		if small then room.Y else math.min(entry.size.Y, room.Y)
+	)
+	window.header.Size = UDim2.new(1, 0, 0, header)
+	window.body.Position = UDim2.fromOffset(0, header)
+	window.body.Size = UDim2.new(1, 0, 1, -header)
 end
 
-local function onChanged(name: string, isOpen: boolean)
-	local entry = entries[name]
-	if entry == nil then
-		return
+local function setVeil(on: boolean)
+	if veilGui == nil then
+		-- A screen of its own, because it also covers the notch and the top bar.
+		local gui = Kit.screen("Veil", Kit.Order.veil, Enum.ScreenInsets.None)
+		local frame = Kit.box(gui, { name = "Veil", color = Kit.Color.veil })
+		frame.BackgroundTransparency = 1
+		frame.Active = true
+		frame.InputSink = Enum.InputSink.All
+		veilGui, veil = gui, frame
 	end
-	if isOpen then
-		Menus.opened("window." .. name, function()
-			Controller.close(name)
+	veilToken += 1
+	local token = veilToken
+	local gui, frame = veilGui :: ScreenGui, veil :: Frame
+	gui.Enabled = true
+	Kit.fade(frame, FADE, { BackgroundTransparency = if on then VEIL * GuiService.PreferredTransparency else 1 })
+	if not on then
+		task.delay(FADE, function()
+			if token == veilToken then
+				gui.Enabled = false
+			end
 		end)
-	else
-		Menus.closed("window." .. name)
 	end
-	AudioController.play(if isOpen then "ui.open" else "ui.close")
-	entry.onChanged(isOpen)
 end
-
-local function start()
-	if started then
-		return
-	end
-	started = true
-	Controller.start()
-	Controller.onChanged(onChanged)
-	local gui = Controller.getGui()
-	if gui then
-		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refit)
-	end
-	Kit.onLayout(refit) -- the display class can change without a new size
-end
-
-export type WindowProps = {
-	name: string,
-	title: string,
-	theme: Theme.ThemeName,
-	icon: string,
-	size: Vector2,
-	onChanged: (isOpen: boolean) -> (),
-}
 
 -- The body is an empty frame; the caller fills it.
 function Windows.create(props: WindowProps): Window
-	start()
-	local window = Components.Window({
-		name = props.name,
-		title = props.title,
-		theme = props.theme,
-		icon = props.icon,
-		size = props.size,
-		scroll = false,
-		bodyLayout = "none",
-		pattern = false, -- no coloured bands behind the text
-	})
-	local panel = window.panel
-	local border = panel:FindFirstChildOfClass("UIStroke")
-	if border then
-		border.Color = Kit.Color.line
-	end
+	local gui = Kit.screen(props.name, Kit.Order.window)
+	gui.Enabled = false
+	local panel = Kit.box(gui, { name = props.name, position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) })
+	Kit.fit(panel)
+	panel.Active = true
 	panel.InputSink = Enum.InputSink.All
 	panel.SelectionGroup = true
 	panel.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 	panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
-	local title = window.header:FindFirstChild("Title", true)
-	if title and title:IsA("TextLabel") then
-		local size = title.TextSize
-		Kit.onLayout(function()
-			Kit.liftLimit(title, size)
-		end)
+	local content = Kit.box(panel, { name = "Content", position = UDim2.fromScale(0.5, 0.5), anchor = Vector2.new(0.5, 0.5) })
+	local motion = Kit.motionScale(content)
+
+	local header = Kit.box(content, { name = "Header" })
+	local title = Kit.text(header, {
+		name = "Title",
+		text = props.title,
+		size = 26,
+		title = true,
+		align = Enum.TextXAlignment.Left,
+		position = UDim2.new(0, 4, 0.5, 0),
+		anchor = Vector2.new(0, 0.5),
+	})
+	Kit.onLayout(function()
+		title.TextSize = if Kit.isSmall() then 21 else 26
+	end)
+	local corner = Kit.box(header, { name = "Corner", size = UDim2.fromScale(0, 1), position = UDim2.fromScale(1, 0), anchor = Vector2.new(1, 0) })
+	corner.AutomaticSize = Enum.AutomaticSize.X
+	Kit.C.list(corner, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right)
+	local close = Kit.button({
+		name = "Close",
+		text = "",
+		icon = "close",
+		role = "here",
+		size = UDim2.fromOffset(48, 48),
+		layoutOrder = 0,
+		parent = corner,
+		onActivated = function()
+			Windows.close(props.name)
+		end,
+	})
+	local mark = close.root:FindFirstChild("Mark", true)
+	if mark then
+		mark:Destroy() -- nothing is chosen here
 	end
-	entries[props.name] = {
-		window = window,
-		size = props.size,
-		normal = { header = window.header.Size, position = window.body.Position, body = window.body.Size },
-		onChanged = props.onChanged,
+
+	local window: Window = {
+		name = props.name,
+		root = gui,
+		panel = panel,
+		header = header,
+		corner = corner,
+		body = Kit.box(content, { name = "Body" }),
+		closeButton = close,
+		defaultSelection = nil :: GuiObject?,
+		setTitle = function(text: string)
+			title.Text = text
+		end,
 	}
-	Controller.register(window)
-	refit()
+	local entry: Entry = { window = window, size = props.size, motion = motion, onChanged = props.onChanged }
+	entries[props.name] = entry
+	Kit.onLayout(function()
+		lay(entry)
+	end)
 	return window
 end
 
-function Windows.open(name: string)
-	Controller.open(name)
+function Windows.isOpen(name: string): boolean
+	return current == name
+end
+
+local function shut(name: string)
+	local entry = entries[name]
+	current = nil
+	entry.window.root.Enabled = false
+	GuiService.SelectedObject = nil
+	Menus.closed("window." .. name)
+	if entry.onChanged then
+		entry.onChanged(false)
+	end
 end
 
 function Windows.close(name: string)
-	Controller.close(name)
-end
-
-function Windows.isOpen(name: string): boolean
-	return Controller.isOpen(name)
-end
-
--- A dark pill in the header with a symbol and a number, for example the purse. Returns the label.
-function Windows.headerPill(window: Window, glyph: string, width: number, order: number): TextLabel
-	local cluster = window.closeButton.root.Parent :: Instance
-	local pill = Kit.box(cluster, {
-		name = "Pill",
-		size = UDim2.fromOffset(width, 44),
-		order = order,
-		color = Kit.Color.sunken,
-		radius = Kit.Radius.chip,
-		stroke = 1.5,
-	})
-	Components.list(pill, Enum.FillDirection.Horizontal, 5)
-	Kit.glyph(pill, "Icon", glyph, 24, 1)
-	return Kit.text(pill, { name = "Value", size = 22, order = 2 })
-end
-
--- The title ends where the things on the right side of the header begin. taken = their width in units.
-function Windows.shortenTitle(window: Window, taken: number)
-	local title = window.header:FindFirstChild("Title", true)
-	if title and title:IsA("TextLabel") then
-		title.Size = UDim2.new(1, -(title.Position.X.Offset + taken + 8), title.Size.Y.Scale, title.Size.Y.Offset)
+	if current == name then
+		shut(name)
+		setVeil(false)
+		AudioController.play("ui.close")
 	end
+end
+
+function Windows.open(name: string)
+	local entry = entries[name]
+	if entry == nil or current == name then
+		return
+	end
+	if current then
+		shut(current)
+	end
+	current = name
+	entry.window.root.Enabled = true
+	setVeil(true)
+	Kit.bump(entry.motion, 0.97)
+	AudioController.play("ui.open")
+	Menus.opened("window." .. name, function()
+		Windows.close(name)
+	end)
+	if entry.onChanged then
+		entry.onChanged(true)
+	end
+	Windows.keepFocus(entry.window)
+end
+
+-- An icon with a number at the top right, for example the purse. Returns the label.
+function Windows.headerPill(window: Window, glyph: string, order: number): TextLabel
+	local pill = Kit.box(window.corner, { name = "Pill", size = UDim2.fromOffset(0, 44), order = order })
+	pill.AutomaticSize = Enum.AutomaticSize.X
+	Kit.C.list(pill, Enum.FillDirection.Horizontal, 6)
+	Kit.glyph(pill, "Icon", glyph, 22, 1)
+	return Kit.text(pill, { name = "Value", size = Kit.TextSize.number, order = 2 })
 end
 
 -- Content changed: when the focused button is gone, the gamepad focus moves to another one.
 function Windows.keepFocus(window: Window)
-	if InputController.kind() ~= "gamepad" or not Controller.isOpen(window.name) then
+	if InputController.kind() ~= "gamepad" or current ~= window.name then
 		return
 	end
 	local selected = GuiService.SelectedObject

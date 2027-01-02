@@ -9,6 +9,7 @@ signed in to Studio. PERMANENT: only run it for images Jacob has approved by him
   python tools/upload_paints.py icons FOLDER                  menu icons painted by tools/paint/icons.py
   python tools/upload_paints.py places docs/bilder/orte       pictures of the places (<site>.jpg, 1024 x 576) for star map and flight curtain;
                                                               a place with an id is skipped, name it to replace it: places FOLDER pompom_dunes
+  python tools/upload_paints.py lines tools/ui/lines.png      ALL line icons of the interface in one picture (node tools/ui/icons.js), REPLACES its id
   python tools/upload_paints.py sky FOLDER pompom_meadow      18 finished faces <mood>_<Face>.png (tools/paint/sky_meadow.py),
                                                               REPLACES the ids of this site; done ones are noted in FOLDER/uploaded.json
 
@@ -94,6 +95,30 @@ return "ready"
 """
 SKY_PART = """
 do local v = Instance.new("StringValue") v.Name = "%d" v.Value = "%s" v.Parent = game.ServerStorage.PaintRun end
+"""
+UPLOAD_LINES = """
+local AssetService, EncodingService = game:GetService("AssetService"), game:GetService("EncodingService")
+local good, answer = pcall(function()
+	local run, extent = game.ServerStorage.PaintRun, Vector2.new(%d, %d)
+	local pixels, at, sum = buffer.create(extent.X * extent.Y * 4), 0, 0
+	for index = 1, %d do
+		local alpha = EncodingService:Base64Decode(buffer.fromstring(run[tostring(index)].Value))
+		for i = 0, buffer.len(alpha) - 1 do
+			local value = buffer.readu8(alpha, i)
+			buffer.writeu32(pixels, at, 0xFFFFFF + value * 0x1000000) -- white, only as clear as the line says
+			sum = (sum * 31 + value) %% 0x100000000
+			at += 4
+		end
+	end
+	assert(at == buffer.len(pixels) and sum == %d, "the picture did not arrive whole")
+	local image = AssetService:CreateEditableImage({ Size = extent })
+	image:WritePixelsBuffer(Vector2.zero, extent, pixels)
+	local content = AssetService:CreatePlatformContentAsync(image, Enum.AssetType.Image, { Name = "StarPals line icons", Description = "Self-drawn for Star Pals" })
+	image:Destroy()
+	return content.Uri
+end)
+if good then return "OK " .. answer end
+return "FAILED " .. (if type(answer) == "table" then game:GetService("HttpService"):JSONEncode(answer) else tostring(answer))
 """
 UPLOAD_SKY = """
 local AssetService, EncodingService = game:GetService("AssetService"), game:GetService("EncodingService")
@@ -224,6 +249,29 @@ def upload_places(folder: Path, again: list) -> None:
         studio.close()
 
 
+def upload_lines(file: Path) -> None:
+    """The icons are white, so only their alpha travels. Never tries twice: without an answer look into the creator dashboard first."""
+    picture = Image.open(file).convert("RGBA")
+    assert picture.size == (1024, 1024), picture.size
+    alpha, step = picture.getchannel("A").tobytes(), 1024 * 128
+    parts = [SKY_PART % (k + 1, base64.b64encode(alpha[at:at + step]).decode()) for k, at in enumerate(range(0, len(alpha), step))]
+    checksum = 0
+    for value in alpha:
+        checksum = (checksum * 31 + value) % 2**32
+    studio = Studio()
+    try:
+        studio.run(SKY_START)
+        for k in range(0, len(parts), SKY_PARTS):
+            studio.run("".join(parts[k:k + SKY_PARTS]) + 'return "strips"')
+        answer = studio.run(UPLOAD_LINES % (1024, 1024, len(parts), checksum))
+        print("lines", answer[:300], flush=True)
+        if answer.startswith("OK "):
+            save_in("lines", {"ui": answer[3:].strip()})
+    finally:
+        studio.run('local run = game.ServerStorage:FindFirstChild("PaintRun") if run then run:Destroy() end')
+        studio.close()
+
+
 def upload_icons(folder: Path) -> None:
     ids = known_in("icons")
     studio = Studio()
@@ -269,6 +317,9 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:2] == ["icons"]:
         upload_icons(Path(sys.argv[2]))
+        return
+    if sys.argv[1:2] == ["lines"]:
+        upload_lines(Path(sys.argv[2]))
         return
     if sys.argv[1:2] == ["places"]:
         upload_places(Path(sys.argv[2]), sys.argv[3:])

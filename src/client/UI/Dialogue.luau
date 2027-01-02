@@ -81,7 +81,8 @@ local function build(): View
 	gui.Enabled = false
 	local slot = Kit.box(gui, { name = "Slot", anchor = Vector2.new(0.5, 1) })
 	Kit.fit(slot)
-	local root = Kit.box(slot, { name = "Card", color = Kit.Color.dusk, radius = Kit.Radius.panel, stroke = 2 })
+	local root = Kit.box(slot, { name = "Card", color = Kit.Color.veil, radius = Kit.Radius.panel })
+	root.BackgroundTransparency = 0.14
 	-- Swallows clicks beside the buttons, so they do not go to the world.
 	root.Active = true
 
@@ -89,9 +90,6 @@ local function build(): View
 		name = "Plate",
 		size = UDim2.fromOffset(PICTURE + 16, PICTURE + 16),
 		position = UDim2.fromOffset(16, 18),
-		color = Kit.Color.sunken,
-		radius = Kit.Radius.card,
-		stroke = 1.5,
 	})
 	local portrait = Portrait.new(plate)
 	portrait.frame.Size = UDim2.fromOffset(PICTURE, PICTURE)
@@ -104,7 +102,8 @@ local function build(): View
 	local left = PICTURE + 16 + 16 + 16
 	local name = Kit.text(root, {
 		name = "Name",
-		size = 24,
+		size = 26,
+		title = true,
 		color = Kit.Color.gold,
 		align = Enum.TextXAlignment.Left,
 		box = UDim2.new(1, -(left + 16), 0, 30),
@@ -130,9 +129,6 @@ local function build(): View
 			name = "Item" .. index,
 			size = UDim2.fromOffset(0, 32),
 			order = index,
-			color = Kit.Color.sunken,
-			radius = Kit.Radius.chip,
-			stroke = 1.5,
 		})
 		chip.AutomaticSize = Enum.AutomaticSize.X
 		C.pad(chip, 0, 12, 0, 6)
@@ -156,7 +152,6 @@ local function build(): View
 		text = "",
 		textStyle = "small",
 		role = "neutral",
-		depth = 4,
 		size = UDim2.fromOffset(CLOSE_WIDTH, 52),
 		layoutOrder = 1,
 		parent = buttons,
@@ -167,7 +162,6 @@ local function build(): View
 		text = "",
 		textStyle = "small",
 		role = "go",
-		depth = 4,
 		size = UDim2.fromOffset(200, 52),
 		layoutOrder = 2,
 		parent = buttons,

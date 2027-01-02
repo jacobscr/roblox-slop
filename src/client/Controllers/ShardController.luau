@@ -17,6 +17,7 @@ local Net = require(script.Parent.Parent.Net) :: any
 local State = require(script.Parent.Parent.State)
 local Fx = require(script.Parent.Parent.Util.Fx)
 local Motion = require(script.Parent.Parent.Util.Motion)
+local WorldText = require(script.Parent.Parent.Util.WorldText)
 local Stock = require(script.Parent.Parent.Util.Stock)
 local Cost = require(script.Parent.Parent.Util.Cost)
 local Request = require(script.Parent.Parent.Util.Request)
@@ -274,18 +275,8 @@ local function addPopup(amount: number, root: BasePart?)
 		board.LightInfluence = 0
 		board.Size = UDim2.fromOffset(160, 40)
 		board.StudsOffsetWorldSpace = Vector3.new(0, 4.6, 0)
-		local text = Instance.new("TextLabel")
-		text.Name = "Amount"
-		text.Size = UDim2.fromScale(1, 1)
-		text.BackgroundTransparency = 1
-		text.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json")
-		text.TextSize = 26
-		text.TextColor3 = CREAM
+		local text = WorldText.label("Amount", 28, WorldText.GOLD)
 		text.Parent = board
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = INK
-		stroke.Thickness = 2.5
-		stroke.Parent = text
 		local scale = Instance.new("UIScale")
 		scale.Parent = text
 		board.Parent = localPlayer:WaitForChild("PlayerGui")
@@ -295,7 +286,7 @@ local function addPopup(amount: number, root: BasePart?)
 	popupAmount = (if clock < popupUntil then popupAmount else 0) + amount
 	popupUntil = clock + POPUP_SECONDS
 	popupKick = 1;
-	(label :: TextLabel).Text = `★ +{popupAmount}`;
+	(label :: TextLabel).Text = `+{popupAmount}`;
 	(gui :: BillboardGui).Adornee = root;
 	(gui :: BillboardGui).Enabled = true
 end

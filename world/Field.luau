@@ -35,7 +35,6 @@ local LETTERS = 0.62 -- studs, the same on all three
 
 -- Every plate takes the goal that lies best in its direction.
 local function pictures(context: Context, model: Instance, at: CFrame, goals: { Goal })
-	local icons = (require :: any)(ReplicatedStorage.StarPals.Shared.Config.PaintIds).icons
 	local left = table.clone(goals)
 	for index, plate in PLATES do
 		local way = (at * plate.at):VectorToWorldSpace(v3(plate.way, 0, 0))
@@ -48,7 +47,7 @@ local function pictures(context: Context, model: Instance, at: CFrame, goals: { 
 		end
 		if found > 0 and best > 0 then
 			local goal = left[found]
-			Place.sign(model, "Plate_" .. index, at * plate.at, plate.face, goal.name, INK, { icon = icons[goal.icon], size = LETTERS, room = 0.94 })
+			Place.sign(model, "Plate_" .. index, at * plate.at, plate.face, goal.name, INK, { icon = goal.icon, size = LETTERS, room = 0.94 })
 			table.remove(left, found)
 		end
 	end
@@ -127,16 +126,6 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 		caps:SetAttribute("NightColor", TEAL_LIT)
 		dash:Destroy()
 	end
-	-- the marks over a spot look like tags of the station: dark plate, cream letters, corners barely rounded
-	local function flat(label: TextLabel)
-		local corner, stroke = label:FindFirstChildOfClass("UICorner"), label:FindFirstChildOfClass("UIStroke")
-		if corner then
-			corner.CornerRadius = UDim.new(0, 5)
-		end
-		if stroke then
-			stroke.Enabled = false
-		end
-	end
 	local beacon = model:FindFirstChild("Beacon")
 	if beacon then
 		for _, item in beacon:GetDescendants() do
@@ -146,19 +135,10 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 				item.Width1 *= 0.32
 			elseif item:IsA("PointLight") then
 				item.Color, item.Brightness = rgb(150, 232, 220), 0.6
-			elseif item:IsA("TextLabel") and item.Name == "Star" then
-				item.BackgroundColor3, item.BackgroundTransparency = INK, 0.2
-				item.TextColor3 = rgb(236, 226, 206)
-				flat(item)
-			elseif item:IsA("TextLabel") and item.Name == "Title" then
-				item.BackgroundColor3, item.BackgroundTransparency, item.TextColor3 = INK, 0.2, rgb(236, 226, 206)
-				flat(item)
-			elseif item:IsA("BillboardGui") and item.Name == "Symbol" then
-				item.Size, item.MaxDistance = UDim2.fromOffset(30, 30), 130
 			end
 		end
 	end
-	-- The counter of the researchers: its lens watches the spot, its screen shows the chances to whoever stands behind it.
+	-- The counter of the researchers: its lens watches the spot, its screen shows who lives here to whoever stands behind it.
 	local post = (model :: any).SignPost :: Model
 	local turn = math.deg(math.atan2(spot.sign.x - spot.x, spot.sign.z - spot.z))
 	local at = if spot.sign.y then Kit.at(context.origin + v3(spot.sign.x, floor(spot.sign.x, spot.sign.z, spot.sign.y), spot.sign.z), turn)
@@ -176,7 +156,7 @@ function Field.spot(context: Context, parent: Instance, spot: Spot): (Model, Fol
 	if old then
 		old:Destroy()
 	end
-	local screen = Kit.sign(odds, "OddsGui", "Symbol", "ODDS  %", rgb(150, 232, 220), { room = 0.8 })
+	local screen = Kit.sign(odds, "OddsGui", "Symbol", "ALIENS", rgb(150, 232, 220), { room = 0.8 })
 	screen.LightInfluence, screen.MaxDistance = 0.6, 60 -- a dim screen, not a lamp
 	local plate = Kit.carrier(post, "Name", counter.anchor("name") * CFrame.new(0, 0, -0.03), v3(2.5, 0.62, 0.05))
 	local gui = Kit.sign(plate, "SignGui", "Title", spot.name, INK)

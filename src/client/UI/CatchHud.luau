@@ -6,7 +6,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.StarPals.Shared
 local Strings = require(Shared.Config.Strings)
-local Rarities = require(Shared.Config.Rarities)
 
 local CatchController = require(script.Parent.Parent.Controllers.CatchController)
 local InputController = require(script.Parent.Parent.Controllers.InputController)
@@ -22,7 +21,7 @@ local PILL = Kit.Radius.round
 
 local PANEL = Vector2.new(284, 100)
 local RING = 88 -- outer diameter
-local RING_WIDTH = 10
+local RING_WIDTH = 5
 local BAR_WIDTH = 142
 local MAX_CALM = 4 -- dots for the scares it still takes
 local LOW_TIME = 0.25 -- the last quarter turns red
@@ -149,7 +148,7 @@ function CatchHud.start()
 		color = Kit.Color.dusk,
 		radius = Kit.Radius.panel,
 	})
-	Kit.glass(plate, 0.15)
+	Kit.glass(plate)
 	local border = C.outline(plate, 2, Kit.Color.line)
 	local motion = Kit.motionScale(plate)
 
@@ -200,7 +199,7 @@ function CatchHud.start()
 	newClock(timeRow, UDim2.new(0, 2, 0.5, 0))
 	local bar = Kit.box(timeRow, {
 		name = "TimeLeft",
-		size = UDim2.fromOffset(BAR_WIDTH, 8),
+		size = UDim2.fromOffset(BAR_WIDTH, 4),
 		position = UDim2.new(0, 24, 0.5, 0),
 		anchor = Vector2.new(0, 0.5),
 		color = Kit.Color.sunken,
@@ -217,10 +216,6 @@ function CatchHud.start()
 		size = UDim2.fromOffset(0, 28),
 		position = UDim2.new(1, -10, 0, -15),
 		anchor = Vector2.new(1, 0),
-		color = Kit.Color.ink,
-		radius = Kit.Radius.chip,
-		stroke = 1.5,
-		strokeColor = Kit.Color.line,
 		z = 4,
 	})
 	backTag.AutomaticSize = Enum.AutomaticSize.X
@@ -229,26 +224,28 @@ function CatchHud.start()
 	local backKey = Kit.keyCap(backTag, 20, 1)
 	Kit.text(backTag, { name = "Word", text = Strings.get("catch.cancel"), size = Kit.TextSize.small, order = 2 })
 
-	-- Pill while standing at a spot: key + "Lure", or why it does not work --------
+	-- While standing at a ground: the key as a bright disc, below it what it does and, for the mouse, which button ------
 	local ready = Kit.box(gui, {
 		name = "ReadyHint",
 		size = UDim2.fromOffset(0, 46),
 		position = UDim2.new(0.5, 0, 1, -14),
 		anchor = Vector2.new(0.5, 1),
-		color = Kit.Color.dusk,
-		radius = Kit.Radius.chip,
 	})
-	local readyBorder = C.outline(ready, 2)
 	ready.AutomaticSize = Enum.AutomaticSize.XY
 	ready.Visible = false
 	Kit.fit(ready)
-	C.pad(ready, 7, 18, 7, 12)
-	C.list(ready, Enum.FillDirection.Horizontal, 8)
-	local readyKey = Kit.keyCap(ready, 30, 1)
+	C.list(ready, Enum.FillDirection.Vertical, 2)
+	local readyKey = Kit.keyCap(ready, 54, 1)
+	local readyRound = readyKey.root:FindFirstChildOfClass("UICorner")
+	if readyRound then
+		readyRound.CornerRadius = PILL
+	end
+	local readyRing = C.outline(readyKey.root, 1)
 	local readyIcon = Kit.glyph(ready, "Icon", Kit.iconGlyph("pack"), 28, 2)
 	local readyArrow = Kit.turningArrow(ready, 20, 1)
 	local arrowPlace = readyArrow.Parent :: Frame
 	local readyText = Kit.text(ready, { name = "Word", size = 24, maxWidth = READY_TEXT, order = 3 })
+	local readyNote = Kit.text(ready, { name = "Key", size = Kit.TextSize.body, color = Kit.Color.textMid, order = 4 })
 	local readyMotion = Kit.motionScale(readyText) -- the pill itself already has the scale of the screen
 
 	-- Drawing -------------------------------------------------------------------
@@ -291,25 +288,21 @@ function CatchHud.start()
 		placeReady()
 		readyIcon.Visible = full
 		arrowPlace.Visible = seek ~= nil
-		readyKey.set(if full or seek then nil else InputController.hintKey("primary"))
+		local key = if full or seek then nil else InputController.hintKey("primary")
+		readyKey.set(key)
+		readyRing.Thickness = 3
+		readyRing.Transparency = 0.6
+		readyNote.Visible = key == Enum.KeyCode.MouseLeftButton
+		readyNote.Text = Strings.get("catch.key.mouse")
 		readyText.TextSize = if seek then 17 else 24
 		if seek then -- grey: nothing to throw at from here, the arrow shows the way to the nearest ground
 			readyArrow.Rotation = math.deg(seek.angle)
 			readyText.Text = Strings.get(if seek.inReach then "ground.seek.near" else "ground.seek", { name = seek.title, distance = math.floor(seek.distance) })
-			ready.BackgroundColor3 = Kit.Color.dusk
-			readyBorder.Color = Kit.Color.line
-			Kit.setOutlined(readyText, true)
 			readyText.TextColor3 = Kit.Color.textMid
 			return
 		end
 		readyText.Text = Strings.get(view.hint)
-		-- The main thing to do is bright, as on phones; a full bag is only a message.
-		ready.BackgroundColor3 = if full then Kit.Color.dusk else Kit.Color.gold
-		readyBorder.Color = Kit.edge(ready.BackgroundColor3)
-		Kit.setOutlined(readyText, full)
-		if full then
-			readyText.TextColor3 = Kit.Color.bad
-		end
+		readyText.TextColor3 = if full then Kit.Color.bad else Kit.Color.textHi
 	end
 
 	-- One line, one message: what just happened, else how it behaves, else the mood or the steps it still has to come.
@@ -363,8 +356,7 @@ function CatchHud.start()
 		who.Visible = rarity ~= nil
 		if rarity then
 			whoName.Text = view.name or Strings.get("book.unknown") -- only a species from the own book has a name
-			local def = Rarities.byId[rarity]
-			face.setColors(if def then def.color else Kit.Color.textHi, Kit.Color.sunken)
+			face.setColors(Kit.Color.textHi, Kit.Color.sunken)
 		else
 			face.setColors(Kit.Color.textMid, Kit.Color.sunken)
 		end
