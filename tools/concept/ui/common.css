@@ -1,0 +1,8 @@
+*{box-sizing:border-box;margin:0;padding:0}body{position:relative;overflow:hidden;background:#000;-webkit-font-smoothing:antialiased}
+.hud body,.book body{width:1736px;height:764px}.phud body,.pbook body{width:844px;height:390px}
+.bg{position:absolute;inset:0;background:url(img/abschluss-dorfbruecke.jpg) center/cover}
+.phud .bg,.pbook .bg{background-image:url(img/abschluss-wasserfaelle.jpg);background-position:45% 50%}
+.ic{display:block;flex:none}.row{display:flex;align-items:center}
+.stick{position:absolute;left:58px;bottom:38px;width:84px;height:84px;border-radius:50%;background:rgba(20,24,28,.28);border:1.5px solid rgba(255,255,255,.35)}
+.stick:after{content:"";position:absolute;inset:22px;border-radius:50%;background:rgba(255,255,255,.55)}
+.jump{position:absolute;right:30px;bottom:28px;width:70px;height:70px;border-radius:50%;background:rgba(20,24,28,.35);border:1.5px solid rgba(255,255,255,.4);color:#fff;display:grid;place-items:center}

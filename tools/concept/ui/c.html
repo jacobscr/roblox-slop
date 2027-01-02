@@ -1,0 +1,53 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=fonts.css><link rel=stylesheet href=common.css><script src=common.js></script>
+<style>
+:root{--w:#f6f4ec;--m:rgba(246,244,236,.74);--l:rgba(246,244,236,.34);--a:#ffd48a}
+body{font-family:'Source Sans 3';font-weight:600;color:var(--w);font-size:18px}
+.t{font-family:'Josefin Sans';font-weight:600}
+.vg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,24,.62),transparent 15%),linear-gradient(rgba(8,18,24,.58),transparent 27%),linear-gradient(0deg,rgba(8,18,24,.5),transparent 20%)}
+.hud .vg *,.sh{text-shadow:0 1px 6px rgba(6,14,18,.55)}.ic{filter:drop-shadow(0 1px 3px rgba(6,14,18,.5))}
+.menu{position:absolute;left:30px;top:214px;display:grid;gap:26px}.menu div{display:flex;align-items:center;gap:15px;font-size:20px;position:relative}.menu .k{font-size:14px;color:var(--m);width:10px}
+.menu .d{position:absolute;left:53px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2.500px rgba(8,18,24,.6)}
+.val{position:absolute;right:34px;top:62px;display:flex;gap:32px;font-size:23px}.val div{display:flex;gap:10px;align-items:center}
+.sub{position:absolute;right:34px;top:118px;display:flex;gap:28px;font-size:18px;color:var(--w)}.sub div{display:flex;gap:9px;align-items:center}
+.sky{position:absolute;left:50%;top:22px;transform:translateX(-50%)}
+.gr{position:absolute;left:50%;top:84px;transform:translateX(-50%);text-align:center}.gr h3{font-size:30px;line-height:1.1;letter-spacing:.3px}.gr p{font-size:18px;color:var(--w);margin-top:2px}
+.lure{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:23px;line-height:1}
+.ring{width:74px;height:74px;border-radius:50%;border:2.500px solid var(--w);display:grid;place-items:center;background:rgba(8,18,24,.38)}
+/* book */
+.veil{position:absolute;inset:0;background:radial-gradient(ellipse 46% 62% at 52% 44%,rgba(64,104,110,.62),rgba(9,20,26,.93) 100%)}
+.pl{position:absolute;left:64px;top:134px;display:grid;gap:21px;font-size:23px}.pl div{display:flex;gap:11px;align-items:center;color:var(--m)}.pl .on{color:var(--w);font-size:30px}.pl .off{color:rgba(246,244,236,.56)}
+.hd{position:absolute;left:64px;top:52px;font-size:20px;color:var(--m)}
+.hero{position:absolute;left:452px;top:72px;width:620px;height:440px;display:grid;place-items:center}.hero img{width:600px;filter:drop-shadow(0 26px 26px rgba(0,0,0,.42))}
+.inf{position:absolute;left:1160px;top:118px;width:470px}.inf h2{font-size:68px;line-height:1;letter-spacing:-.5px}.inf .bl{font-size:21px;line-height:1.4;margin:12px 0 24px;font-weight:400}
+.fx{display:grid;grid-template-columns:130px 1fr;row-gap:9px;font-size:19px}.fx span{color:var(--m);font-weight:400}
+.st{margin-top:24px;padding-top:20px;border-top:1px solid var(--l);display:grid;gap:10px;font-size:19px}.st div{display:flex;gap:12px;align-items:center}.st i{width:20px;height:20px;border-radius:50%;border:2px solid var(--m);display:grid;place-items:center}.st .y{background:var(--a);border-color:var(--a);color:#14242a}.st .y .ic{filter:none}
+.pipr{display:flex;gap:5px}.pip{width:18px;height:3px;background:var(--l)}.pip.on{background:var(--a)}
+.strip{position:absolute;left:64px;right:64px;bottom:36px;display:flex;justify-content:space-between;border-top:1px solid var(--l);padding-top:18px}
+.strip .c{width:136px;height:134px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:17px;position:relative}.strip .im{height:88px;display:grid;place-items:center}.strip img{max-width:116px;max-height:88px}.strip .no img{filter:brightness(0) invert(1) opacity(.2)}.strip .no{color:var(--m);font-weight:400;font-size:16px}
+.strip .s:before{content:"";position:absolute;left:0;right:0;top:-20px;height:3.500px;background:var(--a)}.strip .pipr{gap:3px}.strip .pip{width:9px;height:2.500px}.strip .pip:not(.on){display:none}
+.x{position:absolute;right:52px;top:40px;width:56px;height:56px;display:grid;place-items:center}
+.ring{background:rgba(246,244,236,.94);color:#14242a;border:0;box-shadow:0 0 0 5px rgba(246,244,236,.3),0 4px 14px rgba(6,14,18,.35)}.ring .ic{filter:none}.lure{gap:13px;bottom:26px}
+/* phone */
+.phud .menu{left:16px;top:50px;gap:0;grid-template-columns:62px 62px}.phud .menu div{flex-direction:column;gap:2px;font-size:14.500px;line-height:1.1;height:56px;justify-content:center}.phud .menu .k{display:none}.phud .menu .d{left:39px;top:4px}
+.phud .val{right:20px;top:48px;gap:18px;font-size:18px}.phud .val div{gap:6px}.phud .sub{right:20px;top:80px;gap:20px;font-size:16px;height:44px}.phud .sky{top:40px;left:45%}.phud .gr{top:78px;left:45%;white-space:nowrap}.phud .gr h3{font-size:21px}.phud .gr p{font-size:15.500px;margin:0}
+.phud .vg{background:linear-gradient(90deg,rgba(8,18,24,.62),transparent 27%),linear-gradient(rgba(8,18,24,.66),transparent 46%)}
+.phud .lure{left:auto;right:120px;bottom:28px;transform:none;font-size:18px}.phud .ring{width:80px;height:80px}
+.pbook .hd{left:24px;top:18px;font-size:15.500px}.pbook .pl{left:24px;top:44px;gap:0;font-size:16px}.pbook .pl div{height:44px}.pbook .pl .on{font-size:19px}.pbook .pl .ic{width:16px}
+.pbook .hero{left:196px;top:34px;width:310px;height:196px}.pbook .hero img{width:280px}.pbook .inf{left:540px;top:20px;width:290px}.pbook .inf h2{font-size:34px}.pbook .bl{display:none}.pbook .fx{margin-top:8px;font-size:16px;grid-template-columns:86px 1fr;row-gap:2px}.pbook .st{margin-top:9px;padding-top:9px;gap:5px;font-size:15.500px}.pbook .st i{width:17px;height:17px}
+.pbook .strip{left:24px;right:0;bottom:8px;padding-top:9px;justify-content:flex-start;gap:8px;overflow:hidden}.pbook .strip .c{flex:none;width:94px;height:94px;gap:4px;font-size:15px}.pbook .strip .no{font-size:14px}.pbook .strip .im{height:58px}.pbook .strip img{max-width:82px;max-height:56px}.pbook .strip .s:before{top:-10px}.pbook .x{right:12px;top:10px;width:48px;height:48px}
+.pbook .strip{overflow:visible}.pbook .strip .s:before{height:3px}
+</style><body><div class=bg></div><script>
+const H=[['book','Book'],['bag','Bag'],['tasks','Tasks'],['settings','Settings']],ph=v[0]=='p';
+const W=ph?190:330,hh=ph?30:46;const X=t=>t*W,Y=t=>hh-4-Math.sin(Math.PI*t)*(hh-16);
+const pth=(a,b)=>'M'+[...Array(31)].map((_,i)=>{const t=a+(b-a)*i/30;return X(t)+' '+Y(t)}).join('L');const n=.35;
+const sky=`<svg class=sky width=${W} height=${hh} style="overflow:visible;filter:drop-shadow(0 1px 3px rgba(6,14,18,.5))" fill=none><path d="${pth(0,2/3)}" stroke="rgba(246,244,236,.6)" stroke-width=2 /><path d="${pth(2/3,1)}" stroke="rgba(246,244,236,.6)" stroke-width=2 stroke-dasharray="2 6"/><path d="${pth(0,n)}" stroke="#ffd48a" stroke-width=3 /><circle cx=${X(n)} cy=${Y(n)} r=${ph?6:8} fill="#ffd48a"/></svg>`;
+let h='';
+if(v.endsWith('hud'))h=`<div class=vg></div><div class="menu sh">${H.map(([i,n],k)=>`<div><span class=k>${k+1}</span>${ic(i,ph?27:33,1.7)}${i=='tasks'?'<span class=d></span>':''}${n}</div>`).join('')}${ph?'':`<div><span class=k></span>${ic('gift',33,1.7)}09:33</div>`}</div>
+${sky}<div class="val sh"><div>${ic('bag',ph?20:26)}6 / 15</div><div>${ic('dust',ph?20:26)}1,240</div></div><div class="sub sh"><div>${ic('chance',22)}Chances</div><div>${ic('treat',22)}Treats</div></div>
+<div class="gr sh"><h3 class=t>Brook and Falls</h3><p>Fresh ground: +10% luck</p></div>
+<div class="lure sh"><div class=ring>${ic(ph?'lure':'mouse',ph?38:34,1.9)}</div>Lure</div>${ph?touch():''}`;
+else h=`<div class=veil></div><div class=hd>Alien Book</div><div class="pl t">${places.slice(0,ph?4:5).map((p,i)=>`<div class="${i?i>1?'off':'':'on'}">${p}${i>1?ic('lock',18):''}</div>`).join('')}</div>
+<div class=hero>${img('glubbin')}</div><div class=inf><div class=pipr style="margin-bottom:${ph?8:16}px">${pips(3)}</div><h2 class=t>Glubbin</h2><p class=bl>Tells secrets underwater. Glub glub!</p><div class=fx><span>Lives at</span>Brook and Falls<span>Caught</span><div>3</div><span>Biggest</span><div>Giant</div>${ph?'':'<span>Chance now</span><div>1 in 14</div>'}</div>
+<div class=st><div><i class=y>${ic('check',14,3.4)}</i>Catch one</div><div><i class=y>${ic('check',14,3.4)}</i>Catch a Big or Giant one</div><div><i></i>Catch a Shiny or Bubbly one</div></div></div>
+<div class=strip>${S.slice(ph?2:0).map(s=>`<div class="c ${s.f?'':'no'} ${s.id=='glubbin'?'s':''}"><div class=im>${img(s.id)}</div>${s.f?s.name:s.id=='noctulip'?'Only at night':'Not seen yet'}<div class=pipr>${pips(s.r)}</div></div>`).join('')}</div><div class=x>${ic('x',34,2)}</div>`;
+document.body.insertAdjacentHTML('beforeend',h)</script>
