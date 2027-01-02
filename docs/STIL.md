@@ -93,6 +93,11 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
   Ein Zaun hat dort eine Öffnung, wo man hindurch soll. Das Modell nennt diese Stellen in `world/anchors/` (`approach`, `stand`, `land`, `exit`), jedes neue Gerät braucht sie.
 - Ausnahmen in `tools/placement.py` nur mit Grund und so eng wie möglich. Eine zu weite Ausnahme für Katapulte am Steg hat den ersten Fund verschluckt.
 
+**Keine Löcher im Fels (Jacob, 02.01.2027, 02:41: „hier ist ein loch neben dem hochpusten von wasserfall“)**
+- Zwischen Felsmodell und Gelände bleibt kein Spalt, in den man sieht oder fällt. Lücken mit Gelände oder einem passenden Stein schließen, nie mit einer unsichtbaren Platte allein.
+- Besonders prüfen: Höhlen, Schächte, hinter Wasserfällen, neben Luftliften, an Kanten von Wandmodellen. Von oben, von innen und mit der Kamera dicht an der Wand.
+- Prüfung: Wo eine Figur stehen kann, muss sie auch wieder herauskommen. Taschen ohne Ausgang und Spalten breiter als 1 Stud und tiefer als 3 sind Fehler.
+
 **Seilrutschen und andere Fahrten (Jacob, 02.01.2027, 02:37: „bei der seilbahn kann man am anfang runterfallen und das ende ist schlecht weil es endet im zaun“)**
 - **Start:** Plattform mindestens 8 × 8 mit Geländer an allen Seiten außer Zugang und Abfahrt. Wer sie betritt, kann an keiner Seite herunterfallen.
 - **Ende:** Die letzten 20 Studs bremst die Fahrt ab. Man steht danach mit beiden Füßen auf freiem Boden, 10 Studs Platz in Fahrtrichtung, kein Zaun, Puffer oder Pfosten im Weg, und der nächste Weg liegt vor einem.
