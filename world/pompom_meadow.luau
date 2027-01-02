@@ -377,7 +377,7 @@ function Site.backdrop(context: any)
 	end
 	for _, one in Site.far do
 		local angle = math.rad(one[2])
-		local sunk = if string.find(one[1], "range") then 0 else 30 * one[5] -- steep feet would end in the air between two swells
+		local sunk = if string.find(one[1], "range") then 0 elseif one[1] == "far_needles" then 32 + 30 * one[5] else 30 * one[5] -- steep feet would end in the air between two swells
 		local at = origin + v3(math.cos(angle) * one[3], Site.CLOUD_SEA - sunk, math.sin(angle) * one[3])
 		far(one[1], CFrame.lookAt(at, origin * v3(1, 0, 1) + v3(0, at.Y, 0)) * CFrame.Angles(0, math.rad(one[4]), 0), one[5])
 	end

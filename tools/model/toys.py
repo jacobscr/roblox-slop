@@ -425,16 +425,13 @@ def zip_mast():
     drum.data.transform(Matrix.Translation(w) @ Matrix.Rotation(math.radians(90), 4, "Y"))
     parts += mat(METAL, [drum, box(w + V((0, 0.5, 0)), (1.3, 0.14, 1.0), dark, bevel=0), rod(w - V((0.75, 0, 0)), w + V((0.75, 0, 0)), 0.1, steel, 5), box(w + V((-0.78, -0.3, 0.3)), (0.1, 0.16, 1.1), steel, (45, 0, 0), bevel=0), rod(w + V((-0.8, -0.68, 0.68)), w + V((-1.35, -0.68, 0.68)), 0.11, ORANGE, 5)])
     parts += mat(FABRIC, [o.hang(w + V((0, 0.1, 0.25)), cross + V((-0.3, 0.3, -0.4)), 0.15, 0.06, C["rope"], 3, 2)])
-    for s in (-1, 1):
-        peg = V((s * 2.9, 9.3, 0))
-        parts += mat(FABRIC, [o.hang(cross + V((s * 0.15, 0.3, 0.15)), peg + UP * 0.6, 0.25, 0.085, C["rope"], 3, 3)])
-        parts += mat(METAL, rod(peg + V((-s * 0.1, 0.35, -1.2)), peg + V((s * 0.05, -0.2, 0.9)), 0.13, mix(ORANGE, C["rust"], 0.4), 5))
+    # no guy ropes: the net of stones holds the frame, and behind the mast the ground often falls away
     parts += sling((1.9, 2.75, 4.15), rng) + jar_lamp((3.0, 2.7, 4.2), rng, 0.95, 0.35)
     # a long strip of cloth shows the wind before one jumps
     tip = V((-0.82, 2.5, 12.6))
     rows = [[tip + V((0.55 * t * 3.4, 0.5 * t * 3.4, -0.35 * t * 3.4 + 0.2 * math.sin(t * 7))) + V((0, 0.1 * math.sin(t * 5), (0.38 - 0.22 * t) * q)) for q in (-1, 1)] for t in (0, 0.25, 0.5, 0.75, 1)]
     parts += mat(FABRIC, cloth(rows, 0.05, ORANGE, lambda t, q: mix(ORANGE, C["canvas"], 0.15 + 0.5 * t)))
-    parts += mat(METAL, rod(tip + V((0, 0, -0.9)), tip + V((0, 0, 0.5)), 0.07, steel, 4))
+    parts += mat(METAL, rod(cross + V((0, 0.1, -0.3)), tip + V((0, 0, 0.5)), 0.08, steel, 4))  # lashed in at the crossing
     ANCHORS["zip_mast"] = {
         "anchors": {"rope": anchor(ROPE_AT, (0, -1, 0)), "pad": anchor((0, 0, top), (0, -1, 0)), "lamp": anchor((3.0, 2.7, 3.2)), "winch": anchor(w, (0, -1, 0)), "approach": anchor((0, -4, 0), (0, -1, 0))},
         "colliders": [collider((0, 0, top - 0.5), (6.2, 6.2, 1.0), walk=True)] + [slope((s * 4.2, 3.8, 0), (0, 1.9, 11.2), 1.1, 1.1, walk=False, drop=-0.55) for s in (-1, 1)] + [collider((0.1, 4.7, 2.6), (2.2, 2.2, 3.0)), collider((0, 3.0, 4.2), (6.2, 0.5, 0.6))],

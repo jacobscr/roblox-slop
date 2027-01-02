@@ -1,6 +1,20 @@
 # Stand
 
-Zuletzt aktualisiert: 02.01.2027, 00:40, von Jacobs PC.
+Zuletzt aktualisiert: @@TIME@@, von Jacobs PC.
+
+## Abschluss Bubble Meadow, @@TIME@@
+- **Gestoppt auf Jacobs Wunsch** (23:42: „okay dann stop wenn du fertig mit bubble meadow bist“, 01:29: „jetzt fertig machen und nur noch deine ausstehenden aufgaben beenden“).
+  Nicht angefangen: Pink Dunes, Crystal Hollow, Frost Lake, weitere Tiere, Menüs, Musik, Fangen im Weltraum testen. Erst weiter, wenn Jacob es sagt.
+- **Neu seit 362:** acht Technikteile (Weltraumtor, Fotorahmen, Goldkapsel, Katapult, Luftlift, Landefeld, Seeplattform, Bahnwagen), Lampe 4, Scanner 3 und Rucksack 5 kleiner,
+  Flügel und Rad der großen Schiffe sind fest, nach dem Kauf steht das richtige Schiff bereit, Hinweis „Turn to …“, Alien-Buch ohne Fehler bei geheimen Orten, Razkorn liegt im Place (taucht auf Bubble Meadow nicht auf).
+- **Kritikerrunde** (frischer Prüfer, 48 Spielbilder): Aussehen 7,0, Platzierung 6,5, vorher 6,0. Echte Fehler behoben: Aussichtssteg stand unter Wasser und das Ufer war offen (Steg 3,7 höher, Damm und Weg aus Erde),
+  drei Katapulte hingen über oder steckten in der Kante, Halteseile der Seilmasten und ein Mastanker hingen in der Luft, Fahne ohne Halt, zwei Felsplatten über dem Grat, Horn im Trichterpilz,
+  Gras und Schilf durch Platten und Stege, Felsnadeln ohne Fuß. Danach nicht noch einmal benotet.
+- **Kein Fehler nach Ansehen:** Zelt auf der Böschung, Busch am Fluss, Wasserfall hinter dem Felsen, Blumen auf der Felsstufe.
+- **Gelände am Aussichtssteg** ist nur im Place geändert (Skripte in `local/hero/zip/`, nicht im Git). `highland.py build` würde es überschreiben.
+- **Offen, nur notiert:** Landefeld wirkt von fern flach, Katapult kommt oft vor (Variante wäre schön), Schmetterlinge und Blasen sehr schlicht, große Blätter von nah kantig, Felswände groß und leer,
+  Grund des Lifts BL-01 liegt 1,9 unter Wasser, Zaunpfosten unter der Felsbrücke, Sternkarte bietet Pink Dunes an (alter Stand), Rückhand der Roboterlampen, Lampe 4 unruhigster Umriss, alte Bauskripte ohne Nutzen.
+- **Nicht geprüft:** echtes Handy, echter Controller (Knöpfe nur über die Aktionen, Sticks und Hinweise gar nicht), echte Mitspieler über das Netz, Fangen im Weltraum mit allen Arten, Leistung auf schwachen Geräten.
 
 ## Stand 02.01.2027, 00:40
 - **Gespeichert:** siehe „Letzte Speicherung“. Alle Helfer und Prüfer laufen auf Opus (Jacob, 22:59: „alles jetzt auf opus“).
@@ -18,7 +32,12 @@ Zuletzt aktualisiert: 02.01.2027, 00:40, von Jacobs PC.
 - **Aufzuräumen (nicht von mir gelöscht):** `C:\shots` mit 8 Probebildern eines Helfers, das Löschen war gesperrt.
 
 ## Letzte Speicherung
-- **Version 362** (02.01.2027, 00:27, aktuell): alle neuen Stücke außer Razkorn, vier Raketen, eigenes Schiff im Stand, Roboter auf der Raumstation. Zähler: 1011 Modelle, 115 Bilder.
+- **Version @@V@@** (@@TIME@@, aktuell): Abschluss Bubble Meadow. Zähler: 1041 Modelle, 115 Bilder. Rückweg: 374, 362.
+  Direkt davor: Spieltest @@B@@ von 83, Einheitstests 338.773 ohne Fehler, sieben Katapulte einzeln getroffen, Weg zum Aussichtssteg gelaufen.
+  Am selben Abend, vor den letzten Platzierungskorrekturen: zwei Spieler 20 von 20, Bahn 6 von 6 (ganze Runde, 7 Halte), Flug ohne Fehler, Menüs 17 von 17, zehn Menübilder auf nachgestelltem iPhone 14,
+  Gamepad-Aktionen alle, Leistung am PC 60 Bilder/s mit höchstens 475.000 Dreiecken auf Stufe 3 (1,05 Mio. auf Stufe 21).
+- **Version 374** (02.01.2027, 01:20): vor der Kritikerrunde. Spieltest 83 von 83.
+- **Version 362** (02.01.2027, 00:27): alle neuen Stücke außer Razkorn, vier Raketen, eigenes Schiff im Stand, Roboter auf der Raumstation. Zähler: 1011 Modelle, 115 Bilder.
   Direkt davor: Spieltest 83 von 83, Einheitstests 338.773 ohne Fehler, Flug (X1 bis X13, Tasten, Bildrate 60/s, langsamste 1 % 18,6 ms), alle vier Raketen geflogen und gelandet.
   Nicht geprüft: zwei Spieler, Bahn, Leistung als Ganzes, Handy, Gamepad. Rückweg: 353.
 - **Version 353** (02.01.2027, kurz nach Mitternacht): Scanner 0 bis 2, Rucksäcke 0 bis 2, sechs neue Tiere, ein Pfeil, vier Platzierungsfunde, keine weißen Modelle beim Laden.

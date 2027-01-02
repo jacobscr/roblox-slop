@@ -34,6 +34,7 @@ local LOW_LEVEL, MID_LEVEL = 3, 7
 
 local SITE_RADIUS = 420 -- farther from the origin of the site nothing grows
 local SCAN_SECONDS = 0.25
+local PLATE_RADIUS, OVERHEAD = 5.4, 5
 local MARGIN = 9 -- studs a cell keeps its ring on the way out
 local REACH_MIN, REACH_MAX, REACH_STEP = 0.5, 1.2, 0.03 -- the rings shrink and grow to fit the limit
 
@@ -142,6 +143,7 @@ local checkAt = 1
 local around: { Vector3 } = {}
 local aroundRadius = -1
 local spots: { GroundCover.Spot } = {}
+local plates: { Vector3 } = {} -- launchers, wider than their colliders
 local areas: { Cover.Area } = {}
 local areaCount = 0
 
@@ -398,13 +400,26 @@ local function probe(x: number, z: number, top: number?): (GroundCover.Ground?, 
 	return "rock", from, Vector3.xAxis
 end
 
+-- Tall cover grows neither through a jetty or a deck just above the ground nor through the plate of a launcher.
+local function covered(position: Vector3, surface: number): boolean
+	for _, plate in plates do
+		local away = position - plate
+		if away.X * away.X + away.Z * away.Z < PLATE_RADIUS * PLATE_RADIUS and math.abs(away.Y) < 6 then
+			return true
+		end
+	end
+	rays += 1
+	local hit = Workspace:Raycast(Vector3.new(position.X, surface + OVERHEAD, position.Z), Vector3.new(0, 0.3 - OVERHEAD, 0), groundParams)
+	return hit ~= nil and hit.Instance:IsA("BasePart") and not hit.Instance:IsA("Terrain") and hit.Instance.CanCollide
+end
+
 -- The same for a clump of the tall cover. Reeds stand on the bed, not on the water.
 local function evaluateCover(cell: Cell, item: GroundCover.Item, clump: GroundCover.Clump, cover: string): (boolean, Found?)
 	local ground, position, normal = probe(clump.x, clump.z, clump.top)
 	if ground == nil then
 		return false, nil
 	end
-	local deep = 0
+	local deep, surface = 0, position.Y
 	if ground == "water" then
 		rays += 1
 		local bed = Workspace:Raycast(position, Vector3.new(0, -12, 0), bedParams)
@@ -414,7 +429,7 @@ local function evaluateCover(cell: Cell, item: GroundCover.Item, clump: GroundCo
 		deep = position.Y - bed.Position.Y
 		position, normal = bed.Position, bed.Normal
 	end
-	if not Cover.stands(cover, ground, normal.Y, deep) then
+	if not Cover.stands(cover, ground, normal.Y, deep) or covered(position, surface) then
 		return true, nil
 	end
 	local kind, size = Cover.look(cover, item, cell.look, deep)
@@ -648,6 +663,12 @@ local function findSite(): (Instance?, Vector3)
 end
 
 local function findSpots(here: Instance)
+	table.clear(plates)
+	for _, tagged in CollectionService:GetTagged("LaunchFlower") do
+		if tagged:IsA("PVInstance") and tagged:IsDescendantOf(here) then
+			table.insert(plates, tagged:GetPivot().Position)
+		end
+	end
 	table.clear(spots)
 	for _, tagged in CollectionService:GetTagged("CatchSpot") do
 		if not tagged:IsDescendantOf(here) then
