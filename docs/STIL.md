@@ -85,6 +85,32 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
   Fäden und Zapfen wachsen aus dem Fleisch einer Kappe, nicht durch sie hindurch: an dünnen Stellen zählt die Dicke dort. Dreibeine stehen auf der Ebene durch ihre drei Füße, gehende Roboter suchen den Boden unter jedem Fuß.
 - Landefelder und andere Plattformen liegen ganz frei auf ebenem oder gestütztem Grund. Kein Teil verschwindet im Hang, die Rakete steht ganz auf dem Feld.
 
+**Erst prüfen, dann setzen (Jacob, 02.01.2027, 02:39: „immer … beim asset placen schon im vorhinein darauf achten dass es clippen könnte und das ist einfach unnötuiger aufwand im nachhinein“)**
+- Kein Modell kommt auf die Karte, bevor `python tools/placement.py fit NAME X Z YAW` „ok“ sagt. Es misst die echte Form gegen alles, was steht: Überschneidung, halber Stud Abstand, Weg, Boden, freie Luft über Geräten, freier Zugang.
+  Passt es nicht, nennt `--near 20` die nächsten freien Plätze. Listen für `tools/places.py` werden von selbst geprüft, bei einem Treffer wird nichts geschrieben.
+- **Wird ein Modell durch ein größeres ersetzt, ist das ein neues Setzen.** Jede Stelle, an der es steht, geht wieder durch `fit`.
+- **Zugang, Weg und Ausgang bleiben frei.** Alles, was man benutzt (Rutsche, Seilrutsche, Bahn, Katapult, Luftlift, Landefeld, Laden), hat 5 Studs Breite und 7 Studs Höhe Platz davor und danach. Kein Zaun, kein Fels, keine Pflanze, kein Laub.
+  Ein Zaun hat dort eine Öffnung, wo man hindurch soll. Das Modell nennt diese Stellen in `world/anchors/` (`approach`, `stand`, `land`, `exit`), jedes neue Gerät braucht sie.
+- Ausnahmen in `tools/placement.py` nur mit Grund und so eng wie möglich. Eine zu weite Ausnahme für Katapulte am Steg hat den ersten Fund verschluckt.
+
+**Keine Löcher im Fels (Jacob, 02.01.2027, 02:41: „hier ist ein loch neben dem hochpusten von wasserfall“)**
+- Zwischen Felsmodell und Gelände bleibt kein Spalt, in den man sieht oder fällt. Lücken mit Gelände oder einem passenden Stein schließen, nie mit einer unsichtbaren Platte allein.
+- Besonders prüfen: Höhlen, Schächte, hinter Wasserfällen, neben Luftliften, an Kanten von Wandmodellen. Von oben, von innen und mit der Kamera dicht an der Wand.
+- Prüfung: Wo eine Figur stehen kann, muss sie auch wieder herauskommen. Taschen ohne Ausgang und Spalten breiter als 1 Stud und tiefer als 3 sind Fehler.
+
+**Roboter und Bewohner stehen richtig (Jacob, 02.01.2027, 02:42: „er ist komisch am hang“)**
+- Wer an einem festen Platz arbeitet, steht auf ebenem Boden: höchstens 0,3 Studs Unterschied unter der ganzen Standfläche, 3 Studs Abstand zu jeder Kante. Davor 6 Studs freier Platz, damit man ihn gut erreicht und ansprechen kann.
+- Ketten, Räder und Füße berühren den Boden auf ganzer Länge. Wer über einen Hang fährt, neigt sich mit dem Boden, statt waagerecht in der Luft zu hängen.
+
+**Festes ist fest (Jacob, 02.01.2027, 02:44: „durch das asset clippt man einfach durch“)**
+- Alles ab Spielerhöhe hat eigene Stoßkästen in `world/anchors/` (`colliders`): Wände, Dach, Boden, Stufen als Rampe, Masten. Offene Türen und der Platz unter Vordächern bleiben frei. Dünne Pflanzen und Halme dürfen weich sein.
+- Modelle aus der Stilprobe hatten keine Anker und damit keine Kästen. Ein Modell ohne Eintrag in `world/anchors/` kommt nicht auf die Karte.
+
+**Seilrutschen und andere Fahrten (Jacob, 02.01.2027, 02:37: „bei der seilbahn kann man am anfang runterfallen und das ende ist schlecht weil es endet im zaun“)**
+- **Start:** Plattform mindestens 8 × 8 mit Geländer an allen Seiten außer Zugang und Abfahrt. Wer sie betritt, kann an keiner Seite herunterfallen.
+- **Ende:** Die letzten 20 Studs bremst die Fahrt ab. Man steht danach mit beiden Füßen auf freiem Boden, 10 Studs Platz in Fahrtrichtung, kein Zaun, Puffer oder Pfosten im Weg, und der nächste Weg liegt vor einem.
+- **Prüfung:** jede Fahrt zehnmal, gehend, rennend, springend und von jeder Seite betreten, und die ganze Strecke mit einem Kasten in Spielergröße gegen alles Feste messen.
+
 **Schilder (Jacob, 01.01.2027, 12:27: „Die Schrift soll nicht durchgehen und […] jede Schrift an 'nem Schild einfach zentriert sein, damit sie nicht so schief und komisch aussieht.“)**
 - Schrift und Symbol stehen nur auf der Vorderseite. Von hinten sieht man ein glattes Brett. Nichts scheint durch (kein `AlwaysOnTop`, keine zweite Schriftfläche im Brett).
 - Symbol und Text sind eine Gruppe, waagrecht und senkrecht mittig auf der freien Brettfläche, mit gleichem Rand links und rechts. Die Pfeilspitze zählt nicht zur Fläche.

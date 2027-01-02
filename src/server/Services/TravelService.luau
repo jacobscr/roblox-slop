@@ -11,6 +11,7 @@ local Signal = require(Shared.Signal)
 local Economy = require(Shared.Config.Economy)
 local Sites = require(Shared.Config.Sites)
 local SpaceZones = require(Shared.Config.SpaceZones)
+local SiteAccess = require(Shared.Logic.SiteAccess)
 local NetPort = require(script.Parent.Parent.Ports.NetPort) :: any
 local ProfileOps = require(script.Parent.ProfileOps)
 local WorldMap = require(script.Parent.WorldMap)
@@ -45,7 +46,7 @@ end
 
 function TravelService.isUnlocked(profile: Types.Profile, siteId: string): boolean
 	local site = Sites.byId[siteId]
-	return site ~= nil and profile.gear.rocket >= site.rocketTier
+	return site ~= nil and SiteAccess.isOpen(siteId) and profile.gear.rocket >= site.rocketTier
 end
 
 local function streamAround(player: Player, position: Vector3)
@@ -134,7 +135,9 @@ local function go(player: Player, siteId: unknown): any
 	if flights[player] or (rocketMode and rocketMode(player)) then
 		return { ok = false, error = "flying" }
 	end
-	if not TravelService.isUnlocked(profile, siteId) then
+	if not SiteAccess.isOpen(siteId) then
+		return { ok = false, error = "closed" }
+	elseif not TravelService.isUnlocked(profile, siteId) then
 		return { ok = false, error = "locked" }
 	end
 	-- From the station the star map leads home, also to the site that is still saved.

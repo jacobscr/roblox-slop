@@ -170,6 +170,7 @@ return function(t: any)
 			t.ok(Economy.indexRewards.spots[spotId] ~= nil, spotId .. " reward")
 		end
 	end
+	t.ok(Sites.byId[Sites.startSite].open ~= false, "the start place is open")
 	t.ok(Sites.byId[Sites.startSite] ~= nil and Sites.spots.byId[Sites.startSpot] ~= nil, "start place exists")
 
 	-- Gear: prices rise, stats improve, table index = tier + 1.

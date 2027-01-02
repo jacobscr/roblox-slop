@@ -41,6 +41,15 @@ Ausgewählt nach Messung im Playtest (Länge, Einsatz, Lautstärke, Klangfarbe),
 | travel.land | 15674975792 | Whoosh_03 | Roblox |
 | guide.step | 9116394876 | Magic Glows | Pro Sound Effects |
 | guide.done | 15675016548 | Piano_Hello | Roblox |
+| flight.boost | 9126009951 | | Pro Sound Effects |
+| flight.boostOff | 9113059284 | | Pro Sound Effects |
+| flight.puff | 9113059926 | | Pro Sound Effects |
+| flight.creak | 9119387133 | | Pro Sound Effects |
+| flight.bump | 9125663538 | | Pro Sound Effects |
+| flight.touch | 9116887564 | | Pro Sound Effects |
+| flight.vent | 9116495722 | | Pro Sound Effects |
+
+Lange Töne (Triebwerk, Umgebung, Musik) stehen mit ID, Lautheit und Schleifenpunkten nur in `src/shared/Config/Sounds.luau`.
 
 ## Selbst gemalte Bilder (31.12.2026)
 

@@ -99,6 +99,7 @@ Toasts kommen schon von hier: Fehlercodes, `catch.fled`, `catch.missed`, `catch.
 | GuideController | `stepChanged(step)`, `targetChanged(target?)` | `getStep()`, `isRunning()`, `getTarget()` → `{ kind = "spot"/"kiosk", id, position }?`, `skip()` |
 | CompanionController | – | `getModel(player)` |
 | AudioController | – | `play(cue, { volume?, speed? }?)`, `startLoop`, `setLoopSpeed`, `stopLoop`, `setVolume(0..1)`, `rarityCue(rarity)`, `setMusic(on)`, `hasMusic()` (falsch, solange `MUSIC_ID` leer ist), `haptic("tick"/"warning"/"success")` |
+| FlightSoundController | – | spielt den Flugton von selbst; `getLevels()` gibt je Schicht die Lautstärke für Tests. Dauertöne laufen über `AudioController.bus(name)` und `Util/SoundLoop` |
 | AlienPresenter | – | nur `start()` |
 | RemoteCatchController | – | nur `start()`, wartet auf Server-Attribute (Abschnitt 7) |
 

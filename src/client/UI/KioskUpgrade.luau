@@ -8,6 +8,7 @@ local Gear = require(Shared.Config.Gear)
 local Sites = require(Shared.Config.Sites)
 local Strings = require(Shared.Config.Strings)
 local Treats = require(Shared.Config.Treats)
+local SiteAccess = require(Shared.Logic.SiteAccess)
 local Format = require(Shared.Logic.Format)
 local Stats = require(Shared.Logic.Stats)
 local Types = require(Shared.Types)
@@ -78,7 +79,10 @@ local STATS: { [string]: { Stat } } = {
 local function statText(line: Types.GearLine, now: Types.GearTier?, nextTier: Types.GearTier?): string
 	if line.id == "rocket" then
 		local site = nextTier and nextTier.site and Sites.byId[nextTier.site]
-		return if site then Strings.get("stat.place", { name = site.name }) else line.blurb
+		if site == nil then
+			return line.blurb
+		end
+		return Strings.get(if SiteAccess.isOpen(site.id) then "stat.place" else "stat.placeSoon", { name = site.name })
 	end
 	local parts: { string } = {}
 	for _, stat in STATS[line.id] do

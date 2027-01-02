@@ -9,6 +9,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 assert(RunService:IsStudio(), "test helper outside Studio")
 
+workspace:SetAttribute("SP_AllSitesOpen", true) -- places that are not built yet can be tested too (Logic/SiteAccess)
+
 local bridge = Instance.new("RemoteFunction")
 bridge.Name = "DevBridge"
 
@@ -50,6 +52,10 @@ local extra: { [string]: (Player, ...any) -> any } = {
 				instance:SetAttribute(attribute, value)
 			end
 		end
+		return true
+	end,
+	allSitesOpen = function(_, open)
+		workspace:SetAttribute("SP_AllSitesOpen", open)
 		return true
 	end,
 	offset = function(_, seconds)
