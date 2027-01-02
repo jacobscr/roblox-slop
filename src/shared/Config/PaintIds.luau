@@ -7,6 +7,8 @@ local PaintIds = {}
 
 -- MaterialVariant name -> colour map
 PaintIds.textures = {
+	SP_CrystalGlow = "rbxassetid://135632642025851&version=1",
+	SP_CrystalMurk = "rbxassetid://139663004592355&version=1",
 	SP_Dust = "rbxassetid://84082860223203&version=1",
 	SP_MeadowLawn = "rbxassetid://116261716213627&version=1",
 	SP_Mote = "rbxassetid://72862888051396&version=1",
@@ -18,6 +20,22 @@ PaintIds.textures = {
 
 -- "<lighting>_<mood>" -> face -> image
 PaintIds.skies = {
+	glimmer_hollow_day = {
+		Front = "rbxassetid://107981271068179&version=1",
+		Left = "rbxassetid://81793362590656&version=1",
+		Back = "rbxassetid://104325561479441&version=1",
+		Right = "rbxassetid://111608461240911&version=1",
+		Up = "rbxassetid://94520181449452&version=1",
+		Down = "rbxassetid://91957501096142&version=1",
+	},
+	glimmer_hollow_night = {
+		Front = "rbxassetid://86331952058899&version=1",
+		Left = "rbxassetid://95186374927561&version=1",
+		Back = "rbxassetid://130388080496404&version=1",
+		Right = "rbxassetid://129942489445065&version=1",
+		Up = "rbxassetid://140135726257671&version=1",
+		Down = "rbxassetid://78890694690643&version=1",
+	},
 	pompom_meadow_day = {
 		Front = "rbxassetid://104314378967123&version=1",
 		Left = "rbxassetid://93967021454822&version=1",

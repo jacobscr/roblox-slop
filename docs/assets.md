@@ -136,6 +136,20 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Storm Suit, Jacke 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 134 | 77236833076061 |
 | Polar Suit, Hose 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 135 | 95423931918029 |
 | Polar Suit, Jacke 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 136 | 131547028831845 |
+| Crystal Hollow, Inneres der Kristalle 1024 (02.01.2027, `tools/paint/crystal_murk.py`), Zähler Bilder: 137 | 139663004592355 |
+| Crystal Hollow, Leuchten der Risse 1024 (02.01.2027, `tools/paint/crystal_murk.py`), Zähler Bilder: 138 | 135632642025851 |
+| Himmel Crystal Hollow, day, Front 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 139 | 107981271068179 |
+| Himmel Crystal Hollow, day, Left 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 140 | 81793362590656 |
+| Himmel Crystal Hollow, day, Back 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 141 | 104325561479441 |
+| Himmel Crystal Hollow, day, Right 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 142 | 111608461240911 |
+| Himmel Crystal Hollow, day, Up 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 143 | 94520181449452 |
+| Himmel Crystal Hollow, day, Down 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 144 | 91957501096142 |
+| Himmel Crystal Hollow, night, Front 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 145 | 86331952058899 |
+| Himmel Crystal Hollow, night, Left 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 146 | 95186374927561 |
+| Himmel Crystal Hollow, night, Back 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 147 | 130388080496404 |
+| Himmel Crystal Hollow, night, Right 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 148 | 129942489445065 |
+| Himmel Crystal Hollow, night, Up 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 149 | 140135726257671 |
+| Himmel Crystal Hollow, night, Down 1024 (02.01.2027, `tools/paint/sky_hollow.py`), Zähler Bilder: 150 | 78890694690643 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.

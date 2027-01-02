@@ -101,7 +101,7 @@ def crystal(core, film, foot, way, long, r, seed, tones=CYAN, cell=None, taper=0
     cell = cell or max(r * 0.55, long / 14)
     cut = lambda co, no: bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=co, plane_no=no)
     z, lines = 0.0, []
-    while z < long:  # growth lines: close together in some stretches, far apart in others
+    while z < long and False:  # growth lines are in the picture now (crystal_murk.py)
         z += cell * max(0.25, 1 + 1.1 * pn.noise(V((z / (r * 2.5), seed * 0.37, 0)))) * rng.uniform(0.6, 1.3)
         lines.append(z)
         cut((0, 0, z), (rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), 1))
@@ -125,6 +125,8 @@ def crystal(core, film, foot, way, long, r, seed, tones=CYAN, cell=None, taper=0
             tints.append(tuple(min(x * 1.35, 1) for x in mix(c, tones[5], 0.7)) if edge else tuple(min(x, 1) for x in c))
         core.face([place @ v.co for v in q.verts], tints)
         corners = [(v.co.dot(across) / tile + own, 1 - ((v.co.dot(up) if abs(n.z) < 0.9 else v.co.dot(up) + long) / tile + seed * 0.21)) for v in q.verts]
+        if edge:  # worn edges lie on the shining strip of the picture
+            corners = [(0.99, y) for _, y in corners]
         PAINTED.append(([tuple(place @ v.co) for v in q.verts], corners))
     bm.free()
 
@@ -366,6 +368,8 @@ def mushroom(cap, gills, stalk, foot, high, wide, thick, seed, lean=(0, 0), side
         return head + tip @ V((math.cos(a) * r, math.sin(a) * r, z + droop(a) * share ** 2))
     high_cap = wide * 0.34
     profile = [(0.0, 1.0), (0.16, 0.99), (0.34, 0.9), (0.54, 0.7), (0.74, 0.43), (0.9, 0.17), (0.985, 0.0), (1.0, -0.1), (0.965, -0.17), (0.9, -0.15)]
+    if wide < 9:
+        profile = [profile[i] for i in ((0, 2, 3, 5, 6, 8, 9) if wide > 2.5 else (0, 3, 5, 7, 9))]
     angles = [j * TAU / sides for j in range(sides)]
     rows, tones = [], []
     for share, z in profile:
@@ -401,7 +405,7 @@ def mushroom(cap, gills, stalk, foot, high, wide, thick, seed, lean=(0, 0), side
     # stalk
     top = head + tip @ V((0, 0, 0.3 * high_cap))
     bend = V((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * high * 0.05
-    rows, tones, ribs, ring = [], [], rng.randint(7, 9), 18 if wide > 2.5 else 8
+    rows, tones, ribs, ring = [], [], rng.randint(7, 9), 18 if wide > 9 else (12 if wide > 2.5 else 6)
     for t, r in ((-0.06, 2.1), (0.0, 1.75), (0.05, 1.3), (0.14, 1.05), (0.32, 0.92), (0.55, 0.86), (0.78, 0.86), (0.93, 1.02), (1.0, 1.3)):
         middle = foot.lerp(top, t) + bend * math.sin(min(max(t, 0), 1) * math.pi)
         row, tone = [], []
@@ -442,7 +446,7 @@ def caps(seed, rows, **more):
     cap, gills, stalk = R.Basalt(seed), R.Basalt(seed), R.Basalt(seed)
     for i, (x, y, high, wide, thick, lx, ly) in enumerate(rows):
         big = wide > 9
-        mushroom(cap, gills, stalk, (x, y, 0), high, wide, thick, seed + i * 3, (lx, ly), sides=36 if big else (22 if wide > 2.5 else 13), folds=60 if big else (30 if wide > 2.5 else 10), bite=rows and 1.1 if i == 0 else None, collar=wide > 2.5)
+        mushroom(cap, gills, stalk, (x, y, 0), high, wide, thick, seed + i * 3, (lx, ly), sides=36 if big else (18 if wide > 2.5 else 10), folds=48 if big else (18 if wide > 2.5 else 6), bite=rows and 1.1 if i == 0 else None, collar=wide > 2.5)
     cap.v += [p for p in stalk.v]
     at = len(cap.v) - len(stalk.v)
     cap.c += stalk.c
@@ -601,29 +605,83 @@ def beds(seed, wide, deep, high, loose=8, top=0.5, over=0.0, thin=(0.22, 0.7), t
         return {"rock": (g.dress(b.object(), 30, **{**COOL, "reach": 3}), "Slate")}
 
 
+def cliff(seed, wide, deep, high, over=0.0, face=0.0, thick=(2.6, 7.5), plates=0.3, top=True):
+    """Slate as it breaks in a cliff: closed blocks of very unlike height and length with smooth slanting fronts, and only on the ledges
+    between them, where the rock splits, a few thin plates that stick out. Same dip and same `face` as `beds`."""
+    spin = Matrix.Rotation(math.radians(face), 4, "Z")
+    fall = spin.to_3x3().transposed() @ V((math.tan(math.radians(25)) * 0.7071, math.tan(math.radians(25)) * 0.7071, 0))
+    b, rng = stone(seed), random.Random(seed)
+    def lay(x0, x1, level, d, out, tone, points, planes=(), worn=0.1):
+        """One stone between x0 and x1; `level` is the height of the bed in the middle of the piece."""
+        middle, long = (x0 + x1) / 2, x1 - x0
+        here = level + fall.x * middle
+        m = Matrix.Translation(spin @ V((middle, out - over * deep * min(max(here / high, 0), 1), here))) @ DIP @ spin
+        b.drum(ragged(rng, long, deep, 0.05 if points < 6 else 0.13, points), 0, d, planes, worn=min(worn, d * 0.2), matrix=m, tone=tone, hidden=-99)
+    ends = lambda level, x: -0.3 * high < level + fall.x * x < high * (1 - 0.55 * abs(x / wide * 2) ** 2.2 * 0.5)
+    with slate():
+        level, side = -0.35 * wide, 1
+        while level < high + 0.22 * wide:
+            d = rng.uniform(*thick) * (rng.uniform(1.0, 1.35) if rng.random() < 0.3 else rng.uniform(0.6, 1.0))
+            split = rng.random() < plates
+            if split:
+                d *= 0.45
+            tone = rng.uniform(0.74, 1.14)
+            x = -wide / 2 - rng.uniform(0, 0.12) * wide
+            while x < wide / 2:
+                long = wide * (rng.uniform(0.55, 0.95) if rng.random() < 0.4 else rng.uniform(0.22, 0.45))
+                end = min(x + long, wide / 2 * rng.uniform(0.94, 1.08))
+                if end - x < 0.1 * wide:
+                    break
+                if ends(level, (x + end) / 2):
+                    out = rng.uniform(-0.16, 0.16) * deep
+                    if split:
+                        at = 0.0
+                        while at < d:
+                            one = rng.uniform(0.28, 0.9)
+                            lay(x + rng.uniform(-0.05, 0.1) * long, end - rng.uniform(-0.05, 0.1) * long, level + at, one, out + rng.uniform(-0.16, 0.05) * deep, tone * rng.uniform(0.88, 1.12), 6, worn=0.05)
+                            at += one
+                    else:
+                        planes = []
+                        lean = rng.uniform(-0.28, 0.3)  # the whole front is one smooth break
+                        planes.append((V((rng.uniform(-0.22, 0.22), -1, lean)).normalized(), V((0, -deep * rng.uniform(0.34, 0.46), d / 2))))
+                        if rng.random() < 0.55:  # a corner came off
+                            s = rng.choice((-1, 1))
+                            planes.append((V((s * rng.uniform(0.5, 1), -rng.uniform(0.5, 1), rng.uniform(-0.3, 0.7))).normalized(), V((s * (end - x) * 0.34, -deep * 0.3, d * 0.5))))
+                        lay(x, end, level, d * 1.03, out, tone * rng.uniform(0.9, 1.1), 4, planes, 0.13)
+                        if rng.random() < 0.35:  # thin plates left on the ledge
+                            lay(x + 0.1 * long, end - rng.uniform(0.1, 0.4) * long, level + d, rng.uniform(0.3, 0.6), out - rng.uniform(0.02, 0.14) * deep, tone * 1.1, 6, worn=0.05)
+                x = end + rng.uniform(-0.02, 0.01) * wide
+            level += d
+        if top and high > 20:  # it stands in the rock: nobody sees the back
+            back = spin.to_3x3() @ V((0, 1, 0))
+            n = lambda f: (V(b.v[f[1]]) - V(b.v[f[0]])).cross(V(b.v[f[2]]) - V(b.v[f[0]])).normalized()
+            b.f = [f for f in b.f if n(f).dot(back) < 0.55]
+        return {"rock": (g.dress(b.object(), 30, **{**COOL, "reach": 3}), "Slate")}
+
+
 def gh_slate_a():
-    return beds(171, 18, 9, 8)
+    return cliff(171, 18, 9, 8, thick=(1.2, 3.4), plates=0.35)
 
 
 def gh_slate_b():
-    return beds(173, 9, 5.5, 3.4, loose=6, thin=(0.16, 0.42))
+    return cliff(173, 9, 5.5, 3.4, thick=(0.7, 1.7), plates=0.4)
 
 
 def gh_slate_wall_s():
     """Broken faces for the walls of the geode, some 34 wide and 30 high, leaning out over one's head; one for each side of the bowl."""
-    return beds(179, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=180)
+    return cliff(179, 30, 13, 30, 0.7, 180)
 
 
 def gh_slate_wall_e():
-    return beds(181, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=-90)
+    return cliff(181, 30, 13, 30, 0.7, -90)
 
 
 def gh_slate_wall_w():
-    return beds(187, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=90)
+    return cliff(187, 30, 13, 30, 0.7, 90)
 
 
 def gh_slate_wall_n():
-    return beds(191, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=0)
+    return cliff(191, 30, 13, 30, 0.7, 0)
 
 
 def gh_slate_scree():

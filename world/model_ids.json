@@ -4180,6 +4180,17 @@
   ],
   "uri": "rbxassetid://138685719912761&version=1"
  },
+ "gh_cyan_a_body": {
+  "color": "ffffff",
+  "double": false,
+  "material": "Glass",
+  "pivot": [
+   0.0575,
+   -4.225,
+   0.5975
+  ],
+  "uri": "rbxassetid://104819096347361&version=1"
+ },
  "giant_far_leaves": {
   "color": "ffffff",
   "double": true,

@@ -28,7 +28,7 @@ SLOTS = {  # name: slot, material, colour. 26 to 34 belong to Crystal Hollow. Wa
     "dark": (29, "Slate", (58, 58, 64)),
     "pale": (30, "Slate", (112, 112, 114)),
     "scree": (31, "Ground", (88, 87, 88)),
-    "moss": (32, "Grass", (62, 88, 84)),
+    "moss": (32, "Grass", (74, 92, 88)),
     "bed": (33, "Mud", (72, 78, 80)),
     "fern": (34, "LeafyGrass", (50, 88, 84)),
 }
@@ -47,8 +47,10 @@ def volume(r: dict):
     # what lies on top: moss where it is damp and level, bare shale elsewhere, rubble at the feet of the walls
     cover = np.full((N, N, 1), ID["floor"])
     put = lambda where, name: np.where(where, ID[name], cover)
-    cover = put(wild + 0.9 * np.minimum(wet, 1.2) > 0.55, "moss")
-    cover = put((wild > 0.35) & (r["grove"][..., None] < 1.05), "fern")
+    fray = np.random.default_rng(7).uniform(-0.5, 0.5, (N, N, 1))  # patches thin out instead of ending at a line
+    people = np.hypot((X - 2) / 52, (Z - 118) / 34)[..., None]  # trodden ground of the camp
+    cover = put(wild + 0.9 * np.minimum(wet, 1.2) + fray - 0.9 * (1 - smooth(0.8, 1.4, people)) > 0.55, "moss")
+    cover = put((wild + 0.6 * fray > 0.35) & (r["grove"][..., None] < 1.05), "fern")
     near = np.maximum.reduce([np.roll(np.roll(r["slope"], a, 0), b, 1) for a in (-2, 0, 2) for b in (-2, 0, 2)])[..., None]
     cover = put((near > 1.0) & (wild > -0.35), "scree")
     cover = put(slope + 0.12 * wild > 0.62, "slate")

@@ -33,7 +33,7 @@ from sync import ROOT, Studio
 IDS = ROOT / "src" / "shared" / "Config" / "PaintIds.luau"
 FACES = ("Front", "Left", "Back", "Right", "Up", "Down")
 TEXTURES = ("SP_MeadowLawn", "SP_MeadowPath", "SP_MeadowCliff")
-SKIES = ("pompom_meadow_day", "pompom_meadow_night", "pompom_meadow_event", "starsea_day")
+SKIES = ("pompom_meadow_day", "pompom_meadow_night", "pompom_meadow_event", "starsea_day", "glimmer_hollow_day", "glimmer_hollow_night")
 UPLOAD = """
 local shared = game.ServerStorage.PaintRun
 local AssetService = game:GetService("AssetService")
@@ -332,6 +332,21 @@ def main() -> None:
         upload_sky(Path(sys.argv[2]), sys.argv[3])
         return
     ids = known()
+    if sys.argv[1:2] == ["picture"]:  # picture SP_Name FILE.png: one picture up to 1024 x 1024 without transparency
+        name, picture = sys.argv[2], Image.open(sys.argv[3]).convert("RGB")
+        assert name.startswith("SP_") and (name, "") not in ids, "already there"
+        studio = Studio()
+        try:
+            for code in picture_calls(picture.tobytes(), *picture.size, name):
+                answer = studio.run(code)
+            print(name, answer[:300])
+            if answer.startswith("OK "):
+                ids[name, ""] = answer[3:].strip()
+                save(ids)
+        finally:
+            studio.run('local run = game.ServerStorage:FindFirstChild("PaintRun") if run then run:Destroy() end')
+            studio.close()
+        return
     if sys.argv[1:2] in (["file"], ["grey"]):
         grey = sys.argv[1] == "grey"
         name, picture = sys.argv[2], Image.open(sys.argv[3]).convert("L" if grey else "RGBA")
