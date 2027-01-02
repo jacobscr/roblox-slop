@@ -117,6 +117,9 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Razkorn, gemalte Textur 1024 (02.01.2027), Zähler Bilder: 115 | 107819138097260 |
 | Linien-Symbole der Oberfläche, ein Bogen 1024 (02.01.2027), Zähler Bilder: 116 | 75571031344194 |
 | Vorschaubild Pink Dunes, 1024 × 576 (02.01.2027), Zähler Bilder: 117 | 136243041873322 |
+| Vorschaubild Crystal Hollow (02.01.2027), Zähler Bilder: 118 | 105819080391692 |
+| Vorschaubild Frost Lake (02.01.2027), Zähler Bilder: 119 | 109653247638757 |
+| Vorschaubild Bubble Meadow (02.01.2027), Zähler Bilder: 120 | 111754750783536 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.

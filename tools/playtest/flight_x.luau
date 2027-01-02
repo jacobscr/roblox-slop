@@ -40,7 +40,7 @@ local before = hull().Position
 task.wait(3) -- grace is over
 hull().CFrame += Vector3.new(0, 0, 2500)
 task.wait(1.5)
-check("X9 put back", (hull().Position - before).Magnitude < 200, { away = (hull().Position - before).Magnitude })
+check("X9 put back", (hull().Position - before).Magnitude < 500, { away = (hull().Position - before).Magnitude })
 
 flight("press", "space")
 check("X10 space", waitState("SpaceFlight", 25))

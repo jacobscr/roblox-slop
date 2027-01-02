@@ -480,8 +480,14 @@ local function inlineArt(label: TextLabel)
 			then bounds.Y / 2
 			elseif label.TextYAlignment == Enum.TextYAlignment.Bottom then size.Y - bounds.Y / 2
 			else size.Y / 2
+		-- A label that grows with its content also grows with this picture: without a tolerance the two chase each other.
+		local wide = Vector2.new(em, em) * ART_SIZE
+		local at = Vector2.new(middle, top) - wide / 2 + label.AbsolutePosition
+		if (picture.AbsoluteSize - wide).Magnitude < 0.1 and (picture.AbsolutePosition - at).Magnitude < 0.3 then
+			return
+		end
 		picture.Position = UDim2.fromScale(middle / size.X, top / size.Y)
-		picture.Size = UDim2.fromScale(em * ART_SIZE / size.X, em * ART_SIZE / size.Y)
+		picture.Size = UDim2.fromScale(wide.X / size.X, wide.Y / size.Y)
 	end
 
 	local function read()

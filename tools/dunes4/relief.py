@@ -67,10 +67,11 @@ def curve(points, step=6.0):
 CREST = curve([(-34, -62, 17), (-64, -82, 48), (-92, -130, 95), (-84, -168, 82), (-46, -200, 52), (6, -214, 24)])
 CANYON = curve([(118, -150, 2), (146, -104, -6), (118, -58, -11), (120, -12, -15), (146, 30, -18), (132, 70, -22), (98, 100, -27), (84, 124, -30)])
 BROOK = curve([(38, 24, -3.5), (56, 46, -8), (52, 66, -15), (56, 84, -23), (60, 104, -28)])
+SICKLE = curve([(50, 22, 6), (41, 12, 11), (35, -4, 16), (37, -20, 18), (50, -30, 13)])
 CLEFT = [(158, 2, 0), (206, 9, 0)]
 WAYS = {  # name: width, points x, z, y. The height of a way is exactly the height of its points.
     "round": (12, [(-30, 74, 0), (-2, 62, 0), (22, 58, 1), (36, 62, 1)]),
-    "ring": (10, [(-34, 26, 1), (-30, 2, 3), (-14, -18, 8), (4, -34, 13), (30, -40, 14), (52, -34, 14), (66, -14, 12), (72, 12, 9), (70, 36, 5), (64, 54, 2), (36, 62, 1)]),
+    "ring": (10, [(-34, 26, 1), (-30, 2, 3), (-14, -18, 8), (4, -33, 13), (28, -37, 14), (52, -36, 14), (66, -14, 12), (72, 12, 9), (70, 36, 5), (64, 54, 2), (36, 62, 1)]),
     "dune": (8, [(-30, 2, 3), (-62, -12, 9), (-96, -30, 22), (-128, -56, 40), (-146, -92, 58), (-132, -126, 74), (-104, -136, 88)]),
     "west": (10, [(-30, 74, 0), (-62, 82, 1), (-92, 92, 5), (-122, 84, 11), (-146, 70, 15)]),
     "south": (10, [(-30, 74, 0), (-22, 102, -6), (-6, 128, -17), (14, 148, -23)]),
@@ -181,8 +182,15 @@ def build() -> dict:
     pool = np.hypot((X - 14) / 27, (Z - 16) / 20) - 1 + 0.10 * noise(14, 71)
     h = h + (3.2 - h) * smooth(1.5, 0.35, pool)
     h = np.where(pool < 0.35, OASIS - 5.5 + (h - OASIS + 5.5) * smooth(-0.55, 0.35, pool), h)
+    # a small crescent between the oasis and the wind rocks, with the first soft sand one meets
+    d, top, _, side = line(SICKLE)
+    hill = np.where(side > 0, top - d * 0.72, top - d * 0.5)
+    hill = np.where(pool < 1.1, h + (hill - h) * smooth(0.45, 1.1, pool), hill)
+    hollow = smooth(1.2, 0.6, np.hypot((X - 54) / 15, (Z + 6) / 22))
+    h = np.maximum(h, np.where(d < 45, hill, -99))
+    h = np.where(rock == 0, h * (1 - hollow) + (7 + 0.02 * (X - 54)) * hollow, h)
     # 8. Village, landing field, stand of the Wind Ring
-    for x, z, rx, rz, edge, top in ((-34, 48, 34, 24, 16, 0), (-20, 92, 18, 16, 14, -3), (30, -45, 17, 15, 16, 14)):
+    for x, z, rx, rz, edge, top in ((-34, 48, 34, 24, 16, 0), (-20, 92, 18, 16, 14, -3), (30, -68, 27, 21, 14, 14)):
         out = (np.hypot((X - x) / rx, (Z - z) / rz) - 1) * min(rx, rz)
         h = h + (top - h) * (1 - smooth(0, edge, out))
     # 9. Loose sand finds its own slope, then the ways are laid on it
@@ -224,6 +232,7 @@ def build() -> dict:
     water = np.where(pool < 0.6, OASIS, water)
     water = np.where(cut & (stream < 11), level, water)
     soft = (rock == 0) & (slope < 0.42) & (way > 3) & (edge < -14) & (h > water + 1.5) & ((wide - h > 0.9) | (shade > 4.5))
+    soft |= (np.hypot((X - 53) / 13, (Z + 6) / 20) + 0.25 * noise(9, 75) < 1) & (way > 2)
     for _ in range(3):  # no crumbs, no holes: a fishing ground is one big patch
         near = sum(np.roll(np.roll(soft, a, 0), b, 1).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1))
         soft = (near >= 5) & (rock == 0) & (way > 2) & (slope < 0.5) & (h > water + 1)
@@ -250,7 +259,7 @@ def picture(r: dict, path: Path, zoom=6) -> None:
     paint[r["edge"] > 0] = (235, 238, 242)
     image = Image.fromarray(np.clip(paint, 0, 255).astype(np.uint8).transpose(1, 0, 2)).resize((N * zoom, N * zoom), Image.BICUBIC)
     draw, at = ImageDraw.Draw(image), lambda x, z: ((x + HALF) / VOXEL * zoom, (z + HALF) / VOXEL * zoom)
-    for x, z, name in ((-34, 48, "Village"), (14, 16, "Oasis"), (30, -45, "Wind Ring"), (-92, -130, "Great Dune"), (-4, -130, "Singing Bowl"), (128, -172, "Rose Spires"), (135, 150, "Fallen Hull"), (-155, 60, "Old Sentinel"), (182, 5, "Ember Cleft"), (-20, 92, "Pad"), (88, 12, "Hoodoos")):
+    for x, z, name in ((-34, 48, "Village"), (14, 16, "Oasis"), (30, -68, "Wind Ring"), (-92, -130, "Great Dune"), (-4, -130, "Singing Bowl"), (128, -172, "Rose Spires"), (135, 150, "Fallen Hull"), (-155, 60, "Old Sentinel"), (182, 5, "Ember Cleft"), (-20, 92, "Pad"), (88, 12, "Hoodoos")):
         px, pz = at(x, z)
         y = h[int((x + HALF) // VOXEL), int((z + HALF) // VOXEL)]
         draw.text((px - 20, pz), f"{name} {y:.0f}", fill=(20, 10, 30))

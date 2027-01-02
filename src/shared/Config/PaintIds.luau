@@ -117,7 +117,10 @@ PaintIds.planet = {
 
 -- pictures of the places for the star map and the flight curtain (docs/bilder/orte): site -> image
 PaintIds.places = {
+	glimmer_hollow = "rbxassetid://105819080391692&version=1",
+	glimmer_lake = "rbxassetid://109653247638757&version=1",
 	pompom_dunes = "rbxassetid://136243041873322&version=1",
+	pompom_meadow = "rbxassetid://111754750783536&version=1",
 } :: { [string]: string }
 
 return PaintIds

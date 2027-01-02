@@ -15,7 +15,12 @@ end
 debug("allSitesOpen", false)
 debug("gear", "rocket", 3)
 for _, id in soon do
-	check("5.1b closed " .. id, call("Travel.Go", id).error == "closed" and at().X < 1000)
+	local answer = call("Travel.Go", id)
+	if answer.error == "rate" then -- three questions in two seconds are too many
+		task.wait(4)
+		answer = call("Travel.Go", id)
+	end
+	check("5.1b closed " .. id, answer.error == "closed" and at().X < 1000, answer)
 end
 debug("allSitesOpen", true)
 debug("gear", "rocket", 1)

@@ -206,3 +206,6 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Handarbeit am Gelände gehört in `world/patches/meadow_terrain.json`:** `tools/terrain_patch.py save NAME` direkt nach der Änderung. `highland.py build` schreibt sie am Ende selbst zurück.
 - **Gelände schreiben:** nur die drei Kanäle zurückgeben (nicht `Size`), sichtbare Fläche liegt 2 Studs über der geschriebenen Füllung, Strahlen treffen das neue Gelände erst im nächsten Aufruf.
 - **Im Bearbeiten-Modus zeigt Studio Höhleneingänge manchmal als geschlossene Wand** (grobe Fernfassung). Eingänge nur im laufenden Spiel beurteilen. Bilder für den Kopf erst nach der letzten Änderung machen, sonst zeigen sie behobene Fehler.
+- **Warnung „re-entrancy“ ist eine Schleife, kein Schönheitsfehler** (02.01.2027): Ein Textfeld mit `AutomaticSize` und ein Bild darin haben sich gegenseitig vergrößert. Erst das Feld finden (Zähler als Attribut, `GetFullName`), dann mit Toleranz schreiben (`Kit.inlineArt`).
+- **Testskript ohne `return` meldet still `nil`** (02.01.2027): `flight_test.py` hängt die Ergebniszeilen jetzt selbst an. Keine Ergebniszeilen heißt nicht bestanden.
+- **Im Test nie ein Modul der Spielskripte mit `require` laden**, das ist eine zweite Kopie ohne Wirkung. Über `DevClient:Invoke("call", …)` gehen.
