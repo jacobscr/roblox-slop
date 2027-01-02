@@ -8,7 +8,7 @@ local model = Instance.new("Model")
 model.Name, model.ModelStreamingMode = "Backdrop", Enum.ModelStreamingMode.Persistent
 CollectionService:AddTag(model, "SP_Backdrop")
 local rgb, v = Color3.fromRGB, Vector3.new
-local CLOUD, NEAR, MIDDLE, PALE = rgb(112, 140, 186), rgb(120, 132, 160), rgb(132, 150, 186), rgb(140, 162, 204)
+local CLOUD, NEAR, MIDDLE, PALE = rgb(112, 140, 186), rgb(120, 132, 160), rgb(132, 150, 186), rgb(96, 142, 226)
 local function put(name: string, at: CFrame, scale: any, color: Color3)
 	return Models.put(model, name, at, scale, { material = Enum.Material.Fabric, color = color, shadow = false })
 end
@@ -31,8 +31,7 @@ for _, one in {
 		put(one[1] .. "_rock", at, one[5], one[7])
 		if Models.has(one[1] .. "_body") then
 			local body = put(one[1] .. "_body", at, one[5], rgb(96, 190, 214))
-			body.Material = Enum.Material.Neon
-			body.Color = rgb(58, 120, 150)
+			body.Color = rgb(120, 196, 214)
 		end
 	else
 		put(one[1], at, one[5], one[7])

@@ -178,6 +178,9 @@ local MEADOW_LATITUDE = 40 -- sun over the left shoulder of an arriving player
 local DUNES_WATER: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.55, transparency = 0.6, waveSize = 0.16, waveSpeed = 9 }
 local DUNES_WATER_NIGHT: Types.WaterLook = { color = rgb(30, 78, 80), reflectance = 0.35, transparency = 0.25, waveSize = 0.16, waveSpeed = 9 }
 
+-- Clear as glass: the mirror pool shows the copies of the crystals under it.
+local HOLLOW_WATER: Types.WaterLook = { color = rgb(10, 50, 62), reflectance = 0.35, transparency = 0.95, waveSize = 0.03, waveSpeed = 5 }
+
 local lighting: { [string]: Types.SiteLighting } = {
 	-- Version B of docs/STIL.md; the day is the same light as Look.light.day in world/Look.luau. haze and glare stay 0,
 	-- any haze draws a grey bar over the sky images.
@@ -277,31 +280,36 @@ local lighting: { [string]: Types.SiteLighting } = {
 			water = DUNES_WATER_NIGHT,
 		},
 	},
-	-- "Crystal cave"; Glimmer never gets real daylight, its day is only a brighter violet
+	-- A geode broken open: its day is a clear blue dusk, at night the crystals carry the light. Style sample of 02.01.2027.
 	glimmer_hollow = {
 		day = {
-			clockTime = 19.5,
-			ambient = rgb(72, 60, 108),
-			outdoorAmbient = rgb(88, 76, 128),
-			brightness = 0.6,
-			exposure = 0.2,
-			atmosphere = { density = 0.38, offset = 0.1, color = rgb(112, 90, 166), decay = rgb(78, 56, 130), glare = 0, haze = 1 },
-			bloom = { intensity = 0.9, size = 28, threshold = 0.9 },
-			colorCorrection = { brightness = 0.03, contrast = 0.08, saturation = 0.15, tint = rgb(244, 238, 255) },
-			stars = 3000,
-			aurora = 0,
+			clockTime = 15.6, latitude = 30,
+			ambient = rgb(118, 124, 142),
+			outdoorAmbient = rgb(166, 174, 194),
+			brightness = 2.4,
+			exposure = 0.25,
+			atmosphere = { density = 0.3, offset = 0.05, color = rgb(104, 136, 182), decay = rgb(80, 104, 160), glare = 0, haze = 0 },
+			startDistance = 110,
+			bloom = { intensity = 0.3, size = 24, threshold = 1.4 },
+			colorCorrection = { brightness = 0, contrast = 0.08, saturation = 0.08, tint = rgb(236, 242, 255) },
+			colorShiftTop = rgb(0, 10, 30),
+			stars = 0, aurora = 0, sun = 0, moon = 0,
+			water = HOLLOW_WATER,
 		},
 		night = {
-			clockTime = 0,
-			ambient = rgb(50, 40, 80),
-			outdoorAmbient = rgb(60, 50, 90),
-			brightness = 0.3,
-			exposure = 0.35,
-			atmosphere = { density = 0.45, offset = 0.1, color = rgb(90, 70, 140), decay = rgb(60, 44, 110), glare = 0, haze = 1 },
-			bloom = { intensity = 1, size = 28, threshold = 0.9 },
-			colorCorrection = { brightness = 0.04, contrast = 0.08, saturation = 0.15, tint = rgb(238, 232, 255) },
-			stars = 5000,
-			aurora = 0.15,
+			clockTime = 21.7, latitude = 30,
+			paintedClockTime = 14.6,
+			ambient = rgb(126, 138, 178), -- much, because the dark painted sky takes light away
+			outdoorAmbient = rgb(148, 162, 206),
+			brightness = 1.1,
+			exposure = 0.25,
+			atmosphere = { density = 0.3, offset = 0.05, color = rgb(40, 58, 100), decay = rgb(44, 64, 116), glare = 0, haze = 0 },
+			startDistance = 90,
+			bloom = { intensity = 0.5, size = 24, threshold = 1.15 },
+			colorCorrection = { brightness = 0, contrast = 0.1, saturation = 0.08, tint = rgb(224, 234, 255) },
+			colorShiftTop = rgb(40, 80, 170),
+			stars = 4000, aurora = 0, sun = 0, moon = 0,
+			water = HOLLOW_WATER,
 		},
 	},
 	-- "Frost" at night, with aurora

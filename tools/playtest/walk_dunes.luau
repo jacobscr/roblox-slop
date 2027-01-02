@@ -1,5 +1,5 @@
--- Playtest, Server. Sends one dummy there and one back along every way of Pink Dunes: python tools/walk.py dunes
--- Part 1 starts them, part 2 (the file again) reads the results. The ways come from tools/dunes4/relief.py (WAYS).
+-- Playtest, Server. Sends one dummy there and one back along every way of a place: python tools/walk.py dunes | hollow
+-- Part 1 starts them, part 2 (the file again) reads the results. The ways come from tools/dunes4/relief.py and tools/hollow4/land.py (WAYS).
 local HttpService = game:GetService("HttpService")
 local running = _G.StarPalsWalk
 if running then
@@ -7,7 +7,7 @@ if running then
 	for _, item in running do open += if item.done then 0 else 1 end
 	return HttpService:JSONEncode({ open = open, results = running })
 end
-local O = Vector3.new(3000, 0, 0)
+local O = Vector3.new(ORIGIN)
 local results = {}
 _G.StarPalsWalk = results
 local template = game:GetService("Players"):CreateHumanoidModelFromDescriptionAsync(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
@@ -40,7 +40,7 @@ local function walk(name, points)
 				if root.Parent == nil then break end
 				humanoid:Move(Vector3.new(ahead.X, 0, ahead.Y).Unit)
 				if os.clock() - since > long / 16 + 4 then
-					table.insert(item.stuck, string.format("%d,%d,%d", root.Position.X - O.X, root.Position.Y, root.Position.Z))
+					table.insert(item.stuck, string.format("%d,%d,%d", root.Position.X - O.X, root.Position.Y, root.Position.Z - O.Z))
 					dummy:PivotTo(CFrame.new(O + Vector3.new(q[1], q[3] + 5, q[2])))
 					task.wait(0.5)
 					break

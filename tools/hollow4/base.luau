@@ -14,7 +14,7 @@ local spawnPart = workspace.World.pompom_dunes.Spawn:Clone() -- with its tags an
 spawnPart.CFrame = CFrame.lookAt(ground(-22, 133), ground(-22, 133) + Vector3.new(14, 0, -42)) + Vector3.new(0, -0.45, 0)
 spawnPart.Parent = world
 local kiosk = workspace.World.pompom_dunes.Kiosk:Clone()
-kiosk.Position = ground(-15, 114.5) + Vector3.new(0, 2, 0)
+kiosk.Position = ground(-27, 117) + Vector3.new(0, 2, 0)
 kiosk.Parent = world
 for _, part in { spawnPart, kiosk } do
 	for key, value in part:GetAttributes() do

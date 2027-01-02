@@ -287,7 +287,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1223** (1047 in Gebrauch, 176 ersetzt)
+**Zähler: 1302** (1126 in Gebrauch, 176 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -670,6 +670,85 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | gauge_station_metal | 107179889243557 |
 | gauge_station_wheel_metal | 72875405674544 |
 | gauge_station_wood | 138685719912761 |
+| gh_cap_a | 129367933305088 |
+| gh_cap_a_gills | 134223050574364 |
+| gh_cap_b | 87123949160199 |
+| gh_cap_b_gills | 78931025803164 |
+| gh_cap_c | 77185637105045 |
+| gh_cap_c_gills | 101552452342637 |
+| gh_cap_d | 136589983084789 |
+| gh_cap_d_gills | 125601646177343 |
+| gh_cyan_a_body | 104819096347361 |
+| gh_cyan_a_rock | 100305513048938 |
+| gh_cyan_b_body | 115628400584920 |
+| gh_cyan_b_rock | 122248098932086 |
+| gh_cyan_c_body | 120196713533173 |
+| gh_cyan_c_rock | 94852016457809 |
+| gh_far_a_body | 76072248493884 |
+| gh_far_a_rock | 90283922610304 |
+| gh_far_b_rock | 134415273176991 |
+| gh_fern_a_leaves | 111546489232737 |
+| gh_fern_b_leaves | 75195743009536 |
+| gh_grinder_body | 120984109629212 |
+| gh_grinder_metal | 130908779679557 |
+| gh_grinder_rock | 93651184945800 |
+| gh_grinder_wood | 90973439474194 |
+| gh_headframe_lamp | 87796006412757 |
+| gh_headframe_metal | 133032184775272 |
+| gh_lamp_lamp | 118988490481816 |
+| gh_lamp_metal | 110838930529076 |
+| gh_lamp_rock | 132423076344331 |
+| gh_lode_body | 112457528673745 |
+| gh_lode_rock | 79737237014063 |
+| gh_lode_walk_fabric | 134484851710250 |
+| gh_lode_walk_metal | 95579377390925 |
+| gh_lumen | 86277362066164 |
+| gh_lumen_gills | 101865643727785 |
+| gh_moss_core | 130871241790405 |
+| gh_moss_leaves | 113439437507527 |
+| gh_mouth_rock | 99468981573668 |
+| gh_reed_core | 134419100448381 |
+| gh_reed_leaves | 72086968740548 |
+| gh_shards_a_body | 81871666507452 |
+| gh_shards_a_core | 110387400405182 |
+| gh_shards_a_rock | 112113153218656 |
+| gh_shards_b_body | 113443593720566 |
+| gh_shards_b_core | 104740779041896 |
+| gh_shards_b_rock | 98719751255879 |
+| gh_shelter_lamp | 86526846142429 |
+| gh_shelter_metal | 79360066833447 |
+| gh_shelter_rock | 97671856378881 |
+| gh_shelter_wood | 100881933171304 |
+| gh_sister_a_body | 112422874050548 |
+| gh_sister_a_rock | 94117626405140 |
+| gh_sister_b_body | 126575753344582 |
+| gh_sister_b_rock | 83313203720567 |
+| gh_sister_c_body | 85214181920507 |
+| gh_sister_c_rock | 96294910836001 |
+| gh_slate_a_rock | 114047217789566 |
+| gh_slate_b_rock | 101384574119224 |
+| gh_slate_scree_rock | 108313637247041 |
+| gh_slate_wall_e_far | 130348839692494 |
+| gh_slate_wall_e_rock | 79794003228573 |
+| gh_slate_wall_n_far | 124966261332273 |
+| gh_slate_wall_n_rock | 129291193677113 |
+| gh_slate_wall_s_far | 109347258959844 |
+| gh_slate_wall_s_rock | 88827963081646 |
+| gh_slate_wall_w_far | 130171965796414 |
+| gh_slate_wall_w_rock | 109894347356201 |
+| gh_split_crown_body | 92088247988467 |
+| gh_split_crown_rock | 83819458921871 |
+| gh_telescope_metal | 117481605575081 |
+| gh_tent_fabric | 138187921736740 |
+| gh_tent_lamp | 126359158097374 |
+| gh_tent_metal | 106446768570974 |
+| gh_tent_wood | 112216525050795 |
+| gh_vent_lamp | 87398809512845 |
+| gh_vent_metal | 119499829101201 |
+| gh_violet_a_body | 90161239103035 |
+| gh_violet_a_rock | 114107014528149 |
+| gh_violet_b_body | 78913875360480 |
+| gh_violet_b_rock | 80087522852421 |
 | giant_far_leaves | 91946035175674 |
 | giant_far_wood | 121262207633939 |
 | giant_glow | 104053265204719 |

@@ -3,9 +3,11 @@
   python tools/walk.py
   python tools/walk.py highland      every way, cave and the edge of the new Bubble Meadow
   python tools/walk.py dunes         every way of Pink Dunes, there and back
+  python tools/walk.py hollow        the same for Crystal Hollow
   python tools/walk.py wilds [name ...]   stairs, decks and bridges of the quarters outside the village; only routes that begin with a name
 """
 
+import importlib
 import json
 import math
 import sys
@@ -96,12 +98,14 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     studio = Studio()
     kind = sys.argv[1] if len(sys.argv) > 1 else ""
-    code = read(ROOT / "tools" / "playtest" / {"highland": "walk_highland.luau", "wilds": "walk_wilds.luau", "dunes": "walk_dunes.luau"}.get(kind, "walk.luau"))
+    code = read(ROOT / "tools" / "playtest" / {"highland": "walk_highland.luau", "wilds": "walk_wilds.luau", "dunes": "walk_dunes.luau", "hollow": "walk_dunes.luau"}.get(kind, "walk.luau"))
     if kind == "wilds":
         code = code.replace("ROUTES", json.dumps(wilds()))
-    if kind == "dunes":
-        sys.path.insert(0, str(ROOT / "tools" / "dunes4"))
-        import relief
+    if kind in ("dunes", "hollow"):
+        folder, module, origin = {"dunes": ("dunes4", "relief", "3000, 0, 0"), "hollow": ("hollow4", "land", "0, 0, 3000")}[kind]
+        sys.path.insert(0, str(ROOT / "tools" / folder))
+        relief = importlib.import_module(module)
+        code = code.replace("ORIGIN", origin)
 
         code = code.replace("ROUTES", json.dumps({name: [[round(float(v), 2) for v in p] for p in points] for name, (_, points) in relief.WAYS.items()}))
     play(studio, True)

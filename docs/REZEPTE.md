@@ -55,7 +55,9 @@ Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ga
 
 - **Technik** wirkt durch sichtbare Teile: Rippen, Nieten, Fugen, Streben, Tanks, Leitern. Weiß und Grau, Orange sparsam, Ruß und Kratzer.
 - **Ein Arbeitsplatz ist ein Modell:** eine Person, eine Arbeit, ein großes Teil, zwei mittlere, wenige kleine. Steht einmal auf der Karte.
-- **Kristall** ist matt, nicht Neon: ein graues Bild (`tools/paint/crystal_murk.py`: Wolken, Wachstumsstreifen, Risse) mal Farbe je Ecke, Fuß aus aufgebrochenem Schiefer. Farbflächen allein sehen aus wie Plastik.
+- **Kristall** ist matt, nicht Neon: `SurfaceAppearance` mit grauem Bild (`tools/paint/crystal_murk.py`) und zweitem Bild nur für Risse und Kanten (`EmissiveMaskContent`). Farbe über `SurfaceAppearance.Color`, Eckfarben gehen darunter verloren. Fuß aus aufgebrochenem Schiefer.
+- **Große Wandstücke** bekommen eine Fernfassung (`leaner.py` auf ein Fünftel, Name `…_far`): ab 65 Studs kein Unterschied zu sehen, 130.000 Dreiecke je Blick gespart.
+- **Dunkler gemalter Himmel** nimmt im Spiel Licht weg: Umgebungslicht dort höher als in der Bauansicht, Nacht immer mit `play.py` ansehen.
 - **Holz** braucht eigene Maserung als Textur, Harz und Bernstein sind glatter dunkler Kunststoff, Leuchtteile winzig.
 
 ## 4. Heldenstücke (alles, was man fängt, kauft, ausrüstet)

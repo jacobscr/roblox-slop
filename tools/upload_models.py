@@ -59,7 +59,7 @@ DUNES = set("basalt_broken basalt_columns basalt_scree basalt_slab basalt_wall s
 def shape(name: str) -> str:
     """Only rocks are solid themselves, everything else has its own boxes. Pink Dunes: what is hard is solid itself, leaves, cloth and ripples never."""
     if name.startswith("gh_"):  # Crystal Hollow: slate and crystals are solid themselves, what people built has its own boxes
-        return "PreciseConvexDecomposition" if name.endswith(("_rock", "_body")) and not name.startswith(("gh_far", "gh_shards")) else "Box"
+        return "PreciseConvexDecomposition" if (name.endswith(("_rock", "_body")) or name.startswith("gh_cap")) and not name.startswith(("gh_far", "gh_shards")) else "Box"
     if name.startswith("dn_") or name in DUNES or name.rsplit("_", 1)[0] in DUNES:
         soft = name.endswith(("_leaves", "_fabric", "_glow", "_far")) or name.startswith("sand_ripples")
         return "Box" if soft else "Hull" if name.startswith("sand_drift") else "PreciseConvexDecomposition"

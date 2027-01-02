@@ -88,14 +88,14 @@ def shell() -> None:
                 put(f"gh_slate_wall_{side}", x + nx * inward, z + nz * inward, RNG.uniform(-7, 7), RNG.uniform(0.86, 1.1), y=floor + lift - 1.5, keep=6 if row == 0 else None)
 
     # the broken ends of the wall: what one sees on arrival, and the cliff on both sides of the fall
-    for side, x, z, lift, s in (("s", -76, 126, 0, 1.0), ("s", -90, 121, 24, 1.1), ("w", 22, 158, 24, 1.0), ("w", -13, 153, 0, 0.42), ("w", -11, 153, 12, 0.5), ("w", -8, 153, 25, 0.5), ("n", 88, 96, 0, 0.8), ("n", 86, 96, 20, 0.9), ("s", 74, -40, 30, 1.0), ("s", 40, -58, 30, 1.0)):
+    for side, x, z, lift, s in (("s", -76, 126, 0, 1.0), ("s", -90, 121, 24, 1.1), ("w", 22, 158, 24, 1.0), ("w", -13, 153, 0, 0.42), ("w", -11, 153, 12, 0.5), ("w", -8, 153, 25, 0.5), ("n", 88, 96, 0, 0.8), ("n", 86, 96, 20, 0.9), ("s", 74, -40, 30, 1.0), ("s", 25, -66, 30, 1.0)):
         put(f"gh_slate_wall_{side}", x, z, RNG.uniform(-6, 6), s, y=read(R["floor0"], x, z) * (1 if z > 0 else 0) + (0 if z > 0 else 9) + lift - 1.5)
 
 
 @group("sample")
 def sample() -> None:
     # the rock on both sides of the fall, and the block the water jumps from
-    for side, x, z, y, s in (("s", 38, -27, 20, 0.72), ("s", 77, -25, 18, 0.76), ("s", 88, -22, 4, 0.7)):
+    for side, x, z, y, s in (("s", 47, -38, 24, 0.72), ("s", 77, -25, 18, 0.76), ("s", 84, -28, 4, 0.7)):
         put(f"gh_slate_wall_{side}", x, z, 0, s, y=y)
     put("gh_slate_a", 57, -17.5, 4, 0.78, y=38.6)
     put("gh_slate_b", 47, -5, 0, 0.9, sink=0.6, keep=5)
@@ -104,7 +104,7 @@ def sample() -> None:
     put("gh_violet_a", -66, 1, 62, 1.75, foot=4, sink=1.5, keep=10, glow=["v", 34, 0.9, 7])
     put("gh_violet_b", -60, -20, 50, 1.9, foot=3, sink=1, keep=7)
     put("gh_violet_a", 27, -62, -20, 1.6, foot=4, sink=1.5, keep=9, glow=["v", 30, 0.8, 7])
-    put("gh_slate_a", -66, 22, 0, 0.8, foot=3, sink=1, keep=7)
+    put("gh_slate_a", -73, 18, 0, 0.8, foot=3, sink=1, keep=7)
     # cyan: in the cracks at the foot of the Sisters and along the shore
     put("gh_cyan_a", -36, -6, 0, 1.0, foot=2, keep=5, glow=["c", 16, 0.5, 2])
     put("gh_cyan_a", 48, 54, 150, 0.9, foot=2, keep=5)
@@ -209,8 +209,8 @@ def cut() -> None:
 def pad() -> None:
     """Landing stand in the gap of the shell, the trader's stall where the way comes into the camp, crates between them."""
     put("dn_pad", -46, 156, 0, 1.0, y=10.9, keep=27, tint=[150, 158, 186])
-    put("market_stall_b", -17, 119, 205, 1.0, foot=3, sink=0.1, keep=8, tint=[186, 196, 214])
-    for name, x, z, yaw, s in (("crate_case", -24, 125.5, 30, 1), ("crate_frame", -69, 146, 75, 1), ("cable_reel", -72, 158, 20, 0.9), ("fuel_drum", -66, 168, 0, 1), ("fuel_drum", -63.6, 169.5, 40, 1), ("solar_panel", 42, 122, 200, 1)):
+    put("market_stall_b", -27, 117, 228, 1.0, foot=3, sink=0.1, keep=8, tint=[186, 196, 214])
+    for name, x, z, yaw, s in (("crate_case", -33.5, 121, 30, 1), ("crate_frame", -69, 146, 75, 1), ("cable_reel", -72, 158, 20, 0.9), ("fuel_drum", -66, 168, 0, 1), ("fuel_drum", -63.6, 169.5, 40, 1), ("solar_panel", 42, 122, 200, 1)):
         put(name, x, z, yaw, s, foot=1, keep=3)
     lamps((-33, 128), (-12, 134))
 
@@ -272,6 +272,8 @@ local function crystal(part: BasePart, violet: boolean, strong: number) -- cloud
 	skin.Color = if violet then rgb(178, 146, 236) else rgb(122, 214, 228)
 	skin.EmissiveTint = if violet then rgb(206, 172, 255) else rgb(140, 250, 242)
 	skin.EmissiveStrength = strong
+	skin:SetAttribute("Day", strong * 0.75) skin:SetAttribute("Night", strong * 1.7)
+	CollectionService:AddTag(skin, "SP_NightGlow")
 	skin.Parent = part
 end
 local LOOK = { -- material, transparency, colour by day, colour by night
@@ -282,6 +284,8 @@ local LOOK = { -- material, transparency, colour by day, colour by night
 	_gills = { M.Neon, 0, rgb(120, 150, 150), rgb(185, 215, 210) },
 }
 local missing, count = {}, 0
+local FAR = 7000 -- counts on over the calls; the other places stay far below
+for _, one in CollectionService:GetTagged("SP_Far") do if one:IsDescendantOf(all) then FAR = math.max(FAR, one:GetAttribute("FarId")) end end
 for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 	local folder, about = all[row.g], facts[row.n]
 	local boxes = about and #about.colliders > 0
@@ -297,7 +301,8 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 	end
 	if #pieces == 0 then missing[row.n] = true continue end
 	local holder = folder
-	if #pieces > 1 or boxes then
+	local far = Models.has(row.n .. "_far")
+	if #pieces > 1 or boxes or far then
 		holder = Instance.new("Model")
 		holder.Name = row.n
 		holder.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
@@ -306,9 +311,10 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 	local biggest
 	for _, piece in pieces do
 		local look = LOOK[piece]
-		local hard = not boxes and (piece == "" or piece == "_rock" or piece == "_wood" or piece == "_metal" or piece == "_body") and not row.soft
+		local hard = row.n ~= "gh_cap_d" and not boxes and (piece == "" or piece == "_rock" or piece == "_wood" or piece == "_metal" or piece == "_body") and not row.soft
 		local source = Models.original(row.n .. piece)
-		local part = Models.put(holder, row.n .. piece, at, row.s, { solid = hard, shadow = piece ~= "_core" and piece ~= "_lamp" and piece ~= "_gills" })
+		local plain = row.n:find("shards") or row.n == "gh_cap_d" or row.n == "gh_moss" or row.n == "gh_reed" -- small: a shadow costs as much as the thing itself
+		local part = Models.put(holder, row.n .. piece, at, row.s, { solid = hard, shadow = piece ~= "_core" and piece ~= "_lamp" and piece ~= "_gills" and row.g ~= "shell" and row.g ~= "caves" and not plain })
 		part.Material = if look then look[1] else source.Material
 		if look then
 			part.Transparency = look[2]
@@ -316,6 +322,7 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 				part.Color = look[3]
 				part:SetAttribute("Day", look[3])
 				part:SetAttribute("Night", look[4])
+				CollectionService:AddTag(part, "SP_NightGlow")
 			end
 		end
 		if piece == "_body" and not row.n:find("shards") then
@@ -325,6 +332,7 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 		if row.pale and part:FindFirstChildOfClass("SurfaceAppearance") then -- dead crystal: no colour, no light
 			local skin = part:FindFirstChildOfClass("SurfaceAppearance")
 			skin.Color, skin.EmissiveStrength = rgb(176, 180, 184), 0
+			CollectionService:RemoveTag(skin, "SP_NightGlow")
 		end
 		if piece == "_glow" and row.tint then part.Material = M.Neon end
 		if row.mirror and piece ~= "_rock" then
@@ -339,7 +347,7 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 		if piece == "_lamp" and row.light then
 			local lamp = Instance.new("PointLight")
 			lamp.Color, lamp.Range, lamp.Shadows = rgb(255, 184, 108), row.light[1], false
-			lamp:SetAttribute("Day", row.light[2] * 0.7) lamp:SetAttribute("Night", row.light[2])
+			lamp:SetAttribute("Day", row.light[2] * 0.7) lamp:SetAttribute("Night", row.light[2]) CollectionService:AddTag(lamp, "SP_NightGlow")
 			lamp.Brightness = row.light[2]
 			lamp.Parent = part
 		end
@@ -352,7 +360,7 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 		carrier.WorldPosition = at.Position + Vector3.yAxis * (row.glow[4] or 4)
 		local lamp = Instance.new("PointLight")
 		lamp.Color, lamp.Range, lamp.Shadows = (if row.glow[1] == "v" then rgb(168, 120, 230) elseif row.glow[1] == "g" then rgb(120, 220, 200) else rgb(96, 204, 224)), row.glow[2], false
-		lamp:SetAttribute("Day", row.glow[3] * 0.6) lamp:SetAttribute("Night", row.glow[3])
+		lamp:SetAttribute("Day", row.glow[3] * 0.6) lamp:SetAttribute("Night", row.glow[3]) CollectionService:AddTag(lamp, "SP_NightGlow")
 		lamp.Brightness = row.glow[3]
 		lamp.Parent = carrier
 	end
@@ -367,6 +375,18 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 			part.Parent = holder
 			if box.walk then CollectionService:AddTag(part, "SP_Ground") end
 		end
+	end
+	if far then -- light copy that stands in from 65 studs on, counted from its edge (DistanceController)
+		FAR += 1
+		holder:SetAttribute("FarId", FAR)
+		CollectionService:AddTag(holder, "SP_Near")
+		local coarse = Instance.new("Model")
+		coarse.Name, coarse.ModelStreamingMode = row.n, Enum.ModelStreamingMode.Persistent
+		coarse:SetAttribute("FarId", FAR) coarse:SetAttribute("From", 65)
+		local part = Models.put(coarse, row.n .. "_far", at, row.s, { material = M.Slate, shadow = false })
+		part.LocalTransparencyModifier = 1
+		CollectionService:AddTag(coarse, "SP_Far")
+		coarse.Parent = folder
 	end
 	if holder ~= folder then
 		holder.PrimaryPart = biggest
@@ -383,7 +403,8 @@ def main() -> None:
     if what == "check":
         base.check(base.plan(names))
         return
-    from sync import Studio
+    from build_world import model_facts
+    from sync import ROOT, Studio, push, read
     studio = Studio()
     empty = base.EMPTY.replace("pompom_dunes", "glimmer_hollow")
     try:
@@ -391,6 +412,8 @@ def main() -> None:
             print(studio.run(empty % (" ".join(names or base.GROUPS), "false")))
             return
         rows = base.plan(names)
+        # the boxes of the models come from world/anchors: always the newest ones, or a model is solid as one big block
+        push(studio, [{"path": ["ServerStorage", "StarPalsWorld", name], "class": "ModuleScript", "source": model_facts() if name == "ModelFacts" else read(ROOT / "world" / f"{name}.luau")} for name in ("Models", "ModelFacts")], [])
         print(studio.run(empty % (" ".join(names or base.GROUPS), "true")))
         for start in range(0, len(rows), 60):
             print(studio.run(PLACE % json.dumps(rows[start:start + 60])))
