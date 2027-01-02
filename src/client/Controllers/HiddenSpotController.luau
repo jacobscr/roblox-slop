@@ -76,6 +76,12 @@ local function applyMark(instance: Instance)
 		if instance:IsA("BasePart") and instance:GetAttribute("MarkSolid") == true then
 			instance.CanCollide = visible
 		end
+		-- The text on a hidden sign would float in the air without its plate.
+		for _, child in instance:GetChildren() do
+			if child:IsA("SurfaceGui") then
+				child.Enabled = visible
+			end
+		end
 	elseif
 		instance:IsA("LayerCollector")
 		or instance:IsA("Beam")

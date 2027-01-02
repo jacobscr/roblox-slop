@@ -76,9 +76,12 @@ if not model and not x then
 end
 if not model then return "null" end
 local at = feet(model)
+if not at then return "null" end
 if not x then
 	dev:InvokeServer("place", at.Position + Vector3.new(16, 6, 0)) task.wait(2.5)
-	at = feet(model)
+	model = fx:FindFirstChild(name) -- it may have been built anew meanwhile
+	at = model and feet(model)
+	if not at then return "null" end
 end
 me.Character:PivotTo(CFrame.new(at.Position + at.LookVector * -60 + Vector3.new(0, 30, 0)))
 me.Character.PrimaryPart.Anchored = true
@@ -104,6 +107,7 @@ while os.clock() < stop do
 			local s = seen[model.Name] or { n = 0, high = 0, low = 0, far = 0, hits = {}, last = nil, worst = "" }
 			seen[model.Name] = s
 			local at = feet(model)
+			if not at then continue end
 			if (at.Position - workspace.CurrentCamera.CFrame.Position).Magnitude > 2000 then continue end
 			local gap = ground(at.Position)
 			s.n += 1
@@ -142,7 +146,7 @@ def main() -> None:
         time.sleep(12)
         studio.run(f'return game.ReplicatedStorage.DevBridge:InvokeServer("sky", {1500 if night else 300})', "Client")
         if site != "pompom_meadow":
-            studio.run(f'local b = game.ReplicatedStorage.DevBridge b:InvokeServer("set", "tutorial", 6) b:InvokeServer("gear", "rocket", 1) b:InvokeServer("set", "site", "{site}") b:InvokeServer("place", Vector3.new(3006, 8, 62)) task.wait(4) return 1', "Client", 30)
+            studio.run(f'local b = game.ReplicatedStorage.DevBridge b:InvokeServer("set", "tutorial", 6) b:InvokeServer("gear", "rocket", 1) b:InvokeServer("gear", "suit", 3) b:InvokeServer("set", "site", "{site}") b:InvokeServer("place", Vector3.new(3006, 8, 62)) task.wait(4) return 1', "Client", 30)
         names = json.loads(studio.run(NAMES.replace("SITE", f'"{site}"'), "Client"))
         print(len(names), "robots")
         for entry in names:

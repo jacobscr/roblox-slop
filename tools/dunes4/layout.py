@@ -264,6 +264,9 @@ def at_canyon(z, off) -> tuple:
 def dune() -> None:
     put("dn_organ", -88, -164, 90, 1.0, foot=5, sink=2, keep=14)
     put("dn_cave_mouth_b", -45.5, -128.5, -90, 1.0, y=14.5, keep=12)
+    # Hum Hall has one mouth and is pitch dark: lanterns along its way, burning day and night
+    for x, z, y in ((-72, -140, 14.6), (-80, -122, 14.4), (-98, -131, 14.5)):
+        put("dn_lantern", x, z, 0, 1.0, y=y - 0.2, lit=True)
     put("dn_board_shack", -156, -79, 0, 1.0, y=51.3, keep=11)
     put("dn_board", -147, -66, 20, 1.0, lie=True)
     put("dn_wind_mast", -112, -153, 0, 1.0, y=85.5, keep=10)
@@ -378,6 +381,11 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 			part.Transparency = 1
 			local lamp = Instance.new("PointLight")
 			lamp.Name, lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = "Light", Color3.fromRGB(150, 226, 214), 15, 0.5, false
+			lamp.Parent = part
+		elseif piece == "_glow" and row.lit and row.n == "dn_lantern" then
+			part.Material, part.Color = M.Neon, Color3.fromRGB(255, 174, 94)
+			local lamp = Instance.new("PointLight")
+			lamp.Name, lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows = "Light", Color3.fromRGB(255, 188, 110), 30, 0.85, false
 			lamp.Parent = part
 		elseif piece == "_glow" and row.lit then -- lamps that burn day and night, and the light in the room
 			part.Material, part.Color = M.Neon, Color3.fromRGB(255, 174, 94)

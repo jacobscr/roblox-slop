@@ -1,7 +1,13 @@
 -- What a picture costs, from the client of a playtest: python tools/server_plan.py perf
+-- For Pink Dunes: perf:dunes
 -- One line per place and direction: triangles, draw calls, frame time. Then instances and memory of the whole place.
 local Stats = game:GetService("Stats")
 local SPOTS = { spawn = Vector3.new(-4, 12, 70), market = Vector3.new(38, 10, 84), pinwheel = Vector3.new(-112, 36, 222), forest = Vector3.new(-60, 22, -150), lake = Vector3.new(144, -18, 0), summit = Vector3.new(-205, 103, -45), falls = Vector3.new(200, -20, -110), gauge = Vector3.new(218, 103, -250), nest = Vector3.new(16, 118, -66) }
+if ROUNDS[1] == "dunes" then
+	local o = Vector3.new(3000, 0, 0)
+	SPOTS = { landing = o + Vector3.new(-30, 8, 74), oasis = o + Vector3.new(-30, 8, 20), crest = o + Vector3.new(-108, 92, -134), bowl = o + Vector3.new(0, 14, -70), bridge = o + Vector3.new(112, 31, -62), canyon = o + Vector3.new(132, -10, 20), salt = o + Vector3.new(60, -18, 146), grove = o + Vector3.new(-140, 20, 74), falls = o + Vector3.new(118, 6, -136) }
+	debug("set", "tutorial", 6) debug("gear", "rocket", 1) debug("gear", "suit", 3) debug("set", "site", "pompom_dunes") task.wait(3)
+end
 local LEVELS = { 3, 21 } -- of the graphics slider: phone, middle, everything
 local camera = workspace.CurrentCamera
 for _, level in LEVELS do

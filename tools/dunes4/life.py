@@ -41,7 +41,7 @@ local function ground(x, z, from, reach)
 	return hit.Position.Y
 end
 local function free(x, y, z)
-	return #workspace:GetPartBoundsInBox(CFrame.new(O + Vector3.new(x, y + 3.9, z)), Vector3.new(3.4, 4.6, 3.4), inside) == 0
+	return #workspace:GetPartBoundsInBox(CFrame.new(O + Vector3.new(x, y + 3.6, z)), Vector3.new(4.2, 5, 4.2), inside) == 0
 end
 local function cost(x, z)
 	local row = WAY[math.floor((x + HALF) / 4) + 1]
