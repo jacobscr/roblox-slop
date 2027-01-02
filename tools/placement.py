@@ -1016,7 +1016,7 @@ def judge(rows, units, shapes, ground, lines, near=0) -> int:
         against = fits(unit, taken, ground, lines)
         print(f"{'NO ' if against else 'ok '} {row['model']} at {row['x']:.1f}, {row['z']:.1f}" + "".join("\n      " + w for w in against[:6]))
         wrong += bool(against)
-        if against and near and "y" not in row:
+        if against and near:
             spots = sorted((math.hypot(a, b), a, b) for a in np.arange(-near, near + 1, 2) for b in np.arange(-near, near + 1, 2) if 0 < math.hypot(a, b) <= near)
             free = []
             for far, a, b in spots:
