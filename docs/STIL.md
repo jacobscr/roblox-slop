@@ -102,6 +102,10 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
 - Wer an einem festen Platz arbeitet, steht auf ebenem Boden: höchstens 0,3 Studs Unterschied unter der ganzen Standfläche, 3 Studs Abstand zu jeder Kante. Davor 6 Studs freier Platz, damit man ihn gut erreicht und ansprechen kann.
 - Ketten, Räder und Füße berühren den Boden auf ganzer Länge. Wer über einen Hang fährt, neigt sich mit dem Boden, statt waagerecht in der Luft zu hängen.
 
+**Festes ist fest (Jacob, 02.01.2027, 02:44: „durch das asset clippt man einfach durch“)**
+- Alles ab Spielerhöhe hat eigene Stoßkästen in `world/anchors/` (`colliders`): Wände, Dach, Boden, Stufen als Rampe, Masten. Offene Türen und der Platz unter Vordächern bleiben frei. Dünne Pflanzen und Halme dürfen weich sein.
+- Modelle aus der Stilprobe hatten keine Anker und damit keine Kästen. Ein Modell ohne Eintrag in `world/anchors/` kommt nicht auf die Karte.
+
 **Seilrutschen und andere Fahrten (Jacob, 02.01.2027, 02:37: „bei der seilbahn kann man am anfang runterfallen und das ende ist schlecht weil es endet im zaun“)**
 - **Start:** Plattform mindestens 8 × 8 mit Geländer an allen Seiten außer Zugang und Abfahrt. Wer sie betritt, kann an keiner Seite herunterfallen.
 - **Ende:** Die letzten 20 Studs bremst die Fahrt ab. Man steht danach mit beiden Füßen auf freiem Boden, 10 Studs Platz in Fahrtrichtung, kein Zaun, Puffer oder Pfosten im Weg, und der nächste Weg liegt vor einem.
