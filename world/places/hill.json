@@ -3,7 +3,7 @@
   {"model": "spore_gate", "x": -182, "y": 15.5, "z": 34.5, "yaw": 214},
   {"model": "spore_ring", "x": -174, "y": 53, "z": -76, "yaw": 0},
   {"model": "hill_hut", "x": -225.0, "z": -58.7, "yaw": 7},
-  {"model": "spore_collector", "x": -206.9, "z": -58.4, "yaw": 342},
+  {"model": "spore_collector", "x": -208, "z": -60, "yaw": 342},
   {"model": "mycel_tall_a", "x": -235.0, "z": -51.8, "yaw": 64},
   {"model": "mycel_tall_b", "x": -215.4, "z": -53.2, "yaw": 332},
   {"model": "mycel_tall_c", "x": -200.9, "z": -49.7, "yaw": 344},

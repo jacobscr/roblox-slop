@@ -194,3 +194,6 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **41 von 48 Rundgangsbildern waren leer,** weil Studio mitten im Lauf aufhörte, 3D zu zeichnen. `tour.py` bricht jetzt beim ersten leeren Bild ab, und Kritiker bekommen Bilder aus dem laufenden Spiel (`--play`).
 - **Gamepad-Knöpfe lassen sich in Studio nicht drücken.** `pad_keys.py` löst die Aktionen aus, an denen der Knopf hängt. Hardware, Sticks und Hinweise auf dem Bildschirm bleiben ungeprüft.
 - **Nach jedem Menütest die Konsole lesen.** Das Alien-Buch warf einen Fehler (geheime Orte haben keine Karten), obwohl alle 17 Prüfungen grün waren.
+- **Türkises Gelände:** `ReadVoxels`/`WriteVoxels` kennt unsere eigenen Bodenarten nicht und macht daraus nacktes Gras. Gelände nur mit `ReadVoxelChannels`/`WriteVoxelChannels` ändern (Bodenarten: `world/Look.luau`).
+- **Ein Steg stand unter Wasser,** weil seine Höhe aus dem Plan kam und niemand den Wasserspiegel maß. Jede begehbare Fläche am Wasser gegen den Wasserspiegel messen, nicht gegen den Grund.
+- **Neue, breitere Modelle am alten Platz** (Katapulte) hingen über die Inselkante. Nach jedem Tausch den Rand des neuen Modells rundum gegen den Boden messen.

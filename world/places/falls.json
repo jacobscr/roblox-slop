@@ -7,7 +7,7 @@
   {"model": "gauge_station_wheel", "x": 214.0, "y": 93.2, "z": -223, "yaw": 180},
   {"model": "lift_mast", "x": 186, "y": 13.1, "z": -171, "yaw": 180},
   {"model": "lift_cage", "x": 186, "y": 13.9, "z": -164.9, "yaw": 180},
-  {"model": "lookout", "x": 157, "y": 88, "z": -242, "yaw": 60},
+  {"model": "lookout", "x": 157, "y": 91.7, "z": -242, "yaw": 60},
   {"model": "isle_b", "x": -160, "y": 70, "z": -112, "yaw": 70},
   {"model": "isle_a", "x": -210, "y": 88, "z": -124, "yaw": 200},
   {"model": "isle_b", "x": -262, "y": 104, "z": -98, "yaw": 250, "scale": 1.08},
@@ -26,6 +26,6 @@
   {"model": "rim_rocks_a", "x": 250.0, "y": 89.77, "z": -291.0, "yaw": 10, "scale": 0.85},
   {"model": "landing_field", "x": 263, "y": 93.2, "z": -262, "yaw": 180},
   {"model": "shelter", "x": 277.5, "z": -239.5, "yaw": 0},
-  {"model": "mast", "x": 236, "z": -245, "yaw": 0},
+  {"model": "mast", "x": 236, "z": -245, "yaw": 340},
   {"model": "paint_place", "x": 131, "z": -235, "yaw": 61}
 ]

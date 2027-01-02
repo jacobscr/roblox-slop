@@ -210,6 +210,8 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- ersetzt -->
+Ersetzt: zip_mast_metal 125673475665318, zip_mast_fabric 105170884887105.
+
 Ersetzt: air_lift_fabric 99058679878235, air_lift_glow 123879342091661, air_lift_metal 133859865373734, air_lift_rock 71948218947463, air_lift_timber 137049057424092, golden_capsule_glass 80616237267986, golden_capsule_glow 85999637610740, golden_capsule_metal 108236219106385, lake_platform_glow 130978091459466, lake_platform_metal 125288713645122, lake_platform_wood 132617830711117, landing_field_far 137085075082916, landing_field_glow 73708720951125, landing_field_metal 74839945749337, landing_field_stone 71729115611322, space_gate_far 137404283177634, space_gate_glow 121508797039529, space_gate_metal 114807240742582, space_photo_glow 86253012828291, space_photo_metal 118883721852900, steam_launcher_glow 138187638411215, steam_launcher_metal 134145665200043, steam_launcher_rock 138803014616643, tram_car_fabric 100141743121870, tram_car_glow 75334289594726, tram_car_metal 71681277056551.
 
 Ersetzt: erste Fassung hummbo (hummbo_skin 116710851478018, hummbo_glow_skin 115174796495460).
@@ -239,7 +241,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1039** (871 in Gebrauch, 168 ersetzt)
+**Zähler: 1041** (871 in Gebrauch, 170 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -1116,9 +1118,9 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | zip_end_timber | 82206555312946 |
 | zip_harness_fabric | 81683104720185 |
 | zip_harness_metal | 94282211771254 |
-| zip_mast_fabric | 105170884887105 |
+| zip_mast_fabric | 98077576900271 |
 | zip_mast_glow | 85578211830534 |
-| zip_mast_metal | 125673475665318 |
+| zip_mast_metal | 136693532256592 |
 | zip_mast_rock | 73844538286925 |
 | zip_mast_timber | 139766949957626 |
 <!-- /modelle -->

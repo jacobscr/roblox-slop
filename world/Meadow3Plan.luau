@@ -455,10 +455,10 @@ export type Launch = { id: string, from: Vector3, to: Vector3, arc: number, size
 Plan.LAUNCHES = {
 	{ id = "BM-01", from = v3(-153.5, 9, -57), to = v3(-168, 53, -70), arc = 14, size = 8 },
 	{ id = "BM-02", from = v3(-168, 53, -88), to = v3(-161, 72, -108), arc = 9, size = 7, on = { to = "solid" } },
-	{ id = "BM-03", from = v3(-168, 71, -116), to = v3(-202, 90, -122), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
-	{ id = "BM-04", from = v3(-219, 89, -118), to = v3(-256, 106, -100), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
+	{ id = "BM-03", from = v3(-164, 71.3, -116), to = v3(-202, 90, -122), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
+	{ id = "BM-04", from = v3(-214, 89, -121), to = v3(-256, 106, -100), arc = 10, size = 6, on = { from = "solid", to = "solid" } },
 	{ id = "BM-05", from = v3(-20, 18.3, -152), to = v3(-34, 45, -160), arc = 9, size = 7, on = { to = "deck" } },
-	{ id = "BM-06", from = v3(147.5, 77.8, -222), to = v3(133, 86, -204), arc = 9, size = 7, on = { to = "solid" } },
+	{ id = "BM-06", from = v3(146.5, 78, -221), to = v3(133, 86, -204), arc = 9, size = 7, on = { to = "solid" } },
 	{ id = "BM-07", from = v3(120, 86, -206), to = v3(107, 106, -228), arc = 9, size = 6, on = { from = "solid", to = "solid" } },
 	{ id = "BM-08", from = v3(86, 0.2, 182.5), to = v3(50, 57, 194), arc = 12, size = 8, on = { to = "solid" } },
 	{ id = "BM-09", from = v3(38, 57, 200), to = v3(80, 71, 224), arc = 10, size = 6, on = { from = "solid", to = "solid" } },

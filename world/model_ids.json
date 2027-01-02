@@ -9644,10 +9644,10 @@
   "material": "Fabric",
   "pivot": [
    -0.057,
-   -6.768,
-   -5.18
+   -7.165,
+   -3.355
   ],
-  "uri": "rbxassetid://105170884887105&version=1"
+  "uri": "rbxassetid://98077576900271&version=1"
  },
  "zip_mast_glow": {
   "color": "aee0da",
@@ -9665,11 +9665,11 @@
   "double": false,
   "material": "Metal",
   "pivot": [
-   -0.9125,
-   -5.934,
-   -5.133
+   -2.056,
+   -7.666,
+   -2.03
   ],
-  "uri": "rbxassetid://125673475665318&version=1"
+  "uri": "rbxassetid://136693532256592&version=1"
  },
  "zip_mast_rock": {
   "color": "ffffff",

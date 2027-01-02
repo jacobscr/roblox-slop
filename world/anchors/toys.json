@@ -170,14 +170,14 @@
   "size": [
    10.8,
    16.1,
-   12.8
+   8.7
   ],
   "triangles": {
    "glow": 20,
-   "metal": 328,
-   "timber": 263,
+   "fabric": 441,
    "rock": 84,
-   "fabric": 489
+   "timber": 263,
+   "metal": 296
   },
   "anchors": {
    "rope": { "at": [  0.0,  8.0,  1.6 ], "yaw": 0.0
