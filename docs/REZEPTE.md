@@ -22,7 +22,7 @@ Reihenfolge: **Plan in Zahlen → Relief ohne Studio prüfen → Gelände → Wa
 | Fluss | `Highland.river` | waagrechte Strecken mit Schwellen statt schräger Wasserfläche, dunkler Uferrand (`highland.py shores`) |
 | Wasserfall | `tools/falls.py` | Stränge folgen dem gemessenen Fels von Sims zu Sims |
 | Wandkanten | Modelle aus `geology.py`, Geröllfuß | Terrain gibt die Masse, Modelle geben die Kante |
-| Höhlen | `caves.py`, `caves3.py`, `cave_walls.py` | jede Höhle mit eigenem Modell, hinter der Verkleidung 5 Studs Luft |
+| Höhlen | `caves.py`, `caves3.py`, `cave_walls.py` | jede Höhle mit eigenem Modell, hinter der Verkleidung 5 Studs Luft, **an jeder Öffnung ein dicker Felsrahmen bis ins Gelände** (`STIL.md`, Höhleneingänge) |
 | Ferne | `backdrop.py`, `horizon.py`, `far_stone.py` | drei Schichten und Wolkenmeer, Dichtegitter mit harten Kanten |
 | Bewuchs | `world/Growth.luau`, danach `world/Tidy.luau` | Gruppen mit Grund, 1 groß, 3 mittel, 7 klein, daneben eine Lücke; Ruheliste `quiet` für Wege und Eingänge |
 | Bauten setzen | `world/Place.luau`, Listen über `tools/places.py` | Modelle stoßen nie selbst, nur ihre unsichtbaren Kästen aus `world/anchors/` |
@@ -30,7 +30,7 @@ Reihenfolge: **Plan in Zahlen → Relief ohne Studio prüfen → Gelände → Wa
 | Lebendigkeit | `world/Lively.luau`, `tools/liveliness.py` | Bewegung nur im Client, je Punkt gemessen |
 
 **Was das Bild trägt:** eine Entstehungsgeschichte für den Fels, Dunst erst ab Entfernung (`haze` und `glare` bleiben 0), flache Sonne, ein Riese hinter jeder Biegung, drei Ebenen übereinander, viel Natur und wenige Gegenstände.
-**Immer wieder falsch gewesen:** Steg unter dem Wasserspiegel, breites Modell über der Kante, Gras durch Platten, Seil endet in der Luft, Bewuchs auf der Strecke. Nach jedem Setzen `placement.py check`.
+**Immer wieder falsch gewesen:** Steg unter dem Wasserspiegel, breites Modell über der Kante, Gras durch Platten, Seil endet in der Luft, Bewuchs auf der Strecke. **Vor** dem Setzen `placement.py fit` (Überschneidung, Abstand, Weg, freier Zugang), danach einmal `check`.
 Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ganzen Ort ab, danach Bewuchs, Ufer und Code neu. Handarbeit am Gelände immer auch ins Skript schreiben.
 
 ## 3. Modelle in Blender
@@ -66,12 +66,15 @@ Acht Bauarten in `robots.py`, Arbeit und Weg in `Config/Robots`, `Townsfolk`, `R
 2. Vorschau: `model_preview.py stock ORDNER`. Gibt es nur beim Bearbeiten, im Spieltest nicht.
 3. Hochladen: `upload_models.py ORDNER namen`, neue Fassung eines stehenden Modells: `swap_mesh.py`. Zähler in `docs/assets.md`.
 4. Code: `sync.py`. Geänderte Listen im Weltbau über `require(modul:Clone())` laden.
-5. Setzen, dann `placement.py export` und `check`.
+5. `placement.py stock ORDNER` und `export`, für jede Stelle `placement.py fit NAME X Z YAW --near 20`, erst bei „ok“ setzen. Am Ende `export` und `check`.
 6. Ansehen im laufenden Spiel: `tour.py ORDNER 48 --play`, dazu Nacht.
 7. Spieltest `server_plan.py`, Einheitstests `sync.py --test`, bei Bedarf `walk.py`, `two_players.py`, `flight_test.py`, `menu_input.py`, `pad_keys.py`.
 8. `save_place`, Version und Ergebnis in `docs/STAND.md`, pushen.
 
 Zeichnet Studio kein 3D mehr: Place schließen und öffnen. Nie große Ordner löschen, ohne vorher und nachher zu zählen.
+
+## 6a. Alles, was man benutzt
+Mit einer echten Figur vom Zugang bis zum Ende fahren, gehend, rennend und springend, nicht nur die Startfläche auslösen. Dabei aus der Spielerkamera ansehen: Sieht man, wo es losgeht? Steht man am Ende frei?
 
 ## 7. Grenzen, die gehalten haben
 600.000 Dreiecke je Blick auf Stufe 3, 60 Bilder je Sekunde am PC, 7 bis 14 echte Lampen gleichzeitig, Fernfassung für alles über 25 Studs, kleine Dinge in der Ferne aus.
