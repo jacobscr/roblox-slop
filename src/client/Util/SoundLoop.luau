@@ -11,6 +11,7 @@ local Sounds = require(Shared.Config.Sounds)
 
 local SILENT = 0.002
 local MIN_PITCH = 0.05
+local PATIENCE = 4 -- seconds to wait for a file that is still loading, then it is tried anyway
 
 local SoundLoop = {}
 SoundLoop.__index = SoundLoop
@@ -27,6 +28,7 @@ type Data = {
 	speed: number,
 	wantedSpeed: number,
 	isOn: boolean,
+	waited: number,
 }
 export type SoundLoop = typeof(setmetatable({} :: Data, SoundLoop))
 
@@ -61,6 +63,7 @@ function SoundLoop.new(name: string, parent: Instance, output: Instance, rise: n
 		speed = speed,
 		wantedSpeed = speed,
 		isOn = false,
+		waited = 0,
 	}, SoundLoop) :: SoundLoop
 end
 
@@ -92,6 +95,11 @@ function SoundLoop.step(self: SoundLoop, deltaTime: number)
 	if not self.isOn and self.wanted <= SILENT then
 		return
 	end
+	if not self.isOn and not self.players[self.lead].IsReady and self.waited < PATIENCE then
+		self.waited += deltaTime
+		return
+	end
+	self.waited = 0
 	local slow = if self.wanted > self.volume then self.rise else self.fall
 	self.volume += (self.wanted - self.volume) * (1 - math.exp(-3 * deltaTime / math.max(slow, 0.01)))
 	self.speed += (self.wantedSpeed - self.speed) * (1 - math.exp(-3 * deltaTime / 0.5))
