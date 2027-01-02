@@ -3,9 +3,10 @@
 Stand 02.01.2027. Anlass, Jacob wörtlich (02:32): „für die nächsten planeten setze alles um was du hier von umgebungs und terrain bulding gelernt hast. es sieht richtig gut aus. also die umgebung hat es in sich“.
 **Noch nichts gebaut.** Mengen sind Startwerte. Bei Widerspruch gilt: diese Datei, dann `docs/STIL.md`, dann `docs/stil/welten.md` Abschnitt 3, dann [Fassung 3](pompom_dunes_fassung3.md).
 
-## 0. Größe: etwa halb so viel Fläche wie Bubble Meadow
+## 0. Größe und Dichte: etwa halb so viel Fläche wie Bubble Meadow
 
-Jacob, 02.01.2027, 02:46: „die nächsten planeten müssen gar nicht so groß sein wie der. Also wie du willst“. Entscheidung des Kopfes: **420 × 420 Studs** statt 592 × 600, **vier Viertel** statt sechs, dafür jedes dichter erzählt.
+Jacob, 02.01.2027, 02:46: „die nächsten planeten müssen gar nicht so groß sein wie der. Also wie du willst“. Entscheidung des Kopfes: **420 × 420 Studs** statt 592 × 600, **vier Viertel** statt sechs.
+**Dichte wie Bubble Meadow, nicht dichter** (Jacob, 02.01.2027, 02:48: „Es muss aber nicht unbedingt dichter sein, die Orte. Ich finde die Dichtheit auch ganz gut“). Kleiner heißt weniger Dinge, nicht dieselbe Menge auf weniger Platz.
 Ein Rundgang dauert etwa 50 Sekunden. Die Riesen behalten ihre Größe und stehen näher, dadurch wirkt der Ort höher. Die Formen aus `world/Dunes3Plan.luau` dienen als Vorlage, **Lage und Höhen werden neu gerechnet** (Abschnitt 4), in eine neue Datei `world/Dunes4Plan.luau`.
 Crystal Hollow und Frost Lake werden ebenso klein geplant.
 
@@ -18,7 +19,7 @@ Crystal Hollow und Frost Lake werden ebenso klein geplant.
 | Formen und Ideen aus `world/Dunes3Plan.luau`, Höhenunterschied mindestens 130 | Zucker, Kandis, Kakteen mit Gesicht, Teekanne, Spieldose, alle alten Namen (neue: `welten.md`) |
 | Wege und Steigungen, aber Breite wie auf der Bubble Meadow | alle Szenen und „wilden Aliens“: Fangbare Tiere laufen nicht frei herum |
 | Wasserlauf von der Quelle bis zum Wolkenmeer | vier Landefelder. Es gibt **eins**, `pad_village` |
-| drei Höhlen (Hidden Geode, Hum Hall, Engine Room), zwei Bögen, eine Naturbrücke | Federkakteen, Katapulte, Sandwirbel, Rollkugeln |
+| drei Höhlen (Hidden Geode, Hum Hall, Engine Room), zwei Bögen, eine Naturbrücke. Eingänge nach `STIL.md`, „Höhleneingänge“ | Federkakteen, Katapulte, Sandwirbel, Rollkugeln |
 | fünf besondere Fangplätze als Landmarken | Herzform des Sees, Farben aus `Dunes3Plan.COLORS` |
 | Mirage Isle bei goldenem Licht | Leuchten alle 34 Studs: Lampen nur an Türen, Treppen, Brücken und Halten |
 
