@@ -80,6 +80,10 @@ WAYS = {  # name: width, points x, z, y. The height of a way is exactly the heig
 WAYS = {name: (width, curve(points)) for name, (width, points) in WAYS.items()}
 
 
+# Hoodoos and the lone tower: x, z, size. The land rises to a small cone around each foot, as rubble does.
+NEEDLES = [(84, 42, 1.0), (95, 50, 0.82), (88, 61, 1.12), (100, 37, 0.7), (106, 54, 1.1)]
+
+
 def mesa(h, sx, sz, rx, rz, top, edge=10, seed=3, bays=0.16):
     """Table of banded sandstone: raises the land to `top` inside a bent outline."""
     turn = np.arctan2((Z - sz) / rz, (X - sx) / rx)
@@ -167,6 +171,9 @@ def build() -> dict:
     # 5. Basalt: the wall that keeps the wind from the village, and the shoulder of the grove
     d, top, _, _ = line(curve([(-78, -14, 15), (-92, 16, 25), (-90, 46, 29), (-104, 70, 19)]))
     wall = top - np.maximum(d - 7 - 3 * noise(15, 51), 0) * 1.7
+    step = 7.5  # old lava lies in flows: steep fronts, narrow shelves with blown sand
+    layer = wall / step + 0.35 * noise(26, 53)
+    wall = np.where(wall > 1, (np.floor(layer) + smooth(0.45, 0.95, layer - np.floor(layer)) - 0.35 * noise(26, 53)) * step, wall)
     rock, h = np.where(wall > h - 2, 2, rock), np.maximum(h, wall)
     grove = np.hypot((X + 156) / 46, (Z - 62) / 52)
     h = h + (15 + 3 * noise(30, 52) - h) * smooth(1.25, 0.6, grove)
@@ -215,6 +222,16 @@ def build() -> dict:
     rock = np.where(d < 30, 2, rock)
     lava = d < half + 3
     h = np.where(lava, rim - 15, h)
+    for x, z, size in NEEDLES:
+        d = np.hypot(X - x, Z - z) + 1.2 * noise(7, 54)
+        foot = float(h[int((x + HALF) / VOXEL), int((z + HALF) / VOXEL)]) + 3.0 * size
+        cone = np.maximum(h, foot - np.maximum(d - 4.5 * size, 0) * 0.62)
+        h = h + (cone - h) * smooth(15, 8, d / size) * smooth(1, 5, way) * smooth(14, 20, stream)
+    # the round way crosses the brook on a bridge of stone that the water has undercut
+    d, top, _, _ = line(WAYS["ring"][1])
+    d2, top2, _, _ = line(WAYS["round"][1])
+    top, d = np.where(d2 < d, top2, top), np.minimum(d, d2)
+    span = np.where((d < 5.5) & (h < top - 1.5) & (stream < 17) & (pool > 0.3), top, -999.0)
     # 11. The broken edge
     turn = np.arctan2(Z, X)
     reach = 209 + 7 * noise(0.5, 81, np.cos(turn) * 2, np.sin(turn) * 2) + 4 * noise(21, 82)
@@ -236,7 +253,7 @@ def build() -> dict:
     for _ in range(3):  # no crumbs, no holes: a fishing ground is one big patch
         near = sum(np.roll(np.roll(soft, a, 0), b, 1).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1))
         soft = (near >= 5) & (rock == 0) & (way > 1.5) & (slope < 0.62) & (h > water + 1)
-    return dict(h=h, rock=rock, soft=soft, slope=slope, way=way, edge=edge, water=water, stream=stream, lava=lava, rim=float(rim), pool=pool, flat=flat)
+    return dict(h=h, rock=rock, soft=soft, slope=slope, way=way, edge=edge, water=water, stream=stream, lava=lava, rim=float(rim), pool=pool, flat=flat, span=span)
 
 
 def picture(r: dict, path: Path, zoom=6) -> None:

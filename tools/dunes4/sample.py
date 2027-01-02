@@ -119,14 +119,19 @@ def plan() -> None:
     for z, name, scale, back in ((-22, "sand_wall_low", 1.0, 2), (-4, "sand_wall", 0.72, 3), (16, "sand_niche", 0.95, 3), (33, "sand_wall_low", 1.05, 2), (52, "sand_wall_low", 0.9, 2)):
         x = face(z, 70, 100)
         put(name, x + back, z, 90 + RNG.uniform(-8, 8), scale, y=low(x - 4, z, 5) + 0.3)
-    for x, z, scale, yaw in ((84, 42, 1.0, 0), (95, 50, 0.82, 70), (88, 61, 1.12, -40), (100, 37, 0.7, 150)):
-        put("wind_rock", x, z, yaw, scale, foot=5)
-    put("sand_tower", 106, 54, 0, 1.0, foot=4)
-    # West wall of basalt, seen behind the village
-    for z, yaw in ((6, -84), (30, -95), (54, -88)):
-        xs = np.arange(-90, -66, 1.0)
-        x = float(xs[int(np.argmin([ground(x + 4, z) - ground(x - 4, z) for x in xs]))])
-        put("basalt_wall", x - 2, z, yaw, 0.9, y=low(x + 5, z, 5) + 0.3)
+    for (x, z, scale), yaw in zip(relief.NEEDLES[:4], (0, 70, -40, 150)):
+        put("wind_rock", x, z, yaw, scale, sink=3.4 * scale)  # the pale foot of the model stays below the cone of the relief
+    put("sand_tower", 106, 54, 0, 1.0, sink=3)
+    # West wall of basalt, seen behind the village: one colonnade at the foot of the flows, the land rises right behind it
+    spots = []
+    for z in (-10, 11, 32, 53):
+        x = next(float(v) for v in np.arange(-56, -100, -0.5) if read((R["rock"] == 2).astype(float), v, z) > 0.5 and ground(v, z) > ground(v + 9, z) + 4)
+        spots.append((x, z))
+    for i, (x, z) in enumerate(spots):
+        (ax, az), (bx, bz) = spots[max(i - 1, 0)], spots[min(i + 1, 3)]
+        yaw = -90 - float(np.degrees(np.arctan2(bx - ax, bz - az)))
+        put("basalt_wall", x - 1, z, yaw, 0.94 if i % 2 else 0.82, y=low(x + 7, z, 4) + 0.2)
+        put("basalt_scree", x + 9, z + 9, yaw, 0.8, lie=True, sink=0.35)
     # Oasis
     for name, angle, out, yaw, scale in (
         ("fan_palm_old", -12, 5, 10, 1.05), ("fan_palm", -32, 4, -20, 1.0), ("fan_palm_young", -20, 2.5, 30, 1.0), ("fan_palm_young", 4, 4, -40, 0.8),
@@ -182,6 +187,9 @@ for _, row in game.HttpService:JSONDecode([==[%s]==]) do
 		if string.find(name, "^wind_r") then part.Material = M.Sandstone end
 		if string.find(name, "^sand_ripples") then part.CastShadow = false part.CanCollide = false end
 		if row.n == "sand_ripples_soft" then part.Color = Color3.fromRGB(190, 203, 255) end -- painted for the first colour of the soft sand
+		if piece == "_glow" then
+			local lamp = Instance.new("PointLight") lamp.Color = Color3.fromRGB(255, 188, 110) lamp.Name = "Lamp" lamp.Range = 20 lamp.Brightness = 0 lamp.Shadows = true lamp.Parent = part
+		end
 		count += 1
 	end
 	if not found then missing[row.n] = true end
@@ -206,17 +214,22 @@ local function add(class, values) local i = Instance.new(class) for k, v in valu
 L.GeographicLatitude = 30 L.ShadowSoftness = 0.25 L.EnvironmentDiffuseScale = 0.55 L.EnvironmentSpecularScale = 0.35 L.ExposureCompensation = 0
 local one = ({
 	day = { 15.1, 3.1, rgb(92, 84, 84), rgb(150, 140, 138), rgb(50, 26, 6), 0.27, 0.1, rgb(226, 206, 190), rgb(170, 150, 142), 170, rgb(255, 250, 244) },
-	gold = { 16.75, 2.9, rgb(98, 80, 82), rgb(150, 124, 128), rgb(96, 38, 0), 0.29, 0.16, rgb(246, 196, 150), rgb(190, 132, 112), 130, rgb(255, 238, 216) },
-	night = { 21.7, 2.6, rgb(96, 100, 146), rgb(134, 140, 190), rgb(20, 40, 80), 0.3, 0.2, rgb(70, 78, 128), rgb(52, 54, 100), 120, rgb(232, 238, 255) },
+	gold = { 16.9, 3.1, rgb(104, 78, 76), rgb(158, 120, 116), rgb(110, 44, 0), 0.36, 0.5, rgb(255, 190, 132), rgb(232, 128, 92), 60, rgb(255, 230, 200) },
+	night = { 21.7, 5.2, rgb(46, 50, 88), rgb(70, 76, 124), rgb(10, 34, 84), 0.3, 0.35, rgb(58, 68, 120), rgb(40, 44, 92), 120, rgb(226, 234, 255) },
 })[mood]
 L.ExposureCompensation = if mood == "night" then 0.75 else 0
 L.ClockTime, L.Brightness, L.Ambient, L.OutdoorAmbient, L.ColorShift_Top = one[1], one[2], one[3], one[4], one[5]
 local air = add("Atmosphere", { Density = one[6], Offset = one[7], Color = one[8], Decay = one[9], Haze = 0, Glare = 0 })
 pcall(function() air.StartDistance = one[10] end)
-add("ColorCorrectionEffect", { Contrast = 0.08, Saturation = 0.06, TintColor = one[11] })
+air.Haze = if mood == "gold" then 1.6 else 0
+air.Glare = if mood == "gold" then 0.3 else 0
+add("ColorCorrectionEffect", { Contrast = if mood == "night" then 0.16 else 0.08, Saturation = 0.06, TintColor = one[11] })
 add("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.8 })
 add("Sky", { SunAngularSize = 14, MoonAngularSize = 9, StarCount = 4000 })
-T.WaterColor = rgb(38, 92, 92) T.WaterReflectance = 0.2 T.WaterTransparency = 0.85 T.WaterWaveSize = 0.06 T.WaterWaveSpeed = 8
+T.WaterColor = rgb(30, 78, 80) T.WaterReflectance = 0.55 T.WaterTransparency = 0.92 T.WaterWaveSize = 0.16 T.WaterWaveSpeed = 9
+for _, d in workspace.World.pompom_dunes:GetDescendants() do
+	if d:IsA("PointLight") then d.Brightness = ({ day = 0, gold = 0.25, night = 1.1 })[mood] end
+end
 return "light " .. mood
 """
 CLEAR = """
@@ -237,7 +250,7 @@ CAMERAS = {  # eye: x, z, studs over the ground; look at: x, y, z
     "2_oasis": ((14, 38, 5), (22, 5, 4)),
     "3_wind_rocks": ((70, 50, 5), (92, 24, 50)),
     "4_soft_sand": ((-24, 60, 6), (-58, 1, 30)),
-    "5_back_to_ring": ((62, 60, 9), (26, 34, -50)),
+    "5_back_to_ring": ((47, 60, None), (28, 30, -50)),
     "over": ((45, 130, 90), (35, 0, -10)),
 }
 
@@ -260,7 +273,7 @@ def main() -> None:
             for name in sys.argv[3:] or CAMERAS:
                 if name in CAMERAS:
                     (x, z, over), look = CAMERAS[name]
-                    eye = (x, ground(x, z) + over, z)
+                    eye = (x, 8 if over is None else ground(x, z) + over, z)  # None: on the bridge of stone
                 else:  # x,y,z,x,y,z
                     numbers = [float(v) for v in name.split(",")]
                     eye, look = numbers[:3], numbers[3:]

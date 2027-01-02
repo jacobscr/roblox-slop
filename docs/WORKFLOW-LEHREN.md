@@ -211,3 +211,4 @@ Fehler im Ablauf, damit sie nicht wieder passieren. Neueste oben.
 - **Im Test nie ein Modul der Spielskripte mit `require` laden**, das ist eine zweite Kopie ohne Wirkung. Über `DevClient:Invoke("call", …)` gehen.
 - **Löcher im Gelände auf Bildern im Bearbeiten-Modus** (02.01.2027): Studio baut nahes Gelände nur dort, wo seine eigene Kamera steht. Erst die Kamera hinsetzen, 6 Sekunden warten, dann aufnehmen (`sample.py shots`).
 - **Flache Sandplatten** nur auf ebene oder gleichmäßig geneigte Stellen setzen (`even` in `sample.py`), sonst stehen ihre Ecken ab.
+- **Felswand-Modelle vor den Hang stellen, nicht hinein** (02.01.2027): halb versunken blieben vom Basalt nur die hellen Köpfe übrig. Erst den Fuß des Hangs im Relief suchen, Modell davor, Gelände steigt dahinter an. Runde Füße (Felsnadeln) 3 Studs tief in einen kleinen Kegel des Geländes setzen.

@@ -3,6 +3,7 @@
 Zuletzt aktualisiert: 02.01.2027, 02:58, vom Kopf. Höchstens 60 Zeilen halten. Älteres: `docs/archiv/STAND-bis-v381.md` (nur bei Bedarf suchen, nicht ganz lesen).
 
 ## Gespeichert
+- **Version 416** (02.01.2027): Rohgelände der Pink Dunes nachgebessert: Steinbrücke über den Bach, Lavastufen im Basalthang, Schuttkegel unter den Felsnadeln. Sechs Hauptwege hin und zurück gelaufen, nichts hängt (`tools/walk.py dunes`). Licht und Wasser der Probe stehen nur in `tools/dunes4/sample.py` und kommen beim Ausrollen ins Spiel. Rückweg: 414.
 - **Version 414** (02.01.2027): Rohgelände der Pink Dunes im neuen Relief, Landefeld und Ankunftspunkt darauf, größere Nebenschrift in den Menüs. Schiffsregel über Pink Dunes 14 von 14 grün. Die Modelle der Stilprobe sind **nicht** im Place (nicht hochgeladen, nur Vorschau). Die alte Platte liegt in `ServerStorage.Archive.DunesPlate`. Rückweg: 410.
 - **Version 410** (02.01.2027): gebündelter Einbau: Klang mit Musik, Fangsystem 2, Menüs und Schilder „Klare Sicht“, Sternkarte mit Ortsbildern, Gefahren, Lichtzeichen. Großer Spieltest bestanden, Gefahren 16 von 16, Einheitstests 345.878 ohne Fehler. Bilder: `docs/bilder/einbau-*.jpg`. Rückweg: 395. Zähler: 1060 Modelle, 120 Bilder, alles privat.
 - **Version 395** (02.01.2027): Nachprüfung Bubble Meadow. Wasserrutsche vom Plattenweg aus nutzbar (schräge Trittstufe warf zurück), BL-02 landet auf dem Boden, Container, Mast und Landefeld mit Figur angelaufen, ZB-01/02 nachgefahren. Rückweg: 393.

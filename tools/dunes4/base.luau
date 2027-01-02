@@ -20,6 +20,8 @@ end
 world.Spawn.Position = ground(6, 62) + Vector3.new(0, -0.45, 0)
 world.Spawn.Transparency = 1
 world.Kiosk.Position = ground(-34, 50) + Vector3.new(0, 2, 0)
+world.Kiosk.Transparency = 1 -- its model comes with the village
+world.Kiosk.CanCollide = false
 local zones = {}
 for _, c in world:GetChildren() do if c.Name == "Zone" then table.insert(zones, c) end end
 table.sort(zones, function(a, b) return a.Position.X < b.Position.X end)

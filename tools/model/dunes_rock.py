@@ -480,7 +480,7 @@ def basalt_wall():
             return max(top * front * b.r.uniform(0.86, 1.1), 2.5)
         return top * (min(1, front * 1.5) if deep < 0.66 else 1)
 
-    b.colony(cracks(b.rng, 14, 6, 2.7, 0.2), height, 2.7, back=4.0)
+    b.colony(cracks(b.rng, 14, 6, 2.7, 0.2), height, 2.7, back=4.0, sand=None)  # sand on the heads looked like pale plates stuck into the wall
     for at, size in (((0.6, -5.0, 0.6), (2.3, 2.0, 2.2)), ((2.9, -4.9, 0.3), (1.6, 1.5, 1.3)), ((-1.6, -5.2, 0.2), (1.3, 1.2, 1.0)), ((-9.8, -4.9, 0.3), (1.8, 1.6, 1.4)), ((1.5, -6.3, 0.0), (0.8, 0.7, 0.6))):
         b.chunk(at, size)
     b.drift((-5.6, -3.6, 0.0), 6.5, 2.0, 2.4, 7, 6)

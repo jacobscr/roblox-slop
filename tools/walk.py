@@ -2,6 +2,7 @@
 
   python tools/walk.py
   python tools/walk.py highland      every way, cave and the edge of the new Bubble Meadow
+  python tools/walk.py dunes         every way of Pink Dunes, there and back
   python tools/walk.py wilds [name ...]   stairs, decks and bridges of the quarters outside the village; only routes that begin with a name
 """
 
@@ -95,9 +96,14 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     studio = Studio()
     kind = sys.argv[1] if len(sys.argv) > 1 else ""
-    code = read(ROOT / "tools" / "playtest" / {"highland": "walk_highland.luau", "wilds": "walk_wilds.luau"}.get(kind, "walk.luau"))
+    code = read(ROOT / "tools" / "playtest" / {"highland": "walk_highland.luau", "wilds": "walk_wilds.luau", "dunes": "walk_dunes.luau"}.get(kind, "walk.luau"))
     if kind == "wilds":
         code = code.replace("ROUTES", json.dumps(wilds()))
+    if kind == "dunes":
+        sys.path.insert(0, str(ROOT / "tools" / "dunes4"))
+        import relief
+
+        code = code.replace("ROUTES", json.dumps({name: [[round(float(v), 2) for v in p] for p in points] for name, (_, points) in relief.WAYS.items()}))
     play(studio, True)
     try:
         print(studio.run(code, "Server"), flush=True)

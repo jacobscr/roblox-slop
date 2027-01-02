@@ -28,7 +28,7 @@ SLOTS = {  # name: slot, material, colour. 53 and up belong to Pink Dunes
     "rose": (56, "Sandstone", (190, 118, 92)),
     "rust": (57, "Sandstone", (140, 74, 58)),
     "cream": (58, "Sandstone", (224, 186, 152)),
-    "basalt": (59, "Basalt", (84, 80, 86)),
+    "basalt": (59, "Basalt", (108, 100, 102)),
     "scree": (60, "Ground", (112, 92, 84)),
     "green": (61, "Grass", (104, 112, 62)),
     "bed": (62, "Mud", (112, 84, 68)),
@@ -81,12 +81,17 @@ def volume(r: dict):
     wall = edge - bed * smooth(0, 9, down) + cleft * smooth(4, 20, down) + np.clip(down * 0.12, 0, 15) + rough * 3
     fill = np.minimum(fill, np.clip(0.5 - wall / VOXEL, 0, 1))
 
+    span = r["span"][..., None]
+    arch = np.clip(0.5 - ((y - span) + 2) / VOXEL, 0, 1) * np.clip(0.5 + ((y - span) + 2 + 4.5) / VOXEL, 0, 1)
+    fill = np.maximum(fill, arch)
+
     stripe = (y + tilt + 2.5 * noise(70, 96)[..., None]) / 7.5
     kind = np.take(np.array([ID[n] for n in ("rose", "rust", "rose", "cream", "rose", "rust", "cream", "rose", "rust")]), np.floor(stripe).astype(int) % 9)
     kind = np.where((rock == 2) | (y < -34 + 6 * wild), ID["basalt"], kind)
     deep = (down > np.where(slope < 0.8, 7, 3)) & ((rock > 0) | (edge > -14)) | ((cover == ID["rose"]) & (rock > 0))
     name = np.where(deep, kind, np.broadcast_to(cover, kind.shape))
 
+    name = np.where((arch > 0) & (y > h + 1), np.where(y > span - 4, ID["way"], ID["rose"]), name)
     wet = np.where((y - 2 < water) & (y > h - 6) & (edge < 0) & (h < water + 1), np.clip((water - (y - 2)) / VOXEL, 0, 1), 0)
     return name.astype(np.uint8), np.round(fill * 255).astype(np.uint8), np.round(wet * 255).astype(np.uint8)
 
