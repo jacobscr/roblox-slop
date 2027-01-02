@@ -54,6 +54,7 @@ PaintIds.skies = {
 
 -- ui = all line icons of the interface in one picture (tools/ui/icons.js, cells in Config/LineIcons)
 PaintIds.lines = {
+	ui = "rbxassetid://75571031344194&version=1",
 } :: { [string]: string }
 
 -- name of an icon in UI/Kit -> image
@@ -115,6 +116,8 @@ PaintIds.planet = {
 } :: { [string]: string }
 
 -- pictures of the places for the star map and the flight curtain (docs/bilder/orte): site -> image
-PaintIds.places = {} :: { [string]: string }
+PaintIds.places = {
+	pompom_dunes = "rbxassetid://136243041873322&version=1",
+} :: { [string]: string }
 
 return PaintIds
