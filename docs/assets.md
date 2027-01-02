@@ -287,7 +287,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1302** (1126 in Gebrauch, 176 ersetzt)
+**Zähler: 1311** (1135 in Gebrauch, 176 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -670,6 +670,13 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | gauge_station_metal | 107179889243557 |
 | gauge_station_wheel_metal | 72875405674544 |
 | gauge_station_wood | 138685719912761 |
+| gh_bed_cap | 95135784619060 |
+| gh_bed_cap_far | 138081543838737 |
+| gh_bed_cap_gills | 120830439898094 |
+| gh_bed_shard_a_body | 97109457623047 |
+| gh_bed_shard_a_core | 93959339645166 |
+| gh_bed_shard_b_body | 82797510005647 |
+| gh_bed_shard_far_body | 98433335577432 |
 | gh_cap_a | 129367933305088 |
 | gh_cap_a_gills | 134223050574364 |
 | gh_cap_b | 87123949160199 |
@@ -689,6 +696,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | gh_far_b_rock | 134415273176991 |
 | gh_fern_a_leaves | 111546489232737 |
 | gh_fern_b_leaves | 75195743009536 |
+| gh_fern_far_leaves | 124105160836483 |
 | gh_grinder_body | 120984109629212 |
 | gh_grinder_metal | 130908779679557 |
 | gh_grinder_rock | 93651184945800 |
@@ -708,6 +716,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | gh_moss_leaves | 113439437507527 |
 | gh_mouth_rock | 99468981573668 |
 | gh_reed_core | 134419100448381 |
+| gh_reed_far_leaves | 79999367028293 |
 | gh_reed_leaves | 72086968740548 |
 | gh_shards_a_body | 81871666507452 |
 | gh_shards_a_core | 110387400405182 |

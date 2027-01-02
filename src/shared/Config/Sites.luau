@@ -60,7 +60,7 @@ local list: { Types.SiteDef } = {
 		origin = Vector3.new(0, 0, 3000),
 		lighting = "glimmer_hollow",
 		weather = "aurora",
-		spots = { "hollow_garden", "hollow_cave" },
+		spots = { "hollow_garden", "hollow_cave", "hollow_rim", "hollow_echo", "hollow_pale" },
 	},
 	{
 		id = "glimmer_lake",
@@ -147,6 +147,11 @@ local SPOT_WEIGHTS: { [string]: { [string]: number } } = {
 	dunes_geode = { pebbo = 1, boldozy = 1, melodune = 0.75, duskaboo = 0.5, mirajoo = 1.5 },
 	dunes_engine = { breezlo = 1, boldozy = 0.75, kitelo = 1, duskaboo = 1, mirajoo = 1.5 },
 	dunes_ember = { pebbo = 1, boldozy = 1, kitelo = 1, razkorn = 1 },
+	hollow_garden = { prizzle = 0.5, glintle = 0.5, chimbo = 1, opalou = 0.75, quartzel = 1 },
+	hollow_cave = { fungloo = 1, flapsi = 1, lumello = 1.25, starloom = 1 },
+	hollow_rim = { prizzle = 1, flapsi = 0.75, chimbo = 0.5, opalou = 0.75, quartzel = 1.25 },
+	hollow_echo = { glintle = 0.5, fungloo = 0.5, flapsi = 1, lumello = 1, quartzel = 0.5, starloom = 1.25 },
+	hollow_pale = { flapsi = 1, lumello = 1, quartzel = 0.5, starloom = 0.5, kaleidoo = 1.5 }, -- nothing common lives behind the bad air
 }
 
 local spotList: { Types.SpotDef } = {
@@ -164,6 +169,9 @@ local spotList: { Types.SpotDef } = {
 	{ id = "dunes_ember", site = "pompom_dunes", name = "Ember Cleft", pool = poolOf("dunes_ember"), hidden = true },
 	{ id = "hollow_garden", site = "glimmer_hollow", name = "Crystal Garden", pool = poolOf("hollow_garden") },
 	{ id = "hollow_cave", site = "glimmer_hollow", name = "Glow Cave", pool = poolOf("hollow_cave") },
+	{ id = "hollow_rim", site = "glimmer_hollow", name = "Rim Perch", pool = poolOf("hollow_rim") },
+	{ id = "hollow_echo", site = "glimmer_hollow", name = "Echo Chamber", pool = poolOf("hollow_echo"), hidden = true },
+	{ id = "hollow_pale", site = "glimmer_hollow", name = "The Pale Hollow", pool = poolOf("hollow_pale"), hidden = true },
 	{ id = "lake_holes", site = "glimmer_lake", name = "Ice Holes", pool = poolOf("lake_holes") },
 	{ id = "lake_ridge", site = "glimmer_lake", name = "Aurora Ridge", pool = poolOf("lake_ridge") },
 }

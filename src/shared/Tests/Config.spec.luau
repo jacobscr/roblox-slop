@@ -142,6 +142,7 @@ return function(t: any)
 	t.eq(Aliens.byId.razkorn.night, true, "razkorn only at night")
 	t.ok(#Aliens.byId.razkorn.spots == 1 and Aliens.byId.razkorn.habitats == nil, "razkorn only in the cleft")
 	t.eq(Aliens.byId.mirajoo.golden, true, "mirajoo only in golden light")
+	t.ok(Aliens.byId.kaleidoo.spots[1] == "hollow_pale" and Aliens.byId.kaleidoo.habitats == nil, "kaleidoo only behind the bad air")
 	t.eq(Aliens.byId.glaskrag.weatherOnly, true, "glaskrag only during aurora")
 
 	-- Sites.
@@ -152,14 +153,14 @@ return function(t: any)
 		t.eq(Conditions.weather.byId[site.weather].planet, site.planet, site.id .. " weather planet")
 		t.ok(contains(Sites.planets.byId[site.planet].sites, site.id), site.id .. " is on its planet")
 		t.ok(Economy.indexRewards.sites[site.id] ~= nil, site.id .. " reward")
-		t.eq(#site.spots, if site.habitats then 6 else 2, site.id .. " spots")
+		t.eq(#site.spots, if site.id == "glimmer_hollow" then 5 elseif site.habitats then 6 else 2, site.id .. " spots")
 		local species, legendaries, nightEpics = 0, 0, 0
 		for _, alien in Aliens.list do
 			if alien.site == site.id and alien.rarity ~= "mythic" then
 				species += 1
 				if alien.rarity == "legendary" then
 					legendaries += 1
-					t.eq(#alien.spots, if alien.id == "mirajoo" then 5 else #site.spots, alien.id .. " lives at all spots") -- not in the cleft
+					t.eq(#alien.spots, if alien.id == "mirajoo" then 5 elseif alien.id == "kaleidoo" then 1 else #site.spots, alien.id .. " lives at all spots") -- not in the cleft
 				elseif alien.rarity == "epic" and alien.night then
 					nightEpics += 1
 				end

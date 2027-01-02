@@ -806,7 +806,7 @@ def export(name, pieces, folder):
         for v in ob.data.vertices:
             for i in range(3):
                 low[i], high[i] = min(low[i], v.co[i]), max(high[i], v.co[i])
-    if "body" in pieces and PAINTED and "shards" not in name:
+    if "body" in pieces and PAINTED and "shard" not in name:
         picture(folder / f"{name}_body.json")
     print("TOTAL", name, sum(count.values()), list(count.values()), "size", *(round(q - p, 1) for p, q in zip(low, high)))
     facts = FACTS.get(name, {})

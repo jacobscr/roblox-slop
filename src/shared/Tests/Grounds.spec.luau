@@ -34,10 +34,10 @@ local function trace(id: string, ground: string, x: number, z: number): Types.Tr
 end
 
 local function habitats(t: any)
-	t.eq(#Grounds.habitats.list, 16, "eight habitats in the meadow, eight in the dunes")
+	t.eq(#Grounds.habitats.list, 22, "eight habitats in the meadow, eight in the dunes, six in the hollow")
 	t.eq(#(Sites.byId[MEADOW].habitats :: { string }), 8, "the site knows them")
 	t.eq(#(Sites.byId.pompom_dunes.habitats :: { string }), 8, "the dunes know theirs")
-	t.eq(Sites.byId.glimmer_hollow.habitats, nil, "no grounds in the hollow yet")
+	t.eq(#(Sites.byId.glimmer_hollow.habitats :: { string }), 6, "the hollow knows its six")
 	local homes: { [string]: number } = {}
 	for index, def in Grounds.habitats.list do
 		local spot = Sites.spots.byId[def.id]
@@ -60,7 +60,7 @@ local function habitats(t: any)
 			t.eq(alien.habitats, nil, alien.id .. " has no habitat yet")
 			continue
 		end
-		if alien.rarity == "mythic" then
+		if alien.rarity == "mythic" or alien.id == "kaleidoo" then
 			t.eq(alien.habitats, nil, alien.id .. ": mythics stay at their own place")
 			continue
 		end

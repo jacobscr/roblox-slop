@@ -56,7 +56,7 @@ return function(t: any)
 	for _, spot in Sites.spots.list do
 		for _ = 1, 20 do
 			local alienId, size, shiny, variant = Roll.firstCatch(rng, spot.id)
-			t.eq(Aliens.byId[alienId].rarity, "common", "first catch is common")
+			t.eq(Aliens.byId[alienId].rarity, if spot.id == "hollow_pale" then "uncommon" else "common", "first catch is common")
 			t.ok(size == "normal" and not shiny and not variant, "first catch is plain")
 		end
 	end

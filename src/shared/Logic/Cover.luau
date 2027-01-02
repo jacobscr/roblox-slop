@@ -65,6 +65,19 @@ Cover.KINDS = {
 	basalt_bed_a = { sizes = { 0.6, 0.95, 1.15 }, lean = 1, sway = 0, solid = true },
 	basalt_bed_b = { sizes = { 0.6, 0.95, 1.15 }, lean = 1, sway = 0, solid = true },
 	basalt_bed_far = { sizes = { 0.6, 1, 1.35 }, lean = 1, sway = 0 },
+	bed_shard_a = { sizes = { 0.65, 1, 1.15 }, lean = 0.5, sway = 0 },
+	bed_shard_b = { sizes = { 0.65, 1, 1.15 }, lean = 0.5, sway = 0 },
+	bed_shard_far = { sizes = { 0.75, 1.15, 1.5 }, lean = 0.5, sway = 0 },
+	blue_fern_a = { sizes = { 0.75, 1.1, 1.25 }, lean = 0.7, sway = rad(3) },
+	blue_fern_b = { sizes = { 0.85, 1.3, 1.5 }, lean = 0.7, sway = rad(3) },
+	blue_fern_far = { sizes = { 0.8, 1.15, 1.4 }, lean = 0.7, sway = 0 },
+	bed_cap = { sizes = { 0.7, 1, 1.15 }, lean = 0.4, sway = 0 },
+	bed_cap_far = { sizes = { 0.7, 1.05, 1.3 }, lean = 0.4, sway = 0 },
+	slate_bed_a = { sizes = { 0.6, 0.95, 1.15 }, lean = 1, sway = 0, solid = true },
+	slate_bed_b = { sizes = { 0.6, 0.95, 1.15 }, lean = 1, sway = 0, solid = true },
+	slate_bed_far = { sizes = { 0.6, 1, 1.35 }, lean = 1, sway = 0 },
+	glow_reed = { sizes = { 0.65, 0.9, 1, 1.25 }, lean = 0, sway = rad(4) },
+	glow_reed_far = { sizes = { 0.65, 0.95, 1.2, 1.35 }, lean = 0, sway = 0 },
 	cave_sprout_far = { sizes = { 0.7, 1, 1.3 }, lean = 0.4, sway = 0 },
 } :: { [string]: GroundCover.Kind }
 
@@ -82,6 +95,12 @@ Cover.STYLES = {
 	fog_wood = { near = { "fog_grass", 0.55, "fog_spear", 0.33, "fog_disc", 0.12 }, far = "fog_spear", pitch = 4.8, dry = true },
 	canyon = { near = { "canyon_fern", 0.5, "canyon_fern", 0.5 }, far = "canyon_fern_far", pitch = 4.6, dry = true, gap = 0.3 },
 	basalt = { near = { "basalt_bed_a", 0.5, "basalt_bed_b", 0.5 }, far = "basalt_bed_far", pitch = 5.8, loose = true, dry = true, front = true },
+	-- Crystal Hollow
+	shard = { near = { "bed_shard_a", 0.5, "bed_shard_b", 0.5 }, far = "bed_shard_far", pitch = 4.5, loose = true, dry = true, gap = 0.3 },
+	blue_fern = { near = { "blue_fern_a", 0.5, "blue_fern_b", 0.5 }, far = "blue_fern_far", pitch = 4.5, loose = true, dry = true },
+	cap_shade = { near = { "bed_cap", 0.5, "bed_cap", 0.5 }, far = "bed_cap_far", pitch = 5, loose = true, dry = true, gap = 0.3 },
+	slate = { near = { "slate_bed_a", 0.5, "slate_bed_b", 0.5 }, far = "slate_bed_far", pitch = 5.8, loose = true, dry = true, front = true },
+	glow_reed = { near = { "glow_reed", 0.5, "glow_reed", 0.5 }, far = "glow_reed_far", pitch = 4.4, wet = 5.4, dry = true, gap = 0.3 },
 } :: { [string]: Style }
 
 local SHIFT = 0.36 -- how far a clump stands off its grid point, in pitches

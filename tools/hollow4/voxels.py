@@ -24,9 +24,9 @@ Y = BOTTOM + (np.arange(J) + 0.5) * VOXEL
 SLOTS = {  # name: slot, material, colour. 26 to 34 belong to Crystal Hollow. Way, floor and wall are three different greys
     "floor": (26, "Ground", (112, 112, 110)),
     "way": (27, "Ground", (196, 192, 182)),
-    "slate": (28, "Slate", (82, 83, 88)),
-    "dark": (29, "Slate", (58, 58, 64)),
-    "pale": (30, "Slate", (112, 112, 114)),
+    "slate": (28, "Basalt", (90, 96, 106)),
+    "dark": (29, "Basalt", (66, 71, 81)),
+    "pale": (30, "Rock", (108, 110, 116)),
     "scree": (31, "Ground", (88, 87, 88)),
     "moss": (32, "Grass", (74, 92, 88)),
     "bed": (33, "Mud", (72, 78, 80)),
@@ -102,7 +102,9 @@ def volume(r: dict):
     name = np.where(deep, kind, np.broadcast_to(cover, y.shape))
     name = np.where((arch > 0) & (y > h + 1), ID["way"], name)
     name = np.where((hollow < 9) & (y < h - 4), np.where(np.isin(name, [ID["slate"], ID["dark"], ID["pale"]]), name, ID["dark"]), name)
-    name = np.where((hollow < 5) & (y < bottom) & (y > bottom - 9), ID["scree"], name)
+    name = np.where((hollow < 5) & (y < bottom + 2.5) & (y > bottom - 9), ID["scree"], name)
+    walk = land.line([(-100, -8, -9), (-110, -16, -12), (-120, -12, -13), (-132, 0, -13), (-142, 10, -13), (-150, 18, -13)])[0][..., None] + 1.2 * wild
+    name = np.where((hollow < 5) & (y < bottom + 2.5) & (y > bottom - 9) & (walk < 3.6), ID["way"], name)  # Glow Cave: the trodden way
     liquid = np.where((y - 2 < water) & (y > h - 7) & (edge < 0) & (h < water + 1) & (hollow > 3), np.clip((water - (y - 2)) / VOXEL, 0, 1), 0)
     liquid = np.where(shaft & (y < land.POOL) & (y > FLOOR), np.clip((land.POOL - (y - 2)) / VOXEL, 0, 1), np.where(shaft | (bank & (y < 0)), 0, liquid))
     name = np.where((y < 2) & (soften_mask(r["deep"] | r["bank"])[..., None]), ID["dark"], name)

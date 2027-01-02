@@ -533,7 +533,8 @@ local function work(cell: Cell, deadline: number): boolean
 		return true
 	end
 	if cell.plan == nil then
-		cell.plan = Cover.extend(GroundCover.plan(cell.x, cell.z), cell.x, cell.z, areas, spots)
+		local small = if site and site:GetAttribute("SmallPlants") == false then GroundCover.bare() else GroundCover.plan(cell.x, cell.z)
+		cell.plan = Cover.extend(small, cell.x, cell.z, areas, spots)
 		cell.look = cell.ring
 	elseif cell.look ~= cell.ring then
 		if clones >= MAX_CLONES or os.clock() > deadline then

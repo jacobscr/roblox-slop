@@ -178,6 +178,11 @@ function GroundCover.plan(cellX: number, cellZ: number): Plan
 	return { clumps = clumps, items = items, counts = counts }
 end
 
+-- A cell without small plants, for places where only the tall cover grows.
+function GroundCover.bare(): Plan
+	return { clumps = {}, items = {}, counts = { 0, 0, 0 } }
+end
+
 local function choose(list: Choice, roll: number): string
 	local left = roll
 	for index = 1, #list - 2, 2 do

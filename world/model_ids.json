@@ -4180,6 +4180,83 @@
   ],
   "uri": "rbxassetid://138685719912761&version=1"
  },
+ "gh_bed_cap": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.142,
+   -1.8045,
+   0.425
+  ],
+  "uri": "rbxassetid://95135784619060&version=1"
+ },
+ "gh_bed_cap_far": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.095,
+   -1.759,
+   0.3555
+  ],
+  "uri": "rbxassetid://138081543838737&version=1"
+ },
+ "gh_bed_cap_gills": {
+  "color": "a7bfbb",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0.123,
+   -2.405,
+   0.487
+  ],
+  "uri": "rbxassetid://120830439898094&version=1"
+ },
+ "gh_bed_shard_a_body": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.173,
+   -2.209,
+   -0.093
+  ],
+  "uri": "rbxassetid://97109457623047&version=1"
+ },
+ "gh_bed_shard_a_core": {
+  "color": "d0f1ed",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   -0.265,
+   -3.6355,
+   -0.335
+  ],
+  "uri": "rbxassetid://93959339645166&version=1"
+ },
+ "gh_bed_shard_b_body": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.034,
+   -1.5895,
+   0.175
+  ],
+  "uri": "rbxassetid://82797510005647&version=1"
+ },
+ "gh_bed_shard_far_body": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   1.0385,
+   -1.2835,
+   0.211
+  ],
+  "uri": "rbxassetid://98433335577432&version=1"
+ },
  "gh_cap_a": {
   "color": "ffffff",
   "double": false,
@@ -4389,6 +4466,17 @@
   ],
   "uri": "rbxassetid://75195743009536&version=1"
  },
+ "gh_fern_far_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Grass",
+  "pivot": [
+   -0.1905,
+   -1.3885,
+   -0.4785
+  ],
+  "uri": "rbxassetid://124105160836483&version=1"
+ },
  "gh_grinder_body": {
   "color": "ffffff",
   "double": false,
@@ -4597,6 +4685,17 @@
    0.222
   ],
   "uri": "rbxassetid://134419100448381&version=1"
+ },
+ "gh_reed_far_leaves": {
+  "color": "ffffff",
+  "double": true,
+  "material": "Grass",
+  "pivot": [
+   0.024,
+   -2,
+   0.166
+  ],
+  "uri": "rbxassetid://79999367028293&version=1"
  },
  "gh_reed_leaves": {
   "color": "ffffff",

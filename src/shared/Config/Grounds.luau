@@ -26,6 +26,12 @@ local habitats: { Types.HabitatDef } = {
 	{ id = "dunes_oasis_water", key = "oasis", site = "pompom_dunes", name = "Oasis Water", cover = "water", color = rgb(70, 134, 138) },
 	{ id = "dunes_salt", key = "salt", site = "pompom_dunes", name = "Salt Lake", cover = "water", color = rgb(170, 200, 204) },
 	{ id = "dunes_cave", key = "cave", site = "pompom_dunes", name = "Caves", cover = "spores", color = rgb(112, 196, 190) },
+	{ id = "hollow_shard", key = "shard", site = "glimmer_hollow", name = "Shard Field", cover = "stone", color = rgb(96, 176, 180) },
+	{ id = "hollow_fern", key = "fern", site = "glimmer_hollow", name = "Blue Fern", cover = "leaves", color = rgb(78, 146, 150) },
+	{ id = "hollow_shade", key = "shade", site = "glimmer_hollow", name = "Mushroom Shade", cover = "spores", color = rgb(132, 214, 190) },
+	{ id = "hollow_scree", key = "scree", site = "glimmer_hollow", name = "Slate Scree", cover = "stone", color = rgb(122, 124, 132) },
+	{ id = "hollow_pool", key = "pool", site = "glimmer_hollow", name = "Pool Edge", cover = "water", color = rgb(60, 140, 152) },
+	{ id = "hollow_grotto", key = "cave", site = "glimmer_hollow", name = "Caves", cover = "spores", color = rgb(112, 196, 190) },
 }
 
 local byId: { [string]: Types.HabitatDef } = {}

@@ -57,8 +57,9 @@ end
 function Roll.firstCatch(rng: Random, spotId: string): (string, Types.SizeId, boolean, boolean)
 	local odds = Luck.odds(spotId, { luck = 0, night = false, weather = nil })
 	local commons: { string } = {}
+	local lowest = odds.list[1].rarity -- common, except where nothing common lives
 	for _, entry in odds.list do
-		if entry.rarity == "common" then
+		if entry.rarity == lowest then
 			table.insert(commons, entry.alien)
 		end
 	end

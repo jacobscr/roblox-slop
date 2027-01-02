@@ -26,6 +26,19 @@ base.GROUPS.clear()
 put, spread, group, ground, slope, over, read, taken, KEEP, R, RNG = base.put, base.spread, base.group, base.ground, base.slope, base.over, base.read, base.taken, base.KEEP, base.R, base.RNG
 AT = (0, 0, 3000)
 way = lambda x, z: read(R["way"], x, z)
+_grounds = [(one["low"], one["high"], np.array(one["outline"])) for one in json.loads((Path(__file__).resolve().parents[2] / "world" / "hollow_grounds.json").read_text()) if one["habitat"] != "cave"]
+
+
+def bare(x, z) -> bool:
+    """Outside the catch grounds: in them grows the cover of Logic/Cover."""
+    for _, _, line in _grounds:
+        a, b = line, np.roll(line, -1, 0)
+        cross = (a[:, 1] > z) != (b[:, 1] > z)
+        if (cross & (x < (b[:, 0] - a[:, 0]) * (z - a[:, 1]) / (b[:, 1] - a[:, 1] + 1e-9) + a[:, 0])).sum() % 2:
+            return False
+    return True
+
+
 dry = lambda x, z: over(x, z) > 0.8 and read(R["edge"], x, z) < -9
 
 
@@ -91,6 +104,11 @@ def shell() -> None:
     for side, x, z, lift, s in (("s", -76, 126, 0, 1.0), ("s", -90, 121, 24, 1.1), ("w", 22, 158, 24, 1.0), ("w", -13, 153, 0, 0.42), ("w", -11, 153, 12, 0.5), ("w", -8, 153, 25, 0.5), ("n", 88, 96, 0, 0.8), ("n", 86, 96, 20, 0.9), ("s", 74, -40, 30, 1.0), ("s", 25, -66, 30, 1.0)):
         put(f"gh_slate_wall_{side}", x, z, RNG.uniform(-6, 6), s, y=read(R["floor0"], x, z) * (1 if z > 0 else 0) + (0 if z > 0 else 9) + lift - 1.5)
 
+    # bare terrain one stands close to: both sides of the arrival, the corner into the grove, the rocks right of the fall. Found with level rays
+    for side, x, z, y, s in (("w", -12.5, 143, 11, 0.5), ("w", -8.5, 144, 25, 0.6), ("n", -1, 137, 12, 0.5), ("n", 1, 138.5, 26, 0.5), ("s", -4, 154.5, 12, 0.55), ("s", 0, 153, 26, 0.6), ("e", -52.5, 127, 11, 0.5), ("e", -54, 126, 25, 0.6), ("s", -58, 132.5, 10, 0.55),
+                             ("s", -60, 130, 25, 0.6), ("w", -95, 57, 12, 0.5), ("w", -92, 60, 25, 0.6), ("w", -87, 22, 24, 0.55), ("s", -118, 13.5, 11, 0.5), ("s", 90, -34, 21, 0.55), ("w", 104.5, -23, 21, 0.55), ("s", 107, -13, 10, 0.5), ("s", 97, -45, 34, 0.7)):
+        put(f"gh_slate_wall_{side}", x, z, RNG.uniform(-6, 6), s, y=y)
+
 
 @group("sample")
 def sample() -> None:
@@ -121,15 +139,8 @@ def sample() -> None:
         put("gh_cap_c", x, z, yaw, s, foot=1, keep=3)
     for x, z in ((-64, 66), (-66, 71), (-56, 80)):
         put("gh_cap_d", x, z, RNG.uniform(0, 360), 1.0, foot=0.5, keep=1)
-    # catch field: crystal stalks between the way to the cut and the slope
-    inside = lambda x, z: 2 < way(x, z) and dry(x, z) and slope(x, z) < 0.45 and ((x - 62) / 20) ** 2 + ((z - 88) / 13) ** 2 < 1
-    spread(["gh_shards_a", "gh_shards_b"], 17, (40, 74, 84, 102), 6.2, inside, (0.85, 1.15), 180, lie=True, way=2.5, keep=3, room=1)
-    spread(["gh_fern_a", "gh_fern_b"], 16, (-92, 56, -46, 92), 4.4, lambda x, z: dry(x, z) and slope(x, z) < 0.5, (0.85, 1.25), 180, way=1.5, keep=1.5, room=0.5)
     spread(["gh_slate_scree"], 3, (-70, 18, -46, 34), 9, lambda x, z: dry(x, z) and slope(x, z) < 0.6, (0.7, 0.9), 15, lie=True, way=5, keep=4)
     spread(["gh_slate_b"], 4, (40, -40, 74, 60), 14, lambda x, z: dry(x, z) and slope(x, z) < 0.6, (0.6, 0.9), 12, sink=0.8, way=6, keep=5)
-    # reed: shallow bays, never where the way meets the water
-    for x, z in ((-40, 48), (-44, 42), (-36, 54), (40, 44), (43, 37)):
-        put("gh_reed", x, z, RNG.uniform(0, 360), 1.0, y=max(ground(x, z), land.POOL - 1.2), keep=2)
 
 
 def border(ways, step, test, shift=3.2) -> None:
@@ -166,8 +177,8 @@ def grove() -> None:
     damp = lambda x, z: dry(x, z) and slope(x, z) < 0.7 and read(R["grove"], x, z) < 1.25
     spread(["gh_cap_b"], 9, (-186, -50, -98, 76), 15, damp, (0.7, 1.15), 180, sink=0.3, way=3, keep=5, room=3)
     spread(["gh_cap_c"], 14, (-186, -50, -98, 76), 8, damp, (0.7, 1.3), 180, sink=0.2, way=1.5, keep=2.5, room=1.5)
-    spread(["gh_cap_d"], 16, (-186, -50, -98, 76), 6, damp, (0.8, 1.4), 180, way=1, keep=1, room=0.6)
-    spread(["gh_fern_a", "gh_fern_b"], 46, (-188, -52, -96, 80), 6, damp, (0.85, 1.4), 180, way=1.5, keep=1.5, room=0.5)
+    spread(["gh_cap_d"], 16, (-186, -50, -98, 76), 6, lambda x, z: damp(x, z) and bare(x, z), (0.8, 1.4), 180, way=1, keep=1, room=0.6)
+    spread(["gh_fern_a", "gh_fern_b"], 30, (-188, -52, -96, 80), 6, lambda x, z: damp(x, z) and bare(x, z), (0.85, 1.4), 180, way=1.5, keep=1.5, room=0.5)
     put("gh_shelter", -148, 68, 180, 1.0, foot=6, sink=0.2, keep=9, light=[22, 1.5])
     put("gh_shelter", -176, -14, -90, 0.92, foot=6, sink=0.2, keep=9, light=[22, 1.5])
     border(["grove"], 27, lambda x, z: True)
@@ -238,6 +249,11 @@ def caves() -> None:
         hang("glow_cave", "grotto_threads", math.cos(a) * far * 20, math.sin(a) * far * 16, i * 40, 0.8 + 0.5 * ((i * 7) % 5) / 4, 0.6, tint=[120, 236, 226], **light)
     for dx, dz, name, s in ((-17, 8, "gh_cap_c", 1.1), (-14, 12, "gh_cap_d", 1.2), (8, -15, "gh_cap_c", 0.9), (-20, -4, "gh_moss", 1.2), (14, 12, "gh_moss", 1.3), (-4, 17, "gh_cap_d", 1.3), (17, -8, "gh_slate_b", 0.6)):
         stand("glow_cave", name, dx, dz, dx * 20, s)
+    # blocks along its wall and dripstones from the ceiling; the trodden way through the middle is pale
+    for a, far, name, s in ((0.35, 1.0, "gh_slate_b", 1.0), (1.15, 0.98, "gh_slate_a", 0.55), (2.1, 1.0, "gh_slate_b", 1.15), (2.75, 1.02, "gh_slate_a", 0.6), (3.5, 1.0, "gh_slate_b", 1.0), (4.3, 1.0, "gh_slate_a", 0.6), (5.1, 1.0, "gh_slate_b", 1.1)):
+        stand("glow_cave", name, math.cos(a) * far * 23, math.sin(a) * far * 19, 8 * math.sin(a * 5), s)
+    for dx, dz, s in ((-15, -9, 0.55), (-18, 3, 0.7), (-9, 14, 0.6), (11, 11, 0.5), (4, -15, 0.65)):
+        hang("glow_cave", "gh_cyan_a", dx, dz, dx * 31, s, 1.5, pale=True)
     for dx, dz, yaw, tip, roll, s in ((-9, -6, 20, 62, 0, 1.5), (10, -4, 160, 55, 20, 1.6), (0, 9, 250, 70, -15, 1.3), (-11, 7, 300, 48, 10, 1.2)):  # Gem Mine: beams from wall to wall
         put("gh_cyan_a", 98 + dx, 62 + dz, yaw, s, y=-23.5, tip=tip * 0.4, roll=roll, inside=True, **(dict(glow=["c", 26, 1.2, 5]) if s > 1.25 else {}))
     for dx, dz, yaw, s in ((-7, 2, 0, 1.1), (9, 7, 90, 0.9), (-3, -9, 200, 1.0)):
