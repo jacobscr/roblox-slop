@@ -554,7 +554,7 @@ def corridors(units, lines, only=None, margin=1.0, high=8.0):
         ends = re.match(r"(pod_house|hill_hut|market_|kiosk|landing_|lake_platform|shelter|gauge|lookout|spore_gate|root_gate|observer|rope_bridge_end|stilt|signal_tower|canopy|rock_bridge|boardwalk|cave|index_board|lighthouse|port_freight)", unit.name)
         strip = 0.0 if ends else margin
         if ends:  # a way may end on its steps or its deck
-            last = np.array([w[e] for _, _, w in lines for e in (0, -1)])
+            last = np.array([w[e] for _, _, w in lines for e in (0, -1)]).reshape(-1, 3)
             last = last[np.linalg.norm(last - unit.pivot, axis=1) < 30]
             if len(last):
                 gap = np.where((np.hypot(p[:, None, 0] - last[None, :, 0], p[:, None, 2] - last[None, :, 2]) < 6.5).any(1), 9.0, gap)
