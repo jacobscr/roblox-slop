@@ -7,7 +7,10 @@ Sammelbild: `docs/bilder/technik-sammelbild.jpg` (Blau auf dunklem Metall ist nu
 Rakete, Raumschiff, Shop, Wohncontainer, Boje, Raumstation, Wrack, Raupenkarren, Bahn-Zugwagen, Werkstatt, Signalturm, Windrad, Messstation, Funkmast, Kernbohrer,
 Feldlampe, Solarfeld, Fangzähler, Sporensammler, Probenregal, Tankfass, Tankstelle, Startring, Landeplattform im Dorf, acht Roboter.
 
-## Passt nicht oder ist schwach, in dieser Reihenfolge neu
+## War schwach, alle acht Zeilen neu gebaut (02.01.2027)
+Frischer Prüfer, Umriss / Modell: Weltraumtor 9/9, Fotorahmen 8,5/8,5, Seeplattform 8/8,5, Dampfkatapult 8/8, Luftschacht 7,5/8,5, Bahn-Wagen 7,5/8, Goldkapsel 7,5/8, Landefeld 7/8,5.
+Blätter: `docs/bilder/technik-*.jpg`. Geschmack, offen: Das Landefeld ist von weitem eine flache Scheibe, ein Windsack oder Mast würde helfen.
+
 | Nr | Was | Was fehlt |
 |---|---|---|
 | 1 | **Ausbaustufen des Raumschiffs** | Alle vier Stufen sehen gleich aus. Soll: von der kleinen Kapsel mit einem Triebwerk bis zum Schiff mit Boostern, großen Tanks, Antennen und Solarflächen. |
