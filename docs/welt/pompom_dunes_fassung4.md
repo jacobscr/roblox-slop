@@ -86,9 +86,26 @@ Man kann darübergehen, sinkt knöcheltief ein und wird nicht gebremst. Fester S
 | Oasis and Brook | Sandoo, Breezlo, **Palmoo**, Fennip |
 | Salt Lake | Sandoo, Breezlo, Palmoo, **Mirajoo** (bei goldenem Licht) |
 | Caves | Pebbo, Boldozy, Melodune, Duskaboo |
-| nur Wind Rocks, nachts | **Razkorn** |
+| nur The Ember Cleft, nachts | **Razkorn** |
 
 Besondere Plätze bleiben sechs: Oasis, Wind Rocks, Singing Bowl, Thorn Ring (sichtbar), Hidden Geode, Engine Room (versteckt).
+
+## 5a. Gefahren: je weiter draußen, desto schwerer erreichbar
+
+Jacob, 02.01.2027, 02:37: „man soll auch sterben können durch wettereinflüsse aber bei der starterinsel noch nicht sondern erst weiter weg damit man so sachen auch unerreichbarer machen kann. und ertrinken oder an lava soll man auch sterben können“.
+Regeln, Schaden und Ausrüstung macht der Thread zu den Gefahren. Hier steht nur, was das Gelände dafür braucht.
+
+| Zone | Wo | Gefahr | Schutz im Gelände |
+|---|---|---|---|
+| sicher | Drift Village, Oase, Landefeld, alle Wege bis 120 Studs vom Dorf | keine | Basalt im Westen hält den Wind ab |
+| ausgesetzt | Great Dune ab halber Höhe, offene Sandflächen, Badlands im Osten | Sandsturm | alle 60 bis 80 Studs ein Unterschlupf, den man sieht: Felsnische, Segeldach, Höhle |
+| heiß | Mirror Flats am Tag | Hitze | Schatten unter Rumpf und Steg, das Wasser am Salt Pier |
+| tödlich | **The Ember Cleft**, Ostrand des Ribbon Canyon um (262, 60) | Lava | nur der Weg über die Säulenköpfe, 4 bis 6 Studs breit, Sprünge höchstens 8 Studs |
+
+- **The Ember Cleft:** ein Basaltgang ist aufgerissen, unten steht Glut. Etwa 50 Studs lang, 16 bis 24 breit, Lava 12 Studs unter dem Rand. Hinten liegt ein Absatz. **Nur dort lebt Razkorn**, nachts. Die Wind Rocks behalten ihre anderen Arten.
+  Lage und Höhe im Relief prüfen, ohne Rundweg, Bahn und Rim Burrow zu stören.
+- **Man sieht jede Gefahr vorher:** dunkler, warmer Fels und Hitzeflimmern vor der Spalte, eine Sandwand am Horizont vor dem Sturm. Keine Gefahr direkt an einem Hauptweg, am Landefeld oder an einem Startpunkt.
+- **Seltenes liegt hinter Gefahr,** Gewöhnliches nie. Wer alles sammeln will, muss hinaus, wer spielen will, nicht.
 
 ## 6. Stilprobe zuerst
 
