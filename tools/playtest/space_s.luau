@@ -55,6 +55,19 @@ if pad then
 	task.wait(1)
 	flight("board", "pad_village")
 	check("S16 boards on Pink Dunes", waitState("SiteFlight", 10))
+	-- On board one is safe: neither the warning nor the storm itself says anything
+	local Hazards = require(Shared.Config.Hazards)
+	local told, strongest = false, "none"
+	check("S18 a storm is called", debug("storm", 6))
+	waitFor(14, function()
+		for _, label in me.PlayerGui:GetDescendants() do
+			if label:IsA("TextLabel") and label.Visible and (label.Text:lower():find("roof") or label.Text:find("storm")) then told = told or label:GetFullName() .. ": " .. label.Text end
+		end
+		local storm = Hazards.stormAt(DUNES, clock())
+		strongest = storm and storm.phase or strongest
+		return false
+	end)
+	check("S19 no storm warning on board", strongest == "active" and not told and not panel().Visible, { told = tostring(told), phase = strongest })
 	flight("press", "space")
 	check("S17 back in space", waitState("SpaceFlight", 30))
 end

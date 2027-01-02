@@ -130,6 +130,12 @@ Entscheidungskarte vom 31.12.2026 („Ja, diese 21 Bilder“). Nichts davon stam
 | Melodune, gemalte Textur 1024 (02.01.2027, `tools/model/hero_melodune.py`), Zähler Bilder: 128 | 72062264052907 |
 | Duskaboo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_duskaboo.py`), Zähler Bilder: 129 | 87201424267632 |
 | Mirajoo, gemalte Textur 1024 (02.01.2027, `tools/model/hero_mirajoo.py`), Zähler Bilder: 130 | 90770512476185 |
+| Dust Coat, Hose 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 131 | 75000155445184 |
+| Dust Coat, Jacke 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 132 | 85612388837103 |
+| Storm Suit, Hose 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 133 | 123507312297882 |
+| Storm Suit, Jacke 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 134 | 77236833076061 |
+| Polar Suit, Hose 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 135 | 95423931918029 |
+| Polar Suit, Jacke 585 x 559 (02.01.2027, `tools/suit_cloth.py`), Zähler Bilder: 136 | 131547028831845 |
 
 Nicht hochgeladen: Weg und Klippe (derzeit nicht sichtbar gebraucht). „Himmel Blasenregen, Left“ kann doppelt auf dem Konto liegen, weil der erste
 Lauf mitten im Upload abbrach und Roblox Bilder nicht auflisten lässt.
@@ -267,7 +273,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1201** (1025 in Gebrauch, 176 ersetzt)
+**Zähler: 1223** (1047 in Gebrauch, 176 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -934,6 +940,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | power_pole_metal | 135410707227691 |
 | power_pole_stone | 118169785985419 |
 | power_pole_wood | 103647462125787 |
+| ranger_parts | 108047564823369 |
 | ranger_ship_glass | 135800019812717 |
 | ranger_ship_glow | 106674517828302 |
 | ranger_ship_legs_metal | 124568104133127 |
@@ -963,6 +970,8 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | ring_inkcap_glow | 82093297709934 |
 | ring_parasol_flesh | 87436260712479 |
 | ring_parasol_glow | 125874813676009 |
+| ring_parts | 113256444656676 |
+| ring_parts_glow | 79739793465979 |
 | ring_ship_dish_metal | 93476155049477 |
 | ring_ship_glass | 73813176540756 |
 | ring_ship_glow | 136480366153485 |
@@ -1024,6 +1033,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | scanner_4_glow | 96718137725568 |
 | scanner_5 | 105377162751106 |
 | scanner_5_glow | 109535354728350 |
+| scout_parts | 93878083667098 |
 | scree_bed_a_leaves | 116629327152553 |
 | scree_bed_a_rock | 82697936824598 |
 | scree_bed_b_leaves | 117699258864303 |
@@ -1052,6 +1062,7 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | shore_mud_mud | 125945266853116 |
 | shore_pebbles_rock | 73414975392992 |
 | shore_reeds_leaves | 90279130984655 |
+| sign_stone | 79550435863735 |
 | signal_tower_fabric | 128575257761870 |
 | signal_tower_far | 97100379467492 |
 | signal_tower_glow | 138101563152722 |
@@ -1191,6 +1202,23 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | stilt_house_metal | 79650700392004 |
 | stilt_house_stone | 70952297699468 |
 | stilt_house_wood | 92017111442281 |
+| suit_1_belt | 104502581783488 |
+| suit_1_collar | 86570256341525 |
+| suit_1_cuff | 76290634044447 |
+| suit_1_tail_l | 113150502988612 |
+| suit_1_tail_r | 88092852591648 |
+| suit_2_belt | 87213254357743 |
+| suit_2_boot | 89936092601396 |
+| suit_2_collar | 133799707256729 |
+| suit_2_cuff | 81960590437176 |
+| suit_2_shoulder | 70688095931896 |
+| suit_3_belt | 99811503402986 |
+| suit_3_boot | 124921881705641 |
+| suit_3_boot_glow | 114979074774510 |
+| suit_3_collar | 122001128888042 |
+| suit_3_cuff | 108565022059852 |
+| suit_3_shoulder | 86029837324042 |
+| suit_3_shoulder_glow | 84430854302143 |
 | survey_balloon_fabric | 120184581679667 |
 | survey_balloon_glow | 135635542141173 |
 | survey_balloon_metal | 76317675780220 |

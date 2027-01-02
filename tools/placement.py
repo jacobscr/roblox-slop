@@ -145,7 +145,7 @@ def export() -> None:
 ENDINGS = "wood metal fabric glow stone leaves timber rock glass flesh shell lining sinter water cap stem grass mud stalk high low head top mid outer".split()
 IDS = json.loads((ROOT / "world" / "model_ids.json").read_text(encoding="utf-8"))
 MESH_OF = {re.search(r"\d+", entry["uri"]).group(): name for name, entry in IDS.items()}
-FULL = {"cliff_tall", "lighthouse_lens"}
+FULL = {"cliff_tall", "lighthouse_lens", "sign_stone"}
 
 
 def base(mesh: str) -> str:

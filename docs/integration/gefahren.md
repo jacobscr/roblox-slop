@@ -78,8 +78,8 @@ Enthält den Stand der Sternkarte (`claude/project-thread-4bn678`, 421ad22).
 - **Sturzflug von Hand:** Ohne Heat Shield durch das Tor von Pink Dunes, Nase steil nach unten, Boost, am Feld landen. Gerechnet bleiben von 20 s rund 3 bis 8 s übrig. Zu leicht oder zu schwer: `strain.hold[1]` in `Config/Flight`.
 
 ## 6. Offen
-- **Schiffsteile sieht man noch nicht.** Heat Shield, Hull Plating und Engine Heater gehören an die Modelle von Scout, Ranger und Ring Cruiser (Baukasten-Stil, sichtbar angesteckt).
+- **Schiffsteile sieht man** (seit Version 458): `scout_parts`, `ranger_parts`, `ring_parts` und die Glut des Engine Heater, angesteckt von `tools/rocket_stock.py` (`PARTS`).
 - **Klang der Hülle** (Knarren, Alarm) fehlt: Attribut `ShipStrain`, 0 bis 1.
-- **Anzug sieht man noch nicht.** Die Regel „Heldenstücke“ gilt: erst Steckbrief und Zeichnung, dann Modell. `SuitLevel` liegt schon bereit.
+- **Anzug sieht man** (seit Version 458): `SuitController` liest `SuitLevel`, `Util/SuitFit` passt jedes Teil an das Körperteil an (R15 und R6), Stoff aus `PaintIds.suits`. Modelle: `tools/suits.py stock`. Prüfen: `tools/suit_test.py`. An Bord meldet `HazardController` keinen Sturm (`aboard`).
 - **Klang** fehlt: Sturm als Schleife je Ort, dumpf unter einem Dach, Warnton, Luftblasen, Zischen der Lava. Gehört dem Klang-Thread, Zustand über `HazardController.changed`.
 - Sternkarte könnte „Sandstorms“ am Ort zeigen: Name über `Hazards.storms.bySite[siteId]`.

@@ -63,7 +63,7 @@ def shape(name: str) -> str:
         return "Box" if soft else "Hull" if name.startswith("sand_drift") else "PreciseConvexDecomposition"
     if name.startswith(("cliff", "outcrop", "slab", "rock_", "waterfall_lip")):
         return "PreciseConvexDecomposition"
-    return "Hull" if name.startswith(("boulder", "rubble", "scree", "plunge", "stepping", "river_bank")) else "Box"
+    return "Hull" if name.startswith(("boulder", "rubble", "scree", "plunge", "stepping", "river_bank", "sign_stone")) else "Box"
 
 
 def take(name: str, entry: dict) -> str:

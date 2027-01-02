@@ -36,6 +36,9 @@ Neu zeichnen: `node tools/concept/sheet.mjs beamer.mjs beamer_5` (oder `all`, `c
 | Leckerli `speedy_snack` | Speedy Snack | **Scent Bar** | angebissener Riegel im Papier |
 | Leckerli `star_candy` | Star Candy | **Honey Drops** | Einmachglas mit leuchtenden Tropfen |
 | Leckerli `moon_cake` | Moon Cake | **Moon Cake** | Kuchen steht wie ein Mond in der Dose |
+| Anzug 1 bis 3 | Dust Coat, Storm Suit, Polar Suit | unverändert | geteilter Mantelschoß; gestufte Platten mit Blitzstab; dicke Schultern mit Heizdraht (`suit_1` bis `suit_3`) |
+| Schiffsteile | Heat Shield, Hull Plating, Engine Heater | unverändert | Kachelschale mit oranger Kante; genietete Platten; glühende Ringe (`part_1` bis `part_3`) |
+| Ort | Zeichenstein | | runde Kerbe oben, drei Schalen (`sign_stone`) |
 
 Die IDs im Code bleiben, geändert würden nur die Anzeigenamen in `Config/Gear` und `Config/Treats`.
 

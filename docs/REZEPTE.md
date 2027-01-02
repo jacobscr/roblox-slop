@@ -59,6 +59,7 @@ Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ga
 ## 4. Heldenstücke (alles, was man fängt, kauft, ausrüstet)
 Genauer Ablauf und Fehlerliste: `docs/stil/heldenstuecke.md`. Kurz: Maße aus dem Zeichenskript (`tools/concept/species/<id>.py`) übernehmen → Rohform → Umriss in Schwarz gegen die Vorlage (`hero_outline.py`) → gemalte Textur → Haltungen Ruhe, neugierig, scheu, Schritt → Blatt → `heroes.py put`, im Spiel ansehen, `upload`.
 Ziel: Umriss 7, Ausführung 7,5. Nach sechs erfolglosen Versuchen an einer Haltung aufhören und die beste behalten.
+**Technik und Kleidung aus der Zeichnung bauen (gut und billig):** Form einmal in `tools/concept/*.mjs`, dann `to_json.mjs` → `tools/model/from_concept.py` → Bilder. Vorlage und Modell sind dieselbe Form, nichts wird doppelt gebaut. Kleidung: Stoff als gemalte Jacke und Hose (liegt genau am Körper, kein Durchstecken), nur Abstehendes als Teil, je Achse auf das Körperteil gestreckt.
 Ausrüstung in Bewegung prüfen (`walk_film.py`) und von genau hinten ansehen, auch zusammengelegt.
 
 ## 5. Roboter

@@ -132,3 +132,5 @@ Welt, Pflanzen, Felsen und Möbel sind keine Heldenstücke. Dort gilt weiter der
 - Langes Band von vorn nur ein Klumpen (Noodlune): Die Schlaufe muss so weit sein, dass man von vorn durch sie hindurchsieht.
 - Kopf und Bauch verschmelzen von vorn (Moofin): Der Kopf hängt deutlich unter oder neben dem Rumpf, bei Seitenaugen liegt keine Flosse darüber (Zippet).
 - Flügelspitze wirkt abgehackt (Eclipsoo): Vorder- und Hinterkante müssen in einem Punkt enden.
+- Schriftstein mit aufgeklebter Schiefertafel sah aus wie eine Schultafel (02.01.2027): Flächen für Zeichen in den Stein selbst einarbeiten (geriebene Fläche, flache Schalen).
+- Stein mit Zeichen stand genau hinter einer Lampe: auch die Blickrichtung zur Vorderseite freihalten, nicht nur den Boden (`fit` prüft nur den Boden).

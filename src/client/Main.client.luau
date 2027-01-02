@@ -35,6 +35,7 @@ local ORDER = {
 	"RemoteRocketController",
 	"HeldGearController", -- asks CatchController and State
 	"BackpackController",
+	"SuitController",
 	"CompanionController",
 	"GuideController",
 	"SightingController", -- listens to CatchController

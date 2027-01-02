@@ -9,6 +9,7 @@ signed in to Studio. PERMANENT: only run it for images Jacob has approved by him
   python tools/upload_paints.py icons FOLDER                  menu icons painted by tools/paint/icons.py
   python tools/upload_paints.py places docs/bilder/orte       pictures of the places (<site>.jpg, 1024 x 576) for star map and flight curtain;
                                                               a place with an id is skipped, name it to replace it: places FOLDER pompom_dunes
+  python tools/upload_paints.py suits FOLDER                  shirts and trousers of the suits (tools/suit_cloth.py), 585 x 559; what has an id is skipped
   python tools/upload_paints.py lines tools/ui/lines.png      ALL line icons of the interface in one picture (node tools/ui/icons.js), REPLACES its id
   python tools/upload_paints.py sky FOLDER pompom_meadow      18 finished faces <mood>_<Face>.png (tools/paint/sky_meadow.py),
                                                               REPLACES the ids of this site; done ones are noted in FOLDER/uploaded.json
@@ -219,13 +220,13 @@ def save_in(table: str, ids: dict) -> None:
     IDS.write_text(text, encoding="utf-8", newline="\n")
 
 
-def upload_places(folder: Path, again: list) -> None:
+def upload_places(folder: Path, again: list, table: str = "places", size: tuple = (1024, 576), kind: str = "jpg") -> None:
     """Never tries twice: after a call without an answer look into the creator dashboard first."""
-    ids = known_in("places")
+    ids = known_in(table)
     pictures = {}
-    for file in sorted(folder.glob("*.jpg")):
+    for file in sorted(folder.glob(f"*_*.{kind}")):
         picture = Image.open(file).convert("RGB")
-        assert picture.size == (1024, 576), (file.name, picture.size)
+        assert picture.size == size, (file.name, picture.size)
         pictures[file.stem] = picture.tobytes()
     assert pictures and not set(again) - set(pictures), (list(pictures), again)
     wanted = [name for name in pictures if (name in again if again else name not in ids)]
@@ -235,7 +236,7 @@ def upload_places(folder: Path, again: list) -> None:
     studio = Studio()
     try:
         for name in wanted:
-            *strips, last = picture_calls(pictures[name], 1024, 576, f"place {name}")
+            *strips, last = picture_calls(pictures[name], *size, f"{table[:-1]} {name}")
             for code in strips:
                 studio.run(code)
             answer = studio.run(last)
@@ -243,7 +244,7 @@ def upload_places(folder: Path, again: list) -> None:
             if not answer.startswith("OK "):
                 break
             ids[name] = answer[3:].strip()
-            save_in("places", ids)
+            save_in(table, ids)
     finally:
         studio.run('local run = game.ServerStorage:FindFirstChild("PaintRun") if run then run:Destroy() end')
         studio.close()
@@ -323,6 +324,9 @@ def main() -> None:
         return
     if sys.argv[1:2] == ["places"]:
         upload_places(Path(sys.argv[2]), sys.argv[3:])
+        return
+    if sys.argv[1:2] == ["suits"]:
+        upload_places(Path(sys.argv[2]), [], "suits", (585, 559), "png")
         return
     if sys.argv[1:2] == ["sky"]:
         upload_sky(Path(sys.argv[2]), sys.argv[3])

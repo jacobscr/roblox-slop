@@ -7318,6 +7318,17 @@
   ],
   "uri": "rbxassetid://103647462125787&version=1"
  },
+ "ranger_parts": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.1445,
+   5.086
+  ],
+  "uri": "rbxassetid://108047564823369&version=1"
+ },
  "ranger_ship_glass": {
   "color": "ffffff",
   "double": false,
@@ -7637,6 +7648,28 @@
    0.218
   ],
   "uri": "rbxassetid://125874813676009&version=1"
+ },
+ "ring_parts": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.4245,
+   -1.0415
+  ],
+  "uri": "rbxassetid://113256444656676&version=1"
+ },
+ "ring_parts_glow": {
+  "color": "ffddb6",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -1.0875,
+   -8.2775
+  ],
+  "uri": "rbxassetid://79739793465979&version=1"
  },
  "ring_ship_dish_metal": {
   "color": "ffffff",
@@ -8316,6 +8349,17 @@
   ],
   "uri": "rbxassetid://109535354728350&version=1"
  },
+ "scout_parts": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.804,
+   5.2275
+  ],
+  "uri": "rbxassetid://93878083667098&version=1"
+ },
  "scree_bed_a_leaves": {
   "color": "ffffff",
   "double": true,
@@ -8623,6 +8667,17 @@
    -0.044
   ],
   "uri": "rbxassetid://90279130984655&version=1"
+ },
+ "sign_stone": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.23,
+   -3.4735,
+   -0.1705
+  ],
+  "uri": "rbxassetid://79550435863735&version=1"
  },
  "signal_tower_fabric": {
   "color": "ffffff",
@@ -10162,6 +10217,193 @@
    -0.575
   ],
   "uri": "rbxassetid://92017111442281&version=1"
+ },
+ "suit_1_belt": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.03,
+   0.125
+  ],
+  "uri": "rbxassetid://104502581783488&version=1"
+ },
+ "suit_1_collar": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.001,
+   -0.627,
+   0.015
+  ],
+  "uri": "rbxassetid://86570256341525&version=1"
+ },
+ "suit_1_cuff": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.25,
+   0
+  ],
+  "uri": "rbxassetid://76290634044447&version=1"
+ },
+ "suit_1_tail_l": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0.2,
+   0.18,
+   -0.11
+  ],
+  "uri": "rbxassetid://113150502988612&version=1"
+ },
+ "suit_1_tail_r": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.2,
+   0.18,
+   -0.11
+  ],
+  "uri": "rbxassetid://88092852591648&version=1"
+ },
+ "suit_2_belt": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.0435,
+   0.0875
+  ],
+  "uri": "rbxassetid://87213254357743&version=1"
+ },
+ "suit_2_boot": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.059,
+   0.01
+  ],
+  "uri": "rbxassetid://89936092601396&version=1"
+ },
+ "suit_2_collar": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   -0.035,
+   -1.47,
+   -0.007
+  ],
+  "uri": "rbxassetid://133799707256729&version=1"
+ },
+ "suit_2_cuff": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.0575,
+   0
+  ],
+  "uri": "rbxassetid://81960590437176&version=1"
+ },
+ "suit_2_shoulder": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.2865,
+   0
+  ],
+  "uri": "rbxassetid://70688095931896&version=1"
+ },
+ "suit_3_belt": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0,
+   0.115
+  ],
+  "uri": "rbxassetid://99811503402986&version=1"
+ },
+ "suit_3_boot": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.1905,
+   0.016
+  ],
+  "uri": "rbxassetid://124921881705641&version=1"
+ },
+ "suit_3_boot_glow": {
+  "color": "ffddb6",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   0.278,
+   0.71
+  ],
+  "uri": "rbxassetid://114979074774510&version=1"
+ },
+ "suit_3_collar": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -1.098,
+   0.031
+  ],
+  "uri": "rbxassetid://122001128888042&version=1"
+ },
+ "suit_3_cuff": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   0.1375,
+   0
+  ],
+  "uri": "rbxassetid://108565022059852&version=1"
+ },
+ "suit_3_shoulder": {
+  "color": "ffffff",
+  "double": false,
+  "material": "SmoothPlastic",
+  "pivot": [
+   0,
+   -0.125,
+   0
+  ],
+  "uri": "rbxassetid://86029837324042&version=1"
+ },
+ "suit_3_shoulder_glow": {
+  "color": "ffddb6",
+  "double": false,
+  "material": "Neon",
+  "pivot": [
+   0,
+   -0.5505,
+   0
+  ],
+  "uri": "rbxassetid://84430854302143&version=1"
  },
  "survey_balloon_fabric": {
   "color": "ffffff",

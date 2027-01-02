@@ -115,6 +115,16 @@ PaintIds.planet = {
 	planet_ring_shadow = "rbxassetid://135060140605104&version=1",
 } :: { [string]: string }
 
+-- cloth of the protective suits (tools/suit_cloth.py): suit_<tier>_shirt and _pants -> classic template
+PaintIds.suits = {
+	suit_1_pants = "rbxassetid://75000155445184&version=1",
+	suit_1_shirt = "rbxassetid://85612388837103&version=1",
+	suit_2_pants = "rbxassetid://123507312297882&version=1",
+	suit_2_shirt = "rbxassetid://77236833076061&version=1",
+	suit_3_pants = "rbxassetid://95423931918029&version=1",
+	suit_3_shirt = "rbxassetid://131547028831845&version=1",
+} :: { [string]: string }
+
 -- pictures of the places for the star map and the flight curtain (docs/bilder/orte): site -> image
 PaintIds.places = {
 	glimmer_hollow = "rbxassetid://105819080391692&version=1",

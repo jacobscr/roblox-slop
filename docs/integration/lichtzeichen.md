@@ -1,6 +1,6 @@
 # Lichtzeichen, Notizen und Zeichensteine
 
-Jacob hat am 02.01.2027 „Ja, Lichtzeichen zuerst“ gewählt. Idee und Regeln: `docs/WEITERSPIELEN.md`. **Ohne Studio geprüft, noch nie im Spiel gelaufen.** Branch `claude/project-thread-bhekwq`.
+Jacob hat am 02.01.2027 „Ja, Lichtzeichen zuerst“ gewählt. Idee und Regeln: `docs/WEITERSPIELEN.md`. Seit Version 458 mit Steinen im Spiel. Branch `claude/project-thread-bhekwq`.
 
 ## Was es tut
 - **Zeichen:** `Config/LightSigns.codes`, eins je Art (62), auch gedreht und gespiegelt verschieden. Übersicht: `/mnt/project-files/star-pals/lichtzeichen.png`. Gezeichnet von `UI/SignView`: im Buch (unbekannt = dunkel) und auf der großen Karte bei einer neuen Art.
@@ -16,7 +16,7 @@ Drei Parts mit Tag `SignStone` und Attribut `StoneId`. Die Vorderseite (−Z) ze
 | `meadow_2` | Blumsy, Lillop, Hummbo | zwischen Feldern und See |
 | `meadow_3` | Glubbin, Noctulip, Pearlo | am Aufstieg zum Geröll |
 
-Nicht in Höhlen, nicht auf dem Weg. Das Modell des Steins fehlt noch (Heldenstück-Regel: erst Zeichnung, dann Bau).
+Nicht in Höhlen, nicht auf dem Weg. **Steht seit Version 458:** `python tools/sign_stones.py` setzt den Stein `sign_stone` mit unsichtbarer Schriftfläche (1,75 × 5,25) vor drei Schalen. Plätze (x, z, Drehung): `meadow_1` 27, 17, 150 an der Gabelung zum See neben der Lampe; `meadow_2` 157, 137, 98 in der Gabel zwischen Feldern und Seestraße; `meadow_3` 201, 169, 12 am Aufstieg zum Drill Scree.
 
 ## Einbau
 1. Mergen, `sync.py`, `sync.py --test` (`LightSigns.spec`).

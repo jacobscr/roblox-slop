@@ -19,6 +19,8 @@ BUMPERS = {
     "ranger_ship": [[[0, 1.2, 2.4], [13.4, 1.6, 6], False], [[0, -0.3, -7.6], [2, 1.4, 3.2], False]],
     "ring_ship": [[[0, 0.15, -1.5], [12.2, 1.6, 4.6], False], [[0, 1.6, 8], [4.4, 4.4, 4], False], [[0, 1.4, 4.9], [1.3, 9, 9], True]],
 }
+# The parts a ship brings along (tools/concept/extras.mjs): Scout heat shield, Ranger also hull plating, Ring Cruiser also the engine heater.
+PARTS = {"glider": {"scout_parts": "metal"}, "ranger_ship": {"ranger_parts": "metal"}, "ring_ship": {"ring_parts": "metal", "ring_parts_glow": "glow"}}
 WHEEL_SPEED, DISH_SPEED = 14, 22  # degrees per second
 
 BUILD = """
@@ -125,6 +127,8 @@ def plan(ship: str, ids: dict) -> dict:
 if __name__ == "__main__":
     ids = json.loads(IDS.read_text())
     plans = [dict(plan(ship, ids), tier=tier, bumpers=BUMPERS.get(ship, [])) for tier, ship in enumerate(SHIPS)]
+    for one in plans:
+        one["pieces"] += [{"mesh": mesh, "kind": kind} for mesh, kind in PARTS.get(one["ship"], {}).items() if mesh in ids]
     meshes = sorted({piece["mesh"] for one in plans for piece in one["pieces"]})
     studio = Studio()
     try:
