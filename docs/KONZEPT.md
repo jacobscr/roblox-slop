@@ -325,3 +325,8 @@ besondere Plätze, Spuren sind dort treibende Glimmerschwärme.
 - Spuren vergibt ein Server-Dienst über `CatchService.addRule` (Glück, Wartezeit). Der Client zeigt nur an.
 - Fertig ist es erst, wenn im Playtest in jedem Fanggrund gefangen wurde, jeder Lebensraum seine Liste liefert, außerhalb nichts geht
   und die Verteilung über 10.000 Würfe je Lebensraum stimmt.
+
+## 15. Gefahren (Jacob, 02.01.2027, 02:37)
+Man kann sterben: ertrinken (überall), in Lava (überall) und durch Wetter, aber **nie auf Bubble Meadow** und mit jedem Ort stärker. Wetter macht Ziele schwerer erreichbar: Stürme auf Zeit,
+dauernd heiße, kalte oder giftige Ecken für immer. Dagegen helfen Dächer, der richtige Zeitpunkt und der Schutzanzug vom Kiosk. Der Tod kostet nur den Weg, nie Tiere oder Sternenstaub.
+Jede Gefahr kündigt sich an und ist vorher zu sehen. Regeln, Zahlen und Bauanleitung: `docs/integration/gefahren.md`.

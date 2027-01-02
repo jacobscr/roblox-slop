@@ -369,3 +369,9 @@ darum `grace` an („Forgives“), nicht den Verlust. Legendär: `shy` 1,2 bis 1
   `place` (`GroundPlace?`). `begun` liefert `place` als drittes Argument, `CaughtInfo` als Feld.
 - **Dienst `GroundService`:** Spuren und Frischer Grund. **Client:** `GroundController` (Ziel, Pfeil, Glück), `TraceController` (Partikel), `UI/GroundPanel`.
 - **Prüfen:** `tools/check_grounds.luau` (misst, was im Place steht), `tools/playtest/grounds.luau` (Runden über `server_plan.py`), `tools/test_ground_service_lune.luau` (echte Dienste ohne Studio).
+
+## 17. Gefahren (02.01.2027, ohne Studio geprüft, Einbau in `docs/integration/gefahren.md`)
+- `HazardService` misst fünfmal je Sekunde Wasser, Lava, Wetter und Dach um jede Figur, `Logic/HazardRules` rechnet. Schaden macht nur der Server. Anzeige über Spieler-Attribute `Hazard*`, kein Remote.
+- `Hazards.stormAt(siteId, now)` ist eine reine Funktion der Serveruhr. `ConditionService.now()` liefert diese Uhr samt Testversatz.
+- Neue Ausrüstungslinie `suit` (`gear.suit` darf fehlen, dann 0), Attribut `SuitLevel`, Wert `GearStats.shield`.
+- Tags für die Welt: `HazardLava`, `HazardClimate`, `HazardShelter`. Test ohne Studio: `tools/test_hazard_service_lune.luau`.
