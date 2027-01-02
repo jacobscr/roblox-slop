@@ -169,3 +169,16 @@ Unter der Regel:
 | Zwei Spieler in einem Server | 16 von 16 nach einer Korrektur (gleicher Sitz in der Bahn) | `two_players.py` |
 
 Die 60 Bilder/s am nachgestellten Handy kommen vom PC. Ein echtes Handy ist damit nicht gemessen.
+
+## Alles zum Mitfahren (02.01.2027, Version 393)
+
+| Was | Ergebnis |
+|---|---|
+| Seilrutschen ZB-01 bis ZB-03 | 30 von 30 Fahrten bis ans Ziel, danach die Enden von ZB-01 und ZB-02 noch 3 bis 5 Studs verschoben |
+| Katapult LP-02 (neuer Platz) | 3 von 3 |
+| Rutschen SL-01, SL-02, SL-04 | 3 von 3, SL-02 auch zu Fuß von der Felsbrücke |
+| Hochpuster BL-01, 03, 04, 06 | bestanden |
+| Hochpuster BL-02 | fährt und landet sicher auf 13,1; der Plan nennt 16, darum meldet der Test einen Fehler |
+| Bahn | ganze Runde, 7 Halte, 124 s, nichts im Weg, Ausstieg am Boden |
+
+Nicht geprüft: zweiter Spieler, Nacht, Abspringen von der Seilrutsche, Container/Mast/Landefeld mit echter Figur.
