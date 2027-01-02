@@ -3,15 +3,23 @@
 Stand 02.01.2027. Anlass, Jacob wörtlich (02:32): „für die nächsten planeten setze alles um was du hier von umgebungs und terrain bulding gelernt hast. es sieht richtig gut aus. also die umgebung hat es in sich“.
 **Noch nichts gebaut.** Mengen sind Startwerte. Bei Widerspruch gilt: diese Datei, dann `docs/STIL.md`, dann `docs/stil/welten.md` Abschnitt 3, dann [Fassung 3](pompom_dunes_fassung3.md).
 
+## 0. Größe: etwa halb so viel Fläche wie Bubble Meadow
+
+Jacob, 02.01.2027, 02:46: „die nächsten planeten müssen gar nicht so groß sein wie der. Also wie du willst“. Entscheidung des Kopfes: **420 × 420 Studs** statt 592 × 600, **vier Viertel** statt sechs, dafür jedes dichter erzählt.
+Ein Rundgang dauert etwa 50 Sekunden. Die Riesen behalten ihre Größe und stehen näher, dadurch wirkt der Ort höher. Die Formen aus `world/Dunes3Plan.luau` dienen als Vorlage, **Lage und Höhen werden neu gerechnet** (Abschnitt 4), in eine neue Datei `world/Dunes4Plan.luau`.
+Crystal Hollow und Frost Lake werden ebenso klein geplant.
+
+**Zugang:** Der Ort kostet nichts. Ob man hinkommt, hängt davon ab, was das Schiff aushält (Hitze und Sand). Das regeln der Gefahren-Thread und die Sternkarte, nicht das Gelände.
+
 ## 1. Was aus Fassung 3 bleibt und was wegfällt
 
 | Bleibt | Fällt weg |
 |---|---|
-| Lage der sechs Viertel, Höhen und Formen aus `world/Dunes3Plan.luau` | Zucker, Kandis, Kakteen mit Gesicht, Teekanne, Spieldose, alle alten Namen (neue: `welten.md`) |
+| Formen und Ideen aus `world/Dunes3Plan.luau`, Höhenunterschied mindestens 130 | Zucker, Kandis, Kakteen mit Gesicht, Teekanne, Spieldose, alle alten Namen (neue: `welten.md`) |
 | Wege und Steigungen, aber Breite wie auf der Bubble Meadow | alle Szenen und „wilden Aliens“: Fangbare Tiere laufen nicht frei herum |
 | Wasserlauf von der Quelle bis zum Wolkenmeer | vier Landefelder. Es gibt **eins**, `pad_village` |
-| fünf Höhlen, Bögen und Naturbrücken | Federkakteen, Katapulte, Sandwirbel, Rollkugeln |
-| sechs besondere Fangplätze als Landmarken | Herzform des Sees, Farben aus `Dunes3Plan.COLORS` |
+| drei Höhlen (Hidden Geode, Hum Hall, Engine Room), zwei Bögen, eine Naturbrücke | Federkakteen, Katapulte, Sandwirbel, Rollkugeln |
+| fünf besondere Fangplätze als Landmarken | Herzform des Sees, Farben aus `Dunes3Plan.COLORS` |
 | Mirage Isle bei goldenem Licht | Leuchten alle 34 Studs: Lampen nur an Türen, Treppen, Brücken und Halten |
 
 ## 2. Leitbild
@@ -19,7 +27,7 @@ Stand 02.01.2027. Anlass, Jacob wörtlich (02:32): „für die nächsten planete
 **Ein Meer aus Sand, aus dem schwarzer Basalt ragt.** Bubble Meadow ist grün, dicht und senkrecht. Pink Dunes ist weit, trocken und schräg: lange Linien, harte Schattenkanten, viel Himmel.
 Wer aus einer engen, kühlen Schlucht auf den Kamm tritt, soll kurz stehen bleiben.
 
-- **Ruhe und Reichtum wechseln sich ab.** Die Wiese lebt von Dichte. Hier wirken große ruhige Sandflächen, und daneben liegen wenige sehr reiche Stellen: Oase, Schlucht, Sentinel Woods, Stadt.
+- **Ruhe und Reichtum wechseln sich ab.** Die Wiese lebt von Dichte. Hier wirken große ruhige Sandflächen, und daneben liegen wenige sehr reiche Stellen: Oase, Schlucht, Nebelhain.
   Ruhig heißt nicht leer: Sandrippen, Flugsand am Kamm, Wolkenschatten, Spuren, ein halb verschütteter Fels. Nie eine glatte, ebene Fläche im Bild.
 - **Drei Helligkeiten in jedem Bild:** dunkler Basalt vorn, Sand in der Mitte, blasse Tafelberge hinten.
 - **Farbe:** Sand in Lachs und Ocker, nie bonbonrosa. In jedem Bild etwas Basalt. Grün gibt es nur, wo Wasser oder Nebel ist.
@@ -42,18 +50,21 @@ kein Spielgerät mehr als zweimal gleich; große Blätter von nah nicht kantig; 
 
 ## 4. Viertel
 
+Koordinaten ab Ortsmitte, x nach Osten, z nach Süden, Rand bei ±210. Startwerte, das Relief entscheidet.
+
 | Viertel | Mitte (x, z) | Riese | Gefühl | Wer arbeitet hier | Bewegung |
 |---|---|---|---|---|---|
-| **Drift Village** | (−30, 25) | The Wind Ring, 96 | ankommen im Windschatten | Händler, Segelmacher, Brunnenwart | Kite Line kommt an |
-| **Quartz Town** | (190, −190) | The Rose Spires, 72 | Stadt in Stufen, Quarzbänder im Abendlicht | Steinschleifer, Wasserwart | Aufwind im Schacht, Red Chute |
-| **The Great Dune** | (−90, −190) | Dune Organ, 74 | hinaufstapfen, sehen, hinuntersausen | Windmesser, Bretterbauer | drei Surfbahnen |
-| **Ribbon Canyon** | (190, 25) | The Longneck, 80 | oben Hitze, unten kühl und gebändert | Ausgräber, Pegelmesser | Hängebrücke, Aufwind |
-| **Sentinel Woods** | (−220, 95) | The Old Sentinel, 88 | Nebel zwischen uralten Säulen | Nebelfänger, Saftsammler | klettern, Sentinel Line |
-| **Mirror Flats** | (100, 220) | The Fallen Hull, 76 | still, der Himmel liegt am Boden | Salzsammler, Bergungstrupp | zwei Segelwagen |
+| **Drift Village** mit Oase | (−20, 35) | The Wind Ring, 96, um (30, −45) | ankommen im Windschatten | Händler, Segelmacher, Brunnenwart | Kite Line kommt an |
+| **The Great Dune** | (−85, −130), Kamm bei y 95 | Dune Organ, 74 | hinaufstapfen, sehen, hinuntersausen | Windmesser, Bretterbauer | zwei Surfbahnen |
+| **Ribbon Canyon** | (125, −20), von (115, −140) bis (95, 95) | The Rose Spires, 72, am Kopf der Schlucht über den Amber Falls; The Longneck, 80, an der Mündung | oben Hitze, unten kühl und gebändert | Ausgräber, Steinschleifer, Pegelmesser | Hängebrücke, Aufwind im Schacht, Canyon Line |
+| **Mirror Flats** | (55, 150) | The Fallen Hull, 76, um (135, 150) | still, der Himmel liegt am Boden | Salzsammler, Bergungstrupp | ein Segelwagen |
 
-- **Bewohner:** zehn bis zwölf Roboter aus mindestens sechs Bauarten. Jeder hat eine Arbeit, ein Werkzeug und einen Weg zwischen zwei Orten, die dazu gehören.
-- **Kleinleben, nicht fangbar:** Sandläufer-Käfer am Dünenfuß, Libellen am Wasser, ein hoher Vogelzug, Fledermäuse abends an den Höhlen, Salzfliegen am Seerand. Keine Art davon ähnelt einem Fangtier.
-- **Spielzeug insgesamt:** drei Surfbahnen, zwei Segelwagen, drei Seilrutschen, vier Aufwinde, eine Rutsche. Erst nach dem Gelände. Die Bahn kommt zuletzt und nur, wenn die Strecke ruckelfrei ist.
+- **Im Westen** um (−155, 60) ein Hain im Nebel mit **The Old Sentinel** (88) und dem Thorn Ring. Kein eigenes Viertel, aber ein Ziel.
+- **Im Osten** um (180, 5) **The Ember Cleft** (Abschnitt 5a).
+- Quartz Town entfällt als Stadt. Ein paar in den Fels gebaute Häuser mit Quarzbändern stehen unter den Rose Spires.
+- **Bewohner:** acht Roboter aus mindestens fünf Bauarten. Jeder hat eine Arbeit, ein Werkzeug und einen Weg zwischen zwei Orten, die dazu gehören.
+- **Kleinleben, nicht fangbar:** Sandläufer-Käfer am Dünenfuß, Libellen am Wasser, ein hoher Vogelzug, Fledermäuse abends an den Höhlen. Keine Art davon ähnelt einem Fangtier.
+- **Spielzeug insgesamt:** zwei Surfbahnen, ein Segelwagen, zwei Seilrutschen, zwei Aufwinde. Keine Bahn. Erst nach dem Gelände.
 
 ## 5. Fanggründe
 
@@ -69,9 +80,9 @@ Man kann darübergehen, sinkt knöcheltief ein und wird nicht gebremst. Fester S
 | `dunes_canyon`, `canyon` | Canyon Floor | Farne, nasse Steine, Bach | Schluchtsohle | 3 % |
 | `dunes_oasis`, `oasis` | Oasis and Brook | Schilf, Wasser | Oase, Oasenbach | Wasser |
 | `dunes_salt`, `salt` | Salt Lake | flaches Wasser, Salzkrusten | Mirror Flats | Wasser |
-| `dunes_cave`, `cave` | Caves | Quarz, Tümpel, Flugsand | fünf Höhlen | klein |
+| `dunes_cave`, `cave` | Caves | Quarz, Tümpel, Flugsand | drei Höhlen | klein |
 
-- Ziel wie in `KONZEPT.md` §14: 28 bis 36 Gründe, 35 bis 45 % der begehbaren Fläche, von 95 % der Wegpunkte höchstens 60 Studs.
+- 18 bis 24 Gründe (kleinerer Ort), sonst wie in `KONZEPT.md` §14: 35 bis 45 % der begehbaren Fläche, von 95 % der Wegpunkte höchstens 60 Studs.
 - **Lesbarkeit entscheidet:** Weicher und fester Sand müssen aus 40 Studs und nachts zu unterscheiden sein. Das wird in der Stilprobe mit einem frischen Prüfer getestet, bevor Flächen ausgerollt werden.
 
 **Arten je Lebensraum** (fett = Heimat). Gewichte, Kraftbedarf und Bedingungen legt der Thread zum Fangsystem fest, hier steht nur, wer wohin passt.
@@ -88,7 +99,8 @@ Man kann darübergehen, sinkt knöcheltief ein und wird nicht gebremst. Fester S
 | Caves | Pebbo, Boldozy, Melodune, Duskaboo |
 | nur The Ember Cleft, nachts | **Razkorn** |
 
-Besondere Plätze bleiben sechs: Oasis, Wind Rocks, Singing Bowl, Thorn Ring (sichtbar), Hidden Geode, Engine Room (versteckt).
+Besondere Plätze: Oasis, Singing Bowl, Thorn Ring (sichtbar), Hidden Geode, Engine Room (versteckt). Wind Rocks geht im Hoodoo Scree auf.
+Angezeigt werden je Fanggebiet nur die Aliens, unbekannte als Fragezeichen, **nie die Seltenheit** (Jacob, 02.01.2027, 02:46).
 
 ## 5a. Gefahren: je weiter draußen, desto schwerer erreichbar
 
@@ -97,19 +109,19 @@ Regeln, Schaden und Ausrüstung macht der Thread zu den Gefahren. Hier steht nur
 
 | Zone | Wo | Gefahr | Schutz im Gelände |
 |---|---|---|---|
-| sicher | Drift Village, Oase, Landefeld, alle Wege bis 120 Studs vom Dorf | keine | Basalt im Westen hält den Wind ab |
+| sicher | Drift Village, Oase, Landefeld, alle Wege bis 90 Studs vom Dorf | keine | Basalt im Westen hält den Wind ab |
 | ausgesetzt | Great Dune ab halber Höhe, offene Sandflächen, Badlands im Osten | Sandsturm | alle 60 bis 80 Studs ein Unterschlupf, den man sieht: Felsnische, Segeldach, Höhle |
 | heiß | Mirror Flats am Tag | Hitze | Schatten unter Rumpf und Steg, das Wasser am Salt Pier |
-| tödlich | **The Ember Cleft**, Ostrand des Ribbon Canyon um (262, 60) | Lava | nur der Weg über die Säulenköpfe, 4 bis 6 Studs breit, Sprünge höchstens 8 Studs |
+| tödlich | **The Ember Cleft**, Ostrand des Ribbon Canyon um (180, 5) | Lava | nur der Weg über die Säulenköpfe, 4 bis 6 Studs breit, Sprünge höchstens 8 Studs |
 
-- **The Ember Cleft:** ein Basaltgang ist aufgerissen, unten steht Glut. Etwa 50 Studs lang, 16 bis 24 breit, Lava 12 Studs unter dem Rand. Hinten liegt ein Absatz. **Nur dort lebt Razkorn**, nachts. Die Wind Rocks behalten ihre anderen Arten.
-  Lage und Höhe im Relief prüfen, ohne Rundweg, Bahn und Rim Burrow zu stören.
+- **The Ember Cleft:** ein Basaltgang ist aufgerissen, unten steht Glut. Etwa 50 Studs lang, 16 bis 24 breit, Lava 12 Studs unter dem Rand. Hinten liegt ein Absatz. **Nur dort lebt Razkorn**, nachts. 
+  Lage und Höhe im Relief prüfen, ohne den Rundweg zu stören.
 - **Man sieht jede Gefahr vorher:** dunkler, warmer Fels und Hitzeflimmern vor der Spalte, eine Sandwand am Horizont vor dem Sturm. Keine Gefahr direkt an einem Hauptweg, am Landefeld oder an einem Startpunkt.
 - **Seltenes liegt hinter Gefahr,** Gewöhnliches nie. Wer alles sammeln will, muss hinaus, wer spielen will, nicht.
 
 ## 6. Stilprobe zuerst
 
-**Ausschnitt:** etwa 150 × 150 Studs um (55, 10): Ostrand der Oase, weicher Sand in der Mulde, Wind Rocks und Hoodoo Field, im Hintergrund der Wind Ring und die Große Düne als Masse.
+**Ausschnitt:** etwa 130 × 130 Studs um (45, 5): Ostrand der Oase, weicher Sand in der Mulde, Wind Rocks und Hoodoo Field, im Hintergrund der Wind Ring und die Große Düne als Masse.
 Darin ist alles, was den Ort ausmacht: Wasser, weicher und fester Sand, Basalt, gebänderter Sandstein, ein Riese, Pflanzen, eine Gruppe der Bewohner, ein Stück Technik.
 
 Gebraucht werden etwa 30 Modelle: 6 Basalt (Säulengruppe, Bruch, Platte, Turm mit Kappe, Wandstück, Geröll), 5 Sandstein (Wand, Band, Nische, Bogen, Turm), Wind Ring, 3 Fächerpalmen in drei Altern, Schilf, 4 Trockengräser,
@@ -125,7 +137,7 @@ Die Bilder gehen an den Kopf. Er zeigt sie Jacob, gewartet wird nicht, wenn nich
 1. Plan-Zahlen in die Form von `Highland.Spec` bringen, neue Formen `swell`, `ridge`, `terrace`, `canyon`, `basin` rechnen, Relief als Karte prüfen (ohne Studio).
 2. Stilprobe (Abschnitt 6).
 3. Gelände ganz, Wasser, Ferne, Licht, Wege. Alle Wege ablaufen. Speichern.
-4. Viertel für Viertel, jedes mit Prüfung und Speicherstand: Drift Village, Ribbon Canyon, The Great Dune, Quartz Town, Sentinel Woods, Mirror Flats.
+4. Viertel für Viertel, jedes mit Prüfung und Speicherstand: Drift Village, Ribbon Canyon mit Ember Cleft, The Great Dune, Mirror Flats mit dem Hain.
 5. Fanggründe und die zehn Arten nach `docs/stil/heldenstuecke.md` (Razkorn ist fertig).
 6. Roboter, Kleinleben, Spielzeug, Klang (mit dem Klang-Thread).
 7. Kritikerrunde, alle Tests, zwei Spieler, Handy nachgestellt.
