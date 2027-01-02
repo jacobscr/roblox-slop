@@ -61,3 +61,8 @@ Stand 31.12.2026, etwa 21:45 (Wien).
   Tests (zwei Spieler, Bahn, Leistung, Handy, Gamepad), Kritikerrunde, letzter Spieltest, speichern, melden.
 - Der Test zum Fangen im All ist nicht mehr dabei. Jacob kennt Version 362 mit Bildern.
 - 01:29, Jacob wörtlich: „jetzt fertig machen und nur noch deine ausstehenden aufgaben beenden. sieht schon echt super aus“. Nichts Neues mehr, nur echte Fehler beheben, Ideen nur notieren.
+
+## 02.01.2027, kurz vor 2 Uhr: Bubble Meadow abgeschlossen, Version 381
+- Gestoppt, der PC arbeitet nicht mehr. Weiter erst, wenn Jacob es sagt. Stand und offene Liste: `docs/STAND.md`, Abschnitt „Abschluss Bubble Meadow“.
+- Beim Weitermachen zuerst: Geländeänderung am Aussichtssteg aus `local/hero/zip/` auf dem PC in `highland.py` übernehmen, sonst überschreibt ein Neubau sie.
+- Dann: Sternkarte bietet Pink Dunes im alten Stand an, Fangen im All ungetestet.
