@@ -3,6 +3,9 @@
   python tools/placement.py stock DIR [DIR ...]   collects the shapes of all models in stock out of their Blender json into CACHE
   python tools/placement.py export                reads terrain, ways and all placed models of the meadow out of Studio into CACHE
   python tools/placement.py check [--write] [name]   lists what breaks a rule of docs/STIL.md, "Platzierung"; no Studio needed
+  python tools/placement.py fit NAME X Z YAW [Y] [--near R]      BEFORE placing: does it fit there? Lists what it would cut into and, with --near, the closest
+                                                 places that are free. Exit code 1 when it does not fit. Needs stock (shape of NAME) and a fresh export
+  python tools/placement.py fit LIST.json         the same for a whole list of tools/places.py; the entries are tested against one another as well
   python tools/placement.py count                 how many of each model stand on the map, and at most in one view
 
 The shapes are the real ones (every corner of the mesh), not boxes: a tree whose trunk floats on its downhill side is found.
@@ -508,7 +511,7 @@ def check(units, boxes, ground, only=None):
             q = centre + [0, 1.0, 0]
             if ground.wet(q[None])[0]:
                 bad("in water", 1, "its foot stands in water")
-    found += overlaps(units, only) + corridors(units, lines, only)
+    found += overlaps(units, only) + corridors(units, lines, only) + entrances(units, only)
     if not only:
         found += zones(units, ground) + reasons(units, way_points, way_half, lines)
     return found
@@ -720,8 +723,8 @@ def overlaps(units, only=None):
         names = {ua.name, ub.name}
         if any(n.startswith("signal_tower_hand") for n in names) or any(re.match("isle_|cave_|elder_tree|rock_bridge|grotto_wall", n) for n in names) and share < 0.7:
             continue  # clock hands on their clock; what stands on or grows out of a rock reaches into it
-        if any(re.match("lighthouse$|lake_platform|steam_launcher", n) for n in names) and any(re.match("boardwalk|zip_end", n) for n in names):
-            continue  # the walk is fixed to the rock and to the platform
+        if any(re.match("lighthouse$|lake_platform", n) for n in names) and any(re.match("boardwalk|zip_end", n) for n in names):
+            continue  # the walk is fixed to the rock and to the platform. No launcher here: a wider one stood in the boards and nobody was told
         if re.match("boulder|rubble", small.name) and re.match("bridge_long_pylon|lighthouse|boardwalk", big.name):
             continue  # stones around the foot
         limit = 0.3 if NATURE.search(small.name) or NATURE.search(big.name) else 0.1
@@ -823,8 +826,192 @@ def flats(x0, z0, radius, r, more=3.0) -> None:
         print("x %5.0f z %5.0f  low %5.1f high %5.1f  way %4.1f  plants %d  %s" % (*one[1:6], one[7], ",".join(one[6])))
 
 
+# Ways in and out: anchors of world/anchors/*.json at which one steps up to a thing or leaves it. Nothing may stand there, no fence, no plant.
+DOORS = ("approach", "exit", "land", "stand")
+ANCHORS = {name: one.get("anchors", {}) for file in sorted((ROOT / "world" / "anchors").glob("*.json"))
+           for name, one in json.loads(file.read_text(encoding="utf-8")).items() if isinstance(one, dict)}
+
+
+def door_space(unit, beyond=6.0, half=2.5, high=7.0, step=0.5):
+    """Points of the free air a player needs: from the middle of the thing through every door and `beyond` studs further, 5 wide, 7 high."""
+    out = {}
+    for name in DOORS:
+        one = ANCHORS.get(unit.name, {}).get(name)
+        if not one:
+            continue
+        at = np.array(one["at"], float)
+        ahead = at * [1, 0, 1]
+        length = np.linalg.norm(ahead)
+        if length < 0.5:
+            continue
+        ahead /= length
+        side = np.array([-ahead[2], 0, ahead[0]])
+        a, s, y = np.meshgrid(np.arange(0, length + beyond, step), np.arange(-half, half + 0.1, step), np.arange(1.0, high, step))  # from the knee up: steps and sills are no wall
+        local = a.ravel()[:, None] * ahead + s.ravel()[:, None] * side + np.array([0, 1, 0]) * (at[1] + y.ravel())[:, None]
+        out[name] = local @ unit.turn.T + unit.pivot
+    return out
+
+
+def entrances(units, only=None):
+    found, taken = [], None
+    for unit in units:
+        if only and only not in unit.name:
+            continue
+        spaces = door_space(unit)
+        if not spaces:
+            continue
+        taken = taken or Taken(units, soft=True)
+        for door, points in spaces.items():
+            inside = Counter()
+            for cell in cells_of(points):
+                for who in taken.cells.get(cell, ()):
+                    inside[who] += 1
+            for who, n in inside.most_common():
+                name, at, _ = taken.names[who]
+                if (name, at) != (unit.name, tuple(round(float(c), 1) for c in unit.pivot)) and n > 2:
+                    found.append(("door blocked", unit, n, f"{door}: {name} at {at} stands in it ({n} cells)", tuple(round(float(c), 1) for c in unit.pivot)))
+    return found
+
+
+# Before placing ---------------------------------------------------------------------------------------------------------
+# Studs of free air a thing needs above its foot while it is used: one is thrown or lifted out of it, or steps onto it.
+AIR = [(re.compile(pattern), studs) for pattern, studs in ((r"^(steam_launcher|air_lift)", 14), (r"^(zip_mast|zip_end|flume_start|flume_end|landing_)", 9), (r"^(bench|stool|boardwalk|rope_bridge|stairs|ladder)", 6))]
+CELL = 0.5
+AIRY = re.compile(r"^(water_|cloud|far_|ways|glow_moss|space_|ground_|grass_|shore$)")
+SOFT = re.compile("leaves|water|glow|far")
+
+
+def cells_of(points, size=CELL):
+    return set(map(tuple, np.unique(np.floor(points / size).astype(np.int32), axis=0)))
+
+
+def stand_in(name, shapes, at, yaw, turn=None, scale=(1.0, 1.0, 1.0)):
+    """The model as a Unit at a place it does not stand on yet."""
+    a = math.radians(yaw)
+    turn = turn if turn is not None else np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
+    unit = Unit(name, "fit." + name, np.asarray(at, float))
+    unit.turn = turn
+    for mesh, (v, f) in shapes.items():
+        if base(mesh) != name or mesh.endswith("_far"):
+            continue
+        world = (v * np.asarray(scale)) @ turn.T + unit.pivot
+        a_, b_, c_ = world[f[:, 0]], world[f[:, 1]], world[f[:, 2]]
+        longest = max(float(np.linalg.norm(a_ - b_, axis=1).max()), float(np.linalg.norm(b_ - c_, axis=1).max()), float(np.linalg.norm(c_ - a_, axis=1).max()))
+        n = max(2, min(40, int(longest / CELL) + 1))  # a grid on every face, no holes between the samples
+        r, s = np.meshgrid(np.arange(n + 1) / n, np.arange(n + 1) / n)
+        keep = (r + s) <= 1.0001
+        grid = [a_ + r_ * (b_ - a_) + s_ * (c_ - a_) for r_, s_ in zip(r[keep], s[keep])]
+        points = np.concatenate([world, *grid])
+        unit.parts.append((mesh, points, (np.zeros(len(points)), np.zeros(len(points)))))
+    if not unit.parts:
+        raise SystemExit(f"no shape for {name}: python tools/placement.py stock DIR")
+    return unit.finish()
+
+
+class Taken:
+    """All half-stud cells that are filled already, and by what."""
+
+    def __init__(self, units, soft=False):
+        self.names, self.cells, self.soft = [], defaultdict(set), soft  # soft: leaves count as well
+        for unit in units:
+            self.add(unit)
+
+    def add(self, unit):
+        if AIRY.search(unit.name):
+            return
+        solid = [q for m, q, _ in unit.parts if not SOFT.search(m) or self.soft and "leaves" in m]
+        if solid:
+            self.names.append((unit.name, tuple(round(float(c), 1) for c in unit.pivot), bool(NATURE.search(unit.name))))
+            for cell in cells_of(np.concatenate(solid)):
+                self.cells[cell].add(len(self.names) - 1)
+
+    def hits(self, unit, gap=1):
+        """(what, model, cells): cuts into it, stands closer than `gap` cells, or is in the air that is needed above."""
+        own = cells_of(np.concatenate([q for m, q, _ in unit.parts if not SOFT.search(m)] or [unit.points]))
+        cut, near, air = Counter(), Counter(), Counter()
+        for x, y, z in own:
+            for who in self.cells.get((x, y, z), ()):
+                cut[who] += 1
+            for dx, dz in ((gap, 0), (-gap, 0), (0, gap), (0, -gap)):
+                for who in self.cells.get((x + dx, y, z + dz), ()):
+                    near[who] += 1
+        need = next((studs for pattern, studs in AIR if pattern.search(unit.name)), 0)
+        if need:
+            radius, middle = 2.5, unit.pivot  # where a player stands
+            foot = int(unit.pivot[1] // CELL) + 4
+            for dx in np.arange(-radius, radius + 0.1, CELL):
+                for dz in np.arange(-radius, radius + 0.1, CELL):
+                    if math.hypot(dx, dz) <= radius:
+                        x, z = int((middle[0] + dx) // CELL), int((middle[2] + dz) // CELL)
+                        for y in range(foot, foot + int(need / CELL)):
+                            for who in self.cells.get((x, y, z), ()):
+                                air[who] += 1
+        out = [("cuts into", *self.names[w][:2], n) for w, n in cut.most_common() if not self.names[w][2] or n > 12]
+        out += [("touches", *self.names[w][:2], n) for w, n in near.most_common() if w not in cut and not self.names[w][2]]
+        for door, points in door_space(unit).items():
+            inside = Counter(who for cell in cells_of(points) for who in self.cells.get(cell, ()))
+            out += [(f"its {door} is blocked by", *self.names[w][:2], n) for w, n in inside.most_common() if n > 2]
+        return out + [("blocks the air over it", *self.names[w][:2], n) for w, n in air.most_common() if w not in cut]
+
+
+def fits(unit, taken, ground=None, lines=None):
+    """Everything that speaks against this place, in words."""
+    words = [f"{what} {name} at {at} ({n} cells)" for what, name, at, n in taken.hits(unit)]
+    if lines is not None and not about(unit.name).get("way"):
+        words += ["on a way: " + w for _, _, _, w, _ in corridors([unit], lines)]
+    if ground is not None:
+        foot = unit.points[unit.points[:, 1] < unit.low[1] + 1.2]
+        h = ground.top(foot[:, 0], foot[:, 2])
+        if not about(unit.name).get("piles") and not about(unit.name).get("wet") and h.max() - h.min() > 2.5:
+            words.append(f"ground under it rises by {h.max() - h.min():.1f}")
+    return words
+
+
+def fit(arguments) -> int:
+    near = float(arguments[arguments.index("--near") + 1]) if "--near" in arguments else 0
+    if near:
+        del arguments[arguments.index("--near"):arguments.index("--near") + 2]
+    shapes, ground, lines = pickle.loads((CACHE / "shapes.pkl").read_bytes()), Ground(), ways()
+    if arguments[0].endswith(".json"):
+        rows = json.loads(Path(arguments[0]).read_text(encoding="utf-8"))
+    else:
+        x, z, yaw, *y = map(float, arguments[1:])
+        rows = [dict({"model": arguments[0], "x": x, "z": z, "yaw": yaw}, **({"y": y[0]} if y else {}))]
+    units = load()[0]
+    return judge(rows, units, shapes, ground, lines, near)
+
+
+def judge(rows, units, shapes, ground, lines, near=0) -> int:
+    mine = {(r["model"], round(r["x"]), round(r["z"])) for r in rows}  # what stands there already from this very list does not count
+    taken, wrong = Taken([u for u in units if (u.name, round(float(u.pivot[0])), round(float(u.pivot[2]))) not in mine]), 0
+
+    def put(row, x, z):
+        y = row["y"] if "y" in row else float(ground.top(np.array([x]), np.array([z]))[0])
+        scale = np.array([row.get("wide", 1), 1, row.get("stretch", 1)]) * row.get("scale", 1)
+        return stand_in(row["model"], shapes, (x, y, z), row.get("yaw", 0), scale=scale)
+
+    for row in rows:
+        unit = put(row, row["x"], row["z"])
+        against = fits(unit, taken, ground, lines)
+        print(f"{'NO ' if against else 'ok '} {row['model']} at {row['x']:.1f}, {row['z']:.1f}" + "".join("\n      " + w for w in against[:6]))
+        wrong += bool(against)
+        if against and near and "y" not in row:
+            spots = sorted((math.hypot(a, b), a, b) for a in np.arange(-near, near + 1, 2) for b in np.arange(-near, near + 1, 2) if 0 < math.hypot(a, b) <= near)
+            free = []
+            for far, a, b in spots:
+                if not fits(put(row, row["x"] + a, row["z"] + b), taken, ground, lines):
+                    free.append(f"{row['x'] + a:.0f}, {row['z'] + b:.0f} ({far:.0f} away)")
+                    if len(free) == 3:
+                        break
+            print("      free: " + ("; ".join(free) or f"nothing within {near:.0f} studs"))
+        taken.add(unit)
+    return wrong
+
+
 def main() -> None:
     command = sys.argv[1]
+    if command == "fit":
+        raise SystemExit(1 if fit(sys.argv[2:]) else 0)
     if command == "at":  # at x z r: how the ground lies there
         ground, (x, z, r) = Ground(), map(float, sys.argv[2:5])
         h = [ground.top(np.array([x + math.cos(a) * r]), np.array([z + math.sin(a) * r]))[0] for a in np.arange(0, 6.28, 0.785)]

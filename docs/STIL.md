@@ -85,6 +85,14 @@ und dann weniger von den vielen platzieren als wenige und dann viel zu viel von 
   Fäden und Zapfen wachsen aus dem Fleisch einer Kappe, nicht durch sie hindurch: an dünnen Stellen zählt die Dicke dort. Dreibeine stehen auf der Ebene durch ihre drei Füße, gehende Roboter suchen den Boden unter jedem Fuß.
 - Landefelder und andere Plattformen liegen ganz frei auf ebenem oder gestütztem Grund. Kein Teil verschwindet im Hang, die Rakete steht ganz auf dem Feld.
 
+**Erst prüfen, dann setzen (Jacob, 02.01.2027, 02:39: „immer … beim asset placen schon im vorhinein darauf achten dass es clippen könnte und das ist einfach unnötuiger aufwand im nachhinein“)**
+- Kein Modell kommt auf die Karte, bevor `python tools/placement.py fit NAME X Z YAW` „ok“ sagt. Es misst die echte Form gegen alles, was steht: Überschneidung, halber Stud Abstand, Weg, Boden, freie Luft über Geräten, freier Zugang.
+  Passt es nicht, nennt `--near 20` die nächsten freien Plätze. Listen für `tools/places.py` werden von selbst geprüft, bei einem Treffer wird nichts geschrieben.
+- **Wird ein Modell durch ein größeres ersetzt, ist das ein neues Setzen.** Jede Stelle, an der es steht, geht wieder durch `fit`.
+- **Zugang, Weg und Ausgang bleiben frei.** Alles, was man benutzt (Rutsche, Seilrutsche, Bahn, Katapult, Luftlift, Landefeld, Laden), hat 5 Studs Breite und 7 Studs Höhe Platz davor und danach. Kein Zaun, kein Fels, keine Pflanze, kein Laub.
+  Ein Zaun hat dort eine Öffnung, wo man hindurch soll. Das Modell nennt diese Stellen in `world/anchors/` (`approach`, `stand`, `land`, `exit`), jedes neue Gerät braucht sie.
+- Ausnahmen in `tools/placement.py` nur mit Grund und so eng wie möglich. Eine zu weite Ausnahme für Katapulte am Steg hat den ersten Fund verschluckt.
+
 **Seilrutschen und andere Fahrten (Jacob, 02.01.2027, 02:37: „bei der seilbahn kann man am anfang runterfallen und das ende ist schlecht weil es endet im zaun“)**
 - **Start:** Plattform mindestens 8 × 8 mit Geländer an allen Seiten außer Zugang und Abfahrt. Wer sie betritt, kann an keiner Seite herunterfallen.
 - **Ende:** Die letzten 20 Studs bremst die Fahrt ab. Man steht danach mit beiden Füßen auf freiem Boden, 10 Studs Platz in Fahrtrichtung, kein Zaun, Puffer oder Pfosten im Weg, und der nächste Weg liegt vor einem.
