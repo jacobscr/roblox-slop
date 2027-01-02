@@ -219,6 +219,8 @@ Gemalt, aber nicht hochgeladen: Note (`music`, erst mit dem ersten Lied sichtbar
 In Blender gebaut (`tools/model`), hochgeladen mit `tools/upload_models.py`. Erlaubt durch Jacobs Karte vom 31.12.2026, 23:51 ("Ja, bis zu 200 Modelle") und seinen Satz "du darfst immer hochladen" (31.12.2026, 23:51). IDs und Drehpunkte: `world/model_ids.json`.
 
 <!-- ersetzt -->
+Ersetzt: rock_bridge_wood 98621593349602, rock_bridge_fabric 124497394670274, rock_bridge_leaves 129827660309622.
+
 Ersetzt: zip_mast_metal 125673475665318, zip_mast_fabric 105170884887105.
 
 Ersetzt: air_lift_fabric 99058679878235, air_lift_glow 123879342091661, air_lift_metal 133859865373734, air_lift_rock 71948218947463, air_lift_timber 137049057424092, golden_capsule_glass 80616237267986, golden_capsule_glow 85999637610740, golden_capsule_metal 108236219106385, lake_platform_glow 130978091459466, lake_platform_metal 125288713645122, lake_platform_wood 132617830711117, landing_field_far 137085075082916, landing_field_glow 73708720951125, landing_field_metal 74839945749337, landing_field_stone 71729115611322, space_gate_far 137404283177634, space_gate_glow 121508797039529, space_gate_metal 114807240742582, space_photo_glow 86253012828291, space_photo_metal 118883721852900, steam_launcher_glow 138187638411215, steam_launcher_metal 134145665200043, steam_launcher_rock 138803014616643, tram_car_fabric 100141743121870, tram_car_glow 75334289594726, tram_car_metal 71681277056551.
@@ -250,7 +252,7 @@ Ersetzt am 01.01.2027, nicht mehr benutzt: Solmellow alt (86523370833143, Glut 8
 Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). Ursache und Regel: `docs/WORKFLOW-LEHREN.md`.
 
 <!-- modelle -->
-**Zähler: 1041** (871 in Gebrauch, 170 ersetzt)
+**Zähler: 1060** (886 in Gebrauch, 174 ersetzt)
 
 | Name | ID |
 |---|---|
@@ -392,13 +394,16 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | cave_arch_stone | 93757581892003 |
 | cave_blue_flesh | 122020123935377 |
 | cave_blue_floor | 128698142817983 |
+| cave_blue_frames_stone | 73594997809609 |
 | cave_blue_glow | 129345531534701 |
 | cave_blue_leaves | 128977324965004 |
 | cave_blue_stone | 85505451793693 |
 | cave_columns_sinter | 78360418211756 |
+| cave_falls_frames_stone | 109315476210078 |
 | cave_fungus_flesh | 96470447697068 |
 | cave_glow_flesh | 107794795680762 |
 | cave_glow_floor | 84547027556410 |
+| cave_glow_frames_stone | 81619989382047 |
 | cave_glow_glow | 106260364992703 |
 | cave_glow_leaves | 90416992414138 |
 | cave_glow_sinter | 139807963114171 |
@@ -408,16 +413,19 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | cave_kit_metal | 84186314082210 |
 | cave_kit_wood | 133999837658426 |
 | cave_mole_floor | 89571867203992 |
+| cave_mole_frames_stone | 120510636731458 |
 | cave_mole_metal | 89000433847541 |
 | cave_mole_stone | 120122718667055 |
 | cave_mole_wood | 134951890497943 |
 | cave_root_floor | 71721049532121 |
+| cave_root_frames_stone | 105459953705192 |
 | cave_root_glow | 106084824640417 |
 | cave_root_metal | 78164117287471 |
 | cave_root_sinter | 132777143168957 |
 | cave_root_stone | 88765890142025 |
 | cave_rootwall_wood | 101933564970531 |
 | cave_spore_floor | 134161095615253 |
+| cave_spore_frames_stone | 121062283376455 |
 | cave_spore_glass | 109007797268661 |
 | cave_spore_glow | 87919151832578 |
 | cave_spore_leaves | 98985787644679 |
@@ -831,13 +839,13 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | ring_ship_wheel_metal | 100932568905313 |
 | ring_young_flesh | 112193674618098 |
 | ring_young_glow | 120028025079490 |
-| rock_bridge_fabric | 124497394670274 |
+| rock_bridge_fabric | 71786911589391 |
 | rock_bridge_far | 75928238453938 |
 | rock_bridge_glow | 86114030003892 |
-| rock_bridge_leaves | 129827660309622 |
+| rock_bridge_leaves | 135300175569756 |
 | rock_bridge_metal | 103288714979417 |
 | rock_bridge_rock | 113331594239308 |
-| rock_bridge_wood | 98621593349602 |
+| rock_bridge_wood | 136471799069557 |
 | rocket_fabric | 75262846135835 |
 | rocket_glow | 73302108950935 |
 | rocket_metal | 112262578755281 |
@@ -1121,6 +1129,9 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | workbench_glow | 138060501502465 |
 | workbench_metal | 121742249466720 |
 | workbench_wood | 94011885364694 |
+| zip_bar_metal | 130821665297731 |
+| zip_deck_fabric | 133943765006411 |
+| zip_deck_metal | 129400402565749 |
 | zip_end_fabric | 118010636534101 |
 | zip_end_metal | 123447813192262 |
 | zip_end_rock | 92540533540602 |
@@ -1132,6 +1143,12 @@ Can Lamp (94032555834828), Heliograph (127518007572493, Linse 75024297589583). U
 | zip_mast_metal | 136693532256592 |
 | zip_mast_rock | 73844538286925 |
 | zip_mast_timber | 139766949957626 |
+| zip_portal_fabric | 137870083785477 |
+| zip_portal_metal | 101480359609410 |
+| zip_rail_metal | 140584165110610 |
+| zip_rail_open_metal | 121802215098886 |
+| zip_step_metal | 139427879897533 |
+| zip_tank_metal | 72292037571551 |
 <!-- /modelle -->
 
 Geprüft nach dem Hochladen: tree_highland_wood (erste Fassung, ID 120813100932242, am 01.01.2027 ersetzt, weil die Maserung neue Koordinaten brauchte) und hopper_skin

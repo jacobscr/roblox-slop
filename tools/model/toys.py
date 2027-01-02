@@ -27,6 +27,7 @@ import quarter_hill as qh
 import quarter_terraces as qt
 import quarter_village as qv
 import toys2
+import zips2
 from outpost import C, FABRIC, GLOW, METAL, bolts, box, cloth, dust, lathe, make, mat, put, recolor, rod, tint
 from quarter_hill import TIMBER, UP, V, clamp, jar_lamp, mix, pole, rgb, shaded, shell
 from quarter_village import OLD, anchor, at, collider, slope
@@ -687,7 +688,19 @@ BUILD = {
     "flume_start": (flume_start, ["timber", "metal", "fabric", "glow"]), "flume_end": (flume_end, ["timber", "metal", "rock", "leaves"]), "flume_trestle": (flume_trestle, ["timber", "fabric", "rock"]),
     "zip_mast": (zip_mast, ["timber", "metal", "fabric", "rock", "glow"]), "zip_end": (zip_end, ["timber", "metal", "fabric", "rock"]), "zip_harness": (zip_harness, ["metal", "fabric"]),
     "steam_launcher": (second("steam_launcher"), ["metal", "rock", "glow"]), "air_lift": (second("air_lift"), ["timber", "metal", "fabric", "rock", "glow"])}
-MOST = {"flume_straight": 260, "flume_straight_b": 260, "flume_start": 900, "flume_end": 500, "flume_trestle": 250, "zip_mast": 1200, "zip_end": 700, "zip_harness": 350, "steam_launcher": 3000, "air_lift": 3000}
+
+
+def rope_way(name):
+    """Part of zips2.py, the same way."""
+    def build():
+        pieces = zips2.ALL[name][0]()
+        ANCHORS[name] = zips2.ANCHORS[name]
+        return pieces
+    return build
+
+
+BUILD.update({name: (rope_way(name), kinds) for name, (_, kinds) in zips2.ALL.items()})
+MOST = {"flume_straight": 260, "flume_straight_b": 260, "flume_start": 900, "flume_end": 500, "flume_trestle": 250, "zip_mast": 1200, "zip_end": 700, "zip_harness": 350, "steam_launcher": 3000, "air_lift": 3000, "zip_start": 16000, "zip_deck": 7000, "zip_tank": 1800, "zip_rail": 900, "zip_rail_open": 900, "zip_step": 500, "zip_bar": 400, "zip_portal": 6000}
 VIEWS = {
     "flume_straight": {"front": ((9, -13, 7), (0, 0, 0), 32), "under": ((-11, 7, -3.5), (0, 0, 0), 32), "in": ((1.0, 11, 5), (0, -3, 0), 26)},
     "flume_start": {"back": ((8, 21, 7.5), (0, 3.5, 3.4), 30), "front": ((-11, -12, 7), (0, 3, 3.2), 30), "in": ((1.5, 14, 5), (0, 0, 2.5), 24)},
@@ -698,9 +711,11 @@ VIEWS = {
     "zip_harness": {"front": ((5, -9, -1), (0, 0, -2.3), 36), "side": ((-9, 1, -1), (0, 0, -2.3), 36)},
     "steam_launcher": {"front": ((6, -12.5, 7.5), (0, 0.8, 0.8), 30), "above": ((1.5, -7, 13), (0, 0.9, 0), 28), "back": ((-9, 12, 6), (0, 1, 0.8), 30)},
     "air_lift": {"front": ((7, -18, 7), (0, 0, 4), 28), "above": ((3, -9, 13), (0, 0, 0.5), 26), "back": ((-9, 15, 5), (0, 0, 4), 28)}}
+VIEWS["zip_start"] = {"front": ((13, -20, 7), (0, 0, 5), 28), "left": ((-20, -11, 9), (0, 0, 5), 28), "back": ((12, 20, 7), (0, 0, 5), 28)}
+VIEWS["zip_portal"] = {"rider": ((1, -30, 9), (0, 0, 5), 30), "side": ((-22, -11, 6), (0, 0, 5), 28), "back": ((8, 24, 6), (0, 0, 5), 28)}
 VIEWS["flume_straight_b"] = VIEWS["flume_straight"]
 FIGURES = {"flume_straight": [(6.5, -1, -1.6)], "flume_straight_b": [(6.5, -1, -1.6)], "flume_start": [(-0.3, 7.2, 0.5)], "flume_end": [(7.5, -5, -1.3)], "flume_trestle": [(7, -1, 0)], "zip_mast": [(0, 0, 0.45)],
-           "zip_end": [(5.5, -2, 0)], "zip_harness": [(0, 0, -7)], "steam_launcher": [(5.6, -0.5, 0)], "air_lift": [(0, 0, 0.6)]}
+           "zip_end": [(5.5, -2, 0)], "zip_harness": [(0, 0, -7)], "steam_launcher": [(5.6, -0.5, 0)], "air_lift": [(0, 0, 0.6)], "zip_start": [(0, -0.4, 0.9)], "zip_portal": [(0, -5, 0)]}
 LEVEL = {"flume_straight": -1.7, "flume_straight_b": -1.7, "flume_end": -1.3, "zip_harness": -8}
 
 
@@ -794,7 +809,7 @@ GROUND, SIZE = {}, {}
 
 
 def shoot(name, pieces, folder, only, clay=True):
-    qh.VIEWS, qh.FIGURES, qh.GROUND, qh.SIZE = {name: VIEWS[name]}, FIGURES, {name: GROUND.get(name) or (lambda x, y: LEVEL.get(name, 0.0))}, SIZE
+    qh.VIEWS, qh.FIGURES, qh.GROUND, qh.SIZE = {name: VIEWS[name]} if name in VIEWS else {}, FIGURES, {name: GROUND.get(name) or (lambda x, y: LEVEL.get(name, 0.0))}, SIZE
     qh.shoot(name, pieces, folder, only, clay=clay)
 
 

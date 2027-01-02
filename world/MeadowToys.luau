@@ -31,10 +31,12 @@ Toys.SLIDES = {
 	["SL-02"] = { points = Plan.SLIDES[2].points, gate = true, wet = true },
 	["SL-04"] = { points = { v3(-75, 51, 240), v3(-80, 44, 224), v3(-79, 36, 210), v3(-76, 28, 200), v3(-71, 20, 192), v3(-62, 12.8, 189.8), v3(-50, 7, 189.5) }, gate = true },
 } :: { [string]: { points: { Vector3 }, gate: boolean, wet: boolean?, stays: { Vector3 }? } }
+-- from = ground under the start deck, to = ground under the gate at the end. Found with tools/zip_search.py: a box as big as a
+-- rider runs free along the whole rope, and behind the gate lies even ground that leads on to a way.
 Toys.ZIPS = {
-	{ id = "ZB-01", points = { v3(26, 113, -62), v3(92, 92, -48), v3(162, 54, -28), v3(236.5, 14.4, -10) } },
-	{ id = "ZB-02", points = { v3(-222, 96, -42), v3(-184, 88, -102), v3(-170, 64, -160), v3(-155.5, 31, -196) } },
-	{ id = "ZB-03", points = { v3(182, 94, -270), v3(118, 100, -266), v3(74, 74, -266), v3(30, 41, -266) } },
+	{ id = "ZB-01", from = v3(34, 113.7, -61.3), to = v3(213, 35, 97.5) }, -- docks outside of the nest, in a gap of its rim
+	{ id = "ZB-02", from = v3(-222, 96, -41), to = v3(-159, 20.1, -159) },
+	{ id = "ZB-03", from = v3(128.5, 90.2, -272), to = v3(28, 38.9, -271) },
 }
 Toys.SKIP = { ["LP-01"] = true }
 
@@ -183,6 +185,11 @@ local function flume(context: Context, parent: Instance, id: string, slide: any)
 					part.PivotOffset = CFrame.new(part.PivotOffset.Position * v3(1, tall, 1))
 					part:PivotTo(at)
 				end
+				for side = -1, 1, 2 do -- the two sides one walks against
+					local leg = stand.Rotation + v3(hit.Position.X, low - 0.3, hit.Position.Z)
+					local foot, head = leg * v3(4.2 * side, 0, 0.5), leg * v3(2.56 * side, 15.6 * tall, 0)
+					Kit.carrier(trestle.model, "Solid", CFrame.lookAt((foot + head) / 2, head), v3(0.9, 0.9, (head - foot).Magnitude)).CanCollide = true
+				end
 			end
 		end
 	end
@@ -200,31 +207,72 @@ local function flume(context: Context, parent: Instance, id: string, slide: any)
 	end
 end
 
-local function zip(context: Context, parent: Instance, id: string, points: { Vector3 })
-	local model = Kit.model(parent, id)
-	local from, to = land(context, points[1], 4), land(context, points[#points], 4)
-	local second, before = context.origin + points[2], context.origin + points[#points - 1]
-	local mast = Place.model(context, model, "zip_mast", CFrame.lookAt(from, from + (second - from) * FLAT), {})
-	local stop = Place.model(context, model, "zip_end", CFrame.lookAt(to, to + (before - to) * FLAT), {})
-	local world = { mast.anchor("rope").Position }
-	for index = 2, #points - 1 do
-		table.insert(world, context.origin + points[index])
+-- Where a foot of the deck finds no ground, a strut leans back against the trunk or the rock behind it.
+local function strut(context: Context, parent: Instance, deck: CFrame, side: number)
+	local params = RaycastParams.new()
+	params.FilterType, params.IgnoreWater = Enum.RaycastFilterType.Include, true
+	params.FilterDescendantsInstances = { Workspace.Terrain, context.container }
+	local foot = deck * v3(side * 3.7, -0.6, -3.7)
+	if Workspace:Raycast(foot, v3(0, -3.6, 0), params) then
+		return
 	end
-	table.insert(world, stop.anchor("rope").Position)
-	local rope = Big.curve(world, 16)
+	for _, lean in { v3(0, -1, 0.6), v3(-side * 0.25, -1, 1), v3(-side * 0.5, -1, 0.8), v3(0, -1, 0.3) } do
+		local hit = Workspace:Raycast(deck * v3(side * 3.7, -2.5, -3.7), deck:VectorToWorldSpace(lean.Unit * 34), params)
+		if hit then
+			local long = (hit.Position - foot).Magnitude + 1.2
+			local at = CFrame.lookAt(foot, hit.Position)
+			Kit.part(parent, "Strut", "Block", v3(0.4, 0.4, long), at * CFrame.new(0, 0, -long / 2), Color3.fromRGB(214, 214, 208), { material = Enum.Material.Metal })
+			Kit.part(parent, "StrutShoe", "Block", v3(1.1, 1.1, 0.5), at * CFrame.new(0, 0, -long + 1.2), Color3.fromRGB(74, 76, 80), { material = Enum.Material.Metal })
+			return
+		end
+	end
+	Kit.warn(context, "toy: a strut of the rope deck finds nothing to lean on")
+end
+
+local BACK, LEFT, RIGHT = CFrame.Angles(0, math.pi, 0), CFrame.Angles(0, math.pi / 2, 0), CFrame.Angles(0, -math.pi / 2, 0)
+local function zip(context: Context, parent: Instance, id: string, from: Vector3, to: Vector3)
+	local model = Kit.model(parent, id)
+	local ahead = ((to - from) * FLAT).Unit
+	local at = CFrame.lookAlong(context.origin + from, ahead)
+	local deck = Place.model(context, model, "zip_deck", at, {})
+	Place.model(context, model, "zip_rail_open", at, {})
+	Place.model(context, model, "zip_rail", at * LEFT, {})
+	Place.model(context, model, "zip_rail", at * RIGHT, {})
+	Place.model(context, model, "zip_tank", at * LEFT, {})
+	Place.model(context, model, "zip_step", at * BACK, {})
+	Place.model(context, model, "zip_bar", at * CFrame.new(-2.55, 3.3, -4.6), {})
+	strut(context, model, at, 1)
+	strut(context, model, at, -1)
+	-- nobody gets through the opening at the front; ToyController opens it for whoever rides
+	Kit.carrier(model, "GateWall", at * CFrame.new(0, 4.65, -4.3), v3(5.4, 7.5, 0.5)).CanCollide = true
+	local gate = Place.model(context, model, "zip_portal", CFrame.lookAlong(context.origin + to, -ahead), {})
+
+	local first, last = deck.anchor("rope").Position, gate.anchor("rope").Position
+	local long = ((last - first) * FLAT).Magnitude
+	local rope: { Vector3 } = {}
+	for index = 0, 24 do
+		local part = index / 24
+		table.insert(rope, first:Lerp(last, part) - v3(0, 0.1 * long * part * (1 - part), 0))
+	end
 	for index = 1, #rope - 1 do
 		Place.cable(model, rope[index], rope[index + 1], 0, 0.2, ROPE)
 	end
-	local pad = Kit.carrier(model, "Pad", mast.anchor("pad") * CFrame.new(0, -0.25, 0), v3(6, 0.5, 6))
-	rope[#rope] = rope[#rope] + (rope[#rope - 1] - rope[#rope]).Unit * 5
-	for index = 2, #rope do
-		local at = Instance.new("Attachment")
-		at.Name = string.format("Stop_%02d", index - 1)
-		at.Parent = pad
-		at.WorldPosition = rope[index] - v3(0, 4, 0)
+	local pad = Kit.carrier(model, "Pad", deck.anchor("pad") * CFrame.new(0, -0.25, 0), v3(5, 0.5, 4.5))
+	local count = 0
+	local function stop(place: Vector3)
+		local point = Instance.new("Attachment")
+		point.Name = string.format("Stop_%02d", count)
+		point.Parent = pad
+		point.WorldPosition = place
+		count += 1
 	end
-	local ahead = (rope[2] - rope[1]) * FLAT
-	Place.model(context, model, "zip_harness", CFrame.lookAt(rope[1] + ahead.Unit * 1.5, rope[1] + ahead), {})
+	for _, place in rope do
+		if ((last - place) * FLAT).Magnitude > 9 then
+			stop(place - v3(0, 4, 0))
+		end
+	end
+	stop(land(context, gate.anchor("stop").Position - context.origin, 4) + v3(0, 3, 0))
+	Place.model(context, model, "zip_harness", CFrame.lookAlong(first + ahead * 1.5, ahead), {})
 	model:SetAttribute("MaxSpeed", 34)
 	CollectionService:AddTag(model, "ZipLine")
 	Kit.setPivot(model, pad, pad.CFrame)
@@ -262,24 +310,32 @@ local function launcher(context: Context, parent: Instance, launch: any)
 	Kit.setPivot(model, base, at)
 end
 
-function Toys.build(context: Context, parent: Instance)
+-- `only`: ids to build, to renew single toys.
+function Toys.build(context: Context, parent: Instance, only: { [string]: boolean }?)
 	if not Place.has("air_lift") then
 		return
 	end
-	local folder = Kit.folder(parent, "Toys")
+	local folder = parent:FindFirstChild("Toys") or Kit.folder(parent, "Toys")
+	local function wanted(id: string): boolean
+		return only == nil or only[id] == true
+	end
 	for _, lift in Plan.LIFTS do
-		if lift.id ~= "BL-03" then -- the nest has its own, MeadowVillage
+		if lift.id ~= "BL-03" and wanted(lift.id) then -- the nest has its own, MeadowVillage
 			Field.lift(context, folder, lift.id, lift.from, lift.to)
 		end
 	end
 	for id, slide in Toys.SLIDES do
-		flume(context, folder, id, slide)
+		if wanted(id) then
+			flume(context, folder, id, slide)
+		end
 	end
 	for _, one in Toys.ZIPS do
-		zip(context, folder, one.id, one.points)
+		if wanted(one.id) then
+			zip(context, folder, one.id, one.from, one.to)
+		end
 	end
 	for _, launch in Plan.LAUNCHES do
-		if not Toys.SKIP[launch.id] then
+		if not Toys.SKIP[launch.id] and wanted(launch.id) then
 			launcher(context, folder, launch)
 		end
 	end

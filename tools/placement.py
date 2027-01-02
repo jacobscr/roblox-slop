@@ -1,6 +1,7 @@
 """Does everything stand where it belongs? Measures every placed model against the real ground, ways, water and neighbours.
 
   python tools/placement.py stock DIR [DIR ...]   collects the shapes of all models in stock out of their Blender json into CACHE
+    ... --new DIR [DIR]                           models that are not uploaded yet, to try their places with `fit`
   python tools/placement.py export                reads terrain, ways and all placed models of the meadow out of Studio into CACHE
   python tools/placement.py check [--write] [name]   lists what breaks a rule of docs/STIL.md, "Platzierung"; no Studio needed
   python tools/placement.py fit NAME X Z YAW [Y] [--near R]      BEFORE placing: does it fit there? Lists what it would cut into and, with --near, the closest
@@ -155,16 +156,8 @@ def base(mesh: str) -> str:
     return mesh
 
 
-def stock(folders: list) -> None:
-    """The json files of a model folder are `v` corners and `f` faces; the newest file whose size fits the uploaded mesh counts."""
-    from sync import Studio
-
-    studio = Studio()
-    try:
-        text = fetch(studio, BOX + """local o = {} for _, p in game.ServerStorage.StarPalsModels:GetChildren() do if p:IsA("MeshPart") then local q = p.PivotOffset.Position
-            o[#o + 1] = string.format("%s,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", p.Name, p.Size.X, p.Size.Y, p.Size.Z, q.X, q.Y, q.Z) end end return leave("s", table.concat(o, "\\n"))""")
-    finally:
-        studio.close()
+def stock(folders: list, new=()) -> None:
+    """The json files of a model folder are `v` corners and `f` faces; the newest file whose middle fits the uploaded mesh counts."""
     path = CACHE / "shapes.pkl"
     shapes = pickle.loads(path.read_bytes()) if path.exists() else {}
     files = defaultdict(list)
@@ -172,25 +165,28 @@ def stock(folders: list) -> None:
         for file in Path(folder).rglob("*.json"):
             files[file.stem].append(file)
     missing = []
-    for line in text.splitlines():
-        name, *numbers = line.split(",")
-        want = np.array(list(map(float, numbers)))
+    for name, entry in IDS.items():
+        want = np.array(entry.get("pivot") or [0, 0, 0], float)
 
-        def off(v):
-            low, high = v.min(0), v.max(0)
-            return max(np.abs(high - low - want[:3]).max(), np.abs(-(low + high) / 2 - want[3:]).max())
+        def off(v):  # the middle of the uploaded mesh tells the version, no Studio needed
+            return np.abs(-(v.min(0) + v.max(0)) / 2 - want).max()
 
-        if name in shapes and off(shapes[name][0]) < 0.3:
+        if name in shapes and off(shapes[name][0]) < 0.02:
             continue
         for file in sorted(files[name], key=os.path.getmtime, reverse=True):
             data = json.loads(file.read_text(encoding="utf-8"))
             if "v" in data:
                 v = np.array(data["v"], float)[:, :3]
-                if off(v) < 0.3:
+                if off(v) < 0.02:
                     shapes[name] = (v.astype(np.float32), np.array([f[:3] for f in data["f"]], np.int32))
                     break
         else:
             missing.append(name)
+    for folder in new:  # not uploaded yet: to try places with `fit` and offline_view
+        for file in Path(folder).glob("*.json"):
+            data = json.loads(file.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and "v" in data:
+                shapes[file.stem] = (np.array(data["v"], np.float32)[:, :3], np.array([f[:3] for f in data["f"]], np.int32))
     path.write_bytes(pickle.dumps(shapes))
     print(len(shapes), "shapes, missing:", missing)
 
@@ -299,14 +295,18 @@ def load():
         areas.append(np.zeros(len(corners)))
         ups.append(np.zeros(len(corners)))
         name = base(mesh)
-        key = (name, pivot)
-        if key not in units:
-            units[key] = Unit(name, path, np.array(list(map(float, pivot.split(",")))))
-            units[key].turn = turn
-        units[key].parts.append((mesh, np.concatenate(points), (np.concatenate(areas), np.concatenate(ups))))
+        # Where the model stands, worked out of the shape: an exchanged mesh (swap_mesh) says something else than its neighbours.
+        foot = at - ((low + high) / 2 * (size / np.maximum(high - low, 1e-3))) @ turn.T
+        key = (name, path.rsplit(".", 1)[0])
+        one = next((u for u in units.get(key, ()) if np.abs(u.pivot - foot).max() < 0.6), None)
+        if one is None:
+            one = Unit(name, path, foot)
+            one.turn = turn
+            units.setdefault(key, []).append(one)
+        one.parts.append((mesh, np.concatenate(points), (np.concatenate(areas), np.concatenate(ups))))
     if unknown:
         print("no shape for", dict(unknown))
-    return [u.finish() for u in units.values()], boxes
+    return [u.finish() for list_ in units.values() for u in list_], boxes
 
 
 def ways():
@@ -1022,7 +1022,7 @@ def judge(rows, units, shapes, ground, lines, near=0) -> int:
         against = fits(unit, taken, ground, lines)
         print(f"{'NO ' if against else 'ok '} {row['model']} at {row['x']:.1f}, {row['z']:.1f}" + "".join("\n      " + w for w in against[:6]))
         wrong += bool(against)
-        if against and near and "y" not in row:
+        if against and near:
             spots = sorted((math.hypot(a, b), a, b) for a in np.arange(-near, near + 1, 2) for b in np.arange(-near, near + 1, 2) if 0 < math.hypot(a, b) <= near)
             free = []
             for far, a, b in spots:
@@ -1052,7 +1052,9 @@ def main() -> None:
     if command == "feet":
         return feet_table()
     if command == "stock":
-        return stock(sys.argv[2:])
+        names = sys.argv[2:]
+        cut = names.index("--new") if "--new" in names else len(names)
+        return stock(names[:cut], names[cut + 1:])
     if command == "cull":
         return cull()
     units, boxes = load()

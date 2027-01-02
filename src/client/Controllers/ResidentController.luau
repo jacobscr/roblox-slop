@@ -88,7 +88,7 @@ type Resident = {
 	base: CFrame,
 	rig: Rig?,
 	building: boolean,
-	gait: BotModel.Gait, -- only its head moves
+	gait: BotModel.Gait, -- only its head moves, `slope` is the ground below
 	nodAt: number, -- when they last noticed or answered somebody
 	phase: number,
 	distance: number,
@@ -100,6 +100,9 @@ type Item = { instance: PVInstance, quest: string, place: number?, shown: boolea
 
 local localPlayer = Players.LocalPlayer :: Player
 local random = Random.new()
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Include
+groundParams.RespectCanCollide = true
 
 local ResidentController = {}
 
@@ -510,6 +513,21 @@ end
 
 -- Moving -----------------------------------------------------------------------------------------
 
+-- Whoever drives stands on the slope itself, as in TownsfolkController; legs stay upright. Nothing below (not streamed in yet): level.
+local function lookAtGround(resident: Resident, rig: Rig)
+	local bot = rig.bot
+	if bot == nil or bot.drive == "legs" then
+		return
+	end
+	local hit = workspace:Raycast(resident.base.Position + V(0, 4, 0), V(0, -8, 0), groundParams)
+	local slope = 0
+	if hit and hit.Normal.Y > 0.5 then
+		local look = resident.base.LookVector
+		slope = -(look.X * hit.Normal.X + look.Z * hit.Normal.Z) / hit.Normal.Y
+	end
+	resident.gait.slope = slope
+end
+
 local function draw(resident: Resident, rig: Rig, deltaTime: number)
 	local bot = rig.bot
 	if bot == nil then
@@ -553,6 +571,7 @@ local function showResident(resident: Resident)
 		end
 		resident.rig = rig
 		byPrompt[rig.prompt] = resident
+		lookAtGround(resident, rig)
 		draw(resident, rig, 0)
 		rig.model:AddTag("SP_Living")
 		rig.model.Parent = Fx.folder()
@@ -584,16 +603,24 @@ end
 
 local function scan()
 	calm = Motion.isReduced()
+	local world = workspace:FindFirstChild("World")
+	local solid: { Instance } = { workspace.Terrain }
+	if world then
+		table.insert(solid, world)
+	end
+	groundParams.FilterDescendantsInstances = solid
 	local nearest: Resident? = nil
 	for _, resident in residents do
 		resident.distance = (resident.base.Position - viewer).Magnitude
-		if resident.rig == nil then
+		local rig = resident.rig
+		if rig == nil then
 			if not resident.building and resident.distance < SHOW_RADIUS then
 				showResident(resident)
 			end
 		elseif resident.distance > HIDE_RADIUS then
 			hideResident(resident)
 		else
+			lookAtGround(resident, rig)
 			updateMark(resident)
 			if resident.distance > BUBBLE_OUT then
 				resident.greeted = false
@@ -661,7 +688,7 @@ local function addResident(instance: Instance)
 		warn(`[StarPals] {instance:GetFullName()} has an unknown ResidentId: {tostring(id)}`)
 		return
 	end
-	-- Feet on the underside of the part, upright whatever its tilt is.
+	-- Feet on the underside of the part, upright whatever its tilt is (lookAtGround tilts those that drive).
 	local look = instance.CFrame.LookVector
 	local flat = V(look.X, 0, look.Z)
 	local feet = instance.Position - V(0, instance.Size.Y / 2, 0)
