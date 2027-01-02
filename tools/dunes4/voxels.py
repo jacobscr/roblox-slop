@@ -23,7 +23,7 @@ J = (TOP - BOTTOM) // VOXEL
 Y = BOTTOM + (np.arange(J) + 0.5) * VOXEL
 SLOTS = {  # name: slot, material, colour. 53 and up belong to Pink Dunes
     "sand": (53, "Sand", (214, 160, 122)),
-    "soft": (54, "Sand", (150, 88, 68)),
+    "soft": (54, "Sand", (122, 78, 86)),
     "way": (55, "Ground", (196, 158, 124)),
     "rose": (56, "Sandstone", (190, 118, 92)),
     "rust": (57, "Sandstone", (140, 74, 58)),

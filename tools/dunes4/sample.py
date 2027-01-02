@@ -12,6 +12,7 @@ Yaw 0 keeps the wind: plants lean and sand lies to the east.
 import json
 import random
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -75,7 +76,7 @@ def taken(x, z, r) -> bool:
     return any(np.hypot(x - a, z - b) < r + c for a, b, c in KEEP)
 
 
-KEEP = [(-18, 36, 12), (-4, 46, 5), (12, 45, 12), (-44, 8, 6), (10, -14, 9), (20, -9, 8)]
+KEEP = [(-18, 36, 12), (-4, 46, 5), (12, 45, 12), (-44, 8, 6), (10, -14, 9), (20, -9, 8), (64, 25, 6), (60, 14, 5)]  # the last two: free view to the soft sand
 
 
 def spread(names, count, box, apart, test, scale=(0.85, 1.15), turn=25, lie=False, sink=0.0) -> None:
@@ -114,10 +115,9 @@ def plan() -> None:
         put(name, x + back, z, 90 + RNG.uniform(-8, 8), scale, y=low(x - 4, z, 5) + 0.3)
     for x, z, scale, yaw in ((84, 42, 1.0, 0), (95, 50, 0.82, 70), (88, 61, 1.12, -40), (100, 37, 0.7, 150)):
         put("wind_rock", x, z, yaw, scale, foot=5)
-        put("sand_drift", x + 8 * scale, z, RNG.uniform(-10, 10), 0.8 * scale, lie=True, sink=0.1)
     put("sand_tower", 106, 54, 0, 1.0, foot=4)
     for x, z in ((79, 50), (91, 43), (97, 60)):
-        put("basalt_scree", x, z, RNG.uniform(0, 360), 0.6, lie=True, sink=0.2)
+        put("basalt_scree", x, z, RNG.uniform(0, 360), 0.55, lie=True, sink=0.9)
     # West wall of basalt, seen behind the village
     for z, yaw in ((6, -84), (30, -95), (54, -88)):
         xs = np.arange(-90, -66, 1.0)
@@ -144,8 +144,8 @@ def plan() -> None:
     spread(["dry_grass_low"], 42, (-30, -34, 104, 64), 6, lambda x, z: dry(x, z) and slope(x, z) < 0.6 and soft(x, z) < 0.1)
     spread(["creeper_root_a", "creeper_root_b"], 6, (-28, -32, 66, 50), 18, lambda x, z: sand(x, z) and 0.12 < slope(x, z) < 0.45, lie=True, sink=0.15, turn=40)
     # What the wind writes
-    spread(["sand_ripples"], 22, (-40, -34, 48, 60), 10, lambda x, z: sand(x, z) and slope(x, z) < 0.4 and soft(x, z) < 0.1, lie=True, turn=12, scale=(0.9, 1.25))
-    spread(["sand_ripples_soft"], 9, (40, -28, 64, 14), 7.5, lambda x, z: soft(x, z) > 0.9, lie=True, turn=20, scale=(0.7, 0.95))
+    spread(["sand_ripples"], 22, (-44, -34, 60, 74), 9, lambda x, z: sand(x, z) and slope(x, z) < 0.45 and soft(x, z) < 0.1, lie=True, turn=12, scale=(0.9, 1.25))
+    spread(["sand_ripples_soft"], 12, (32, -32, 66, 16), 6.5, lambda x, z: soft(x, z) > 0.9, lie=True, turn=20, scale=(0.7, 0.95))
     # People
     put("clay_house", -18, 36, 0, 1.0, foot=6)
     put("dune_well", -4, 46, 150, 1.0, foot=3)
@@ -210,7 +210,7 @@ pcall(function() air.StartDistance = one[10] end)
 add("ColorCorrectionEffect", { Contrast = 0.08, Saturation = 0.06, TintColor = one[11] })
 add("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 1.8 })
 add("Sky", { SunAngularSize = 14, MoonAngularSize = 9, StarCount = 4000 })
-T.WaterColor = rgb(38, 92, 92) T.WaterReflectance = 0.2 T.WaterTransparency = 0.72 T.WaterWaveSize = 0.06 T.WaterWaveSpeed = 8
+T.WaterColor = rgb(38, 92, 92) T.WaterReflectance = 0.2 T.WaterTransparency = 0.85 T.WaterWaveSize = 0.06 T.WaterWaveSpeed = 8
 return "light " .. mood
 """
 CLEAR = """
@@ -228,7 +228,7 @@ return "sample cleared, light restored"
 """
 CAMERAS = {  # eye: x, z, studs over the ground; look at: x, y, z
     "1_arrival": ((-2, 68, 6), (26, 22, -40)),
-    "2_oasis": ((-8, 30, 4.5), (30, 6, -6)),
+    "2_oasis": ((14, 38, 5), (22, 5, 4)),
     "3_wind_rocks": ((70, 50, 5), (92, 24, 50)),
     "4_soft_sand": ((66, 28, 6), (50, 6, -10)),
     "5_back_to_ring": ((62, 60, 9), (26, 34, -50)),
@@ -258,7 +258,11 @@ def main() -> None:
                 else:  # x,y,z,x,y,z
                     numbers = [float(v) for v in name.split(",")]
                     eye, look = numbers[:3], numbers[3:]
-                (folder / f"{name.replace(',', '_')}.jpg").write_bytes(capture(studio, name[:20].replace(",", "_"), [a + b for a, b in zip(AT, eye)], [a + b for a, b in zip(AT, look)]))
+                spot = [a + b for a, b in zip(AT, eye)], [a + b for a, b in zip(AT, look)]
+                # Studio builds the near terrain only where its own camera stands: go there first, and stay
+                studio.run("local c = workspace.CurrentCamera c.CameraType = Enum.CameraType.Scriptable c.CFrame = CFrame.lookAt(Vector3.new(%f,%f,%f), Vector3.new(%f,%f,%f)) c.Focus = c.CFrame return 1" % (*spot[0], *spot[1]))
+                time.sleep(6)
+                (folder / f"{name.replace(',', '_')}.jpg").write_bytes(capture(studio, name[:20].replace(",", "_"), *spot))
     finally:
         studio.close()
 

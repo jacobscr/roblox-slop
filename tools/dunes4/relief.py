@@ -232,10 +232,10 @@ def build() -> dict:
     water = np.where(pool < 0.6, OASIS, water)
     water = np.where(cut & (stream < 11), level, water)
     soft = (rock == 0) & (slope < 0.42) & (way > 3) & (edge < -14) & (h > water + 1.5) & ((wide - h > 0.9) | (shade > 4.5))
-    soft |= (np.hypot((X - 53) / 13, (Z + 6) / 20) + 0.25 * noise(9, 75) < 1) & (way > 2)
+    soft |= (np.hypot((X - 50) / 16, (Z + 7) / 23) + 0.25 * noise(9, 75) < 1) & (way > 1.5)
     for _ in range(3):  # no crumbs, no holes: a fishing ground is one big patch
         near = sum(np.roll(np.roll(soft, a, 0), b, 1).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1))
-        soft = (near >= 5) & (rock == 0) & (way > 2) & (slope < 0.5) & (h > water + 1)
+        soft = (near >= 5) & (rock == 0) & (way > 1.5) & (slope < 0.62) & (h > water + 1)
     return dict(h=h, rock=rock, soft=soft, slope=slope, way=way, edge=edge, water=water, stream=stream, lava=lava, rim=float(rim), pool=pool, flat=flat)
 
 
