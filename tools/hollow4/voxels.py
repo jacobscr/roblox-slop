@@ -28,7 +28,7 @@ SLOTS = {  # name: slot, material, colour. 26 to 34 belong to Crystal Hollow. Wa
     "dark": (29, "Slate", (54, 58, 82)),
     "pale": (30, "Slate", (108, 116, 134)),
     "scree": (31, "Ground", (84, 90, 106)),
-    "moss": (32, "Grass", (62, 106, 98)),
+    "moss": (32, "Grass", (58, 90, 96)),
     "bed": (33, "Mud", (64, 82, 92)),
     "fern": (34, "LeafyGrass", (48, 88, 90)),
 }

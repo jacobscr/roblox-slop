@@ -34,7 +34,7 @@ local function add(class, values) local i = Instance.new(class) for k, v in valu
 L.ShadowSoftness = 0.3 L.EnvironmentDiffuseScale = 0.5 L.EnvironmentSpecularScale = 0.6
 local night = mood == "night"
 local one = ({ -- clock, latitude, brightness, ambient, outdoor, shift, exposure, density, offset, air, decay, start, contrast, tint
-	day = { 15.6, 30, 1.9, rgb(84, 94, 118), rgb(122, 134, 160), rgb(0, 10, 40), 0.1, 0.3, 0.05, rgb(104, 136, 182), rgb(80, 104, 160), 110, 0.08, rgb(236, 242, 255) },
+	day = { 15.6, 30, 2.4, rgb(100, 110, 134), rgb(150, 162, 188), rgb(0, 10, 30), 0.25, 0.3, 0.05, rgb(104, 136, 182), rgb(80, 104, 160), 110, 0.08, rgb(236, 242, 255) },
 	night = { 14.6, 30, 0.85, rgb(56, 66, 98), rgb(78, 92, 132), rgb(40, 80, 170), 0.05, 0.3, 0.05, rgb(40, 58, 100), rgb(44, 64, 116), 90, 0.1, rgb(224, 234, 255) },
 })[mood]
 L.ClockTime, L.GeographicLatitude, L.Brightness, L.Ambient, L.OutdoorAmbient, L.ColorShift_Top, L.ExposureCompensation = one[1], one[2], one[3], one[4], one[5], one[6], one[7]
@@ -59,9 +59,9 @@ def ground(x, z) -> float:
 
 
 CAMERAS = {  # eye: x, z, studs over the ground; look at: x, y, z
-    "1_arrival": ((-6, 122, 6), (0, 34, -24)),
+    "1_arrival": ((-40, 163, 7), (4, 30, -24)),
     "2_water": ((14, 66, 4), (-4, 30, -24)),
-    "3_cap": ((-62, 74, 5), (-20, 22, 0)),
+    "3_cap": ((-64, 50, 4), (-76, 27, 72)),
     "4_foot": ((-22, -42, 6), (4, 22, -18)),
     "5_field": ((30, 92, 7), (52, 8, 66)),
     "6_slope": ((-30, 20, 4), (-84, 26, -6)),

@@ -80,8 +80,8 @@ local v = Vector3.new
 local out, up = unpack(({ Front = { v(0, 0, -1), v(0, 1, 0) }, Back = { v(0, 0, 1), v(0, 1, 0) }, Left = { v(1, 0, 0), v(0, 1, 0) }, Right = { v(-1, 0, 0), v(0, 1, 0) }, Up = { v(0, 1, 0), v(1, 0, 0) }, Down = { v(0, -1, 0), v(-1, 0, 0) } })[face])
 local part = Instance.new("Part")
 part.Name, part.Anchored, part.CanCollide, part.CanQuery, part.CastShadow, part.Transparency = face, true, false, false, false, 1
-part.Size = v(2000, 2000, 1)
-part.CFrame = CFrame.lookAt(v(0, 20, 3000) + out * 1000, v(0, 20, 3000), up)
+part.Size = v(620, 620, 1)
+part.CFrame = CFrame.lookAt(v(0, 20, 3000) + out * 310, v(0, 20, 3000), up)
 local gui = Instance.new("SurfaceGui")
 gui.Face, gui.LightInfluence, gui.MaxDistance, gui.SizingMode, gui.CanvasSize, gui.Brightness = Enum.NormalId.Front, 0, 0, Enum.SurfaceGuiSizingMode.FixedSize, Vector2.new(1024, 1024), 1
 local label = Instance.new("ImageLabel")
