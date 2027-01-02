@@ -1,6 +1,6 @@
 # Stand
 
-Zuletzt aktualisiert: 02.01.2027, 02:55, vom Kopf. Höchstens 60 Zeilen halten. Älteres: `docs/archiv/STAND-bis-v381.md` (nur bei Bedarf suchen, nicht ganz lesen).
+Zuletzt aktualisiert: 02.01.2027, 02:58, vom Kopf. Höchstens 60 Zeilen halten. Älteres: `docs/archiv/STAND-bis-v381.md` (nur bei Bedarf suchen, nicht ganz lesen).
 
 ## Gespeichert
 - **Version 381** (02.01.2027, 01:44): Bubble Meadow abgeschlossen. Spieltest 83 von 83, Einheitstests 338.773 ohne Fehler. Rückweg: 374, 362. Zähler: 1041 Modelle, 115 Bilder, alles privat.
@@ -8,8 +8,9 @@ Zuletzt aktualisiert: 02.01.2027, 02:55, vom Kopf. Höchstens 60 Zeilen halten. 
 ## Läuft
 - **Pink Dunes:** Plan `docs/welt/pompom_dunes_fassung4.md`, 420 × 420 Studs, vier Viertel, zuerst die Stilprobe um (45, 5). Im Place steht dort noch die alte Fassung.
 - **Reparaturrunde Bubble Meadow** am PC (Jacobs Funde 02:37 bis 02:48): Seilrutschen, Steg, Wasserrutsche, Loch am Fall, Roboter am Hang, Container, Höhleneingänge. Regeln: `docs/STIL.md`, Platzierung.
-- **Zusammengeführt, in Studio noch ungetestet:** Flugton, Klangkulisse, Musik (`docs/integration/klang.md`), Fangsystem Fassung 2 (`docs/FANGSYSTEM.md`, `docs/integration/fangsystem.md`). Einbau am PC nacheinander, je eine eigene Version.
-- **Eigene Threads:** Vorschaubilder der Sternkarte, Gefahren und Schiffsstufen, Langzeitmotivation, Menü-Look.
+- **Zusammengeführt, in Studio noch ungetestet** (Einbau am PC in dieser Reihenfolge, je eine eigene Version): Klang mit Musik (`docs/integration/klang.md`), Fangsystem 2 (`docs/FANGSYSTEM.md`), Sternkarte mit Gefahren und Schiffsregel (`docs/stil/vorschaubilder.md`, `docs/integration/gefahren.md`).
+- **Modelle fehlen noch:** Schutzanzug (drei Stufen), sichtbare Schiffsteile Heat Shield, Hull Plating, Engine Heater.
+- **Eigene Threads:** Langzeitmotivation, Menü-Look.
 
 ## Danach
 Crystal Hollow, Frost Lake, Tiere im All. Vorlagen für alle 62 Arten: `docs/konzept-art/`.

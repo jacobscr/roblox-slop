@@ -117,6 +117,10 @@ Regeln, Schaden und Ausrüstung macht der Thread zu den Gefahren. Hier steht nur
 
 - **The Ember Cleft:** ein Basaltgang ist aufgerissen, unten steht Glut. Etwa 50 Studs lang, 16 bis 24 breit, Lava 12 Studs unter dem Rand. Hinten liegt ein Absatz. **Nur dort lebt Razkorn**, nachts. 
   Lage und Höhe im Relief prüfen, ohne den Rundweg zu stören.
+- **Technik:** Tags und Werte stehen in `docs/integration/gefahren.md`, Abschnitt 2. Ember Cleft: `HazardLava`, oben bündig mit der Glut, mindestens 3 dick. Mirror Flats: `HazardClimate`, `Kind = heat`, `Seconds = 12`, mit `HazardShelter` unter Rumpf und Steg.
+  Gipfel der Great Dune: `heat`, `Seconds = 8`, nachts frei, die letzte Bretterhütte ist der Unterstand. `CrackedLava` nur in der Spalte, nie als Schmuck.
+- **Ein bis zwei gut sichtbare Dächer je Viertel,** kein Punkt weiter als 300 Studs Weg von einem (bei uns meist unter 80). Wind aus Westen. Reichweite vor dem Setzen mit `HazardRules.reach` nachrechnen.
+- Die Salzebene muss trotz Hitze schon mit Tageskleidung von Schatten zu Schatten begehbar sein.
 - **Man sieht jede Gefahr vorher:** dunkler, warmer Fels und Hitzeflimmern vor der Spalte, eine Sandwand am Horizont vor dem Sturm. Keine Gefahr direkt an einem Hauptweg, am Landefeld oder an einem Startpunkt.
 - **Seltenes liegt hinter Gefahr,** Gewöhnliches nie. Wer alles sammeln will, muss hinaus, wer spielen will, nicht.
 
