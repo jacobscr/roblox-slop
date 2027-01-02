@@ -66,3 +66,5 @@ Stand 31.12.2026, etwa 21:45 (Wien).
 - Gestoppt, der PC arbeitet nicht mehr. Weiter erst, wenn Jacob es sagt. Stand und offene Liste: `docs/STAND.md`, Abschnitt „Abschluss Bubble Meadow“.
 - Beim Weitermachen zuerst: Geländeänderung am Aussichtssteg aus `local/hero/zip/` auf dem PC in `highland.py` übernehmen, sonst überschreibt ein Neubau sie.
 - Dann: Sternkarte bietet Pink Dunes im alten Stand an, Fangen im All ungetestet.
+- Bilder `abschluss-dorfbruecke`, `-landefeld`, `-wasserfaelle` stammen von kurz vor den letzten Korrekturen, nur `-aussicht` zeigt den Endstand.
+- Am Aussichtssteg sind die Bodenarten auf etwa 30 mal 36 Studs neu gesetzt (nach Bauplan, angesehen), nicht punktgenau wie vorher. Alter Boden: Version 374.
