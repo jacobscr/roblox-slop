@@ -10,6 +10,7 @@ Dieses Repo gehört Jacob. Aktuelles Projekt: **Star Pals** (Arbeitstitel), ein 
 
 ## Modelle und Tokens (Jacob, 02.01.2027, 02:34: „ab jetzt mit opus arbeiten wo du es brauchst. bei einfachen tasks sonnet“)
 - **Opus**, wo es nötig ist: Gelände, Modellieren, Spielsysteme, Fehlersuche, Kritik, Planung. **Sonnet** für einfache Aufgaben: Skripte laufen lassen, hochladen, Bildbögen, Listen, kleine klare Änderungen. Kein Fable.
+- **Sparsam** (Jacob, 02.01.2027, 03:02: „mach calmer, mach auch Sonnet Threads, mach nicht zu viel … Opus Mittel“): Aufwand mittel, höchstens zwei Helfer zugleich, eine Prüfrunde je Etappe, danach nur nachprüfen, was sich geändert hat. Keine Verschönerungsrunden ohne Auftrag.
 - Was gut geworden ist, wird dokumentiert („alle dinge die du gut gemacht hast sollen dokumentiert werden damit es auch tokensparender wird“): eine Zeile in `docs/REZEPTE.md`, alten Satz ersetzen statt anhängen.
 
 ## Feste Regeln
