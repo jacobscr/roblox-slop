@@ -28,6 +28,7 @@ Reihenfolge: **Plan in Zahlen → Relief ohne Studio prüfen → Gelände → Wa
 | Bewuchs | `world/Growth.luau`, danach `world/Tidy.luau` | Gruppen mit Grund, 1 groß, 3 mittel, 7 klein, daneben eine Lücke; Ruheliste `quiet` für Wege und Eingänge |
 | Bauten setzen | `world/Place.luau`, Listen über `tools/places.py` | Modelle stoßen nie selbst, nur ihre unsichtbaren Kästen aus `world/anchors/` |
 | Ganzer neuer Ort | `tools/dunes4/relief.py`, `voxels.py`, `sample.py` | Landform als eine Python-Datei, Karte und Zahlen in Sekunden ohne Studio, Gelände in 4 Sekunden geschrieben, Modelle holen ihre Höhe aus demselben Relief |
+| Wände, die umschließen | `tools/hollow4/land.py` (`SHELL`), `voxels.py`, `layout.py shell` | Terrain hängt über, darauf Wandstücke aus dünnen schrägen Platten (`hollow.py beds`), eines je Himmelsrichtung, damit alle gleich fallen |
 | Fanggründe | `tools/grounds.py`, `cover.py`, `tools/dunes4/grounds.py` | Flächen wachsen aus dem Gelände, Aussehen und Regel aus derselben Datei. Besondere Plätze zuerst sperren, dann Flächen wachsen lassen |
 | Lebendigkeit | `world/Lively.luau`, `tools/liveliness.py` | Bewegung nur im Client, je Punkt gemessen |
 
@@ -54,6 +55,7 @@ Gelände nur mit `WriteVoxelChannels` ändern. `highland.py build` räumt den ga
 
 - **Technik** wirkt durch sichtbare Teile: Rippen, Nieten, Fugen, Streben, Tanks, Leitern. Weiß und Grau, Orange sparsam, Ruß und Kratzer.
 - **Ein Arbeitsplatz ist ein Modell:** eine Person, eine Arbeit, ein großes Teil, zwei mittlere, wenige kleine. Steht einmal auf der Karte.
+- **Kristall** ist matt, nicht Neon: ein graues Bild (`tools/paint/crystal_murk.py`: Wolken, Wachstumsstreifen, Risse) mal Farbe je Ecke, Fuß aus aufgebrochenem Schiefer. Farbflächen allein sehen aus wie Plastik.
 - **Holz** braucht eigene Maserung als Textur, Harz und Bernstein sind glatter dunkler Kunststoff, Leuchtteile winzig.
 
 ## 4. Heldenstücke (alles, was man fängt, kauft, ausrüstet)

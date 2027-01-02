@@ -15,6 +15,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector, noise as pn
+from mathutils.kdtree import KDTree
 
 sys.path.append(str(Path(__file__).parent))
 import dunes_giants as D
@@ -27,19 +28,24 @@ import kit as k
 V, UP, TAU = Vector, Vector((0, 0, 1)), math.tau
 rgb, mix, ramp, block, point, solid = k.rgb, k.mix, f.ramp, D.block, D.point, D.solid
 FACTS = {}
-SLATE, SLATE_EDGE, SLATE_DARK = rgb(82, 90, 112), rgb(128, 138, 158), rgb(52, 56, 78)
-COOL = dict(shade=0.6, shade_color=(0.4, 0.42, 0.56), light=0.03, ground=0.0)
-CYAN = (rgb(150, 236, 232), rgb(86, 190, 200), rgb(56, 142, 162), rgb(46, 112, 140), rgb(62, 142, 164), rgb(140, 212, 216))
-VIOLET = (rgb(232, 200, 246), rgb(192, 150, 226), rgb(154, 116, 196), rgb(128, 98, 174), rgb(160, 126, 204), rgb(214, 190, 236))
+SLATE, SLATE_EDGE, SLATE_DARK = rgb(86, 87, 92), rgb(140, 140, 142), rgb(54, 54, 60)
+COOL = dict(shade=0.62, shade_color=(0.42, 0.42, 0.48), light=0.03, ground=0.0)
+CYAN = (rgb(120, 205, 205), rgb(104, 192, 202), rgb(92, 176, 196), rgb(100, 186, 200), rgb(128, 212, 208), rgb(176, 236, 226), rgb(96, 158, 206))  # petrol, times the grey picture: foot, middle ... tip, edge, deep blue
+FILM = rgb(112, 236, 226)  # the light in cracks and along edges
+VIOLET = (rgb(176, 128, 212), rgb(164, 118, 204), rgb(148, 106, 190), rgb(158, 114, 200), rgb(182, 138, 218), rgb(222, 186, 240), rgb(104, 92, 176))
+SHARD = (rgb(20, 40, 46), rgb(22, 48, 54), rgb(24, 54, 62), rgb(28, 62, 70), rgb(38, 80, 86), rgb(74, 140, 138))  # the cover: dull petrol, paler towards the tip
+PAINTED = []  # corner points and picture coordinates of every crystal triangle of the model at work
+FILM_V = rgb(206, 160, 246)
 MOON = V((0.55, -0.5, 0.67)).normalized()
-DIP = Matrix.Rotation(math.radians(17), 4, V((1, -1, 0)).normalized())  # lays a level plate onto the beds: it falls towards -x, -y
+DIP = Matrix.Rotation(math.radians(25), 4, V((1, -1, 0)).normalized())  # lays a level plate onto the beds: it falls towards -x, -y
 
 
-def prism(rng, r, long, deep, taper, steep, flat=0.86, snapped=False, notches=0):
-    """Six-sided crystal along +Z: uneven sides, a skew point of three large and three small faces. `snapped`: broken across instead."""
+def prism(rng, r, long, deep, taper, tip, flat=0.86, notches=0):
+    """Six-sided crystal along +Z with uneven sides. `tip`: "point" skew point of large and small faces, "chisel" two faces meet in an
+    edge, "snap" broken across, "ruin" broken in steps with one side still standing."""
     bm = bmesh.new()
     turn = rng.uniform(0, TAU)
-    around = [(turn + (i + rng.uniform(-0.14, 0.14)) * TAU / 6, rng.uniform(0.88, 1.1)) for i in range(6)]
+    around = [(turn + (i + rng.uniform(-0.2, 0.2)) * TAU / 6, rng.uniform(0.82, 1.12)) for i in range(6)]
     ring = lambda z, s: [bm.verts.new((math.cos(a) * r * m * s, math.sin(a) * r * m * s * flat, z)) for a, m in around]
     low, high = ring(-deep, 1.0), ring(long * 1.02, taper)
     bm.faces.new(low[::-1])
@@ -47,20 +53,26 @@ def prism(rng, r, long, deep, taper, steep, flat=0.86, snapped=False, notches=0)
     for i in range(6):
         bm.faces.new((low[i], low[(i + 1) % 6], high[(i + 1) % 6], high[i]))
     planes = []
-    if snapped:
-        a = rng.uniform(0, TAU)
-        planes = [(V((math.cos(a) * 0.55, math.sin(a) * 0.55, 1)), V((0, 0, long - r * 0.5))), (V((math.cos(a + 2.3), math.sin(a + 2.3), 1)), V((0, 0, long - r * 0.25)))]
+    slant = lambda a, e, p: planes.append((V((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))), p))
+    a0 = rng.uniform(0, TAU)
+    if tip in ("snap", "ruin"):
+        slant(a0, math.radians(rng.uniform(40, 62)), V((0, 0, long - r * 0.7)))
+        slant(a0 + 2.2, math.radians(rng.uniform(28, 46)), V((0, 0, long - r * 0.2)))
+        slant(a0 + 4.1, math.radians(rng.uniform(55, 75)), V((0, 0, long - r * 0.35)))
+    elif tip == "chisel":
+        for a, e in ((a0, 38), (a0 + math.pi, 58), (a0 + 1.5, 74), (a0 + 4.6, 66)):
+            slant(a, math.radians(e), V((0, 0, long)))
     else:
-        apex = V((rng.uniform(-0.3, 0.3) * r, rng.uniform(-0.3, 0.3) * r, long))
+        apex = V((rng.uniform(-0.45, 0.45) * r, rng.uniform(-0.45, 0.45) * r, long))
         for i in range(6):
             a = (around[i][0] + around[(i + 1) % 6][0] + (TAU if i == 5 else 0)) / 2
-            e = math.radians(steep + rng.uniform(-4, 4))
+            e = math.radians(rng.uniform(26, 50))
             n = V((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
-            planes.append((n, apex + n * r * (rng.uniform(0, 0.05) if i % 2 else rng.uniform(0.12, 0.34))))
+            planes.append((n, apex + n * r * (rng.uniform(0, 0.05) if i % 2 else rng.uniform(0.15, 0.5))))
     for _ in range(notches):  # a corner has split off along the crystal
-        a, z = rng.uniform(0, TAU), rng.uniform(0.3, 0.8) * long
-        out = V((math.cos(a), math.sin(a), rng.choice((-1, 1)) * 0.9 * r / long))
-        planes.append((out.normalized(), V((math.cos(a) * r * 0.78, math.sin(a) * r * 0.78 * flat, z))))
+        a, z = rng.uniform(0, TAU), rng.uniform(0.35, 0.85) * long
+        out = V((math.cos(a), math.sin(a), rng.choice((-1, 1)) * rng.uniform(0.9, 2.2) * r / long))
+        planes.append((out.normalized(), V((math.cos(a) * r * 0.74, math.sin(a) * r * 0.74 * flat, z))))
     for n, at in planes:
         bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=at, plane_no=n, clear_outer=True)
         bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary])
@@ -69,86 +81,67 @@ def prism(rng, r, long, deep, taper, steep, flat=0.86, snapped=False, notches=0)
     return bm
 
 
-def crystal(core, shell, foot, way, long, r, seed, tones=CYAN, cell=None, taper=0.84, steep=40, deep=1.0, snapped=False, notches=0, glow=1.0, cloud=1.0, cracks=0):
-    """One crystal into both skins. `cell` studs between painted points, `cracks`: bright lines that climb from the foot."""
+def crystal(core, film, foot, way, long, r, seed, tones=CYAN, cell=None, taper=0.84, tip="point", deep=1.0, notches=0, light=1.0, veins=True):
+    """A cloudy crystal. `core`: the painted body, lit by the world: murky heart, growth lines across it, every face in another tone, a worn
+    edge. `film`: the little that shines by itself, where cracks run through the murk, and short stretches of an edge near the foot."""
     rng = random.Random(seed)
-    bm = prism(rng, r, long, deep, taper, steep, snapped=snapped, notches=notches)
-    place = Matrix.Translation(foot) @ UP.rotation_difference(V(way).normalized()).to_matrix().to_4x4()
-    worn = bm.copy()
-    bmesh.ops.scale(worn, vec=(1.05, 1.05, 1.0), verts=worn.verts)
-    edges = set()
-    for q in worn.faces:
-        q.material_index = 0
-    for q in bmesh.ops.bevel(worn, geom=list(worn.edges), offset=0.055 * r ** 0.8, segments=1, affect="EDGES", clamp_overlap=True)["faces"]:
-        q.material_index = 1
-    worn.transform(place)
-    worn.normal_update()
-    for q in worn.faces:
-        if q.calc_area() < 1e-4 or q.normal.dot(V(way).normalized()) < -0.9:
-            continue
-        tone = mix(ramp(tones, 0.75), (1, 1, 1), 0.62 if q.material_index else 0.2)
-        shell.face([v.co for v in q.verts], tone)
-    worn.free()
-    cell = cell or max(r * 0.9, long / 9)
-    z = cell * 0.5
-    while z < long:
-        bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, 0, z), plane_no=(rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), 1))
-        z += cell * rng.uniform(0.8, 1.2)
-    if r > 3:
-        for i in range(7):
-            a = i * TAU / 14 + rng.uniform(0, 0.3)
-            bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, 0, 0), plane_no=(math.cos(a), math.sin(a), 0.03))
-    layer = bm.verts.layers.float.new("up")
-    for v in bm.verts:
-        v[layer] = min(max(v.co.z / long, 0), 1)
-    bm.transform(place)
-    bm.normal_update()
-    shift = V((seed * 3.7, seed * 1.3, 0))
-    def tint(p, up, n, fresh=False):
-        c = ramp(tones, min(up + (0.12 if r > 3 else 0.05), 1) ** 0.8)
-        if glow != 1:
-            c = mix(ramp(tones, 0.45), c, glow)
-        murk = pn.noise(p / max(r * 1.5, 0.8) + shift) * 0.75 + pn.noise(p / max(r * 0.6, 0.4) + shift) * 0.35
-        c = mix(c, tuple(x * q for x, q in zip(c, (0.56, 0.62, 0.7))), min(max(murk * 1.2, 0), 0.34 if r > 3 else 0.5) * cloud)
-        c = mix(c, tones[1], min(max(-murk * 0.8 - 0.05, 0), 0.45) * cloud)
-        if r > 3:  # large ones carry marble: cloudy bands and thin light veins where two clouds meet
-            bent = p / r + 0.5 * pn.noise_vector(p / r * 1.3 + shift)
-            c = mix(c, tuple(x * 0.85 for x in tones[3]), 0.45 * min(max(pn.noise(V((bent.x, bent.y, bent.z * 0.45)) * 1.5) * 2.2, 0), 1))
-            vein = abs(pn.noise(V((bent.x, bent.y, bent.z * 0.5)) * 1.1 + V((7, 3, 1))))
-            c = mix(c, mix(tones[0], (1, 1, 1), 0.15), 0.75 * max(1 - vein / 0.05, 0) * min(max(0.35 + pn.noise(p / r * 0.6) * 1.5, 0), 1))
-        side = 0.8 + 0.34 * max(n.dot(MOON), 0) + 0.1 * n.z
-        c = tuple(x * side for x in c)
-        return mix(c, tones[0], 0.35) if fresh else c
+    bm = prism(rng, r, long, deep, taper, tip, notches=notches)
     for q in bm.faces:
-        if q.calc_area() < 1e-5 or q.normal.dot(V(way).normalized()) < -0.9:
+        q.material_index = 0
+    if r > 0.35:
+        for q in bmesh.ops.bevel(bm, geom=[e for e in bm.edges if e.calc_length() > r * 0.25], offset=0.05 * r ** 0.75, segments=1, affect="EDGES", clamp_overlap=True)["faces"]:
+            q.material_index = 1
+    bm.normal_update()
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    group, faces = bm.faces.layers.int.new("side"), list(bm.faces)
+    sides = {}
+    for i, q in enumerate(faces):
+        q[group] = i
+        sides[i] = (q.normal.copy(), rng.uniform(0.62, 1.22), q.material_index)
+    cell = cell or max(r * 0.55, long / 14)
+    cut = lambda co, no: bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=co, plane_no=no)
+    z, lines = 0.0, []
+    while z < long:  # growth lines: close together in some stretches, far apart in others
+        z += cell * max(0.25, 1 + 1.1 * pn.noise(V((z / (r * 2.5), seed * 0.37, 0)))) * rng.uniform(0.6, 1.3)
+        lines.append(z)
+        cut((0, 0, z), (rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), 1))
+    place = Matrix.Translation(foot) @ UP.rotation_difference(V(way).normalized()).to_matrix().to_4x4()
+    size, shift = max(r, 0.9), V((seed * 3.7, seed * 1.3, seed * 0.7))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    tile = 6.5 * size  # studs of crystal in one repeat of the picture (tools/paint/crystal_murk.py): clouds, growth lines, cracks
+    for q in bm.faces:
+        if q.calc_area() < 1e-5 or q.normal.z < -0.9:
             continue
-        fresh = snapped and q.normal.dot(V(way).normalized()) > 0.5
-        core.face([v.co for v in q.verts], [tint(v.co, v[layer], q.normal, fresh) for v in q.verts])
-    if cracks:
-        tree = __import__("mathutils").bvhtree.BVHTree.FromBMesh(bm)
-        for i in range(cracks):
-            a, p = rng.uniform(0, TAU), []
-            top = long * rng.uniform(0.3, 0.72)
-            h, widths, colors, normal = long * rng.uniform(0.0, 0.1), [], [], None
-            while h < top:
-                out = place.to_3x3() @ V((math.cos(a), math.sin(a), 0))
-                hit, n, _, _ = tree.ray_cast(place @ V((math.cos(a) * r * 3, math.sin(a) * r * 3, h)), -out)
-                if hit is None:
-                    break
-                if normal is None:
-                    normal = n
-                if n.dot(normal) < 0.96:
-                    break
-                t = h / top
-                p.append(hit + n * 0.06 * r ** 0.5)
-                widths.append(0.02 + 0.16 * r ** 0.75 * (1 - t) * rng.uniform(0.4, 1.3))
-                colors.append(mix(mix(tones[0], (1, 1, 1), 0.3), ramp(tones, 0.3), t))
-                h += r * rng.uniform(0.35, 1.0)
-                a += rng.uniform(-0.22, 0.22)
-            if len(p) > 3:
-                widths[0] *= 0.2
-                D.ribbon(core, p, widths, colors, normal)
+        n, tone, edge = sides.get(q[group], (q.normal, 1, 0))
+        across = UP.cross(n).normalized() if abs(n.z) < 0.98 else V((1, 0, 0))
+        up = n.cross(across)
+        own = (q[group] * 0.37 + seed * 0.13) % 1  # every face shows another part of the inside, the growth lines go round
+        tints = []
+        for v in q.verts:
+            high = min(max(v.co.z / long, 0), 1)
+            c = mix(ramp(tones, high), tones[5], 0.30)
+            c = mix(c, tones[6], min(max(0.5 + 1.1 * pn.noise(v.co / size * 0.5 + shift), 0), 1) * 0.6)
+            c = tuple(x * tone for x in c)
+            tints.append(tuple(min(x * 1.35, 1) for x in mix(c, tones[5], 0.7)) if edge else tuple(min(x, 1) for x in c))
+        core.face([place @ v.co for v in q.verts], tints)
+        corners = [(v.co.dot(across) / tile + own, 1 - ((v.co.dot(up) if abs(n.z) < 0.9 else v.co.dot(up) + long) / tile + seed * 0.21)) for v in q.verts]
+        PAINTED.append(([tuple(place @ v.co) for v in q.verts], corners))
     bm.free()
+
+
+def rooted(rock, at, r, rng, way=(0, 0, 1), count=14, size=1.0):
+    """Slate that the crystal broke open: plates stand up around its foot and lean away from it, rubble between them."""
+    at = V(at)
+    for i in range(count):
+        a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+        ring = i % 3
+        far = r * (1.02 + 0.42 * ring + rng.uniform(0, 0.25))
+        long = r * rng.uniform(0.9, 1.9) * (1.15 - 0.27 * ring) * size
+        lean = math.radians((22, 42, 62)[ring] + rng.uniform(-12, 12))
+        out = V((math.cos(a), math.sin(a), 0))
+        poly = plate(rng, r * rng.uniform(0.5, 1.15) * size, long, 8)
+        m = Matrix.Translation(at + out * far + UP * (long * 0.24 * math.cos(lean) - 0.1 * r)) @ Matrix.Rotation(a + math.pi / 2, 4, "Z") @ Matrix.Rotation(-(math.pi / 2 - lean) if False else -lean, 4, "X") @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Rotation(rng.uniform(-0.5, 0.5), 4, "Z")
+        rock.drum(poly, -0.05 * r, rng.uniform(0.05, 0.14) * r ** 0.8 + 0.06, worn=0.1 if r > 5 and ring == 0 else 0, matrix=m, tone=rng.uniform(0.75, 1.2))
 
 
 def slates(b, at, count, size, rng, spread, rise=0.0, tilt=5, tone=1.0, turn=None, dip=True):
@@ -193,44 +186,69 @@ def flat(ob):
 
 # Crystals ---------------------------------------------------------------------------------------------------------
 
-def sister(seed, long, r, lean, small, tones=CYAN):
-    core, shell, rock = R.Basalt(seed), R.Basalt(seed), stone(seed)
+def grown(core=None, film=None, rock=None, reach=3, **more):
+    out = {}
+    if rock is not None and rock.f:
+        out["rock"] = (g.dress(rock.object(), 30, **{**COOL, "reach": reach}), "Slate")
+    if core is not None and core.f:
+        out["body"] = (flat(solid(core, "Body")), "Glass")
+    if film is not None and film.f:
+        out["core"] = (flat(solid(film, "Film")), "Neon")
+    return {**out, **more}
+
+
+def sister(seed, long, r, lean, small, tip, tones=CYAN):
+    """A giant with daughters at its foot and others grown fast to its sides."""
+    core, film, rock = R.Basalt(seed), R.Basalt(seed), stone(seed)
     rng = random.Random(seed)
-    crystal(core, shell, V((0, 0, -4)), (*lean, 1), long + 4, r, seed, tones, cell=r * 0.34, taper=0.8, steep=52, deep=2, notches=3, cracks=9)
-    for i, (a, far, high, thick, out) in enumerate(small):  # daughters grow out of the foot and keep close to the mother
-        foot = V((math.cos(a) * r * far, math.sin(a) * r * far * 0.9, -2))
-        crystal(core, shell, foot, (lean[0] + math.cos(a) * out, lean[1] + math.sin(a) * out, 1), high + 2, thick, seed + 7 + i, tones, cell=thick * 0.9, steep=46, notches=1, cracks=3, snapped=i == len(small) - 1)
+    axis = V((*lean, 1)).normalized()
+    crystal(core, film, V((0, 0, -4)), (*lean, 1), long + 4, r, seed, tones, cell=r * 1.0, taper=0.72, tip=tip, deep=2, notches=4)
+    for i, (a, far, high, thick, out, climb) in enumerate(small):
+        foot = V((math.cos(a) * r * far, math.sin(a) * r * far * 0.9, -2)) + axis * climb
+        crystal(core, film, foot, (lean[0] + math.cos(a) * out, lean[1] + math.sin(a) * out, 1), high + 2, thick, seed + 7 + i, tones, cell=thick * 2, taper=rng.uniform(0.7, 0.9), tip=("point", "snap", "chisel", "ruin")[i % 4], notches=1)
     with slate():
-        for i in range(26):
-            a, far = i * 2.4, r * rng.uniform(0.95, 1.75)
-            slates(rock, (math.cos(a) * far, math.sin(a) * far, rng.uniform(-0.9, 0.5) * (2.2 - far / r)), 1, r * rng.uniform(0.35, 0.75), rng, (0.3, 0.3), tilt=16)
-        return made(core, shell, rock, reach=4)
+        rooted(rock, (0, 0, -0.5), r * 1.05, rng, count=30, size=0.85)
+        for i, (a, far, high, thick, out, climb) in enumerate(small):
+            if climb == 0:
+                rooted(rock, (math.cos(a) * r * far, math.sin(a) * r * far * 0.9, -0.2), thick * 1.1, rng, count=9)
+        for i in range(16):
+            a, far = i * 2.4, r * rng.uniform(1.3, 2.3)
+            slates(rock, (math.cos(a) * far, math.sin(a) * far, rng.uniform(-0.5, 0.1)), 2, r * rng.uniform(0.2, 0.5), rng, (0.8, 0.8), rise=0.3, tilt=16)
+        return grown(core, film, rock, reach=4)
 
 
 def gh_sister_a():
     FACTS["gh_sister_a"] = {"colliders": [block((0, 0, 30), (17, 15, 68)), block((-9, 4, 10), (9, 9, 24), 20), block((9, 5, 8), (9, 9, 20), -15)]}
-    return sister(31, 120, 10.5, (0.0, 0.02), [(0.5, 1.05, 34, 3.6, 0.12), (2.6, 1.1, 44, 4.2, 0.1), (3.9, 1.15, 17, 2.4, 0.22), (5.3, 1.2, 12, 1.9, 0.3), (1.6, 1.25, 20, 2.6, 0.2), (4.6, 1.2, 9, 2.3, 0.12)])
+    return sister(31, 120, 10.5, (0.0, 0.02), [(0.5, 1.05, 34, 3.6, 0.12, 0), (2.6, 1.1, 46, 4.4, 0.1, 0), (3.9, 1.15, 17, 2.6, 0.26, 0), (5.3, 1.1, 24, 3.0, 0.3, 0), (1.6, 1.25, 20, 2.6, 0.2, 0), (4.6, 1.3, 10, 2.0, 0.5, 0),
+                                                (5.9, 0.72, 20, 2.3, 0.34, 27), (3.5, 0.74, 15, 1.9, 0.42, 44), (4.8, 0.7, 11, 1.5, 0.5, 18), (0.3, 0.66, 13, 1.7, 0.4, 62)], "point")
 
 
 def gh_sister_b():
     FACTS["gh_sister_b"] = {"colliders": [block((4, 0, 22), (15, 12, 50))]}
-    return sister(47, 86, 7.4, (0.17, 0.03), [(3.4, 1.1, 24, 3.0, 0.12), (4.4, 1.25, 12, 2.0, 0.25), (1.2, 1.15, 17, 2.3, 0.15), (5.6, 1.1, 9, 1.9, 0.1)])
+    return sister(47, 86, 7.4, (0.17, 0.03), [(3.4, 1.1, 26, 3.0, 0.12, 0), (4.4, 1.2, 14, 2.2, 0.3, 0), (1.2, 1.15, 17, 2.3, 0.15, 0), (5.6, 1.15, 11, 1.9, 0.35, 0), (5.0, 0.7, 13, 1.7, 0.45, 22), (3.3, 0.7, 10, 1.3, 0.5, 38)], "ruin")
 
 
 def gh_sister_c():
     FACTS["gh_sister_c"] = {"colliders": [block((-5, 0, 20), (14, 12, 44))]}
-    return sister(53, 74, 6.8, (-0.24, 0.04), [(0.3, 1.1, 27, 2.9, 0.12), (5.4, 1.2, 10, 1.9, 0.25), (2.2, 1.2, 14, 2.1, 0.2), (4.0, 1.15, 7, 1.7, 0.1)])
+    return sister(53, 74, 6.8, (-0.24, 0.04), [(0.3, 1.1, 28, 2.9, 0.12, 0), (5.4, 1.2, 12, 2.0, 0.3, 0), (2.2, 1.2, 15, 2.1, 0.2, 0), (4.0, 1.15, 9, 1.8, 0.3, 0), (4.5, 0.7, 12, 1.5, 0.45, 20), (6.0, 0.7, 9, 1.2, 0.5, 33)], "chisel")
 
 
-def cluster(seed, needles, tones, piles, notch=0.3, size=1.0):
+def cluster(seed, needles, tones, piles):
     """needles: (x, y, lean x, lean y, long, radius). piles: (x, y, z, count, size, spread)"""
-    core, shell, rock, rng = R.Basalt(seed), R.Basalt(seed), stone(seed), random.Random(seed)
+    core, film, rock, rng = R.Basalt(seed), R.Basalt(seed), stone(seed), random.Random(seed)
     for i, (x, y, lx, ly, long, r) in enumerate(needles):
-        crystal(core, shell, V((x, y, -0.6)), (lx, ly, 1), long + 0.6, r, seed * 7 + i, tones, taper=rng.uniform(0.78, 0.95), steep=rng.uniform(36, 50), snapped=i % 5 == 4, notches=int(rng.random() < notch and r > 0.8), cracks=2 if r > 1.1 else 0)
+        long *= rng.uniform(0.8, 1.15)
+        crystal(core, film, V((x, y, -0.6)), (lx + rng.uniform(-0.06, 0.06), ly, 1), long + 0.6, r, seed * 7 + i, tones, cell=max(r * 2, long / 4), taper=rng.uniform(0.62, 0.95), tip=("point", "ruin", "point", "chisel", "snap")[i % 5], notches=int(r > 0.8), veins=r > 0.5)
+        if r > 1.2:  # a small one sits on its side
+            a, at = rng.uniform(3.4, 6.0), rng.uniform(0.25, 0.5) * long
+            crystal(core, film, V((x, y, 0)) + V((lx, ly, 1)).normalized() * at + V((math.cos(a), math.sin(a), 0)) * r * 0.6, (lx + math.cos(a) * 0.5, ly + math.sin(a) * 0.5, 1), long * rng.uniform(0.2, 0.32), r * 0.36, seed * 9 + i, tones, tip="point", veins=False)
     with slate():
+        for i, (x, y, lx, ly, long, r) in enumerate(needles):
+            if r > 0.45:
+                rooted(rock, (x, y, -0.15), r * 1.1, rng, count=6 if r < 1.2 else 8)
         for x, y, z, count, big, spread in piles:
-            slates(rock, (x, y, z), count, big, rng, (spread, spread), rise=big * 0.07, tilt=12)
-        return made(core, shell, rock, reach=2)
+            slates(rock, (x, y, z), count, big, rng, (spread, spread), rise=big * 0.05, tilt=16)
+        return grown(core, film, rock, reach=2)
 
 
 def gh_violet_a():
@@ -262,48 +280,59 @@ def gh_cyan_c():
     return cluster(79, [(0, 0, 0.25, -0.3, 1.9, 0.34), (0.4, 0.2, 0.9, 0.1, 1.6, 0.28), (-0.4, 0, -0.8, -0.1, 1.5, 0.3), (0, 0.5, 0.0, 0.9, 1.3, 0.24), (0.1, -0.4, 0.3, -1.3, 1.2, 0.24)], CYAN, [(0, 0, -0.2, 4, 1.0, 0.6)])
 
 
-def straws(seed, count, reach, tall, tones, patches):
-    """Hip-high field of thin crystal straws: cover one can hide in. Tufts with gaps, all leaning a little to one middle."""
-    core, shell, rock, rng = R.Basalt(seed), R.Basalt(seed), stone(seed), random.Random(seed)
+def tufts(seed, count, reach, tall, tones):
+    """Cover: clumps of crystal needles, each spreads from one crack; long and short, most of them dull, only tips shine."""
+    core, film, rock, rng = R.Basalt(seed), R.Basalt(seed), stone(seed), random.Random(seed)
     for i in range(count):
-        px, py, pr = patches[i % len(patches)]
-        a, far = rng.uniform(0, TAU), pr * math.sqrt(rng.random())
-        x, y = px + math.cos(a) * far, py + math.sin(a) * far
-        edge = math.hypot(x / reach[0], y / reach[1])
-        long = tall * rng.uniform(0.55, 1.1) * (1.1 - 0.5 * edge)
-        needle(core, V((x, y, -0.3)), (-x * 0.02 + rng.uniform(-0.2, 0.2), -y * 0.02 + rng.uniform(-0.2, 0.2), 1), long, rng.uniform(0.13, 0.26), rng, tones)
+        a, far = i * 2.39996 + rng.uniform(-0.4, 0.4), math.sqrt((i + 0.3) / count)
+        x, y = math.cos(a) * far * reach[0], math.sin(a) * far * reach[1]
+        big = tall * rng.choice((1.15, 0.8, 0.55, 0.3)) * rng.uniform(0.9, 1.1)
+        tilt = V((rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), 0))
+        n = rng.randint(6, 13)
+        for j in range(n):
+            b, out = j * 2.39996 + i, (j / n) ** 0.7
+            long = big * (1.0 - 0.62 * out) * rng.uniform(0.7, 1.12)
+            way = tilt + V((math.cos(b), math.sin(b), 0)) * (0.1 + 0.95 * out) + UP
+            straw(core, film if j % 3 == 0 and big > tall * 0.5 else None, V((x + math.cos(b) * 0.22 * big * 0.35, y + math.sin(b) * 0.22 * big * 0.35, -0.25)), way, long, (0.07 + 0.034 * big) * rng.uniform(0.6, 1.25), rng, tones)
     with slate():
-        for px, py, pr in patches:
-            slates(rock, (px, py, -0.2), 3, pr * 1.3, rng, (pr * 0.5, pr * 0.5), tilt=8)
-        out = made(None, None, rock, reach=1.5)
-    out["core"] = (flat(solid(core, "Core")), "Neon")
-    return out
+        for i in range(count // 2):
+            a, far = i * 2.39996 * 2, math.sqrt((i + 0.3) / count * 2)
+            slates(rock, (math.cos(a) * far * reach[0], math.sin(a) * far * reach[1], -0.15), 2, rng.uniform(0.6, 1.5), rng, (0.5, 0.5), rise=0.1, tilt=20)
+        return grown(core, film, rock, reach=1.5)
 
 
-def needle(b, foot, way, long, r, rng, tones):
-    """Thin four-sided straw: 12 triangles, painted from a bright foot to a clear tip."""
+def straw(b, film, foot, way, long, r, rng, tones):
+    """Needle of five uneven sides that runs out into a slanting point."""
     way = V(way).normalized()
     side = way.orthogonal().normalized()
     other = way.cross(side)
-    a = rng.uniform(0, TAU)
-    ring = [side * math.cos(a + i * TAU / 4) * r + other * math.sin(a + i * TAU / 4) * r for i in range(4)]
-    own, tip = rng.uniform(0.7, 1.1), foot + way * long + side * r * rng.uniform(-0.5, 0.5)
-    for i in range(4):
-        n = (ring[i] + ring[(i + 1) % 4]).normalized()
-        lit = own * (0.9 + 0.3 * max(n.dot(MOON), 0))
-        c = [tuple(x * lit for x in ramp(tones, t)) for t in (0.1, 0.42, 1.0)]
-        p0, p1 = foot + ring[i], foot + ring[(i + 1) % 4]
-        q0, q1 = foot + way * long * 0.8 + ring[i] * 0.85, foot + way * long * 0.8 + ring[(i + 1) % 4] * 0.85
+    a, n = rng.uniform(0, TAU), 5
+    ring = [(side * math.cos(a + i * TAU / n) + other * math.sin(a + i * TAU / n)) * r * rng.uniform(0.8, 1.15) for i in range(n)]
+    own, neck = rng.uniform(0.45, 1.05), rng.uniform(0.62, 0.82)
+    tip = foot + way * long + ring[0] * rng.uniform(-0.6, 0.6)
+    for i in range(n):
+        u, w = ring[i], ring[(i + 1) % n]
+        lit = own * rng.uniform(0.65, 1.3)
+        c = [tuple(min(x * lit, 1) for x in ramp(tones, q)) for q in (0.45, 0.75, 1.0)]
+        p0, p1, q0, q1 = foot + u, foot + w, foot + way * long * neck + u * 0.8, foot + way * long * neck + w * 0.8
         b.face([p0, p1, q1, q0], [c[0], c[0], c[1], c[1]])
         b.face([q0, q1, tip], [c[1], c[1], c[2]])
+        if film is not None:
+            k0, k1 = q0.lerp(tip, 0.35) * 1.0, q1.lerp(tip, 0.35)
+            up = (u + w).normalized() * 0.02
+            film.face([k0 + up, k1 + up, tip + way * 0.03], [ramp(tones, 1.0), ramp(tones, 1.0), FILM])
 
 
 def gh_shards_a():
-    return straws(83, 120, (4.2, 4.2), 3.5, CYAN, [(0, 0, 1.9), (-2.4, 1.4, 1.3), (2.3, 1.8, 1.4), (1.6, -2.4, 1.3), (-1.8, -2.2, 1.2)])
+    return tufts(83, 17, (4.4, 4.2), 4.1, SHARD)
 
 
 def gh_shards_b():
-    return straws(89, 84, (4.2, 3.4), 2.8, CYAN, [(-1.2, 0.3, 1.7), (1.8, 0.8, 1.3), (0.6, -1.9, 1.2), (-2.9, -1.4, 0.8)])
+    return tufts(89, 12, (4.0, 3.2), 3.2, SHARD)
+
+
+def needle(b, foot, way, long, r, rng, tones):
+    straw(b, None, V(foot), way, long, r, rng, tones)
 
 
 # Mushrooms --------------------------------------------------------------------------------------------------------
@@ -519,47 +548,82 @@ def gh_reed():
             s.strip([foot, path[1], path[1].lerp(path[2], 0.5), path[2] + lean * 0.6], (-math.sin(a), math.cos(a), 0), 0.24, [FERN[0], FERN[1], FERN[2]], V((math.cos(a), math.sin(a), 0.4)).normalized())
         else:
             s.stick([(path[0], 0.07), (path[1], 0.06), (path[2], 0.04)], [FERN[0], FERN[1], FERN[2]])
-            needle(tips, path[2] - UP * 0.15, lean * 0.3 + UP, 0.75, 0.1, rng, (CYAN[1], CYAN[0], CYAN[1]))
+            needle(tips, path[2] - UP * 0.15, lean * 0.3 + UP, 0.75, 0.1, rng, (SHARD[1], CYAN[0], CYAN[1]))
     return {"leaves": (s.object("Reed"), "Grass"), "core": (flat(solid(tips, "Tips")), "Neon")}
 
 
 # Slate ------------------------------------------------------------------------------------------------------------
 
-def beds(seed, wide, deep, high, steps, tone=1.0, loose=8, thick=(0.7, 2.4)):
-    """Outcrop: a pile of plates in one dip, every bed broken further back than the one below; its front (-Y) is steep."""
+def ragged(rng, long, deep, bite=0.16, points=7):
+    """Plan of a long plate: its front (-y) is broken into teeth, the back is straight and hidden."""
+    front = []
+    for i in range(points):
+        x = -long / 2 + long * i / (points - 1) + (rng.uniform(-0.3, 0.3) * long / points if 0 < i < points - 1 else 0)
+        front.append((x, -deep / 2 + rng.uniform(-bite, bite) * deep + (0.25 * deep * rng.random() if i in (0, points - 1) else 0)))
+    return np.array(front + [(long / 2 * rng.uniform(0.86, 1.0), deep / 2), (-long / 2 * rng.uniform(0.86, 1.0), deep / 2)])
+
+
+def beds(seed, wide, deep, high, loose=8, top=0.5, over=0.0, thin=(0.22, 0.7), tone=1.0, face=0.0):
+    """Slate: long thin plates in bundles, all in one dip, their broken fronts stand out unevenly. `over`: the upper ones reach further out.
+    `face`: degrees the broken front is turned (0 looks north, 180 south, -90 east, 90 west); the dip stays the same for all."""
+    spin = Matrix.Rotation(math.radians(face), 4, "Z")
+    fall = spin.to_3x3().transposed() @ V((math.tan(math.radians(25)) * 0.7071, math.tan(math.radians(25)) * 0.7071, 0))
     b, rng = stone(seed), random.Random(seed)
+    turn = math.atan2(1, 1)  # the strike of the beds, as the axis of DIP
     with slate():
-        z, i = -2.0, 0
-        while z < high:
-            t = max(z, 0) / high
-            d = rng.uniform(*thick)
-            for part in range(steps):
-                w = wide / steps * rng.uniform(0.95, 1.45)
-                x = (part + 0.5 - steps / 2) * wide / steps + rng.uniform(-0.6, 0.6)
-                if t > 0.35 and rng.random() < t * 0.55:
-                    continue
-                back = deep * (1 - 0.3 * t)
-                front = -deep / 2 + deep * 0.5 * t ** 1.3 + rng.uniform(-0.9, 0.9)
-                poly = np.array([(x - w / 2 + rng.uniform(-0.5, 0.5), front + rng.uniform(0, 1.3)), (x - w * 0.15, front - rng.uniform(0, 0.8)), (x + w * 0.25, front + rng.uniform(-0.6, 0.6)), (x + w / 2, front + rng.uniform(0.2, 1.8)), (x + w / 2, front + back), (x - w / 2, front + back)])
-                b.drum(poly, 0, d * 1.04, worn=0.08, matrix=Matrix.Translation((0, 0, z)) @ DIP, tone=tone * (0.82 + 0.3 * ((i * 7 + part * 3) % 5) / 5), hidden=-1)
-            z += d
-            i += 1
+        level, bundle, shift, dark = -0.35 * wide, 0, 0.0, 1.0
+        while level < high + 0.2 * wide and len(b.f) < 9000:
+            if bundle <= 0:
+                bundle, shift, dark = rng.randint(3, 8), rng.uniform(-0.13, 0.13) * deep, rng.uniform(0.68, 1.18)
+                thickness = rng.choice((thin[0], thin[1], thin[1] * 1.25))
+            bundle -= 1
+            d = thickness * rng.uniform(0.7, 1.4)
+            x = -wide / 2 + rng.uniform(-0.2, 0.1) * wide
+            while x < wide / 2:
+                long = wide * rng.uniform(0.35, 0.95)
+                middle = x + long / 2
+                ground = level + fall.x * middle  # height of this plate where it stands
+                t = ground / high
+                limit = 1 - 0.5 * abs(middle / wide) ** 1.5 * 2 + 0.16 * math.sin(middle * 0.5 + seed)
+                if -0.25 < t < limit:
+                    out = shift + rng.uniform(-0.08, 0.08) * deep - over * deep * max(t, 0) + top * deep * max(t - 0.55, 0)
+                    poly = ragged(rng, long, deep, points=5 if high > 20 else 7)
+                    m = Matrix.Translation(spin @ V((middle, out, ground))) @ DIP @ spin @ Matrix.Rotation(rng.uniform(-0.1, 0.1), 4, "Z")
+                    b.drum(poly, 0, d * 1.15, worn=min(0.06, d * 0.2), matrix=m, tone=tone * dark * rng.uniform(0.88, 1.12), hidden=-99)
+                x += long * rng.uniform(0.8, 1.05)
+            level += d
+        if high > 20:  # a wall piece stands in the rock: nobody sees the backs
+            back = spin.to_3x3() @ V((0, 1, 0))
+            n = lambda f: (V(b.v[f[1]]) - V(b.v[f[0]])).cross(V(b.v[f[2]]) - V(b.v[f[0]])).normalized()
+            b.f = [f for f in b.f if n(f).dot(back) < 0.55]
         for _ in range(loose):
-            slates(b, (rng.uniform(-wide / 2, wide / 2), -deep / 2 - rng.uniform(0.5, 3.5), rng.uniform(-0.4, 0.1)), rng.randint(1, 2), rng.uniform(1.2, 3.2), rng, (0.8, 0.5), rise=0.25, tilt=10)
+            slates(b, spin @ V((rng.uniform(-wide / 2, wide / 2), -deep / 2 - rng.uniform(0.3, 0.3 * deep + 1.5), rng.uniform(-0.3, 0.1))), rng.randint(1, 3), rng.uniform(0.9, 3.0), rng, (1.0, 0.6), rise=0.15, tilt=14)
         return {"rock": (g.dress(b.object(), 30, **{**COOL, "reach": 3}), "Slate")}
 
 
 def gh_slate_a():
-    return beds(171, 16, 10, 9, 3)
+    return beds(171, 18, 9, 8)
 
 
 def gh_slate_b():
-    return beds(173, 9, 7, 4.6, 2, loose=6, thick=(0.5, 1.3))
+    return beds(173, 9, 5.5, 3.4, loose=6, thin=(0.16, 0.42))
 
 
-def gh_slate_wall():
-    """Broken face for steep walls, 26 wide and 20 high; the back disappears in the rock."""
-    return beds(179, 26, 9, 20, 4, loose=9, thick=(1.0, 3.2))
+def gh_slate_wall_s():
+    """Broken faces for the walls of the geode, some 34 wide and 30 high, leaning out over one's head; one for each side of the bowl."""
+    return beds(179, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=180)
+
+
+def gh_slate_wall_e():
+    return beds(181, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=-90)
+
+
+def gh_slate_wall_w():
+    return beds(187, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=90)
+
+
+def gh_slate_wall_n():
+    return beds(191, 30, 12, 30, loose=0, top=0.0, over=0.75, thin=(0.3, 0.85), face=0)
 
 
 def gh_slate_scree():
@@ -663,17 +727,16 @@ def gh_grinder():
     parts += [o.rod((-1.4, -0.9, 4.5), (-1.4, 0.7, 4.5), 0.1, C["metal_dark"], 7), o.beam((-1.4, -0.9, 4.5), (-0.75, -0.9, 4.95), 0.13, ORANGE, bevel=0.02), o.rod((-0.75, -0.9, 4.95), (-0.75, -1.5, 4.95), 0.1, C["wood"], 6)]
     parts += [o.beam((-2.3, 0.8, 3.2), (-2.3, 0.8, 6.9), 0.14, C["steel"], bevel=0.02), o.beam((-2.3, 0.8, 6.8), (-1.4, 0.1, 6.8), 0.12, C["steel"], bevel=0.02), *o.put([o.lathe([(0.02, 6.1), (0.1, 6.15), (0.42, 6.5), (0.45, 7.1), (0.4, 7.1), (0.3, 6.6)], C["metal"], 10)], (-1.4, 0.1, 0)), o.rod((-1.4, 0.1, 6.15), (-1.4, 0.1, 5.95), 0.04, C["metal_dark"], 4)]
     parts += [o.box((1.5, 0, 3.3), (2.4, 1.7, 0.1), C["metal_dark"], bevel=0)] + [o.box((1.5, s * 0.85, 3.42), (2.5, 0.09, 0.34), C["metal"], bevel=0.02) for s in (-1, 1)] + [o.box((1.5 + s * 1.22, 0, 3.42), (0.09, 1.7, 0.34), C["metal"], bevel=0.02) for s in (-1, 1)]
-    shell = R.Basalt(1)
     for i, (x, y) in enumerate(((0.8, -0.3), (1.35, 0.25), (1.9, -0.25), (2.25, 0.35), (1.1, 0.5))):
-        crystal(core, shell, V((x, y, 3.4)), (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 1), rng.uniform(0.7, 1.15), 0.2, 200 + i, CYAN if i % 2 == 0 else VIOLET, deep=0.1)
+        crystal(core, None, V((x, y, 3.4)), (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), 1), rng.uniform(0.7, 1.15), 0.2, 200 + i, CYAN if i % 2 == 0 else VIOLET, deep=0.1)
     FACTS["gh_grinder"] = {"colliders": [block((0, 0, 1.6), (6.4, 2.6, 3.3)), block((-1.4, 0, 4.6), (2.8, 1, 2.8))]}
     out = camp_done(parts + o.mat(o.WOOD, wood) + o.mat(o.STONE, stones))
-    out["core"] = (flat(solid(core, "Core")), "Neon")
+    out["body"] = (flat(solid(core, "Body")), "Glass")
     return out
 
 
 MODELS = [gh_sister_a, gh_sister_b, gh_sister_c, gh_violet_a, gh_violet_b, gh_cyan_a, gh_cyan_b, gh_cyan_c, gh_shards_a, gh_shards_b,
-          gh_cap_a, gh_cap_b, gh_cap_c, gh_cap_d, gh_fern_a, gh_fern_b, gh_moss, gh_reed, gh_slate_a, gh_slate_b, gh_slate_wall, gh_slate_scree, gh_tent, gh_lamp, gh_grinder]
+          gh_cap_a, gh_cap_b, gh_cap_c, gh_cap_d, gh_fern_a, gh_fern_b, gh_moss, gh_reed, gh_slate_a, gh_slate_b, gh_slate_wall_s, gh_slate_wall_e, gh_slate_wall_w, gh_slate_wall_n, gh_slate_scree, gh_tent, gh_lamp, gh_grinder]
 
 
 def export(name, pieces, folder):
@@ -685,12 +748,36 @@ def export(name, pieces, folder):
         for v in ob.data.vertices:
             for i in range(3):
                 low[i], high[i] = min(low[i], v.co[i]), max(high[i], v.co[i])
+    if "body" in pieces and PAINTED and "shards" not in name:
+        picture(folder / f"{name}_body.json")
     print("TOTAL", name, sum(count.values()), list(count.values()), "size", *(round(q - p, 1) for p, q in zip(low, high)))
     facts = FACTS.get(name, {})
     path = Path(__file__).parents[2] / "world" / "anchors" / "hollow.json"
     book = json.loads(path.read_text()) if path.exists() else {}
     book[name] = {"size": [round(high[0] - low[0], 1), round(high[2] - low[2], 1), round(high[1] - low[1], 1)], "anchors": facts.get("anchors", {}), "colliders": facts.get("colliders", [])}
     path.write_text(json.dumps(book, indent=1))
+
+
+def picture(path):
+    """Gives the crystal triangles of an exported model their coordinates in the picture."""
+    data = json.loads(path.read_text())
+    tree = KDTree(len(PAINTED))
+    for i, (points, _) in enumerate(PAINTED):
+        tree.insert(sum((V(p) for p in points), V()) / 3, i)
+    tree.balance()
+    uv, rows = [], []
+    for f in data["f"]:
+        points = [V((-data["v"][i][0], data["v"][i][2], data["v"][i][1])) for i in f[:3]]
+        _, i, _ = tree.find(sum(points, V()) / 3)
+        row = []
+        for p in points:
+            j = min(range(3), key=lambda j: (V(PAINTED[i][0][j]) - p).length)
+            row.append(len(uv))
+            uv.append([round(x, 4) for x in PAINTED[i][1][j]])
+        rows.append(row)
+    data["uv"], data["t"] = uv, rows
+    data["info"]["paint"] = "murk"
+    path.write_text(json.dumps(data, separators=(",", ":")))
 
 
 def main():
@@ -700,6 +787,7 @@ def main():
     every = {m.__name__: m for m in MODELS}
     for name in [a for a in arguments[1:] if a[0] != "-"] or list(every):
         k.reset()
+        PAINTED.clear()
         export(name, every[name](), folder)
 
 

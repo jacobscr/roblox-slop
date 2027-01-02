@@ -19,7 +19,7 @@ spec.loader.exec_module(dunes)
 noise, smooth, line, curve, soften = dunes.noise, dunes.smooth, dunes.line, dunes.curve, dunes.soften
 HALF, VOXEL, N, X, Z, AXIS = dunes.HALF, dunes.VOXEL, dunes.N, dunes.X, dunes.Z, dunes.AXIS
 
-POOL, DIP, BED = 6.0, 0.30, 10.0  # level of the Mirror Pool, fall of the beds to the north-east, thickness of a group of beds
+POOL, DIP, BED = 6.0, 0.47, 10.0  # level of the Mirror Pool, fall of the beds to the north-east, thickness of a group of beds
 ALONG = (X - Z) * 0.7071  # studs to the north-east
 CUT = curve([(126, -62, 9), (134, -36, 2), (147, -8, -9), (143, 26, -20), (133, 58, -29), (136, 92, -36), (154, 120, -40), (172, 150, -43), (196, 176, -46)])  # floor of the Deep Cut
 BROOK = [(40, 32, POOL), (62, 31, 5.4), (84, 25, 4.6), (104, 20, 3.8), (120, 18, 3.2)]  # water level; then it falls into the cut
@@ -35,13 +35,18 @@ WAYS = {  # name: width, points x, z, y. The height of a way is exactly the heig
     "back": (10, [(104, 48, 10), (92, 54, 9), (78, 58, 9), (64, 62, 9)]),
     "cut": (7, [(82, 10, 9), (94, -14, 10), (102, -38, 11), (112, -56, 11), (126, -62, 9)] ),
     "cave": (7, [(-84, 46, 9), (-90, 28, 5), (-94, 10, -2), (-100, -8, -9), (-110, -16, -12), (-120, -12, -13)]),
-    "fields": (7, [(-22, -46, 15), (-44, -58, 19), (-64, -74, 27), (-44, -88, 35), (-16, -90, 43), (-10, -106, 52), (-34, -122, 62)]),  # short way up, past the shards
     "lip": (7, [(24, -142, 77), (40, -124, 74), (46, -98, 66), (45, -70, 57), (47, -46, 51.5)]),  # to the lip of the fall, over the whole hollow
 }
+SHELL = [  # the broken geode: foot line of its inner wall, x, z, height of the brim. Gaps: arrival (south), grove (west), Deep Cut (east)
+    [(-60, 122, 62), (-76, 106, 76), (-84, 84, 74), (-86, 66, 58)],
+    [(-80, 24, 56), (-76, 2, 76), (-70, -24, 86), (-56, -50, 88), (-30, -68, 84), (0, -76, 80), (24, -72, 68)],
+    [(2, 142, 58), (26, 143, 72), (54, 133, 80), (78, 114, 74), (92, 92, 52)],
+]
+BOWL = [(-60, 122), (-76, 106), (-84, 84), (-86, 66), (-82, 44), (-80, 24), (-76, 2), (-70, -24), (-56, -50), (-30, -68), (0, -76), (24, -72), (50, -40), (92, -20), (104, 20), (102, 60), (92, 92), (78, 114), (54, 133), (26, 143), (2, 142), (-30, 138)]
 WAYS = {name: (width, curve(points)) for name, (width, points) in WAYS.items()}
 WAYS["cut"] = (7, WAYS["cut"][1] + [(x, z, y + 0.6) for x, z, y in CUT[3:] if z < 140])
 CAVES = {  # balls and pipes of air: x, y, z of the middle, radii; pipes: from, to, radius. Floors are cut flat at `floor`.
-    "glow_cave": dict(floor=-13, balls=[(-142, -8, 14, 26, 13, 22)], pipes=[((-112, -8, -15), (-130, -8, 2), 8.5)]),
+    "glow_cave": dict(floor=-13, balls=[(-142, -8, 14, 26, 13, 22)], pipes=[((-87, 12, 38), (-93, 4, 14), 8), ((-93, 4, 14), (-100, -4, -7), 8), ((-100, -4, -7), (-112, -8, -15), 8), ((-112, -8, -15), (-130, -8, 2), 8.5)], ramp=True),
     "echo": dict(floor=8.4, balls=[(60, 15, -46, 17, 13, 14)], pipes=[((58, 13, -20), (60, 13, -42), 6.5)]),
     "behind_fall": dict(floor=8.0, balls=[], pipes=[((42, 14, -22), (52, 14, -19), 8), ((52, 14, -19), (66, 14, -18), 8.5), ((66, 14, -18), (78, 14, -12), 8)]),
     "gem_mine": dict(floor=-23, balls=[(98, -15, 62, 17, 12, 15)], pipes=[((134, -16, 46), (108, -16, 58), 8)]),
@@ -65,6 +70,15 @@ def strata(h, much):
     return h + (out - h) * much
 
 
+def within(points):
+    """Cells inside a closed outline."""
+    out = np.zeros((N, N), bool)
+    for (ax, az), (bx, bz) in zip(points, points[1:] + points[:1]):
+        cross = (az > Z) != (bz > Z)
+        out ^= cross & (X < (bx - ax) * (Z - az) / (bz - az + 1e-9) + ax)
+    return out
+
+
 def build() -> dict:
     # 1. The bowl: low in the middle and to the south, the shell of the geode all around it
     h = 11 + 2.2 * noise(46, 1) + 1.0 * noise(19, 2)
@@ -78,7 +92,7 @@ def build() -> dict:
     h += 30 * smooth(66, 20, np.hypot((X - 100) / 1.15, Z + 172))  # the shoulder that carries the Split Crown
     # ridges of slate that part the quarters from each other: x, z, height
     for points, fall in (([(-92, 92, 17), (-86, 112, 31), (-96, 132, 36), (-116, 142, 24)], 1.1), ([(-88, 14, 16), (-82, -8, 30), (-84, -34, 41), (-96, -56, 50)], 1.2), ([(104, 104, 20), (92, 130, 32), (74, 148, 30), (58, 158, 18)], 1.1),
-                         ([(112, -30, 18), (100, -58, 32), (96, -84, 52)], 1.3), ([(-176, 84, 26), (-170, 108, 34), (-152, 122, 22)], 1.1)):
+                         ([(114, -28, 46), (102, -58, 66), (96, -84, 72)], 1.9), ([(-176, 84, 26), (-170, 108, 34), (-152, 122, 22)], 1.1)):
         d, top, _, _ = line(curve(points))
         h = np.maximum(h, top + 3 * noise(22, 7) - np.maximum(d - 4, 0) * fall)
     d, top, _, _ = line([(54, -40, 52), (64, -62, 58), (70, -90, 66)])  # the wall the beck falls over
@@ -113,6 +127,8 @@ def build() -> dict:
         amount = 1 - smooth(width / 2 + 1, width / 2 + (4 if name == "cut" else 9), d)
         if name == "lode":  # it does not fill the cut
             d, amount = np.where(gorge, 99, d), np.where(gorge, 0, amount)
+        if name == "cave":  # a tunnel: only its first steps lie in the open
+            amount = np.where(Z < 30, 0, amount)
         if name == "pool":  # behind the fall the way runs inside the rock, as a cave
             amount = np.where((Z < -12) & (X > 41) & (X < 80) & (h > 20), 0, amount)
         h = h + (top - h) * amount
@@ -125,12 +141,28 @@ def build() -> dict:
     step = np.floor((level2 - 47) / 5.5) * 5.5 + 47  # level reaches with sills
     beck = (d2 < 9) & (Z < -18)
     h = np.where(beck, np.minimum(np.maximum(h, step - 2.2), step - 2.2 + np.maximum(d2 - 2, 0) * 0.9), h)
-    # 7. The broken edge of the shell; open to the south
+    # 7. The inner wall of the geode: it leans over the bowl, its brim is broken
+    floor0, inside, firm = h.copy(), within(BOWL), np.zeros((N, N))
+    lean = np.full((N, N), -999.0)  # studs behind the foot line (negative: in front of it), only beside a wall
+    for points in SHELL:
+        full = curve(points)
+        far, top, run, _ = line(full)
+        long = run.max()
+        past = np.minimum(np.hypot(X - full[0][0], Z - full[0][1]), np.hypot(X - full[-1][0], Z - full[-1][1]))
+        ends = (run < 1.5) | (run > long - 1.5)
+        s = np.where(inside, -far, far)
+        brim = top + 7 * noise(17, 61) + 5 * noise(7, 62) - np.maximum(s - 18 - 5 * noise(20, 63), 0) * 1.7 - np.where(ends, past * 2.6, 0)
+        brim = np.where((s > -12) & (brim > floor0 + 3), brim, -999)
+        brim = np.where((way < 7) & (floor0 > 30), -999, brim)
+        firm = np.where((brim > -900) & (s > lean), smooth(4, 22, past), firm)  # no undercut at the ends, there the wall is thin
+        lean = np.where(brim > -900, np.maximum(lean, s), lean)
+        h = np.maximum(h, brim)
+    # 8. The broken edge of the shell; open to the south
     turn = np.arctan2(Z, X)
     reach = 205 + 15 * noise(0.9, 81, np.cos(turn) * 2, np.sin(turn) * 2) + 5 * noise(21, 82)
     edge = (np.abs(X) ** 3.4 + np.abs(Z) ** 3.4) ** (1 / 3.4) - reach
-    gx, gz = np.gradient(h, VOXEL)
-    slope = np.hypot(gx, gz)
+    slope = np.where(lean > -900, np.minimum(np.hypot(*np.gradient(h, VOXEL)), 1.6), np.hypot(*np.gradient(floor0, VOXEL)))
+    to_brook = np.minimum(d, d2)
     water = np.where((pool < 0.5) & (Z > -14), POOL, -999.0)
     water = np.where(brook & (d < 8), np.maximum(level, water), water)
     water = np.where(beck & (d2 < 6), step, water)
@@ -142,7 +174,7 @@ def build() -> dict:
     # the Mirror Pool has no bottom under its northern half: what one sees there as a reflection is a second set of Sisters, upside down
     deep = (np.abs(X - 1) < 45) & (((Z > -12) & (Z < 50) & (pool < -0.16)) | ((Z > -12) & (Z < 14) & (pool < -0.04)))
     bank = (np.abs(X - 1) < 45) & (Z <= -4) & (Z > -46) & (pool < 1.9) & ~((X > 34) & (Z < -12))
-    return dict(rock=(slope > 0.8).astype(int), soft=np.zeros((N, N), bool), deep=deep, bank=bank, h=h, slope=slope, way=way, edge=edge, water=water, pool=pool, gorge=gorge, grove=grove, span=span, thick=thick, brook=np.minimum(d, d2), much=much)
+    return dict(floor0=floor0, firm=firm, lean=lean, rock=(slope > 0.8).astype(int), soft=np.zeros((N, N), bool), deep=deep, bank=bank, h=h, slope=slope, way=way, edge=edge, water=water, pool=pool, gorge=gorge, grove=grove, span=span, thick=thick, brook=to_brook, much=much)
 
 
 def picture(r: dict, path: Path, zoom=6) -> None:

@@ -34,8 +34,8 @@ local function add(class, values) local i = Instance.new(class) for k, v in valu
 L.ShadowSoftness = 0.3 L.EnvironmentDiffuseScale = 0.5 L.EnvironmentSpecularScale = 0.6
 local night = mood == "night"
 local one = ({ -- clock, latitude, brightness, ambient, outdoor, shift, exposure, density, offset, air, decay, start, contrast, tint
-	day = { 15.6, 30, 2.4, rgb(100, 110, 134), rgb(150, 162, 188), rgb(0, 10, 30), 0.25, 0.3, 0.05, rgb(104, 136, 182), rgb(80, 104, 160), 110, 0.08, rgb(236, 242, 255) },
-	night = { 14.6, 30, 0.85, rgb(56, 66, 98), rgb(78, 92, 132), rgb(40, 80, 170), 0.05, 0.3, 0.05, rgb(40, 58, 100), rgb(44, 64, 116), 90, 0.1, rgb(224, 234, 255) },
+	day = { 15.6, 30, 2.4, rgb(118, 124, 142), rgb(166, 174, 194), rgb(0, 10, 30), 0.25, 0.3, 0.05, rgb(104, 136, 182), rgb(80, 104, 160), 110, 0.08, rgb(236, 242, 255) },
+	night = { 14.6, 30, 0.85, rgb(76, 84, 112), rgb(98, 110, 146), rgb(40, 80, 170), 0.05, 0.3, 0.05, rgb(40, 58, 100), rgb(44, 64, 116), 90, 0.1, rgb(224, 234, 255) },
 })[mood]
 L.ClockTime, L.GeographicLatitude, L.Brightness, L.Ambient, L.OutdoorAmbient, L.ColorShift_Top, L.ExposureCompensation = one[1], one[2], one[3], one[4], one[5], one[6], one[7]
 local air = add("Atmosphere", { Density = one[8], Offset = one[9], Color = one[10], Decay = one[11], Haze = 0, Glare = 0 })
@@ -43,7 +43,7 @@ pcall(function() air.StartDistance = one[12] end)
 add("ColorCorrectionEffect", { Contrast = one[13], Saturation = 0.08, TintColor = one[14] })
 add("BloomEffect", { Intensity = if night then 0.5 else 0.3, Size = 24, Threshold = if night then 1.15 else 1.4 })
 local sky = add("Sky", { SunAngularSize = 0, MoonAngularSize = 0, StarCount = 0 })
-T.WaterColor = rgb(18, 84, 104) T.WaterReflectance = 0.35 T.WaterTransparency = 0.95 T.WaterWaveSize = 0.03 T.WaterWaveSpeed = 5
+T.WaterColor = rgb(10, 50, 62) T.WaterReflectance = 0.35 T.WaterTransparency = 0.95 T.WaterWaveSize = 0.03 T.WaterWaveSpeed = 5
 for _, d in workspace.World.glimmer_hollow:GetDescendants() do
 	local lit = d:GetAttribute(if night then "Night" else "Day")
 	if lit and d:IsA("Light") then d.Brightness = lit end
@@ -59,7 +59,7 @@ def ground(x, z) -> float:
 
 
 CAMERAS = {  # eye: x, z, studs over the ground; look at: x, y, z
-    "1_arrival": ((-40, 163, 7), (4, 30, -24)),
+    "1_arrival": ((-42, 158, 7), (4, 36, -24)),
     "2_water": ((14, 66, 4), (-4, 30, -24)),
     "3_cap": ((-64, 50, 4), (-76, 27, 72)),
     "4_foot": ((-22, -42, 6), (4, 22, -18)),

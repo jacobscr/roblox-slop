@@ -1,9 +1,9 @@
 {
  "gh_sister_a": {
   "size": [
-   39.8,
-   126.6,
-   39.3
+   50.2,
+   123.9,
+   51.7
   ],
   "anchors": {},
   "colliders": [
@@ -65,9 +65,9 @@
  },
  "gh_sister_b": {
   "size": [
-   32.0,
-   91.6,
-   25.8
+   36.9,
+   85.1,
+   37.5
   ],
   "anchors": {},
   "colliders": [
@@ -93,9 +93,9 @@
  },
  "gh_sister_c": {
   "size": [
-   35.2,
-   78.3,
-   26.0
+   34.4,
+   68.7,
+   32.6
   ],
   "anchors": {},
   "colliders": [
@@ -121,9 +121,9 @@
  },
  "gh_violet_a": {
   "size": [
-   22.4,
-   27.0,
-   14.5
+   23.0,
+   25.9,
+   14.2
   ],
   "anchors": {},
   "colliders": [
@@ -185,9 +185,9 @@
  },
  "gh_violet_b": {
   "size": [
-   13.8,
-   16.4,
-   10.5
+   13.9,
+   13.6,
+   10.2
   ],
   "anchors": {},
   "colliders": [
@@ -213,9 +213,9 @@
  },
  "gh_cyan_a": {
   "size": [
-   10.2,
-   13.3,
-   7.8
+   9.3,
+   12.2,
+   7.7
   ],
   "anchors": {},
   "colliders": [
@@ -241,36 +241,36 @@
  },
  "gh_cyan_b": {
   "size": [
-   5.3,
-   6.3,
-   4.9
+   5.2,
+   5.8,
+   4.6
   ],
   "anchors": {},
   "colliders": []
  },
  "gh_cyan_c": {
   "size": [
-   3.7,
    3.4,
-   3.6
+   3.2,
+   3.7
   ],
   "anchors": {},
   "colliders": []
  },
  "gh_shards_a": {
   "size": [
-   7.5,
-   3.8,
-   7.2
+   9.3,
+   5.4,
+   9.5
   ],
   "anchors": {},
   "colliders": []
  },
  "gh_shards_b": {
   "size": [
-   6.8,
-   3.0,
-   5.4
+   6.9,
+   3.6,
+   7.9
   ],
   "anchors": {},
   "colliders": []
@@ -397,35 +397,35 @@
  "gh_reed": {
   "size": [
    7.0,
-   6.0,
-   5.5
+   5.5,
+   5.4
   ],
   "anchors": {},
   "colliders": []
  },
  "gh_slate_a": {
   "size": [
-   19.2,
-   15.0,
-   16.4
+   26.7,
+   17.2,
+   16.7
   ],
   "anchors": {},
   "colliders": []
  },
  "gh_slate_b": {
   "size": [
-   11.6,
-   10.6,
-   12.8
+   12.3,
+   7.8,
+   10.0
   ],
   "anchors": {},
   "colliders": []
  },
  "gh_slate_wall": {
   "size": [
-   29.0,
-   28.3,
-   15.1
+   58.3,
+   46.8,
+   19.5
   ],
   "anchors": {},
   "colliders": []
@@ -630,5 +630,50 @@
     "walk": false
    }
   ]
+ },
+ "gh_slate_brim": {
+  "size": [
+   50.6,
+   19.1,
+   33.5
+  ],
+  "anchors": {},
+  "colliders": []
+ },
+ "gh_slate_wall_s": {
+  "size": [
+   63.4,
+   46.0,
+   23.6
+  ],
+  "anchors": {},
+  "colliders": []
+ },
+ "gh_slate_wall_e": {
+  "size": [
+   24.8,
+   48.7,
+   58.9
+  ],
+  "anchors": {},
+  "colliders": []
+ },
+ "gh_slate_wall_w": {
+  "size": [
+   25.9,
+   48.5,
+   60.0
+  ],
+  "anchors": {},
+  "colliders": []
+ },
+ "gh_slate_wall_n": {
+  "size": [
+   54.7,
+   47.0,
+   25.2
+  ],
+  "anchors": {},
+  "colliders": []
  }
 }

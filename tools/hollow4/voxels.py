@@ -22,15 +22,15 @@ BOTTOM, TOP = -76, 148
 J = (TOP - BOTTOM) // VOXEL
 Y = BOTTOM + (np.arange(J) + 0.5) * VOXEL
 SLOTS = {  # name: slot, material, colour. 26 to 34 belong to Crystal Hollow. Way, floor and wall are three different greys
-    "floor": (26, "Ground", (98, 110, 120)),
-    "way": (27, "Ground", (186, 188, 186)),
-    "slate": (28, "Slate", (74, 82, 104)),
-    "dark": (29, "Slate", (54, 58, 82)),
-    "pale": (30, "Slate", (108, 116, 134)),
-    "scree": (31, "Ground", (84, 90, 106)),
-    "moss": (32, "Grass", (58, 90, 96)),
-    "bed": (33, "Mud", (64, 82, 92)),
-    "fern": (34, "LeafyGrass", (48, 88, 90)),
+    "floor": (26, "Ground", (112, 112, 110)),
+    "way": (27, "Ground", (196, 192, 182)),
+    "slate": (28, "Slate", (82, 83, 88)),
+    "dark": (29, "Slate", (58, 58, 64)),
+    "pale": (30, "Slate", (112, 112, 114)),
+    "scree": (31, "Ground", (88, 87, 88)),
+    "moss": (32, "Grass", (62, 88, 84)),
+    "bed": (33, "Mud", (72, 78, 80)),
+    "fern": (34, "LeafyGrass", (50, 88, 84)),
 }
 MIRROR, FLOOR = -68, -8  # the dark room under the Mirror Pool, and how deep its water reaches
 ID = {name: one[0] for name, one in SLOTS.items()}
@@ -67,6 +67,16 @@ def volume(r: dict):
     ground = np.where(cliff > 0, np.minimum(ground, crest + 1), h)
     fill = np.clip(0.5 - ((y - ground) / np.sqrt(1 + slope**2) + 2) / VOXEL, 0, 1)
 
+    # the inner wall of the geode leans over the bowl; the beds stand out of it as plates
+    lean, floor0 = r["lean"][..., None], r["floor0"][..., None]
+    up = y - floor0
+    foot = 9 - 20 * smooth(4, 62, up) ** 1.25  # behind the foot line below, up to 11 in front of it above
+    foot = -13 + (foot + 13) * r["firm"][..., None]
+    step = np.where(part < 0.7, 2.6 - 3.0 * part, -2.4 + (part - 0.7) * 9)
+    fill = np.where((lean > -900) & (up > 0), np.minimum(fill, np.clip(0.5 + (lean - foot + step * 1.5 + rough * 1.6 - crack * 0.8 - 2) / VOXEL, 0, 1)), fill)
+    below = np.clip(0.5 - ((y - floor0) + 2) / VOXEL, 0, 1)
+    fill = np.where(lean > -900, np.maximum(fill, below), fill)
+
     # the outer shell towards the sea of clouds
     down = h - y
     bed = np.where(part < 0.62, 5 - 4 * part, -6 + (part - 0.62) * 24)
@@ -81,17 +91,18 @@ def volume(r: dict):
     hollow, bottom = air()
     fill = np.minimum(fill, np.clip(0.5 + hollow / VOXEL, 0, 1))
 
-    deep, bank = r["deep"][..., None], r["bank"][..., None]
-    fill = np.where((y > MIRROR) & ((deep & (y < land.POOL)) | (bank & (y < np.where(h > 9, 4, 0)))), 0, fill)
+    shaft, bank = r["deep"][..., None], r["bank"][..., None]
+    fill = np.where((y > MIRROR) & ((shaft & (y < land.POOL)) | (bank & (y < np.where(h > 9, 4, 0)))), 0, fill)
     stripe = np.floor((y + lift) / 4.3).astype(int)
     kind = np.take(np.array([ID[n] for n in ("slate", "slate", "dark", "slate", "pale", "dark", "slate", "dark", "slate", "slate", "dark")]), stripe % 11)
-    deep = (down > np.where(slope < 0.7, 6, 3)) | (np.broadcast_to(cover, y.shape) == ID["slate"])
+    wallish = (lean > -900) & (up > 3)
+    deep = wallish | (down > np.where(slope < 0.7, 6, 3)) | (np.broadcast_to(cover, y.shape) == ID["slate"])
     name = np.where(deep, kind, np.broadcast_to(cover, y.shape))
     name = np.where((arch > 0) & (y > h + 1), ID["way"], name)
     name = np.where((hollow < 9) & (y < h - 4), np.where(np.isin(name, [ID["slate"], ID["dark"], ID["pale"]]), name, ID["dark"]), name)
     name = np.where((hollow < 5) & (y < bottom) & (y > bottom - 9), ID["scree"], name)
     liquid = np.where((y - 2 < water) & (y > h - 7) & (edge < 0) & (h < water + 1) & (hollow > 3), np.clip((water - (y - 2)) / VOXEL, 0, 1), 0)
-    liquid = np.where(deep & (y < land.POOL) & (y > FLOOR), np.clip((land.POOL - (y - 2)) / VOXEL, 0, 1), np.where(deep | (bank & (y < 0)), 0, liquid))
+    liquid = np.where(shaft & (y < land.POOL) & (y > FLOOR), np.clip((land.POOL - (y - 2)) / VOXEL, 0, 1), np.where(shaft | (bank & (y < 0)), 0, liquid))
     name = np.where((y < 2) & (soften_mask(r["deep"] | r["bank"])[..., None]), ID["dark"], name)
     return name.astype(np.uint8), np.round(fill * 255).astype(np.uint8), np.round(liquid * 255).astype(np.uint8)
 
@@ -112,7 +123,8 @@ def air():
         for (ax, ay, az), (bx, by, bz), r in cave["pipes"]:
             long = np.array([bx - ax, by - ay, bz - az], float)
             t = np.clip(((x - ax) * long[0] + (y - ay) * long[1] + (z - az) * long[2]) / (long @ long), 0, 1)
-            d = np.minimum(d, np.sqrt((x - ax - long[0] * t) ** 2 + (y - ay - long[1] * t) ** 2 + (z - az - long[2] * t) ** 2) - r)
+            pipe = np.sqrt((x - ax - long[0] * t) ** 2 + (y - ay - long[1] * t) ** 2 + (z - az - long[2] * t) ** 2) - r
+            d = np.minimum(d, np.maximum(pipe, ay + long[1] * t - 5 - y) if cave.get("ramp") else pipe)
         d = np.maximum(d - 2 + rough, cave["floor"] - 2 - y)
         bottom = np.where(d < best, cave["floor"] - 2, bottom)
         best = np.minimum(best, d)
